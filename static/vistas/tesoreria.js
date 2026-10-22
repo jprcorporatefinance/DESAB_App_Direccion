@@ -123,6 +123,12 @@
   const sw = slot => `<span class="tsw" style="background:${serie(slot)}"></span>`;
   const enRango = (p, a, z) => p._fechas.some(x => x >= a && x <= z);
   const vacio = () => `<div class="vacio">Todavía no hay foto del día de tesorería. Tocá <b>Actualizar</b> (arriba) para leer la base.</div>`;
+  // la proyección a 6 meses todavía no concilia con el mayor (primera corrida real, 22/10/2026): se avisa en cada pantalla
+  const avisoRevision = (_root, D) => { if (!D || D.vacio || (D.parametros && D.parametros.proyeccion_validada)) return;
+    const poner = (n = 0) => { const c = document.getElementById("contenido"); if (!c || !c.firstElementChild || c.firstElementChild.classList.contains("cargando")) { if (n < 100) setTimeout(() => poner(n + 1), 150); return; }
+      if (!c.querySelector(".aviso-revision")) c.insertAdjacentHTML("afterbegin",
+    '<div class="aviso err"><b>Proyección en revisión.</b> La posición del día sale del mayor y es confiable. La proyección a 6 meses todavía no: los proveedores vencidos se suponen pagados en 10 días, y deudores, certificados de granos, cheques y préstamos del detalle no concilian con el mayor. No usar el saldo proyectado ni la necesidad de financiamiento para decidir hasta validarlos (ver tesoreria/LEEME.md); al validarlos se marca «proyeccion_validada» en Parámetros.</div>'.replace('class="aviso err"', 'class="aviso err aviso-revision"')); };
+    poner(); };
 
   // ---------------------------------------------------------------- filtros del módulo (moneda y Actualizar)
   UI.filtro("teso_moneda", () => UI.selectFiltro("Moneda", [["USD", "Dólares"], ["ARS", "Pesos"]], T.mon, v => { T.mon = v; try { localStorage.setItem("desab.teso.mon", v); } catch (e) { } UI.rutear(); }));
@@ -286,7 +292,7 @@
   UI.vista({ id: "teso-posicion", grupo: "Tesorería", titulo: "Posición del día", icono: "caja", filtros: FILTROS,
     sub: "Capas de la posición al saldo del mayor, posición ampliada con fecha conocida y granos",
     render: async (root) => {
-      const D = await datos(); infoFoto(); if (D.vacio) { root.innerHTML = vacio(); return; }
+      const D = await datos(); infoFoto(); if (D.vacio) { root.innerHTML = vacio(); return; } avisoRevision(root, D);
       root.insertAdjacentHTML("beforeend", avisos(D));
       const cap = {}; Object.keys(CAPAS).forEach(k => cap[k] = 0); D.capas.forEach(c => cap[c.capa] = (cap[c.capa] || 0) + c.saldo);
       const neta = Object.values(cap).reduce((a, b) => a + b, 0), m = D.minimo;
@@ -381,7 +387,7 @@
   UI.vista({ id: "teso-proyeccion", grupo: "Tesorería", titulo: "Proyección", icono: "grafico", filtros: FILTROS,
     sub: "Saldo diario a 6 meses contra la caja mínima y grilla plegable del flujo de fondos",
     render: async (root) => {
-      const D = await datos(); infoFoto(); if (D.vacio) { root.innerHTML = vacio(); return; }
+      const D = await datos(); infoFoto(); if (D.vacio) { root.innerHTML = vacio(); return; } avisoRevision(root, D);
       root.insertAdjacentHTML("beforeend", avisos(D));
       const m = D.minimo, cm = D.parametros.colchon_minimo, lin = D.parametros.linea_credito;
       root.insertAdjacentHTML("beforeend", kpis([
@@ -741,7 +747,7 @@
   UI.vista({ id: "teso-sucursales", grupo: "Tesorería", titulo: "Sucursales", icono: "tabla", filtros: FILTROS,
     sub: "Cuánto aporta cada sucursal y cuánto le tiene que financiar la central en su peor día",
     render: async (root) => {
-      const D = await datos(); infoFoto(); if (D.vacio) { root.innerHTML = vacio(); return; }
+      const D = await datos(); infoFoto(); if (D.vacio) { root.innerHTML = vacio(); return; } avisoRevision(root, D);
       const S = await sucursales(), lista = S.sucursales;
       const suc = lista.filter(s => s.id !== "0"), nec = suc.filter(s => s.necesidad > 0).sort((a, b) => b.necesidad - a.necesidad);
       const totNec = nec.reduce((t, s) => t + s.necesidad, 0), central = lista.find(s => s.id === "0");
@@ -788,7 +794,7 @@
   UI.vista({ id: "teso-conciliacion", grupo: "Tesorería", titulo: "Conciliación", icono: "check", filtros: FILTROS,
     sub: "Saldo del mayor contra el detalle que usa el flujo y cierre del flujo por concepto",
     render: async (root) => {
-      const D = await datos(); infoFoto(); if (D.vacio) { root.innerHTML = vacio(); return; }
+      const D = await datos(); infoFoto(); if (D.vacio) { root.innerHTML = vacio(); return; } avisoRevision(root, D);
       const C = D.conciliacion, n = e => C.rubros.filter(r => r.estado === e).length;
       root.insertAdjacentHTML("beforeend", `<div class="aviso ${C.cierra ? "info" : "err"}">${C.cierra ? "<b>El flujo cierra</b>" : "<b>El flujo no cierra</b>"}: saldo inicial ${fm(C.cierre.saldo_inicial, 2)} + flujo ${fm(C.cierre.flujo, 2)} = saldo final ${fm(C.cierre.saldo_final, 2)} (diferencia ${fp(C.cierre.diferencia)}).</div>`);
       root.insertAdjacentHTML("beforeend", kpis([{ l: "Rubros que concilian", v: String(n("ok")), tono: "pos" }, { l: "A revisar (hasta 3 %)", v: String(n("revisar")), tono: n("revisar") ? "av" : "" }, { l: "Con diferencia", v: String(n("diferencia")), tono: n("diferencia") ? "neg" : "" }]));
@@ -808,7 +814,7 @@
   UI.vista({ id: "teso-planificacion", grupo: "Tesorería", titulo: "Planificación", icono: "tabla", filtros: FILTROS,
     sub: "Partidas, ajustes, reglas recurrentes, parámetros e historial de cambios",
     render: async (root) => {
-      const D = await datos(); infoFoto(); if (D.vacio) { root.innerHTML = vacio(); return; }
+      const D = await datos(); infoFoto(); if (D.vacio) { root.innerHTML = vacio(); return; } avisoRevision(root, D);
       const cont = el(`<div></div>`);
       root.append(pestanas([["partidas", "Partidas y ajustes"], ["reglas", "Reglas recurrentes"], ["parametros", "Parámetros"], ["historial", "Historial"]], T.planTab || "partidas", v => { T.planTab = v; pintar(); }), cont);
       async function pintar() { cont.innerHTML = ""; const t = T.planTab || "partidas"; if (t === "partidas") planPartidas(cont, D); else if (t === "reglas") planReglas(cont, D); else if (t === "parametros") planParametros(cont, D); else await planHistorial(cont); }
@@ -943,7 +949,7 @@
   UI.vista({ id: "teso-real", grupo: "Tesorería", titulo: "Proyectado vs real", icono: "grafico", filtros: FILTROS,
     sub: "Composición del flujo por rubro y evolución de cada proyección contra el disponible real",
     render: async (root) => {
-      const D = await datos(); infoFoto(); if (D.vacio) { root.innerHTML = vacio(); return; }
+      const D = await datos(); infoFoto(); if (D.vacio) { root.innerHTML = vacio(); return; } avisoRevision(root, D);
       const cont = el(`<div></div>`);
       root.append(pestanas([["evolucion", "Evolución de la proyección"], ["composicion", "Composición por rubro"], ["dispersion", "Dispersión de partidas"]], T.realTab || "evolucion", v => { T.realTab = v; pintar(); }), cont);
       async function pintar() { cont.innerHTML = ""; const t = T.realTab || "evolucion"; if (t === "evolucion") await realEvolucion(cont, D); else if (t === "composicion") realComposicion(cont, D); else realDispersion(cont, D); }

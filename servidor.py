@@ -295,8 +295,20 @@ for _m in MODULOS:
         ESTADO_MODULOS[_m] = {"ok": False, "error": f"{type(_e).__name__}: {_e}"}
 
 
+VERSION_ARRANQUE = dt.datetime.now().strftime("%Y%m%d%H%M%S")   # los scripts se piden con esta marca: cada arranque invalida la caché
+
+
 async def api_plataforma(request):
-    return N.ok(modulos=ESTADO_MODULOS, usuario=N.usuario(request), edita=N.edita(request), demo=CFG["demo"])
+    return N.ok(modulos=ESTADO_MODULOS, usuario=N.usuario(request), edita=N.edita(request), demo=CFG["demo"], version=VERSION_ARRANQUE)
+
+
+class SinCacheEstatica(BaseHTTPMiddleware):
+    """Los archivos de /static se revalidan siempre (ETag): una actualización de la plataforma se ve sin borrar la caché."""
+    async def dispatch(self, request, call_next):
+        r = await call_next(request)
+        if request.url.path.startswith("/static/") or request.url.path == "/":
+            r.headers["Cache-Control"] = "no-cache"
+        return r
 
 
 app = Starlette(routes=[
@@ -318,7 +330,7 @@ app = Starlette(routes=[
     Route("/api/excel/{vid:int}", api_excel),
     *_rutas_mod,
     Mount("/static", StaticFiles(directory=AQUI / "static"), name="static"),
-], middleware=[Middleware(N.Clave), Middleware(GZipMiddleware, minimum_size=2000)])
+], middleware=[Middleware(N.Clave), Middleware(SinCacheEstatica), Middleware(GZipMiddleware, minimum_size=2000)])
 
 
 def preparar_inicial(usuario="sistema"):
