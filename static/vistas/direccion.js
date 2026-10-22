@@ -42,9 +42,9 @@
       // módulos operativos
       const tiles = [];
       const t = d.tesoreria, b = d.bancos, gr = d.granos;
-      if (t && !t.error) tiles.push({ l: "Tesorería · posición neta", v: f.M(t.posicion_neta) + " M", s: t.saldo_minimo_6m != null ? `saldo mínimo de 6 meses ${f.M(t.saldo_minimo_6m)} M ${t.fecha_saldo_minimo ? "(" + f.fecha(t.fecha_saldo_minimo) + ")" : ""}` : "foto " + (t.fecha || "") });
-      if (b && !b.error) tiles.push({ l: "Bancos · " + (b.modo || ""), v: b.saldo_usd != null ? f.M(b.saldo_usd) + " M USD" : "–", s: b.diferencias_abiertas ? `${b.diferencias_abiertas.cantidad} partidas sin conciliar` : "" });
-      if (gr && !gr.error) tiles.push({ l: "Granos · cubierto", v: gr.pct_cubierto != null ? f.P(gr.pct_cubierto, 0) : "–", s: gr.propuesta || (gr.exposicion_abierta_usd != null ? "exposición abierta " + f.M(gr.exposicion_abierta_usd) + " M" : "") });
+      if (t && !t.error && t.ok !== false) tiles.push({ l: "Tesorería · posición neta del día", v: f.M(t.posicion_neta) + " M", s: t.proyeccion_validada ? `saldo mínimo de 6 meses ${f.M(t.saldo_minimo)} M (${f.fecha(t.fecha_saldo_minimo)})` : `foto ${f.fecha(t.fecha_foto)} · proyección a 6 meses en revisión`, tono: t.proyeccion_validada ? "" : "av" });
+      if (b && !b.error && b.ok !== false) tiles.push({ l: "Bancos · " + (b.modo || ""), v: b.saldo_usd != null ? f.M(b.saldo_usd) + " M USD" : "–", s: b.diferencias_abiertas ? `${b.diferencias_abiertas.cantidad} partidas sin conciliar` : "" });
+      if (gr && !gr.error && gr.ok !== false) tiles.push({ l: "Granos · cubierto", v: gr.pct_cubierto != null ? f.P(gr.pct_cubierto, 0) : "–", s: gr.propuesta || (gr.exposicion_abierta_usd != null ? "exposición abierta " + f.M(gr.exposicion_abierta_usd) + " M" : "") });
       if (tiles.length) root.append(card("Tesorería, bancos y granos", "Lo que dicen hoy los módulos operativos", kpis(tiles)));
       root.append(el(`<p class="mut" style="font-size:12px">Foto de lo real del ${String(d.foto).replace("T", " ").slice(0, 16)}. Presupuesto ${d.version ? d.version.id + " · " + esc(d.version.nombre) + " (" + d.version.estado + ")" : "–"}. Todas las cifras salen de los mismos cálculos que el resto de la plataforma.</p>`));
     } });
