@@ -1,0 +1,5 @@
+__pycache__/
+datos/real.pkl
+datos/*.sqlite
+datos/*.tmp
+.env
