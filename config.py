@@ -34,6 +34,9 @@ TOKENS = {"Piedritas": ["PIEDRITAS", "PTAS", "SERRANO"], "Rufino": ["RUFINO"], "
           "Villa Dolores": ["DOLORES"], "Comercios Centro": ["COMERCIO"], "C. F.": ["CF", "C.F"], "Neg. Especiales": [" NE"],
           "Chovet": ["CHOVET"]}
 X2P = {x: p for p, xs in SUFIJOS.items() for x in xs}
+# nombres de sub-plazas que aparecen en las cuentas de comercialización
+TOKENS_EXTRA = {"Piedritas": ["PTAS OESTE", "PTAS CHARLONE", "PTAS NORTE"], "Teodelina": ["TEO CENTRO"],
+                "Villa Dolores": ["VILLA DOLORES"], "Arias": ["CANARIAS"]}
 NEGOCIOS = list(PLAZAS) + ["Combustibles", "Granos"]
 
 # Centros de servicio (estructura central) y el criterio con que se reparten a los negocios para el EVA por entidad

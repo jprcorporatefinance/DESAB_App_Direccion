@@ -54,9 +54,19 @@ def es_sueldo(cta: str, des: str) -> bool:
 
 
 def _plaza_de_cuenta(cta: str, des: str) -> str | None:
+    """Plaza responsable del gasto. Igual que el ROIC por plaza (sufijo + nombre), con dos cambios para presupuestar por
+    responsable: los centros de distribución (5.1.08) son de Logística de abastecimiento, y el sueldo comercial con el
+    nombre de una plaza (PTAS OESTE, TEO CENTRO, VILLA DOLORES…) es de esa plaza aunque el sufijo no coincida."""
+    if cta.startswith(("5.1.05", "5.1.08")):
+        return None
+    d = " " + (des or "").upper()
     p = C.X2P.get(cta[-3:])
-    if p and any(t in " " + (des or "").upper() for t in C.TOKENS[p]) and not cta.startswith("5.1.05"):
+    if p and any(t in d for t in C.TOKENS[p]):
         return p
+    if cta.startswith("5.1.01.06"):
+        hits = {q for q, ts in {**C.TOKENS, **C.TOKENS_EXTRA}.items() for t in ts if t in d}
+        if len(hits) == 1:
+            return hits.pop()
     return None
 
 
@@ -183,17 +193,26 @@ def balance(R: dict, tc: pd.DataFrame) -> pd.DataFrame:
     return B
 
 
-def deudores_por_negocio(R: dict, B: pd.DataFrame) -> pd.DataFrame:
-    """Créditos por ventas de cada negocio: reparto del saldo contable con la deuda en USD por sucursal (pbi_deuda_clie)."""
+DIAS_COBRO_COMBUSTIBLES = 16.0   # cobro real de las facturas en pesos de combustibles (medido por la consultoría: 15,8–16,1 días)
+
+
+def deudores_por_negocio(R: dict, B: pd.DataFrame, df: pd.DataFrame) -> pd.DataFrame:
+    """Créditos por ventas de cada negocio. Combustibles factura en pesos y pbi_deuda_clie sólo trae la deuda en USD: su saldo
+    es la venta de 12 meses × 16 días. El resto del saldo contable se reparte entre las plazas con la deuda en USD por sucursal."""
     D = R["deuda_clientes"].copy()
     D["ym"] = D.fecha.astype(str).str[:7]
-    D["ent"] = np.where(D.suc == C.SUC_COMBUSTIBLES, "Combustibles", D.suc.map(C.S2P))
+    D["ent"] = D.suc.map(C.S2P)
     D["v"] = np.where(D.tipo == "Deuda u$s", D.sub_total, -D.sub_total)
     D = D[D.ent.notna()]
     s = D.groupby(["ym", "ent"]).v.sum().unstack().fillna(0.0).clip(lower=0)
     s = s.div(s.sum(axis=1), axis=0)
     s = s.reindex(B.index).ffill().bfill()
-    return s.mul(B["Créditos por ventas"], axis=0).fillna(0.0)
+    vc = df[(df.entidad == "Combustibles") & (df.linea == "Ventas")].groupby("ym").usd.sum()
+    comb = (vc.rolling(12, min_periods=12).sum() * DIAS_COBRO_COMBUSTIBLES / 365).reindex(B.index)
+    comb = comb.fillna(comb.dropna().iloc[0] if comb.notna().any() else 0.0)
+    out = s.mul(B["Créditos por ventas"] - comb, axis=0).fillna(0.0)
+    out["Combustibles"] = comb
+    return out
 
 
 # ---------------------------------------------------------------- estados consolidados
@@ -285,7 +304,7 @@ def cargar(R: dict | None = None) -> dict:
     B = balance(R, tc)
     E = er_consolidado(df)
     F = flujo(E, B)
-    deud = deudores_por_negocio(R, B)
+    deud = deudores_por_negocio(R, B, df)
     vend = R["vendedores"].copy()
     vend["ent"] = np.where(vend.suc == C.SUC_COMBUSTIBLES, "Combustibles", vend.suc.map(C.S2P))
     vend = vend[vend.ent.notna()].groupby(["ym", "ent"]).vend.sum().unstack().fillna(0)
