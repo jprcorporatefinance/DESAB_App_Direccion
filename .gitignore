@@ -3,3 +3,9 @@ datos/real.pkl
 datos/*.sqlite
 datos/*.tmp
 .env
+datos/*.log
+datos/*.html
+datos/*.pdf
+datos/*.xlsx
+datos/*.sqlite-*
+datos/tesoreria*
