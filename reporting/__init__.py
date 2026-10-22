@@ -354,7 +354,7 @@ def informe_html(mes: str, vid=None) -> str:
     t_s = "<table>" + fila(["Plaza / negocio", "Venta acum.", "Año ant.", "Presupuesto", "Margen %", "Contribución", "Deudores", "Días de cobro"], "th") + "".join(
         fila([f["entidad"], M(f["venta_acum"]), M(f["venta_acum_ly"]), M(f.get("venta_acum_ppto")), P(f["margen_pct"]), M(f["contribucion_acum"]), M(f.get("deudores")),
               es(f"{f['dias_cobro']:.0f}") if f.get("dias_cobro") else "–"]) for f in su["filas"]) + "</table>"
-    t_c = "<table>" + fila(["Área", "Control", "Estado", "Detalle"], "th") + "".join(
+    t_c = "<table class='txt'>" + fila(["Área", "Control", "Estado", "Detalle"], "th") + "".join(
         fila([i["area"], i["item"], {"ok": "✓", "av": "!", "no": "✕"}.get(i["estado"], "·"), html.escape(i["detalle"])]) for i in ci["items"]) + "</table>"
     ultimos = {k: x["valores"][-1] for k, x in g["indicadores"].items()}
     t_g = "<table>" + fila(["Indicador", "Hace 12 meses", "Este mes", "Referencia"], "th") + "".join(
@@ -362,7 +362,7 @@ def informe_html(mes: str, vid=None) -> str:
     css = ("@page{size:A4;margin:14mm}body{font:10.5px/1.45 'Segoe UI',system-ui,sans-serif;color:#101828}h1{font-size:22px;margin:0}h2{font-size:14px;color:#1c5cab;"
            "border-bottom:1px solid #e3e6eb;padding-bottom:3px;margin:16px 0 6px}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}"
            "th{background:#f6f7f9;text-align:right;padding:3px 6px;color:#475467}td{border-bottom:1px solid #e3e6eb;padding:3px 6px;text-align:right}"
-           "th:first-child,td:first-child{text-align:left}.m{background:#f6f7f9;border-radius:8px;padding:8px 12px;margin:4px 0}.s{color:#475467}")
+           "th:first-child,td:first-child{text-align:left}table.txt td,table.txt th{text-align:left;vertical-align:top}.m{background:#f6f7f9;border-radius:8px;padding:8px 12px;margin:4px 0}.s{color:#475467}")
     return (f"<!doctype html><html lang='es'><head><meta charset='utf-8'><title>Informe mensual {mes} DESAB</title><style>{css}</style></head><body>"
             f"<div class='s'>JPR Consulting · DESAB S.A.</div><h1>Informe mensual de gestión · {mes}</h1>"
             f"<div class='s'>Cifras en millones de USD · real hasta {ci['hasta']} · foto {ci['foto'][:16].replace('T', ' ')}" + ("" if ci["cerrado"] else " · MES ABIERTO: cifras provisorias") + "</div>"

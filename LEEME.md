@@ -1,70 +1,95 @@
-# Presupuesto DESAB
+# DESAB · Gestión integral
 
-Herramienta integral de presupuesto: estado de resultados, situación patrimonial y flujo de fondos **mes a mes, por entidad y consolidados**, optimizados por EVA dentro del apetito de riesgo, con **reglas de decisión** y **control contra lo real** con un botón.
+Una sola plataforma para gestionar DESAB: la Dirección, el presupuesto, el análisis por entidad, la tesorería, los bancos, los granos y la cobertura, y el cierre y reporting mensual. Tiene un servidor, un acceso, un diseño y una sola foto de lo real.
+
+Reemplaza a tres herramientas sueltas, que quedan retiradas:
+
+| Herramienta anterior | Dónde quedó |
+|---|---|
+| Presupuesto (`DESAB_presupuesto_app`) | Módulos Presupuesto y Análisis |
+| Flujo de fondos (`DESAB_cashflow_app`, puerto 8780) | Módulo Tesorería |
+| Estados y tesorería (`desab-estados`) | Cierre y reporting, y Tesorería |
+
+La app de Clientes y cotizador sigue aparte, porque la usan los vendedores con su propio acceso.
 
 Preparado por JPR Consulting · Juan Pablo Rossi.
 
-## Cómo se usa (en 5 pasos)
+## Módulos
 
-1. **Actualizar** (arriba a la derecha): trae lo real de la base del ERP (sólo lectura). Tarda 3 a 5 minutos y se puede seguir trabajando.
-2. **Versiones → Nuevo presupuesto desde lo real**: arma el presupuesto del ejercicio con el último ejercicio cerrado como base (venta y margen por plaza y rubro, estructura cuenta por cuenta, días de cobro, inventario y proveedores de cada mes, dotación estimada).
-3. **Supuestos**: se corrigen crecimiento, márgenes, días, dotación (personas y costo por persona), gastos y palancas. «Recalcular» muestra el efecto sin guardar; «Guardar» lo deja en la versión con el motivo.
-4. **Optimizar** (en Versiones): activa las palancas que crean valor desde el mes siguiente, ajusta el fijo de cada negocio a su tope y, si hace falta, recorta las áreas centrales hasta entrar en el apetito de riesgo. Crea una versión nueva. **Aprobar** la congela.
-5. **Control**: cada mes, después del cierre del día 21, «Actualizar» compara lo real con la versión elegida y explica las variaciones. RR.HH. carga la dotación real para separar el efecto dotación del costo por persona.
+| Grupo | Pantallas | Qué resuelve |
+|---|---|---|
+| **Dirección** | Resumen para la Dirección | Una pantalla con el titular del mes, seis números con semáforo, lo mejor, lo peor y el riesgo, las decisiones pendientes y cinco gráficos con «cómo leerlo». |
+| **Presupuesto** | Resumen, Estados, Por entidad, Reglas de decisión, Riesgo, Supuestos, Versiones | Presupuesto integral mes a mes por entidad: resultados, situación patrimonial y flujo. Está optimizado por EVA dentro del apetito de riesgo, con topes de estructura, dotación, piso de precio y Monte Carlo. |
+| **Análisis** | Análisis por entidad | Consolidado o cualquier plaza, negocio o área: cascada hasta el EVA, a dónde va cada dólar (flujo), tres años de historia, cintas de ranking, composición del gasto, rubros, deudores y comparación entre entidades. |
+| **Tesorería** | Posición del día, Proyección, Sucursales, Conciliación, Planificación, Proyectado vs real | Posición por capas al saldo del mayor y proyección diaria a 6 meses, con la grilla plegable y la edición de partidas. **La proyección está en revisión** (ver más abajo). |
+| **Bancos** | Posición bancaria, Movimientos, Conciliación, Conexión y configuración | Saldos y movimientos por Interbanking (API), por extractos o por los extractos que Tesorería ya importa al ERP. Conciliación contra los libros con puente, sugerencias y asientos propuestos. |
+| **Granos y cobertura** | Mercado, Posiciones, Coberturas, Canje y cosecha | Ajustes de A3 Mercados (futuros, opciones y dólar futuro), posiciones del ERP valuadas a mercado, exposición, registro de coberturas, propuesta de cobertura y quintales de canje. |
+| **Cierre y reporting** | Cierre del mes, Control del presupuesto, Contabilidad, Caja y bancos, Sucursales y negocios, Indicadores de gestión, Operaciones | Lista de control del cierre con semáforo y reportes del mes contra el mes anterior, el año anterior y el presupuesto. Se exporta a Excel y como informe imprimible (`/reporting/informe?mes=AAAA-MM`). |
 
-## Pestañas
+Arriba están los **filtros globales**: versión del presupuesto, entidad o consolidado, escenario de venta (central, P10 o P90) y mes. Todos los gráficos tienen un solo eje y explican su composición al pasar el mouse. Hay modo claro y modo oscuro.
 
-| Pestaña | Qué muestra |
-|---|---|
-| Resumen | Indicadores del año, gráfico mes a mes, apetito de riesgo y límites operativos, valor de cada palanca |
-| Estados | Resultados, situación patrimonial, flujo de fondos (indirecto y directo) e indicadores por mes; presupuesto, real o diferencia |
-| Entidades | EVA de cada plaza y negocio (con su estructura central y su capital), tope de estructura fija, recorte y brecha estratégica; áreas con su estructura y dotación. Al tocar una fila: dotación por puesto y cada cuenta mes a mes |
-| Reglas de decisión | Precios, ventas, estructura, personal, escalones con disparador, crédito, inventario, proveedores, caja, financiamiento, dividendos y riesgo; piso de precio por plazo y grado |
-| Riesgo | Monte Carlo del año: los siete límites del apetito de riesgo y la distribución del EVA |
-| Supuestos | Todo lo editable |
-| Control | Qué pasó y por qué, puente de caja, capital de trabajo, desvíos por entidad y cuenta, margen (volumen, mezcla, margen), estructura (presupuesto flexible), dotación real |
-| Versiones | Alta, optimización, duplicado, aprobación, borrado e historial de cambios |
+## Cómo se actualiza
 
-**Excel** descarga el presupuesto completo (estados, entidades, detalle por cuenta y mes, dotación, reglas, piso de precios, apetito de riesgo, control y supuestos).
-
-## Cómo calcula
-
-- **Venta** por negocio y rubro = venta del ejercicio base × (1 + crecimiento) × estacionalidad (promedio de tres ejercicios) × escenario (central, P10 o P90 con el desvío histórico de ±14,6 %).
-- **Costo** = venta × (1 − margen del rubro); las palancas de precio por plazo y pedido mínimo suben el margen de las plazas.
-- **Estructura** de cada entidad: dotación × costo por persona (13 sueldos) + gastos fijos y escalones (USD por año) + variables (% de la venta de la entidad o total).
-- **Capital de trabajo**: días de cada mes calendario (promedio de tres ejercicios anclado al último cierre) × flujo de 12 meses. Respeta la estacionalidad de la campaña.
-- **Caja y deuda**: la deuda bancaria se toma o se cancela para sostener la caja mínima; impuesto devengado al 35 % y pagado en noviembre.
-- **EVA** = (EBIT + intereses cobrados a clientes) × (1 − 35 %) − WACC 18,29 % × capital operativo. Sin rentas de la macro.
-- **Tope de estructura fija** de cada negocio = el menor entre lo que sostiene el central con EVA ≥ 0 y el P10 sin pérdida. Recorte máximo de un año: 25 % del fijo; lo demás es decisión estratégica.
-- **Control**: margen = volumen + mezcla + margen; variable = volumen (presupuesto flexible) + gasto; fijo = gasto; sueldos = dotación + costo por persona; capital de trabajo = días + volumen.
+- **«Actualizar»** (Presupuesto, Análisis y Cierre): trae lo real de la base del ERP. Es de sólo lectura y tarda 3 a 5 minutos. El mes se da por cerrado alrededor del día 21 del mes siguiente; los meses abiertos se muestran como provisorios.
+- **Tesorería**: tiene su propio «Actualizar», la foto del día, que tarda alrededor de 1,5 minutos.
+- **Bancos**: con credenciales de Interbanking lee cada 30 minutos en horario bancario. Sin credenciales, importa extractos o usa los que están en el ERP.
+- **Granos**: los ajustes de A3 se bajan solos los días hábiles después de las 17:30, y también con su botón.
 
 ## Instalación en el servidor de DESAB
 
 ```bash
-cp env.example .env && nano .env      # host, usuario de SÓLO LECTURA, clave de la app
-docker compose up -d --build          # http://servidor:8790
-docker exec presupuesto-desab python servidor.py --actualizar   # primera foto de lo real
-docker exec presupuesto-desab python servidor.py --preparar     # presupuesto base y optimizado del ejercicio en curso
+cp env.example .env && nano .env          # base (usuario SÓLO SELECT), clave de la app y credenciales de integraciones
+docker compose up -d --build              # http://servidor:8790
+docker exec desab-gestion python servidor.py --actualizar   # primera foto de lo real
+docker exec desab-gestion python servidor.py --preparar     # presupuesto base y optimizado del ejercicio en curso
 ```
 
-En la PC de JPR: `iniciar.bat` (puerto 8790; «Actualizar» requiere VPN). El informe del entregable se regenera con `python informe.py <versión optimizada> <versión base>`.
+Todo lo editado se guarda en `./trabajo`, que hay que incluir en el backup: versiones, ajustes de tesorería, mapeo y conciliaciones bancarias, coberturas, histórico de A3 y foto de lo real.
+
+En la PC de JPR se arranca con `iniciar.bat`. Para «Actualizar» hace falta la VPN.
+
+## Variables de entorno
+
+| Variable | Para qué |
+|---|---|
+| `DESAB_DB_HOST`, `DESAB_DB_PORT`, `DESAB_DB_NAME`, `DESAB_DB_USER`, `DESAB_DB_PASSWORD` | Réplica MySQL `gestion`, sólo lectura |
+| `DESAB_APP_CLAVE`, `DESAB_APP_CLAVE_LECTURA` | Acceso: cada persona entra con su nombre y la clave; la de lectura sirve sólo para consultar |
+| `DESAB_DIR_TRABAJO` | Carpeta de datos (en Docker, `/trabajo`) |
+| `IB_CLIENT_ID`, `IB_CLIENT_SECRET`, `IB_CUSTOMER_ID`, `IB_SERVICE_URL` | Interbanking, plan «Información Financiera» (ver `bancos/LEEME.md`) |
+| `PRIMARY_USER`, `PRIMARY_PASSWORD`, `PRIMARY_ACCOUNT`, `PRIMARY_ENTORNO` | Tiempo real de A3 por la API Primary, con el usuario que da el agente ALyC (ver `granos/LEEME.md`) |
+| `DESAB_ACTUALIZAR_HORA` | Foto automática de tesorería, por ejemplo `07:30` |
+
+## Qué falta validar antes de usarlo para decidir
+
+1. **Proyección de tesorería.** Es la primera corrida real y da un saldo mínimo de −97 M USD, lo que no es razonable. Las causas son cinco:
+   - los proveedores vencidos se suponen pagados al 100 % en 10 días;
+   - deudores: 40,6 M en el detalle contra 111,7 M en el mayor;
+   - certificados de granos: 290 M en el detalle contra 0 en el mayor;
+   - cheques de terceros: 3,3 M contra 12,1 M;
+   - préstamos: el detalle trae 3 vencimientos contra 18,4 M en el mayor.
+
+   Además, la suma de saldos de `consultas.sql` toma toda la historia y duplicaría las aperturas desde 2017 (hallazgo del módulo Bancos). La posición del día sí es confiable. Se marca validada con `proyeccion_validada` en Parámetros.
+2. **Bancos.** Faltan las credenciales de Interbanking. Hay que confirmar con Tesorería la tabla de códigos de banco del ERP contra los del BCRA, las cuentas de contrapartida de las reglas y el saldo de Supervielle (−3.202 M de pesos), que puede ser un préstamo o un descubierto mal imputado.
+3. **Granos.** Con el área de Granos hay que confirmar tres cosas:
+   - qué documentos cuentan como compra con precio (la posición del acopio está calibrada con la cosecha 24/25, con un desvío de 1 % a 4,5 %);
+   - los tipos de operación 1, 2 y 3;
+   - si el canje se pacta en kilos fijos o en USD.
+
+   El tiempo real necesita el usuario Primary del agente.
+4. **Presupuesto.** RR.HH. tiene que cargar la dotación real (la base no tiene legajos) y Legales tiene que validar las indemnizaciones (10 sueldos por persona).
+5. **Contabilidad.** Desde julio de 2026 el balance tiene una diferencia de 15.111 USD: hay asientos que no balancean o cuentas fuera del plan. Hay que pedir el listado a Administración.
 
 ## Archivos
 
-| Archivo | Para qué |
+| Archivo o carpeta | Para qué |
 |---|---|
-| `extraer.py` | Consultas de sólo lectura a la base (ventas, resultados, saldos, deuda de clientes, vendedores, tipo de cambio) |
-| `base.py` | Lo real por entidad y mes: estado de resultados, situación patrimonial (conciliada con el motor de la consultoría) y flujo |
-| `motor.py` | El presupuesto: supuestos base, cálculo mensual integrado, EVA por entidad, Monte Carlo |
-| `optimizar.py` | Valor de palancas, topes de estructura, plan óptimo, piso de precio y reglas |
-| `control.py` | Presupuesto contra lo real y explicación de las variaciones |
-| `servidor.py`, `index.html` | La app (Starlette + ECharts local) |
-| `exportar.py`, `informe.py` | Excel y el informe del entregable |
-| `config.py` | Entidades, cuentas, criterios de reparto, WACC, caja mínima, línea y límites |
-
-## Supuestos a validar
-
-- **Dotación**: la base no tiene legajos; se estimó desde los sueldos y cargas a 2.400 USD/mes por persona. RR.HH. carga la real.
-- **Indemnizaciones** del ajuste: 10 sueldos por persona (validar con Legales).
-- **Combustibles**: 16 días de cobro (medidos), stock 0,2 M y 15 días de proveedores (supuesto).
-- **Mapa de cuentas**: el del ROIC por plaza, con los centros de distribución en Logística, el sueldo comercial con nombre de plaza en esa plaza y los rubros 2 (fertilizantes) y 3 (semillas) corregidos.
+| `servidor.py` | Arma la app: núcleo, rutas del presupuesto y módulos instalados (un módulo que falla no tumba la plataforma) |
+| `nucleo.py` | Configuración, acceso, SQLite por módulo, historial común y serialización |
+| `db.py` | Conexión READ ONLY con filtro de consultas |
+| `extraer.py`, `base.py` | Foto de lo real y estados por entidad (concilian con el motor de la consultoría) |
+| `motor.py`, `optimizar.py`, `control.py`, `ppto_servicio.py` | Presupuesto, optimizador y reglas, control contra lo real y servicio de versiones |
+| `analisis/`, `direccion/`, `reporting/` | Módulos de análisis, Dirección y cierre |
+| `tesoreria/`, `bancos/`, `granos/` | Módulos operativos (cada uno con su LEEME) |
+| `static/ui.js`, `static/app.css` | Librería común de pantalla y gráficos (cascada, barras, líneas con banda, dispersión, cintas, flujo y mapa) y sistema de diseño |
+| `static/vistas/*.js` | Pantallas de cada módulo |
+| `exportar.py`, `informe.py` | Excel del presupuesto e informe del entregable |

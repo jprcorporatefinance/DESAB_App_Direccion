@@ -501,10 +501,10 @@ def _resumen() -> dict:
         # Dirección y el cierre muestran la posición del día y marcan la proyección «en revisión» hasta que se valide
         "proyeccion_validada": bool(res["parametros"].get("proyeccion_validada", False)),
         "estado_cierre": "ok" if res["parametros"].get("proyeccion_validada", False) else "av",
-        "texto_cierre": (f"Posición neta {u(neta) / 1e6:,.2f} M USD (foto {res['fecha']}). " +
+        "texto_cierre": (f"Posición neta {f'{u(neta) / 1e6:,.2f}'.replace(',', 'X').replace('.', ',').replace('X', '.')} M USD (foto {res['fecha']}). " +
                          ("Proyección validada." if res["parametros"].get("proyeccion_validada", False) else
                           "La proyección a 6 meses está en revisión: proveedores vencidos, deudores, certificados y préstamos no "
-                          "concilian todavía con el mayor (ver tesoreria/LEEME.md).")).replace(",", "X").replace(".", ",").replace("X", "."),
+                          "concilian todavía con el mayor (ver tesoreria/LEEME.md).")),
         "notas": "Capas al saldo del mayor (cuentas en USD al TC de la foto). Proyección ponderada por probabilidad; "
                  "caja mínima: " + res["parametros"]["colchon_fuente"] + ".",
     }
