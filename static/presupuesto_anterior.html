@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Presupuesto DESAB</title>
+<script src="/static/echarts.min.js"></script>
+<style>
+:root{
+  color-scheme:light;
+  --bg:#f4f4f2; --surface:#fcfcfb; --surface-2:#f0efec; --line:#e2e1dc;
+  --text:#0b0b0b; --text-2:#52514e; --muted:#8a8984;
+  --s1:#2a78d6; --s2:#eb6834; --s3:#1baf7a; --s4:#eda100; --s5:#e87ba4; --s7:#6250d6; --s8:#e34948;
+  --pos:#0c7f3f; --neg:#c62f2f; --good:#0ca30c; --warning:#fab219; --critical:#d03b3b; --accent:#1c5cab;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark; --bg:#121211; --surface:#1a1a19; --surface-2:#262624; --line:#383835;
+    --text:#f0efec; --text-2:#c3c2b7; --muted:#8f8e86;
+    --s1:#3987e5; --s2:#d95926; --s3:#199e70; --s4:#c98500; --s5:#d55181; --s7:#9085e9; --s8:#e66767;
+    --pos:#4cc47f; --neg:#ef7a7a; --accent:#86b6ef;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark; --bg:#121211; --surface:#1a1a19; --surface-2:#262624; --line:#383835;
+  --text:#f0efec; --text-2:#c3c2b7; --muted:#8f8e86;
+  --s1:#3987e5; --s2:#d95926; --s3:#199e70; --s4:#c98500; --s5:#d55181; --s7:#9085e9; --s8:#e66767;
+  --pos:#4cc47f; --neg:#ef7a7a; --accent:#86b6ef;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{position:sticky;top:0;z-index:20;background:var(--surface);border-bottom:1px solid var(--line);padding:10px 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+header h1{font-size:17px;margin:0 8px 0 0;white-space:nowrap}
+header .meta{color:var(--text-2);font-size:12.5px}
+header .sp{flex:1}
+nav{display:flex;gap:2px;flex-wrap:wrap;padding:0 16px;background:var(--surface);border-bottom:1px solid var(--line);position:sticky;top:53px;z-index:19}
+nav button{background:none;border:0;border-bottom:2px solid transparent;padding:10px 12px;color:var(--text-2);font:inherit;cursor:pointer}
+nav button.on{color:var(--text);border-bottom-color:var(--accent);font-weight:600}
+main{padding:16px;max-width:1600px;margin:0 auto}
+.tab{display:none}.tab.on{display:block}
+button.b,select,input,textarea{font:inherit;color:var(--text);background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:6px 10px}
+button.b{cursor:pointer} button.b:hover{border-color:var(--accent)}
+button.b.pri{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+:root[data-theme="dark"] button.b.pri{color:#0b0b0b}
+button.b:disabled{opacity:.5;cursor:wait}
+input.n{width:92px;text-align:right;padding:3px 6px;font-variant-numeric:tabular-nums}
+input.s{width:64px;text-align:right;padding:3px 6px}
+.grid{display:grid;gap:14px}.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,560px),1fr))}
+.kpis{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));margin-bottom:14px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.kpi .l{color:var(--text-2);font-size:12.5px}.kpi .v{font-size:22px;font-weight:650;margin-top:2px;font-variant-numeric:tabular-nums}
+.kpi .s{color:var(--muted);font-size:12px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px;min-width:0;margin-bottom:14px}
+.card h2{font-size:15px;margin:0 0 2px}.card .sub{color:var(--text-2);font-size:12.5px;margin:0 0 10px}
+.tw{overflow:auto;max-width:100%}
+table{border-collapse:collapse;width:100%;font-size:12.5px;font-variant-numeric:tabular-nums}
+th,td{padding:4px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{position:sticky;top:0;background:var(--surface-2);text-align:right;font-weight:600;color:var(--text-2);z-index:1}
+th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:var(--surface);z-index:2}
+th:first-child{background:var(--surface-2);z-index:3}
+td{text-align:right}
+tr.tot td{font-weight:650;background:var(--surface-2)} tr.tot td:first-child{background:var(--surface-2)}
+tr.sec td{font-weight:650;color:var(--accent);background:var(--surface)}
+tr.clic{cursor:pointer} tr.clic:hover td{background:var(--surface-2)}
+td.txt{text-align:left;white-space:normal;max-width:520px;min-width:180px}
+main{overflow-x:hidden}
+.pos{color:var(--pos)}.neg{color:var(--neg)}.mut{color:var(--muted)}
+.chip{display:inline-block;border-radius:999px;padding:1px 9px;font-size:12px;font-weight:600}
+.chip.ok{background:color-mix(in srgb,var(--good) 18%,transparent);color:var(--pos)}
+.chip.no{background:color-mix(in srgb,var(--critical) 18%,transparent);color:var(--neg)}
+.chip.av{background:color-mix(in srgb,var(--warning) 25%,transparent);color:var(--text)}
+.chart{height:320px;width:100%}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.reglas{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr))}
+.regla{border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:8px;padding:10px 12px;background:var(--surface)}
+.regla .a{font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--accent);font-weight:700}
+.regla .r{font-weight:600;margin:3px 0}.regla .v{font-variant-numeric:tabular-nums;margin:4px 0}
+.regla .p{color:var(--text-2);font-size:12.5px}.regla .q{color:var(--muted);font-size:12px;margin-top:4px}
+ul.exp{margin:0;padding-left:18px} ul.exp li{margin:5px 0}
+.aviso{background:color-mix(in srgb,var(--warning) 18%,transparent);border:1px solid color-mix(in srgb,var(--warning) 50%,transparent);border-radius:8px;padding:8px 12px;margin:0 0 10px;font-size:13px}
+.err{background:color-mix(in srgb,var(--critical) 14%,transparent);border-color:color-mix(in srgb,var(--critical) 45%,transparent)}
+.pill{display:inline-flex;gap:2px;background:var(--surface-2);border-radius:8px;padding:2px}
+.pill button{border:0;background:none;padding:5px 10px;border-radius:6px;font:inherit;color:var(--text-2);cursor:pointer}
+.pill button.on{background:var(--surface);color:var(--text);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+details>summary{cursor:pointer;font-weight:600;margin:6px 0}
+.small{font-size:12px;color:var(--text-2)}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:8px 14px;border-radius:8px;display:none;z-index:50;max-width:90vw}
+@media (max-width:640px){main{padding:10px}.kpi .v{font-size:18px}nav{top:0;position:relative}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Presupuesto DESAB</h1>
+  <select id="selVersion" title="Versión del presupuesto"></select>
+  <span class="pill" id="pillEsc" title="Escenario de venta">
+    <button data-e="central" class="on">Central</button><button data-e="p10">Malo (P10)</button><button data-e="p90">Bueno (P90)</button>
+  </span>
+  <span class="meta" id="metaFoto"></span>
+  <span class="sp"></span>
+  <button class="b" id="btnExcel">Excel</button>
+  <button class="b pri" id="btnActualizar" title="Trae lo real de la base y recalcula el control">Actualizar</button>
+</header>
+<nav id="nav">
+  <button data-t="resumen" class="on">Resumen</button><button data-t="estados">Estados</button><button data-t="entidades">Entidades</button>
+  <button data-t="reglas">Reglas de decisión</button><button data-t="riesgo">Riesgo</button><button data-t="supuestos">Supuestos</button>
+  <button data-t="control">Control</button><button data-t="versiones">Versiones</button>
+</nav>
+<main>
+<div id="avisoGlobal"></div>
+
+<section class="tab on" id="t-resumen">
+  <div class="kpis" id="kpis"></div>
+  <div class="grid g2">
+    <div class="card"><h2>Mes a mes</h2><p class="sub">Venta y EBIT (barras) · caja y deuda bancaria al cierre (líneas), en millones de USD</p><div class="chart" id="chMes"></div></div>
+    <div class="card"><h2>Límites del año</h2><p class="sub">Apetito de riesgo (Monte Carlo) y límites operativos de cada mes</p><div id="limites"></div></div>
+  </div>
+  <div class="card"><h2>Estado de resultados del año</h2><p class="sub">USD · % sobre la venta</p><div class="tw" id="erAnual"></div></div>
+  <div class="card" id="cardPal"><h2>Valor de cada palanca</h2><p class="sub">Efecto de cada palanca sola, desde el primer mes que se puede decidir hoy</p><div class="tw" id="valPal"></div></div>
+</section>
+
+<section class="tab" id="t-estados">
+  <div class="row"><span class="pill" id="pillEst"><button data-s="er" class="on">Estado de resultados</button><button data-s="balance">Situación patrimonial</button><button data-s="flujo">Flujo de fondos</button><button data-s="indicadores">Indicadores</button></span>
+  <span class="pill" id="pillVista"><button data-v="ppto" class="on">Presupuesto</button><button data-v="real">Real</button><button data-v="var">Real − presupuesto</button></span>
+  <span class="small" id="estNota"></span></div>
+  <div class="card"><div class="tw" id="tablaEstado"></div></div>
+</section>
+
+<section class="tab" id="t-entidades">
+  <div class="card"><h2>Entidades</h2><p class="sub">Negocios con su estructura central repartida y su capital; áreas con su estructura propia. El tope de estructura fija es el menor entre lo que sostiene el escenario central con EVA ≥ 0 y el escenario malo sin pérdida. Tocá una fila para ver su presupuesto mes a mes.</p><div class="tw" id="tablaEnt"></div></div>
+  <div class="card" id="detEnt" style="display:none"></div>
+</section>
+
+<section class="tab" id="t-reglas">
+  <div class="card"><h2>Reglas de decisión</h2><p class="sub">Qué decidir hoy para que el año dé lo presupuestado: cada regla con su valor, su porqué, su responsable y cuándo se revisa.</p><div class="reglas" id="reglas"></div></div>
+  <div class="card"><h2>Piso de precio por plazo y grado de riesgo</h2><p class="sub" id="pisoNota"></p><div class="tw" id="piso"></div></div>
+</section>
+
+<section class="tab" id="t-riesgo">
+  <div class="row"><button class="b pri" id="btnMC">Correr Monte Carlo (300 futuros)</button><span class="small">Venta (factor común y propio de cada negocio, ±14,6 %), margen (±0,6 pp), días de cobro (±10 %) y de proveedores (±8 %).</span></div>
+  <div class="grid g2"><div class="card"><h2>Apetito de riesgo del año</h2><div id="mcLim"></div></div>
+  <div class="card"><h2>Distribución del EVA del año</h2><div class="chart" id="chMC"></div></div></div>
+</section>
+
+<section class="tab" id="t-supuestos">
+  <div class="row"><button class="b" id="btnPrevia">Recalcular (vista previa)</button><button class="b pri" id="btnGuardar">Guardar cambios</button><span class="small" id="supNota">Los cambios se ven en todas las pestañas con «Recalcular»; «Guardar» los deja en la versión.</span></div>
+  <div id="supEdit"></div>
+</section>
+
+<section class="tab" id="t-control">
+  <div id="ctrlAvisos"></div>
+  <div class="kpis" id="ctrlKpis"></div>
+  <div class="card"><h2>Qué pasó y por qué</h2><p class="sub">Variaciones explicadas de los meses cerrados (+ es mejor que el presupuesto)</p><ul class="exp" id="ctrlExp"></ul></div>
+  <div class="grid g2">
+    <div class="card"><h2>Puente de caja</h2><p class="sub">De la caja presupuestada a la real al último mes cerrado</p><div class="chart" id="chCaja"></div></div>
+    <div class="card"><h2>Capital de trabajo</h2><p class="sub">Efecto de los días y del volumen sobre la caja</p><div class="tw" id="ctrlCap"></div></div>
+  </div>
+  <div class="card"><h2>Por entidad y rubro de control</h2><p class="sub">Acumulado de los meses cerrados. Tocá una entidad para abrir sus cuentas.</p><div class="tw" id="ctrlEnt"></div></div>
+  <div class="grid g2">
+    <div class="card"><h2>Margen bruto: volumen, mezcla y margen</h2><div class="tw" id="ctrlMar"></div></div>
+    <div class="card"><h2>Estructura: presupuesto flexible</h2><div class="tw" id="ctrlEst"></div></div>
+  </div>
+  <div class="card"><h2>Dotación real</h2><p class="sub">La base no tiene legajos: RR.HH. carga las personas de cada entidad al cierre del mes y el control separa el efecto dotación del costo por persona.</p><div id="dotReal"></div></div>
+</section>
+
+<section class="tab" id="t-versiones">
+  <div class="card"><h2>Versiones</h2>
+    <div class="row">Ejercicio <input class="s" id="nvEj" placeholder="2027"> crecimiento <input class="s" id="nvCre" value="4,2"> % <input id="nvNom" placeholder="Nombre" style="width:240px"><button class="b pri" id="btnNuevo">Nuevo presupuesto desde lo real</button></div>
+    <div class="tw" id="tablaVer"></div></div>
+  <div class="card"><h2>Historial</h2><div class="tw" id="hist"></div></div>
+</section>
+</main>
+<div id="toast"></div>
+<script>
+"use strict";
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const nf0=new Intl.NumberFormat('es-AR',{maximumFractionDigits:0}), nf1=new Intl.NumberFormat('es-AR',{minimumFractionDigits:1,maximumFractionDigits:1}),
+      nf2=new Intl.NumberFormat('es-AR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const M=x=>x==null||isNaN(x)?'–':nf2.format(x/1e6), K=x=>x==null||isNaN(x)?'–':nf0.format(x/1e3), P=x=>x==null||isNaN(x)?'–':nf1.format(x*100)+' %';
+const cls=x=>x>0?'pos':x<0?'neg':'';
+const MES=['jul','ago','sep','oct','nov','dic','ene','feb','mar','abr','may','jun'];
+const mesTxt=ym=>{const m=+ym.slice(5,7);return ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'][m-1]+'-'+ym.slice(2,4)};
+let S={estado:null,vid:null,calc:null,esc:'central',ctrl:null,sup:null,vistaEst:'er',vistaVal:'ppto',editando:false};
+function toast(t,ms=3500){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',ms)}
+async function api(url,opt={}){const r=await fetch(url,{headers:{'Content-Type':'application/json'},...opt});let j;try{j=await r.json()}catch(e){throw new Error('Respuesta inválida ('+r.status+')')}if(!r.ok||j.error)throw new Error(j.error||r.status);return j}
+const col=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+function df2rows(df){ // {index:[meses], columns:[lineas], data:[[...]]} → {linea:[valores por mes]}
+  const o={};df.columns.forEach((c,j)=>o[c]=df.data.map(r=>r[j]));return o}
+const charts={};function chart(id){if(!charts[id]){charts[id]=echarts.init(document.getElementById(id));addEventListener('resize',()=>charts[id].resize())}return charts[id]}
+
+// ---------------------------------------------------------------- navegación
+$$('#nav button').forEach(b=>b.onclick=()=>{$$('#nav button').forEach(x=>x.classList.toggle('on',x===b));$$('.tab').forEach(t=>t.classList.toggle('on',t.id==='t-'+b.dataset.t));
+  if(b.dataset.t==='control')cargarControl();if(b.dataset.t==='versiones')pintarVersiones();if(b.dataset.t==='supuestos')cargarSupuestos();Object.values(charts).forEach(c=>c.resize())});
+$$('#pillEsc button').forEach(b=>b.onclick=()=>{$$('#pillEsc button').forEach(x=>x.classList.toggle('on',x===b));S.esc=b.dataset.e;cargarCalculo()});
+$$('#pillEst button').forEach(b=>b.onclick=()=>{$$('#pillEst button').forEach(x=>x.classList.toggle('on',x===b));S.vistaEst=b.dataset.s;pintarEstado()});
+$$('#pillVista button').forEach(b=>b.onclick=async()=>{$$('#pillVista button').forEach(x=>x.classList.toggle('on',x===b));S.vistaVal=b.dataset.v;if(b.dataset.v!=='ppto'&&!S.ctrl)await cargarControl(true);pintarEstado()});
+$('#selVersion').onchange=e=>{S.vid=+e.target.value;S.ctrl=null;S.sup=null;cargarCalculo();if($('#t-control').classList.contains('on'))cargarControl()};
+$('#btnExcel').onclick=()=>{if(S.vid)location.href='/api/excel/'+S.vid};
+
+// ---------------------------------------------------------------- estado y actualizar
+async function cargarEstado(){
+  const e=await api('/api/estado');S.estado=e;
+  const f=e.foto||{};$('#metaFoto').textContent=f.error?'Sin foto de lo real':`Real hasta ${f.hasta} · cerrado ${f.cerrado} · foto ${String(f.generado||'').replace('T',' ').slice(0,16)}`+(e.actualizando?' · actualizando: '+(e.paso||''):'')+(e.optimizando?' · optimizando la versión '+e.optimizando:'');
+  $('#btnActualizar').disabled=!!e.actualizando;
+  const sel=$('#selVersion');const prev=S.vid;sel.innerHTML=e.versiones.map(v=>`<option value="${v.id}">${v.id} · ${v.nombre}${v.estado==='aprobado'?' ✔':''}</option>`).join('');
+  if(!S.vid||!e.versiones.some(v=>v.id===S.vid)){const ap=e.versiones.find(v=>v.estado==='aprobado')||e.versiones.find(v=>v.optimizada)||e.versiones[0];S.vid=ap?ap.id:null}
+  sel.value=S.vid;$('#avisoGlobal').innerHTML=e.ultimo_error?`<div class="aviso err">${e.ultimo_error}</div>`:'';
+  return prev!==S.vid}
+$('#btnActualizar').onclick=async()=>{try{await api('/api/actualizar',{method:'POST'});toast('Leyendo la base: tarda 3 a 5 minutos. Podés seguir trabajando.');vigilar()}catch(e){toast(e.message)}};
+async function vigilar(){const t=setInterval(async()=>{await cargarEstado();if(!S.estado.actualizando&&!S.estado.optimizando){clearInterval(t);S.ctrl=null;toast('Listo.');cargarCalculo();if($('#t-control').classList.contains('on'))cargarControl()}},4000)}
+
+// ---------------------------------------------------------------- cálculo
+async function cargarCalculo(mc=false){
+  if(!S.vid){$('#kpis').innerHTML='<div class="aviso">No hay presupuestos: creá uno en Versiones.</div>';return}
+  try{S.calc=await api(`/api/calculo/${S.vid}?escenario=${S.esc}${mc?'&mc=1':''}`)}catch(e){$('#avisoGlobal').innerHTML=`<div class="aviso err">${e.message}</div>`;return}
+  pintarTodo()}
+function pintarTodo(){pintarResumen();pintarEstado();pintarEntidades();pintarReglas();pintarRiesgo()}
+
+function kpi(l,v,s,c=''){return `<div class="kpi"><div class="l">${l}</div><div class="v ${c}">${v}</div><div class="s">${s||''}</div></div>`}
+function pintarResumen(){
+  const c=S.calc,r=c.resumen,o=c.optimizacion;
+  $('#kpis').innerHTML=kpi('Venta',M(r.ventas)+' M',`EJ${String(c.meta.ej).slice(2)} · escenario ${S.esc}`)+kpi('Margen bruto',M(r.margen_bruto)+' M',P(r.margen_bruto/r.ventas)+' de la venta')
+   +kpi('Estructura total',M(r.estructura_total)+' M',P(r.estructura_total/r.ventas)+' de la venta')+kpi('EBIT',M(r.ebit)+' M',P(r.ebit/r.ventas),cls(r.ebit))
+   +kpi('EVA del año',M(r.eva)+' M',`capital medio ${M(r.capital_medio)} M`,cls(r.eva))+kpi('Resultado neto',M(r.resultado_neto)+' M','',cls(r.resultado_neto))
+   +kpi('Deuda bancaria máxima',M(r.deuda_max)+' M',`en ${mesTxt(r.mes_deuda_max)}`)+kpi('Dotación',nf0.format(r.dotacion),'personas (estimada: validar con RR.HH.)')
+   +(o&&o.optimo?kpi('P(EVA > 0)',P(o.optimo.mc.p_eva_pos),`base sin palancas ${P(o.base.mc.p_eva_pos)}`):'');
+  const er=df2rows(c.er),ms=c.meses.map(mesTxt),I=df2rows(c.indicadores),B=df2rows(c.balance);
+  chart('chMes').setOption({animation:false,tooltip:{trigger:'axis',valueFormatter:v=>nf2.format(v)+' M'},legend:{bottom:0,textStyle:{color:col('--text-2')}},grid:{left:44,right:44,top:16,bottom:46},
+    xAxis:{type:'category',data:ms,axisLabel:{color:col('--text-2')}},yAxis:[{type:'value',axisLabel:{color:col('--text-2')},splitLine:{lineStyle:{color:col('--line')}}},{type:'value',axisLabel:{color:col('--text-2')},splitLine:{show:false}}],
+    series:[{name:'Venta',type:'bar',data:er.Ventas.map(v=>v/1e6),itemStyle:{color:col('--s1')}},{name:'EBIT',type:'bar',yAxisIndex:1,data:er.EBIT.map(v=>v/1e6),itemStyle:{color:col('--s3')}},
+      {name:'Caja',type:'line',yAxisIndex:1,data:B.Disponibilidades.map(v=>v/1e6),itemStyle:{color:col('--s4')},symbolSize:5},{name:'Deuda bancaria',type:'line',yAxisIndex:1,data:B['Deudas financieras'].map(v=>v/1e6),itemStyle:{color:col('--s8')},symbolSize:5}]},true);
+  // límites
+  let h='<div class="tw"><table><tr><th>Límite</th><th>Valor</th><th>Tope</th><th></th></tr>';
+  const mc=c.mc;if(mc&&mc.limites)mc.limites.forEach(l=>{h+=`<tr><td class="txt">${l.txt}</td><td>${fmtU(l.valor,l.unidad)}</td><td>${l.sentido} ${fmtU(l.limite,l.unidad)}</td><td>${chip(l.dentro)}</td></tr>`});
+  c.operativos.forEach(l=>{const vs=l.valores,peor=l.sentido==='>='?Math.min(...vs):Math.max(...vs);h+=`<tr><td class="txt">${l.txt}</td><td>peor mes ${fmtU(peor,l.unidad)}</td><td>${l.sentido} ${fmtU(l.limite,l.unidad)}</td><td>${l.meses_fuera.length?`<span class="chip no">fuera ${l.meses_fuera.length} m</span>`:'<span class="chip ok">dentro</span>'}</td></tr>`});
+  $('#limites').innerHTML=h+'</table></div>'+(mc?'':'<p class="small">El apetito de riesgo se calcula en la pestaña Riesgo.</p>');
+  // ER anual
+  const tot=k=>er[k].reduce((a,b)=>a+b,0),V=tot('Ventas');
+  const fuertes=['Margen bruto','EBITDA','EBIT','Resultado neto','Estructura'];
+  $('#erAnual').innerHTML='<table><tr><th>Línea</th><th>USD</th><th>% venta</th></tr>'+c.er.columns.map(k=>`<tr class="${fuertes.includes(k)?'tot':''}"><td>${k}</td><td class="${cls(tot(k))}">${nf0.format(tot(k))}</td><td>${P(tot(k)/V)}</td></tr>`).join('')+'</table>';
+  // palancas
+  const vp=c.valor_palancas;$('#cardPal').style.display=vp?'':'none';
+  if(vp)$('#valPal').innerHTML='<table><tr><th>Palanca</th><th>Desde</th><th>Plazo</th><th>Δ EVA del año</th><th>Δ P(EVA>0)</th><th>Δ EVA P10</th><th>Δ deuda P90</th><th>Fuente</th></tr>'+
+    vp.map(p=>`<tr><td>${p.nombre}</td><td>${mesTxt(p.desde)}</td><td>${p.plazo_meses} m</td><td class="${cls(p.d_eva)}">${K(p.d_eva)} mil</td><td>${nf1.format(p.d_p_eva_pos*100)} pp</td><td class="${cls(p.d_eva_p10)}">${K(p.d_eva_p10)} mil</td><td class="${cls(-p.d_deuda_p90)}">${K(p.d_deuda_p90)} mil</td><td class="txt small">${p.fuente}</td></tr>`).join('')+'</table>'}
+const chip=ok=>ok?'<span class="chip ok">dentro</span>':'<span class="chip no">fuera</span>';
+function fmtU(v,u){if(v==null)return '–';return u==='pct'?P(v):u==='x'?nf2.format(v):M(v)+' M'}
+
+// ---------------------------------------------------------------- estados
+function pintarEstado(){
+  const c=S.calc;if(!c)return;const k=S.vistaEst,vv=S.vistaVal;
+  let src=c[k],titulo='';let real=null;
+  if(vv!=='ppto'){if(!S.ctrl||!S.ctrl[k]){$('#tablaEstado').innerHTML='<p class="small">El control no tiene esta vista.</p>';return}real=S.ctrl[k].real}
+  const p=df2rows(src),meses=c.meses;
+  const r=real?df2rows(real):null,rm=real?real.index:[];
+  const filas=src.columns;const esFlujo=k==='er'||k==='flujo';const fuertes=['Margen bruto','Estructura','EBITDA','EBIT','Resultado neto','Activo','Pasivo','Patrimonio neto','Flujo operativo','Flujo libre','Variación de caja','Caja al cierre'];
+  $('#estNota').textContent=vv==='ppto'?'USD':vv==='real'?`USD · real hasta ${S.ctrl.hasta} (meses abiertos provisorios: ${S.ctrl.abiertos.join(', ')||'ninguno'})`:'USD · + es mejor en ingresos y resultados';
+  let h='<table><tr><th>'+({er:'Estado de resultados',balance:'Situación patrimonial',flujo:'Flujo de fondos',indicadores:'Indicadores'}[k])+'</th>'+meses.map(m=>`<th>${mesTxt(m)}${S.ctrl&&S.ctrl.abiertos.includes(m)&&vv!=='ppto'?'*':''}</th>`).join('')+(esFlujo?'<th>Total</th>':'')+'</tr>';
+  filas.forEach(f=>{
+    const vals=meses.map((m,i)=>{const pv=p[f][i];if(vv==='ppto')return pv;const j=rm.indexOf(m);if(j<0||!r[f])return null;const rv=r[f][j];return vv==='real'?rv:rv-pv});
+    const tot=esFlujo&&f!=='Caja al cierre'?vals.reduce((a,b)=>a+(b||0),0):null;
+    const fmt=k==='indicadores'?(x=>x==null?'':Math.abs(x)<50?nf2.format(x):K(x)):(x=>x==null?'':nf0.format(x));
+    h+=`<tr class="${fuertes.includes(f)?'tot':''}"><td>${f}</td>`+vals.map(x=>`<td class="${vv==='var'?cls(x):''}">${fmt(x)}</td>`).join('')+(esFlujo?`<td>${tot==null?'':fmt(tot)}</td>`:'')+'</tr>'});
+  if(k==='flujo'&&vv==='ppto'&&c.flujo_directo){const d=df2rows(c.flujo_directo);h+='<tr class="sec"><td>Método directo</td>'+meses.map(()=>'<td></td>').join('')+'<td></td></tr>';
+    Object.keys(d).forEach(f=>{h+=`<tr><td>${f}</td>`+d[f].map(x=>`<td>${nf0.format(x)}</td>`).join('')+`<td>${nf0.format(d[f].reduce((a,b)=>a+b,0))}</td></tr>`})}
+  $('#tablaEstado').innerHTML=h+'</table>'}
+
+// ---------------------------------------------------------------- entidades
+function pintarEntidades(){
+  const c=S.calc,ent=c.entidades,topes={};(c.topes||[]).forEach(t=>topes[t.entidad]=t);
+  const neg=ent.filter(e=>e.tipo!=='area'),ar=ent.filter(e=>e.tipo==='area');
+  let h='<table><tr><th>Negocio</th><th>Venta</th><th>Margen bruto</th><th>Contribución</th><th>Estructura central</th><th>EBIT</th><th>Capital</th><th>ROIC</th><th>EVA</th><th>Dotación</th><th>Fijo propio</th><th>Tope fijo</th><th>Exceso</th><th>Brecha estratégica</th></tr>';
+  neg.forEach(e=>{const t=topes[e.entidad]||{};h+=`<tr class="clic" data-e="${e.entidad}"><td>${e.entidad}</td><td>${K(e.ventas)}</td><td>${K(e.margen_bruto)}</td><td>${K(e.contribucion)}</td><td>${K(e.estructura_central)}</td><td class="${cls(e.ebit)}">${K(e.ebit)}</td><td>${K(e.capital)}</td><td>${e.roic==null?'–':P(e.roic)}</td><td class="${cls(e.eva)}">${K(e.eva)}</td><td>${e.dotacion}</td><td>${K(e.fijo_propio)}</td><td>${K(t.tope)}</td><td class="${t.exceso>0?'neg':''}">${K(t.exceso)}</td><td class="${t.brecha_estrategica>0?'neg':''}">${K(t.brecha_estrategica)}</td></tr>`});
+  const tn=k=>neg.reduce((a,e)=>a+(e[k]||0),0);
+  h+=`<tr class="tot"><td>Total negocios</td><td>${K(tn('ventas'))}</td><td>${K(tn('margen_bruto'))}</td><td>${K(tn('contribucion'))}</td><td>${K(tn('estructura_central'))}</td><td>${K(tn('ebit'))}</td><td>${K(tn('capital'))}</td><td></td><td class="${cls(tn('eva'))}">${K(tn('eva'))}</td><td>${tn('dotacion')}</td><td>${K(tn('fijo_propio'))}</td><td></td><td></td><td></td></tr></table>`;
+  h+='<p class="small">Miles de USD. El EVA por negocio suma los intereses cobrados a sus clientes y usa el capital propio (deudores) más el repartido (inventario y proveedores por el costo de insumos; el resto por la venta), promedio del año. El EVA consolidado cobra el capital del mes anterior: por eso la suma de los negocios difiere un poco del total.</p>';
+  h+='<table><tr><th>Área central</th><th>Criterio de reparto</th><th>Estructura propia</th><th>Fijo</th><th>Variable</th><th>Dotación</th><th>Recorte</th><th>Personas a reducir</th></tr>';
+  ar.forEach(e=>{const t=topes[e.entidad]||{};h+=`<tr class="clic" data-e="${e.entidad}"><td>${e.entidad}</td><td class="txt">${e.criterio||''}</td><td>${K(e.estructura_propia)}</td><td>${K(e.fijo_propio)}</td><td>${K(e.variable_propio)}</td><td>${e.dotacion}</td><td>${K(t.exceso)}</td><td>${t.personas_menos||0}</td></tr>`});
+  $('#tablaEnt').innerHTML=h+'</table>';
+  $$('#tablaEnt tr.clic').forEach(tr=>tr.onclick=()=>detalleEntidad(tr.dataset.e))}
+async function detalleEntidad(e){
+  const d=await api(`/api/entidad/${S.vid}/${encodeURIComponent(e)}`);const box=$('#detEnt');box.style.display='';
+  const ms=d.meses.map(mesTxt);let h=`<h2>${e}</h2><p class="sub">${d.tipo==='area'?'Área central · se reparte por '+(d.criterio||''):'Negocio'}${d.vendedores_erp?` · ${d.vendedores_erp} vendedores facturan en el ERP`:''}</p>`;
+  if(d.dotacion.length)h+='<table><tr><th>Puesto</th><th>Personas</th><th>Costo por persona (USD/mes)</th><th>Costo anual (13 sueldos)</th><th>Fuente</th></tr>'+d.dotacion.map(x=>`<tr><td>${x.puesto}</td><td>${x.personas}</td><td>${nf0.format(x.costo_mes)}</td><td>${nf0.format(x.personas*x.costo_mes*13)}</td><td class="txt small">${x.fuente||''}</td></tr>`).join('')+'</table>';
+  if(d.ajuste)h+=`<div class="aviso">Ajuste al tope: ${K(d.ajuste.monto_anual)} mil USD por año desde ${mesTxt(d.ajuste.desde)} (${d.ajuste.personas} personas; indemnizaciones estimadas ${K(d.ajuste.costo_salida)} mil USD una vez).</div>`;
+  const grupos={};d.filas.forEach(f=>(grupos[f.grupo]=grupos[f.grupo]||[]).push(f));
+  h+='<div class="tw"><table><tr><th>Grupo · detalle</th>'+ms.map(m=>`<th>${m}</th>`).join('')+'<th>Total</th></tr>';
+  Object.entries(grupos).forEach(([g,fs])=>{const sm=d.meses.map((_,i)=>fs.reduce((a,f)=>a+f.meses[i],0)),st=sm.reduce((a,b)=>a+b,0);
+    h+=`<tr class="tot"><td>${g}</td>`+sm.map(x=>`<td>${nf0.format(x)}</td>`).join('')+`<td>${nf0.format(st)}</td></tr>`;
+    fs.slice(0,60).forEach(f=>{h+=`<tr><td>&nbsp;&nbsp;${f.detalle}${f.cuenta?` <span class="mut">${f.cuenta}</span>`:''}</td>`+f.meses.map(x=>`<td>${x?nf0.format(x):''}</td>`).join('')+`<td>${nf0.format(f.total)}</td></tr>`});
+    if(fs.length>60)h+=`<tr><td class="mut">… ${fs.length-60} líneas más (ver Excel)</td></tr>`});
+  h+='</table></div>';
+  if(d.dias_cobro)h+='<p class="small">Días de cobro presupuestados por mes: '+d.dias_cobro.map((x,i)=>`${MES[i]} ${nf0.format(x)}`).join(' · ')+'</p>';
+  box.innerHTML=h;box.scrollIntoView({behavior:'smooth'})}
+
+// ---------------------------------------------------------------- reglas
+function pintarReglas(){
+  const c=S.calc;$('#reglas').innerHTML=c.reglas.map(r=>`<div class="regla"><div class="a">${r.ambito}</div><div class="r">${r.regla}</div><div class="v">${r.valor}</div><div class="p">${r.por_que}</div><div class="q">${r.responsable} · revisión: ${r.revision}</div></div>`).join('');
+  const pp=c.piso_partes;$('#pisoNota').textContent=`Margen mínimo sobre la venta = variable ${P(pp.variable)} + fijo ${P(pp.fijo)} − bonificaciones y recuperos ${P(pp.bonif)} + costo del stock ${P(pp.stock)} + WACC × días ÷ 365 + mora del grado × 23 %. Por debajo, la venta destruye valor.`;
+  $('#piso').innerHTML='<table><tr><th>Plazo (días)</th><th>Grado A</th><th>Grado B</th><th>Grado C</th><th>Grado D</th></tr>'+c.piso_precio.map(r=>`<tr><td>${r.plazo_dias===0?'Contado':r.plazo_dias}</td><td>${P(r.grado_A)}</td><td>${P(r.grado_B)}</td><td>${P(r.grado_C)}</td><td>${P(r.grado_D)}</td></tr>`).join('')+'</table>'}
+
+// ---------------------------------------------------------------- riesgo
+function pintarRiesgo(){
+  const mc=S.calc.mc;if(!mc){$('#mcLim').innerHTML='<p class="small">Tocá «Correr Monte Carlo».</p>';return}
+  $('#mcLim').innerHTML=`<p class="small">${mc.n} futuros · ${mc.dentro} de ${mc.limites.length} límites dentro · venta P10 ${M(mc.ventas_p10)} M, P90 ${M(mc.ventas_p90)} M</p><table><tr><th>Límite</th><th>Valor</th><th>Tope</th><th></th></tr>`+mc.limites.map(l=>`<tr><td class="txt">${l.txt}</td><td>${fmtU(l.valor,l.unidad)}</td><td>${l.sentido} ${fmtU(l.limite,l.unidad)}</td><td>${chip(l.dentro)}</td></tr>`).join('')+'</table>';
+  const [cnt,edges]=mc.hist_eva;const x=cnt.map((_,i)=>(edges[i]+edges[i+1])/2e6);
+  chart('chMC').setOption({animation:false,tooltip:{trigger:'axis'},grid:{left:40,right:16,top:16,bottom:36},xAxis:{type:'category',data:x.map(v=>nf2.format(v)),name:'M USD',nameLocation:'middle',nameGap:24,axisLabel:{color:col('--text-2')}},yAxis:{type:'value',axisLabel:{color:col('--text-2')},splitLine:{lineStyle:{color:col('--line')}}},
+    series:[{type:'bar',data:cnt.map((v,i)=>({value:v,itemStyle:{color:x[i]<0?col('--s8'):col('--s3')}})),barCategoryGap:'5%'}]},true)}
+$('#btnMC').onclick=async()=>{$('#btnMC').disabled=true;try{await cargarCalculo(true)}finally{$('#btnMC').disabled=false}};
+
+// ---------------------------------------------------------------- supuestos (edición)
+async function cargarSupuestos(){if(!S.vid)return;const v=await api('/api/version/'+S.vid);S.sup=v.supuestos;S.supEstado=v.estado;pintarSupuestos()}
+const pc=x=>nf1.format(x*100);const rd=s=>{const v=parseFloat(String(s).replace(/\./g,'').replace(',','.'));return isNaN(v)?0:v};
+function pintarSupuestos(){
+  const s=S.sup;let h='';
+  if(S.supEstado==='aprobado')h+='<div class="aviso">Versión aprobada: para cambiarla, duplicala en Versiones.</div>';
+  h+=`<div class="card"><h2>Escenario y finanzas</h2><div class="row">Desvío de la venta <input class="s" data-p="sd_ventas" data-k="pct" value="${pc(s.sd_ventas)}"> % · Cambio en USD de los gastos en pesos <input class="s" data-p="deriva_usd_pesos" data-k="pct" value="${pc(s.deriva_usd_pesos)}"> % anual</div>
+   <div class="row">WACC <input class="s" data-p="finanzas.wacc" data-k="pct" value="${pc(s.finanzas.wacc)}"> % · Tasa de la deuda <input class="s" data-p="finanzas.tasa_deuda" data-k="pct" value="${pc(s.finanzas.tasa_deuda)}"> % · Caja mínima <input class="n" data-p="finanzas.caja_minima" value="${nf0.format(s.finanzas.caja_minima)}"> · Línea <input class="n" data-p="finanzas.linea" value="${nf0.format(s.finanzas.linea)}"> · Dividendos <input class="n" data-p="finanzas.dividendos" value="${nf0.format(s.finanzas.dividendos)}"> · Diferencia de cambio <input class="n" data-p="finanzas.diferencia_cambio_anual" value="${nf0.format(s.finanzas.diferencia_cambio_anual)}"> USD/año</div><p class="small">${s.finanzas.nota||''}</p></div>`;
+  h+='<div class="card"><h2>Palancas</h2><div class="tw"><table><tr><th>Palanca</th><th>Intensidad (0 a 1)</th><th>Desde (AAAA-MM)</th><th>Efecto pleno</th><th>Plazo</th></tr>';
+  Object.entries(S.calc?Object.fromEntries(S.calc.palancas.map(p=>[p.id,p])):{}).forEach(([id,p])=>{const q=(s.palancas||{})[id]||{};h+=`<tr><td>${p.nombre}</td><td><input class="s" data-pal="${id}" data-f="intensidad" value="${nf2.format(q.intensidad||0)}"></td><td><input class="s" style="width:90px" data-pal="${id}" data-f="desde" value="${q.desde||''}"></td><td>${nf0.format(p.efecto)} ${p.unidad}</td><td>${p.plazo} m</td></tr>`});
+  h+='</table></div></div>';
+  h+='<div class="card"><h2>Venta y margen por negocio y rubro</h2><p class="sub">Venta base = último ejercicio real. El margen es sobre la venta.</p><div class="tw"><table><tr><th>Negocio · rubro</th><th>Venta base</th><th>Crecimiento %</th><th>Margen %</th><th>Venta presupuestada</th></tr>';
+  Object.entries(s.negocios).forEach(([e,n])=>{Object.entries(n.rubros).forEach(([r,rr])=>{h+=`<tr><td>${e} · ${r}</td><td><input class="n" data-neg="${e}" data-rub="${r}" data-f="venta" value="${nf0.format(rr.venta)}"></td><td><input class="s" data-neg="${e}" data-rub="${r}" data-f="crecimiento" value="${pc(rr.crecimiento)}"></td><td><input class="s" data-neg="${e}" data-rub="${r}" data-f="margen" value="${pc(rr.margen)}"></td><td>${nf0.format(rr.venta*(1+rr.crecimiento))}</td></tr>`})});
+  h+='</table></div></div>';
+  h+='<div class="card"><h2>Capital de trabajo: días de cada mes</h2><p class="sub">'+(s.capital_trabajo.nota||'')+'</p><div class="tw"><table><tr><th>Días</th>'+MES.map(m=>`<th>${m}</th>`).join('')+'</tr>';
+  [['dias_inventario','Inventario'],['dias_proveedores','Proveedores']].forEach(([k,t])=>{h+=`<tr><td>${t}</td>`+s.capital_trabajo[k].map((x,i)=>`<td><input class="s" data-ct="${k}" data-i="${i}" value="${nf0.format(x)}"></td>`).join('')+'</tr>'});
+  Object.entries(s.negocios).forEach(([e,n])=>{h+=`<tr><td>Cobro · ${e}</td>`+n.dias_cobro.map((x,i)=>`<td><input class="s" data-dc="${e}" data-i="${i}" value="${nf0.format(x)}"></td>`).join('')+'</tr>'});
+  h+='</table></div></div>';
+  h+='<div class="card"><h2>Estructura y dotación por entidad</h2><p class="sub">Fijos y escalones en USD por año; variables en % de la venta (de la entidad o total). La dotación es una estimación: cargá la de RR.HH.</p>';
+  Object.entries(s.estructura).forEach(([e,es])=>{
+    h+=`<details><summary>${e} · ${es.dotacion.reduce((a,d)=>a+d.personas,0)} personas · ${es.lineas.length} cuentas</summary><div class="tw"><table><tr><th>Puesto / cuenta</th><th>Tipo</th><th>Personas</th><th>Costo/mes</th><th>Anual (USD)</th><th>% de la venta</th><th>Real base</th></tr>`;
+    es.dotacion.forEach((d,i)=>{h+=`<tr><td>${d.puesto}</td><td>dotación</td><td><input class="s" data-dot="${e}" data-i="${i}" data-f="personas" value="${d.personas}"></td><td><input class="n" data-dot="${e}" data-i="${i}" data-f="costo_mes" value="${nf0.format(d.costo_mes)}"></td><td>${nf0.format(d.personas*d.costo_mes*13)}</td><td></td><td></td></tr>`});
+    es.lineas.forEach((l,i)=>{h+=`<tr><td>${l.detalle} <span class="mut">${l.cuenta}</span></td><td>${l.tipo}</td><td></td><td></td><td>${l.tipo!=='variable'?`<input class="n" data-lin="${e}" data-i="${i}" data-f="anual" value="${nf0.format(l.anual)}">`:''}</td><td>${l.tipo==='variable'?`<input class="s" data-lin="${e}" data-i="${i}" data-f="pct" value="${nf2.format(l.pct*100)}">`:''}</td><td>${nf0.format(l.real_base)}</td></tr>`});
+    h+='</table></div></details>'});
+  h+='</div>';$('#supEdit').innerHTML=h}
+function leerSupuestos(){
+  const s=JSON.parse(JSON.stringify(S.sup));
+  $$('#supEdit input[data-p]').forEach(i=>{const path=i.dataset.p.split('.'),v=i.dataset.k==='pct'?rd(i.value)/100:rd(i.value);let o=s;path.slice(0,-1).forEach(k=>o=o[k]);o[path.at(-1)]=v});
+  s.palancas=s.palancas||{};$$('#supEdit input[data-pal]').forEach(i=>{const p=s.palancas[i.dataset.pal]=s.palancas[i.dataset.pal]||{};p[i.dataset.f]=i.dataset.f==='desde'?(i.value||null):rd(i.value)});
+  $$('#supEdit input[data-neg]').forEach(i=>{const r=s.negocios[i.dataset.neg].rubros[i.dataset.rub];r[i.dataset.f]=i.dataset.f==='venta'?rd(i.value):rd(i.value)/100});
+  $$('#supEdit input[data-ct]').forEach(i=>s.capital_trabajo[i.dataset.ct][+i.dataset.i]=rd(i.value));
+  $$('#supEdit input[data-dc]').forEach(i=>s.negocios[i.dataset.dc].dias_cobro[+i.dataset.i]=rd(i.value));
+  $$('#supEdit input[data-dot]').forEach(i=>s.estructura[i.dataset.dot].dotacion[+i.dataset.i][i.dataset.f]=rd(i.value));
+  $$('#supEdit input[data-lin]').forEach(i=>{const l=s.estructura[i.dataset.lin].lineas[+i.dataset.i];l[i.dataset.f]=i.dataset.f==='pct'?rd(i.value)/100:rd(i.value)});
+  return s}
+$('#btnPrevia').onclick=async()=>{try{const s=leerSupuestos();s.escenario=S.esc;const r=await api('/api/previa',{method:'POST',body:JSON.stringify({supuestos:s})});r.mc=null;r.valor_palancas=S.calc.valor_palancas;r.optimizacion=S.calc.optimizacion;S.calc=r;pintarTodo();toast('Vista previa recalculada (sin guardar).')}catch(e){toast(e.message)}};
+$('#btnGuardar').onclick=async()=>{try{const motivo=prompt('Motivo del cambio (queda en el historial):','');if(motivo===null)return;await api('/api/version/'+S.vid,{method:'POST',body:JSON.stringify({supuestos:leerSupuestos(),motivo})});toast('Guardado.');S.sup=null;await cargarCalculo();cargarSupuestos()}catch(e){toast(e.message)}};
+
+// ---------------------------------------------------------------- control
+async function cargarControl(silencio=false){
+  if(!S.vid)return;if(!silencio)$('#ctrlExp').innerHTML='<li class="mut">Calculando el control…</li>';
+  try{S.ctrl=await api('/api/control/'+S.vid)}catch(e){$('#ctrlAvisos').innerHTML=`<div class="aviso err">${e.message}</div>`;return}
+  pintarControl()}
+function pintarControl(){
+  const c=S.ctrl;$('#ctrlAvisos').innerHTML=(c.aviso?`<div class="aviso">${c.aviso}</div>`:'')+c.calidad.map(a=>`<div class="aviso">${a}</div>`).join('');
+  const er=c.er,cer=c.cerrados;
+  if(cer.length){const p=df2rows(er.ppto),r=df2rows(er.real),ip=er.ppto.index,ir=er.real.index;const sum=(d,ix,k)=>cer.reduce((a,m)=>a+(d[k][ix.indexOf(m)]||0),0);
+    const vP=sum(p,ip,'Ventas'),vR=sum(r,ir,'Ventas'),eP=sum(p,ip,'EBIT'),eR=sum(r,ir,'EBIT');
+    $('#ctrlKpis').innerHTML=kpi(`Venta ${mesTxt(cer[0])} a ${mesTxt(cer.at(-1))}`,M(vR)+' M',`presupuesto ${M(vP)} M · ${P(vR/vP-1)}`,cls(vR-vP))+kpi('EBIT acumulado',M(eR)+' M',`presupuesto ${M(eP)} M`,cls(eR-eP))
+      +(c.eva&&c.eva.eva_real!=null?kpi('EVA acumulado',M(c.eva.eva_real)+' M',`presupuesto ${M(c.eva.eva_ppto)} M`,cls(c.eva.eva_real-c.eva.eva_ppto)):'')
+      +(c.estimado&&c.estimado.er?kpi('Estimado de cierre: EBIT',M(c.estimado.er.EBIT)+' M',`presupuesto ${M(c.estimado.ppto.EBIT)} M · cumplimiento de venta ${P(c.estimado.cumplimiento)}`,cls(c.estimado.er.EBIT-c.estimado.ppto.EBIT)):'')}
+  $('#ctrlExp').innerHTML=c.explicacion.map(x=>`<li>${x.texto}</li>`).join('');
+  // puente de caja
+  if(c.caja.length){let acc=0;const nombres=c.caja.map(x=>x.paso),base=[],val=[];c.caja.forEach((x,i)=>{if(i===0||i===c.caja.length-1){base.push(0);val.push(x.usd/1e6);acc=x.usd/1e6}else{const v=x.usd/1e6;base.push(v>=0?acc:acc+v);val.push(Math.abs(v));acc+=v}});
+    chart('chCaja').setOption({animation:false,grid:{left:44,right:10,top:10,bottom:110},tooltip:{trigger:'axis',formatter:ps=>{const i=ps[0].dataIndex;return nombres[i]+': '+nf2.format(c.caja[i].usd/1e6)+' M'}},
+      xAxis:{type:'category',data:nombres,axisLabel:{rotate:40,color:col('--text-2'),fontSize:11}},yAxis:{type:'value',axisLabel:{color:col('--text-2')},splitLine:{lineStyle:{color:col('--line')}}},
+      series:[{type:'bar',stack:'a',data:base,itemStyle:{color:'transparent'}},{type:'bar',stack:'a',data:val.map((v,i)=>({value:v,itemStyle:{color:i===0||i===val.length-1?col('--s1'):c.caja[i].usd>=0?col('--s3'):col('--s8')}}))}]},true)}
+  $('#ctrlCap').innerHTML=c.capital.length?'<table><tr><th>Rubro</th><th>Presupuesto</th><th>Real</th><th>Días ppto</th><th>Días real</th><th>Efecto días</th><th>Efecto volumen</th><th>Efecto en caja</th></tr>'+c.capital.map(r=>`<tr><td>${r.rubro}</td><td>${M(r.ppto)}</td><td>${M(r.real)}</td><td>${nf0.format(r.dias_ppto)}</td><td>${nf0.format(r.dias_real)}</td><td>${M(r.efecto_dias)}</td><td>${M(r.efecto_volumen)}</td><td class="${cls(r.efecto_caja)}">${M(r.efecto_caja)}</td></tr>`).join('')+'</table><p class="small">Millones de USD.</p>':'';
+  // entidad × grupo
+  const eg={};c.entidad_grupo.forEach(r=>{(eg[r.entidad]=eg[r.entidad]||[]).push(r)});
+  let h='<table><tr><th>Entidad · rubro de control</th><th>Presupuesto</th><th>Real</th><th>Variación</th><th>%</th></tr>';
+  Object.entries(eg).sort((a,b)=>Math.abs(b[1].reduce((s,r)=>s+r.var,0))-Math.abs(a[1].reduce((s,r)=>s+r.var,0))).forEach(([e,rs])=>{const tp=rs.reduce((s,r)=>s+r.ppto,0),tr=rs.reduce((s,r)=>s+r.real,0);
+    h+=`<tr class="tot clic" data-e="${e}"><td>▸ ${e}</td><td>${K(tp)}</td><td>${K(tr)}</td><td class="${cls(tr-tp)}">${K(tr-tp)}</td><td></td></tr>`;
+    rs.forEach(r=>{h+=`<tr class="det" data-p="${e}" style="display:none"><td>&nbsp;&nbsp;${r.grupo}</td><td>${K(r.ppto)}</td><td>${K(r.real)}</td><td class="${cls(r.var)}">${K(r.var)}</td><td>${r.var_pct==null?'':P(r.var_pct)}</td></tr>`;
+      c.cuentas.filter(x=>x.entidad===e&&x.grupo===r.grupo).sort((a,b)=>Math.abs(b.var)-Math.abs(a.var)).slice(0,8).forEach(x=>{h+=`<tr class="det" data-p="${e}" style="display:none"><td class="mut">&nbsp;&nbsp;&nbsp;&nbsp;${x.sub} ${x.cuenta||''}</td><td>${K(x.ppto)}</td><td>${K(x.real)}</td><td class="${cls(x.var)}">${K(x.var)}</td><td></td></tr>`})})});
+  $('#ctrlEnt').innerHTML=h+'</table><p class="small">Miles de USD, signo de resultado.</p>';
+  $$('#ctrlEnt tr.clic').forEach(tr=>tr.onclick=()=>{const on=tr.firstChild.textContent.startsWith('▸');tr.firstChild.textContent=(on?'▾ ':'▸ ')+tr.dataset.e;$$(`#ctrlEnt tr.det`).filter(x=>x.dataset.p===tr.dataset.e).forEach(x=>x.style.display=on?'':'none')});
+  $('#ctrlMar').innerHTML=c.margen.length?'<table><tr><th>Negocio</th><th>Venta ppto</th><th>Venta real</th><th>Volumen</th><th>Mezcla</th><th>Margen</th><th>Margen % ppto</th><th>Margen % real</th></tr>'+c.margen.map(r=>`<tr><td>${r.entidad}</td><td>${K(r.ventas_ppto)}</td><td>${K(r.ventas_real)}</td><td class="${cls(r.efecto_volumen)}">${K(r.efecto_volumen)}</td><td class="${cls(r.efecto_mezcla)}">${K(r.efecto_mezcla)}</td><td class="${cls(r.efecto_margen)}">${K(r.efecto_margen)}</td><td>${P(r.margen_pct_ppto)}</td><td>${P(r.margen_pct_real)}</td></tr>`).join('')+'</table>':'';
+  $('#ctrlEst').innerHTML=c.estructura.length?'<table><tr><th>Entidad</th><th>Sueldos</th><th>Fijo</th><th>Variable: volumen</th><th>Variable: gasto</th><th>Dotación ppto</th><th>Dotación real</th></tr>'+c.estructura.filter(r=>Math.abs(r.efecto_sueldos)+Math.abs(r.efecto_gasto_fijo)+Math.abs(r.efecto_gasto_variable)>1000).map(r=>`<tr><td>${r.entidad}</td><td class="${cls(r.efecto_sueldos)}">${K(r.efecto_sueldos)}</td><td class="${cls(r.efecto_gasto_fijo)}">${K(r.efecto_gasto_fijo)}</td><td class="${cls(r.efecto_volumen_variable)}">${K(r.efecto_volumen_variable)}</td><td class="${cls(r.efecto_gasto_variable)}">${K(r.efecto_gasto_variable)}</td><td>${r.dotacion_ppto||''}</td><td>${r.dotacion_real==null?'–':nf0.format(r.dotacion_real)}</td></tr>`).join('')+'</table><p class="small">Miles de USD; + es menos gasto que el presupuesto.</p>':'';
+  pintarDotReal()}
+async function pintarDotReal(){
+  const d=(await api('/api/dotacion')).dotacion,c=S.ctrl,meses=c.cerrados.length?c.cerrados:c.meses.slice(0,1);const ents=S.calc.entidades.filter(e=>e.dotacion>0).map(e=>e.entidad);
+  let h='<div class="tw"><table><tr><th>Entidad</th><th>Presupuesto</th>'+meses.map(m=>`<th>${mesTxt(m)}</th>`).join('')+'</tr>';
+  ents.forEach(e=>{const pr=S.calc.entidades.find(x=>x.entidad===e).dotacion;h+=`<tr><td>${e}</td><td>${pr}</td>`+meses.map(m=>`<td><input class="s" data-dr="${e}" data-m="${m}" value="${(d[m]||{})[e]??''}"></td>`).join('')+'</tr>'});
+  $('#dotReal').innerHTML=h+'</table></div><button class="b" id="btnDot">Guardar dotación real</button>';
+  $('#btnDot').onclick=async()=>{const filas=$$('#dotReal input').filter(i=>i.value!=='').map(i=>({entidad:i.dataset.dr,ym:i.dataset.m,personas:rd(i.value)}));await api('/api/dotacion',{method:'POST',body:JSON.stringify({filas})});toast('Dotación guardada.');cargarControl(true)}}
+
+// ---------------------------------------------------------------- versiones
+async function pintarVersiones(){
+  await cargarEstado();const vs=S.estado.versiones;
+  $('#tablaVer').innerHTML='<table><tr><th>Versión</th><th>EJ</th><th>Estado</th><th>Creada</th><th>Autor</th><th>Modificada</th><th>Acciones</th></tr>'+vs.map(v=>`<tr><td>${v.id} · ${v.nombre}</td><td>${v.ej}</td><td>${v.estado==='aprobado'?'<span class="chip ok">aprobado</span>':'<span class="chip av">borrador</span>'}</td><td>${(v.creado||'').replace('T',' ').slice(0,16)}</td><td>${v.autor||''}</td><td>${(v.modificado||'').replace('T',' ').slice(0,16)}</td>
+    <td style="text-align:left"><button class="b" data-a="ver" data-v="${v.id}">Ver</button> <button class="b" data-a="optimizar" data-v="${v.id}" title="Palancas que crean valor + topes de estructura + recorte de áreas hasta entrar en el apetito (≈ 30 s)">Optimizar</button> <button class="b" data-a="duplicar" data-v="${v.id}">Duplicar</button> ${v.estado!=='aprobado'?`<button class="b" data-a="aprobar" data-v="${v.id}">Aprobar</button> <button class="b" data-a="borrar" data-v="${v.id}">Borrar</button>`:''}</td></tr>`).join('')+'</table>';
+  $$('#tablaVer button').forEach(b=>b.onclick=async()=>{const a=b.dataset.a,v=+b.dataset.v;
+    if(a==='ver'){S.vid=v;$('#selVersion').value=v;S.ctrl=null;await cargarCalculo();$('#nav button[data-t=resumen]').click();return}
+    if(a==='borrar'&&!confirm('¿Borrar la versión '+v+'?'))return;if(a==='aprobar'&&!confirm('Aprobar fija la versión: después sólo se puede duplicar. ¿Seguir?'))return;
+    try{const r=await api(`/api/version/${v}/${a}`,{method:'POST'});if(a==='optimizar'){toast('Optimizando (≈ 30 s)…');vigilar()}else{toast('Hecho.');if(r.id)S.vid=r.id}pintarVersiones()}catch(e){toast(e.message)}});
+  const h=(await api('/api/historial')).historial;$('#hist').innerHTML='<table><tr><th>Fecha</th><th>Usuario</th><th>Versión</th><th>Acción</th><th>Detalle</th></tr>'+h.map(x=>`<tr><td>${x.fecha.replace('T',' ')}</td><td>${x.usuario}</td><td>${x.version??''}</td><td>${x.accion}</td><td class="txt small">${x.detalle||''}</td></tr>`).join('')+'</table>'}
+$('#btnNuevo').onclick=async()=>{try{const r=await api('/api/nuevo',{method:'POST',body:JSON.stringify({ej:$('#nvEj').value?+$('#nvEj').value:null,crecimiento:rd($('#nvCre').value)/100,nombre:$('#nvNom').value||null})});S.vid=r.id;toast('Presupuesto creado.');pintarVersiones();cargarCalculo()}catch(e){toast(e.message)}};
+
+(async()=>{try{await cargarEstado();await cargarCalculo();if(S.estado.actualizando||S.estado.optimizando)vigilar()}catch(e){$('#avisoGlobal').innerHTML=`<div class="aviso err">${e.message}</div>`}})();
+</script>
+</body>
+</html>

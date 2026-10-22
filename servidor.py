@@ -1,8 +1,9 @@
 """
-Presupuesto DESAB · servidor
-============================
-Presupuesto integral (estado de resultados, estado de situación patrimonial y flujo de fondos) por entidad y consolidado,
-optimizado por EVA dentro del apetito de riesgo, con reglas de decisión y control contra lo real.
+DESAB · Gestión integral · servidor
+===================================
+Una sola plataforma: Dirección, presupuesto y análisis por entidad, tesorería y flujo de fondos, bancos (Interbanking),
+granos y cobertura (A3 Mercados), cierre y reporting mensual. Este archivo arma la app: el núcleo (nucleo.py), las rutas del
+presupuesto (abajo) y los módulos que estén instalados (paquetes con `rutas()`).
 
     python servidor.py               -> http://localhost:8790
     python servidor.py --actualizar  -> toma la foto de lo real por consola y sale
@@ -45,254 +46,13 @@ from starlette.responses import FileResponse, JSONResponse, Response
 from starlette.routing import Mount, Route
 from starlette.staticfiles import StaticFiles
 
-AQUI = pathlib.Path(__file__).resolve().parent
-TRABAJO = pathlib.Path(os.environ.get("DESAB_DIR_TRABAJO") or (AQUI / "datos"))
-TRABAJO.mkdir(parents=True, exist_ok=True)
-os.environ.setdefault("DESAB_DIR_DATOS_PRESUPUESTO", str(TRABAJO))
-
-import base  # noqa: E402
-import config as C  # noqa: E402
-import control  # noqa: E402
-import extraer  # noqa: E402
-import motor  # noqa: E402
-import optimizar  # noqa: E402
-
-extraer.DIR = TRABAJO
-CFG = {"puerto": int(os.environ.get("DESAB_APP_PUERTO", "8790")), "host": os.environ.get("DESAB_APP_HOST", "127.0.0.1"),
-       "clave": os.environ.get("DESAB_APP_CLAVE", ""), "clave_lectura": os.environ.get("DESAB_APP_CLAVE_LECTURA", "")}
-DBF = TRABAJO / "presupuesto.sqlite"
-_lock = threading.Lock()
-_estado = {"actualizando": False, "ultimo_error": None, "paso": None, "optimizando": None}
-_X: dict | None = None
-_cache: dict = {}
-
-
-# ------------------------------------------------------------------ almacén
-def _con():
-    c = sqlite3.connect(DBF)
-    c.execute("""CREATE TABLE IF NOT EXISTS versiones(id INTEGER PRIMARY KEY, nombre TEXT, ej INTEGER, creado TEXT, autor TEXT,
-                 estado TEXT DEFAULT 'borrador', supuestos TEXT, optimizacion TEXT, modificado TEXT)""")
-    c.execute("CREATE TABLE IF NOT EXISTS historial(fecha TEXT, usuario TEXT, version INTEGER, accion TEXT, detalle TEXT)")
-    c.execute("CREATE TABLE IF NOT EXISTS dotacion_real(ym TEXT, entidad TEXT, personas REAL, usuario TEXT, fecha TEXT, PRIMARY KEY(ym, entidad))")
-    return c
-
-
-def _hist(usuario, version, accion, detalle=""):
-    with _con() as c:
-        c.execute("INSERT INTO historial VALUES(?,?,?,?,?)", (dt.datetime.now().isoformat(timespec="seconds"), usuario, version, accion,
-                                                               detalle[:2000]))
-
-
-def _version(vid: int) -> dict | None:
-    with _con() as c:
-        r = c.execute("SELECT id,nombre,ej,creado,autor,estado,supuestos,optimizacion,modificado FROM versiones WHERE id=?", (vid,)).fetchone()
-    if not r:
-        return None
-    return {"id": r[0], "nombre": r[1], "ej": r[2], "creado": r[3], "autor": r[4], "estado": r[5], "supuestos": json.loads(r[6]),
-            "optimizacion": json.loads(r[7]) if r[7] else None, "modificado": r[8]}
-
-
-def _guardar(sup: dict, usuario: str, vid: int | None = None, optim: dict | None = None, estado: str | None = None) -> int:
-    ahora = dt.datetime.now().isoformat(timespec="seconds")
-    with _con() as c:
-        if vid:
-            c.execute("UPDATE versiones SET nombre=?, supuestos=?, modificado=?" + (", optimizacion=?" if optim is not None else "")
-                      + (", estado=?" if estado else "") + " WHERE id=?",
-                      [sup.get("nombre"), json.dumps(sup, ensure_ascii=False), ahora]
-                      + ([json.dumps(optim, ensure_ascii=False, default=_num)] if optim is not None else [])
-                      + ([estado] if estado else []) + [vid])
-        else:
-            cur = c.execute("INSERT INTO versiones(nombre,ej,creado,autor,estado,supuestos,optimizacion,modificado) VALUES(?,?,?,?,?,?,?,?)",
-                            (sup.get("nombre"), sup["ej"], ahora, usuario, estado or "borrador", json.dumps(sup, ensure_ascii=False),
-                             json.dumps(optim, ensure_ascii=False, default=_num) if optim else None, ahora))
-            vid = cur.lastrowid
-    _cache.pop(vid, None)
-    return vid
-
-
-def _dotacion_real() -> dict:
-    with _con() as c:
-        out = {}
-        for ym, e, p in c.execute("SELECT ym, entidad, personas FROM dotacion_real"):
-            out.setdefault(ym, {})[e] = p
-    return out
-
-
-# ------------------------------------------------------------------ lo real
-def real() -> dict:
-    global _X
-    if _X is None:
-        R = extraer.leer()
-        if R is None:
-            raise RuntimeError("Todavía no hay foto de lo real: tocá «Actualizar».")
-        _X = base.cargar(R)
-    return _X
-
-
-def actualizar(usuario="sistema") -> dict:
-    global _X
-    if not _lock.acquire(blocking=False):
-        raise RuntimeError("Ya hay una actualización en curso.")
-    t0 = time.time()
-    try:
-        _estado.update(actualizando=True, ultimo_error=None, paso="leyendo la base (3 a 5 minutos)")
-        R = extraer.extraer(log=lambda s: _estado.update(paso=s.strip()))
-        _estado["paso"] = "armando los estados reales"
-        _X = base.cargar(R)
-        _cache.clear()
-        _hist(usuario, None, "actualizar", f"real hasta {_X['hasta']}; cerrado {_X['cerrado']}")
-        return {"hasta": _X["hasta"], "cerrado": _X["cerrado"], "segundos": round(time.time() - t0)}
-    except Exception as e:
-        _estado["ultimo_error"] = f"{type(e).__name__}: {e}"
-        traceback.print_exc()
-        raise
-    finally:
-        _estado.update(actualizando=False, paso=None)
-        _lock.release()
-
-
-# ------------------------------------------------------------------ serialización
-def _num(x):
-    if x is None or isinstance(x, bool):
-        return x
-    if isinstance(x, int):
-        return x
-    if isinstance(x, (np.floating, float)):
-        return None if (math.isnan(x) or math.isinf(x)) else float(x)
-    if isinstance(x, np.integer):
-        return int(x)
-    if isinstance(x, np.ndarray):
-        return [_num(v) for v in x.tolist()]
-    if isinstance(x, (pd.Timestamp, dt.date)):
-        return str(x)
-    return str(x)
-
-
-def _df(df: pd.DataFrame | None, cols=None) -> dict | None:
-    if df is None:
-        return None
-    d = df if cols is None else df[[c for c in cols if c in df.columns]]
-    return {"index": [str(i) for i in d.index], "columns": list(d.columns),
-            "data": [[_num(v) if not isinstance(v, str) else v for v in fila] for fila in d.itertuples(index=False)]}
-
-
-def _registros(df: pd.DataFrame) -> list[dict]:
-    return [{k: (_num(v) if not isinstance(v, str) and v is not None else v) for k, v in r.items()} for r in df.to_dict("records")]
-
-
-def _limpio(o):
-    if isinstance(o, dict):
-        return {str(k): _limpio(v) for k, v in o.items()}
-    if isinstance(o, (list, tuple)):
-        return [_limpio(v) for v in o]
-    if isinstance(o, pd.DataFrame):
-        return _registros(o)
-    if isinstance(o, str) or o is None or isinstance(o, bool):
-        return o
-    if isinstance(o, (int, float, np.integer, np.floating, np.ndarray)):
-        return _num(o)
-    return str(o)
-
-
-# ------------------------------------------------------------------ cálculo para la pantalla
-def vista(sup: dict, optim: dict | None = None, con_mc: bool = False) -> dict:
-    o = motor.calcular(sup)
-    M = o["meses"]
-    ent = o["entidades"]
-    topes = None
-    if optim and optim.get("topes"):
-        topes = pd.DataFrame(optim["topes"])
-    else:
-        try:
-            topes = pd.concat([optimizar.topes_estructura(sup, o), optimizar.topes_areas(sup, o, 0.0)], ignore_index=True)
-        except Exception:
-            topes = pd.DataFrame()
-    mc = motor.montecarlo(sup, 300) if con_mc else (optim or {}).get("mc_optimo")
-    P = optimizar.piso_precio(sup, o)
-    reg = optimizar.reglas(sup, o, topes if len(topes) else pd.DataFrame(columns=["tipo", "exceso", "entidad", "tramo_escalones",
-                                                                                  "personas_menos", "fijo_actual"]),
-                           mc or motor.montecarlo(sup, 150))
-    I = o["indicadores"]
-    oper = []
-    for k, L in C.OPERATIVOS.items():
-        serie = I[k] if k in I else None
-        if serie is None:
-            continue
-        v = serie.values
-        tope = sup["finanzas"]["caja_minima"] if k == "caja" else L["valor"]
-        tol = 1.0 if k == "caja" else 1e-9         # la caja se sostiene exacta en el mínimo: un dólar de redondeo no es romperla
-        ok = (v >= tope - tol) if L["sentido"] == ">=" else (v <= tope + tol)
-        oper.append({"id": k, "txt": L["txt"], "limite": tope, "sentido": L["sentido"], "unidad": L["unidad"], "valores": _num(v),
-                     "meses_fuera": [M[i] for i in range(len(M)) if not ok[i]]})
-    # supuestos resumidos por negocio
-    neg = []
-    for e, n in sup["negocios"].items():
-        v = sum(r["venta"] * (1 + r.get("crecimiento", 0)) for r in n["rubros"].values())
-        neg.append({"entidad": e, "tipo": n["tipo"], "venta": v, "dias_cobro_medio": float(np.mean(n["dias_cobro"]))})
-    E = o["er"]
-    flujo_directo = pd.DataFrame({"Cobranzas": o["cobranzas"], "Pagos a proveedores": -o["pagos_proveedores"]}, index=M)
-    return {"meta": {k: sup.get(k) for k in ("nombre", "ej", "escenario", "base", "creado", "optimizado", "sd_ventas")},
-            "meses": M, "er": _df(E, base.ORDEN_ER), "balance": _df(o["balance"]), "flujo": _df(o["flujo"]),
-            "flujo_directo": _df(flujo_directo), "indicadores": _df(I), "operativos": oper,
-            "eva": {"anual": o["eva_anual"], "mensual": _num(o["eva"]), "nopat": _num(o["nopat"]), "cargo": _num(o["cargo"]),
-                    "capital": _num(o["capital"])},
-            "entidades": _registros(ent), "topes": _registros(topes) if len(topes) else [],
-            "dotacion": o["dotacion"], "piso_precio": _registros(P), "piso_partes": dict(P.attrs), "reglas": reg,
-            "mc": _limpio(mc) if mc else None, "negocios": neg,
-            "palancas": [{"id": k, "nombre": v[0], "plazo": v[1], "efecto": v[2], "unidad": v[3], "fuente": v[4],
-                          **(sup.get("palancas", {}).get(k) or {"intensidad": 0, "desde": None})} for k, v in motor.PALANCAS.items()],
-            "valor_palancas": (optim or {}).get("palancas"),
-            "resumen": {"ventas": float(E.Ventas.sum()), "margen_bruto": float(E["Margen bruto"].sum()), "ebitda": float(E.EBITDA.sum()),
-                        "ebit": float(E.EBIT.sum()), "resultado_neto": float(E["Resultado neto"].sum()),
-                        "estructura_total": float(-E["Estructura total"].sum()), "eva": o["eva_anual"],
-                        "caja_min": float(o["caja"].min()), "deuda_max": float(o["deuda"].max()), "mes_deuda_max": M[int(np.argmax(o["deuda"]))],
-                        "pn_final": float(o["pn"][-1]), "dotacion": int(sum(o["dotacion"].values())),
-                        "capital_medio": float(np.mean(o["capital"]))}}
-
-
-def detalle_entidad(sup: dict, entidad: str) -> dict:
-    o = motor.calcular(sup)
-    df = o["resultados"]; d = df[df.entidad == entidad].copy()
-    d["grupo"] = control._grupo(d)
-    M = o["meses"]
-    piv = d.pivot_table(index=["grupo", "detalle", "cuenta"], columns="ym", values="usd", aggfunc="sum").reindex(columns=M).fillna(0.0)
-    filas = [{"grupo": g, "detalle": det, "cuenta": cta, "meses": _num(r.values), "total": float(r.sum())}
-             for (g, det, cta), r in piv.iterrows()]
-    orden = {g: i for i, g in enumerate(control.ORDEN_GRUPO)}
-    filas.sort(key=lambda f: (orden.get(f["grupo"], 99), -abs(f["total"])))
-    es = sup.get("estructura", {}).get(entidad, {})
-    neg = sup["negocios"].get(entidad)
-    out = {"entidad": entidad, "tipo": C.TIPO.get(entidad), "meses": M, "filas": filas, "dotacion": es.get("dotacion", []),
-           "vendedores_erp": es.get("vendedores_erp", 0), "ajuste": (sup.get("ajustes_estructura") or {}).get(entidad),
-           "criterio": C.CRITERIO_TXT.get(C.AREAS.get(entidad, ""), None)}
-    if neg:
-        out["dias_cobro"] = neg["dias_cobro"]
-        out["deudores"] = _num(o["deudores_ent"][entidad])
-        out["rubros"] = neg["rubros"]
-    return out
-
-
-def control_version(v: dict) -> dict:
-    X = real()
-    o = motor.calcular(v["supuestos"])
-    c = control.comparar(v["supuestos"], o, X, _dotacion_real())
-    M = c["meses"]
-    out = {k: c[k] for k in ("meses", "cerrados", "abiertos", "hasta", "cerrado", "generado", "calidad", "explicacion")}
-    out["aviso"] = c.get("aviso")
-    out["entidad_grupo"] = _registros(c["entidad_grupo"])
-    out["cuentas"] = _registros(c["cuentas"][c["cuentas"]["var"].abs() >= 500])
-    out["entidad_mes"] = _registros(c["entidad_mes"])
-    out["margen"] = _registros(c["margen"]); out["estructura"] = _registros(c["estructura"])
-    out["capital"] = _registros(c["capital"]) if len(c["capital"]) else []
-    out["caja"] = c["caja"]; out["eva"] = c["eva"]
-    for k in ("er", "balance", "flujo"):
-        out[k] = {"ppto": _df(c[k]["ppto"]), "real": _df(c[k]["real"])}
-    es = c["estimado"]
-    out["estimado"] = {"cumplimiento": es.get("cumplimiento"), "factor_resto": es.get("factor_resto"),
-                       "er": {k: _num(v) for k, v in es["er"].items()} if "er" in es else None,
-                       "ppto": {k: _num(v) for k, v in es["ppto"].items()} if "ppto" in es else None}
-    return out
-
+import nucleo as N  # noqa: E402
+from nucleo import AQUI, CFG, TRABAJO  # noqa: E402
+from ppto_servicio import (DBF, _con, _hist, _version, _guardar, _dotacion_real, real, actualizar, vista,  # noqa: E402,F401
+                           detalle_entidad, control_version, _estado, _cache, _lock)
+import ppto_servicio as PS  # noqa: E402
+import base, config as C, control, extraer, motor, optimizar  # noqa: E401,E402
+_num, _df, _registros, _limpio = N.num, N.df_json, N.registros, N.limpio
 
 # ------------------------------------------------------------------ rutas
 def _usuario(r: Request) -> str:
@@ -517,43 +277,33 @@ async def api_excel(request):
         return _err(e)
 
 
-# ------------------------------------------------------------------ acceso con clave
-_fallos: dict = {}
+# ------------------------------------------------------------------ módulos de la plataforma
+MODULOS = ["analisis", "direccion", "reporting", "tesoreria", "bancos", "granos"]
+_rutas_mod, ESTADO_MODULOS = [], {}
+for _m in MODULOS:
+    try:
+        _mod = __import__(_m)
+        _rutas_mod += list(_mod.rutas())
+        ESTADO_MODULOS[_m] = {"ok": True, "titulo": getattr(_mod, "TITULO", _m)}
+    except ModuleNotFoundError as _e:
+        if _e.name == _m:
+            ESTADO_MODULOS[_m] = {"ok": False, "error": "no instalado"}
+        else:
+            traceback.print_exc(); ESTADO_MODULOS[_m] = {"ok": False, "error": f"{type(_e).__name__}: {_e}"}
+    except Exception as _e:  # un módulo roto no tumba la plataforma
+        traceback.print_exc()
+        ESTADO_MODULOS[_m] = {"ok": False, "error": f"{type(_e).__name__}: {_e}"}
 
 
-class Clave(BaseHTTPMiddleware):
-    async def dispatch(self, request: Request, call_next):
-        request.state.rol = "edicion"
-        if CFG["clave"] and request.url.path != "/salud":
-            ip = request.headers.get("cf-connecting-ip") or (request.client.host if request.client else "?")
-            ahora = time.time()
-            f = [t for t in _fallos.get(ip, []) if ahora - t < 900]
-            _fallos[ip] = f
-            if len(f) >= 10:
-                return Response("Demasiados intentos. Probá de nuevo en 15 minutos.", status_code=429)
-            h = request.headers.get("authorization", "")
-            ok = False
-            if h.lower().startswith("basic "):
-                try:
-                    usuario, clave = base64.b64decode(h[6:]).decode().split(":", 1)
-                    if secrets.compare_digest(clave, CFG["clave"]):
-                        ok = True
-                    elif CFG["clave_lectura"] and secrets.compare_digest(clave, CFG["clave_lectura"]):
-                        ok, request.state.rol = True, "lectura"
-                    request.state.usuario = (usuario or "sin nombre").strip()[:40]
-                except Exception:
-                    ok = False
-            if not ok:
-                if h:
-                    _fallos[ip].append(ahora)
-                return Response("Clave requerida", status_code=401, headers={"WWW-Authenticate": 'Basic realm="Presupuesto DESAB"'})
-        return await call_next(request)
+async def api_plataforma(request):
+    return N.ok(modulos=ESTADO_MODULOS, usuario=N.usuario(request), edita=N.edita(request), demo=CFG["demo"])
 
 
 app = Starlette(routes=[
     Route("/", inicio),
     Route("/favicon.ico", favicon),
     Route("/salud", lambda r: JSONResponse({"ok": True})),
+    Route("/api/plataforma", api_plataforma),
     Route("/api/estado", api_estado),
     Route("/api/actualizar", api_actualizar, methods=["POST"]),
     Route("/api/nuevo", api_nuevo, methods=["POST"]),
@@ -566,8 +316,9 @@ app = Starlette(routes=[
     Route("/api/dotacion", api_dotacion, methods=["GET", "POST"]),
     Route("/api/historial", api_historial),
     Route("/api/excel/{vid:int}", api_excel),
+    *_rutas_mod,
     Mount("/static", StaticFiles(directory=AQUI / "static"), name="static"),
-], middleware=[Middleware(Clave), Middleware(GZipMiddleware, minimum_size=2000)])
+], middleware=[Middleware(N.Clave), Middleware(GZipMiddleware, minimum_size=2000)])
 
 
 def preparar_inicial(usuario="sistema"):
@@ -600,5 +351,5 @@ if __name__ == "__main__":
         print("Versiones iniciales creadas.")
         sys.exit(0)
     import uvicorn
-    print(f"Presupuesto DESAB en http://localhost:{CFG['puerto']}" + ("  · protegida con clave" if CFG["clave"] else "  · SIN CLAVE: no la publiques"))
+    print(f"DESAB · Gestión integral en http://localhost:{CFG['puerto']}" + ("  · protegida con clave" if CFG["clave"] else "  · SIN CLAVE: no la publiques"))
     uvicorn.run(app, host=CFG["host"], port=CFG["puerto"], log_level="warning")
