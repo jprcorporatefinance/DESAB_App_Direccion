@@ -412,7 +412,7 @@ def calcular(sup: dict, detalle: bool = True, choque: dict | None = None) -> dic
     cargo = fin["wacc"] / 12 * cap_prev
     eva = nopat - cargo
     out = {"meses": M, "ventas": VT, "eva": eva, "eva_anual": float(eva.sum()), "caja": caja, "deuda": deuda, "pn": pn,
-           "ebit": EBIT, "rn": RN, "capital": cap, "estructura": EST, "dotacion": DOT}
+           "ebit": EBIT, "rn": RN, "capital": cap, "estructura": EST, "dotacion": DOT, "int_cli": INT_CLI}
     if not detalle:
         return out
     df = pd.DataFrame(filas, columns=["ym", "entidad", "linea", "detalle", "cuenta", "capa", "usd", "sueldo"])
@@ -489,9 +489,10 @@ def eva_entidades(o: dict, sup: dict) -> pd.DataFrame:
         else:
             ctr = (Bm["Bienes de cambio"] - comb_bc - (Bm["Deudas comerciales"] - comb_dc)) * ins[e] / s_ins
         cap_e = float(np.mean(o["deudores_ent"][e])) + ctr + resto * drv["ventas"][e]
-        nop = ebit * (1 - t)
+        icli = float(np.sum(o["int_cli"])) * drv["deuda"][e]        # intereses cobrados a clientes: según lo que financia cada negocio
+        nop = (ebit + icli) * (1 - t)
         filas.append({"entidad": e, "tipo": sup["negocios"][e]["tipo"], "ventas": ven, "margen_bruto": mb, "contribucion": con,
-                      "estructura_central": cargo_area[e], "ebit": ebit, "capital": cap_e, "roic": nop / cap_e if cap_e > 0 else None,
+                      "estructura_central": cargo_area[e], "ebit": ebit, "intereses_clientes": icli, "capital": cap_e, "roic": nop / cap_e if cap_e > 0 else None,
                       "eva": nop - w * cap_e, "dotacion": o["dotacion"].get(e, 0),
                       "estructura_propia": -float(np.sum(o["gastos_ent"].get(e, 0))), "fijo_propio": -float(np.sum(o["fijo_ent"].get(e, 0))),
                       "variable_propio": -float(np.sum(o["variable_ent"].get(e, 0)))})

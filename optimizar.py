@@ -20,6 +20,7 @@ import pandas as pd
 
 import config as C
 import motor
+from formato import es
 
 MESES_SALIDA = 10       # indemnización + preaviso por persona (supuesto: antigüedad media ~8 años; validar con legales)
 RECORTE_MAX = 0.25      # recorte máximo del fijo de una entidad en un ejercicio
@@ -198,7 +199,7 @@ def reglas(sup: dict, o: dict, topes: pd.DataFrame, mc: dict) -> list[dict]:
     P = piso_precio(sup, o)
     R = []
     add = lambda amb, regla, valor, porque, quien, cuando: R.append(
-        {"ambito": amb, "regla": regla, "valor": valor, "por_que": porque, "responsable": quien, "revision": cuando})
+        {"ambito": amb, "regla": es(regla), "valor": es(valor), "por_que": es(porque), "responsable": quien, "revision": cuando})
     # ---- precios
     add("Precios", "Ninguna venta por debajo del margen mínimo de su plazo y grado de riesgo (contado, 30, 60, 90, 120, 180 y 240 días).",
         "Tabla de márgenes mínimos (pestaña Reglas): contado {:.1%}; 90 días grado B {:.1%}; 180 días grado C {:.1%}".format(
@@ -232,8 +233,8 @@ def reglas(sup: dict, o: dict, topes: pd.DataFrame, mc: dict) -> list[dict]:
             "Con las palancas y los topes de los negocios todavía no se llega a P(EVA > 0) ≥ 50 %.", "Dirección", "Trimestral")
     add("Personal", "Dotación autorizada por entidad (pestaña Entidades). Ninguna alta permanente fuera de la dotación autorizada; "
         "los picos de campaña se cubren con temporarios, horas extra o terceros.",
-        "Dotación total {} personas; ajuste {} personas".format(int(sum(o['dotacion'].values()) + topes.personas_menos.sum()),
-                                                                 int(topes.personas_menos.sum())),
+        "Dotación autorizada {} personas (hoy {}; ajuste −{})".format(int(sum(o['dotacion'].values())),
+            int(sum(o['dotacion'].values()) + topes.personas_menos.sum()), int(topes.personas_menos.sum())),
         "Cada alta permanente es estructura fija que no baja si la venta cae.", "RR.HH. + Dirección", "Mensual")
     add("Personal", "Parte del sueldo comercial pasa a comisión sobre el margen cobrado (no sobre la venta facturada).",
         "30 % del fijo de las plazas a variable en 9 meses",

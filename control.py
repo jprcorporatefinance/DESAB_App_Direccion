@@ -14,6 +14,7 @@ import pandas as pd
 
 import base
 import config as C
+from formato import es
 
 GRUPO = {"GF": "Gastos fijos", "GO": "Gastos semifijos y no recurrentes", "GV": "Gastos variables", "CI": "Otros ingresos operativos",
          "OI": "Otros ingresos operativos", "AM": "Amortizaciones"}
@@ -36,7 +37,7 @@ def _normalizar(df: pd.DataFrame) -> pd.DataFrame:
     d = df.copy()
     d["grupo"] = _grupo(d)
     d["sub"] = np.where(d.linea.isin(["Ventas", "Costo de ventas"]), d.detalle, np.where(d.sueldo, "Sueldos y cargas", d.detalle))
-    d["cuenta"] = d.cuenta.fillna("")
+    d["cuenta"] = np.where(d.sueldo, "", d.cuenta.fillna(""))   # sueldos: el presupuesto va por dotación, no por cuenta
     return d
 
 
@@ -234,20 +235,20 @@ def _calidad(X, M, mc, ma) -> list[str]:
     df = X["resultados"]
     d = df[(df.entidad == "Diferencia de costo contable") & df.ym.isin(mc)].usd.sum()
     if abs(d) > 100_000:
-        avisos.append(f"La contabilidad y las facturas difieren en {d / 1e6:+.2f} M USD de margen en los meses cerrados "
-                      "(costo asignado tarde o notas de crédito sin artículo): revisar con Administración antes de leer el margen de las plazas.")
+        avisos.append(es(f"La contabilidad y las facturas difieren en {d / 1e6:+.2f} M USD de margen en los meses cerrados "
+                      "(costo asignado tarde o notas de crédito sin artículo): revisar con Administración antes de leer el margen de las plazas."))
     for e in ("Granos", "Combustibles"):
         v = df[(df.entidad == e) & df.ym.isin(mc) & (df.linea == "Ventas")].usd.sum()
         c = df[(df.entidad == e) & df.ym.isin(mc) & (df.linea == "Costo de ventas")].usd.sum()
         if v > 0 and not (0.0 <= 1 + c / v <= 0.15):
-            avisos.append(f"{e}: margen bruto de {1 + c / v:.1%} en los meses cerrados, fuera de la banda histórica (0–15 %): "
-                          "probable costo cargado en otro mes.")
+            avisos.append(es(f"{e}: margen bruto de {1 + c / v:.1%} en los meses cerrados, fuera de la banda histórica (0–15 %): "
+                          "probable costo cargado en otro mes."))
     return avisos
 
 
 # ---------------------------------------------------------------- explicación en castellano
 def _m(x):
-    return f"{x / 1e6:+.2f} M" if abs(x) >= 50_000 else f"{x / 1e3:+,.0f} mil".replace(",", ".")
+    return f"{x / 1e6:+.2f} M" if abs(x) >= 50_000 else f"{x / 1e3:+,.0f} mil"
 
 
 def _explicar(c: dict, sup: dict) -> list[dict]:
@@ -305,10 +306,10 @@ def _explicar(c: dict, sup: dict) -> list[dict]:
                   f"({r.dias_real:.0f} días contra {r.dias_ppto:.0f}): efecto en la caja {_m(r.efecto_caja)} "
                   f"(por días {_m(-r.efecto_dias if r.rubro != 'Deudas comerciales' else r.efecto_dias)}, por volumen "
                   f"{_m(-r.efecto_volumen if r.rubro != 'Deudas comerciales' else r.efecto_volumen)})."))
-    es = c["estimado"]
-    if "ppto" in es:
-        T.append((1e12 - 2, f"Estimado de cierre del ejercicio (cumplimiento de venta {es['cumplimiento']:.0%}): venta "
-                  f"{es['er'].Ventas / 1e6:.1f} M contra {es['ppto'].Ventas / 1e6:.1f} M; EBIT {es['er'].EBIT / 1e6:.2f} M contra "
-                  f"{es['ppto'].EBIT / 1e6:.2f} M."))
+    est = c["estimado"]
+    if "ppto" in est:
+        T.append((1e12 - 2, f"Estimado de cierre del ejercicio (cumplimiento de venta {est['cumplimiento']:.0%}): venta "
+                  f"{est['er'].Ventas / 1e6:.1f} M contra {est['ppto'].Ventas / 1e6:.1f} M; EBIT {est['er'].EBIT / 1e6:.2f} M contra "
+                  f"{est['ppto'].EBIT / 1e6:.2f} M."))
     T.sort(key=lambda x: -x[0])
-    return [{"orden": i, "texto": t} for i, (_, t) in enumerate(T)]
+    return [{"orden": i, "texto": es(t)} for i, (_, t) in enumerate(T)]
