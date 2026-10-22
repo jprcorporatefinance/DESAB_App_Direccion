@@ -43,7 +43,8 @@
       const tiles = [];
       const t = d.tesoreria, b = d.bancos, gr = d.granos;
       if (t && !t.error && t.ok !== false) tiles.push({ l: "Tesorería · posición neta del día", v: f.M(t.posicion_neta) + " M", s: t.proyeccion_validada ? `saldo mínimo de 6 meses ${f.M(t.saldo_minimo)} M (${f.fecha(t.fecha_saldo_minimo)})` : `foto ${f.fecha(t.fecha_foto)} · proyección a 6 meses en revisión`, tono: t.proyeccion_validada ? "" : "av" });
-      if (b && !b.error && b.ok !== false) tiles.push({ l: "Bancos · " + (b.modo || ""), v: b.saldo_usd != null ? f.M(b.saldo_usd) + " M USD" : "–", s: b.diferencias_abiertas ? `${b.diferencias_abiertas.cantidad} partidas sin conciliar` : "" });
+      if (b && !b.error && b.ok !== false) tiles.push(b.demo ? { l: "Bancos", v: "sin conexión", s: "modo demo: faltan las credenciales de Interbanking o importar extractos", tono: "av" }
+        : { l: "Bancos · " + b.modo, v: f.M((b.saldo_total || {}).USD) + " M USD", s: `${f.M((b.saldo_total || {}).ARS)} M de pesos · ${(b.diferencias_abiertas || {}).cantidad || 0} partidas sin conciliar`, tono: ((b.diferencias_abiertas || {}).cantidad || 0) > 0 ? "av" : "pos" });
       if (gr && !gr.error && gr.ok !== false) tiles.push({ l: "Granos · cubierto con futuros", v: gr.pct_cubierto != null ? f.P(gr.pct_cubierto, 0) : "–", s: `exposición abierta ${f.M(gr.exposicion_abierta_usd)} M · ±10 USD/t mueven ${f.K(gr.sensibilidad_10usd)} mil · ajuste A3 ${f.fecha(gr.fecha_ajuste)}`, tono: gr.pct_cubierto < 0.5 ? "av" : "pos" });
       if (tiles.length) root.append(card("Tesorería, bancos y granos", "Lo que dicen hoy los módulos operativos", kpis(tiles)));
       root.append(el(`<p class="mut" style="font-size:12px">Foto de lo real del ${String(d.foto).replace("T", " ").slice(0, 16)}. Presupuesto ${d.version ? d.version.id + " · " + esc(d.version.nombre) + " (" + d.version.estado + ")" : "–"}. Todas las cifras salen de los mismos cálculos que el resto de la plataforma.</p>`));

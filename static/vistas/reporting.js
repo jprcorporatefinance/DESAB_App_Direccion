@@ -56,7 +56,7 @@
       const c = await sec("caja"), ms = c.meses.map(f.mes), t = c.tesoreria || {}, b = c.bancos || {};
       const k = [{ l: "Caja al cierre", v: f.M(c.caja.at(-1)) + " M", s: c.ppto ? "presupuesto " + f.M(c.ppto.caja) + " M" : "" }, { l: "Deuda bancaria", v: f.M(c.deuda.at(-1)) + " M", s: c.ppto ? "presupuesto " + f.M(c.ppto.deuda) + " M" : "" }, { l: "Deuda neta de caja", v: f.M(c.deuda_neta.at(-1)) + " M", vc: cls(-c.deuda_neta.at(-1)) }];
       if (!t.error && t.posicion_neta != null) k.push({ l: "Posición financiera (tesorería)", v: f.M(t.posicion_neta) + " M", s: "foto " + (t.fecha || "") });
-      if (!b.error && b.modo) k.push({ l: "Bancos (" + b.modo + ")", v: b.saldo_usd != null ? f.M(b.saldo_usd) + " M USD" : "–", s: (b.diferencias_abiertas ? b.diferencias_abiertas.cantidad + " partidas sin conciliar" : "") });
+      if (!b.error && b.modo) k.push(b.demo ? { l: "Bancos", v: "modo demo", s: "conectar Interbanking o importar extractos", tono: "av" } : { l: "Bancos (" + b.modo + ")", v: f.M((b.saldo_total || {}).USD) + " M USD", s: f.M((b.saldo_total || {}).ARS) + " M de pesos · " + ((b.diferencias_abiertas || {}).cantidad || 0) + " partidas sin conciliar" });
       root.innerHTML = kpis(k);
       const f1 = el('<div class="fila f2"></div>'), g1 = grafDiv(), g2 = grafDiv("alto");
       f1.append(card("Caja y deuda bancaria · 13 meses", "Millones de USD al cierre de cada mes", g1), card(`Flujo de ${f.mes(c.mes)}`, "Cascada del mes: cómo se movió la caja", g2)); root.append(f1);

@@ -105,7 +105,8 @@ def cierre(mes: str, vid=None) -> dict:
                                     ("granos", "Granos", "Posiciones de granos valuadas a mercado y coberturas", "Comercial granos")):
         try:
             r = __import__(mod).resumen()
-            add(area, item, r.get("estado_cierre", "ok"), r.get("texto_cierre") or _texto_resumen(mod, r), quien)
+            est = "av" if r.get("demo") or r.get("ok") is False else r.get("estado_cierre", "ok")
+            add(area, item, est, r.get("texto_cierre") or r.get("error") or _texto_resumen(mod, r), quien)
         except ModuleNotFoundError:
             add(area, item, "neu", "Módulo no instalado.", quien)
         except Exception as e:  # noqa: BLE001
@@ -122,6 +123,8 @@ def cierre(mes: str, vid=None) -> dict:
 def _texto_resumen(mod: str, r: dict) -> str:
     try:
         if mod == "bancos":
+            if r.get("demo"):
+                return "Modo demo: no hay extractos reales cargados ni conexión con Interbanking; la conciliación del mes no se puede cerrar."
             return f"Modo {r.get('modo')}; diferencias abiertas: {r.get('diferencias_abiertas', {}).get('cantidad', '–')}."
         if mod == "tesoreria":
             return f"Foto del {r.get('fecha')}; posición neta {float(r.get('posicion_neta', 0)) / 1e6:,.2f} M USD.".replace(",", "X").replace(".", ",").replace("X", ".")

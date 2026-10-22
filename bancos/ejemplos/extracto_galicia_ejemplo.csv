@@ -1,0 +1,12 @@
+Banco de Galicia - Movimientos de cuenta;;;;;;
+Cuenta Corriente en Pesos 303-0;;;;;;
+;;;;;;
+Fecha;Descripción;Origen;Débitos;Créditos;Grupo de Conceptos;Concepto;Número de Comprobante;Saldo
+21/10/2026;Imp. Deb. Ley 25413 Gral.;;1.234,56;;Impuestos;Imp. Deb.;;10.765.432,10
+21/10/2026;Transf. A Proveedores;;250.000,00;;Transferencias;Transf.;00012345;10.766.666,66
+20/10/2026;G.de Echeq   Q80113333 Bol79393454;;;1.016.666,66;Depósitos;Echeq;79393454;11.016.666,66
+20/10/2026;Comision Servicio De Cuenta;;75.000,00;;Comisiones;Com.;;10.000.000,00
+17/10/2026;Ing. Brutos S/ Cred;;3.517,00;;Impuestos;IIBB;;10.075.000,00
+17/10/2026;Transf. A Proveedores;;250.000,00;;Transferencias;Transf.;00012346;10.078.517,00
+;;;;;;;;
+Total;;;1.830.751,56;1.016.666,66;;;;
