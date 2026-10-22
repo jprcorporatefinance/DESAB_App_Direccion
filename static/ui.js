@@ -105,25 +105,28 @@
   /* Cascada: pasos [{n, v, total?, partes?:[{n,v}], nota?}]. Total = barra desde 0; delta = sube (+) o baja (−) desde el acumulado.
      Tooltip: valor, acumulado y la composición del paso (sus partes ordenadas). */
   G.cascada = (div, pasos, op = {}) => {
-    const u = op.unidad || "M", fv = fmtU(u), base0 = [], vis = [], cols = [];
-    let acc = 0;
-    pasos.forEach((p, i) => {
-      if (p.total) { base0.push(Math.min(0, p.v)); vis.push(Math.abs(p.v)); acc = p.v; cols.push(col("--s1")); }
-      else { const ini = acc, fin = acc + p.v; base0.push(Math.min(ini, fin)); vis.push(Math.abs(p.v)); acc = fin; cols.push(p.v >= 0 ? col("--s3") : col("--s8")); }
-      p._acc = acc;
-    });
+    // cada barra se dibuja de su piso a su techo (sirve con totales negativos y con escalones que cruzan el cero)
+    const u = op.unidad || "M", fv = fmtU(u), eu = ejeU(u);
+    let acc = 0; const d = pasos.map((p, i) => { let lo, hi, c;
+      if (p.total) { lo = Math.min(0, p.v); hi = Math.max(0, p.v); acc = p.v; c = p.v >= 0 ? col("--s1") : col("--s8"); }
+      else { const ini = acc, fin = acc + p.v; lo = Math.min(ini, fin); hi = Math.max(ini, fin); acc = fin; c = p.v >= 0 ? col("--s3") : col("--s8"); }
+      p._acc = acc; return { value: [i, lo, hi], color: c, p }; });
     const o = merge(base(), {
-      tooltip: { trigger: "axis", axisPointer: { type: "shadow" }, formatter: ps => { const i = ps[0].dataIndex, p = pasos[i];
+      tooltip: { trigger: "item", formatter: q => { const p = q.data.p;
         let h = `<b>${esc(p.n)}</b><br>${p.total ? "Total" : (p.v >= 0 ? "Suma" : "Resta")}: <b>${fv(p.v)}</b>${p.total ? "" : `<br><span style="color:${col("--muted")}">Acumulado: ${fv(p._acc)}</span>`}`;
         if (p.nota) h += `<div style="margin-top:4px;color:${col("--text-2")}">${esc(p.nota)}</div>`;
         if (p.partes && p.partes.length) { const tot = p.partes.reduce((a, x) => a + Math.abs(x.v), 0) || 1;
           h += `<div style="margin-top:6px;border-top:1px solid ${col("--line")};padding-top:4px">Composición:</div>` + p.partes.slice().sort((a, b) => Math.abs(b.v) - Math.abs(a.v)).slice(0, 8).map(x => filaTip(x.v >= 0 ? col("--s3") : col("--s8"), x.n, `${fv(x.v)} · ${f.P(Math.abs(x.v) / tot, 0)}`)).join(""); }
         return h; } },
       xAxis: { type: "category", data: pasos.map(p => p.n), axisLabel: { interval: 0, rotate: pasos.length > 7 ? 30 : 0, fontSize: 11 } },
-      yAxis: { type: "value", axisLabel: { formatter: ejeU(u) } },
-      series: [{ type: "bar", stack: "c", data: base0, itemStyle: { color: "transparent" }, emphasis: { disabled: true }, tooltip: { show: false } },
-        { type: "bar", stack: "c", barMaxWidth: 46, data: vis.map((v, i) => ({ value: v, itemStyle: { color: cols[i], borderRadius: 4 } })),
-          label: { show: op.etiquetas !== false, position: "top", color: col("--text-2"), fontSize: 11, formatter: q => (pasos[q.dataIndex].total ? "" : (pasos[q.dataIndex].v >= 0 ? "+" : "−")) + ejeU(u)(Math.abs(pasos[q.dataIndex].v)) } }],
+      yAxis: { type: "value", axisLabel: { formatter: eu } },
+      series: [{ type: "custom", data: d, encode: { x: 0, y: [1, 2] },
+        renderItem: (params, a) => { const i = a.value(0), lo = a.value(1), hi = a.value(2), w = Math.min(46, a.size([1, 0])[0] * 0.62);
+          const x = a.coord([i, 0])[0], y1 = a.coord([i, hi])[1], y0 = a.coord([i, lo])[1], it = d[params.dataIndex], p = it.p;
+          const ch = [{ type: "rect", shape: { x: x - w / 2, y: y1, width: w, height: Math.max(1.5, y0 - y1), r: 3 }, style: { fill: it.color } }];
+          if (op.etiquetas !== false) ch.push({ type: "text", style: { text: (p.total ? "" : p.v >= 0 ? "+" : "−") + eu(p.total ? p.v : Math.abs(p.v)), x, y: (p.total ? p.v >= 0 : p.v >= 0) ? y1 - 4 : y0 + 4, align: "center", verticalAlign: (p.total ? p.v >= 0 : p.v >= 0) ? "bottom" : "top", fill: col("--text-2"), fontSize: 11 } });
+          if (params.dataIndex + 1 < d.length) { const nx = a.coord([i + 1, 0])[0], ya = a.coord([i, p._acc])[1]; ch.push({ type: "line", shape: { x1: x + w / 2, y1: ya, x2: nx - w / 2, y2: ya }, style: { stroke: col("--line-2"), lineDash: [3, 3] } }); }
+          return { type: "group", children: ch }; } }],
     });
     return montar(div, merge(o, op.extra || {}));
   };

@@ -177,6 +177,7 @@ def supuestos_base(X: dict, ej: int, crecimiento: float = 0.042) -> dict:
     fs = D[(D.linea == "Ventas") & D.detalle.isin(["Fitosanitarios", "Semillas"]) & D.entidad.isin(list(C.PLAZAS))].usd.sum()
     bon = D[D.detalle == "Bonificaciones de proveedores"].usd.sum()
     sup["bonif_pct_fs"] = round(float(bon / fs), 5) if fs else 0.0
+    sup["bonif_calendario"] = calendario_bonificaciones(df, ej)
     # ---- capital de trabajo: días de cada mes calendario del ejercicio base
     mins = (df.linea == "Costo de ventas") & (df.entidad != "Granos")
     mtot = df.linea == "Costo de ventas"
@@ -210,6 +211,19 @@ def supuestos_base(X: dict, ej: int, crecimiento: float = 0.042) -> dict:
     sup["apertura"] = {k: round(float(ap[k])) for k in C.ACTIVO + C.PASIVO + ["Patrimonio neto"]}
     sup["apertura_mes"] = mb_[-1]
     return sup
+
+
+def calendario_bonificaciones(df: pd.DataFrame, ej: int, n_ej: int = 3) -> list[float]:
+    """Parte del año que se registra en cada mes: promedio de los últimos `n_ej` ejercicios. Las bonificaciones de proveedores
+    se liquidan en bloque (junio, febrero-marzo, septiembre) y julio revierte la provisión de junio: repartirlas por la venta
+    del mes haría ver desvíos que son sólo de calendario."""
+    b = df[df.detalle == "Bonificaciones de proveedores"].groupby("ym").usd.sum()
+    filas = []
+    for e in range(ej - n_ej, ej):
+        x = b.reindex(C.meses_ej(e)).fillna(0.0).values
+        if x.sum() > 0:
+            filas.append(x / x.sum())
+    return [round(float(v), 5) for v in np.mean(filas, axis=0)] if filas else None
 
 
 # =============================================================== cálculo
@@ -254,9 +268,13 @@ def calcular(sup: dict, detalle: bool = True, choque: dict | None = None) -> dic
     VT = sum(V.values()); CT = sum(COS.values())
     fs_tot = sum(FS.values())
     bon_tot = sup.get("bonif_pct_fs", 0.0) * fs_tot
+    cal = sup.get("bonif_calendario")
+    if cal:   # el total del año sigue a la venta de fito y semillas; el mes, al calendario real en que el proveedor las liquida
+        bon_tot = bon_tot.sum() * np.array(cal, float)
     BON = {}
+    fs_anual = {e: FS[e].sum() for e in sup["negocios"]}; fs_t = sum(fs_anual.values()) or 1.0
     for e in sup["negocios"]:
-        BON[e] = bon_tot * np.divide(FS[e], fs_tot, out=np.zeros(n), where=fs_tot > 0)
+        BON[e] = bon_tot * (fs_anual[e] / fs_t) if cal else bon_tot * np.divide(FS[e], fs_tot, out=np.zeros(n), where=fs_tot > 0)
         fila(e, "Bonificaciones y recuperos", "Bonificaciones de proveedores", "4.1.06.01", "", BON[e])
     OI = {}
     for e, p in sup.get("otros_ingresos", {}).items():

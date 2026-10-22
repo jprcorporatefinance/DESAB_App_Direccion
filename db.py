@@ -22,7 +22,7 @@ def _cargar_env_de_claude():
     try:
         env = json.loads(p.read_text(encoding="utf-8")).get("mcpServers", {}).get("desab-clarion", {}).get("env", {})
         for k, v in env.items():
-            if k.startswith("DESAB_") and v and not os.environ.get(k):
+            if k.startswith(("DESAB_DB_", "DESAB_TIMEOUT")) and v and not os.environ.get(k):   # sólo la conexión: no la carpeta de trabajo
                 os.environ[k] = str(v)
     except Exception:
         pass
