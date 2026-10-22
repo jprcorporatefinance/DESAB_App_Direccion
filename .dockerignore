@@ -1,0 +1,6 @@
+.git
+.env
+**/__pycache__
+datos/*
+!datos/categoria_cuentas.json
+*.tar.gz

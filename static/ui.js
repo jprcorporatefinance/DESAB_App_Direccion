@@ -13,13 +13,15 @@
   const nf = d => new Intl.NumberFormat(es, { minimumFractionDigits: d, maximumFractionDigits: d });
   const NF = [nf(0), nf(1), nf(2), nf(3)];
   const vacio = x => x == null || (typeof x === "number" && !isFinite(x));
+  // d = decimales; si llega otra cosa (p. ej. la fila de una tabla que pasa (valor, fila)) se usa el valor por defecto
+  const D = (d, def) => NF[typeof d === "number" && d >= 0 && d <= 3 ? d : def];
   const f = {
-    M: (x, d = 2) => vacio(x) ? "–" : NF[d].format(x / 1e6),           // millones
-    K: (x, d = 0) => vacio(x) ? "–" : NF[d].format(x / 1e3),           // miles
-    N: (x, d = 0) => vacio(x) ? "–" : NF[d].format(x),
-    P: (x, d = 1) => vacio(x) ? "–" : NF[d].format(x * 100) + " %",
-    PP: (x, d = 1) => vacio(x) ? "–" : (x > 0 ? "+" : "") + NF[d].format(x * 100) + " pp",
-    S: (x, d = 2) => vacio(x) ? "–" : (x > 0 ? "+" : "") + NF[d].format(x / 1e6),   // millones con signo
+    M: (x, d) => vacio(x) ? "–" : D(d, 2).format(x / 1e6),           // millones
+    K: (x, d) => vacio(x) ? "–" : D(d, 0).format(x / 1e3),           // miles
+    N: (x, d) => vacio(x) ? "–" : D(d, 0).format(x),
+    P: (x, d) => vacio(x) ? "–" : D(d, 1).format(x * 100) + " %",
+    PP: (x, d) => vacio(x) ? "–" : (x > 0 ? "+" : "") + D(d, 1).format(x * 100) + " pp",
+    S: (x, d) => vacio(x) ? "–" : (x > 0 ? "+" : "") + D(d, 2).format(x / 1e6),   // millones con signo
     usd: x => vacio(x) ? "–" : (Math.abs(x) >= 1e6 ? NF[2].format(x / 1e6) + " M" : NF[0].format(x / 1e3) + " mil"),
     mes: ym => { if (!ym) return ""; const m = +String(ym).slice(5, 7); return ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"][m - 1] + "-" + String(ym).slice(2, 4); },
     fecha: s => s ? String(s).slice(0, 10).split("-").reverse().join("/") : "",
