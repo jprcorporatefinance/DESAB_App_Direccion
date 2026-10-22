@@ -1,0 +1,11 @@
+services:
+  presupuesto-desab:
+    build: .
+    image: desab/presupuesto:1.0
+    container_name: presupuesto-desab
+    restart: unless-stopped
+    ports:
+      - "8790:8790"
+    env_file: .env
+    volumes:
+      - ./trabajo:/trabajo     # versiones del presupuesto, dotación real, historial y foto de lo real: incluir en el backup
