@@ -28,6 +28,18 @@ Preparado por JPR Consulting · Juan Pablo Rossi.
 
 Arriba están los **filtros globales**: versión del presupuesto, entidad o consolidado, escenario de venta (central, P10 o P90) y mes. Todos los gráficos tienen un solo eje y explican su composición al pasar el mouse. Hay modo claro y modo oscuro.
 
+### Explorador: de cualquier monto a la operación
+
+Tocá una barra, un escalón o un punto de cualquier gráfico de Dirección, Presupuesto, Análisis o Cierre. Se abre en el mismo lugar una cascada con la composición, siempre con el monto y el % de la venta. Los niveles son:
+
+1. grupo de centros de costo;
+2. sucursal o área;
+3. cuenta;
+4. tabla de operaciones (asientos o facturas) con buscador y descarga CSV;
+5. ficha de la operación, con el asiento completo, la compra o factura de origen y sus renglones.
+
+Se puede ver lo real, el presupuesto (que muestra su fórmula) o la diferencia, y volver con las migas. Tesorería, Bancos y Granos tienen su propio detalle.
+
 ## Cómo se actualiza
 
 - **«Actualizar»** (Presupuesto, Análisis y Cierre): trae lo real de la base del ERP. Es de sólo lectura y tarda 3 a 5 minutos. El mes se da por cerrado alrededor del día 21 del mes siguiente; los meses abiertos se muestran como provisorios.
@@ -89,6 +101,7 @@ En la PC de JPR se arranca con `iniciar.bat`. Para «Actualizar» hace falta la 
 | `extraer.py`, `base.py` | Foto de lo real y estados por entidad (concilian con el motor de la consultoría) |
 | `motor.py`, `optimizar.py`, `control.py`, `ppto_servicio.py` | Presupuesto, optimizador y reglas, control contra lo real y servicio de versiones |
 | `analisis/`, `direccion/`, `reporting/` | Módulos de análisis, Dirección y cierre |
+| `drill/`, `static/drill.js` | Explorador: niveles, operaciones y ficha (sólo lectura) |
 | `tesoreria/`, `bancos/`, `granos/` | Módulos operativos (cada uno con su LEEME) |
 | `static/ui.js`, `static/app.css` | Librería común de pantalla y gráficos (cascada, barras, líneas con banda, dispersión, cintas, flujo y mapa) y sistema de diseño |
 | `static/vistas/*.js` | Pantallas de cada módulo |

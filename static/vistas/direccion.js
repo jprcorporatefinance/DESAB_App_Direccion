@@ -27,16 +27,16 @@
         card("¿Por qué ganamos más o menos que lo planeado?", "Del EBIT presupuestado al real de los meses cerrados. Cómo leerlo: verde suma, rojo resta; pasá el mouse para ver qué es cada escalón.", g2));
       root.append(f2);
       const ms = g.venta.meses.map(f.mes), n = g.venta.real.length;
-      G.lineas(g1, { x: ms, series: [{ n: "Real", d: g.venta.meses.map((m, i) => i < n ? g.venta.real[i] : null), slot: 0 }, ...(g.venta.ppto ? [{ n: "Presupuesto", d: g.venta.ppto, slot: 1, punteada: true }] : []), { n: "Año anterior", d: g.venta.anterior, slot: 4, punteada: true }],
+      G.lineas(g1, { alClic: j => UI.drill.abrir({ grupos: ["Ventas"], fuente: j < n ? "real" : "ppto", desde: g.venta.meses[0], hasta: g.venta.meses[j], titulo: "Venta acumulada a " + f.mes(g.venta.meses[j]) }), x: ms, series: [{ n: "Real", d: g.venta.meses.map((m, i) => i < n ? g.venta.real[i] : null), slot: 0 }, ...(g.venta.ppto ? [{ n: "Presupuesto", d: g.venta.ppto, slot: 1, punteada: true }] : []), { n: "Año anterior", d: g.venta.anterior, slot: 4, punteada: true }],
         nota: j => j < n && g.venta.ppto ? `Real ${f.P(g.venta.real[j] / g.venta.ppto[j] - 1)} contra el presupuesto acumulado` : "" });
-      if (g.cascada) G.cascada(g2, g.cascada); else g2.innerHTML = '<div class="vacio">Todavía no hay meses cerrados del ejercicio.</div>';
+      if (g.cascada) G.cascada(g2, g.cascada, { alClic: (i, p) => !p.total && UI.drill.escalon(p.n, { fuente: "var" }) }); else g2.innerHTML = '<div class="vacio">Todavía no hay meses cerrados del ejercicio.</div>';
       // plazas | estructura | caja
       const f3 = el('<div class="fila f3"></div>'), g3 = grafDiv("alto"), g4 = grafDiv("alto"), g5 = grafDiv("alto");
       f3.append(card("¿Dónde se crea y dónde se destruye valor?", "EVA presupuestado del año por plaza y negocio (miles de USD). Verde crea valor; rojo lo destruye después de pagar el capital.", g3),
         card("¿La estructura está en su tamaño?", "Estructura sobre venta de los últimos 12 meses. Cómo leerlo: por encima de la línea roja (11 %) la estructura es más grande de lo que la venta sostiene.", g4),
         card("¿Cómo está la caja?", "Caja y deuda bancaria al cierre de cada mes (millones de USD).", g5));
       root.append(f3);
-      G.barras(g3, { cats: g.plazas.map(x => x.n), horizontal: true, unidad: "K", series: [{ n: "EVA", d: g.plazas.map(x => x.eva), colores: g.plazas.map(x => x.eva >= 0 ? col("--s3") : col("--s8")) }], nota: j => { const x = g.plazas[j]; return `Venta ${f.M(x.ventas)} M · EBIT ${f.M(x.ebit)} M · ROIC ${x.roic == null ? "–" : f.P(x.roic)}`; } });
+      G.barras(g3, { alClic: j => UI.drill.periodo("ppto").then(per => UI.drill.abrir({ ...per, grupos: ["Ventas", "Costo de ventas", "Bonificaciones de proveedores", "Recuperos y servicios", "Otros ingresos operativos", "Sueldos y cargas", "Gastos fijos", "Gastos semifijos y no recurrentes", "Gastos variables", "Amortizaciones"], fuente: "ppto", entidad: g.plazas[j].n, titulo: g.plazas[j].n })), cats: g.plazas.map(x => x.n), horizontal: true, unidad: "K", series: [{ n: "EVA", d: g.plazas.map(x => x.eva), colores: g.plazas.map(x => x.eva >= 0 ? col("--s3") : col("--s8")) }], nota: j => { const x = g.plazas[j]; return `Venta ${f.M(x.ventas)} M · EBIT ${f.M(x.ebit)} M · ROIC ${x.roic == null ? "–" : f.P(x.roic)}`; } });
       G.lineas(g4, { x: g.estructura.meses.map(f.mes), unidad: "%", series: [{ n: "Estructura / venta", d: g.estructura.valores, slot: 0, area: true }], limite: { n: "Tope 11 %", v: 0.11 }, escala: true, nota: j => `EVA de 12 meses a ese mes: ${f.M(g.estructura.eva[j])} M` });
       G.lineas(g5, { x: g.caja.meses.map(f.mes), series: [{ n: "Caja", d: g.caja.caja, slot: 3 }, { n: "Deuda bancaria", d: g.caja.deuda, slot: 7, area: true }] });
       // módulos operativos

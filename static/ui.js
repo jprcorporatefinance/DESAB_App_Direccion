@@ -126,11 +126,13 @@
         renderItem: (params, a) => { const i = a.value(0), lo = a.value(1), hi = a.value(2), w = Math.min(46, a.size([1, 0])[0] * 0.62);
           const x = a.coord([i, 0])[0], y1 = a.coord([i, hi])[1], y0 = a.coord([i, lo])[1], it = d[params.dataIndex], p = it.p;
           const ch = [{ type: "rect", shape: { x: x - w / 2, y: y1, width: w, height: Math.max(1.5, y0 - y1), r: 3 }, style: { fill: it.color } }];
-          if (op.etiquetas !== false) ch.push({ type: "text", style: { text: (p.total ? "" : p.v >= 0 ? "+" : "−") + eu(p.total ? p.v : Math.abs(p.v)), x, y: (p.total ? p.v >= 0 : p.v >= 0) ? y1 - 4 : y0 + 4, align: "center", verticalAlign: (p.total ? p.v >= 0 : p.v >= 0) ? "bottom" : "top", fill: col("--text-2"), fontSize: 11 } });
+          if (op.etiquetas !== false) ch.push({ type: "text", style: { text: op.etiqueta ? op.etiqueta(p) : (p.total ? "" : p.v >= 0 ? "+" : "−") + eu(p.total ? p.v : Math.abs(p.v)), x, y: (p.total ? p.v >= 0 : p.v >= 0) ? y1 - 4 : y0 + 4, align: "center", verticalAlign: (p.total ? p.v >= 0 : p.v >= 0) ? "bottom" : "top", fill: col("--text-2"), fontSize: 11 } });
           if (params.dataIndex + 1 < d.length) { const nx = a.coord([i + 1, 0])[0], ya = a.coord([i, p._acc])[1]; ch.push({ type: "line", shape: { x1: x + w / 2, y1: ya, x2: nx - w / 2, y2: ya }, style: { stroke: col("--line-2"), lineDash: [3, 3] } }); }
-          return { type: "group", children: ch }; } }],
+          return { type: "group", children: ch, cursor: op.alClic ? "pointer" : "default" }; } }],
     });
-    return montar(div, merge(o, op.extra || {}));
+    const chC = montar(div, merge(o, op.extra || {}));
+    if (chC) { chC.off("click"); if (op.alClic) chC.on("click", q => op.alClic(q.dataIndex, pasos[q.dataIndex])); }
+    return chC;
   };
   /* Barras: {cats, series:[{n, d, partes?:[[{n,v}]], color?}], apilado, horizontal, unidad, ref?:{n,d} (línea de referencia)} */
   G.barras = (div, cfg) => {
@@ -150,7 +152,9 @@
         return h; } },
       xAxis: cfg.horizontal ? va : ca, yAxis: cfg.horizontal ? { ...ca, inverse: true, axisLabel: { fontSize: 11.5 } } : va, series: ser,
     });
-    return montar(div, merge(o, cfg.extra || {}));
+    const chB = montar(div, merge(o, cfg.extra || {}));
+    if (chB) { chB.off("click"); if (cfg.alClic) { chB.on("click", q => cfg.alClic(q.dataIndex, q.seriesIndex)); } }
+    return chB;
   };
   /* Líneas: {x, series:[{n,d,area?,punteada?}], banda?:{lo,hi,n}, unidad, hoy?:índice o categoría, marcas?:[{x,t}]} — banda P10–P90 sombreada */
   G.lineas = (div, cfg) => {
@@ -173,7 +177,9 @@
       xAxis: { type: "category", data: cfg.x, boundaryGap: false, axisLabel: { formatter: cfg.xFmt || (v => v) } },
       yAxis: { type: "value", scale: !!cfg.escala, axisLabel: { formatter: ejeU(u) } }, series: ser,
     });
-    return montar(div, merge(o, cfg.extra || {}));
+    const chL = montar(div, merge(o, cfg.extra || {}));
+    if (chL) { chL.off("click"); if (cfg.alClic) chL.on("click", q => cfg.alClic(q.dataIndex, q.seriesIndex)); }
+    return chL;
   };
   /* Dispersión: {puntos:[{n,x,y,r?,g?,txt?}], ejes:{x:{t,u},y:{t,u}}, cuadrantes?:{x0,y0,textos:[sup-der, sup-izq, inf-izq, inf-der]}, grupos?:[nombres]} */
   G.dispersion = (div, cfg) => {

@@ -8,6 +8,8 @@
   const chip = e => ({ ok: '<span class="chip ok">✓ en orden</span>', av: '<span class="chip av">! revisar</span>', no: '<span class="chip no">✕ falla</span>', neu: '<span class="chip neu">· sin dato</span>' }[e] || e);
   const varP = (a, b) => b ? f.P(a / b - 1) : "–";
   const FILTROS = ["mes", "version", "actualizar"];
+  const TODO = ["Ventas", "Costo de ventas", "Bonificaciones de proveedores", "Recuperos y servicios", "Otros ingresos operativos", "Sueldos y cargas", "Gastos fijos", "Gastos semifijos y no recurrentes", "Gastos variables", "Amortizaciones"];
+  const inicioEj = ym => { const y = +ym.slice(0, 4), m = +ym.slice(5, 7); return (m >= 7 ? y : y - 1) + "-07"; };
   const acciones = () => `<a class="btn chico" target="_blank" href="/reporting/informe?mes=${C.mes || ""}&version=${C.version || ""}">Informe imprimible</a><a class="btn chico" href="/api/reporting/excel?mes=${C.mes || ""}&version=${C.version || ""}">Excel del mes</a>`;
 
   // ---------------------------------------------------------------- CIERRE DEL MES
@@ -29,9 +31,9 @@
       root.append(f1);
       const d = k => (er[k].acum || 0) - (er[k].acum_ly || 0);
       G.cascada(g1, [{ n: "EBIT año anterior", v: er.EBIT.acum_ly, total: true }, { n: "Margen bruto", v: d("Margen bruto"), nota: `Venta ${f.S(d("Ventas"))} M contra el año anterior` }, { n: "Bonificaciones y recuperos", v: d("Bonificaciones y recuperos") + d("Otros ingresos operativos") },
-        { n: "Gasto fijo", v: d("Gastos: fijo") + d("Gastos: semifijo y no recurrente"), nota: `De esto, sueldos ${f.S(d("Sueldos y cargas"))} M` }, { n: "Gasto variable", v: d("Gastos: variable") }, { n: "Amortizaciones", v: d("Amortizaciones") }, { n: "EBIT este año", v: er.EBIT.acum, total: true }]);
+        { n: "Gasto fijo", v: d("Gastos: fijo") + d("Gastos: semifijo y no recurrente"), nota: `De esto, sueldos ${f.S(d("Sueldos y cargas"))} M` }, { n: "Gasto variable", v: d("Gastos: variable") }, { n: "Amortizaciones", v: d("Amortizaciones") }, { n: "EBIT este año", v: er.EBIT.acum, total: true }], { alClic: (i, p) => { if (p.total) return; const sp = UI.drill.desdePaso(p.n, { fuente: "real", desde: co.acum_meses[0], hasta: co.acum_meses.at(-1) }); if (sp) UI.drill.abrir({ ...sp, titulo: p.n + " · este ejercicio" }); } });
       const sm = co.serie_meses.map(f.mes);
-      G.barras(g2, { cats: sm, series: [{ n: "EBIT", d: co.serie.EBIT, colores: co.serie.EBIT.map(v => v >= 0 ? col("--s3") : col("--s8")) }], nota: j => `Venta ${f.M(co.serie.Ventas[j])} M · margen ${f.M(co.serie["Margen bruto"][j])} M · estructura ${f.M(-co.serie["Estructura total"][j])} M` });
+      G.barras(g2, { alClic: j => UI.drill.abrir({ grupos: TODO, fuente: "real", desde: co.serie_meses[j], hasta: co.serie_meses[j], titulo: "Resultado de " + f.mes(co.serie_meses[j]) }), cats: sm, series: [{ n: "EBIT", d: co.serie.EBIT, colores: co.serie.EBIT.map(v => v >= 0 ? col("--s3") : col("--s8")) }], nota: j => `Venta ${f.M(co.serie.Ventas[j])} M · margen ${f.M(co.serie["Margen bruto"][j])} M · estructura ${f.M(-co.serie["Estructura total"][j])} M` });
     } });
 
   // ---------------------------------------------------------------- CONTABILIDAD
@@ -74,7 +76,7 @@
       const f1 = el('<div class="fila f2"></div>'), g1 = grafDiv("alto"), g2 = grafDiv("alto");
       f1.append(card("Venta acumulada del ejercicio", "Contra el mismo período del año anterior" + (pp ? " y el presupuesto" : "") + " (millones de USD)", g1), card("Precio y plazo", "Margen bruto (y) contra días de cobro (x); el tamaño es la venta. ¿Se cobra el plazo?", g2)); root.append(f1);
       const ord = F.filter(x => x.venta_acum > 0).sort((a, b) => b.venta_acum - a.venta_acum);
-      G.barras(g1, { cats: ord.map(x => x.entidad), horizontal: true, series: [{ n: "Este ejercicio", d: ord.map(x => x.venta_acum), slot: 0 }, { n: "Año anterior", d: ord.map(x => x.venta_acum_ly), slot: 4 }], ...(pp ? { ref: { n: "Presupuesto", d: ord.map(x => x.venta_acum_ppto) } } : {}), nota: j => { const x = ord[j]; return `Contribución ${f.M(x.contribucion_acum)} M (año ant. ${f.M(x.contribucion_acum_ly)} M) · margen ${f.P(x.margen_pct)}`; } });
+      G.barras(g1, { alClic: j => UI.drill.abrir({ grupos: TODO, fuente: "real", desde: inicioEj(s.mes), hasta: s.mes, entidad: ord[j].entidad, titulo: ord[j].entidad + " · ejercicio a " + f.mes(s.mes) }), cats: ord.map(x => x.entidad), horizontal: true, series: [{ n: "Este ejercicio", d: ord.map(x => x.venta_acum), slot: 0 }, { n: "Año anterior", d: ord.map(x => x.venta_acum_ly), slot: 4 }], ...(pp ? { ref: { n: "Presupuesto", d: ord.map(x => x.venta_acum_ppto) } } : {}), nota: j => { const x = ord[j]; return `Contribución ${f.M(x.contribucion_acum)} M (año ant. ${f.M(x.contribucion_acum_ly)} M) · margen ${f.P(x.margen_pct)}`; } });
       const pts = F.filter(x => x.dias_cobro && x.margen_pct != null && x.venta_acum > 0);
       G.dispersion(g2, { puntos: pts.map(x => ({ n: x.entidad, x: x.dias_cobro, y: x.margen_pct, r: x.venta_acum, txt: `Deudores ${f.M(x.deudores)} M · ${x.clientes_mes ?? "–"} clientes y ${x.facturas_mes ?? "–"} facturas en el mes` })), ejes: { x: { t: "Días de cobro", u: "d" }, y: { t: "Margen bruto", u: "%" }, r: { t: "Venta", u: "M" } } });
       const g3 = grafDiv("alto"); root.append(card("Ranking de venta de las plazas · 13 meses", "Cintas: alto = venta del mes; el orden es el ranking", g3));
@@ -103,7 +105,7 @@
       root.innerHTML = kpis([{ l: "Facturas del mes", v: f.N(o.facturas13.at(-1)), s: "hace 12 meses " + f.N(o.facturas13[0]) }, { l: "Clientes atendidos", v: f.N(o.clientes13.at(-1)), s: "suma por sucursal y rubro" }, { l: "Ticket medio", v: f.N(o.ticket13.at(-1)) + " USD", s: "hace 12 meses " + f.N(o.ticket13[0]) + " USD" }, { l: "Vendedores que facturaron", v: f.N(o.vendedores13.at(-1)) }]);
       const f1 = el('<div class="fila f2"></div>'), g1 = grafDiv("alto"), g2 = grafDiv("alto");
       f1.append(card("Venta por rubro · 13 meses", "Barras apiladas en millones de USD (facturas; granos va aparte)", g1), card("Actividad comercial", "Facturas y clientes por mes", g2)); root.append(f1);
-      G.barras(g1, { cats: ms, apilado: true, series: Object.entries(o.rubros13).map(([n, d], i) => ({ n, d, slot: i })) });
+      G.barras(g1, { alClic: j => UI.drill.abrir({ grupos: ["Ventas"], fuente: "real", desde: o.meses13[j], hasta: o.meses13[j], titulo: "Venta de " + f.mes(o.meses13[j]) }), cats: ms, apilado: true, series: Object.entries(o.rubros13).map(([n, d], i) => ({ n, d, slot: i })) });
       G.lineas(g2, { x: ms, unidad: "n", series: [{ n: "Facturas", d: o.facturas13, slot: 0 }, { n: "Clientes", d: o.clientes13, slot: 1 }], nota: j => `Ticket medio ${f.N(o.ticket13[j])} USD · ${f.N(o.vendedores13[j])} vendedores` });
       root.append(card(`Rubros · ${f.mes(o.mes)}`, "Miles de USD", tabla([{ t: "Rubro", k: "rubro" }, { t: "Mes", k: "mes", fmt: f.K }, { t: "Acumulado", k: "acum", fmt: f.K }, { t: "Acum. año ant.", k: "acum_ly", fmt: f.K }, { t: "Var.", k: "v", fmt: v => v == null ? "–" : f.P(v), signo: 1 }], o.rubros.map(x => ({ ...x, v: x.acum_ly ? x.acum / x.acum_ly - 1 : null })))));
       if (o.granos && !o.granos.error) root.append(card("Granos y cobertura", '<a href="#/granos">Abrir el módulo →</a>', tabla([{ t: "Dato", k: "k" }, { t: "Valor", k: "v", x: 1 }], Object.entries(o.granos).filter(([, v]) => typeof v !== "object").map(([k, v]) => ({ k: k.replaceAll("_", " "), v: typeof v === "number" ? f.N(v, 2) : esc(v) })))));

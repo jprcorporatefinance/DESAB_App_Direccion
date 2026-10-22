@@ -6,6 +6,9 @@
   const cache = {};
   async function datos() { await UI.ppto.estado(); const k = `${C.version}|${C.entidad}|${C.escenario}`; if (!cache[k]) cache[k] = await api(`/api/analisis/${C.version}?entidad=${encodeURIComponent(C.entidad)}&escenario=${C.escenario}`); return cache[k]; }
 
+  const TODO = ["Ventas", "Costo de ventas", "Bonificaciones de proveedores", "Recuperos y servicios", "Otros ingresos operativos", "Sueldos y cargas", "Gastos fijos", "Gastos semifijos y no recurrentes", "Gastos variables", "Amortizaciones"];
+  const mesDrill = (ym, fuente) => UI.drill.abrir({ grupos: TODO, fuente, desde: ym, hasta: ym, entidad: (C.entidad === "Consolidado" ? null : C.entidad), titulo: `Resultado de ${f.mes(ym)}` });
+
   UI.vista({ id: "analisis", grupo: "Análisis", titulo: "Análisis por entidad", sub: "Elegí el consolidado o una plaza, negocio o área: presupuesto, real, historia y composición", icono: "lupa", filtros: ["version", "entidad", "escenario"],
     render: async root => {
       const d = await datos(), P = d.ppto, R = d.real, cer = d.cerrados, ms = d.meses.map(f.mes), area = d.tipo === "area";
@@ -38,7 +41,7 @@
       const v0 = d.cascada.find(x => x.n === "Venta"), c0 = d.cascada.find(x => x.n === "Costo");
       const casc = area ? d.cascada.filter(x => !["Venta", "Costo", "Margen bruto", "Bonificaciones"].includes(x.n))
         : d.cascada.filter(x => !["Venta", "Costo"].includes(x.n)).map(x => x.n === "Margen bruto" ? { ...x, nota: `Venta ${f.M(v0.v)} M − costo ${f.M(-c0.v)} M = ${f.P(x.v / (v0.v || 1))} de la venta`, partes: v0.partes } : x);
-      G.cascada(g1, casc);
+      G.cascada(g1, casc, { alClic: (i, p) => UI.drill.escalon(p.n, { fuente: "ppto", entidad: (C.entidad === "Consolidado" ? null : C.entidad) }) });
       if (d.flujo.enlaces.length) G.flujo(g2, d.flujo); else g2.innerHTML = '<div class="vacio">Sin flujo de venta para esta entidad.</div>';
       if (d.flujo.faltante > 0) g2.insertAdjacentHTML("afterend", `<div class="aviso">El margen y los recuperos no alcanzan para cubrir la estructura: faltan ${f.M(d.flujo.faltante)} M en el año.</div>`);
 
@@ -56,16 +59,20 @@
         if (R) ser.push({ n: "Real EJ" + String(d.ej).slice(2), d: d.meses.map((m, i) => i < R.Ventas.length ? R.Ventas[i] : null), slot: 3 });
         G.lineas(g3, { x: ms, series: ser, nota: j => { const h = Object.values(d.historia).map(x => x.Ventas ? x.Ventas[j] : null).filter(x => x != null); const prom = h.length ? suma(h) / h.length : null; return prom ? `Promedio de los tres años: ${f.M(prom)} M · presupuesto ${f.P(P.Ventas[j] / prom - 1)} sobre ese promedio` : ""; } });
       }
-      G.barras(g4, { cats: ms, series: [{ n: "Presupuesto", d: P.Resultado, slot: 0 }, ...(R ? [{ n: "Real", d: d.meses.map((m, i) => i < R.Resultado.length ? R.Resultado[i] : null), slot: 1 }] : [])], nota: j => R && j < R.Resultado.length ? `Diferencia ${f.S(R.Resultado[j] - P.Resultado[j])} M` : "Mes sin cierre todavía" });
+      G.barras(g4, { alClic: (j, si) => mesDrill(d.meses[j], si === 1 || j < cer.length ? "real" : "ppto"), cats: ms, series: [{ n: "Presupuesto", d: P.Resultado, slot: 0 }, ...(R ? [{ n: "Real", d: d.meses.map((m, i) => i < R.Resultado.length ? R.Resultado[i] : null), slot: 1 }] : [])], nota: j => R && j < R.Resultado.length ? `Diferencia ${f.S(R.Resultado[j] - P.Resultado[j])} M` : "Mes sin cierre todavía" });
 
       // fila 3: cintas | composición del gasto (treemap)
-      const f3 = el('<div class="fila f2"></div>'), g5 = grafDiv("alto"), g6 = grafDiv("alto");
-      let vistaG = "ppto";
-      const sg = seg([["ppto", "Presupuesto del año"], ["ppto_cerrado", "Presupuesto a la fecha"], ["real", "Real a la fecha"]], vistaG, v => { vistaG = v; G.mapa(g6, { arbol: d.gasto[v], profundidad: 1 }); });
-      f3.append(card(d.cintas.titulo, "Cintas: el alto es el monto y el orden es el ranking del mes; la cinta sigue a cada uno entre meses", g5), card("En qué se va la estructura", "Tamaño = monto; tocá un bloque para ver sus cuentas", g6, { acc: "" }));
-      $(".cab", f3.lastChild).append(sg); root.append(f3);
-      if (d.cintas.series.length > 1) G.cintas(g5, { cats: ms, series: d.cintas.series.slice(0, 12) }); else g5.innerHTML = '<div class="vacio">Hace falta más de una serie para las cintas.</div>';
-      if (d.gasto.ppto.length) G.mapa(g6, { arbol: d.gasto.ppto, profundidad: 1 }); else g6.innerHTML = '<div class="vacio">Sin gastos propios.</div>';
+      // cintas de ranking + explorador del gasto en cascada (se abre en el mismo lugar hasta la operación)
+      const g5 = grafDiv("alto");
+      root.append(card(d.cintas.titulo, "Cintas: el alto es el monto y el orden es el ranking del mes; la cinta sigue a cada uno entre meses. Tocá una cinta para ver su composición en ese mes.", g5));
+      if (d.cintas.series.length > 1) { const chC = G.cintas(g5, { cats: ms, series: d.cintas.series.slice(0, 12) });
+        if (chC) chC.on("click", q => { const [j, i] = q.data, ser = d.cintas.series[i], ym = d.meses[j], fu = j < cer.length ? "real" : "ppto";
+          UI.drill.abrir(C.entidad === "Consolidado" ? { grupos: TODO, fuente: fu, desde: ym, hasta: ym, entidad: ser.n, titulo: `${ser.n} · ${f.mes(ym)}` }
+            : { grupos: ["Ventas", "Costo de ventas"], fuente: fu, desde: ym, hasta: ym, entidad: C.entidad, titulo: `${C.entidad} · ${f.mes(ym)}` }); }); } else g5.innerHTML = '<div class="vacio">Hace falta más de una serie para las cintas.</div>';
+      const exp = el('<div></div>');
+      root.append(card("En qué se va la estructura", "Cascada por grupo de centros de costo, con monto y % de la venta. Tocá una barra: se abre por sucursal o área, después por cuenta, después las operaciones y la ficha de cada una.", exp));
+      const fuente0 = cer.length ? "real" : "ppto";
+      UI.drill.panel(exp, { grupos: UI.drill.ESTRUCTURA, fuente: fuente0, desde: d.meses[0], hasta: fuente0 === "real" ? cer.at(-1) : d.meses.at(-1), entidad: (C.entidad === "Consolidado" ? null : C.entidad), titulo: (C.entidad === "Consolidado" ? null : C.entidad) || "Todos los centros de costo" });
 
       // fila 4: rubros | deudores
       if (!area) {
@@ -73,7 +80,7 @@
         const rb = Object.keys(d.rubros.ppto).filter(r => d.rubros.ppto[r].venta > 0);
         f4.append(card("Venta y margen por rubro", "Presupuesto a la fecha contra real (millones de USD); el tooltip trae el margen de cada uno", g7), card("Deudores", "Saldo al cierre de cada mes: presupuesto contra real", g8));
         root.append(f4);
-        G.barras(g7, { cats: rb, series: [{ n: "Presupuesto a la fecha", d: rb.map(r => (d.rubros.ppto_cerrado[r] || {}).venta || 0), slot: 0 }, { n: "Real", d: rb.map(r => (d.rubros.real[r] || {}).venta || 0), slot: 1 }],
+        G.barras(g7, { alClic: (j, si) => UI.drill.abrir({ grupos: ["Ventas"], fuente: si === 1 ? "real" : "ppto", desde: d.meses[0], hasta: cer.at(-1) || d.meses[0], entidad: (C.entidad === "Consolidado" ? null : C.entidad), titulo: "Venta y costo" }), cats: rb, series: [{ n: "Presupuesto a la fecha", d: rb.map(r => (d.rubros.ppto_cerrado[r] || {}).venta || 0), slot: 0 }, { n: "Real", d: rb.map(r => (d.rubros.real[r] || {}).venta || 0), slot: 1 }],
           nota: j => { const r = rb[j], p = d.rubros.ppto_cerrado[r] || {}, q = d.rubros.real[r] || {}; return `Margen presupuestado ${p.venta ? f.P(p.margen / p.venta) : "–"} · real ${q.venta ? f.P(q.margen / q.venta) : "–"}`; } });
         if (d.deudores) G.lineas(g8, { x: ms, series: [{ n: "Presupuesto", d: d.deudores.ppto, slot: 0 }, ...(d.deudores.real ? [{ n: "Real", d: d.meses.map((m, i) => i < d.deudores.real.length ? d.deudores.real[i] : null), slot: 1 }] : [])], nota: "Cada 10 días de cobro de más es capital que cuesta el WACC (18,3 % anual)." });
         else g8.innerHTML = '<div class="vacio">Sin deudores para esta entidad.</div>';
