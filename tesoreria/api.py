@@ -223,8 +223,117 @@ async def api_csv(request):
                     headers={"Content-Disposition": f'attachment; filename="tesoreria_{que}_{res["fecha"]}.csv"'})
 
 
+async def api_planificador(request):
+    """Planificador de caja: camino diario a 4 semanas o más con banda de riesgo, ventanas de necesidad y escalera de inversión.
+    Parámetros (todos opcionales): dias, criterio=prudente|esperado, centro=mixto|historia|partidas, caja_min (USD), tna_inv, tna_fin, anticipacion, eventos (JSON)."""
+    from . import planificador
+    q_ = request.query_params
+    try:
+        ev = json.loads(q_.get("eventos") or "[]")
+        num = lambda k: float(q_[k]) if q_.get(k) not in (None, "") else None
+        out = await run_in_threadpool(
+            planificador.calcular, int(q_.get("dias", "28")), q_.get("criterio", "prudente") if q_.get("criterio") in ("prudente", "esperado") else "prudente",
+            num("caja_min"), num("tna_inv"), num("tna_fin"), ev if isinstance(ev, list) else [],
+            int(q_["anticipacion"]) if q_.get("anticipacion") else None, q_.get("centro", "mixto"))
+    except Exception as e:
+        return N.err(e)
+    out["edita"] = N.edita(request)
+    return JSONResponse(N.limpio(out))
+
+
+async def api_historia(request):
+    """Actualiza la historia diaria de caja (sin tomar una foto nueva). Sólo con acceso de edición."""
+    if not N.edita(request):
+        return N.solo_lectura()
+    from . import historia
+    r = await run_in_threadpool(historia.actualizar)
+    return N.ok(**r) if r.get("ok") else JSONResponse({"error": r.get("error", "No se pudo leer la historia")}, status_code=503)
+
+
+async def api_directo(request):
+    """Cash flow directo: ?mes=AAAA-MM | ?semanas=4 | ?desde=&hasta= (máximo 70 días); &ent=<banco|caja|cartera|consolidado>;
+    &cartera=0 para el consolidado sin la cartera de valores."""
+    from . import directo
+    import datetime as dt
+    q_ = request.query_params
+    hoy = dt.date.today()
+    try:
+        if q_.get("mes"):
+            y, m = int(q_["mes"][:4]), int(q_["mes"][5:7])
+            desde = dt.date(y, m, 1)
+            hasta = (dt.date(y + (m == 12), (m % 12) + 1, 1) - dt.timedelta(days=1))
+        elif q_.get("desde"):
+            desde = dt.date.fromisoformat(q_["desde"][:10])
+            hasta = dt.date.fromisoformat(q_["hasta"][:10]) if q_.get("hasta") else desde + dt.timedelta(days=27)
+        else:
+            desde = hoy
+            hasta = hoy + dt.timedelta(days=7 * int(q_.get("semanas", "4")) - 1)
+        out = await run_in_threadpool(directo.periodo, desde, hasta, hoy, q_.get("ent") or "consolidado", q_.get("cartera", "1") != "0")
+    except Exception as e:
+        return N.err(e)
+    out["edita"] = N.edita(request)
+    out["usuario"] = N.usuario(request)
+    return Response(json.dumps(N.limpio(out), ensure_ascii=False, separators=(",", ":"), default=str), media_type="application/json")
+
+
+async def api_directo_cheques(request):
+    """Los cheques de una celda: ?fecha=&concepto=&ent=&sub= (reales del sistema o proyectados)."""
+    from . import directo
+    q_ = request.query_params
+    try:
+        out = await run_in_threadpool(directo.cheques, q_.get("fecha", "")[:10], q_.get("concepto", ""), q_.get("ent") or "consolidado", q_.get("sub") or None)
+    except Exception as e:
+        return N.err(e)
+    return JSONResponse(N.limpio(out))
+
+
+async def api_directo_editar(request):
+    """Edita una celda futura: {entidad, fecha, concepto, sub ('' = el total del concepto), importe (USD; null borra), nota}."""
+    if not N.edita(request):
+        return N.solo_lectura()
+    from . import directo
+    b = await _json(request)
+    try:
+        antes = await run_in_threadpool(directo.editar, b.get("entidad"), str(b.get("fecha") or "")[:10], b.get("concepto"), b.get("sub") or "",
+                                        None if b.get("importe") in (None, "") else float(b["importe"]), b.get("nota"), N.usuario(request))
+    except ValueError as e:
+        return JSONResponse({"error": str(e)}, status_code=400)
+    except Exception as e:
+        return N.err(e)
+    return N.ok(antes=antes)
+
+
+async def api_directo_restablecer(request):
+    """Vuelve lo futuro a lo que estima el sistema: {entidad (null = todas), desde, hasta}. Sólo con acceso de edición."""
+    if not N.edita(request):
+        return N.solo_lectura()
+    from . import directo
+    b = await _json(request)
+    try:
+        n = await run_in_threadpool(directo.restablecer, N.usuario(request), b.get("entidad"), b.get("desde"), b.get("hasta"))
+    except Exception as e:
+        return N.err(e)
+    return N.ok(borrados=n)
+
+
+async def api_directo_actualizar(request):
+    """Relee lo real del cash flow directo (sin tomar una foto nueva). Sólo con acceso de edición."""
+    if not N.edita(request):
+        return N.solo_lectura()
+    from . import directo
+    r = await run_in_threadpool(directo.actualizar)
+    return N.ok(**r) if r.get("ok") else JSONResponse({"error": r.get("error", "No se pudo leer")}, status_code=503)
+
+
 def lista():
     return [
+        Route(P + "/directo", api_directo),
+        Route(P + "/directo/editar", api_directo_editar, methods=["POST"]),
+        Route(P + "/directo/cheques", api_directo_cheques),
+        Route(P + "/directo/restablecer", api_directo_restablecer, methods=["POST"]),
+        Route(P + "/directo/actualizar", api_directo_actualizar, methods=["POST"]),
+        Route(P + "/planificador", api_planificador),
+        Route(P + "/historia", api_historia, methods=["POST"]),
         Route(P + "/estado", api_estado),
         Route(P + "/actualizar", api_actualizar, methods=["POST"]),
         Route(P + "/flujo", api_flujo),
