@@ -1,0 +1,270 @@
+{
+ "corte": "2025-06-30",
+ "resultado_a": "2026-06-30",
+ "todos": {
+  "clientes": 569,
+  "moras": 39,
+  "tasa": 0.06854130052724078,
+  "senales": [
+   {
+    "senal": "no compró en 12 meses",
+    "clientes": 58,
+    "moras": 24,
+    "tasa": 0.41379310344827586,
+    "tasa_sin_senal": 0.029354207436399216,
+    "veces_la_base": 6.037135278514588,
+    "captura": 0.6153846153846154
+   },
+   {
+    "senal": "vencido a más de 30 días (la regla simple)",
+    "clientes": 71,
+    "moras": 29,
+    "tasa": 0.4084507042253521,
+    "tasa_sin_senal": 0.020080321285140562,
+    "veces_la_base": 5.959191043698086,
+    "captura": 0.7435897435897436
+   },
+   {
+    "senal": "algo vencido (aunque sea < 30 días)",
+    "clientes": 147,
+    "moras": 30,
+    "tasa": 0.20408163265306123,
+    "tasa_sin_senal": 0.02132701421800948,
+    "veces_la_base": 2.977498691784406,
+    "captura": 0.7692307692307693
+   },
+   {
+    "senal": "saldo mayor que la venta de 12 meses",
+    "clientes": 176,
+    "moras": 32,
+    "tasa": 0.18181818181818182,
+    "tasa_sin_senal": 0.017811704834605598,
+    "veces_la_base": 2.6526806526806523,
+    "captura": 0.8205128205128205
+   },
+   {
+    "senal": "ventas cayeron a menos de la mitad",
+    "clientes": 71,
+    "moras": 12,
+    "tasa": 0.16901408450704225,
+    "tasa_sin_senal": 0.05421686746987952,
+    "veces_la_base": 2.465872156013001,
+    "captura": 0.3076923076923077
+   },
+   {
+    "senal": "saldo ≥ 100.000 USD",
+    "clientes": 80,
+    "moras": 10,
+    "tasa": 0.125,
+    "tasa_sin_senal": 0.05930470347648262,
+    "veces_la_base": 1.8237179487179487,
+    "captura": 0.2564102564102564
+   },
+   {
+    "senal": "compró en 3 meses o menos del año",
+    "clientes": 153,
+    "moras": 8,
+    "tasa": 0.05228758169934641,
+    "tasa_sin_senal": 0.07451923076923077,
+    "veces_la_base": 0.7628624099212334,
+    "captura": 0.20512820512820512
+   },
+   {
+    "senal": "margen < 5 %",
+    "clientes": 49,
+    "moras": 2,
+    "tasa": 0.04081632653061224,
+    "tasa_sin_senal": 0.07115384615384615,
+    "veces_la_base": 0.5954997383568811,
+    "captura": 0.05128205128205128
+   },
+   {
+    "senal": "ventas se multiplicaron por 3 o más",
+    "clientes": 89,
+    "moras": 3,
+    "tasa": 0.033707865168539325,
+    "tasa_sin_senal": 0.075,
+    "veces_la_base": 0.4917891097666378,
+    "captura": 0.07692307692307693
+   },
+   {
+    "senal": "cliente nuevo en ventas (nada en 12–24 meses)",
+    "clientes": 105,
+    "moras": 3,
+    "tasa": 0.02857142857142857,
+    "tasa_sin_senal": 0.07758620689655173,
+    "veces_la_base": 0.4168498168498168,
+    "captura": 0.07692307692307693
+   },
+   {
+    "senal": "plazo pactado ≥ 300 días",
+    "clientes": 118,
+    "moras": 3,
+    "tasa": 0.025423728813559324,
+    "tasa_sin_senal": 0.07982261640798226,
+    "veces_la_base": 0.3709256844850065,
+    "captura": 0.07692307692307693
+   },
+   {
+    "senal": "plazo pactado ≥ 180 días",
+    "clientes": 291,
+    "moras": 5,
+    "tasa": 0.01718213058419244,
+    "tasa_sin_senal": 0.1223021582733813,
+    "veces_la_base": 0.25068287954885893,
+    "captura": 0.1282051282051282
+   },
+   {
+    "senal": "alta hace menos de 2 años",
+    "clientes": 68,
+    "moras": 1,
+    "tasa": 0.014705882352941176,
+    "tasa_sin_senal": 0.07584830339321358,
+    "veces_la_base": 0.2145550527903469,
+    "captura": 0.02564102564102564
+   },
+   {
+    "senal": "cheques rechazados en 36 meses",
+    "clientes": 0,
+    "moras": 0,
+    "tasa": null,
+    "tasa_sin_senal": 0.06854130052724078,
+    "veces_la_base": null,
+    "captura": 0.0
+   }
+  ]
+ },
+ "sin_vencido_30": {
+  "clientes": 498,
+  "moras": 10,
+  "tasa": 0.020080321285140562,
+  "senales": [
+   {
+    "senal": "no compró en 12 meses",
+    "clientes": 26,
+    "moras": 4,
+    "tasa": 0.15384615384615385,
+    "tasa_sin_senal": 0.012711864406779662,
+    "veces_la_base": 7.661538461538462,
+    "captura": 0.4
+   },
+   {
+    "senal": "saldo mayor que la venta de 12 meses",
+    "clientes": 127,
+    "moras": 5,
+    "tasa": 0.03937007874015748,
+    "tasa_sin_senal": 0.013477088948787063,
+    "veces_la_base": 1.9606299212598426,
+    "captura": 0.5
+   },
+   {
+    "senal": "ventas se multiplicaron por 3 o más",
+    "clientes": 83,
+    "moras": 3,
+    "tasa": 0.03614457831325301,
+    "tasa_sin_senal": 0.016867469879518072,
+    "veces_la_base": 1.7999999999999998,
+    "captura": 0.3
+   },
+   {
+    "senal": "saldo ≥ 100.000 USD",
+    "clientes": 67,
+    "moras": 2,
+    "tasa": 0.029850746268656716,
+    "tasa_sin_senal": 0.018561484918793503,
+    "veces_la_base": 1.4865671641791045,
+    "captura": 0.2
+   },
+   {
+    "senal": "margen < 5 %",
+    "clientes": 42,
+    "moras": 1,
+    "tasa": 0.023809523809523808,
+    "tasa_sin_senal": 0.019736842105263157,
+    "veces_la_base": 1.1857142857142857,
+    "captura": 0.1
+   },
+   {
+    "senal": "ventas cayeron a menos de la mitad",
+    "clientes": 51,
+    "moras": 1,
+    "tasa": 0.0196078431372549,
+    "tasa_sin_senal": 0.020134228187919462,
+    "veces_la_base": 0.9764705882352941,
+    "captura": 0.1
+   },
+   {
+    "senal": "plazo pactado ≥ 300 días",
+    "clientes": 115,
+    "moras": 2,
+    "tasa": 0.017391304347826087,
+    "tasa_sin_senal": 0.020887728459530026,
+    "veces_la_base": 0.8660869565217392,
+    "captura": 0.2
+   },
+   {
+    "senal": "compró en 3 meses o menos del año",
+    "clientes": 131,
+    "moras": 2,
+    "tasa": 0.015267175572519083,
+    "tasa_sin_senal": 0.021798365122615803,
+    "veces_la_base": 0.7603053435114504,
+    "captura": 0.2
+   },
+   {
+    "senal": "algo vencido (aunque sea < 30 días)",
+    "clientes": 76,
+    "moras": 1,
+    "tasa": 0.013157894736842105,
+    "tasa_sin_senal": 0.02132701421800948,
+    "veces_la_base": 0.6552631578947368,
+    "captura": 0.1
+   },
+   {
+    "senal": "plazo pactado ≥ 180 días",
+    "clientes": 282,
+    "moras": 3,
+    "tasa": 0.010638297872340425,
+    "tasa_sin_senal": 0.032407407407407406,
+    "veces_la_base": 0.5297872340425532,
+    "captura": 0.3
+   },
+   {
+    "senal": "cliente nuevo en ventas (nada en 12–24 meses)",
+    "clientes": 99,
+    "moras": 1,
+    "tasa": 0.010101010101010102,
+    "tasa_sin_senal": 0.022556390977443608,
+    "veces_la_base": 0.503030303030303,
+    "captura": 0.1
+   },
+   {
+    "senal": "vencido a más de 30 días (la regla simple)",
+    "clientes": 0,
+    "moras": 0,
+    "tasa": null,
+    "tasa_sin_senal": 0.020080321285140562,
+    "veces_la_base": null,
+    "captura": 0.0
+   },
+   {
+    "senal": "cheques rechazados en 36 meses",
+    "clientes": 0,
+    "moras": 0,
+    "tasa": null,
+    "tasa_sin_senal": 0.020080321285140562,
+    "veces_la_base": null,
+    "captura": 0.0
+   },
+   {
+    "senal": "alta hace menos de 2 años",
+    "clientes": 64,
+    "moras": 0,
+    "tasa": 0.0,
+    "tasa_sin_senal": 0.02304147465437788,
+    "veces_la_base": 0.0,
+    "captura": 0.0
+   }
+  ]
+ }
+}
