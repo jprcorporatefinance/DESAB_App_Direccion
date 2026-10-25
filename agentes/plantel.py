@@ -101,6 +101,28 @@ def _herramientas(a: dict) -> list[str]:
     return h
 
 
+# Qué anticipa la mora en la cartera propia (evals/credito/senales.py): clientes con saldo ≥ 5.000 USD al corte, mora = vencido
+# a más de 90 días ≥ 5.000 USD un año después. (tasa con la señal, tasa sin la señal), en %. La medición de calidad la
+# reemplaza por la ventana anterior a sus casos, para no darle al agente lo que tiene que adivinar.
+EVIDENCIA_P02 = {"ventana": "corte 30/06/2025, resultado 30/06/2026", "clientes": 569, "base": 6.9, "base_sin_30": 2.0,
+                 "senales": [("vencido a más de 30 días", 40.8, 2.0), ("no compró en los últimos 12 meses", 41.4, 2.9),
+                             ("saldo mayor que lo que compró en 12 meses", 18.2, 1.8), ("ventas de 12 meses cayeron a menos de la mitad", 16.9, 5.4),
+                             ("saldo de 100.000 USD o más", 12.5, 5.9), ("plazo pactado de 180 días o más", 1.7, 12.2),
+                             ("ventas multiplicadas por 3 o más", 3.4, 7.5), ("cliente nuevo (sin compras 12 a 24 meses antes)", 2.9, 7.8)],
+                 "nota_sin_30": "Entre los clientes sin nada vencido a más de 30 días ninguna señal de la ficha sube la tasa de forma estable "
+                                "de un año a otro: ahí la mora es poco previsible con estos datos y hace falta información externa (Nosis)."}
+
+
+def evidencia_credito(e: dict) -> list[str]:
+    n = lambda x: f"{x:.1f}".replace(".", ",")  # noqa: E731
+    return (["Evidencia medida en la cartera de DESAB (qué anticipó la mora a 12 meses; " + e["ventana"] + f", {e['clientes']} clientes con saldo "
+             f"≥ 5.000 USD, tasa base {n(e['base'])} %; mora = vencido a más de 90 días ≥ 5.000 USD):"]
+            + [f"- {s}: {n(c)} % con la señal, {n(si)} % sin ella" for s, c, si in e["senales"]]
+            + [f"- Clientes sin nada vencido a más de 30 días: {n(e['base_sin_30'])} % de mora. {e['nota_sin_30']}",
+               "- Los cheques rechazados no están cargados en el ERP (la fecha de rechazo está vacía): un 0 en ese dato no prueba nada.",
+               "Usá esta evidencia para estimar el riesgo de pago; el plazo largo y el margen bajo son problemas de rentabilidad, no señales de mora."])
+
+
 def _sistema(aid: str, a: dict, plantel: dict, doa: list[dict]) -> str:
     """Instrucción estable del agente (va en caché): identidad, procedimientos, escala, gobierno y reglas de la plataforma."""
     p, d = a["puesto"], _def(a["puesto"])
@@ -136,6 +158,8 @@ def _sistema(aid: str, a: dict, plantel: dict, doa: list[dict]) -> str:
         L += ["", f"Procedimiento {pr['id']} · {pr['nombre']} (dueño: {pr['dueno']}). Objetivo: {pr['objetivo']}", "Pasos:"]
         L += [f"{i}. {rol}: {txt}" for i, (rol, txt) in enumerate(pr["pasos"], 1)]
         L += ["Controles: " + "; ".join(pr["controles"]), "Indicadores: " + "; ".join(pr["kpis"])]
+        if pr["id"] == "P02":
+            L += evidencia_credito(EVIDENCIA_P02)
     filas = [x for x in doa if x["id"] in conceptos]
     if filas:
         L += ["", "Escala de autorizaciones vigente (montos máximos por nivel; «—» = ese nivel no aprueba):"]

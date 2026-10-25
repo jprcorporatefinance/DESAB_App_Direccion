@@ -47,6 +47,17 @@ TAREA = ("Revisá el crédito del cliente {cliente} con la información disponib
          "DECISIÓN: RESTRINGIR o DECISIÓN: MANTENER\n"
          "PROBABILIDAD DE MORA: N % (tu estimación de que dentro de 12 meses el cliente deba 5.000 USD o más vencidos hace más de 90 días)")
 
+# La evidencia de señales que ve el agente, medida en la ventana anterior a los casos (corte 30/06/2024 → 30/06/2025), que ya
+# se conocía al corte de los casos: la de plantel.EVIDENCIA_P02 (2025 → 2026) es justo lo que el agente tiene que adivinar.
+EVIDENCIA_AL_CORTE = {"ventana": "corte 30/06/2024, resultado 30/06/2025", "clientes": 535, "base": 6.2, "base_sin_30": 2.7,
+                      "senales": [("vencido a más de 30 días", 34.5, 2.7), ("no compró en los últimos 12 meses", 26.3, 3.8),
+                                  ("saldo mayor que lo que compró en 12 meses", 15.1, 1.2), ("ventas de 12 meses cayeron a menos de la mitad", 10.2, 5.2),
+                                  ("saldo de 100.000 USD o más", 13.1, 4.9), ("plazo pactado de 180 días o más", 4.3, 7.9),
+                                  ("ventas multiplicadas por 3 o más", 1.4, 6.9), ("cliente nuevo (sin compras 12 a 24 meses antes)", 1.7, 6.7)],
+                      "nota_sin_30": "Entre los clientes sin nada vencido a más de 30 días, los que no compraron en 12 meses tuvieron 0 % de mora "
+                                     "(0 de 28); lo que más subió fue saldo de 100.000 USD o más (9,0 %) y ventas caídas a la mitad (8,7 %): con estos "
+                                     "datos la mora ahí es poco previsible y hace falta información externa (Nosis)."}
+
 _local = threading.local()
 
 
@@ -116,6 +127,7 @@ def _parchear():
     H.FUNCIONES["ficha_cliente"] = (_ficha_al_corte, "clientes")
     H.FUNCIONES["cartera_vencida"] = (_cartera_al_corte, "clientes")
     M.dt = types.SimpleNamespace(date=_Fecha, datetime=dt.datetime)
+    P.EVIDENCIA_P02 = EVIDENCIA_AL_CORTE
     original = P.plantel
 
     def plantel(*a, **k):
