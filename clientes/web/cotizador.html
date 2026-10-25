@@ -1,0 +1,799 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cotizador DESAB</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Cotizador del vendedor · misma identidad que la app Clientes DESAB */
+:root{--bosqueD:#0D3229;--bosque:#14463A;--bosqueM:#1F6A54;--bosqueL:#4E9B81;--bosqueP:#D9E5DE;
+--papel:#FBF9F4;--arena:#F1ECE1;--blanco:#FFFFFF;--linea:#E0D9C9;--tinta:#14201B;--tinta2:#3C4741;--salvia:#6E7A73;
+--bronce:#9A6E3A;--bronceL:#C79A5E;--rojo:#A63A2B;--rojoP:#F3DCD8;--ambar:#B07C2A;--ambarP:#F4E7CF;--input:#1F4E9A;
+--fondo:var(--papel);--sup:var(--blanco);--bloque:var(--arena);--txt:var(--tinta);--txt2:var(--tinta2);--muted:var(--salvia);
+--borde:var(--linea);--prim:var(--bosque);--primM:var(--bosqueM);--suave:var(--bosqueP);--cab:var(--bosque);--cabTxt:#FBF9F4;
+--fD:"Newsreader",Georgia,serif;--fB:"Source Serif 4",Georgia,serif;--fM:"IBM Plex Mono",ui-monospace,Consolas,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--fondo:#0D3229;--sup:#12372D;--bloque:#0F2E26;--txt:#F1ECE1;--txt2:#D9E5DE;
+--muted:#97A19A;--borde:#24564A;--prim:#4E9B81;--primM:#6FB39A;--suave:#1B4B3E;--bronce:#C79A5E;--rojo:#D4675A;--rojoP:#4A2620;--ambar:#D9A552;
+--ambarP:#4A3A1E;--input:#9CC4F0;--cab:#0A2A22;--bosqueP:#1B4B3E;color-scheme:dark}}
+:root[data-theme="dark"]{--fondo:#0D3229;--sup:#12372D;--bloque:#0F2E26;--txt:#F1ECE1;--txt2:#D9E5DE;--muted:#97A19A;--borde:#24564A;
+--prim:#4E9B81;--primM:#6FB39A;--suave:#1B4B3E;--bronce:#C79A5E;--rojo:#D4675A;--rojoP:#4A2620;--ambar:#D9A552;--ambarP:#4A3A1E;--input:#9CC4F0;
+--cab:#0A2A22;--bosqueP:#1B4B3E;color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{background:var(--fondo);color:var(--txt);font:15px/1.5 var(--fB);margin:0}
+.wrap{max-width:1280px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header.cab{background:var(--cab);color:var(--cabTxt)}
+header.cab .wrap{padding-block:18px 14px;display:flex;flex-wrap:wrap;gap:10px 24px;align-items:flex-end;justify-content:space-between}
+.marca{font:500 11px var(--fM);letter-spacing:.08em;text-transform:uppercase;color:#C79A5E}
+h1,h2,h3,h4{font-family:var(--fD);font-weight:500;line-height:1.15;text-wrap:balance;margin:0}
+h1{font-size:28px;margin-top:4px}h2{font-size:22px}h3{font-size:17px}
+header.cab p{margin:4px 0 0;color:#D9E5DE;max-width:70ch;font-size:14px}
+header.cab select{background:rgba(255,255,255,.1);color:#FBF9F4;border-color:#C79A5E}
+header.cab select option{color:#14201B}
+.conn{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.estado{font:12px var(--fM);padding:3px 10px;border-radius:10px;background:rgba(255,255,255,.1);color:#D9E5DE}
+.estado.ok{background:#D9E5DE;color:#14463A}.estado.err{background:#F3DCD8;color:#A63A2B}.estado.wait{background:#F4E7CF;color:#7C5729}
+nav.tabs{background:var(--sup);border-bottom:1px solid var(--borde);position:sticky;top:0;z-index:20}
+nav.tabs .wrap{display:flex;gap:2px;overflow-x:auto}
+nav.tabs button{font:15px var(--fB);background:none;border:0;border-bottom:2px solid transparent;color:var(--txt2);padding:12px 14px;cursor:pointer;white-space:nowrap}
+nav.tabs button[aria-selected="true"]{color:var(--prim);border-bottom-color:var(--bronce);font-weight:600}
+main .wrap{padding-block:20px 64px}
+section.mod{display:grid;gap:18px}section.mod>*{min-width:0}
+.eyebrow{font:500 11px var(--fM);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.eyebrow.b{color:var(--bronce)}
+.lead{color:var(--txt2);max-width:80ch;margin:6px 0 0}
+.fila{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.dos{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media(max-width:900px){.dos{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--sup);border:1px solid var(--borde);border-top:2px solid var(--prim);border-radius:3px;padding:14px 16px;min-width:0}
+.card h3{margin-bottom:4px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.kpi{background:var(--sup);border:1px solid var(--borde);border-top:2px solid var(--prim);border-radius:3px;padding:9px 11px;min-width:0}
+.kpi b{display:block;font:500 20px var(--fM);font-variant-numeric:tabular-nums;color:var(--txt);margin:2px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi b.neg{color:var(--rojo)}.kpi b.gris{color:var(--ambar)}.kpi b.pos{color:var(--primM)}
+.kpi small{color:var(--muted);font-size:12.5px;display:block;line-height:1.35}
+.btn{font:15px var(--fB);background:var(--prim);color:#FBF9F4;border:1px solid var(--prim);border-radius:3px;padding:7px 14px;cursor:pointer}
+.btn:hover{background:var(--primM)}
+.btn.sec{background:transparent;color:var(--prim)}.btn.sec:hover{background:var(--suave)}
+.btn.chico{font-size:13px;padding:4px 10px}
+.btn.rojo{background:var(--rojo);border-color:var(--rojo)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+:focus-visible{outline:2px solid var(--bronce);outline-offset:2px}
+input,select,textarea{font:13px var(--fM);font-variant-numeric:tabular-nums;color:var(--input);background:var(--bloque);border:1px solid var(--borde);border-radius:3px;padding:6px 8px;max-width:100%}
+input[type=search],input.txt{font:15px var(--fB);color:var(--txt);width:min(460px,100%)}
+input.num{width:100px;text-align:right}
+label.campo,div.campo{display:grid;gap:3px;font-size:12.5px;color:var(--muted)}
+label.campo span{font:11px var(--fM);text-transform:uppercase;letter-spacing:.06em}
+.chip{display:inline-block;font:11px var(--fM);padding:2px 9px;border-radius:10px;background:var(--suave);color:var(--prim);white-space:nowrap}
+.chip.r{background:var(--rojoP);color:var(--rojo)}.chip.a{background:var(--ambarP);color:var(--ambar)}.chip.n{background:var(--bloque);color:var(--muted)}
+.nota{background:var(--bloque);border-left:3px solid var(--bronce);padding:9px 13px;border-radius:3px;color:var(--txt2);font-size:14px}
+.nota.alerta{border-left-color:var(--rojo)}.nota.ok{border-left-color:var(--primM)}
+.tabla{overflow-x:auto;background:var(--sup);border:1px solid var(--borde);border-radius:3px}
+.tabla.alta{max-height:620px;overflow:auto}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th{font:500 11px var(--fM);text-transform:uppercase;letter-spacing:.06em;color:var(--muted);background:var(--bloque);text-align:right;padding:7px 9px;position:sticky;top:0;z-index:1;white-space:nowrap}
+td{padding:6px 9px;border-top:1px solid var(--borde);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+th.l,td.l{text-align:left}td.l{white-space:normal;min-width:150px}
+tbody tr:hover{background:var(--suave)}tr.click{cursor:pointer}
+tr.tot td{font-weight:600;background:var(--bloque)}
+td.neg,span.neg{color:var(--rojo)}td.pos,span.pos{color:var(--primM)}
+.graf{background:var(--sup);border:1px solid var(--borde);border-radius:3px;padding:10px 10px 6px;min-width:0}
+.graf h4{font:500 11px var(--fM);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:2px 4px 6px}
+.graf svg{display:block;width:100%;height:auto;overflow:visible}
+svg text{font-family:var(--fM);font-size:10.5px;fill:var(--muted)}
+svg .eje{stroke:var(--borde);stroke-width:1}
+#tip{position:fixed;pointer-events:none;background:var(--sup);border:1px solid var(--borde);border-top:2px solid var(--bronce);border-radius:3px;padding:9px 11px;max-width:min(380px,90vw);font-size:12.5px;display:none;z-index:50;color:var(--txt);line-height:1.45}
+#tip b{font-family:var(--fD);font-size:14px;font-weight:600}#tip .fm{font:11.5px var(--fM);color:var(--muted);display:block;margin-top:3px}
+.vacio{border:1px dashed var(--borde);border-radius:3px;padding:24px 16px;color:var(--muted);text-align:center;background:var(--sup)}
+.lista-res{position:absolute;z-index:30;background:var(--sup);border:1px solid var(--borde);border-radius:3px;max-height:380px;overflow:auto;width:min(680px,92vw)}
+.lista-res div{padding:7px 10px;border-top:1px solid var(--borde);cursor:pointer;font-size:14px}
+.lista-res div:hover,.lista-res div.sel{background:var(--suave)}
+.lista-res small{font-family:var(--fM);color:var(--muted)}
+.rel{position:relative}
+.mono{font-family:var(--fM);font-variant-numeric:tabular-nums}
+.muted{color:var(--muted)}
+.spin::after{content:"";display:inline-block;width:10px;height:10px;margin-left:8px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:g .8s linear infinite;vertical-align:-1px}
+@keyframes g{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+footer{color:var(--muted);font-size:12.5px;padding-block:0 40px}
+/* renglones del cotizador */
+.lin{background:var(--sup);border:1px solid var(--borde);border-left:4px solid var(--borde);border-radius:3px;padding:10px 12px;display:grid;gap:8px}
+.lin.ok{border-left-color:var(--primM)}.lin.gana{border-left-color:var(--bronce)}.lin.bajo{border-left-color:var(--rojo)}
+.lin.sel{box-shadow:0 0 0 2px var(--bronceL) inset}
+#qLineas{grid-template-columns:minmax(0,1fr)}.lin{min-width:0}.lin-h{flex-wrap:wrap}.lin-h>div{min-width:0}.lin .chip{white-space:normal}
+.lin-h{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.lin-h b{font-family:var(--fD);font-size:16px;font-weight:600}
+.lin-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px 12px;align-items:end}
+.lin-g .v{font:500 15px var(--fM);font-variant-numeric:tabular-nums}
+.lin-g .v.rec{color:var(--bronce)}
+.lin-g input{width:100%}
+.lin-msg{font-size:13.5px;color:var(--txt2)}
+select.mini{font-size:11.5px;padding:1px 2px;width:100%;max-width:100%;margin-top:3px;display:block;text-overflow:ellipsis}.lin-g>*{min-width:0}
+.pasos{display:flex;gap:6px;flex-wrap:wrap;font:11px var(--fM);color:var(--muted)}
+.pasos b{color:var(--txt)}
+.sticky{padding-top:6px}
+dialog{max-width:94vw;width:760px;border:1px solid var(--borde);border-top:3px solid var(--prim);border-radius:4px;padding:18px 22px;color:var(--txt);background:var(--sup)}
+dialog::backdrop{background:rgba(20,30,45,.35)}
+</style></head><body>
+<header class="cab"><div class="wrap">
+ <div style="min-width:0"><div class="marca">DESAB · Comercial · Cotizador del vendedor</div>
+  <h1 id="hTit">Cotizador DESAB</h1>
+  <p id="hSub">Precio de cada insumo para cada cliente, con todos los costos a la vista y el piso que no se puede perforar.</p></div>
+ <div class="conn"><label id="hVendW" hidden><select id="hVend" aria-label="Vendedor"></select></label><span id="estado" class="estado wait">Conectando…</span></div>
+</div></header>
+<nav class="tabs" aria-label="Secciones"><div class="wrap" role="tablist">
+ <button role="tab" data-tab="cartera" aria-selected="true">Mi cartera</button>
+ <button role="tab" data-tab="cotizar" aria-selected="false">Cotizar</button>
+ <button role="tab" data-tab="presupuestos" aria-selected="false">Mis presupuestos</button>
+ <button role="tab" data-tab="metodo" aria-selected="false">Cómo se fija el precio</button>
+ <button role="tab" data-tab="admin" aria-selected="false" hidden id="tabAdmin">Vendedores y accesos</button>
+</div></nav>
+<main><div class="wrap">
+
+<!-- ======================= CARTERA ======================= -->
+<section class="mod" id="t-cartera">
+ <div><div class="eyebrow b">¿A quién le vendo y en qué condiciones?</div><h2 id="cTit">Mi cartera de clientes</h2>
+ <p class="lead">Cada cliente con su calificación, el plazo máximo que se le puede dar, el crédito disponible y cuánto hace que no compra. Tocá un cliente para cotizarle.</p></div>
+ <div class="kpis" id="cKpis"></div>
+ <div class="card"><div class="fila" style="justify-content:space-between">
+  <div class="fila"><input type="search" id="cBus" class="txt" placeholder="Buscar por número, CUIT o nombre" autocomplete="off" style="width:min(340px,100%)">
+   <label class="campo"><span>Ordenar por</span><select id="cOrd"><option value="vta">Ventas 12 meses</option><option value="eva">EVA</option><option value="sin">Días sin comprar</option><option value="disp">Crédito disponible</option><option value="venc">Vencido</option><option value="score">Calificación</option></select></label>
+   <label class="campo"><span>Mostrar</span><select id="cFil"><option value="todos">Todos</option><option value="activos">Con compras en 12 meses</option><option value="visitar">Para visitar (dejaron de comprar)</option><option value="vencido">Con deuda vencida</option></select></label></div>
+  <span class="muted" id="cInfo" style="font-size:13px"></span></div>
+  <div class="tabla alta" style="margin-top:10px"><table id="tCart"><thead></thead><tbody><tr><td class="l">Cargando la cartera…</td></tr></tbody></table></div></div>
+</section>
+
+<!-- ======================= COTIZAR ======================= -->
+<section class="mod" id="t-cotizar" hidden>
+ <div><div class="eyebrow b">¿A qué precio le gano a la competencia sin perder plata?</div><h2>Cotizar a un cliente</h2>
+ <p class="lead">Elegí el cliente, las condiciones y los productos. Para cada producto el cotizador calcula el <b>piso</b> (el precio que cubre todos los costos, los fijos y el costo del capital), el <b>objetivo</b> y el <b>precio recomendado</b> para ganarle a la competencia. Ningún presupuesto puede salir por debajo del piso.</p></div>
+
+ <div class="card"><div class="dos">
+  <div class="rel"><label class="campo"><span>1 · Cliente</span><input type="search" id="qCli" class="txt" placeholder="Número, CUIT o nombre de tu cartera" autocomplete="off"></label>
+   <div class="lista-res" id="qCliRes" hidden></div>
+   <div id="qCliInfo" style="margin-top:8px;font-size:13.5px" class="muted">Sin cliente elegido: se cotiza como calificación C.</div></div>
+  <div id="qCliAvisos" style="display:grid;gap:6px"></div>
+ </div></div>
+
+ <div class="card"><div class="eyebrow">2 · Condiciones de la operación</div>
+  <div class="fila" style="margin-top:6px;align-items:flex-end">
+   <label class="campo"><span>Forma de cobro</span><select id="qMod">
+    <option value="contado">Transferencia contado</option><option value="plazo" selected>Transferencia a plazo</option>
+    <option value="cheque">Cheque / eCheq de terceros</option><option value="tarjeta">Tarjeta agro</option><option value="canje">Canje con granos</option></select></label>
+   <label class="campo"><span>Días de plazo</span><input class="num" id="qDias" type="number" value="60" min="0" max="400"></label>
+   <label class="campo" data-solo="cheque"><span>El cheque</span><select id="qDesc"><option value="no">Se endosa a un proveedor</option><option value="dep">Se deposita al vencimiento</option><option value="si">Se descuenta en banco</option></select></label>
+   <label class="campo" data-solo="canje"><span>Grano</span><select id="qGrano"></select></label>
+   <label class="campo" data-solo="canje"><span>Entrega del grano</span><input id="qFechaG" type="date"></label>
+   <label class="campo" data-solo="canje"><span>Precio del grano USD/t</span><input class="num" id="qPrecioG" type="number" step="0.5"></label>
+   <label class="campo" data-solo="canje"><span>Fijación</span><select id="qFija"><option value="kilos">Kilos fijos hoy + cobertura</option><option value="fijar">Precio a fijar</option></select></label>
+   <label class="campo"><span>Entrega</span><select id="qLog"><option value="retira">Retira el productor</option><option value="desab">Flete DESAB incluido</option><option value="aparte">Flete DESAB cobrado aparte</option></select></label>
+   <label class="campo"><span>Costo fijo</span><select id="qFijoM"><option value="auto">Según cobertura del mes</option><option value="falta">Lo que falta cubrir</option><option value="prorrateo">Prorrateo</option><option value="marginal">Marginal</option></select></label>
+   <label class="campo"><span>Rentabilidad objetivo %</span><input class="num" id="qEva" type="number" step="0.5" value="2"></label>
+  </div>
+  <div id="qCondNota" class="muted" style="font-size:13px;margin-top:6px"></div></div>
+
+ <div class="card"><div class="eyebrow">3 · Competencia (opcional, pero es lo que define el precio)</div>
+  <div class="fila" style="margin-top:6px;align-items:flex-end">
+   <label class="campo"><span>Competidor</span><input id="kNom" class="txt" style="width:220px" placeholder="Nombre (opcional)"></label>
+   <label class="campo"><span>Su plazo (días)</span><input class="num" id="kPlazo" type="number" value="0" min="0"></label>
+   <label class="campo"><span>Moneda</span><select id="kMon"><option>USD</option><option>ARS</option></select></label>
+   <label class="campo"><span>Sus precios</span><select id="kIva"><option value="0">Sin IVA</option><option value="1">Con IVA</option></select></label>
+   <label class="campo"><span>Ganarle por %</span><input class="num" id="kGanar" type="number" step="0.5" value="1"></label>
+   <button class="btn sec chico" id="bFotoComp" hidden>Leer la foto de su presupuesto</button><input type="file" id="fComp" accept="image/*" hidden>
+  </div>
+  <div class="muted" style="font-size:13px;margin-top:6px">Cargá en cada producto el precio que le ofrecen. Se lleva a las mismas condiciones que las tuyas (plazo y moneda) antes de comparar: un precio a 180 días no se compara con uno contado.</div>
+  <div id="kRes" style="margin-top:8px"></div></div>
+
+ <div class="card"><div class="eyebrow">4 · Productos</div>
+  <div class="rel" style="margin-top:6px"><input type="search" id="qArt" class="txt" placeholder="Buscá por descripción o código (ej.: glifosato)" autocomplete="off">
+   <div class="lista-res" id="qArtRes" hidden></div></div>
+  <div class="fila" style="margin-top:8px"><button class="btn sec chico" id="bHab">Lo que compra este cliente</button><button class="btn sec chico" id="bPegar">Pegar una lista</button><button class="btn sec chico" id="bRec">Poner todos al recomendado</button><button class="btn sec chico" id="bObj">Poner todos al objetivo</button><button class="btn sec chico" id="bVaciar">Vaciar</button></div>
+  <div id="qMC" class="muted" style="font-size:12.5px;margin-top:6px"></div>
+  <div id="qSug" style="margin-top:8px" hidden></div>
+  <div id="qLineas" style="display:grid;gap:10px;margin-top:10px"></div></div>
+
+ <div id="qDet"></div>
+ <div id="qPend"></div>
+ <div class="sticky"><div class="card" id="qRes" style="border-top-color:var(--bronce)"></div></div>
+</section>
+
+<!-- ======================= PRESUPUESTOS ======================= -->
+<section class="mod" id="t-presupuestos" hidden>
+ <div><div class="eyebrow b">¿Qué cotizaciones gané y cuáles perdí?</div><h2>Mis presupuestos</h2>
+ <p class="lead">Todo presupuesto emitido queda con su código. Marcá si se ganó o se perdió y, si se perdió, a qué precio: con eso se aprende cuánto cobra la competencia.</p></div>
+ <div class="kpis" id="pKpis"></div>
+ <div class="tabla alta"><table id="tPres"><thead></thead><tbody><tr><td class="l">Cargando…</td></tr></tbody></table></div>
+</section>
+
+<!-- ======================= MÉTODO ======================= -->
+<section class="mod" id="t-metodo" hidden>
+ <div><div class="eyebrow b">¿Qué variables entran en el precio?</div><h2>Cómo se fija el precio</h2>
+ <p class="lead">El precio de cada insumo se arma sumando todo lo que cuesta venderlo a ese cliente, en esas condiciones. Estos son los valores que el cotizador usa hoy y de dónde sale cada uno.</p></div>
+ <div id="mCuerpo"></div>
+</section>
+
+<!-- ======================= ADMINISTRACIÓN ======================= -->
+<section class="mod" id="t-admin" hidden>
+ <div><div class="eyebrow b">Administración</div><h2>Vendedores, accesos y reglas</h2>
+ <p class="lead">Cada vendedor entra con su número como usuario y su clave propia, y sólo ve su cartera y el cotizador. Acá se generan o se revocan las claves y se fijan las reglas de cada uno: su comisión, la rentabilidad objetivo y por cuánto se le gana a la competencia.</p></div>
+ <div id="aClave"></div>
+ <div class="tabla alta"><table id="tVend"><thead></thead><tbody><tr><td class="l">Cargando…</td></tr></tbody></table></div>
+</section>
+
+</div></main>
+<footer><div class="wrap">DESAB · Cotizador del vendedor · Datos leídos de la réplica de sólo lectura del sistema. Montos en dólares sin IVA; los pesos se convierten al tipo de cambio del día. Uso interno.</div></footer>
+<div id="tip"></div>
+<dialog id="dlg"><div id="dlgC"></div><div class="fila" style="margin-top:12px;justify-content:flex-end"><button type="button" class="btn sec chico" id="dlgX">Cerrar</button></div></dialog>
+
+<script>
+"use strict";
+/* ============ utilidades ============ */
+const $=id=>document.getElementById(id);
+const fmt=d=>new Intl.NumberFormat("es-AR",{minimumFractionDigits:d,maximumFractionDigits:d});
+const F=[0,1,2,3,4].map(fmt);
+const nf=(x,d=0)=>x==null||!isFinite(x)?"s/d":F[Math.min(d,4)].format(x);
+const pc=(x,d=1)=>x==null||!isFinite(x)?"s/d":F[d].format(x*100)+" %";
+const usd=(x,d=0)=>x==null||!isFinite(x)?"s/d":"USD "+F[d].format(x);
+const usdk=x=>{if(x==null||!isFinite(x))return "s/d";const a=Math.abs(x);return a>=1e6?"USD "+F[2].format(x/1e6)+" M":a>=1e3?"USD "+F[0].format(x/1e3)+" mil":"USD "+F[0].format(x)};
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const N=x=>{const v=typeof x==="number"?x:parseFloat(x);return isFinite(v)?v:0};
+const hoy=new Date();const hoyISO=hoy.toISOString().slice(0,10);
+const diasEntre=(a,b)=>(new Date(b)-new Date(a))/864e5;
+const normCdf=x=>{const t=1/(1+.2316419*Math.abs(x)),d=.3989423*Math.exp(-x*x/2);let p=d*t*(.3193815+t*(-.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return x>0?1-p:p};
+const normTxt=s=>String(s??"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
+const r2=x=>Math.round(x*100)/100,arriba=x=>Math.ceil(x*100-1e-6)/100;
+function lsGet(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
+function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+async function api(path,opt){let r;try{r=await fetch(path,opt)}catch(e){throw Object.assign(new Error("El servidor no responde. ¿Está conectada la VPN y abierto el servidor?"),{code:"red"})}
+ let j=null;try{j=await r.json()}catch(e){}if(!r.ok)throw Object.assign(new Error((j&&j.error)||("HTTP "+r.status)),{code:(j&&j.codigo)||"http",status:r.status});return j}
+const jbody=(b,m="POST")=>({method:m,headers:{"content-type":"application/json"},body:JSON.stringify(b)});
+function setEstado(t,cls){const el=$("estado");el.textContent=t;el.className="estado "+(cls||"")}
+
+/* ============ tooltip ============ */
+const tip=$("tip");
+function showTip(el,ev){const h=el.getAttribute("data-tip");if(!h)return;tip.innerHTML=h;tip.style.display="block";moveTip(ev)}
+function moveTip(ev){if(tip.style.display!=="block")return;const x=ev.clientX??0,y=ev.clientY??0,w=tip.offsetWidth,h=tip.offsetHeight;
+ tip.style.left=Math.max(8,Math.min(innerWidth-w-8,x+14))+"px";tip.style.top=(y+h+20>innerHeight?y-h-12:y+14)+"px"}
+document.addEventListener("mouseover",e=>{const el=e.target.closest&&e.target.closest("[data-tip]");if(el)showTip(el,e)});
+document.addEventListener("mousemove",moveTip);
+document.addEventListener("mouseout",e=>{const el=e.target.closest&&e.target.closest("[data-tip]");if(el)tip.style.display="none"});
+document.addEventListener("focusin",e=>{const el=e.target.closest&&e.target.closest("[data-tip]");if(el){const r=el.getBoundingClientRect();showTip(el,{clientX:r.left,clientY:r.bottom})}});
+document.addEventListener("focusout",()=>tip.style.display="none");
+const T=(tit,val,concepto,formula,lectura)=>esc(`<b>${tit}</b><br>${val}${concepto?`<br>${concepto}`:""}${formula?`<span class="fm">${formula}</span>`:""}${lectura?`<span class="fm">${lectura}</span>`:""}`);
+function dialogo(html){$("dlgC").innerHTML=html;$("dlg").showModal()}
+$("dlgX").onclick=()=>$("dlg").close();
+
+/* ============ cascada (misma que la app de análisis) ============ */
+function ticks(a,b,n=5){if(a===b){a-=1;b+=1}const span=b-a,step0=Math.pow(10,Math.floor(Math.log10(span/n))),err=n/span*step0;
+ const step=step0*(err<=.15?10:err<=.35?5:err<=.75?2:1);const t=[],hi=Math.ceil(b/step-1e-9)*step;for(let v=Math.floor(a/step+1e-9)*step;v<=hi+1e-9;v+=step)t.push(+v.toFixed(10));return t}
+const sc=(d0,d1,r0,r1)=>v=>r0+(v-d0)/((d1-d0)||1)*(r1-r0);
+const C={p:"var(--prim)",m:"var(--primM)",l:"var(--bosqueL)",r:"var(--rojo)",a:"var(--ambar)",b:"var(--bronce)",d:"var(--bosqueD)",mu:"var(--muted)"};
+function ejeY(y,tk,x0,x1,f){return tk.map(v=>`<line class="eje" x1="${x0}" x2="${x1}" y1="${y(v)}" y2="${y(v)}"/><text x="${x0-6}" y="${y(v)+3.5}" text-anchor="end">${f(v)}</text>`).join("")}
+function gCascada(pasos,o={}){const Wd=o.w||760,H=o.h||280,m={l:58,r:12,t:24,b:o.mb||70};let acc=0;const bars=pasos.map(p=>{let a,b;if(p.total){a=0;b=p.v;acc=p.v}else{a=acc;b=acc+p.v;acc=b}return{...p,a,b}});
+ const all=bars.flatMap(b=>[b.a,b.b]).concat(o.marcas?o.marcas.map(m=>m.v):[]);const fy=o.fy||(v=>F[2].format(v));
+ const tk=ticks(o.ymin!=null?o.ymin:Math.min(0,...all),Math.max(...all));const y0=sc(tk[0],tk[tk.length-1],H-m.b,m.t),y=v=>y0(Math.max(v,tk[0])),bw=(Wd-m.l-m.r)/bars.length;
+ let s=ejeY(y,tk,m.l,Wd-m.r,fy);if(o.ymin!=null&&o.ymin>0)s+=`<text x="${m.l+4}" y="${H-m.b-4}" style="font-size:10px">eje cortado: empieza en ${fy(tk[0])}</text>`;
+ bars.forEach((b,i)=>{const x=m.l+i*bw+bw*.15,col=b.total?C.d:b.v>=0?C.m:C.r;
+  s+=`<rect x="${x.toFixed(1)}" y="${Math.min(y(b.a),y(b.b)).toFixed(1)}" width="${(bw*.7).toFixed(1)}" height="${Math.max(1,Math.abs(y(b.b)-y(b.a))).toFixed(1)}" fill="${col}" data-tip="${b.tip||T(b.n,F[2].format(b.v))}"/>`;
+  if(o.base){const pv=b.v/Math.abs(o.base);s+=`<text x="${(x+bw*.35).toFixed(1)}" y="${(Math.min(y(b.a),y(b.b))-4).toFixed(1)}" text-anchor="middle" style="font-size:${bw<40?9:10.5}px;fill:${b.total?"var(--txt)":b.v>=0?"var(--prim)":"var(--rojo)"};font-weight:${b.total?600:400}">${b.total?F[2].format(b.v):(pv>=0?"":"−")+F[Math.abs(pv)<.1?1:0].format(Math.abs(pv)*100)+"%"}</text>`}
+  if(i<bars.length-1)s+=`<line x1="${x+bw*.7}" x2="${x+bw}" y1="${y(b.b)}" y2="${y(b.b)}" stroke="${C.mu}" stroke-dasharray="2 2"/>`;
+  s+=`<text transform="translate(${m.l+i*bw+bw/2},${H-m.b+10}) rotate(-35)" text-anchor="end">${esc(b.n)}</text>`});
+ (o.marcas||[]).forEach(mk=>{s+=`<line x1="${m.l}" x2="${Wd-m.r}" y1="${y(mk.v)}" y2="${y(mk.v)}" stroke="${mk.c||C.b}" stroke-width="1.5" stroke-dasharray="5 3" data-tip="${T(mk.n,F[2].format(mk.v))}"/><text x="${Wd-m.r}" y="${y(mk.v)-4}" text-anchor="end" style="fill:${mk.c||C.b}">${esc(mk.n)}</text>`});
+ return `<svg viewBox="0 0 ${Wd} ${H}" role="img" aria-label="${esc(o.aria||"cascada")}">${s}</svg>`}
+
+/* ============ parámetros, costo de capital y calificación (mismas reglas que la app de análisis) ============ */
+const PDEF={fecha:"2026-10-13",rf:.0524,erp:.042,embi:.0589,ratio:1.52,lambda:1,bu:.80,r2:.30,tam:.03,iliq:.02,spread:.03,t:.35,de:.43,kdMan:null,kdesc:.16,
+ tc:1512.5,iibb:.03,ichT:.012,ichCh:0,ichCj:0,com:0,opex:.05,dio:90,dpo:60,iprov:.08,pnc:.8,tnc:90,lgd:.4,lgdPrecio:.23,acopio:.02,merma:.005,cobert:.005,iibbCj:.03,iva:.15,arancel:.03,
+ vol:{Soja:.201,"Maíz":.148,Trigo:.22,Girasol:.253,Sorgo:.2},ich:.006,ichRec:.33,percNoRec:0,fijoPedido:.3,vtaEstMes:null,usarRappel:true};
+let P=Object.assign({},PDEF);
+function wacc(p=P){const bl=p.bu*(1+(1-p.t)*p.de),crp=p.lambda*p.embi*p.ratio,ke=p.rf+bl*(1-p.r2)*p.erp+crp+p.tam+p.iliq,
+ kd=p.kdMan!=null&&p.kdMan!==""?N(p.kdMan):p.rf+p.embi+p.spread,wd=p.de/(1+p.de),w=(1-wd)*ke+wd*kd*(1-p.t);
+ return{bl,crp,ke,kd,kdN:kd*(1-p.t),wd,we:1-wd,w,mkt:bl*(1-p.r2)*p.erp}}
+let W=wacc();
+/* mora anual por grado: la observada en el modelo de riesgo de clientes del proyecto (A–D, AUC 0,88) y la misma que usa la lista
+   de precios por plazo; E no está en el modelo (es sin crédito): queda el supuesto de 20 %. Pérdida dado el incumplimiento: 40 % (P.lgd) para el cupo; 23 % medida (P.lgdPrecio) para el precio, una vez por factura a crédito (22/10/2026). */
+const GRADOS=[{g:"A",min:80,pd:.001,plazo:180,f:1.0},{g:"B",min:65,pd:.013,plazo:120,f:.8},{g:"C",min:50,pd:.033,plazo:60,f:.5},{g:"D",min:35,pd:.092,plazo:30,f:.25},{g:"E",min:-1,pd:.20,plazo:0,f:0}];
+const lin01=(v,a,b)=>clamp((v-a)/(b-a),0,1)*100;
+function calificar(x){
+ const comp=[];const add=(n,w,v,expl)=>{if(v!=null&&isFinite(v))comp.push({n,w,v:clamp(v,0,100),expl})};
+ add("Rentabilidad (EVA % ventas)",25,x.evaPct==null?null:lin01(x.evaPct,-.02,.03),`EVA / ventas = ${pc(x.evaPct,2)}; 0 puntos en −2 %, 100 en +3 %`);
+ add("Puntualidad de pago",25,x.atraso==null?null:100-lin01(x.atraso,0,60),`Atraso medio ponderado ${nf(x.atraso,0)} días; 100 puntos sin atraso, 0 con 60 días`);
+ add("Deuda vencida hoy",10,x.vencPct==null?null:100-lin01(x.vencPct,0,.5),`Vencido / saldo = ${pc(x.vencPct,0)}`);
+ add("Continuidad de compra",10,x.actividad==null?null:lin01(x.actividad,.1,.6),`Meses con compra / meses del período = ${pc(x.actividad,0)}`);
+ add("Antigüedad",8,x.antig==null?null:lin01(x.antig,0,8),`${nf(x.antig,1)} años como cliente`);
+ add("Tendencia de compras",7,x.crec==null?null:lin01(x.crec,-.5,.2),`Ventas 12 m vs. 12 m anteriores: ${pc(x.crec,0)}`);
+ add("Cheques rechazados",8,x.rech==null?null:100-lin01(x.rech,0,.03),`Rechazados / cheques recibidos = ${pc(x.rech,2)}`);
+ let tope=null;
+ if(x.nosis){const n=x.nosis;const parts=[];
+  if(isFinite(N(n.score_nosis))&&N(n.score_nosis)>0)parts.push(clamp(N(n.score_nosis)/10,0,100));
+  const sit=N(n.situacion_bcra_peor_12m);if(sit>0)parts.push({1:100,2:60,3:25}[sit]??0);
+  if(n.cheques_sin_fondo_12m!=null)parts.push(100-lin01(N(n.cheques_sin_fondo_12m),0,3));
+  if(parts.length)add("Informe Nosis (externo)",25,parts.reduce((a,b)=>a+b,0)/parts.length,`Score ${n.score_nosis??"s/d"} · peor situación BCRA ${n.situacion_bcra_peor_12m??"s/d"} · cheques sin fondo 12 m ${n.cheques_sin_fondo_12m??"s/d"}`);
+  if(sit>=3||n.concursos_quiebras)tope="D";if(sit>=4)tope="E"}
+ const sw=comp.reduce((a,c)=>a+c.w,0)||1;const score=comp.reduce((a,c)=>a+c.v*c.w,0)/sw;
+ let gi=GRADOS.findIndex(g=>score>=g.min);if(tope){const ti=GRADOS.findIndex(g=>g.g===tope);gi=Math.max(gi,ti)}
+ return{score,grado:GRADOS[gi],comp,tope}}
+const chipG=g=>`<span class="chip ${g==="A"||g==="B"?"":g==="C"?"a":"r"}">${g}</span>`;
+function economia(r,meses){
+ const vta=N(r.vta),cos=N(r.cos),mg=vta-cos,dias=meses*30.42,vd=vta/dias,cd=cos/dias;
+ const cargas=vta*(P.iibb+P.ichT+P.com),opex=vta*P.opex,nopat=(mg-cargas-opex)*(1-P.t);
+ const saldo=N(r.saldo),noV=N(r.novenc),venc=Math.max(0,saldo-Math.max(0,noV));
+ const dsoLib=vd>0?clamp(saldo/(1+(P.iva??.15))/vd,0,540):0,plazo=clamp(N(r.plazo),0,365);
+ const dso=Math.max(plazo,dsoLib),atraso=vd>0?clamp(venc/(1+(P.iva??.15))/vd,0,365):0;
+ const capital=cd*P.dio+vd*dso-cd*P.dpo,cargo=W.w*capital*meses/12,eva=nopat-cargo;
+ return{vta,cos,mg,mgPct:vta?mg/vta:0,nopat,saldo,venc,dso,plazo,atraso,capital,eva,evaPct:vta?eva/vta:0,vencPct:saldo>0?venc/saldo:0}}
+
+/* ============ estado ============ */
+const MODN={contado:"Transferencia contado",plazo:"Transferencia a plazo",cheque:"Cheque / eCheq de terceros",tarjeta:"Tarjeta agro",canje:"Canje con granos"};
+const LOGN={retira:"Retira el productor en sucursal",desab:"Entrega DESAB en campo (flete incluido)",aparte:"Entrega DESAB en campo (flete a cargo del cliente)"};
+const ST={rol:null,vid:null,vendNombre:"",vendedores:[],cfg:{},cart:null,nosis:{},cli:null,lineas:[],sel:0,codigo:null,hab:null,pend:null,
+ est:null,prov:{},mc:null,mcMap:{},mcErr:null,grano:{},ia:false,comp:{nom:"",plazo:0,mon:"USD",iva:false,ganar:.01},pres:[]};
+const cond=()=>({mod:$("qMod").value,dias:N($("qDias").value),desc:$("qDesc").value,log:$("qLog").value,fijoModo:$("qFijoM").value,eva:N($("qEva").value),
+ grano:$("qGrano").value,fechaG:$("qFechaG").value,precioG:N($("qPrecioG").value),fija:$("qFija").value});
+const cfgN=(k,d)=>{const v=ST.cfg&&ST.cfg[k];return v==null||v===""||!isFinite(+v)?d:+v};
+
+/* ============ gastos medidos en la contabilidad ============ */
+const VDEF={iibb:.01574,idc:.0036,sellos:.00029,flAbast:.0102,flEnt:{1:.0106,2:.0157,3:.0255,4:.0106},flEntProm:.016,comis:.01252,bonif:.00276,incob:.00388,tarj:.00072,banc:.00084,pub:.00183,
+ fijosMes:555000,ventasAnual:93780038,costoAnual:85295476,rappel:.0401,facturasMes:2376,fuente:"valores del ejercicio jul-2025/jun-2026 medidos en la contabilidad (por defecto)"};
+function V(){const E=ST.est;if(!E)return VDEF;const g=k=>(E.grupos.find(x=>x.k===k)||{usd:0}).usd,vt=E.ventas_agro||1;
+ const flEnt={};E.rubros.forEach(r=>{if(r.vta>0&&r.rub!==5)flEnt[r.rub]=r.flete_entrega/r.vta});const prom=g("fl_entrega")/vt;Object.keys(flEnt).forEach(k=>{if(!flEnt[k])flEnt[k]=prom});
+ return{iibb:g("iibb")/vt,idc:g("idc")/vt,sellos:g("sellos")/vt,flAbast:g("fl_abast")/(E.costo_agro||vt),flEnt,flEntProm:prom,comis:g("comis")/vt,bonif:g("bonif")/vt,incob:g("incob")/vt,tarj:g("tarj")/vt,banc:g("banc")/vt,pub:g("pub")/vt,
+  fijosMes:E.fijos_mes,ventasAnual:vt,costoAnual:E.costo_agro,rappel:E.nc_proveedores/vt,facturasMes:E.facturas_agro/E.meses,fuente:`contabilidad ${E.desde} a ${E.hasta} (${E.meses} meses), sin combustibles`}}
+function ventasEstMes(){if(P.vtaEstMes)return P.vtaEstMes;const E=ST.est,v=V();if(E&&E.mensual.length){const ym=hoyISO.slice(0,7),[y,m]=ym.split("-");const r=E.mensual.find(x=>x.m===`${+y-1}-${m}`);if(r)return r.vta;
+  const u=E.mensual.filter(x=>x.m<ym).slice(-12);return u.reduce((a,x)=>a+x.vta,0)/Math.max(1,u.length)}return v.ventasAnual/12}
+function coberturaMes(modo0){const v=V(),E=ST.est;const mc=v.ventasAnual?(v.ventasAnual-v.costoAnual)/v.ventasAnual+v.rappel-(v.iibb+v.idc+v.sellos+v.comis+v.bonif+v.incob+v.pub+v.banc+v.flAbast*(v.costoAnual/v.ventasAnual)+(v.flEntProm||.016)):0.05;
+ const extra=E&&E.ventas_agro?(E.recupero_fletes+E.ingresos_financieros)/E.ventas_agro:0;const mcx=mc+extra;const dias=E?E.mes_en_curso:[];const vtaMTD=dias.reduce((a,d)=>a+d.vta,0),mgMTD=dias.reduce((a,d)=>a+d.vta-d.cos,0);
+ const contrib=mgMTD+vtaMTD*(mcx-(v.ventasAnual?(v.ventasAnual-v.costoAnual)/v.ventasAnual:0));const est=ventasEstMes();const falta=Math.max(0,v.fijosMes-contrib),resta=Math.max(est-vtaMTD,est*.15);
+ let modo=modo0||"auto";if(modo==="auto")modo=falta<=0?"marginal":"falta";
+ const pct=modo==="marginal"?0:modo==="prorrateo"?v.fijosMes/est:falta/resta;
+ return{mc:mcx,vtaMTD,contrib,falta,resta,est,pe:mcx>0?v.fijosMes/mcx:null,pct,modo,cubierto:falta<=0}}
+function costoPedido(cob){const v=V();return P.fijoPedido>0&&cob.pct>0?v.fijosMes*P.fijoPedido/Math.max(1,v.facturasMes):0}
+
+/* ============ cliente que se cotiza ============ */
+function armarCli(r){const e=economia(r,12);const antig=r.alta&&r.alta>"1990"?diasEntre(r.alta,hoyISO)/365.25:null;const conV=e.vta>0;
+ const rech=r.ch_tot>0?N(r.ch_rech)/N(r.ch_tot):null;
+ const cal=calificar({evaPct:conV?e.evaPct:null,atraso:conV?e.atraso:null,vencPct:e.saldo>0?e.vencPct:null,actividad:clamp(N(r.meses)/12,0,1),antig,crec:N(r.vta_prev)>0?e.vta/N(r.vta_prev)-1:null,rech,nosis:ST.nosis[String(r.id)]});
+ const g=cal.grado,cupoVol=e.vta*g.f*g.plazo/365,cupoEva=e.eva>0?e.eva/(g.pd*P.lgd):0;
+ const cupo=g.f===0?0:Math.max(0,e.eva>0?Math.min(cupoVol,Math.max(cupoEva,cupoVol*.5)):cupoVol*.5);
+ const frec=N(r.nfc24)>1?730/N(r.nfc24):null,sin=r.ult?Math.round(diasEntre(r.ult,hoyISO)):null;
+ const visitar=sin!=null&&frec!=null&&sin>Math.max(45,2.5*frec);
+ return{...r,...e,antig,rech,cal,grado:g,score:cal.score,cupo,disp:cupo-Math.max(0,e.saldo),frec,sin,visitar}}
+function cliQ(){return ST.cli||{id:null,nombre:"Sin cliente",grado:GRADOS[2],rech:.005,atraso:0,cupo:Infinity,disp:Infinity,saldo:0,venc:0}}
+
+/* ============ modalidad de cobro ============ */
+function modalidad(o={}){const c={...cond(),...o},cl=o.cli||cliQ();const mod=c.mod,dias=mod==="contado"?0:N(c.dias),pd=cl.grado.pd,atr=Math.max(0,N(cl.atraso));
+ let d=dias,dso=dias,r=W.w,ichC=P.ich*(1-P.ichRec),el=0,extra=0,riesgo=0,arancel=0,nota="";
+ if(mod==="plazo"){dso=dias+atr;el=dso>0?pd*P.lgdPrecio:0;if(atr>0)nota=`el cliente paga en promedio ${nf(atr)} días después del vencimiento: se financian ${nf(dso)} días`}
+ if(mod==="contado"){dso=0;el=0}
+ if(mod==="cheque"){el=Math.max(cl.rech||0,.002)*P.lgdPrecio;
+  if(c.desc==="no"){ichC=0;nota="el cheque se endosa a un proveedor: no paga impuesto a los débitos y créditos"}
+  else if(c.desc==="dep"){nota="el cheque se deposita al vencimiento: paga impuesto a los créditos (neto del cómputo contra Ganancias)"}
+  else{r=P.kdesc;nota=`se descuenta en banco al ${pc(P.kdesc,1)} anual en USD`}}
+ if(mod==="tarjeta"){el=0;arancel=P.arancel;nota=`el banco acredita a ${nf(d)} días con un arancel de ${pc(P.arancel,1)}; el riesgo de crédito lo toma el banco`}
+ if(mod==="canje"){const fe=c.fechaG||hoyISO;d=dso=Math.max(0,diasEntre(hoyISO,fe));r=W.w;ichC=0;el=d>0?pd*P.lgdPrecio:0;extra=P.acopio+P.merma;
+  const sig=(P.vol[c.grano]??P.vol[Object.keys(P.vol).find(k=>normTxt(k)===normTxt(c.grano))]??.2),T_=d/365;riesgo=c.fija==="fijar"?2*normCdf(sig*Math.sqrt(T_)/2)-1:P.cobert;
+  nota=`canje exento del impuesto a los débitos y créditos; expuesto al precio del grano (${c.fija==="fijar"?`precio a fijar: put σ ${pc(sig,1)} = ${pc(riesgo,2)}`:`cobertura con futuro ${pc(riesgo,2)}`}) hasta la entrega, ${nf(d)} días`}
+ const vfac=Math.pow(1+r,-dso/365);const cob=coberturaMes(c.fijoModo);
+ return{mod,d,dso,r,f:1/vfac,vfac,ichC,el,extra,riesgo,arancel,m:N(c.eva)/100,nota,cob,log:c.log,cli:cl,c}}
+
+/* ============ precio por componentes ============ */
+function comps(L,M,P0){const vf=M.vfac,v=V(),iva=L.iva??.21,cyo=clamp(N(L.cyo),0,1),compra=N(L.cLista),q=Math.max(N(L.q),1e-9);
+ const flAb=compra*(L.flete!=null?N(L.flete):v.flAbast);const ichPago=(compra+flAb)*(1+iva)*P.ich*(1-P.ichRec);
+ const dioE=N(L.dio)*(1-cyo);const finStock=(compra+flAb)*(Math.pow(1+M.r,(dioE-N(L.dpo))/365)-1);
+ const contProv=compra/Math.pow(1+N(L.iprov),N(L.dpo)/365);
+ const C0=compra+flAb+ichPago+finStock;
+ const cob=M.cob;const pedido=costoPedido(cob),ped=cob.pct>0?pedido/q:0;const fijoP=cob.pct*(1-P.fijoPedido);
+ const flEnt=M.log==="desab"?(v.flEnt[L.rub]??v.flEntProm??.016):0;
+ const comis=cfgN("comision",null)!=null?cfgN("comision",0)/100:v.comis;
+ const p={iibb:v.iibb,ichC:M.ichC*(1+iva),sellos:v.sellos+P.percNoRec,comis,otrosCom:v.bonif+v.pub+v.banc,flEnt,el:M.el,canje:M.extra+M.riesgo,arancel:M.arancel,
+  rap:P.usarRappel?N(L.nc)*P.pnc*Math.pow(1+M.r,-P.tnc/365):0};
+ const varP=p.iibb+p.ichC+p.sellos+p.comis+p.otrosCom+p.flEnt+p.el+p.canje+p.arancel-p.rap;
+ const den=x=>vf-varP-x;const gross=M.m/(1-P.t);
+ const pMarg=C0/den(0),pPleno=(C0+ped)/den(fijoP),pObj=(C0+ped)/den(fijoP+gross);
+ const pr=P0??pObj;const bt=pr*vf-C0-ped-(varP+fijoP)*pr;
+ const pasos=[{n:"Compra contado proveedor",v:contProv,total:true,tip:T("Costo de compra al contado",usd(contProv,2),`Reposición ${usd(compra,2)} a ${nf(L.dpo)} días; el proveedor cobra ${pc(L.iprov,1)} anual por ese plazo`,"C_contado = C_reposición / (1+i_prov)^(DPO/365)")},
+  {n:"Financiación del proveedor",v:compra-contProv,tip:T("Lo que cobra el proveedor por su plazo",usd(compra-contProv,2),`${pc(L.iprov,1)} anual · ${nf(L.dpo)} días`,L.iFuente||"")},
+  {n:"Flete de abastecimiento",v:flAb,tip:T("Flete proveedor → depósito",usd(flAb,2),pc(L.flete??v.flAbast,2)+" del costo",v.fuente)},
+  {n:"Imp. déb./créd. al pagar",v:ichPago,tip:T("Impuesto a los débitos al pagarle al proveedor",usd(ichPago,2),`${pc(P.ich,1)} sobre el pago con IVA, menos ${pc(P.ichRec,0)} computable contra Ganancias`)},
+  {n:"Stock − plazo proveedor",v:finStock,tip:T("Capital inmovilizado en stock, neto del plazo del proveedor",usd(finStock,2),`${nf(dioE)} días en stock − ${nf(L.dpo)} días del proveedor al ${pc(M.r,1)}`,"C·[(1+WACC)^((DIO−DPO)/365) − 1]",finStock<0?"El proveedor financia más días que los que el producto está en stock: ese plazo sobrante financia al cliente":"")},
+  {n:"Flete de entrega",v:pr*p.flEnt,tip:T(M.log==="desab"?"Flete DESAB a campo":"Sin flete de entrega en el precio",usd(pr*p.flEnt,2),M.log==="desab"?pc(p.flEnt,2)+" del precio (histórico del rubro)":M.log==="aparte"?"El flete se le cobra aparte al cliente":"El productor retira en sucursal")},
+  {n:"Ingresos Brutos",v:pr*p.iibb,tip:T("Ingresos Brutos",usd(pr*p.iibb,2),pc(p.iibb,2)+" efectivo sobre ventas (contabilidad)")},
+  {n:"Imp. déb./créd. al cobrar",v:pr*p.ichC,tip:T("Impuesto a los créditos al cobrar",usd(pr*p.ichC,2),M.ichC===0?"Exento por la forma de cobro (canje o cheque endosado)":`${pc(P.ich,1)} sobre el cobro con IVA, menos ${pc(P.ichRec,0)} computable contra Ganancias`)},
+  {n:"Sellos y percepciones",v:pr*p.sellos,tip:T("Otros impuestos no recuperables",usd(pr*p.sellos,2),pc(p.sellos,3)+" del precio")},
+  {n:"Comisión del vendedor",v:pr*p.comis,tip:T("Comisión comercial",usd(pr*p.comis,2),pc(p.comis,2)+" del precio",cfgN("comision",null)!=null?"Comisión fijada para este vendedor":"Promedio de la empresa medido en la contabilidad")},
+  {n:"Bonif., publicidad, bancos",v:pr*p.otrosCom,tip:T("Otros gastos variables comerciales",usd(pr*p.otrosCom,2),`bonificaciones ${pc(v.bonif,2)} · publicidad ${pc(v.pub,2)} · gastos bancarios ${pc(v.banc,2)}`)},
+  ...(p.arancel?[{n:"Arancel tarjeta",v:pr*p.arancel,tip:T("Arancel de la tarjeta",usd(pr*p.arancel,2),pc(p.arancel,1))}]:[]),
+  ...(p.canje?[{n:"Canje: acopio y grano",v:pr*p.canje,tip:T("Costos y riesgo del canje",usd(pr*p.canje,2),M.nota)}]:[]),
+  {n:"Pérdida esperada",v:pr*p.el,tip:T("Riesgo de crédito de este cliente",usd(pr*p.el,2),`Prob. de mora ${pc(M.cli.grado.pd,1)} (grado ${M.cli.grado.g}) × pérdida si no paga ${pc(P.lgdPrecio,0)}, una vez por factura a crédito`)},
+  {n:"− Rappel del proveedor",v:-pr*p.rap,tip:T("Nota de crédito (rappel) esperada del proveedor",usd(-pr*p.rap,2),`${pc(L.nc,1)} de las ventas de sus productos × probabilidad ${pc(P.pnc,0)}, descontada ${nf(P.tnc)} días`,L.ncFuente||"")},
+  {n:"Financiar al cliente",v:pr*(1-vf),tip:T("Costo de financiar el plazo de este cliente",usd(pr*(1-vf),2),`${nf(M.dso)} días (${nf(M.d)} pactados${M.dso>M.d?` + ${nf(M.dso-M.d)} de atraso habitual`:""}) al ${pc(M.r,1)}`,"P·[1 − (1+WACC)^(−DSO/365)]")},
+  {n:"Costo fijo",v:ped+pr*fijoP,tip:T("Costo de estructura asignado",usd(ped+pr*fijoP,2),cob.modo==="marginal"?"Los fijos del mes ya están cubiertos: se cotiza sobre el margen marginal":`${pc(fijoP,2)} del precio + ${usd(ped,2)} por unidad (costo por pedido ${usd(pedido,0)} ÷ ${nf(q)} unidades)`)},
+  {n:"Ganancias",v:bt*P.t,tip:T("Impuesto a las ganancias",usd(bt*P.t,2),pc(P.t,0)+" sobre la utilidad de la operación")},
+  {n:"EVA",v:bt*(1-P.t),tip:T("Ganancia por encima del costo de capital",usd(bt*(1-P.t),2),"El costo del capital ya está en el stock y en el plazo: esta ganancia no lo duplica")},
+  {n:"Precio",v:pr,total:true}];
+ return{C0,ped,pedido,fijoP,varP,p,pMarg,pPleno,pObj,bt,flAb,ichPago,finStock,contProv,dioE,pasos}}
+
+/* precio de la competencia llevado a las mismas condiciones (moneda, IVA y plazo) */
+function compEq(L,M){if(!(N(L.comp)>0))return null;const K=ST.comp;let x=K.mon==="ARS"?N(L.comp)/P.tc:N(L.comp);if(K.iva)x=x/(1+(L.iva??.21));
+ return x/Math.pow(1+W.w,N(K.plazo)/365)/M.vfac}
+
+/* la regla del vendedor: ganarle a la competencia sin perforar el piso */
+function decidir(L,M,a){const piso=arriba(a.pPleno),obj=r2(a.pObj),ce=compEq(L,M),g=cfgN("ganar_por",ST.comp.ganar*100)/100;
+ if(ce==null){const ref=L.ultCli;let txt="Sin precio de la competencia: se recomienda el objetivo.";
+  if(ref&&ref<obj&&ref>=piso)txt+=` La última vez este cliente pagó ${usd(ref,2)}: ese precio también está por encima del piso.`;
+  else if(ref&&ref<piso)txt+=` Ojo: la última vez pagó ${usd(ref,2)}, por debajo del piso de hoy (subieron los costos o cambian las condiciones).`;
+  return{estado:"sin",rec:obj,piso,obj,ce:null,txt}}
+ const meta=r2(ce*(1-g));
+ if(meta>=obj)return{estado:"holgado",rec:meta,piso,obj,ce,meta,txt:`La competencia está en ${usd(ce,2)} en tus condiciones. Cotizando ${usd(meta,2)} le ganás por ${pc(g,1)} y quedás por encima del objetivo.`};
+ if(meta>=piso)return{estado:"gana",rec:meta,piso,obj,ce,meta,txt:`La competencia está en ${usd(ce,2)} en tus condiciones. Con ${usd(meta,2)} le ganás y seguís por encima del piso: resignás ${pc(1-meta/obj,1)} del objetivo.`};
+ return{estado:"no",rec:piso,piso,obj,ce,meta,txt:`La competencia está en ${usd(ce,2)} en tus condiciones: ${pc(1-ce/piso,1)} por debajo de tu piso. Igualarla hace perder plata. Mirá las palancas para cambiar las condiciones.`}}
+
+function calc(L,M){const a=comps(L,M);const d=decidir(L,M,a);const pOf=L.precio!=null&&L.precio!==""?N(L.precio):d.rec;const b=comps(L,M,pOf);
+ let dmax=0;if(M.r>0){const fixed=(a.C0+a.ped)/pOf,otros=a.varP-a.p.el+a.fijoP,elF=M.dso>0?a.p.el:M.cli.grado.pd*P.lgdPrecio;let dd=Math.max(M.dso,30);
+  for(let k=0;k<10;k++){const rhs=fixed+otros+elF;dd=rhs<1&&rhs>0?-365*Math.log(rhs)/Math.log(1+M.r):0}dmax=clamp(dd-(M.dso-M.d),0,720)}
+ const eva=b.bt*(1-P.t)*N(L.q);
+ const est=pOf<d.piso-1e-9?"bajo":pOf>=d.obj-1e-9?"ok":"gana";
+ let bajoCosto=null;if(d.piso<N(L.cLista)){const u=P.usarRappel;P.usarRappel=false;const sr=comps(L,M).pPleno;P.usarRappel=u;bajoCosto={sinRap:arriba(sr),fin:-a.finStock,rap:a.p.rap*d.piso}}
+ return{...d,a,b,pOf,eva,dmax,est,bajoCosto,descMax:1-d.piso/pOf}}
+
+/* palancas: qué cambio de condiciones baja el piso lo suficiente para ganarle a la competencia */
+function palancas(L,M,meta){const c=M.c,out=[];const prueba=(n,o,Lx)=>{const Mx=modalidad({...o,cli:M.cli});const a=comps(Lx||L,Mx);const ce=compEq(Lx||L,Mx),g=cfgN("ganar_por",ST.comp.ganar*100)/100;
+  const mt=ce!=null?ce*(1-g):meta;out.push({n,piso:a.pPleno,meta:mt,ok:mt!=null&&mt>=a.pPleno})};
+ if(c.mod!=="contado")prueba("Cobrar contado (transferencia)",{mod:"contado"});
+ if(c.mod!=="cheque"||c.desc!=="no")prueba(`Cheque de terceros a ${nf(c.mod==="contado"?30:c.dias)} días, endosable`,{mod:"cheque",desc:"no",dias:c.mod==="contado"?30:c.dias});
+ if(c.mod==="plazo"&&c.dias>30)prueba(`Acortar el plazo a ${nf(Math.max(0,c.dias-30))} días`,{dias:Math.max(0,c.dias-30)});
+ if(c.mod==="plazo"&&c.dias>60)prueba(`Acortar el plazo a ${nf(Math.max(0,c.dias-60))} días`,{dias:Math.max(0,c.dias-60)});
+ if(c.log==="desab")prueba("Que retire el productor (sin flete)",{log:"retira"});
+ if(c.mod!=="canje"&&ST.grano&&Object.keys(ST.grano).length)prueba("Canje con granos a cosecha",{mod:"canje"});
+ [2,5].forEach(k=>prueba(`Llevar ${nf(N(L.q)*k)} ${L.med||"unidades"} (×${k})`,{},{...L,q:N(L.q)*k}));
+ return out}
+
+/* piso según plazo y cantidad */
+function matrizPiso(L,M,pOf){const dias=[0,30,60,90,120,180,240],mult=[.5,1,2,5];
+ return`<div class="tabla"><table><thead><tr><th class="l">Plazo</th>${mult.map(k=>`<th>${nf(Math.max(1,N(L.q)*k))} ${esc(L.med||"u.")}</th>`).join("")}</tr></thead><tbody>${dias.map(d=>{const Md=modalidad({mod:d===0?"contado":"plazo",dias:d,cli:M.cli});
+  return`<tr><td class="l">${d===0?"Contado":d+" días"}${d>M.cli.grado.plazo&&M.cli.id?` <span class="chip r" data-tip="${T("Fuera de la calificación",`El grado ${M.cli.grado.g} admite hasta ${M.cli.grado.plazo} días`)}">fuera</span>`:""}</td>${mult.map(k=>{const a=comps({...L,q:Math.max(1,N(L.q)*k)},Md);const ok=pOf>=a.pPleno;
+   return`<td class="${ok?"pos":"neg"}" data-tip="${T(`${d===0?"Contado":d+" días"} · ${nf(Math.max(1,N(L.q)*k))} ${esc(L.med||"unidades")}`,`Piso ${usd(a.pPleno,2)} · objetivo ${usd(a.pObj,2)}`,ok?`El precio cotizado (${usd(pOf,2)}) cubre el piso`:`El precio cotizado (${usd(pOf,2)}) no cubre el piso`)}">${nf(a.pPleno,2)}</td>`}).join("")}</tr>`}).join("")}</tbody></table></div>`}
+
+/* ============ maestro de costos ============ */
+const BASES={compra:"Última compra",lista:"Lista de costos del ERP",ppp:"Promedio del stock",grabado:"Grabado por el ERP",manual:"Manual"};
+function costoBase(m,b){return b==="compra"?m.rep_compra:b==="lista"?m.rep_lista:b==="ppp"?m.ppp:b==="grabado"?m.grabado:m.costo}
+function fuenteBase(m,b){return b===m.base?m.fuente:b==="compra"?`última compra ${m.f_compra||""}`:b==="lista"?`lista de costos ${ST.mc&&ST.mc.lista?"«"+ST.mc.lista.d+"»":""}`:b==="ppp"?`promedio del stock actual (${nf(m.stock)} u.)`:b==="grabado"?"costo que grabó el ERP en las ventas de 90 días":""}
+function cambiarBase(L,b){const m=ST.mcMap[L.art];if(!m)return;if(!(b&&N(costoBase(m,b))>0))b=m.base;L.base=b;L.cLista=N(costoBase(m,b));L.cFuente=`${BASES[b]||b}${b===m.base?" (regla)":" (elegida a mano)"}: ${fuenteBase(m,b)}`;L.alertas=(m.alertas||[]).slice()}
+function nuevaLinea(m,q){const v=V(),L={art:m.art,q:q>0?q:1,precio:null,comp:null,des:m.des,med:String(m.med||"").replace(/\.+$/,""),rub:m.rub,iva:m.iva||.21,cyo:m.cyo||0};cambiarBase(L,m.base);
+ L.prov=m.prov;L.dpo=m.dpo!=null?N(m.dpo):P.dpo;
+ L.iprov=m.iprov!=null?m.iprov:P.iprov;L.iFuente=m.iprov!=null?"tasa implícita del proveedor (pares de compras del mismo producto a distinto plazo)":"supuesto general (sin compras comparables)";
+ L.stock=N(m.stock);if(m.dio!=null){L.dio=m.dio;L.dFuente=`stock ${nf(m.stock)} ÷ salida diaria ${nf(N(m.sal365)/365,1)}`}else{L.dio=P.dio;L.dFuente="supuesto general (stock no medible)"}
+ L.flete=v.flAbast;L.pu90=m.p90;L.pumax=m.pmax90;
+ const pv=m.prov?ST.prov[m.prov]:null;
+ if(pv){if(pv.tasa!=null&&m.iprov==null){L.iprov=pv.tasa;L.iFuente=`tasa implícita del proveedor en ${pv.pares} pares de compras (mediana, 24 meses)`}L.nc=pv.rappel_pct||0;L.ncFuente=pv.rappel>0?"rappel contabilizado del proveedor ÷ ventas de sus productos":"el proveedor no registró notas de crédito comerciales en el ejercicio"}
+ else{L.nc=0;L.ncFuente="sin dato de notas de crédito del proveedor"}
+ const h=ST.hab&&ST.hab.map[m.art];L.ultCli=h?h.ult_pu:null;L.ultCliF=h?h.ult_f:null;return L}
+function agregar(art,q){const m=ST.mcMap[+art];if(m&&m.rub===5){alert("Los combustibles son otro negocio, con su propia estructura de costos: no se cotizan en esta herramienta.");return}if(!m){alert("Ese artículo no está en el maestro de costos (sin movimiento en 24 meses). Pedí el costo a administración.");return}
+ const ya=ST.lineas.find(l=>l.art===+art);if(ya){if(q)ya.q=N(ya.q)+N(q);pintarCot();return}
+ ST.lineas.push(nuevaLinea(m,N(q)));ST.sel=ST.lineas.length-1;ST.codigo=null;pintarCot()}
+
+/* ============ carga de datos ============ */
+async function cargarBase(){const tareas=[
+  api("/api/v/parametros").then(r=>{if(r.parametros)P=Object.assign({},PDEF,r.parametros,{ich:PDEF.ich,ichRec:PDEF.ichRec,percNoRec:PDEF.percNoRec,fijoPedido:PDEF.fijoPedido,vtaEstMes:null,usarRappel:true});P.lgd=.4;P.lgdPrecio=.23;W=wacc()}).catch(()=>{}),
+  api("/api/v/mercado").then(r=>{if(r.tc>0){P.tc=r.tc;P.tcFecha=r.tc_fecha}(r.pizarra||[]).forEach(x=>ST.grano[x.grano]={usd:x.usd,f:x.f});llenarGranos()}).catch(()=>llenarGranos()),
+  api("/api/analisis/estructura").catch(()=>api("/api/analisis/estructura")).then(r=>ST.est=r).catch(()=>{}),
+  api("/api/analisis/proveedores").then(r=>{ST.prov=Object.fromEntries((r.proveedores||[]).map(x=>[x.prov,x]))}).catch(()=>{})];
+ pintarMC(true);
+ const mc=api("/api/analisis/costos").then(d=>{const map={};(d.articulos||[]).forEach(a=>{a._t=normTxt(a.art+" "+a.des);map[a.art]=a});ST.mc=d;ST.mcMap=map}).catch(e=>ST.mcErr=e.message);
+ await Promise.all(tareas);W=wacc();await mc;pintarMC();
+ ST.lineas=ST.lineas.map(L=>{const m=ST.mcMap[L.art];if(!m)return L;const n=nuevaLinea(m,L.q);n.precio=L.precio;n.comp=L.comp;return n})}
+function pintarMC(c){const el=$("qMC");if(c){el.innerHTML=`<span class="spin">Leyendo el maestro de costos (la primera vez del día puede tardar un minuto)…</span>`;return}
+ if(ST.mcErr){el.innerHTML=`<span class="neg">Maestro de costos no disponible: ${esc(ST.mcErr)}</span>`;return}
+ if(ST.mc){const A=ST.mc.articulos||[];el.textContent=`Costos de ${nf(A.length)} artículos al ${String(ST.mc.generado||"").replace("T"," ").slice(0,16)} · lista de costos ${ST.mc.lista?"«"+ST.mc.lista.d+"»":"no encontrada"} · TC ${nf(P.tc,2)} · WACC ${pc(W.w,2)}`}}
+function llenarGranos(){const gs=Object.keys(ST.grano).length?Object.keys(ST.grano):Object.keys(P.vol);$("qGrano").innerHTML=gs.map(g=>`<option ${normTxt(g)==="soja"?"selected":""}>${esc(g)}</option>`).join("");fijarGrano()}
+function fijarGrano(){const g=$("qGrano").value,info=ST.grano[g];if(info)$("qPrecioG").value=info.usd;const y=hoy.getFullYear(),mm=hoy.getMonth()+1;
+ const mes={soja:5,maiz:5,sorgo:5,girasol:3,trigo:12}[normTxt(g)]||5;const yy=(mes>mm||(mes===mm&&hoy.getDate()<15))?y:y+1;$("qFechaG").value=`${yy}-${String(mes).padStart(2,"0")}-15`}
+
+async function cargarCartera(fresco){const vid=ST.vid;if(!vid){$("tCart").querySelector("tbody").innerHTML=`<tr><td class="l">Elegí un vendedor arriba a la derecha.</td></tr>`;$("cKpis").innerHTML="";return}
+ $("cInfo").innerHTML=`<span class="spin">Leyendo la cartera del sistema (la primera vez tarda unos 20 segundos)</span>`;
+ try{const[r,cf]=await Promise.all([api(`/api/v/cartera?v=${vid}${fresco?"&fresco=1":""}`),api(`/api/v/cfg?v=${vid}`).catch(()=>({cfg:{}}))]);if(ST.vid!==vid)return;
+  ST.cfg=cf.cfg||{};aplicarCfg();ST.nosis=r.nosis||{};ST.cart=(r.clientes||[]).map(armarCli);
+  $("cInfo").innerHTML=`${nf(ST.cart.length)} clientes · leído ${new Date().toLocaleTimeString("es-AR")} · <a href="#" id="bCartF">actualizar</a>`;$("bCartF").onclick=e=>{e.preventDefault();cargarCartera(true)};
+  setEstado("Conectado","ok");pintarCartera();
+  const qs=new URLSearchParams(location.search),pid=qs.get("cliente");if(pid&&!ST.cli){elegirCli(pid).then(()=>agregarURL());irA("cotizar")}}
+ catch(e){$("cInfo").textContent=e.message;setEstado("Sin conexión","err")}}
+function aplicarCfg(){$("qEva").value=cfgN("eva_obj",2);$("kGanar").value=cfgN("ganar_por",1);ST.comp.ganar=cfgN("ganar_por",1)/100}
+
+/* ============ CARTERA ============ */
+function pintarCartera(){const L=ST.cart||[];const act=L.filter(r=>r.vta>0);const tot=k=>act.reduce((a,r)=>a+N(r[k]),0);
+ const vt=tot("vta"),vv=tot("vta_vend"),mg=tot("mg"),ev=tot("eva"),sal=L.reduce((a,r)=>a+Math.max(0,r.saldo),0),ven=L.reduce((a,r)=>a+r.venc,0);
+ const gs=GRADOS.map(g=>act.filter(r=>r.grado.g===g.g).length);
+ $("cKpis").innerHTML=[["Clientes",nf(L.length),`${nf(act.length)} compraron en 12 meses`],["Ventas 12 meses",usdk(vt),`${usdk(vv)} facturadas por vos`],["Margen bruto",pc(vt?mg/vt:0,1),"sobre el costo grabado"],
+  ["EVA de la cartera",usdk(ev),"ganancia después del costo del capital",ev<0?"neg":"pos"],["Saldo a cobrar",usdk(sal),`vencido ${usdk(ven)}`,ven>0?"gris":""],
+  ["Por calificación",GRADOS.map((g,i)=>g.g+" "+gs[i]).join(" · "),"clientes con compras"],["Para visitar",nf(L.filter(r=>r.visitar).length),"dejaron de comprar a su ritmo habitual"]]
+  .map(([t,v,s,c])=>`<div class="kpi"><div class="eyebrow">${t}</div><b class="${c||""}">${v}</b><small>${s}</small></div>`).join("");tablaCartera()}
+function tablaCartera(){if(!ST.cart)return;const k=$("cOrd").value,fil=$("cFil").value,txt=$("cBus").value.trim().toLowerCase(),dg=txt.replace(/\D/g,"");
+ let A=ST.cart.slice();if(fil==="activos")A=A.filter(r=>r.vta>0);if(fil==="visitar")A=A.filter(r=>r.visitar);if(fil==="vencido")A=A.filter(r=>r.venc>0);
+ if(txt)A=A.filter(r=>String(r.id).includes(txt)||(dg.length>=4&&String(r.cuit).replace(/\D/g,"").includes(dg))||normTxt(r.nombre).includes(normTxt(txt)));
+ const f={vta:r=>r.vta,eva:r=>r.eva,sin:r=>r.sin??-1,disp:r=>r.disp,venc:r=>r.venc,score:r=>r.score}[k];A.sort((a,b)=>f(b)-f(a));
+ $("tCart").querySelector("thead").innerHTML=`<tr><th class="l">Cliente</th><th data-tip="${T("Calificación","Grado A a E y puntaje de 0 a 100","Define la probabilidad de mora, el plazo máximo y el cupo","Rentabilidad, puntualidad, vencido, continuidad, antigüedad, tendencia, cheques y Nosis")}">Grado</th><th>Plazo máx.</th><th>Ventas 12 m</th><th>Margen</th><th>EVA</th><th>Saldo</th><th>Vencido</th><th data-tip="${T("Crédito disponible","Cupo según calificación − saldo de cuenta corriente","Cupo = mayor entre el cupo por valor y la mitad del cupo por volumen, sin pasar el cupo por volumen")}">Disponible</th><th>Atraso habitual</th><th>Última compra</th><th data-tip="${T("Días sin comprar","Contra el ritmo habitual del cliente","Frecuencia = 730 días ÷ facturas de 24 meses","«Visitar» cuando pasó más de 2,5 veces su frecuencia y al menos 45 días")}">Sin comprar</th><th></th></tr>`;
+ $("tCart").querySelector("tbody").innerHTML=A.slice(0,400).map(r=>`<tr class="click" data-cli="${r.id}" tabindex="0"><td class="l"><b class="mono">${r.id}</b> ${esc(r.nombre)}${r.asignado?"":` <span class="chip n" data-tip="${T("Cliente de otra cartera","Está asignado a otro vendedor en el sistema","Figura acá porque le facturaste en los últimos 24 meses")}">otra cartera</span>`}${r.activo?"":' <span class="chip r">inactivo</span>'}</td>
+  <td>${chipG(r.grado.g)} <span class="muted mono">${nf(r.score)}</span></td><td>${r.grado.plazo?r.grado.plazo+" d":"contado"}</td><td>${usdk(r.vta)}</td><td>${r.vta?pc(r.mgPct):"—"}</td><td class="${r.eva<0?"neg":"pos"}">${r.vta?usdk(r.eva):"—"}</td>
+  <td>${usdk(r.saldo)}</td><td class="${r.venc>0?"neg":""}">${usdk(r.venc)}</td><td class="${r.disp<0?"neg":""}">${usdk(r.disp)}</td><td>${r.vta?nf(r.atraso)+" d":"—"}</td><td class="mono">${r.ult||"nunca"}</td>
+  <td>${r.sin==null?"—":nf(r.sin)+" d"}${r.visitar?' <span class="chip a">visitar</span>':""}</td><td><button class="btn chico" data-cotizar="${r.id}">Cotizar</button></td></tr>`).join("")||`<tr><td class="l" colspan="13">Ningún cliente coincide.</td></tr>`}
+["cOrd","cFil"].forEach(id=>$(id).onchange=tablaCartera);$("cBus").oninput=tablaCartera;
+$("tCart").addEventListener("click",e=>{const t=e.target.closest("[data-cotizar],[data-cli]");if(!t)return;elegirCli(t.dataset.cotizar||t.dataset.cli);irA("cotizar")});
+
+/* ============ elegir cliente ============ */
+async function elegirCli(id){id=String(id);let r=(ST.cart||[]).find(x=>String(x.id)===id);
+ $("qCli").value=id;$("qCliInfo").innerHTML=`<span class="spin">Leyendo el cliente…</span>`;
+ if(!r){try{const d=await api(`/api/v/cliente?id=${encodeURIComponent(id)}${ST.vid?"&v="+ST.vid:""}`);Object.assign(ST.nosis,d.nosis||{});if(d.clientes&&d.clientes[0])r=armarCli(d.clientes[0])}catch(e){$("qCliInfo").innerHTML=`<span class="neg">${esc(e.message)}</span>`;return}}
+ if(!r){$("qCliInfo").innerHTML=`<span class="neg">No se encontró el cliente ${esc(id)}.</span>`;return}
+ ST.cli=r;ST.hab=null;ST.pend=null;ST.codigo=null;
+ const g=r.grado;if($("qMod").value==="plazo"&&N($("qDias").value)>g.plazo)$("qDias").value=g.plazo||0;if(g.plazo===0&&["plazo","cheque"].includes($("qMod").value))$("qMod").value="contado";
+ pintarCli();pintarCot();
+ api("/api/analisis/habituales?cliente="+id).then(h=>{if(!ST.cli||String(ST.cli.id)!==id)return;const map={};(h.articulos||[]).forEach(a=>map[a.art]=a);ST.hab={lista:h.articulos||[],map};
+  ST.lineas.forEach(L=>{const x=map[L.art];L.ultCli=x?x.ult_pu:null;L.ultCliF=x?x.ult_f:null});pintarCli();pintarCot()}).catch(()=>{});
+ api("/api/analisis/pendientes?cliente="+id).then(p=>{if(!ST.cli||String(ST.cli.id)!==id)return;ST.pend=p.pendientes||[];pintarPend()}).catch(()=>{});
+ cargarPres()}
+function pintarCli(){const c=ST.cli;if(!c){$("qCliInfo").textContent="Sin cliente elegido: se cotiza como calificación C.";$("qCliAvisos").innerHTML="";return}
+ const g=c.grado;
+ $("qCliInfo").innerHTML=`<b class="mono">${c.id}</b> <b>${esc(c.nombre)}</b><br>Grado ${chipG(g.g)} <span class="mono">${nf(c.score)}</span> · prob. de mora ${pc(g.pd,1)} · plazo máximo <b>${g.plazo?g.plazo+" días":"sólo contado"}</b> · crédito disponible <b class="${c.disp<0?"neg":""}">${usdk(c.disp)}</b>${c.cal.tope?` · Nosis limita a ${c.cal.tope}`:""}
+ <br><span class="muted">Ventas 12 m ${usdk(c.vta)} · atraso habitual ${nf(c.atraso)} días · cheques rechazados ${c.rech==null?"sin cheques":pc(c.rech,2)} · última compra ${c.ult||"nunca"}</span>
+ <br><a href="#" id="bVerCal">¿Por qué tiene esta calificación?</a>${ST.hab&&ST.hab.lista.length?` · ${nf(ST.hab.lista.length)} productos comprados en 24 meses`:""}`;
+ $("bVerCal").onclick=e=>{e.preventDefault();verCal()};
+ const av=[];if(c.venc>0)av.push(["alerta",`Tiene ${usd(c.venc)} vencidos. Conviene cobrar antes de venderle a plazo.`]);
+ if(g.plazo===0)av.push(["alerta","Grado E: sin crédito. A plazo necesita aprobación de Créditos; lo normal es contado o canje con contrato."]);
+ if(c.disp<=0&&g.plazo>0)av.push(["alerta","No le queda crédito disponible según su calificación: a plazo, la operación necesita aprobación de Créditos."]);
+ if(c.visitar)av.push(["",`Hace ${nf(c.sin)} días que no compra (su ritmo es cada ${nf(c.frec)} días).`]);
+ if(!c.asignado)av.push(["","En el sistema está asignado a otro vendedor."]);
+ $("qCliAvisos").innerHTML=av.map(([k,t])=>`<div class="nota ${k}">${esc(t)}</div>`).join("")||`<div class="nota ok">Sin observaciones de crédito.</div>`}
+function verCal(){const c=ST.cli;if(!c)return;const sw=c.cal.comp.reduce((a,x)=>a+x.w,0)||1;
+ dialogo(`<h2>Calificación de ${esc(c.nombre)}: grado ${c.grado.g}, puntaje ${nf(c.score)}</h2><p class="muted" style="font-size:13px">Cada componente da de 0 a 100 puntos; el puntaje es el promedio ponderado. Si falta un dato, ese componente no cuenta y los demás se reparten el peso.</p>
+ <div class="tabla"><table><thead><tr><th class="l">Componente</th><th class="l">Dato del cliente</th><th>Puntos</th><th>Peso</th><th>Aporte</th></tr></thead><tbody>${c.cal.comp.map(x=>`<tr><td class="l">${esc(x.n)}</td><td class="l" style="font-size:12px">${esc(x.expl)}</td><td>${nf(x.v)}</td><td>${x.w}</td><td>${nf(x.v*x.w/sw,1)}</td></tr>`).join("")}</tbody></table></div>
+ <div class="tabla" style="margin-top:10px"><table><thead><tr><th>Grado</th><th>Puntaje</th><th>Prob. de mora</th><th>Plazo máximo</th></tr></thead><tbody>${GRADOS.map((g,i)=>`<tr${g.g===c.grado.g?' style="font-weight:600;background:var(--suave)"':""}><td>${g.g}</td><td>${i===GRADOS.length-1?"menos de "+GRADOS[i-1].min:i===0?g.min+" o más":g.min+" a "+(GRADOS[i-1].min-1)}</td><td>${pc(g.pd,1)}</td><td>${g.plazo?g.plazo+" días":"contado"}</td></tr>`).join("")}</tbody></table></div>
+ ${c.cal.tope?`<p class="nota alerta">El informe Nosis limita la calificación a ${c.cal.tope}.</p>`:""}<p class="muted" style="font-size:12.5px">Para mejorar el grado hay que mirar los componentes con más peso y menos puntos: casi siempre, la puntualidad de pago.</p>`)}
+(function(){const inp=$("qCli"),lista=$("qCliRes");let t=null;
+ inp.addEventListener("input",()=>{clearTimeout(t);const v=inp.value.trim();if(v.length<2){lista.hidden=true;return}t=setTimeout(()=>{const d=v.replace(/\D/g,""),num=/^[\d\s.\-\/]+$/.test(v)&&d.length>0;
+  const r=(ST.cart||[]).filter(x=>num?(String(x.id).startsWith(d)||String(x.cuit).replace(/\D/g,"").includes(d)):normTxt(x.nombre).includes(normTxt(v))).slice(0,15);
+  lista.innerHTML=r.map(x=>`<div data-id="${x.id}"><b class="mono">${x.id}</b> ${esc(x.nombre)} <small>grado ${x.grado.g} · ${usdk(x.vta)} en 12 m</small></div>`).join("")+(ST.rol==="admin"&&num?`<div data-id="${d}"><small>Buscar el cliente ${esc(d)} en todo el sistema</small></div>`:"")||`<div>No está en la cartera.</div>`;lista.hidden=false},150)});
+ lista.addEventListener("click",e=>{const x=e.target.closest("div[data-id]");if(!x)return;lista.hidden=true;elegirCli(x.dataset.id)});
+ document.addEventListener("click",e=>{if(!lista.contains(e.target)&&e.target!==inp)lista.hidden=true})})();
+
+/* ============ buscar y cargar productos ============ */
+(function(){const inp=$("qArt"),lista=$("qArtRes");let t=null;
+ inp.addEventListener("input",()=>{clearTimeout(t);const v=inp.value.trim();if(v.length<2){lista.hidden=true;return}t=setTimeout(()=>{
+  if(!ST.mc){lista.innerHTML=`<div class="spin">Cargando el maestro de costos…</div>`;lista.hidden=false;return}
+  const tk=normTxt(v).split(/\s+/).filter(Boolean),r=ST.mc.articulos.filter(a=>a.rub!==5&&tk.every(x=>a._t.includes(x))).slice(0,25);
+  lista.innerHTML=r.map(a=>`<div data-id="${a.art}"><b class="mono">${a.art}</b> ${esc(a.des)} <small>${esc(a.med||"")} · stock ${nf(a.stock)} · ${a.uv?"última venta "+a.uv:"sin ventas en 24 meses"}${a.alertas&&a.alertas.length?" · ⚠ "+esc(a.alertas[0]):""}</small></div>`).join("")||"<div>Sin coincidencias en el maestro de costos.</div>";lista.hidden=false},120)});
+ lista.addEventListener("click",e=>{const d=e.target.closest("div[data-id]");if(!d)return;e.stopPropagation();if(!d.classList.contains("sel")){d.classList.add("sel");d.insertAdjacentHTML("beforeend",' <small>· agregado</small>');agregar(d.dataset.id)}});
+ document.addEventListener("click",e=>{if(!lista.contains(e.target)&&e.target!==inp)lista.hidden=true})})();
+function panelSug(h){$("qSug").innerHTML=`<div class="card" style="border-top-color:var(--bronce)">${h}</div>`;$("qSug").hidden=false}
+$("bHab").onclick=()=>{const c=ST.cli;if(!c){panelSug(`<div class="nota">Primero elegí el cliente.</div><div class="fila" style="margin-top:8px"><button class="btn sec chico" data-cerrar>Cerrar</button></div>`);return}
+ const A=((ST.hab&&ST.hab.lista)||[]).filter(a=>!(ST.mcMap[a.art]&&ST.mcMap[a.art].rub===5));if(!A.length){panelSug(`<div class="nota">${ST.hab?"El cliente no compró artículos en 24 meses.":"Todavía se están leyendo sus compras; probá en unos segundos."}</div><div class="fila" style="margin-top:8px"><button class="btn sec chico" data-cerrar>Cerrar</button></div>`);return}
+ panelSug(`<h3>Lo que compra ${esc(c.nombre)} · 24 meses</h3><p class="muted" style="font-size:13px;margin:2px 0 8px">La cantidad sugerida es la de una compra típica. Tildá los que vas a cotizar.</p>
+ <div class="tabla"><table><thead><tr><th></th><th class="l">Artículo</th><th>Veces</th><th>Comprado</th><th>Último precio</th><th>Fecha</th><th>Cantidad</th></tr></thead><tbody>${A.slice(0,40).map((a,i)=>{const m=ST.mcMap[a.art];return`<tr><td><input type="checkbox" data-sug="${i}" ${i<10&&m?"checked":""} ${m?"":"disabled"}></td><td class="l"><span class="mono muted">${a.art}</span> ${esc(m?m.des:"(sin costo en el maestro)")}</td><td>${nf(a.veces)}</td><td>${usdk(a.usd)}</td><td>${usd(a.ult_pu,2)}</td><td class="mono">${a.ult_f}</td><td><input class="num" data-sugq="${i}" type="number" step="any" value="${Math.max(1,Math.round(a.q_vez))}"></td></tr>`}).join("")}</tbody></table></div>
+ <div class="fila" style="margin-top:8px"><button class="btn" data-sugadd>Agregar seleccionados</button><button class="btn sec" data-cerrar>Cerrar</button></div>`)};
+$("bPegar").onclick=()=>panelSug(`<h3>Pegar una lista</h3><p class="muted" style="font-size:13px;margin:2px 0 8px">Una línea por producto: código y cantidad, separados por espacio, coma o tabulación.</p>
+ <textarea id="txtLista" style="width:100%;min-height:110px;color:var(--txt)" placeholder="4412 360&#10;3720 10000"></textarea><div class="fila" style="margin-top:8px"><button class="btn" data-pegadd>Agregar</button><button class="btn sec" data-cerrar>Cerrar</button><span id="pegMsg" class="muted" style="font-size:13px"></span></div>`);
+$("qSug").addEventListener("click",e=>{const t=e.target;if(t.hasAttribute("data-cerrar")){$("qSug").hidden=true;return}
+ if(t.hasAttribute("data-sugadd")){const A=ST.hab.lista.filter(a=>!(ST.mcMap[a.art]&&ST.mcMap[a.art].rub===5));document.querySelectorAll("[data-sug]").forEach(cb=>{if(cb.checked){const i=+cb.dataset.sug;agregar(A[i].art,N(document.querySelector(`[data-sugq="${i}"]`).value))}});$("qSug").hidden=true;return}
+ if(t.hasAttribute("data-pegadd")){let ok=0,no=[];$("txtLista").value.split(/\n/).map(l=>l.trim()).filter(Boolean).forEach(l=>{const[a,q]=l.split(/[\s,;\t]+/);if(ST.mcMap[+a]){agregar(+a,N(q)||1);ok++}else no.push(a)});
+  $("pegMsg").textContent=`${ok} agregados${no.length?" · sin costo: "+no.join(", "):""}`;if(!no.length)$("qSug").hidden=true}});
+$("bVaciar").onclick=()=>{ST.lineas=[];ST.sel=0;ST.codigo=null;pintarCot()};
+$("bRec").onclick=()=>{ST.lineas.forEach(L=>L.precio=null);pintarCot()};
+$("bObj").onclick=()=>{const M=modalidad();ST.lineas.forEach(L=>{L.precio=r2(comps(L,M).pObj)});pintarCot()};
+
+/* ============ condiciones ============ */
+["qMod","qDias","qDesc","qGrano","qFechaG","qPrecioG","qFija","qLog","qFijoM","qEva"].forEach(id=>$(id).addEventListener("change",()=>{if(id==="qGrano")fijarGrano();if(id!=="qLog"&&id!=="qEva")ST.codigo=null;pintarCot()}));
+["kNom","kPlazo","kMon","kIva","kGanar"].forEach(id=>$(id).addEventListener("change",()=>{ST.comp={nom:$("kNom").value,plazo:N($("kPlazo").value),mon:$("kMon").value,iva:$("kIva").value==="1",ganar:N($("kGanar").value)/100};
+ if(id==="kGanar")ST.cfg={...ST.cfg,ganar_por:N($("kGanar").value)};pintarCot()}));
+
+/* ============ COTIZADOR: pintar ============ */
+function pintarCot(){const M=modalidad(),c=M.cli;document.querySelectorAll("[data-solo]").forEach(el=>el.hidden=el.getAttribute("data-solo")!==M.mod);
+ $("qDias").disabled=M.mod==="contado"||M.mod==="canje";if(M.mod==="canje")$("qDias").value=Math.round(M.d);
+ const cob=M.cob;$("qCondNota").innerHTML=[M.nota?esc(M.nota):"",cob.cubierto?"Los costos fijos del mes ya están cubiertos: el piso se calcula sobre el costo marginal.":`Faltan cubrir ${usdk(cob.falta)} de costos fijos del mes: cada venta aporta ${pc(cob.pct,2)} del precio.`,`Costo del capital (WACC) ${pc(W.w,2)} anual.`].filter(Boolean).join(" · ");
+ const Ls=ST.lineas;if(!Ls.length){$("qLineas").innerHTML=`<div class="vacio">Agregá productos con el buscador o con «Lo que compra este cliente».</div>`;$("qDet").innerHTML="";$("qRes").innerHTML=resumenVacio();pintarPend();return}
+ const R=Ls.map(L=>calc(L,M));
+ $("qLineas").innerHTML=Ls.map((L,i)=>{const r=R[i];const cl=r.est==="bajo"?"bajo":r.est==="ok"?"ok":"gana";
+  const chipE=r.est==="bajo"?`<span class="chip r">bajo el piso: no se puede emitir</span>`:r.estado==="no"?`<span class="chip r">no se le gana a la competencia</span>`:r.estado==="gana"||r.estado==="holgado"?`<span class="chip">le ganás a la competencia</span>`:r.est==="ok"?`<span class="chip">en el objetivo</span>`:`<span class="chip a">entre el piso y el objetivo</span>`;
+  return`<div class="lin ${cl} ${i===ST.sel?"sel":""}" data-lin="${i}">
+  <div class="lin-h"><div><b>${esc(L.des)}</b><br><small class="muted mono">${L.art} · ${esc(L.med||"unidad")} · ${esc(L.cFuente||"")}</small>${L.alertas&&L.alertas.length?`<br><small class="chip a" data-tip="${T("Alertas de costo",L.alertas.join(" · "),"Antes de cerrar, confirmá el costo con compras")}">⚠ ${esc(L.alertas[0])}${L.alertas.length>1?" (+"+(L.alertas.length-1)+")":""}</small>`:""}</div>
+   <div class="fila" style="gap:6px">${chipE}<button class="btn sec chico" data-ver="${i}">${i===ST.sel?"Detalle abajo ↓":"Ver detalle"}</button><button class="btn sec chico" data-del="${i}" aria-label="Quitar">✕</button></div></div>
+  <div class="lin-g">
+   <label class="campo"><span>Cantidad</span><input class="num" data-f="q" data-i="${i}" type="number" min="0" step="any" value="${L.q}"></label>
+   <div class="campo" data-tip="${T("Costo de reposición",usd(L.cLista,2),L.cFuente,"Regla: la reposición más reciente entre la última compra y la lista de costos")}"><span class="eyebrow">Costo</span><span class="v">${nf(L.cLista,2)}</span>${selBase(L,i)}</div>
+   <div class="campo" data-tip="${T("Piso: precio con EVA = 0","Cubre la compra, los fletes, los impuestos, la comisión, el riesgo del cliente, la financiación, los fijos del mes y el costo del capital",`Por debajo de ${usd(r.piso,2)} la venta hace perder plata`)}"><span class="eyebrow">Piso</span><span class="v">${nf(r.piso,2)}</span></div>
+   <div class="campo" data-tip="${T("Precio objetivo",usd(r.obj,2),`Piso + rentabilidad objetivo de ${pc(M.m,1)} después de Ganancias`)}"><span class="eyebrow">Objetivo</span><span class="v">${nf(r.obj,2)}</span></div>
+   <label class="campo" data-tip="${T("Precio de la competencia","Lo que le ofrecen por unidad, en la moneda, el IVA y el plazo de la sección 3",r.ce!=null?`En tus condiciones equivale a ${usd(r.ce,2)}`:"")}"><span>Competencia</span><input class="num" data-f="comp" data-i="${i}" type="number" step="0.01" min="0" value="${L.comp??""}" placeholder="—">${r.ce!=null?`<small class="muted">= ${nf(r.ce,2)} en tus cond.</small>`:""}</label>
+   <div class="campo" data-tip="${T("Precio recomendado",usd(r.rec,2),r.txt)}"><span class="eyebrow">Recomendado</span><span class="v rec">${nf(r.rec,2)}</span></div>
+   <label class="campo"><span>Precio a cotizar</span><input class="num" data-f="precio" data-i="${i}" type="number" step="0.01" value="${r.pOf.toFixed(2)}" style="${r.est==="bajo"?"border-color:var(--rojo);color:var(--rojo)":""}"></label>
+   <div class="campo" data-tip="${T("EVA del renglón",usd(r.eva),"Ganancia después de Ganancias y del costo del capital, por toda la cantidad")}"><span class="eyebrow">EVA</span><span class="v ${r.eva<0?"neg":"pos"}">${usdk(r.eva)}</span></div>
+  </div>
+  <div class="lin-msg">${esc(r.txt)}${r.bajoCosto?` <span data-tip="${T("Piso por debajo del costo de la factura",`Plazo del proveedor: ${nf(L.dpo)} días contra ${nf(L.dio)} en stock · rappel esperado ${pc(L.nc,1)}`,"Lo que DESAB gana con el plazo del proveedor y con el rappel se resta del costo","Si el rappel no se cobra, el piso sube")}"><b>Ojo:</b> el piso queda por debajo del costo de la factura (${usd(L.cLista,2)}) porque descuenta ${r.bajoCosto.fin>0?`la financiación del proveedor (${usd(r.bajoCosto.fin,2)})`:""}${r.bajoCosto.fin>0&&r.bajoCosto.rap>0?" y ":""}${r.bajoCosto.rap>0?`el rappel esperado (${usd(r.bajoCosto.rap,2)})`:""}. Sin el rappel, el piso sería ${usd(r.bajoCosto.sinRap,2)}.</span>`:""}${L.ultCli!=null?` <span class="muted">Último precio a este cliente: ${usd(L.ultCli,2)}${L.ultCliF?" ("+esc(L.ultCliF)+")":""}.</span>`:""}${M.mod!=="contado"&&r.dmax<M.d?` <span class="neg">Con este precio, el plazo máximo que aguanta es ${nf(r.dmax)} días.</span>`:""}</div></div>`}).join("");
+ pintarDet(Ls,R,M);$("qRes").innerHTML=resumen(Ls,R,M);pintarPend();
+ const bE=$("bEmitir");if(bE){bE.onclick=()=>emitir(false);$("bEmitirI").onclick=()=>emitir(true);if($("bNuevoCod"))$("bNuevoCod").onclick=()=>{ST.codigo=null;pintarCot()};if($("bCopiar"))$("bCopiar").onclick=copiar}}
+function selBase(L,i){const m=ST.mcMap[L.art];if(!m)return"";return`<select class="mini" data-f="base" data-i="${i}" aria-label="Base del costo">${["compra","lista","ppp","grabado"].filter(b=>N(costoBase(m,b))>0).map(b=>`<option value="${b}" ${b===L.base?"selected":""}>${BASES[b]}${b===m.base?" ✓":""} · ${nf(costoBase(m,b),2)}</option>`).join("")}</select>`}
+$("qLineas").addEventListener("change",e=>{const el=e.target;if(!el.dataset||el.dataset.i==null)return;const L=ST.lineas[+el.dataset.i],f=el.dataset.f,v=parseFloat(el.value);ST.sel=+el.dataset.i;
+ if(f==="base"){cambiarBase(L,el.value);L.precio=null}else if(f==="precio")L.precio=isFinite(v)?v:null;else if(f==="comp")L.comp=isFinite(v)&&v>0?v:null;else if(f==="q")L.q=isFinite(v)&&v>0?v:1;
+ if(f!=="precio")ST.codigo=null;pintarCot()});
+$("qLineas").addEventListener("click",e=>{const d=e.target.closest("[data-del]");if(d){ST.lineas.splice(+d.dataset.del,1);ST.sel=0;ST.codigo=null;pintarCot();return}
+ const v=e.target.closest("[data-ver]");if(v){ST.sel=+v.dataset.ver;pintarCot();$("qDet").scrollIntoView({behavior:"smooth",block:"start"})}});
+
+function pintarDet(Ls,R,M){const i=Math.min(ST.sel,Ls.length-1),L=Ls[i],r=R[i];if(!L){$("qDet").innerHTML="";return}
+ const pal=r.estado==="no"||r.est==="bajo"?palancas(L,M,r.meta??r.pOf):palancas(L,M,r.meta??null);
+ $("qDet").innerHTML=`<div class="card"><h3>Detalle · ${esc(L.des)}</h3><p class="muted" style="font-size:13px;margin:2px 0 8px">Cómo se forma el precio cotizado (${usd(r.pOf,2)} por ${esc(L.med||"unidad")}). Cada barra es un costo; pasá el cursor para ver de dónde sale. El porcentaje es sobre el precio.</p>
+ <div class="graf">${gCascada(r.b.pasos,{w:1100,h:380,mb:116,base:r.pOf,ymin:Math.floor(r.b.contProv*.9*100)/100,marcas:[{n:"Piso",v:r.piso,c:"var(--rojo)"},{n:"Objetivo",v:r.obj,c:"var(--bosqueD)"},...(r.ce!=null?[{n:"Competencia",v:r.ce,c:"var(--bronce)"}]:[]),...(L.pumax?[{n:"Máximo cobrado 90 d",v:L.pumax,c:"var(--bosqueL)"}]:[])],aria:"formación del precio"})}</div>
+ <div class="dos" style="margin-top:12px">
+  <div><h3>Palancas para ganar la venta</h3><p class="muted" style="font-size:13px;margin:2px 0 8px">${r.estado==="no"?"La competencia está por debajo de tu piso. Estas condiciones bajan el piso; las marcadas en verde permiten ganarle sin perder plata.":"Cómo cambia el piso si cambian las condiciones. Sirve para negociar: cada condición que mejora para DESAB permite bajar el precio."}</p>
+   <div class="tabla"><table><thead><tr><th class="l">Si…</th><th>Piso</th><th>Cambio</th>${pal.some(p=>p.meta!=null)?"<th>¿Le ganás?</th>":""}</tr></thead><tbody>${pal.map(p=>`<tr><td class="l">${esc(p.n)}</td><td>${nf(p.piso,2)}</td><td class="${p.piso<r.piso?"pos":"neg"}">${pc(p.piso/r.piso-1,1)}</td>${pal.some(x=>x.meta!=null)?`<td>${p.meta==null?"—":p.ok?`<span class="chip">sí, a ${nf(Math.max(p.piso,p.meta),2)}</span>`:`<span class="chip r">no</span>`}</td>`:""}</tr>`).join("")}</tbody></table></div></div>
+  <div><h3>Piso según plazo y cantidad</h3><p class="muted" style="font-size:13px;margin:2px 0 8px">Precio mínimo por ${esc(L.med||"unidad")}. Verde: el precio cotizado (${usd(r.pOf,2)}) lo cubre; rojo: no lo cubre. Más cantidad reparte el costo del pedido; más plazo suma financiación y riesgo.</p>${matrizPiso(L,M,r.pOf)}</div></div>
+ <div class="dos" style="margin-top:12px">
+  <div><h3>Referencias de mercado</h3>${[["Precio medio DESAB, 90 días",L.pu90],["Máximo cobrado, 90 días",L.pumax],["Último a este cliente",L.ultCli],["Competencia en tus condiciones",r.ce]].map(([t,x])=>`<div class="fila" style="justify-content:space-between;border-bottom:1px solid var(--borde);padding:4px 0"><span>${t}</span><b class="mono">${x?usd(x,2):"—"}</b></div>`).join("")}
+   <p class="muted" style="font-size:12.5px;margin-top:8px">${L.pumax&&r.obj>L.pumax?"El objetivo está por encima de lo máximo que se cobró en 90 días: puede costar venderlo; revisá el costo de reposición.":L.pu90&&r.piso>L.pu90?"El piso está arriba del precio medio de DESAB: cuidado, este producto se viene vendiendo por debajo de su costo total.":"El objetivo está dentro del rango que el mercado viene pagando."}</p></div>
+  <div><h3>Datos del producto</h3>${[["Proveedor",L.prov||"s/d"],["Plazo del proveedor",nf(L.dpo)+" días"],["Tasa del proveedor",pc(L.iprov,1)+" anual"],["Días en stock",nf(L.dio)+" días"],["Rappel esperado",pc(L.nc,2)],["Stock",nf(L.stock)+" "+(L.med||"")],["IVA",pc(L.iva,1)]].map(([t,x])=>`<div class="fila" style="justify-content:space-between;border-bottom:1px solid var(--borde);padding:4px 0"><span>${t}</span><b class="mono">${esc(x)}</b></div>`).join("")}
+   <p class="muted" style="font-size:12.5px;margin-top:8px">${esc(L.iFuente||"")} · ${esc(L.dFuente||"")}</p></div></div></div>`}
+
+function resumenVacio(){return`<div class="muted" style="font-size:13.5px">Cuando agregues productos acá vas a ver el total, el piso, el margen para negociar y si el presupuesto se puede emitir.</div>`}
+function controles(Ls,R,M){const c=M.cli,bloq=[],aprob=[],avisos=[];const tot=Ls.reduce((a,L,i)=>a+R[i].pOf*N(L.q),0),totIva=Ls.reduce((a,L,i)=>a+R[i].pOf*N(L.q)*(1+(L.iva??.21)),0);
+ R.forEach((r,i)=>{if(r.est==="bajo")bloq.push(`${Ls[i].des}: ${usd(r.pOf,2)} está por debajo del piso (${usd(r.piso,2)}).`)});
+ if(c.id){if(M.mod!=="contado"&&M.mod!=="canje"&&M.d>c.grado.plazo)aprob.push(`El plazo de ${nf(M.d)} días supera el máximo del grado ${c.grado.g} (${c.grado.plazo?c.grado.plazo+" días":"sólo contado"}).`);
+  if(M.mod!=="contado"&&M.mod!=="tarjeta"&&totIva>c.disp)aprob.push(`La operación (${usdk(totIva)} con IVA) supera el crédito disponible (${usdk(c.disp)}).`);
+  if(c.venc>0&&M.mod!=="contado")avisos.push(`El cliente tiene ${usd(c.venc)} vencidos.`)}
+ else avisos.push("Sin cliente elegido: el presupuesto sale sin cliente y con calificación C.");
+ if(ST.pend&&ST.pend.some(x=>x.facturado))avisos.push("El cliente tiene mercadería facturada sin retirar (ver abajo).");
+ Ls.forEach((L,i)=>{if(L.alertas&&L.alertas.length)avisos.push(`${L.des}: ${L.alertas[0]}.`)});
+ return{bloq,aprob,avisos,tot}}
+function resumen(Ls,R,M){const{bloq,aprob,avisos,tot}=controles(Ls,R,M);const piso=Ls.reduce((a,L,i)=>a+R[i].piso*N(L.q),0),obj=Ls.reduce((a,L,i)=>a+R[i].obj*N(L.q),0),eva=R.reduce((a,r)=>a+r.eva,0);
+ const adm=ST.rol==="admin";
+ return`<div class="kpis">${[["Total cotizado",usd(tot),`${MODN[M.mod]}${M.d?" · "+nf(M.d)+" días":""} · sin IVA`],["Piso del pedido",usd(piso),"por debajo se pierde plata",""],["Margen para negociar",usd(tot-piso),pc(tot?1-piso/tot:0,1)+" del total",tot<piso?"neg":"pos"],
+  ["EVA de la operación",usd(eva),`objetivo ${usd(obj)}`,eva<0?"neg":"pos"],...(M.mod==="canje"&&M.c.precioG>0?[["Equivale a",nf(tot/M.c.precioG,2)+" t",`de ${esc(M.c.grano)} a ${usd(M.c.precioG,2)}/t`]]:[])]
+  .map(([t,v,s,c])=>`<div class="kpi"><div class="eyebrow">${t}</div><b class="${c||""}">${v}</b><small>${s}</small></div>`).join("")}</div>
+ ${bloq.map(b=>`<div class="nota alerta" style="margin-top:8px">${esc(b)}</div>`).join("")}${aprob.length?`<div class="nota" style="margin-top:8px;border-left-color:var(--ambar)"><b>Requiere aprobación de Créditos:</b> ${aprob.map(esc).join(" ")} El presupuesto se puede emitir, pero sale marcado y la venta no se factura sin esa aprobación.</div>`:""}${avisos.length?`<details style="margin-top:6px"${avisos.length<=2?" open":""}><summary class="muted" style="font-size:13px;cursor:pointer">${nf(avisos.length)} ${avisos.length>1?"observaciones":"observación"}</summary>${avisos.map(b=>`<div class="nota" style="margin-top:6px">${esc(b)}</div>`).join("")}</details>`:""}
+ <div class="fila" style="margin-top:10px"><button class="btn" id="bEmitir" ${bloq.length&&!adm?"disabled":""}>Emitir presupuesto</button><button class="btn sec" id="bEmitirI" ${bloq.length&&!adm?"disabled":""}>Versión interna con pisos</button><button class="btn sec" id="bCopiar">Copiar resumen</button>
+  ${ST.codigo?`<span class="chip">${esc(ST.codigo)}</span><button class="btn sec chico" id="bNuevoCod">Nuevo código</button>`:""}
+  ${bloq.length?`<span class="muted" style="font-size:13px">${adm?"Administración puede emitir igual: se registra como excepción.":"Corregí lo marcado en rojo para poder emitir; si hace falta una excepción, pedila a administración."}</span>`:""}</div>`}
+
+function pintarPend(){const box=$("qPend");const L=ST.pend||[];const fac=L.filter(x=>x.facturado);if(!ST.cli||!fac.length){box.innerHTML="";return}
+ const tot=fac.reduce((a,x)=>a+x.valor,0);
+ box.innerHTML=`<div class="card"><h3>Mercadería facturada sin retirar</h3><div class="nota alerta"><b>${nf(fac.length)} renglones por ${usd(tot)}.</b> Si no se retiró por decisión del cliente, la mercadería es suya: no corresponde nota de crédito por baja de precio, y lo nuevo se cotiza a precio de hoy.</div>
+ <div class="tabla" style="margin-top:8px"><table><thead><tr><th class="l">Producto</th><th>Pendiente</th><th>Precio facturado</th><th>Valor</th><th>Días</th></tr></thead><tbody>${fac.slice(-25).map(x=>`<tr><td class="l">${esc(x.des)}<br><small class="mono muted">${x.art}</small></td><td>${nf(x.pend,1)}</td><td>${usd(x.precio,2)}</td><td>${usd(x.valor)}</td><td class="${x.dias>180?"neg":""}">${nf(x.dias)}</td></tr>`).join("")}</tbody></table></div></div>`}
+
+/* ============ competencia: foto del presupuesto ============ */
+$("bFotoComp").onclick=()=>$("fComp").click();
+$("fComp").onchange=async()=>{const f=$("fComp").files[0];if(!f)return;const out=$("kRes");out.innerHTML=`<span class="spin muted">Leyendo el presupuesto de la competencia…</span>`;
+ try{const b64=await new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>res(String(fr.result).split(",")[1]);fr.onerror=rej;fr.readAsDataURL(f)});
+  const j=await api("/api/ia",jbody({prompt:`Es la foto de un presupuesto de insumos agropecuarios de un competidor en Argentina. Leé cada renglón y respondé SOLO JSON:
+{"proveedor":str|null,"moneda":"USD"|"ARS","plazo_dias":número|null,"con_iva":true|false,"items":[{"descripcion":str,"precio_unitario":número}]}
+Si el plazo figura como fecha, convertilo a días desde la fecha del presupuesto.`,imagenes:[{tipo:f.type||"image/jpeg",b64}]}));
+  const d=j.data||{};if(d.proveedor)$("kNom").value=d.proveedor;if(d.plazo_dias!=null)$("kPlazo").value=d.plazo_dias;if(d.moneda)$("kMon").value=d.moneda==="ARS"?"ARS":"USD";$("kIva").value=d.con_iva?"1":"0";
+  const tk=s=>new Set(normTxt(s).split(/[^a-z0-9%,.]+/).filter(t=>t.length>2));let asig=0;
+  (d.items||[]).forEach(it=>{const a=tk(it.descripcion);let bi=-1,bs=0;ST.lineas.forEach((L,i)=>{const s=[...tk(L.des)].filter(t=>a.has(t)).length;if(s>bs){bs=s;bi=i}});if(bi>=0&&bs>=2){ST.lineas[bi].comp=N(it.precio_unitario);asig++}});
+  $("kPlazo").dispatchEvent(new Event("change"));out.innerHTML=`<div class="nota">Se leyeron ${nf((d.items||[]).length)} renglones y se asignaron ${nf(asig)} a tus productos. Revisá cada precio en su renglón.</div>`}
+ catch(e){out.innerHTML=`<div class="nota alerta">No se pudo leer la foto: ${esc(e.message)}</div>`}};
+
+/* ============ presupuesto ============ */
+function armarDoc(){const M=modalidad(),c=cliQ();const Ls=ST.lineas;const R=Ls.map(L=>calc(L,M));const{bloq,aprob}=controles(Ls,R,M);
+ const lin=Ls.map((L,i)=>({art:L.art,des:L.des,med:L.med||"",q:N(L.q),precio:r2(R[i].pOf),iva:L.iva??.21,piso:R[i].piso,objetivo:R[i].obj,comp:L.comp,compEq:R[i].ce,eva:R[i].eva}));
+ const neto=lin.reduce((a,l)=>a+l.q*l.precio,0),iva=lin.reduce((a,l)=>a+l.q*l.precio*l.iva,0);
+ return{cliente:c.id?String(c.id):"",nombre:c.nombre||"",cuit:c.cuit||"",grado:c.grado.g,modalidad:MODN[M.mod],mod:M.mod,dias:M.d,logistica:LOGN[M.log],lineas:lin,neto,iva,total:neto+iva,
+  tc:P.tc,validez:7,eva:lin.reduce((a,l)=>a+l.eva,0),piso:lin.reduce((a,l)=>a+l.piso*l.q,0),wacc:W.w,vendedor:ST.vid,vendedorNombre:ST.vendNombre,
+  competencia:ST.comp.nom||"",excepcion:bloq.length?bloq:null,aprobacion:aprob.length?aprob:null,estado:"emitido",grano:M.mod==="canje"?{grano:M.c.grano,precio:M.c.precioG,fecha:M.c.fechaG}:null}}
+async function emitir(interno){if(!ST.lineas.length)return;const d=armarDoc();
+ if(d.excepcion){if(ST.rol!=="admin")return;const mot=prompt("Este presupuesto no cumple las reglas:\n\n"+d.excepcion.join("\n")+"\n\nEscribí el motivo de la excepción para emitirlo igual:");if(!mot)return;d.motivoExcepcion=mot}
+ try{const r=await api("/api/presupuesto",jbody({...d,codigo:ST.codigo}));ST.codigo=r.codigo;d.codigo=r.codigo}catch(e){alert("No se pudo registrar el presupuesto: "+e.message);return}
+ imprimir(d,interno);pintarCot();cargarPres()}
+function copiar(){const d=armarDoc();const t=`Presupuesto DESAB${ST.codigo?" "+ST.codigo:""} · ${new Date().toLocaleDateString("es-AR")}\nCliente: ${d.cliente||"s/d"} ${d.nombre}\nCondición: ${d.modalidad}${d.dias?" a "+Math.round(d.dias)+" días":""} · ${d.logistica}\n\n`+d.lineas.map(l=>`${l.des} · ${nf(l.q,2)} ${l.med} × USD ${nf(l.precio,2)} = USD ${nf(l.q*l.precio,2)}`).join("\n")+`\n\nTotal: USD ${nf(d.neto,2)} + IVA\nPrecios en dólares; si se paga en pesos, al tipo de cambio vendedor BNA del día anterior al pago. Validez 7 días.`;
+ navigator.clipboard.writeText(t).then(()=>{$("bCopiar").textContent="Copiado";setTimeout(()=>$("bCopiar").textContent="Copiar resumen",2000)},()=>dialogo(`<textarea style="width:100%;min-height:240px">${esc(t)}</textarea>`))}
+function imprimir(d,interno){let ov=$("impresion");if(!ov){ov=document.createElement("div");ov.id="impresion";document.body.appendChild(ov);
+  const st=document.createElement("style");st.textContent=`#impresion{position:fixed;inset:0;background:#fff;color:#111;z-index:100;overflow:auto;padding:28px;font-family:"Source Serif 4",Georgia,serif}
+  #impresion .hoja{max-width:820px;margin:0 auto}#impresion h1{font-family:Newsreader,serif;font-weight:500;color:#14463A;margin:0}#impresion table{width:100%;border-collapse:collapse;font-size:13px;margin-top:12px}
+  #impresion th,#impresion td{border-bottom:1px solid #ddd;padding:6px 4px;text-align:right;color:#111;background:#fff;position:static}#impresion td.l,#impresion th.l{text-align:left}#impresion .mono{font-family:"IBM Plex Mono",monospace}
+  #impresion .cab{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #14463A;padding-bottom:10px}#impresion .cond{font-size:12.5px;line-height:1.5;margin-top:14px;border-top:1px solid #ddd;padding-top:10px}
+  #impresion .bot{display:flex;gap:8px;justify-content:flex-end;margin-bottom:12px}
+  @media print{body>*:not(#impresion){display:none!important}#impresion{position:static;padding:0}#impresion .bot{display:none}}`;document.head.appendChild(st)}
+ const f=new Date(),venc=new Date(f.getTime()+d.validez*864e5),fd=x=>x.toLocaleDateString("es-AR");
+ ov.innerHTML=`<div class="hoja"><div class="bot"><button class="btn" onclick="window.print()">Imprimir o guardar PDF</button><button class="btn sec" onclick="document.getElementById('impresion').remove()">Cerrar</button></div>
+ <div class="cab"><div><div class="mono" style="font-size:11px;letter-spacing:.12em;color:#9A6E3A">DESAB S.A. · INSUMOS AGROPECUARIOS</div><h1>Presupuesto${interno?" · uso interno":""}</h1></div>
+ <div style="text-align:right"><div class="mono" style="font-size:18px;color:#14463A">${esc(d.codigo)}</div><div style="font-size:13px">Fecha ${fd(f)} · válido hasta ${fd(venc)}</div>${d.vendedorNombre||d.vendedor?`<div style="font-size:12.5px">Vendedor: ${esc(d.vendedorNombre||"N.º "+d.vendedor)}</div>`:""}</div></div>
+ <table><tr><td class="l" style="border:0"><b>Cliente:</b> ${esc(d.nombre||"—")} ${d.cliente?`(${esc(d.cliente)})`:""}<br><b>CUIT:</b> ${esc(d.cuit||"—")}</td>
+ <td class="l" style="border:0"><b>Forma de pago:</b> ${esc(d.modalidad)}${d.dias?` a ${nf(d.dias)} días`:""}${d.grano?`<br><b>Canje:</b> ${esc(d.grano.grano)} a ${usd(d.grano.precio,2)}/t, entrega ${esc(d.grano.fecha)}`:""}<br><b>Entrega:</b> ${esc(d.logistica)}</td></tr></table>
+ <table><thead><tr><th class="l">Código</th><th class="l">Producto</th><th>Cantidad</th><th>Precio unit. USD</th><th>IVA</th><th>Subtotal USD</th>${interno?"<th>Piso</th><th>EVA</th>":""}</tr></thead><tbody>
+ ${d.lineas.map(l=>`<tr><td class="l mono">${l.art}</td><td class="l">${esc(l.des)}</td><td>${nf(l.q,2)} ${esc(l.med)}</td><td>${nf(l.precio,2)}</td><td>${pc(l.iva,1)}</td><td>${nf(l.q*l.precio,2)}</td>${interno?`<td>${nf(l.piso,2)}</td><td>${nf(l.eva,0)}</td>`:""}</tr>`).join("")}
+ <tr><td></td><td class="l"><b>Neto</b></td><td></td><td></td><td></td><td><b>${nf(d.neto,2)}</b></td>${interno?"<td></td><td></td>":""}</tr>
+ <tr><td></td><td class="l">IVA</td><td></td><td></td><td></td><td>${nf(d.iva,2)}</td>${interno?"<td></td><td></td>":""}</tr>
+ <tr><td></td><td class="l"><b>Total USD</b></td><td></td><td></td><td></td><td><b>${nf(d.total,2)}</b></td>${interno?`<td></td><td><b>${nf(d.eva,0)}</b></td>`:""}</tr></tbody></table>
+ <div class="cond"><b>Condiciones.</b> Precios en dólares estadounidenses, sin IVA. Si se paga en pesos, se convierte al tipo de cambio vendedor del Banco Nación del día anterior al pago${d.tc>0?` (referencia de hoy: ${nf(d.tc,2)})`:""}. Validez: ${d.validez} días corridos.
+ <br><b>Retiro de la mercadería.</b> La mercadería facturada queda a disposición del cliente desde la fecha de factura. Si no la retira por decisión propia, queda bajo su responsabilidad: DESAB no emite notas de crédito por diferencias de precio posteriores.
+ ${interno?`<br><b>Uso interno.</b> WACC ${pc(d.wacc,2)} · piso del pedido ${usd(d.piso)} · EVA total ${usd(d.eva)}. El piso es el precio mínimo que cubre todos los costos, los fijos y el costo del capital.${d.aprobacion?`<br><b>Requiere aprobación de Créditos:</b> ${esc(d.aprobacion.join(" "))}`:""}${d.excepcion?`<br><b>Excepción autorizada:</b> ${esc(d.excepcion.join(" "))} Motivo: ${esc(d.motivoExcepcion||"")}`:""}`:""}</div>
+ <div style="display:flex;justify-content:space-between;margin-top:46px;font-size:12px"><span>Firma y aclaración del cliente</span><span>Por DESAB S.A.</span></div></div>`}
+
+/* ============ mis presupuestos ============ */
+async function cargarPres(){try{const r=await api(`/api/presupuesto${ST.rol==="admin"&&ST.vid?"?vendedor="+ST.vid:""}`);ST.pres=(r.docs||[]).map(d=>d.data).filter(Boolean).sort((a,b)=>String(b.emitido).localeCompare(String(a.emitido)));pintarPres()}catch(e){$("tPres").querySelector("tbody").innerHTML=`<tr><td class="l">${esc(e.message)}</td></tr>`}}
+function pintarPres(){const L=ST.pres;const gan=L.filter(x=>x.estado==="ganado"),per=L.filter(x=>x.estado==="perdido");
+ $("pKpis").innerHTML=[["Emitidos",nf(L.length),usdk(L.reduce((a,x)=>a+N(x.neto),0))+" cotizados"],["Ganados",nf(gan.length),usdk(gan.reduce((a,x)=>a+N(x.neto),0))],["Perdidos",nf(per.length),usdk(per.reduce((a,x)=>a+N(x.neto),0))],
+  ["Tasa de éxito",gan.length+per.length?pc(gan.length/(gan.length+per.length),0):"s/d","sobre los que tienen resultado"],["EVA ganado",usdk(gan.reduce((a,x)=>a+N(x.eva),0)),"de los presupuestos ganados"]]
+  .map(([t,v,s])=>`<div class="kpi"><div class="eyebrow">${t}</div><b>${v}</b><small>${s}</small></div>`).join("");
+ $("tPres").querySelector("thead").innerHTML=`<tr><th class="l">Código</th><th class="l">Fecha</th><th class="l">Cliente</th><th class="l">Condición</th><th>Neto USD</th><th>Margen s/piso</th><th>EVA</th><th class="l">Resultado</th><th></th></tr>`;
+ $("tPres").querySelector("tbody").innerHTML=L.map((x,i)=>`<tr><td class="l mono">${esc(x.codigo)}${x.excepcion?' <span class="chip r">bajo el piso</span>':""}${x.aprobacion?' <span class="chip a">aprobación de Créditos</span>':""}</td><td class="l mono">${esc(String(x.emitido||"").slice(0,10))}</td><td class="l">${esc(x.cliente)} ${esc(x.nombre||"")}</td><td class="l">${esc(x.modalidad||"")}${x.dias?" "+nf(x.dias)+" d":""}</td>
+  <td>${nf(x.neto,0)}</td><td>${x.piso?pc(1-x.piso/x.neto,1):"—"}</td><td class="${N(x.eva)<0?"neg":""}">${nf(x.eva,0)}</td>
+  <td class="l">${x.estado==="ganado"?'<span class="chip">ganado</span>':x.estado==="perdido"?`<span class="chip r">perdido</span>${x.precioPerdida?` <small class="muted">${esc(x.precioPerdida)}</small>`:""}`:'<span class="chip n">pendiente</span>'}</td>
+  <td><button class="btn sec chico" data-pi="${i}" data-acc="ver">Ver</button> <button class="btn sec chico" data-pi="${i}" data-acc="ganado">Ganado</button> <button class="btn sec chico" data-pi="${i}" data-acc="perdido">Perdido</button></td></tr>`).join("")||`<tr><td class="l" colspan="9">Todavía no hay presupuestos emitidos.</td></tr>`}
+$("tPres").addEventListener("click",async e=>{const b=e.target.closest("[data-acc]");if(!b)return;const x=ST.pres[+b.dataset.pi];
+ if(b.dataset.acc==="ver"){imprimir(x,true);return}
+ const y={...x,estado:b.dataset.acc,resultadoFecha:new Date().toISOString()};if(b.dataset.acc==="perdido"){const t=prompt("¿A qué precio o en qué condiciones se perdió? (opcional: quién ganó, precio, plazo)",x.precioPerdida||"");if(t===null)return;y.precioPerdida=t}
+ try{await api("/api/presupuesto",jbody(y));cargarPres()}catch(err){alert(err.message)}});
+
+/* ============ método ============ */
+function pintarMetodo(){const v=V(),cob=coberturaMes($("qFijoM").value),c=cliQ();
+ const fila=(n,val,fuente,q)=>`<tr><td class="l"><b>${n}</b></td><td class="mono">${val}</td><td class="l" style="font-size:12.5px">${fuente}</td><td class="l" style="font-size:12.5px">${q}</td></tr>`;
+ const grupo=t=>`<tr class="tot"><td class="l" colspan="4">${t}</td></tr>`;
+ $("mCuerpo").innerHTML=`<div class="card"><div class="tabla"><table><thead><tr><th class="l">Variable</th><th>Valor hoy</th><th class="l">De dónde sale</th><th class="l">Cómo entra en el precio</th></tr></thead><tbody>
+ ${grupo("1. Lo que cuesta el producto")}
+ ${fila("Costo de reposición","por producto","La más reciente entre la última factura de compra y la lista de costos del ERP. Se puede cambiar por el promedio del stock o el costo grabado","Base de todo el cálculo; alerta si tiene más de 90 días o si difiere más de 10 % de otra fuente")}
+ ${fila("Plazo y tasa del proveedor","por producto","Vencimiento de la última compra; tasa implícita en compras del mismo producto a distinto plazo","Se separa la financiación del proveedor del precio de contado")}
+ ${fila("Flete de abastecimiento",pc(v.flAbast,2)+" del costo",esc(v.fuente),"Se suma al costo")}
+ ${fila("Imp. débitos y créditos al pagar",pc(P.ich,1)+" − "+pc(P.ichRec,0)+" computable","Ley 25.413 y decreto 409/2018","Sobre el pago al proveedor con IVA")}
+ ${fila("Días en stock","por producto","Stock ÷ salida diaria de 12 meses; lo vendido por cuenta y orden no inmoviliza","El capital en stock, neto del plazo del proveedor, se cobra al WACC")}
+ ${fila("Rappel del proveedor","por proveedor","Notas de crédito comerciales contabilizadas ÷ ventas de sus productos",`Resta del precio, con probabilidad ${pc(P.pnc,0)} y descontado ${nf(P.tnc)} días`)}
+ ${grupo("2. Lo que cuesta venderlo")}
+ ${fila("Ingresos Brutos",pc(v.iibb,2),esc(v.fuente),"% del precio")}
+ ${fila("Imp. débitos y créditos al cobrar",pc(P.ich*(1-P.ichRec),2)+" neto","No se paga con cheque endosado ni con canje","% del cobro con IVA")}
+ ${fila("Sellos y percepciones",pc(v.sellos+P.percNoRec,3),esc(v.fuente),"% del precio")}
+ ${fila("Comisión del vendedor",cfgN("comision",null)!=null?pc(cfgN("comision",0)/100,2)+" (de este vendedor)":pc(v.comis,2)+" (promedio de la empresa)","Fijada por administración para cada vendedor; si no, la medida en la contabilidad","% del precio")}
+ ${fila("Bonificaciones, publicidad y bancos",pc(v.bonif+v.pub+v.banc,2),esc(v.fuente),"% del precio")}
+ ${fila("Flete de entrega",pc(v.flEntProm,2)+" promedio","Histórico de cada rubro","Sólo si DESAB lleva la mercadería al campo")}
+ ${fila("Arancel de tarjeta agro",pc(P.arancel,1),"Parámetro","Sólo con tarjeta")}
+ ${fila("Canje: acopio, merma y riesgo del grano",pc(P.acopio+P.merma,1)+" + cobertura","Parámetros; el riesgo del precio a fijar se valúa como una opción (Black-76)","Sólo en canje")}
+ ${grupo("3. Lo que cuesta el cliente")}
+ ${fila("Probabilidad de mora",c.id?pc(c.grado.pd,1)+" (grado "+c.grado.g+")":"según grado","Parte de cada factura que cae en mora grave, según el modelo de riesgo de clientes: "+GRADOS.slice(0,4).map(g=>g.g+" "+pc(g.pd,1)).join(" · ")+" · E (sin crédito) "+pc(GRADOS[4].pd,0),`Pérdida esperada = prob. × ${pc(P.lgdPrecio,0)}, una vez por factura a crédito`)}
+ ${fila("Plazo financiado","pactado + atraso habitual","Atraso = deuda vencida ÷ venta diaria del cliente","Se cobra al WACC: P·[1 − (1+WACC)^(−días/365)]")}
+ ${fila("Plazo máximo y crédito","según grado","A 180, B 120, C 60, D 30 días, E contado; cupo según ventas y EVA del cliente","Si se pasan, el presupuesto sale marcado «requiere aprobación de Créditos»")}
+ ${grupo("4. Lo que cuesta la empresa")}
+ ${fila("Costo fijo del mes",usd(v.fijosMes)+" por mes",cob.cubierto?"Ya cubierto en el mes: se cotiza sobre el costo marginal":`Falta cubrir ${usd(cob.falta)}`,`${pc(cob.pct,2)} del precio + costo por pedido (${usd(costoPedido(cob))} ÷ cantidad)`)}
+ ${fila("Costo del capital (WACC)",pc(W.w,2)+" anual",`Ke ${pc(W.ke,2)} y Kd ${pc(W.kd,2)} con D/V ${pc(W.wd,1)}`,"Stock, plazo del cliente y rappel se valúan a esta tasa")}
+ ${fila("Impuesto a las ganancias",pc(P.t,0),"Alícuota","Se aplica sobre la utilidad de la operación")}
+ ${grupo("5. Cómo se decide el precio")}
+ ${fila("Piso","precio con EVA = 0","Suma de todo lo anterior","Ningún presupuesto puede salir por debajo")}
+ ${fila("Objetivo",`piso + ${pc(N($("qEva").value)/100,1)}`,"Rentabilidad objetivo después de Ganancias (fijada para cada vendedor)","Es el precio recomendado cuando no hay competencia")}
+ ${fila("Competencia","precio cargado","Se lleva a las mismas condiciones: moneda, IVA y plazo (valor contado al WACC y vuelto a financiar al plazo de DESAB)",`Recomendado = competencia − ${pc(cfgN("ganar_por",1)/100,1)}, nunca por debajo del piso`)}
+ </tbody></table></div><p class="muted" style="font-size:12.5px;margin-top:8px">Los valores de la contabilidad se recalculan sobre el último ejercicio cerrado; los del mercado (tipo de cambio, pizarra) se leen del sistema cada hora; el costo de capital lo actualiza administración en la app de análisis.</p></div>`}
+
+/* ============ administración ============ */
+async function cargarAdmin(){if(ST.rol!=="admin")return;try{const[l,a]=await Promise.all([api("/api/v/vendedores"),api("/api/v/accesos")]);ST.vendedores=l.vendedores||[];ST.accesos=Object.fromEntries((a.accesos||[]).map(x=>[x.vendedor,x]));
+  $("hVend").innerHTML=`<option value="">Elegí un vendedor…</option>`+ST.vendedores.map(v=>`<option value="${v.id}" ${v.id===ST.vid?"selected":""}>${v.id} · ${esc(v.nombre)}${v.combustibles?" (combustibles)":""}</option>`).join("");
+  const cfgs=await Promise.all(ST.vendedores.map(v=>api(`/api/v/cfg?v=${v.id}`).then(r=>r.cfg||{}).catch(()=>({}))));ST.vendedores.forEach((v,i)=>v.cfg=cfgs[i]);pintarAdmin()}catch(e){$("tVend").querySelector("tbody").innerHTML=`<tr><td class="l">${esc(e.message)}</td></tr>`}}
+function pintarAdmin(){const vd=V();
+ $("tVend").querySelector("thead").innerHTML=`<tr><th class="l">Vendedor</th><th>Ventas 12 m</th><th>Clientes</th><th class="l">Acceso</th><th data-tip="${T("Comisión %","Se usa en el piso de cada producto",`Vacío = promedio de la empresa (${pc(vd.comis,2)})`)}">Comisión %</th><th>Rentab. objetivo %</th><th>Ganarle por %</th><th></th></tr>`;
+ $("tVend").querySelector("tbody").innerHTML=ST.vendedores.map(v=>{const a=ST.accesos[v.id],c=v.cfg||{};return`<tr><td class="l"><b class="mono">${v.id}</b> ${esc(v.nombre)}${v.combustibles?' <span class="chip n">combustibles</span>':""}</td><td>${usdk(v.vta12)}</td><td>${nf(v.clientes)}</td>
+  <td class="l">${a&&a.activo?`<span class="chip">activo desde ${esc(String(a.creado).slice(0,10))}</span>`:a?'<span class="chip r">revocado</span>':'<span class="chip n">sin clave</span>'}</td>
+  <td><input class="num" style="width:70px" data-cf="comision" data-v="${v.id}" type="number" step="0.05" value="${c.comision??""}" placeholder="${nf(vd.comis*100,2)}"></td>
+  <td><input class="num" style="width:70px" data-cf="eva_obj" data-v="${v.id}" type="number" step="0.5" value="${c.eva_obj??""}" placeholder="2"></td>
+  <td><input class="num" style="width:70px" data-cf="ganar_por" data-v="${v.id}" type="number" step="0.5" value="${c.ganar_por??""}" placeholder="1"></td>
+  <td><button class="btn chico" data-ac="clave" data-v="${v.id}">${a&&a.activo?"Nueva clave":"Generar clave"}</button> ${a&&a.activo?`<button class="btn sec chico" data-ac="revocar" data-v="${v.id}">Revocar</button>`:""} <button class="btn sec chico" data-ac="ver" data-v="${v.id}">Ver su cotizador</button></td></tr>`}).join("")}
+$("tVend").addEventListener("change",async e=>{const el=e.target;if(!el.dataset.cf)return;const v=ST.vendedores.find(x=>x.id===+el.dataset.v);const c={...(v.cfg||{})};const x=el.value.trim();if(x==="")delete c[el.dataset.cf];else c[el.dataset.cf]=+x;
+ try{await api(`/api/v/cfg?v=${v.id}`,jbody(c,"PUT"));v.cfg=c;if(v.id===ST.vid){ST.cfg=c;aplicarCfg();pintarCot()}el.style.borderColor="var(--primM)"}catch(err){alert(err.message)}});
+$("tVend").addEventListener("click",async e=>{const b=e.target.closest("[data-ac]");if(!b)return;const v=ST.vendedores.find(x=>x.id===+b.dataset.v);
+ if(b.dataset.ac==="ver"){cambiarVend(v.id);irA("cartera");return}
+ if(b.dataset.ac==="revocar"){if(!confirm(`¿Revocar el acceso de ${v.nombre}? Deja de poder entrar en el momento.`))return;await api("/api/v/accesos",jbody({vendedor:v.id,accion:"revocar"}));cargarAdmin();return}
+ if(ST.accesos[v.id]&&ST.accesos[v.id].activo&&!confirm(`${v.nombre} ya tiene clave. Si generás una nueva, la anterior deja de funcionar. ¿Seguir?`))return;
+ try{const r=await api("/api/v/accesos",jbody({vendedor:v.id,nombre:v.nombre,accion:"generar"}));
+  $("aClave").innerHTML=`<div class="nota ok"><b>Acceso de ${esc(v.nombre)}</b><br>Dirección: <span class="mono">${esc(location.origin)}/cotizador</span><br>Usuario: <b class="mono">${esc(r.usuario)}</b> · Clave: <b class="mono">${esc(r.clave)}</b><br><span class="muted">Copiala ahora y pasásela al vendedor por un canal privado: no se vuelve a mostrar. Si la pierde, generá una nueva.</span></div>`;cargarAdmin()}catch(err){alert(err.message)}});
+function cambiarVend(id){ST.vid=+id||null;const v=ST.vendedores.find(x=>x.id===ST.vid);ST.vendNombre=v?v.nombre:"";$("hVend").value=ST.vid||"";lsSet("cot_vid",ST.vid);
+ ST.cart=null;ST.cli=null;ST.cfg=(v&&v.cfg)||{};pintarCli();$("cTit").textContent=v?`Cartera de ${v.nombre}`:"Cartera del vendedor";cargarCartera();cargarPres()}
+$("hVend").onchange=()=>cambiarVend($("hVend").value);
+
+/* ============ navegación y arranque ============ */
+function irA(t){document.querySelectorAll("nav.tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===t?"true":"false"));document.querySelectorAll("section.mod").forEach(s=>s.hidden=s.id!=="t-"+t);
+ if(t==="metodo")pintarMetodo();if(t==="presupuestos")cargarPres();window.scrollTo({top:0})}
+document.querySelectorAll("nav.tabs button").forEach(b=>b.onclick=()=>irA(b.dataset.tab));
+async function arrancar(){setEstado("Conectando…","wait");
+ let yo;try{yo=await api("/api/v/yo")}catch(e){setEstado("Sin conexión","err");$("tCart").querySelector("tbody").innerHTML=`<tr><td class="l">${esc(e.message)}</td></tr>`;return}
+ ST.rol=yo.rol;ST.ia=yo.ia;$("bFotoComp").hidden=!yo.ia;
+ if(yo.rol==="vendedor"){ST.vid=yo.vendedor;ST.vendNombre=yo.nombre||"";$("hTit").textContent=yo.nombre?`Cotizador de ${yo.nombre}`:"Cotizador del vendedor";$("cTit").textContent="Mi cartera de clientes"}
+ else{$("tabAdmin").hidden=false;$("hVendW").hidden=false;$("hTit").textContent="Cotizador de vendedores";$("hSub").textContent="Administración: elegí un vendedor para ver su cartera y cotizar como él, o configurá accesos y reglas.";
+  const qv=new URLSearchParams(location.search).get("v");ST.vid=+(qv||lsGet("cot_vid",0))||null}
+ pintarCot();
+ const base=cargarBase();
+ if(yo.rol==="admin"){await cargarAdmin();if(ST.vid)cambiarVend(ST.vid);else{cargarCartera();const pid=new URLSearchParams(location.search).get("cliente");if(pid){base.then(()=>elegirCli(pid)).then(()=>agregarURL());irA("cotizar")}}}
+ else cargarCartera();
+ await base;setEstado("Conectado","ok");pintarCot();if(ST.cli)pintarCli()}
+/* desde la ficha de la app de análisis: ?cliente=…&art=… agrega ese producto una sola vez */
+let _artURL=false;async function agregarURL(){if(_artURL)return;const a=new URLSearchParams(location.search).get("art");if(!a)return;_artURL=true;for(let i=0;i<240&&!ST.mc&&!ST.mcErr;i++)await new Promise(r=>setTimeout(r,500));if(ST.mcMap[+a])agregar(+a,1)}
+arrancar();
+</script>
+</body></html>

@@ -180,14 +180,15 @@ def foto_del_dia(P, hoy=None):
             fecha=_mas(r["f"], clearing), prob=prob_ch, contraparte=r.get("nom") or f"Cliente {r.get('cli')}",
             detalle=f"{'E-cheq' if str(r.get('echeq')) == '1' else 'Cheque'} N° {r.get('nro')} (vence {r['f']})",
             cuenta="1.1.01.01.002.002" if _es_usd(r.get("m")) else "1.1.01.01.002.001", origen="sistema", tabla="valores",
-            sucursal=_suc(r))
+            sucursal=_suc(r), tercero=str(r.get("cli") or ""), vence=r["f"], echeq=str(r.get("echeq")) == "1", alta=r.get("alta"))
 
     # ---------------- cheques propios pendientes de débito
     for r in filas["cheques_propios"] or []:
         add(-abs(_f(r["imp"])), _es_usd(r.get("m")), key=f"chp:{r.get('banco')}:{r.get('cta')}:{r['nro']}",
             concepto="cheques_propios", fecha=r["f"], prob=1.0, contraparte=r.get("nom") or f"Proveedor {r.get('prv')}",
             detalle=f"Cheque propio N° {r['nro']}" + (f" · se debita de {r['cod_banco']}" if r.get("cod_banco") else ""),
-            cuenta="2.1.01.01.004.005", origen="sistema", tabla="op_valores", sucursal="0")
+            cuenta="2.1.01.01.004.005", origen="sistema", tabla="op_valores", sucursal="0", tercero=str(r.get("prv") or ""),
+            cuenta_banco=str(r.get("cod_banco") or ""))
 
     # ---------------- clientes
     cli = []
@@ -207,7 +208,7 @@ def foto_del_dia(P, hoy=None):
             contraparte=r.get("nom") or f"Cliente {r.get('cli')}",
             detalle=f"{r.get('tcb') or ''} {r.get('id')}" + (" · granos" if str(r.get("gr")) == "1" else ""),
             cuenta=("1.1.03.01.001.002" if usd else "1.1.03.01.001.003") if str(r.get("gr")) == "1" else
-            ("1.1.03.01.001.001" if usd else "1.1.03.01.001.009"), sucursal=_suc(r),
+            ("1.1.03.01.001.001" if usd else "1.1.03.01.001.009"), sucursal=_suc(r), tercero=str(r.get("cli") or ""),
             origen="sistema", tabla="cbtes_aplica_val" if fuente_cli == "aplicaciones" else "ctacte")
 
     # ---------------- proveedores (a pagar = negativo)
@@ -220,7 +221,7 @@ def foto_del_dia(P, hoy=None):
             fecha=r["f"], prob=1.0, contraparte=r.get("nom") or f"Proveedor {r.get('prv')}",
             detalle=f"{r.get('tcb') or ''} {r['id']}" + (" · granos" if str(r.get("gr")) == "1" else ""),
             cuenta=("2.1.01.01.001.004" if _es_usd(r.get("m")) else "2.1.01.01.001.003") if str(r.get("gr")) == "1" else
-            ("2.1.01.01.001.002" if _es_usd(r.get("m")) else "2.1.01.01.001.001"), sucursal=_suc(r),
+            ("2.1.01.01.001.002" if _es_usd(r.get("m")) else "2.1.01.01.001.001"), sucursal=_suc(r), tercero=str(r.get("prv") or ""),
             origen="sistema", tabla="ctacte_prov")
 
     # ---------------- corredores: cobro de granos vendidos

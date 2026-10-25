@@ -1,6 +1,6 @@
 # DESAB · Gestión integral
 
-Una sola plataforma para gestionar DESAB: la Dirección, el presupuesto, el análisis por entidad, la tesorería, los bancos, los granos y la cobertura, y el cierre y reporting mensual. Tiene un servidor, un acceso, un diseño y una sola foto de lo real.
+Una sola plataforma para gestionar DESAB: la Dirección, los estados financieros, Comercial (clientes y cotizador), el presupuesto, el análisis por entidad, la tesorería, los bancos, los granos y la cobertura, el cierre y reporting mensual, y la biblioteca de entregables de la consultoría. Tiene un servidor, un acceso, un diseño y una sola foto de lo real.
 
 Reemplaza a tres herramientas sueltas, que quedan retiradas:
 
@@ -9,8 +9,10 @@ Reemplaza a tres herramientas sueltas, que quedan retiradas:
 | Presupuesto (`DESAB_presupuesto_app`) | Módulos Presupuesto y Análisis |
 | Flujo de fondos (`DESAB_cashflow_app`, puerto 8780) | Módulo Tesorería |
 | Estados y tesorería (`desab-estados`) | Cierre y reporting, y Tesorería |
+| Clientes y cotizador (`DESAB_clientes_app`, puerto 8770) | Grupo Comercial: Clientes (`/clientes/`) y Cotizador (`/cotizador/`) |
 
-La app de Clientes y cotizador sigue aparte, porque la usan los vendedores con su propio acceso.
+Los vendedores entran con su usuario (perfil VEN y su número de vendedor) y ven sólo el cotizador con su cartera.
+Se entra desde la red de Desab o con la VPN, en una dirección fija (`http://gestion.desab.local`).
 
 Preparado por JPR Consulting · Juan Pablo Rossi.
 
@@ -24,6 +26,7 @@ Preparado por JPR Consulting · Juan Pablo Rossi.
 | **Tesorería** | Posición del día, Proyección, Sucursales, Conciliación, Planificación, Proyectado vs real | Posición por capas al saldo del mayor y proyección diaria a 6 meses, con la grilla plegable y la edición de partidas. **La proyección está en revisión** (ver más abajo). |
 | **Bancos** | Posición bancaria, Movimientos, Conciliación, Conexión y configuración | Saldos y movimientos por Interbanking (API), por extractos o por los extractos que Tesorería ya importa al ERP. Conciliación contra los libros con puente, sugerencias y asientos propuestos. |
 | **Granos y cobertura** | Mercado, Posiciones, Coberturas, Canje y cosecha | Ajustes de A3 Mercados (futuros, opciones y dólar futuro), posiciones del ERP valuadas a mercado, exposición, registro de coberturas, propuesta de cobertura y quintales de canje. |
+| **Organización** | Organigrama, Mi puesto, Autorizaciones y accesos, Manual de organización, Remuneraciones y costo laboral, Presupuesto integral por responsable | El organigrama vivo (119 personas, alta/baja/cambios con historial) con escala jerárquica de 6 niveles, la matriz de autorizaciones por nivel, el perfil de la plataforma de cada puesto (y la creación de usuarios desde el organigrama), el manual de puestos (misión, funciones, derechos, obligaciones, objetivos), 12 procedimientos y el gobierno corporativo. Remuneraciones (confidencial): bruto, neto, lo que percibe cada persona por todo concepto y el costo laboral total para DESAB, con subtotales por dirección, departamento y sector, conciliado contra la contabilidad. Presupuesto integral: qué dato aporta cada responsable, en qué semana, quién lo aprueba, y la vista integrada con los números de la versión del presupuesto. |
 | **Cierre y reporting** | Cierre del mes, Control del presupuesto, Contabilidad, Caja y bancos, Sucursales y negocios, Indicadores de gestión, Operaciones | Lista de control del cierre con semáforo y reportes del mes contra el mes anterior, el año anterior y el presupuesto. Se exporta a Excel y como informe imprimible (`/reporting/informe?mes=AAAA-MM`). |
 
 Arriba están los **filtros globales**: versión del presupuesto, entidad o consolidado, escenario de venta (central, P10 o P90) y mes. Todos los gráficos tienen un solo eje y explican su composición al pasar el mouse. Hay modo claro y modo oscuro.
@@ -47,29 +50,25 @@ Se puede ver lo real, el presupuesto (que muestra su fórmula) o la diferencia, 
 - **Bancos**: con credenciales de Interbanking lee cada 30 minutos en horario bancario. Sin credenciales, importa extractos o usa los que están en el ERP.
 - **Granos**: los ajustes de A3 se bajan solos los días hábiles después de las 17:30, y también con su botón.
 
-## Instalación en el servidor de DESAB
+## Instalación, usuarios y versiones
 
-```bash
-cp env.example .env && nano .env          # base (usuario SÓLO SELECT), clave de la app y credenciales de integraciones
-docker compose up -d --build              # http://servidor:8790
-docker exec desab-gestion python servidor.py --actualizar   # primera foto de lo real
-docker exec desab-gestion python servidor.py --preparar     # presupuesto base y optimizado del ejercicio en curso
-```
+Todo está en **`LEEME_INSTALACION.md`**: requisitos, `.env`, `instalar.sh`, usuarios y perfiles por gerencia, botón
+«Actualizar todo», red interna, VPN y HTTPS, versiones nuevas (GitHub o zip) y respaldo.
 
-Todo lo editado se guarda en `./trabajo`, que hay que incluir en el backup: versiones, ajustes de tesorería, mapeo y conciliaciones bancarias, coberturas, histórico de A3 y foto de lo real.
-
-En la PC de JPR se arranca con `iniciar.bat`. Para «Actualizar» hace falta la VPN.
-
-## Variables de entorno
-
-| Variable | Para qué |
-|---|---|
-| `DESAB_DB_HOST`, `DESAB_DB_PORT`, `DESAB_DB_NAME`, `DESAB_DB_USER`, `DESAB_DB_PASSWORD` | Réplica MySQL `gestion`, sólo lectura |
-| `DESAB_APP_CLAVE`, `DESAB_APP_CLAVE_LECTURA` | Acceso: cada persona entra con su nombre y la clave; la de lectura sirve sólo para consultar |
-| `DESAB_DIR_TRABAJO` | Carpeta de datos (en Docker, `/trabajo`) |
-| `IB_CLIENT_ID`, `IB_CLIENT_SECRET`, `IB_CUSTOMER_ID`, `IB_SERVICE_URL` | Interbanking, plan «Información Financiera» (ver `bancos/LEEME.md`) |
-| `PRIMARY_USER`, `PRIMARY_PASSWORD`, `PRIMARY_ACCOUNT`, `PRIMARY_ENTORNO` | Tiempo real de A3 por la API Primary, con el usuario que da el agente ALyC (ver `granos/LEEME.md`) |
-| `DESAB_ACTUALIZAR_HORA` | Foto automática de tesorería, por ejemplo `07:30` |
+- **Ingreso:** cada persona con su usuario y su clave (módulo `acceso/`). Los perfiles por gerencia dicen qué módulo ve y
+  edita cada uno; el servidor rechaza lo que no corresponde. Administración en Configuración → Usuarios y accesos, o por
+  consola con `admin.py`.
+- **Estados financieros y Tablero Dirección** (módulo `estados/`): la página de estados (resultados, flujos, patrimonio,
+  ROIC) con la réplica del tablero que Desab lleva a la Dirección, mes a mes desde 2010. Se recalcula con «Actualizar todo».
+- **Comercial** (módulo `clientes/`): Clientes (cartera y Pareto por EVA, ficha, costos y precios, Nosis) y Cotizador con
+  presupuesto numerado. El usuario con número de vendedor ve sólo su cartera; la gerencia comercial ve todas y da de alta
+  a los vendedores desde el cotizador.
+- **Consultoría JPR** (módulo `consultoria/`): entregables por etapa y tarea con su conclusión; cada carpeta se habilita
+  por perfil (de fábrica, sólo Dirección). El contenido es la carpeta `entregables` del servidor (`scripts/armar_consultoria.ps1`).
+- **«Actualizar todo»:** relee el ERP para estados, Tablero Dirección, presupuesto, análisis, cierre, tesorería y clientes
+  (`python servidor.py --actualizar-todo` por consola; `DESAB_ACTUALIZAR_TODO_HORA` para que corra solo).
+- **PC de JPR:** `iniciar.bat` arranca sin ingreso (`DESAB_SIN_LOGIN=1`) y con la VPN. Ese modo nunca se publica.
+- **Publicar una versión:** `publicar_version.ps1 -Version X.Y.Z` (imagen en GitHub y zip en `dist/`).
 
 ## Qué falta validar antes de usarlo para decidir
 
@@ -89,12 +88,19 @@ En la PC de JPR se arranca con `iniciar.bat`. Para «Actualizar» hace falta la 
 
    El tiempo real necesita el usuario Primary del agente.
 4. **Presupuesto.** RR.HH. tiene que cargar la dotación real (la base no tiene legajos) y Legales tiene que validar las indemnizaciones (10 sueldos por persona).
-5. **Contabilidad.** Desde julio de 2026 el balance tiene una diferencia de 15.111 USD: hay asientos que no balancean o cuentas fuera del plan. Hay que pedir el listado a Administración.
+5. **Organización y remuneraciones.** Mientras RRHH no cargue la liquidación (Remuneraciones → Importar), el sueldo de cada persona es una estimación: el costo real de su centro de costo en la contabilidad repartido por nivel, con tope. El total siempre cuadra con la contabilidad (septiembre 2026: 623,6 M de pesos) y lo no asignable queda a la vista. Validar con el liquidador el tope de aportes y la escala de Ganancias (Parámetros), revisar la imputación de cada persona a su centro de costo, y revisar las contribuciones de los depósitos (50 % a 70 % del sueldo, contra 26 % a 28 % del resto). La matriz de autorizaciones y los perfiles son una propuesta para que la apruebe el Directorio.
+6. **Contabilidad.** Desde julio de 2026 el balance tiene una diferencia de 15.111 USD: hay asientos que no balancean o cuentas fuera del plan. Hay que pedir el listado a Administración.
 
 ## Archivos
 
 | Archivo o carpeta | Para qué |
 |---|---|
+| `acceso/`, `admin.py` | Ingreso con usuario y clave, perfiles, permisos por módulo, historial de accesos y administración por consola |
+| `clientes/` | Clientes y Cotizador (antes app aparte): páginas, análisis de costos, carteras de vendedores, Nosis |
+| `consultoria/`, `scripts/armar_consultoria.ps1` | Biblioteca de entregables por etapa y tarea, con visibilidad por perfil |
+| `docker-compose.yml`, `Caddyfile` | Servidor; HTTPS interno opcional (perfil `https`) |
+| `estados/` | Estados financieros y Tablero Dirección: página, foto completa del ERP (`rebuild.py`) y serie mensual (`direccion_hist.py`) |
+| `instalar.sh`, `actualizar.sh`, `respaldo.sh`, `*.ps1` | Instalación, versiones y respaldo en el servidor; `publicar_version.ps1` en la PC de JPR |
 | `servidor.py` | Arma la app: núcleo, rutas del presupuesto y módulos instalados (un módulo que falla no tumba la plataforma) |
 | `nucleo.py` | Configuración, acceso, SQLite por módulo, historial común y serialización |
 | `db.py` | Conexión READ ONLY con filtro de consultas |
@@ -102,6 +108,7 @@ En la PC de JPR se arranca con `iniciar.bat`. Para «Actualizar» hace falta la 
 | `motor.py`, `optimizar.py`, `control.py`, `ppto_servicio.py` | Presupuesto, optimizador y reglas, control contra lo real y servicio de versiones |
 | `analisis/`, `direccion/`, `reporting/` | Módulos de análisis, Dirección y cierre |
 | `drill/`, `static/drill.js` | Explorador: niveles, operaciones y ficha (sólo lectura) |
+| `organizacion/` | Organigrama, escala y autorizaciones (`catalogo.py`: niveles, matriz, perfiles, puestos, procedimientos, gobierno, paquetes del presupuesto), remuneraciones y costo laboral (`remuneraciones.py`), semilla del organigrama y del costo contable (`datos/`) |
 | `tesoreria/`, `bancos/`, `granos/` | Módulos operativos (cada uno con su LEEME) |
 | `static/ui.js`, `static/app.css` | Librería común de pantalla y gráficos (cascada, barras, líneas con banda, dispersión, cintas, flujo y mapa) y sistema de diseño |
 | `static/vistas/*.js` | Pantallas de cada módulo |

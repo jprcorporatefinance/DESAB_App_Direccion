@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guía de uso Clientes DESAB</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--az0:#0f2a5c;--az1:#1f56b5;--az2:#3b6fc4;--az4:#e8eff9;--gr1:#4b5563;--gr2:#8a94a3;--gr3:#d5dae1;--gr4:#f3f5f8;--vd:#18893f;--vd4:#e7f5ec;--rj:#b4423a;--rj4:#fbeceb;--tx:#1d2430}
+@page{size:A4;margin:16mm 15mm 16mm 15mm}
+*{box-sizing:border-box}
+body{background:#fff;color:var(--tx);font-family:Inter,"Segoe UI",Arial,sans-serif;font-size:10.6pt;line-height:1.5;margin:0}
+.wrap{max-width:180mm;margin:0 auto;padding:0 4mm}
+h1{color:var(--az0);font-size:24pt;margin:0 0 4px;line-height:1.15}
+h2{color:var(--az0);font-size:15pt;margin:26px 0 8px;padding-bottom:4px;border-bottom:2px solid var(--az1);break-after:avoid}
+h3{color:var(--az1);font-size:12pt;margin:18px 0 6px;break-after:avoid}
+h4{color:var(--gr1);font-size:10.8pt;margin:12px 0 4px;break-after:avoid}
+p{margin:5px 0 8px}
+ul,ol{margin:4px 0 8px;padding-left:20px}
+li{margin:2px 0}
+table{width:100%;border-collapse:collapse;margin:6px 0 12px;font-size:9.6pt;break-inside:auto}
+th{background:var(--az0);color:#fff;text-align:left;padding:5px 6px;font-weight:600}
+td{border-bottom:1px solid var(--gr3);padding:4px 6px;vertical-align:top}
+tr{break-inside:avoid}
+tr:nth-child(even) td{background:var(--gr4)}
+.portada{border-left:6px solid var(--az1);padding:10px 0 10px 16px;margin:10px 0 18px}
+.sub{color:var(--gr1);font-size:11.5pt}
+.meta{color:var(--gr2);font-size:9.5pt;margin-top:6px}
+.box{background:var(--gr4);border:1px solid var(--gr3);border-radius:6px;padding:9px 12px;margin:8px 0 12px;break-inside:avoid}
+.clave{background:var(--vd4);border:1px solid #b7dfc4;border-left:5px solid var(--vd);border-radius:6px;padding:9px 12px;margin:8px 0 12px;break-inside:avoid}
+.clave b.t,.box b.t,.alerta b.t{display:block;margin-bottom:3px}
+.clave b.t{color:var(--vd)}
+.alerta{background:var(--rj4);border:1px solid #efc9c5;border-left:5px solid var(--rj);border-radius:6px;padding:9px 12px;margin:8px 0 12px;break-inside:avoid}
+.alerta b.t{color:var(--rj)}
+.preg{background:var(--az4);border-left:5px solid var(--az1);border-radius:6px;padding:9px 12px;margin:8px 0 12px;break-inside:avoid}
+.preg b.t{color:var(--az1);display:block;margin-bottom:3px}
+.formula{font-family:Consolas,"Courier New",monospace;background:#fff;border:1px dashed var(--gr2);border-radius:4px;padding:6px 9px;margin:6px 0;font-size:9.4pt;display:block;white-space:pre-wrap}
+.kpis{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 12px}
+.kpi{flex:1 1 30%;border:1px solid var(--gr3);border-top:3px solid var(--az1);border-radius:5px;padding:7px 9px;background:#fff;break-inside:avoid}
+.kpi b{display:block;font-size:15pt;color:var(--az0)}
+.kpi.v{border-top-color:var(--vd)} .kpi.v b{color:var(--vd)}
+.kpi small{color:var(--gr1);font-size:8.8pt}
+.toc{columns:2;column-gap:20px;font-size:10pt}
+.toc li{break-inside:avoid}
+.salto{break-before:page}
+.chip{display:inline-block;padding:0 6px;border-radius:9px;font-size:9pt;font-weight:600;background:var(--az4);color:var(--az0)}
+.chip.v{background:var(--vd4);color:var(--vd)} .chip.r{background:var(--rj4);color:var(--rj)} .chip.a{background:#fff4dc;color:#8a5a00}
+.pie{color:var(--gr2);font-size:8.8pt;border-top:1px solid var(--gr3);margin-top:28px;padding-top:6px}
+.paso{counter-increment:paso}
+</style>
+</head>
+<body><div class="wrap">
+
+<div class="portada">
+<div class="meta">JPR Consulting · Proyecto DESAB · Documento de trabajo para la reunión</div>
+<h1>Guía de uso y análisis<br>de la aplicación «Clientes DESAB»</h1>
+<div class="sub">Cartera y Pareto de mejores clientes por EVA, evolución histórica, ficha del cliente, cotizador y presupuestador, costos y precios</div>
+<div class="meta">Versión del 19/10/2026 · Cifras en dólares · Ejercicio de DESAB: julio a junio (EJ26 = 1/7/2025 a 30/6/2026)</div>
+</div>
+
+<div class="clave"><b class="t">El mensaje de la reunión en una línea</b>
+El mejor cliente de DESAB no es el que más compra ni el de mayor margen: es el que deja más valor después de pagar el capital que inmoviliza. Y lo que distingue a los mejores no es el precio, es la velocidad de cobro y la continuidad. La app permite medirlo cliente por cliente y cotizar cada operación sin perder plata.</div>
+
+<h3>Contenido</h3>
+<ol class="toc">
+<li>Cómo abrir la app y qué hacer si no conecta</li>
+<li>Mapa de la app: las pestañas</li>
+<li>Cartera y Pareto</li>
+<li>Los 50 mejores y su evolución histórica</li>
+<li>Ficha del cliente</li>
+<li>Cotizador y presupuestador</li>
+<li>Costos y precios</li>
+<li>Costo de capital, Reingeniería y Método</li>
+<li>Guion para la reunión</li>
+<li>Preguntas, objeciones y respuestas</li>
+<li>Glosario</li>
+</ol>
+
+<h2>1. Cómo abrir la app</h2>
+<h3>En tu PC (lo normal en la reunión)</h3>
+<ol>
+<li><b>Conectá la VPN de DESAB.</b> Sin VPN la app abre pero no trae datos: la información sale en vivo de la réplica del sistema (base MySQL «gestion», sólo lectura).</li>
+<li>Doble clic en <b>C:\Users\j_p_r\jpr\DESAB_clientes_app\iniciar.bat</b>. Se abre el navegador en <b>http://localhost:8770</b>.</li>
+<li><b>Dejá abierta la ventana negra</b> («Clientes DESAB»). Es el servidor: si la cerrás, la app deja de responder.</li>
+<li>Arriba aparece «Conectando con el sistema…». Cuando conecta, tocá <b>«Actualizar desde el sistema»</b> en Cartera y Pareto.</li>
+<li>La primera vez del día, el servidor arma el <b>maestro de costos</b> de todos los artículos con movimiento en 24 meses (menos de un minuto; queda guardado 6 horas). La pestaña Costos tarda cerca de un minuto la primera vez.</li>
+</ol>
+<div class="box"><b class="t">Consejo práctico</b>Abrí la app 15 minutos antes, pasá una vez por Cartera, Costos y un cliente de ejemplo en Ficha y Cotizador. Así todo queda en caché y en la reunión responde al instante.</div>
+
+<h3>Para que otros la vean desde afuera</h3>
+<ul>
+<li>Doble clic en <b>publicar.bat</b>. Arranca la app y abre un túnel; en la ventana aparece una dirección <b>https://….trycloudflare.com</b>. <b>Cambia cada vez</b> que se vuelve a abrir: pasala recién cuando la tengas.</li>
+<li>El navegador pide usuario y clave: el usuario puede ser cualquiera; la <b>clave</b> está en el <b>Administrador de credenciales de Windows</b> (servicio <i>desab-clientes-app</i>), no en ningún archivo. Con 10 intentos fallidos esa conexión queda bloqueada 15 minutos.</li>
+<li>Funciona mientras tu PC esté prendida, con VPN y con la ventana del túnel abierta. Cerrarla corta el acceso.</li>
+</ul>
+
+<h3>Si no conecta</h3>
+<table>
+<tr><th style="width:38%">Síntoma</th><th>Qué hacer</th></tr>
+<tr><td>«Conectando con el sistema…» no termina, o error de conexión</td><td>Revisá la VPN; tocá «Reintentar». Si sigue, cerrá la ventana negra y volvé a ejecutar iniciar.bat.</td></tr>
+<tr><td>El navegador dice que no puede acceder a localhost:8770</td><td>La ventana negra está cerrada o dio error. Volvé a abrir iniciar.bat y leé el mensaje en la ventana.</td></tr>
+<tr><td>Error de usuario o contraseña de la base</td><td>La app usa la credencial del conector desab-clarion guardada en Windows. Si cambió la clave de la base, hay que actualizarla ahí (no se arregla en la reunión).</td></tr>
+<tr><td>La página de afuera no abre</td><td>La dirección trycloudflare cambió o se cerró la ventana del túnel. Volvé a correr publicar.bat y pasá la dirección nueva.</td></tr>
+<tr><td>Costos tarda mucho</td><td>Es normal la primera vez (≈1 minuto). Mientras, mostrá Cartera o la Ficha.</td></tr>
+</table>
+<div class="alerta"><b class="t">Plan B sin VPN</b>Abrí el informe estático <b>C:\Users\j_p_r\jpr\desab-clarion-mcp\desab_bi\datos\costo\mejores_clientes_desab.html</b>. No necesita base de datos: trae el Pareto, los 50 mejores, las cuatro pruebas de robustez, el patrón y la ficha de cada uno con datos al 13/10/2026 (EJ26). Con eso cubrís las secciones 3 y 4 del guion; el cotizador queda para otra reunión.</div>
+
+<h2>2. Mapa de la app</h2>
+<p>La barra superior tiene siete pestañas. Cada una responde una pregunta de negocio:</p>
+<table>
+<tr><th style="width:24%">Pestaña</th><th style="width:36%">Pregunta que responde</th><th>Qué decisión habilita</th></tr>
+<tr><td><b>Cartera y Pareto</b></td><td>¿Quiénes crean valor para DESAB?</td><td>A quién cuidar, a quién corregirle plazo o precio, dónde poner a la fuerza de venta.</td></tr>
+<tr><td><b>Ficha del cliente</b></td><td>¿Cuánto vale este cliente y cuánto crédito le damos?</td><td>Cupo, plazo máximo, condiciones; preparar una visita.</td></tr>
+<tr><td><b>Cotizador</b></td><td>¿A qué precio vendo sin perder dinero?</td><td>Precio por modalidad de cobro, descuento máximo, emisión del presupuesto.</td></tr>
+<tr><td><b>Costos</b></td><td>¿Qué hay adentro de cada precio?</td><td>Revisar gastos, proveedores caros, punto de equilibrio, productos mal precificados.</td></tr>
+<tr><td><b>Costo de capital</b></td><td>¿Cuánto cuesta hoy un dólar inmovilizado?</td><td>Tasa con la que se cobra el plazo y se mide el EVA.</td></tr>
+<tr><td><b>Reingeniería</b></td><td>¿Cuánto valor libera mover cada palanca?</td><td>Plan de acción y propuesta al directorio.</td></tr>
+<tr><td><b>Método</b></td><td>¿Cómo se calcula cada número?</td><td>Responder objeciones técnicas.</td></tr>
+</table>
+<div class="box"><b class="t">Cómo leer cualquier gráfico de la app</b>Pasá el mouse por encima: cada barra, punto o escalón muestra un recuadro con el valor, la base y la fórmula. Verde es lo que suma valor; rojo, lo que resta. Todo está en dólares: los pesos se pasan al tipo de cambio del día de cada comprobante.</div>
+
+<h2 class="salto">3. Cartera y Pareto</h2>
+<p>Cada cliente con ventas en el período se mide por su <b>EVA</b> (valor económico agregado): lo que gana después de impuestos menos lo que cuesta el capital que su operación inmoviliza en stock y en la calle. El ranking se recalcula en vivo desde el sistema.</p>
+<h3>Controles</h3>
+<ul>
+<li><b>Período:</b> últimos 12, 24 o 36 meses. Para la reunión usá 12 meses (lo más parecido al EJ26); 36 meses sirve para ver si un cliente es estable.</li>
+<li><b>Ordenar por:</b> EVA, margen bruto, ventas o calificación. Mostrá primero «Ventas» y después «EVA»: el cambio de orden es el argumento.</li>
+<li><b>Buscar en la tabla</b>, <b>Actualizar desde el sistema</b> y <b>Ver todos los clientes</b> (la tabla arranca con los 50 mejores). Tocar una fila abre la ficha del cliente.</li>
+</ul>
+<h3>La fórmula del EVA de un cliente</h3>
+<span class="formula">Margen bruto (ventas − costo de reposición)
++ notas de crédito de proveedores asignadas (rappel) + recuperos
+− gastos variables (IIBB, impuesto al cheque, comisión de venta)
+− gastos de estructura asignados
+− Impuesto a las ganancias (35 %)
+− capital en stock    = stock promedio (días de inventario) × WACC
+− capital en la calle = cuentas a cobrar (días de cobro del cliente) × WACC
++ lo financia el proveedor = deuda con proveedores (días de pago) × WACC
+= EVA   (también se muestra como % de las ventas)</span>
+<p>La parte que depende del cliente, y no del producto, es <b>«capital en la calle»</b>: por eso el plazo y la puntualidad mueven tanto el ranking.</p>
+
+<h3>Gráfico 1. Pareto de valor</h3>
+<p>Barras: EVA de cada cliente, de mayor a menor (verde crea valor, rojo destruye). Línea: EVA acumulado, con una marca en el <b>80 % del valor creado</b>.</p>
+<ul>
+<li><b>Cómo leerlo:</b> cuántos clientes hacen falta para llegar al 80 %, y dónde la línea deja de subir y empieza a bajar (ahí empiezan los clientes que destruyen valor).</li>
+<li><b>Qué concluir:</b> el valor está concentrado; la cola roja «se come» parte de lo que crean los mejores.</li>
+<li><b>Decisión:</b> atención preferente a la cabeza; revisar plazo, precio o costo de servir de la cola.</li>
+</ul>
+
+<h3>Gráfico 2. Dónde está la plata (burbujas)</h3>
+<p>Eje horizontal: días de cobro; eje vertical: margen %; tamaño de la burbuja: ventas.</p>
+<ul>
+<li><b>Arriba a la izquierda</b> (buen margen, cobra rápido): los clientes ideales.</li>
+<li><b>Abajo a la derecha</b> (margen bajo, cobra tarde): el margen no alcanza para pagar el financiamiento.</li>
+<li><b>Burbujas grandes a la derecha:</b> mucho volumen financiado; son las que más capital consumen.</li>
+<li><b>Decisión:</b> a los de la derecha, acortar plazo o cobrar el plazo en el precio (Cotizador).</li>
+</ul>
+
+<h3>Gráfico 3. Distribución por calificación</h3>
+<p>Cuántos clientes hay en cada nota crediticia A a E. La calificación es un puntaje de 0 a 100 que la app arma con datos del sistema (detalle en la sección 5).</p>
+<table>
+<tr><th>Nota</th><th>Puntaje</th><th>Probabilidad de mora (PD) que usa la app</th><th>Plazo máximo sugerido</th><th>Factor de cupo</th></tr>
+<tr><td><span class="chip v">A</span></td><td>≥ 80</td><td>1 %</td><td>180 días</td><td>100 %</td></tr>
+<tr><td><span class="chip v">B</span></td><td>65 a 80</td><td>2,5 %</td><td>120 días</td><td>80 %</td></tr>
+<tr><td><span class="chip a">C</span></td><td>50 a 65</td><td>5 %</td><td>60 días</td><td>50 %</td></tr>
+<tr><td><span class="chip r">D</span></td><td>35 a 50</td><td>10 %</td><td>30 días</td><td>25 %</td></tr>
+<tr><td><span class="chip r">E</span></td><td>&lt; 35</td><td>20 %</td><td>contado</td><td>0 %</td></tr>
+</table>
+<p>Esa PD entra en el cotizador como «pérdida esperada del cliente». Sin cliente elegido, el cotizador usa la nota C.</p>
+<div class="box"><b class="t">Para no confundir</b>La calificación A-E de la app es un puntaje con reglas explícitas y pesos fijos. El modelo estadístico de mora del scoring (trabajado aparte, con AUC ≈ 0,85, es decir, ordena bien a buenos y malos pagadores 85 de cada 100 veces) es otra herramienta; podés mencionarlo como validación de que el atraso y la historia predicen la mora.</div>
+
+<h2>4. Los 50 mejores y su evolución histórica</h2>
+<h3>El criterio: mejor cliente = mayor EVA</h3>
+<p>Ni ventas ni margen alcanzan: un cliente puede comprar mucho con buen margen y destruir valor porque paga a 150 días. El EVA junta en un solo número precio, costo, gastos e impuestos <b>y</b> el costo del capital (WACC 18,29 % anual, EJ26).</p>
+
+<h3>Los números del análisis (EJ26, 1/7/2025 a 30/6/2026, 2.302 clientes con ventas)</h3>
+<div class="kpis">
+<div class="kpi v"><b>≈ 29 %</b><small>del EVA positivo lo generan los 50 mejores (2,2 % de los clientes), con ≈ 21 % de las ventas</small></div>
+<div class="kpi"><b>≈ 473</b><small>clientes explican el 80 % del EVA (contribución, sin costo de servir)</small></div>
+<div class="kpi"><b>USD 6,05 M</b><small>EVA de toda la cartera antes del costo de servir: es, en rigor, contribución</small></div>
+</div>
+<div class="kpis">
+<div class="kpi v"><b>≈ 52-55 días</b><small>cobro de los 50 mejores, contra 105-108 días del resto</small></div>
+<div class="kpi v"><b>10 vs 3</b><small>meses con compra por año: mejores contra resto</small></div>
+<div class="kpi v"><b>17 vs 8</b><small>años de antigüedad: mejores contra resto</small></div>
+</div>
+<div class="clave"><b class="t">El patrón: no es margen, es capital</b>
+El margen de los mejores es incluso un poco más bajo (≈ 8,9 % contra 9,3 % del resto). Lo que los separa es que <b>cobran en la mitad de tiempo</b>, <b>compran todo el año</b> y <b>llevan el doble de años</b>. Traducido: el valor se gana en la cobranza y en la relación, no en el precio de lista.</div>
+
+<h3>Qué muestra la app debajo de la tabla de los 50</h3>
+<h4>«¿Por qué son los mejores?» (pares de barras)</h4>
+<p>Cada indicador en dos barras: los 50 mejores (verde) contra el resto (bronce). Pasando el mouse se ve el cálculo. Es la diapositiva del patrón: mirá margen, días de cobro, meses con compra y antigüedad.</p>
+<h4>«De dónde sale el EVA de los 50 mejores» (cascada)</h4>
+<p>Arranca en el margen bruto conjunto y baja escalón por escalón (gastos variables, estructura, Ganancias, capital en stock, capital en la calle, suma lo que financia el proveedor) hasta el EVA. <b>Leelo así:</b> el escalón de «capital en la calle» de los mejores es chico en relación con su margen; en el resto es el escalón que se come el resultado.</p>
+<h4>«Puente de valor: quién suma y quién resta» (cascada)</h4>
+<p>Parte de cero, suma el EVA de los 50 mejores y del resto de los que crean valor, y resta el de los que lo destruyen. Muestra cuánto del valor creado se pierde en la cola.</p>
+<h4>«Evolución mensual: los 50 mejores contra el resto» (líneas, 24 meses)</h4>
+<p>Ventas y margen mes a mes de los dos grupos. <b>Qué mirar:</b> estacionalidad (campaña gruesa y fina), si los mejores son más estables (curva más pareja = compran todo el año) y si la brecha se agranda o se achica en el último año.</p>
+<h4>«Ranking por trimestre de los 12 mejores» (cintas)</h4>
+<p>Cada cinta es un cliente; su altura es el puesto en cada trimestre. <b>Cinta que sube:</b> cliente que gana peso; <b>que baja:</b> perdió volumen o se alargó su cobro; <b>cintas planas arriba:</b> los estables, los que hay que blindar. Preguntá al equipo comercial qué pasó con los que bajan.</p>
+<h4>«Los 12 primeros, uno por uno» (tarjetas)</h4>
+<p>Cada tarjeta lista en verde lo que lo hace bueno y en rojo lo que lo frena. Útil para hablar de casos concretos.</p>
+
+<h3>Cuadrantes y arquetipos (informe estático de mejores clientes)</h3>
+<p>El informe estático clasifica a los 50 por cobro respecto de la mediana ponderada de la cartera (≈ 94 días):</p>
+<table>
+<tr><th style="width:22%">Cuadrante</th><th>Definición</th><th style="width:18%">Top 50</th></tr>
+<tr><td><span class="chip v">Estrella</span></td><td>EVA &gt; 0 y cobro ≤ mediana. Crea valor y cobra rápido: blindar.</td><td>42</td></tr>
+<tr><td><span class="chip a">Trampa</span></td><td>EVA &gt; 0 pero cobro &gt; mediana. Crea valor gracias al volumen; si se alarga un poco más, deja de crear: vigilar plazo.</td><td>8</td></tr>
+<tr><td><span class="chip">Vaca flaca</span> / <span class="chip r">Destructor</span></td><td>Los cuadrantes con EVA ≤ 0 (cobro rápido o lento). No aparecen dentro de los 50 mejores por definición; sirven para leer la cola de la cartera.</td><td>—</td></tr>
+</table>
+<p>También agrupa a los 50 en tres tipos de «buen cliente»: <b>pagador rápido</b>, <b>intermedio</b> y <b>plazo largo</b>.</p>
+
+<h3>Robustez: ¿cuánto aguanta el ranking?</h3>
+<p>Cada uno de los 50 se somete a cuatro pruebas:</p>
+<ol>
+<li><b>EVA positivo aun sin el financiamiento de proveedores</b> (no depende del supuesto de 185 días).</li>
+<li><b>EVA positivo en EJ24, EJ25 y EJ26</b> (no es un año bueno aislado).</li>
+<li><b>Cobro medido</b> con imputaciones reales del ERP, no estimado.</li>
+<li><b>Compra en al menos 3 de los 5 ejercicios.</b></li>
+</ol>
+<p>En la versión vigente del informe (13/10/2026) <b>24 de los 50 pasan las cuatro</b>; en una versión anterior eran 17. Decí siempre «según la versión» y mostrá la vigente.</p>
+
+<div class="alerta"><b class="t">Límites y supuestos que hay que decir siempre</b>
+<ul style="margin:2px 0 0">
+<li><b>EVA de la app ≠ EVA con costo de servir.</b> Sin asignar logística, comercialización, créditos y administración por actividad, la cartera suma USD 6,05 M: eso es contribución. Con costo de servir por actividades, sólo <b>≈ 619 de 2.302 clientes</b> crean valor.</li>
+<li><b>Proveedores:</b> a cada cliente se le imputan los ≈ 185 días de pago de la empresa; un cliente no elige a qué proveedor se le compró.</li>
+<li><b>Cobro FIFO:</b> donde el ERP no tiene imputación factura-recibo, el cobro se estima por primero entrado, primero salido. Hoy es ≈ 9 % del USD, después de corregir combustibles en pesos (cobro real ≈ 16 días).</li>
+<li><b>Correlación no es causalidad:</b> que los mejores compren todo el año y tengan antigüedad describe el perfil, no prueba que fidelizar haga pagar más rápido.</li>
+<li>El ejercicio es julio-junio; la app con «últimos 12 meses» usa una ventana móvil, por eso los números pueden diferir levemente del informe EJ26.</li>
+</ul></div>
+
+<h2 class="salto">5. Ficha del cliente</h2>
+<p>Buscá por <b>número de cliente, CUIT (con o sin guiones) o razón social</b> y tocá <b>Analizar</b>. También se llega tocando una fila de la cartera. La ficha trae toda la historia del cliente en el sistema y <b>recalcula la calificación cada vez que se abre</b>. El botón <b>«Cotizar a este cliente»</b> lo lleva al Cotizador ya cargado.</p>
+
+<h3>Perfil y lectura crediticia</h3>
+<p>Arriba: datos del cliente, nota, plazo y cupo sugeridos, y los indicadores con su explicación (pasá el mouse).</p>
+<h4>«Cómo se arma la nota crediticia» (cascada)</h4>
+<p>Cada escalón es un componente con su peso; la línea de llegada cae en una franja A, B, C o D (marcas en 80, 65, 50 y 35 puntos).</p>
+<table>
+<tr><th>Componente</th><th>Peso</th><th>Cómo puntúa (0 a 100)</th></tr>
+<tr><td>Rentabilidad (EVA % ventas)</td><td>25</td><td>0 en −2 %, 100 en +3 %</td></tr>
+<tr><td>Puntualidad de pago</td><td>25</td><td>100 sin atraso, 0 con 60 días de atraso medio ponderado</td></tr>
+<tr><td>Deuda vencida hoy</td><td>10</td><td>vencido / saldo: 100 si 0 %, 0 si 50 %</td></tr>
+<tr><td>Continuidad de compra</td><td>10</td><td>meses con compra / meses del período: 0 con 10 %, 100 con 60 %</td></tr>
+<tr><td>Antigüedad</td><td>8</td><td>0 años = 0; 8 años o más = 100</td></tr>
+<tr><td>Tendencia de compras</td><td>7</td><td>ventas 12 m contra 12 m anteriores: 0 con −50 %, 100 con +20 %</td></tr>
+<tr><td>Cheques rechazados</td><td>8</td><td>rechazados / recibidos: 100 si 0 %, 0 si 3 %</td></tr>
+<tr><td>Refinanciaciones</td><td>5</td><td>refinanciaciones por factura: 100 si ninguna</td></tr>
+<tr><td>Informe Nosis (si se carga)</td><td>25</td><td>score, peor situación BCRA 12 m, cheques sin fondo. Situación 3 o concurso tope D; situación 4 o peor, E</td></tr>
+</table>
+<p>El puntaje es el promedio ponderado de los componentes disponibles. La lectura automática del PDF de Nosis es <b>opcional y requiere configuración</b>; sin ella el resto funciona igual.</p>
+<div class="preg"><b class="t">Cómo usarlo en la reunión</b>Abrí un cliente que el equipo conozca bien y preguntá: «¿coincide esta nota con lo que ustedes saben de él?». Si no coincide, preguntá qué dato falta (eso calibra los pesos).</div>
+
+<h4>«Del margen al EVA en los últimos 12 meses» (cascada)</h4>
+<p>La misma cascada de la cartera, para este cliente. Mirá qué escalón es más grande: si es «capital en la calle», el problema es el plazo; si es «gastos de estructura», es un cliente chico con poco volumen por factura.</p>
+<h4>«Toda la historia: compras, margen y saldo» (líneas)</h4>
+<p>Compras, margen y saldo de cuenta corriente en el tiempo. <b>Alerta:</b> saldo que crece más rápido que las compras = está financiándose con DESAB.</p>
+<h4>«Qué compra cada año» (cintas por rubro)</h4>
+<p>Cómo cambia la mezcla de rubros (agroquímicos, semillas, fertilizantes, etc.). Rubros que desaparecen = se los está comprando a otro: oportunidad comercial.</p>
+<h4>«Crédito en el tiempo: saldo contra cupo y lo que paga cada mes»</h4>
+<p>Saldo mensual contra el cupo sugerido, con los pagos. <b>Saldo por encima del cupo</b> varios meses = exposición fuera de política. <b>Pagos concentrados en cosecha</b> = cliente de plazo largo por naturaleza: cotizarle con su plazo real.</p>
+<h4>Otros bloques de la ficha</h4>
+<ul>
+<li>EVA por ejercicio (julio-junio), compras mensuales con margen % (5 años), historia por ejercicio y línea de tiempo.</li>
+<li>Días de cobro: pactados contra reales; margen % de cada factura contra su plazo (36 meses).</li>
+<li>Saldo de cuenta corriente a fin de cada mes y antigüedad del saldo de hoy; cheques y eCheqs recibidos; cómo paga (forma de pago, 24 meses).</li>
+<li>Productos más comprados (24 meses); precio que paga contra el promedio de DESAB, ajustado por plazo; estacionalidad y compras esperadas para los próximos 6 meses.</li>
+</ul>
+<div class="clave"><b class="t">Decisiones que habilita la ficha</b>Cupo y plazo máximo (de la nota), si conviene pedir garantía o canje, si el precio que paga compensa su plazo real, y qué ofrecerle en la próxima campaña (rubros que dejó de comprar, compras esperadas).</div>
+
+<h2 class="salto">6. Cotizador y presupuestador</h2>
+<p>Responde «¿a qué precio vendo sin perder dinero?». Cada renglón parte del costo de reposición en dólares, le suma todo lo que cuesta poner el producto en manos del cliente <b>con su forma de cobro y su plazo real</b>, y devuelve tres precios: piso, EVA cero y objetivo.</p>
+
+<h3>Paso a paso</h3>
+<ol>
+<li><b>Elegí el cliente.</b> Trae su nota, su PD y su atraso habitual. Sin cliente se usa la nota C. Aparece el enlace <b>«Cargar lo que compra habitualmente»</b>: agrega sus 12 productos principales de 24 meses con la cantidad de una compra típica. Cada renglón muestra el último precio que pagó ese cliente.</li>
+<li><b>Agregá productos</b> con el buscador (instantáneo: usa el maestro de costos), o con «Lo que compra este cliente», «Repetir su última compra» o «Pegar una lista».</li>
+<li><b>Elegí la modalidad de cobro:</b> transferencia contado, transferencia a plazo, cheque o eCheq de terceros (endosable), tarjeta agro o canje con granos a cosecha. Completá días de plazo y si el cheque se descuenta en banco. Para canje: grano, fecha de entrega, precio a cosecha USD/t y fijación (kilos fijos hoy con cobertura, o precio a fijar con put).</li>
+<li><b>Revisá parámetros:</b> tasa del tiempo (WACC recomendado, o Kd del día) y EVA objetivo % sobre ventas.</li>
+<li><b>Leé cada renglón</b> (costo, pisos, precio objetivo, descuento máximo, EVA) y las <b>alertas</b>.</li>
+<li><b>Mirá la matriz de descuento</b> y los precios de referencia del mercado.</li>
+<li><b>Revisá la mercadería facturada sin retirar</b> del cliente.</li>
+<li><b>Emití el presupuesto</b> o guardá la cotización.</li>
+</ol>
+
+<h3>Los 11 componentes del precio (cascada «Cómo se forma el precio objetivo»)</h3>
+<table>
+<tr><th style="width:4%">#</th><th style="width:30%">Componente</th><th>Lógica</th></tr>
+<tr><td>1</td><td>Compra contado al proveedor + financiación del proveedor</td><td>La última compra se separa en precio contado y en el interés que el proveedor cobra por su plazo: C_contado = C_lista / (1 + i_prov)^(DPO/365). La app avisa si, después de Ganancias, ese interés cuesta más que el WACC (conviene pagar contado) o menos (conviene usar el plazo).</td></tr>
+<tr><td>2</td><td>Flete de abastecimiento e impuesto al cheque al pagar</td><td>Flete proveedor→depósito como % del costo. Impuesto a los débitos: 0,6 % sobre el pago con IVA, menos 33 % computable contra Ganancias.</td></tr>
+<tr><td>3</td><td>Stock − plazo del proveedor, al WACC</td><td>C × [(1 + WACC)^((días en stock − días del proveedor)/365) − 1]. Lo vendido por cuenta y orden no inmoviliza stock propio. Si el proveedor financia más días de los que el producto está en stock, el componente es negativo: ese plazo sobrante financia al cliente.</td></tr>
+<tr><td>4</td><td>Flete de entrega</td><td>Sólo si DESAB lleva la mercadería (% histórico del rubro). Si retira el productor, cero.</td></tr>
+<tr><td>5</td><td>Ingresos Brutos e impuesto a los créditos al cobrar</td><td>IIBB efectivo de la contabilidad. El impuesto a los créditos no se paga con cheque endosado ni con canje.</td></tr>
+<tr><td>6</td><td>Comisiones, bonificaciones, publicidad y gastos bancarios</td><td>% medidos en la contabilidad del ejercicio cerrado; incluye sellos y percepciones no recuperables.</td></tr>
+<tr><td>7</td><td>Pérdida esperada del cliente</td><td>PD de su nota × pérdida dado el incumplimiento × plazo/365.</td></tr>
+<tr><td>8</td><td>Nota de crédito esperada del proveedor</td><td>Rappel esperado del proveedor, descontado al tiempo que tarda en llegar. Resta.</td></tr>
+<tr><td>9</td><td>Financiación del plazo de <b>ese</b> cliente</td><td>Plazo pactado <b>más su atraso habitual</b>, al WACC. Es el componente que cambia de un cliente a otro.</td></tr>
+<tr><td>10</td><td>Costo fijo según lo que falte cubrir en el mes</td><td>Si los fijos del mes ya están cubiertos, se cotiza sobre el costo marginal; si no, cada dólar debe aportar el % que falta. Una parte de los fijos se asigna por pedido (costo por factura).</td></tr>
+<tr><td>11</td><td>Ganancias y rentabilidad sobre el costo de capital</td><td>El EVA objetivo se lleva a antes de impuestos (÷ (1 − 35 %)).</td></tr>
+</table>
+<h4>Los tres precios de cada renglón</h4>
+<ul>
+<li><b>Piso marginal:</b> cubre costo, financiación, impuestos y gastos variables, sin fijos. Debajo de esto, cada venta pierde plata.</li>
+<li><b>Precio EVA = 0:</b> además cubre fijos y el costo de capital. Es el verdadero piso para una venta normal.</li>
+<li><b>Precio objetivo:</b> suma el EVA objetivo pedido.</li>
+</ul>
+
+<h3>Bases de costo y alertas</h3>
+<table>
+<tr><th style="width:28%">Base (USD)</th><th>De dónde sale</th></tr>
+<tr><td>Última compra</td><td>Última factura de compra (en pesos: al tipo de cambio de ese día).</td></tr>
+<tr><td>Lista de costos del ERP</td><td>Última lista «LP … AGRO» / «Lista de Precios …», por la fecha de corte del nombre.</td></tr>
+<tr><td>Promedio del stock</td><td>Promedio ponderado del stock actual, suponiendo que son las últimas compras.</td></tr>
+<tr><td>Grabado por el ERP</td><td>Costo grabado en facturas de venta de los últimos 90 días.</td></tr>
+</table>
+<p><b>Regla:</b> se cotiza sobre la reposición más reciente entre última compra y lista; si no hay ninguna, sobre el costo grabado. Se puede elegir otra base a mano (queda marcado «elegida a mano»). <b>Alertas</b> del renglón: costo con más de 90 días (confirmar lista vigente del proveedor); stock que costó más de 10 % distinto de la reposición; ERP que graba un costo más de 10 % distinto (el margen de los informes queda desviado); lista y última compra que difieren más de 10 %.</p>
+<div class="preg"><b class="t">Pregunta clave para el equipo</b>«Cuando el ERP graba un costo distinto del de reposición, ¿qué margen están mirando ustedes para decidir precios?» Si la respuesta es el del ERP, hay decisiones tomadas con márgenes desviados.</div>
+
+<h3>Matriz de descuento máximo por plazo y cantidad</h3>
+<p>Filas: contado, 30, 60, 90, 120, 150, 180 y 240 días. Columnas: la cantidad cotizada × 0,5, 1, 2, 5 y 10. Cada celda dice <b>cuánto se puede bajar el precio cotizado sin que el EVA quede negativo</b>. Verde: hay margen para descontar; rojo: hay que <b>subir</b> el precio. Para plazos se suma el atraso habitual del cliente.</p>
+<p><b>Cómo leerla:</b> bajando por las filas, el descuento posible se achica (el plazo cuesta); hacia la derecha crece (el costo por pedido se reparte en más unidades). Es la herramienta para responder «si me paga a 90 días, ¿cuánto le puedo hacer?».</p>
+<p>Al lado, <b>Mercado y precios de referencia:</b> precio medio DESAB 90 días, máximo cobrado 90 días, último a este cliente, último a cualquier cliente y competencia (foto o lista). Debajo, el precio objetivo, el de EVA cero y el mínimo marginal.</p>
+<p>Otros gráficos del cotizador: escalera de precios por producto (% sobre el costo económico), matriz de equivalencia por modalidad de cobro, EVA de la operación según el descuento y según los días de plazo, y el bloque <b>Costo fijo de este mes</b> (si los fijos ya están cubiertos o cuánto falta, y el punto de equilibrio mensual).</p>
+
+<h3>Mercadería facturada sin retirar</h3>
+<p>Lista los renglones de nota de venta con despacho pendiente, separando los ya facturados (producto, cantidad pendiente, precio facturado, valor, factura, días y precio de hoy). <b>Criterio:</b> si no se retiró por decisión del cliente, la mercadería es suya: no corresponde nota de crédito por baja de precio, y lo nuevo se cotiza a precio de hoy.</p>
+
+<h3>Presupuesto de la competencia (opcional)</h3>
+<p>Se puede subir la foto del presupuesto que trae el cliente para compararlo renglón por renglón contra tus pisos en la misma modalidad. La lectura automática de la foto es <b>opcional y requiere configuración</b>; si no está, se carga a mano con «Pegar una lista».</p>
+
+<h3>Emitir el presupuesto</h3>
+<ul>
+<li><b>«Emitir presupuesto para el cliente»:</b> asigna un código correlativo <b>DSB-año-número</b>, lo guarda y abre la versión lista para imprimir o guardar como PDF (Ctrl+P → «Guardar como PDF»).</li>
+<li><b>«Versión interna con costos»:</b> la misma con la cascada de costos, para uso interno. No mandarla al cliente.</li>
+<li><b>«Nuevo código»</b> si se rehace; <b>«Guardar cotización»</b> la suma al historial del cliente con fecha, modalidad y parámetros; <b>«Copiar resumen»</b> para pegar en un mensaje.</li>
+</ul>
+
+<div class="box"><b class="t">Ejemplo de lectura (ilustrativo, no es un dato real)</b>
+Cliente nota B, compra un herbicida a 90 días por transferencia, retira en sucursal. Costo de reposición USD 10,00 por litro; el proveedor da 120 días. El cotizador separa el costo contado (≈ USD 9,6) y el interés del proveedor; como el producto está 60 días en stock y el proveedor financia 120, el componente 3 es negativo: el proveedor financia parte del plazo del cliente. No hay flete de entrega. El plazo del cliente se cobra a 90 días <b>más</b> su atraso habitual (digamos 15): 105 días al WACC. Resultado: piso marginal ≈ 10,9; EVA cero ≈ 11,4; objetivo ≈ 11,7. Si el cliente pide 5 % de descuento, la matriz en la fila de 90 días dice si alcanza (verde) o si hay que cambiar plazo o cantidad. La conversación pasa de «¿cuánto me hacés?» a «a 30 días te lo puedo dejar en X».</div>
+
+<h2 class="salto">7. Costos y precios</h2>
+<p>Pestaña «Costos». Todo sale de la contabilidad y de los comprobantes del ejercicio cerrado (julio-junio). Se excluyen asiento de refundición, ajustes (AC, AD, AJR), cargos internos y el negocio de combustibles («es otro negocio»). Botón «Actualizar desde el sistema».</p>
+<h3>Del margen bruto al resultado operativo (cascada)</h3>
+<p>Cada componente como % de las ventas agro: margen bruto, notas de crédito de proveedores, gastos variables, costos fijos y resultado operativo. <b>Qué buscar:</b> qué escalón es más grande que lo que el equipo cree.</p>
+<h3>Gastos variables y costos fijos, cuenta por cuenta</h3>
+<p>Cada gasto con sus cuentas contables. Sirve para validar con administración que no falte ni sobre nada. Incluye «Impuestos que forman parte del costo» (IIBB, impuesto al cheque con 33 % computable contra Ganancias, sellos); el porcentaje del impuesto al cheque se puede cambiar.</p>
+<h3>Ventas de cada mes contra el punto de equilibrio</h3>
+<p>Barras de ventas mensuales; en verde los meses que cubrieron los fijos. <b>Qué concluir:</b> cuántos meses del año DESAB trabaja «para pagar la estructura» y cuáles generan la ganancia; por qué en los meses verdes se puede cotizar sobre el margen marginal.</p>
+<h3>Qué cobra cada proveedor por financiar</h3>
+<p>Se comparan compras del mismo producto al mismo proveedor con plazos distintos y menos de 60 días entre sí: i = (P_largo / P_corto)^(365/Δdías) − 1, mediana ponderada. Junto con el rappel. <b>Decisión:</b> si la tasa del proveedor después de Ganancias supera el WACC, conviene pagarle contado y pedir el descuento.</p>
+<h3>Cómo se compone el precio de cada producto</h3>
+<p>La composición del precio de los 30 productos más vendidos (los mismos componentes del cotizador). Muestra qué productos se venden por debajo de su costo económico.</p>
+<h3>¿Quién paga la estructura?</h3>
+<p>Contribución de cada cliente antes de fijos y del costo de capital. Es la vista de «costo de servir»: muchos clientes chicos aportan poco y consumen estructura.</p>
+
+<h2>8. Costo de capital, Reingeniería y Método</h2>
+<h3>Costo de capital (WACC dinámico)</h3>
+<p>Se arma con el costo al que DESAB puede endeudarse <b>hoy</b> (no con el que se endeudó), la proporción de deuda del balance del sistema, el escudo fiscal y un costo del patrimonio:</p>
+<span class="formula">Ke = tasa libre de riesgo + prima del S&amp;P 500 × (1 − R²) [Pereiro] + riesgo país + prima por tamaño + prima por iliquidez
+WACC = Ke × E/(D+E) + Kd × (1 − t) × D/(D+E)</span>
+<p>Botones: «Traer deuda y patrimonio del balance», «Traer tipo de cambio del día», «Guardar parámetros vigentes» (quedan para todos los usuarios). Las primas de tamaño e iliquidez van en la tasa; no se aplica un descuento por iliquidez aparte. Referencia del análisis: <b>WACC 18,29 % (EJ26)</b>. Abajo, los parámetros comerciales y de riesgo que usan la cartera y el cotizador.</p>
+<h3>Reingeniería</h3>
+<p>Simulador de palancas sobre la base agro (ventas, margen, rappel, variables, fijos, días de cobro, stock y proveedores, cuenta y orden). Botones «Todo en cero», «Escenario propuesto» e «Informe para el directorio». Muestra el puente de valor del EVA de hoy al EVA con la reingeniería, capital de trabajo liberado, plan de acción y el aporte a SGR. <b>Usalo al final</b>, para cerrar con «cuánto vale mover cada palanca».</p>
+<h3>Método</h3>
+<p>Cómo se calcula cada número. Tenelo a mano para objeciones técnicas.</p>
+
+<h2 class="salto">9. Guion sugerido para la reunión (≈ 60 minutos)</h2>
+<table>
+<tr><th style="width:7%">Min</th><th style="width:25%">Pantalla</th><th>Qué hacer y qué decir</th></tr>
+<tr><td>0-5</td><td>Portada / Cartera</td><td>Objetivo: medir el valor de cada cliente y cotizar sin perder plata. «Todo lo que van a ver sale en vivo del sistema de ustedes, en dólares.»</td></tr>
+<tr><td>5-15</td><td>Cartera y Pareto</td><td>Ordená por Ventas, después por EVA. Mostrá el Pareto: 50 clientes (2,2 %) generan ≈ 29 % del valor con ≈ 21 % de las ventas; ≈ 473 explican el 80 %. Burbujas: dónde está la plata.</td></tr>
+<tr><td>15-25</td><td>Los 50 mejores</td><td>Pares de barras: el patrón. Margen igual o menor; cobran en la mitad de tiempo, compran 10 meses al año, 17 años de antigüedad. Cascada de los 50 y puente de valor. Cintas: quién sube y quién baja.</td></tr>
+<tr><td>25-35</td><td>Ficha del cliente</td><td>Abrí un cliente conocido por el equipo. Nota crediticia (cascada) y saldo contra cupo. Preguntá si coincide con su experiencia.</td></tr>
+<tr><td>35-50</td><td>Cotizador</td><td>Mismo cliente, «Cargar lo que compra habitualmente». Cambiá la modalidad (contado → 90 días → canje) y mostrá cómo se mueve el precio. Matriz de descuento. Emití un presupuesto DSB de prueba.</td></tr>
+<tr><td>50-55</td><td>Costos</td><td>Cascada al resultado operativo y punto de equilibrio mensual; tasa de los proveedores.</td></tr>
+<tr><td>55-60</td><td>Cierre</td><td>Límites (costo de servir, FIFO, proveedores), próximos pasos y validaciones pedidas al equipo.</td></tr>
+</table>
+<h3>Mensajes clave</h3>
+<ol>
+<li><b>El mejor cliente se mide por EVA</b>, no por ventas ni por margen.</li>
+<li><b>El valor está en el capital:</b> cobrar en 55 días en vez de 105 vale más que dos puntos de margen.</li>
+<li><b>Cada plazo tiene un precio:</b> el cotizador lo cobra con el plazo real del cliente (pactado + atraso).</li>
+<li><b>El costo de servir cambia la foto:</b> con él, sólo ≈ 619 de 2.302 clientes crean valor. No es para echar clientes, es para cambiar condiciones.</li>
+<li><b>La herramienta es de ellos:</b> lee su sistema, no se toca la base (sólo lectura) y se puede instalar en un servidor de DESAB.</li>
+</ol>
+
+<h2>10. Preguntas para el equipo de DESAB</h2>
+<div class="preg"><b class="t">Comercial</b>
+<ul style="margin:2px 0 0">
+<li>¿Qué clientes de los 12 primeros reconocen como «los mejores»? ¿Falta alguno que ustedes pondrían?</li>
+<li>¿Por qué bajaron en el ranking trimestral los que bajan?</li>
+<li>¿Hoy el plazo se negocia con lista de precios única? ¿Quién decide el descuento y con qué dato?</li>
+<li>¿Qué piden a cambio de plazo largo (canje, cheque, garantía)?</li>
+</ul></div>
+<div class="preg"><b class="t">Créditos y cobranzas</b>
+<ul style="margin:2px 0 0">
+<li>¿Cómo fijan hoy el cupo? ¿La nota A-E coincide con su criterio?</li>
+<li>¿Por qué ≈ 9 % del cobro no tiene imputación factura-recibo? ¿Se puede imputar desde ahora?</li>
+<li>¿Qué peso le darían a Nosis frente a la historia interna?</li>
+</ul></div>
+<div class="preg"><b class="t">Administración y compras</b>
+<ul style="margin:2px 0 0">
+<li>¿Las listas de costos del ERP están al día? ¿Por qué el costo grabado difiere de la reposición?</li>
+<li>¿Tienen el plazo real de pago por proveedor, para reemplazar los ≈ 185 días promedio?</li>
+<li>¿Qué proveedores dan descuento por pago contado y cuánto?</li>
+<li>¿Los gastos de logística y comercialización se pueden asignar por cliente (visitas, fletes, entregas)?</li>
+</ul></div>
+
+<h3>Objeciones probables y respuestas</h3>
+<table>
+<tr><th style="width:38%">Objeción</th><th>Respuesta</th></tr>
+<tr><td>«Ese cliente nos compra muchísimo, no puede destruir valor.»</td><td>El volumen suma margen, pero si paga a 150 días el capital en la calle se lo come. Mostralo en su cascada de la ficha: el escalón de capital.</td></tr>
+<tr><td>«El WACC de 18 % es muy alto.»</td><td>Es lo que cuesta hoy un dólar inmovilizado con tamaño e iliquidez de DESAB, armado con datos de mercado del día. La pestaña Costo de capital permite cambiar los supuestos y ver el efecto.</td></tr>
+<tr><td>«Los días de proveedor no son iguales para todos.»</td><td>Cierto: se usa el promedio (≈ 185) porque el cliente no elige el proveedor. La primera prueba de robustez saca ese financiamiento y el ranking se sostiene en buena parte.</td></tr>
+<tr><td>«El cobro está mal calculado.»</td><td>Donde hay imputación se usa la real; FIFO sólo en ≈ 9 % del USD. La tercera prueba usa sólo cobro medido.</td></tr>
+<tr><td>«Si cobro el plazo, pierdo el cliente.»</td><td>La matriz muestra cuánto se puede ceder sin perder plata; ofrecé alternativas (cheque endosable, canje, menos plazo con descuento) en vez de bajar precio a ciegas.</td></tr>
+<tr><td>«¿Y si un año fue excepcional?»</td><td>La segunda prueba exige EVA positivo en EJ24, EJ25 y EJ26.</td></tr>
+<tr><td>«¿Es seguro que la app lea la base?»</td><td>Usuario de sólo lectura, una sola sentencia de lectura por pedido, sesión en modo READ ONLY. Para uso externo, clave y bloqueo por intentos.</td></tr>
+</table>
+
+<h2>11. Glosario</h2>
+<table>
+<tr><th style="width:26%">Término</th><th>Significado</th></tr>
+<tr><td>EVA</td><td>Valor económico agregado: resultado después de impuestos menos el costo del capital invertido (stock + cuentas a cobrar − proveedores) al WACC.</td></tr>
+<tr><td>WACC</td><td>Costo promedio ponderado del capital (deuda y patrimonio). EJ26: 18,29 % anual.</td></tr>
+<tr><td>Contribución</td><td>Lo que deja un cliente antes de asignarle costos fijos y costo de servir.</td></tr>
+<tr><td>Costo de servir</td><td>Logística, comercialización, créditos y administración asignados por actividad a cada cliente.</td></tr>
+<tr><td>Días de cobro (DSO)</td><td>Días promedio entre factura y cobro, ponderados por importe.</td></tr>
+<tr><td>Días de stock (DIO)</td><td>Días promedio entre compra y venta de cada producto (FIFO).</td></tr>
+<tr><td>Días de proveedores (DPO)</td><td>Días que DESAB tarda en pagar; ≈ 185 en promedio.</td></tr>
+<tr><td>FIFO</td><td>Primero entrado, primero salido: se supone que cada cobro cancela la factura más vieja.</td></tr>
+<tr><td>Rappel / NC de proveedor</td><td>Nota de crédito que el proveedor da por volumen o cumplimiento.</td></tr>
+<tr><td>PD</td><td>Probabilidad de incumplimiento asociada a la nota del cliente.</td></tr>
+<tr><td>Cuenta y orden</td><td>Venta que no pasa por el stock propio de DESAB.</td></tr>
+<tr><td>Punto de equilibrio</td><td>Ventas mensuales que cubren exactamente los costos fijos con la contribución media.</td></tr>
+<tr><td>EJ26</td><td>Ejercicio 1/7/2025 a 30/6/2026.</td></tr>
+<tr><td>DSB-año-número</td><td>Código correlativo de cada presupuesto emitido.</td></tr>
+</table>
+
+<div class="pie">JPR Consulting · Proyecto DESAB · Guía de uso de «Clientes DESAB» · 19/10/2026 · Documento interno. Cifras del análisis de mejores clientes: EJ26, datos al 13/10/2026; las pantallas de la app se recalculan en vivo y pueden diferir levemente.</div>
+</div></body></html>

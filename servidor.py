@@ -15,7 +15,7 @@ Reglas que respeta:
 
 Configuración (variables de entorno): DESAB_DB_HOST, DESAB_DB_PORT, DESAB_DB_NAME, DESAB_DB_USER, DESAB_DB_PASSWORD,
 DESAB_DIR_TRABAJO (carpeta del SQLite y de la foto de lo real), DESAB_APP_PUERTO (8790), DESAB_APP_HOST (127.0.0.1),
-DESAB_APP_CLAVE (clave de edición: cada persona entra con su nombre), DESAB_APP_CLAVE_LECTURA (sólo consulta).
+DESAB_ADMIN_USUARIO / DESAB_ADMIN_CLAVE (primer administrador; el ingreso es con usuario y clave propios, ver acceso/), DESAB_SIN_LOGIN (sólo PC de desarrollo).
 """
 from __future__ import annotations
 
@@ -47,6 +47,7 @@ from starlette.routing import Mount, Route
 from starlette.staticfiles import StaticFiles
 
 import nucleo as N  # noqa: E402
+import acceso  # noqa: E402  (ingreso con usuario y clave, permisos por módulo)
 from nucleo import AQUI, CFG, TRABAJO  # noqa: E402
 from ppto_servicio import (DBF, _con, _hist, _version, _guardar, _dotacion_real, real, actualizar, vista,  # noqa: E402,F401
                            detalle_entidad, control_version, _estado, _cache, _lock)
@@ -278,7 +279,7 @@ async def api_excel(request):
 
 
 # ------------------------------------------------------------------ módulos de la plataforma
-MODULOS = ["analisis", "direccion", "reporting", "tesoreria", "bancos", "granos", "drill"]
+MODULOS = ["acceso", "estados", "clientes", "consultoria", "analisis", "direccion", "reporting", "tesoreria", "bancos", "granos", "drill", "rentabilidad", "costo", "informes", "organizacion"]
 _rutas_mod, ESTADO_MODULOS = [], {}
 for _m in MODULOS:
     try:
@@ -298,8 +299,78 @@ for _m in MODULOS:
 VERSION_ARRANQUE = dt.datetime.now().strftime("%Y%m%d%H%M%S")   # los scripts se piden con esta marca: cada arranque invalida la caché
 
 
+VERSION_APP = os.environ.get("DESAB_VERSION") or ((AQUI / "VERSION").read_text().strip() if (AQUI / "VERSION").exists() else "desarrollo")
+
+
 async def api_plataforma(request):
-    return N.ok(modulos=ESTADO_MODULOS, usuario=N.usuario(request), edita=N.edita(request), demo=CFG["demo"], version=VERSION_ARRANQUE)
+    yo = acceso.yo(request)
+    return N.ok(modulos=ESTADO_MODULOS, usuario=yo["usuario"], nombre=yo["nombre"], perfil=yo["perfil"], permisos=yo["permisos"],
+                sin_login=yo["sin_login"], vendedor=yo["vendedor"], edita=N.edita(request), demo=CFG["demo"], version=VERSION_ARRANQUE, version_app=VERSION_APP)
+
+
+# ------------------------------------------------------------------ «Actualizar todo»: una sola orden relee el ERP para todos los módulos
+_todo = {"corriendo": False, "inicio": None, "fin": None, "usuario": None, "pasos": [], "paso": None}
+
+
+def _pasos_todo():
+    pasos = [("Estados financieros y Tablero Dirección", lambda u: __import__("estados").reconstruir(log=lambda t: _todo.update(paso=t))),
+             ("Presupuesto, análisis, Dirección y cierre", lambda u: actualizar(u))]
+    if ESTADO_MODULOS.get("tesoreria", {}).get("ok"):
+        pasos.append(("Tesorería", lambda u: __import__("tesoreria").servicio.actualizar(u)))
+    if ESTADO_MODULOS.get("clientes", {}).get("ok"):
+        pasos.append(("Clientes, costos y cotizador", lambda u: __import__("clientes").actualizar(log=lambda t: _todo.update(paso=t))))
+    return pasos
+
+
+def actualizar_todo(usuario="sistema"):
+    if _todo["corriendo"]:
+        return False
+    _todo.update(corriendo=True, inicio=dt.datetime.now().isoformat(timespec="seconds"), fin=None, usuario=usuario, pasos=[], paso=None)
+    try:
+        for nombre, fn in _pasos_todo():
+            t0 = time.time(); p = {"nombre": nombre, "estado": "corriendo", "segundos": None, "error": None}
+            _todo["pasos"].append(p)
+            try:
+                fn(usuario); p["estado"] = "ok"
+            except Exception as e:
+                traceback.print_exc(); p.update(estado="error", error=f"{type(e).__name__}: {e}")
+            p["segundos"] = round(time.time() - t0)
+        N.historial(usuario, "plataforma", "actualizar todo", json.dumps(_todo["pasos"], ensure_ascii=False))
+    finally:
+        _todo.update(corriendo=False, fin=dt.datetime.now().isoformat(timespec="seconds"), paso=None)
+    return True
+
+
+async def api_actualizar_todo(request):
+    if request.method == "GET":
+        return JSONResponse({"ok": True, **_todo})
+    if not N.edita(request):
+        return N.solo_lectura()
+    if _todo["corriendo"]:
+        return JSONResponse({"ok": True, "ya": True, **_todo})
+    threading.Thread(target=actualizar_todo, args=(N.usuario(request),), daemon=True).start()
+    return JSONResponse({"ok": True})
+
+
+def _programar_todo(hora: str):
+    """Con DESAB_ACTUALIZAR_TODO_HORA=HH:MM corre «Actualizar todo» de lunes a viernes a esa hora."""
+    hh, mm = (int(x) for x in hora.split(":"))
+    ahora = dt.datetime.now()
+    # si el servidor arranca después de la hora, la corrida de hoy no se dispara sola (la hace la instalación o el botón)
+    hecho = ahora.date() if (ahora.hour, ahora.minute) >= (hh, mm) else None
+    while True:
+        ahora = dt.datetime.now()
+        if ahora.weekday() < 5 and (ahora.hour, ahora.minute) >= (hh, mm) and hecho != ahora.date():
+            hecho = ahora.date()
+            try:
+                actualizar_todo("programado")
+            except Exception:
+                traceback.print_exc()
+        time.sleep(60)
+
+
+if os.environ.get("DESAB_ACTUALIZAR_TODO_HORA") and not any(a.startswith("--") for a in sys.argv[1:]):   # sólo el servidor, no la consola
+    threading.Thread(target=_programar_todo, args=(os.environ["DESAB_ACTUALIZAR_TODO_HORA"],), daemon=True).start()
 
 
 class SinCacheEstatica(BaseHTTPMiddleware):
@@ -318,6 +389,7 @@ app = Starlette(routes=[
     Route("/api/plataforma", api_plataforma),
     Route("/api/estado", api_estado),
     Route("/api/actualizar", api_actualizar, methods=["POST"]),
+    Route("/api/actualizar-todo", api_actualizar_todo, methods=["GET", "POST"]),
     Route("/api/nuevo", api_nuevo, methods=["POST"]),
     Route("/api/version/{vid:int}", api_version, methods=["GET", "POST"]),
     Route("/api/version/{vid:int}/{accion}", api_accion, methods=["POST"]),
@@ -330,7 +402,7 @@ app = Starlette(routes=[
     Route("/api/excel/{vid:int}", api_excel),
     *_rutas_mod,
     Mount("/static", StaticFiles(directory=AQUI / "static"), name="static"),
-], middleware=[Middleware(N.Clave), Middleware(SinCacheEstatica), Middleware(GZipMiddleware, minimum_size=2000)])
+], middleware=[Middleware(acceso.Acceso), Middleware(SinCacheEstatica), Middleware(GZipMiddleware, minimum_size=2000)])
 
 
 def preparar_inicial(usuario="sistema"):
@@ -354,6 +426,11 @@ def preparar_inicial(usuario="sistema"):
 
 
 if __name__ == "__main__":
+    if "--actualizar-todo" in sys.argv:
+        actualizar_todo("consola")
+        for p in _todo["pasos"]:
+            print(f"{p['nombre']}: {p['estado']} en {p['segundos']} s" + (f" · {p['error']}" if p["error"] else ""))
+        sys.exit(0 if all(p["estado"] == "ok" for p in _todo["pasos"]) else 1)
     if "--actualizar" in sys.argv:
         r = actualizar("consola")
         print(f"Real hasta {r['hasta']} (cerrado {r['cerrado']}) en {r['segundos']} s")
@@ -363,5 +440,5 @@ if __name__ == "__main__":
         print("Versiones iniciales creadas.")
         sys.exit(0)
     import uvicorn
-    print(f"DESAB · Gestión integral en http://localhost:{CFG['puerto']}" + ("  · protegida con clave" if CFG["clave"] else "  · SIN CLAVE: no la publiques"))
+    print(f"DESAB · Gestión integral {VERSION_APP} en http://localhost:{CFG['puerto']}" + ("  · SIN INGRESO (modo PC de desarrollo): no la publiques" if acceso.SIN_LOGIN else "  · ingreso con usuario y clave"))
     uvicorn.run(app, host=CFG["host"], port=CFG["puerto"], log_level="warning")

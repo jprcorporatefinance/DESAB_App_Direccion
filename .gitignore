@@ -9,3 +9,11 @@ datos/*.pdf
 datos/*.xlsx
 datos/*.sqlite-*
 datos/tesoreria*
+datos/costo/
+trabajo/
+dist/
+respaldos/
+entregables/
+certs/
+
+trabajo_dev/

@@ -33,6 +33,7 @@ CREATE TABLE IF NOT EXISTS historial(id INTEGER PRIMARY KEY AUTOINCREMENT, t TEX
 CREATE TABLE IF NOT EXISTS versiones(fecha TEXT PRIMARY KEY, t TEXT, resumen TEXT);
 CREATE TABLE IF NOT EXISTS migracion(origen TEXT PRIMARY KEY, t TEXT, detalle TEXT);
 CREATE TABLE IF NOT EXISTS resumen(sello TEXT PRIMARY KEY, t TEXT, data TEXT);
+CREATE TABLE IF NOT EXISTS caja_hist_fam(fecha TEXT, fam TEXT, neto_usd REAL, neto_ars REAL, t TEXT, PRIMARY KEY(fecha, fam));
 """
 TABLAS = ("fotos", "ajustes", "manuales", "reglas", "parametros", "historial", "versiones")
 
@@ -43,7 +44,11 @@ try:
     CAJA_MINIMA_USD = float(_C.CAJA_MINIMA)
 except Exception:  # pragma: no cover
     CAJA_MINIMA_USD = 2_950_000.0
-PARAMETROS_EXTRA = {"colchon_minimo_usd": CAJA_MINIMA_USD}
+# Planificador de caja: tasas de referencia (TNA, editables en Parámetros; son supuestos hasta que se carguen las vigentes),
+# desde cuándo leer la historia diaria y escala del riesgo (1 = el riesgo medido en la historia, sin recortes).
+PARAMETROS_EXTRA = {"colchon_minimo_usd": CAJA_MINIMA_USD, "tna_inversion": 0.30, "tna_financiamiento": 0.45,
+                    "historia_desde": "2022-01-01", "escala_riesgo": 1.0, "anticipacion_dias_habiles": 2,
+                    "directo_desde": "2024-07-01", "dias_tarjeta": 2, "cheques_pct_deposito": 0.16}
 
 _version = {"n": 0}          # sube con cada cambio: invalida el cache de la proyección
 _cache = {"clave": None, "res": None}
@@ -280,6 +285,20 @@ def actualizar(usuario="sistema"):
                   {"partidas": len(foto.get("partidas", [])), "segundos": foto["segundos"], "avisos": foto.get("avisos", [])},
                   "Foto del día tomada de la base")
         _estado.update(ultimo_error=None, ultima=_ahora())
+        try:   # el día anterior queda cargado en la historia de caja (el planificador se calibra con eso)
+            from . import historia
+            h = historia.actualizar()
+            if not h.get("ok"):
+                foto.setdefault("avisos", []).append("Historia de caja: " + h.get("error", ""))
+        except Exception:
+            traceback.print_exc()
+        try:   # lo real del cash flow directo (bancos y cajas por día) y las tablas de medios de pago
+            from . import directo
+            h = directo.actualizar()
+            if not h.get("ok"):
+                foto.setdefault("avisos", []).append("Cash flow directo: " + h.get("error", ""))
+        except Exception:
+            traceback.print_exc()
         try:
             resumen()   # queda guardado para Dirección y el cierre
         except Exception:

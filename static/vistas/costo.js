@@ -1,0 +1,209 @@
+/* Costo de ventas por kardex frente al contable: resumen histórico, apertura rubro → tipo → subtipo → producto → artículo →
+   ventas, el kardex de cada producto (cada compra, venta y ajuste con su promedio) y las fichas de factura, compra y asiento. */
+"use strict";
+(function () {
+  const { api, el, card, grafDiv, kpis, tabla, f, esc, seg, toast } = UI;
+  const M = x => x == null ? null : x * 1e6;                 // el resumen viene en M USD; los gráficos esperan USD
+  const usd = x => f.usd(x), pct = x => x == null ? "–" : f.P(x, 1), n0 = x => f.N(x, 0), n2 = x => f.N(x, 2);
+  const NOMBRE = { rubro: "Rubro", tipo: "Familia", subtipo: "Subfamilia", producto: "Producto", articulo: "Artículo" };
+  const fila = (...c) => { const d = el(`<div class="fila f${c.length}"></div>`); c.forEach(x => d.append(x)); return d; };
+  const aviso = (t, c = "info") => el(`<div class="aviso ${c}">${t}</div>`);
+  let RES = null, EJ = null;
+
+  async function resumen(refrescar) { if (!RES || refrescar) RES = await api("/api/costo/resumen"); return RES; }
+
+  // ---------------------------------------------------------------- fichas
+  async function fichaCompra(id) {
+    const v = ventana();
+    v.innerHTML = '<div class="cargando">Leyendo la compra en la base…</div>';
+    try {
+      const r = await api(`/api/costo/compra?id=${id}`); const c = r.cabecera || {};
+      v.innerHTML = "";
+      v.append(el(`<div><h3 style="margin:0 40px 4px 0">${esc(c.tipo || "")} ${esc(c.letra || "")} ${String(c.pv || 0).padStart(4, "0")}-${String(c.nro || 0).padStart(8, "0")} · ${esc(c.proveedor || "")}</h3>
+        <p class="t2" style="margin:0">Compra del ${f.fecha(c.fecha)}${c.vence ? " · vence " + f.fecha(c.vence) : ""} · ${c.cyo ? "liquidación de cuenta y orden" : "compra propia"} · total ${usd(c.total_usd)} (${n0(c.total_ars)} pesos, TC ${n2(c.tc)}) · cargó el usuario ${esc(c.usuario || "")}</p></div>`));
+      v.append(tabla([{ t: "#", k: "renglon" }, { t: "Artículo", k: "articulo" }, { t: "Descripción", k: "descripcion", x: 1 }, { t: "Cantidad", k: "cantidad", fmt: n2 }, { t: "Precio USD", k: "precio_usd", fmt: n2 }, { t: "Precio pesos", k: "precio_ars", fmt: n2 }, { t: "Neto USD", k: "neto_usd", fmt: n2 }, { t: "Neto pesos", k: "neto_ars", fmt: n2 }], r.renglones || []));
+      if ((r.asientos || []).length) { const p = el(`<p class="t2">Asientos que generó: ${r.asientos.map(a => `<a style="cursor:pointer;color:var(--accent-2)" data-a="${a.idasiento}">N.º ${a.nro} del ${f.fecha(a.fecha)}</a>`).join(" · ")}</p>`); p.querySelectorAll("a").forEach(a => a.onclick = () => UI.drill.ficha("asiento", a.dataset.a)); v.append(p); }
+    } catch (e) { v.innerHTML = `<div class="aviso err">${esc(e.message)}</div>`; }
+  }
+  function ventana() {
+    const velo = el(`<div class="dr-velo"><div class="dr-ventana ficha"><button class="dr-cerrar" title="Cerrar (Esc)">✕</button><div class="dr-cuerpo"></div></div></div>`);
+    document.body.append(velo);
+    const cerrar = () => { velo.remove(); document.removeEventListener("keydown", k); };
+    const k = e => { if (e.key === "Escape") cerrar(); };
+    velo.querySelector(".dr-cerrar").onclick = cerrar; velo.onclick = e => { if (e.target === velo) cerrar(); }; document.addEventListener("keydown", k);
+    return velo.querySelector(".dr-cuerpo");
+  }
+  const abrirOperacion = x => {
+    if (!x.idtr) return toast("Movimiento calculado: no tiene comprobante (inventario inicial o regularización).");
+    if (x.clase === "venta") return UI.drill.ficha("factura", x.idtr);
+    if (x.clase === "compra") return fichaCompra(x.idtr);
+    toast("Orden de producción N.º " + x.idtr + ": el detalle de materias primas está en el kardex de cada materia prima (MP).");
+  };
+
+  // ---------------------------------------------------------------- kardex de un producto
+  async function kardex(cont, clave, ej, titulo) {
+    cont.innerHTML = '<div class="cargando">Armando el kardex…</div>';
+    const r = await api(`/api/costo/kardex?clave=${encodeURIComponent(clave)}${ej ? "&ej=" + ej : ""}`);
+    cont.innerHTML = "";
+    const ini = r.inicial;
+    cont.append(el(`<div class="t2" style="margin:2px 0 8px">Kardex <b>${esc(r.producto || clave)}</b> (${esc(clave)}) · ${r.articulos.length} artículo(s): ${esc(r.articulos.slice(0, 6).join(" · "))}${r.articulos.length > 6 ? "…" : ""}${ini ? ` · saldo al inicio: ${n2(ini.stock)} unidades a ${n2(ini.promedio)} USD = ${usd(ini.valor)}` : ""}</div>`));
+    const g = grafDiv(); cont.append(g);
+    const xs = r.filas.map(x => x.fecha);
+    G.lineas(g, { x: xs, unidad: "u", series: [{ n: "Costo promedio (USD por unidad)", d: r.filas.map(x => x.promedio) }, { n: "Precio de cada compra", d: r.filas.map(x => x.precio), punteada: true }], xFmt: v => f.fecha(v),
+      nota: j => { const x = r.filas[j]; return `${x.linea} · ${x.tipo || ""} · ${x.contraparte || ""} · stock después ${n2(x.stock)}`; } });
+    cont.append(tabla([{ t: "Fecha", k: "fecha", fmt: f.fecha }, { t: "Movimiento", k: "linea", x: 1 }, { t: "Comprob.", k: "tipo" }, { t: "Proveedor / origen", k: "contraparte", x: 1 }, { t: "Artículo", k: "articulo", x: 1 }, { t: "Cond.", k: "condicion" },
+      { t: "Entra", k: "entrada", fmt: n2 }, { t: "Precio", k: "precio", fmt: n2 }, { t: "Valor que entra", k: "valor_entrada", fmt: n0 }, { t: "Sale", k: "salida", fmt: n2 }, { t: "Costo imputado", k: "costo", fmt: n0 },
+      { t: "Ajuste al costo", k: "ajuste", fmt: n0, signo: 1 }, { t: "Stock", k: "stock", fmt: n2 }, { t: "Valor del stock", k: "valor_stock", fmt: n0 }, { t: "Promedio", k: "promedio", fmt: n2 }],
+      r.filas.slice().reverse(), { alto: 520, clic: abrirOperacion }));
+    cont.append(el(`<p class="dr-ayuda">Cada fila es una operación del ERP, en orden. El promedio cambia sólo con las compras (y la producción de la planta); las ventas salen al promedio del momento. Tocá una compra o una venta para ver el comprobante.${r.recortado ? " Se muestran las últimas 4.000 operaciones." : ""}</p>`));
+  }
+
+  // ---------------------------------------------------------------- explorador
+  function explorador(cont, ej0) {
+    const pila = [{ nivel: "rubro", f: {}, titulo: "Todos los rubros" }];
+    let ej = ej0;
+    async function pintar() {
+      const s = pila[pila.length - 1];
+      cont.innerHTML = '<div class="cargando">Abriendo…</div>';
+      const migas = pila.map((p, i) => i < pila.length - 1 ? `<a data-i="${i}">${esc(p.titulo)}</a>` : `<b>${esc(p.titulo)}</b>`).join(" › ");
+      const cab = el(`<div><div class="dr-migas">${migas}</div><div class="dr-cab"><div><h3></h3><div class="dr-res"></div></div><div class="acc-ej"></div></div></div>`);
+      const ejs = (RES.filas || []).map(x => [String(x.ej), "EJ" + String(x.ej).slice(2)]);
+      cab.querySelector(".acc-ej").append(seg(ejs.slice(-8), String(ej), v => { ej = +v; pintar(); }));
+      cab.querySelectorAll(".dr-migas a").forEach(a => a.onclick = () => { pila.length = +a.dataset.i + 1; pintar(); });
+      try {
+        if (s.nivel === "kardex") { cont.innerHTML = ""; cont.append(cab); cab.querySelector("h3").textContent = s.titulo; const c = el("<div></div>"); cont.append(c); await kardex(c, s.clave, ej, s.titulo); return; }
+        if (s.nivel === "operaciones") {
+          const r = await api(`/api/costo/operaciones?ej=${ej}&art=${s.art}`);
+          cont.innerHTML = ""; cont.append(cab); cab.querySelector("h3").textContent = s.titulo;
+          cab.querySelector(".dr-res").innerHTML = `<span>EJ${String(ej).slice(2)} · ${r.n} renglones de venta</span><span>Venta <b>${usd(r.venta)}</b></span><span>Costo kardex <b>${usd(r.costo)}</b> (${pct(1 - r.costo / r.venta)} de margen)</span><span>Costo del sistema ${usd(r.costo_erp)} (${pct(1 - r.costo_erp / r.venta)})</span>`;
+          const b = el(`<button class="btn chico pri" style="margin:4px 0 10px">Ver el kardex del producto (cómo se formó el costo)</button>`);
+          b.onclick = () => { pila.push({ nivel: "kardex", clave: r.clave, titulo: "Kardex · " + s.titulo }); pintar(); }; cont.append(b);
+          cont.append(tabla([{ t: "Fecha", k: "fecha", fmt: f.fecha }, { t: "Comprobante", k: "comprobante" }, { t: "Cliente", k: "cliente", x: 1 }, { t: "Condición", k: "condicion" }, { t: "Cantidad", k: "cant", fmt: n2 },
+            { t: "Precio", k: "precio", fmt: n2 }, { t: "Venta USD", k: "venta", fmt: n0 }, { t: "Costo unit. kardex", k: "costo_unit", fmt: n2 }, { t: "Costo kardex", k: "costo", fmt: n0 },
+            { t: "Costo del sistema", k: "costo_erp", fmt: n0 }, { t: "Margen kardex", k: "margen", fmt: n0, signo: 1 }], r.filas.slice().reverse(), { alto: 520, clic: x => UI.drill.ficha("factura", x.idtr) }));
+          cont.append(el(`<p class="dr-ayuda">Costo unitario del kardex = promedio ponderado del producto al momento de la venta. Tocá una venta para ver la factura con todos sus renglones y asientos.</p>`));
+          return;
+        }
+        const q = Object.entries(s.f).map(([k, v]) => `&${k}=${encodeURIComponent(v)}`).join("");
+        const r = await api(`/api/costo/nivel?ej=${ej}&nivel=${s.nivel}${q}`);
+        cont.innerHTML = ""; cont.append(cab);
+        cab.querySelector("h3").textContent = `${s.titulo} · por ${NOMBRE[s.nivel].toLowerCase()}`;
+        cab.querySelector(".dr-res").innerHTML = `<span>EJ${String(ej).slice(2)}</span><span>Venta <b>${usd(r.ventas)}</b></span><span>Costo kardex <b>${usd(r.costo)}</b> · margen ${pct(r.margen_pct)}</span><span>Costo del sistema ${usd(r.costo_erp)} · margen ${pct(1 - r.costo_erp / r.ventas)}</span>`;
+        const top = r.items.slice(0, 18);
+        const g = grafDiv(); cont.append(g);
+        G.barras(g, { cats: top.map(x => x.n), unidad: "M", horizontal: true, series: [{ n: "Venta", d: top.map(x => x.ventas) }, { n: "Costo kardex", d: top.map(x => x.costo) }, { n: "Costo del sistema", d: top.map(x => x.costo_erp) }],
+          nota: j => `Margen kardex ${pct(top[j].margen_pct)} · del sistema ${pct(top[j].margen_erp_pct)} · ${n0(top[j].ops)} comprobantes. Tocá para abrir.`, alClic: i => abrir(top[i]), extra: { grid: { left: 200 } } });
+        g.style.height = Math.max(260, 26 * top.length + 60) + "px";
+        const abrir = x => { const nx = { titulo: x.n };
+          if (r.siguiente === "operaciones") Object.assign(nx, { nivel: "operaciones", art: x.art });
+          else Object.assign(nx, { nivel: r.siguiente, f: { ...s.f, [s.nivel]: x.n } });
+          pila.push(nx); pintar(); };
+        cont.append(tabla([{ t: NOMBRE[s.nivel], k: "n", x: 1 }, { t: "Venta", k: "ventas", fmt: usd }, { t: "Costo kardex", k: "costo", fmt: usd }, { t: "Margen kardex", k: "margen", fmt: usd, signo: 1 }, { t: "% kardex", k: "margen_pct", fmt: pct },
+          { t: "Costo del sistema", k: "costo_erp", fmt: usd }, { t: "% sistema", k: "margen_erp_pct", fmt: pct }, { t: "Cantidad", k: "cant", fmt: n0 }, { t: "Comprobantes", k: "ops", fmt: n0 }], r.items, { clic: abrir, barras: ["ventas"], alto: 460 }));
+      } catch (e) { cont.innerHTML = ""; cont.append(cab); cont.append(aviso(esc(e.message), "err")); }
+    }
+    pintar();
+    return { ej: v => { ej = v; pila.length = 1; pintar(); } };
+  }
+
+  // ---------------------------------------------------------------- líneas de ajuste y contable
+  async function abrirLinea(ej, nombre) {
+    const v = ventana(); v.innerHTML = '<div class="cargando">Buscando las operaciones…</div>';
+    const r = await api(`/api/costo/linea?ej=${ej}&linea=${encodeURIComponent(nombre)}`);
+    v.innerHTML = `<h3 style="margin:0 40px 6px 0">${esc(nombre)} · EJ${String(ej).slice(2)} · ${usd(r.total)}</h3><p class="t2">${EXPLICA[nombre] || ""}</p>`;
+    v.append(tabla([{ t: "Fecha", k: "fecha", fmt: f.fecha }, { t: "Comprob.", k: "tipo" }, { t: "Producto", k: "producto", x: 1 }, { t: "Artículo", k: "articulo", x: 1 }, { t: "Origen", k: "contraparte", x: 1 }, { t: "Cantidad", k: "cant", fmt: n2 }, { t: "Importe al costo", k: "importe", fmt: n0, signo: 1 }],
+      r.filas, { alto: 560, clic: abrirOperacion }));
+  }
+  const EXPLICA = {
+    "Ajuste por venta anticipada": "Se vendió antes de que llegara la factura del proveedor: la venta salió al promedio vigente y, cuando llegó la compra, la diferencia con el precio real se imputó acá.",
+    "Diferencia en devoluciones a proveedor": "Las devoluciones y notas de crédito con cantidad salen al promedio; la diferencia con el importe de la nota va acá.",
+    "Ajuste de precio de compra (al costo)": "Notas de crédito o débito de compra sin cantidad, cuando ya no quedaba stock al que imputarlas.",
+    "Mermas y ajustes de stock": "Roturas y diferencias de inventario cargadas en el ERP (AS+, AS−, AJ+, AJ−), valuadas al promedio.",
+    "Devoluciones de clientes": "Notas de crédito de venta con cantidad: la mercadería vuelve al stock al promedio del momento.",
+    "Costo de ventas": "Cantidad facturada × costo promedio del producto en la fecha de la factura.",
+  };
+  async function abrirContable(ej) {
+    const v = ventana(); v.innerHTML = '<div class="cargando">Leyendo la contabilidad…</div>';
+    const r = await api(`/api/costo/contable?ej=${ej}`);
+    v.innerHTML = `<h3 style="margin:0 40px 6px 0">Costo contable de insumos · EJ${String(ej).slice(2)} · ${usd(r.total)}</h3><p class="t2">Cuentas de costo (510101 a 510104, 510112 y 510910), USD según el importe en dólares de cada renglón del asiento. Tocá una cuenta para ver sus asientos.</p>`;
+    v.append(tabla([{ t: "Cuenta", k: "n", x: 1 }, { t: "USD", k: "usd", fmt: n0, signo: 1 }], r.items, { clic: async x => {
+      const w = ventana(); w.innerHTML = '<div class="cargando">Leyendo asientos…</div>';
+      const a = await api(`/api/costo/contable?ej=${ej}&cuenta=${x.cuenta}`);
+      w.innerHTML = `<h3 style="margin:0 40px 6px 0">${esc(x.n)} · EJ${String(ej).slice(2)}</h3><p class="t2">${a.n} renglones${a.limite ? " (los 1.500 más grandes)" : ""} · ${usd(a.total)}. Tocá un renglón para ver el asiento completo y su comprobante.</p>`;
+      w.append(tabla([{ t: "Fecha", k: "fecha", fmt: f.fecha }, { t: "Asiento", k: "nro" }, { t: "Cuenta", k: "cuenta", x: 1 }, { t: "Concepto", k: "concepto", x: 1 }, { t: "USD", k: "usd", fmt: n0, signo: 1 }, { t: "Pesos", k: "ars", fmt: n0, signo: 1 }, { t: "Usuario", k: "usuario" }],
+        a.filas, { alto: 560, clic: y => UI.drill.ficha("asiento", y.idasiento) })); } }));
+  }
+
+  // ================================================================ pantalla principal
+  UI.vista({ id: "costo-kardex", grupo: "Análisis", modulo: "costo", titulo: "Costo de ventas por kardex", sub: "Costo promedio ponderado operación por operación frente al costo contable, de EJ13 a hoy", icono: "tabla", filtros: [],
+    render: async root => {
+      const R = await resumen();
+      const fs = R.filas.filter(x => !x.abierto); const ult = fs[fs.length - 1];
+      try { const q = +sessionStorage.getItem("costo.ej"); if (q) { EJ = q; sessionStorage.removeItem("costo.ej"); } } catch (_) {}
+      EJ = EJ || ult.ej;
+      const sel = R.filas.find(x => x.ej === EJ) || ult;
+      root.insertAdjacentHTML("beforeend", kpis([
+        { l: `Venta de insumos EJ${String(sel.ej).slice(2)}`, v: usd(M(sel.ventas_kardex)), s: `contable ${usd(M(sel.ventas_contables))}` },
+        { l: "Costo por kardex", v: usd(M(sel.costo_kardex)), s: `margen ${pct(sel.margen_kardex)}` },
+        { l: "Costo contable", v: usd(M(sel.costo_contable)), s: `margen ${pct(sel.margen_contable)}` },
+        { l: "Diferencia kardex − contable", v: usd(M(sel.diferencia)), s: sel.diferencia > 0 ? "el kardex da más costo" : "el kardex da menos costo", tono: Math.abs(sel.diferencia) > 2 ? "neg" : "" },
+        { l: "Costo que graba el sistema", v: usd(M(sel.costo_sistema)), s: `margen ${pct(sel.margen_sistema)} (costo de lista)` },
+        { l: "Stock al cierre", v: usd(M(sel.stock_kardex_ajustado)), s: `contable ${usd(M(sel.inventario_contable_usd))} · sistema ${usd(M(sel.stock_sistema))}` }]));
+      const bot = el(`<div style="display:flex;gap:8px;align-items:center;margin:0 0 10px"><span class="t2" style="font-size:12px">Datos del ERP hasta ${f.fecha(R.hasta)} · ${n0(R.eventos)} operaciones en el kardex${R.estado.corriendo ? " · recalculando: " + esc(R.estado.paso) : ""}${R.estado.error ? " · error: " + esc(R.estado.error) : ""}</span></div>`);
+      const btn = el('<button class="btn chico">Recalcular desde el ERP</button>');
+      btn.onclick = async () => { btn.disabled = true; try { await api("/api/costo/recalcular", { method: "POST", body: {} }); toast("Leyendo el ERP y recalculando (2 a 4 minutos)…");
+        const esp = async () => { const e = (await api("/api/costo/estado")).estado; if (e.corriendo) return setTimeout(esp, 3000); RES = null; toast(e.error ? "Error: " + e.error : "Kardex recalculado"); UI.rutear(); }; setTimeout(esp, 3000); } catch (e) { toast(e.message); btn.disabled = false; } };
+      bot.append(btn); root.append(bot);
+
+      // historia
+      const g1 = grafDiv(), g2 = grafDiv();
+      const cats = R.filas.map(x => "EJ" + String(x.ej).slice(2) + (x.abierto ? "*" : ""));
+      root.append(fila(card("Margen de insumos: tres maneras de medir el costo", "Kardex (promedio ponderado de lo comprado), contable (asientos) y el costo de lista que graba el sistema en cada factura. Tocá un año para verlo abajo.", g1),
+        card("Costo de ventas: kardex contra contable", "M USD por ejercicio. La diferencia entre las barras es lo que cambia el resultado si el costo se determina por las operaciones.", g2)));
+      G.lineas(g1, { x: cats, unidad: "%", series: [{ n: "Kardex", d: R.filas.map(x => x.margen_kardex) }, { n: "Contable", d: R.filas.map(x => x.margen_contable) }, { n: "Costo del sistema", d: R.filas.map(x => x.margen_sistema), punteada: true }],
+        alClic: i => { EJ = R.filas[i].ej; UI.rutear(); } });
+      G.barras(g2, { cats, unidad: "M", series: [{ n: "Costo kardex", d: R.filas.map(x => M(x.costo_kardex)) }, { n: "Costo contable", d: R.filas.map(x => M(x.costo_contable)) }],
+        nota: j => `Diferencia ${usd(M(R.filas[j].diferencia))}`, alClic: i => { EJ = R.filas[i].ej; UI.rutear(); } });
+
+      // tabla histórica
+      const filasT = R.filas.map(x => ({ ...x, n: "EJ" + String(x.ej).slice(2) + (x.abierto ? " (abierto)" : ""), v: M(x.ventas_kardex), cc: M(x.costo_contable), ck: M(x.costo_kardex), d: M(x.diferencia),
+        cv: M(x.lineas["Costo de ventas"] + x.lineas["Devoluciones de clientes"]), aj: M(x.lineas["Ajuste por venta anticipada"] + x.lineas["Diferencia en devoluciones a proveedor"] + x.lineas["Ajuste de precio de compra (al costo)"] + (x.lineas["Residuos al vaciar el stock"] || 0)),
+        me: M(x.lineas["Mermas y ajustes de stock"]), sk: M(x.stock_kardex_ajustado), ic: M(x.inventario_contable_usd), ss: M(x.stock_sistema), rg: M(x.regularizado_ej) }));
+      root.append(card("Estado comparado por ejercicio", "Costo kardex = costo de lo vendido + ajustes de compras + mermas. Tocá un año para abrirlo.", tabla([
+        { t: "Ejercicio", k: "n" }, { t: "Venta", k: "v", fmt: usd }, { t: "Costo contable", k: "cc", fmt: usd }, { t: "Margen contable", k: "margen_contable", fmt: pct },
+        { t: "Costo kardex", k: "ck", fmt: usd }, { t: "de lo vendido", k: "cv", fmt: usd }, { t: "ajustes de compras", k: "aj", fmt: usd, signo: 1 }, { t: "mermas", k: "me", fmt: usd },
+        { t: "Margen kardex", k: "margen_kardex", fmt: pct }, { t: "Diferencia", k: "d", fmt: usd, signo: 1 }, { t: "Margen del sistema", k: "margen_sistema", fmt: pct },
+        { t: "Stock kardex", k: "sk", fmt: usd }, { t: "Inventario contable", k: "ic", fmt: usd }, { t: "Stock del sistema", k: "ss", fmt: usd }, { t: "Vendido sin compra en el código", k: "rg", fmt: usd }],
+        filasT, { clic: x => { EJ = x.ej; UI.rutear(); }, tot: x => x.ej === EJ })));
+
+      // composición del año elegido
+      const lin = Object.entries(sel.lineas).filter(([, v]) => Math.abs(v) > 0.0005);
+      const g3 = grafDiv();
+      const cajaL = card(`EJ${String(sel.ej).slice(2)}: de qué se compone el costo por kardex`, "Tocá una barra para ver las operaciones que la forman.", g3, { acc: '<button class="btn chico" id="verContable">Ver el costo contable por cuenta</button>' });
+      g3.style.height = "400px";
+      G.cascada(g3, [...lin.map(([n, v]) => ({ n, v: M(v), nota: EXPLICA[n] || "" })), { n: "Costo por kardex", v: M(sel.costo_kardex), total: true }], { unidad: "M", alClic: (i, p) => { if (!p.total) abrirLinea(sel.ej, p.n); }, extra: { grid: { left: 60, bottom: 110 }, xAxis: { axisLabel: { rotate: 28, width: 170, overflow: "truncate" } } } });
+      root.append(cajaL);
+      cajaL.querySelector("#verContable").onclick = () => abrirContable(sel.ej);
+
+      // explorador
+      const cx = el("<div></div>");
+      root.append(card("Apertura del costo: rubro → familia → subfamilia → producto → artículo → ventas → kardex", "Venta, costo por kardex y costo del sistema de cada nivel. Tocá una barra o una fila para bajar; en el último nivel cada venta abre su factura y el kardex muestra cómo se formó el costo.", cx));
+      explorador(cx, sel.ej);
+
+      // calidad del dato y método
+      const cq = el('<div class="cargando">Revisando…</div>');
+      root.append(card("Cómo se calcula y qué excepciones tiene", "Reglas del kardex y los casos en que los datos del ERP obligan a una decisión.", cq));
+      try {
+        const c = await api("/api/costo/calidad"); cq.className = "";
+        cq.innerHTML = `<ul class="t2" style="line-height:1.6;margin:0 0 10px">
+          <li><b>Unidad de cálculo:</b> producto y unidad de medida, para toda la empresa (un mismo producto en distintos envases comparte kardex, porque las cantidades vienen en litros o kilos). Las transferencias entre depósitos no cambian el costo.</li>
+          <li><b>Compras:</b> facturas, notas de crédito y débito por artículo, y liquidaciones de cuenta y orden (la compra de lo que se vendió por cuenta del proveedor). Arranca el 1/7/2012 con el stock y el costo del primer cierre mensual del sistema.</li>
+          <li><b>Graneles:</b> urea, fosfatos y demás materias primas de distintos proveedores comparten silo: un kardex por materia prima (${Object.keys(c.agrupaciones).length} grupos).</li>
+          <li><b>Planta de mezclas:</b> cada orden consume sus materias primas al promedio y el producto entra con ese costo. Las órdenes se escalan a lo vendido en el año (la planta fabrica contra pedido) y se descuenta lo rechazado.</li>
+          <li><b>Alfalfa:</b> se compra pura y se vende peleteada; los kilos puros se llevan a vendibles con el rendimiento de cada variedad (${Object.entries(c.rendimientos).map(([k, v]) => `${esc(k.replace("ALF ", ""))} ${n2(v)}`).join(", ")}).</li>
+          <li><b>Vendido sin compra en el mismo código:</b> si un producto queda negativo dos cierres seguidos, se vendió algo que se compró con otro código; el faltante se regulariza sin tocar el costo y el stock se informa neto de esas partidas.</li></ul>`;
+        cq.append(el("<h4 style='margin:6px 0'>Productos con stock negativo hoy (vendidos sin compra registrada suficiente)</h4>"));
+        cq.append(tabla([{ t: "Clave", k: "clave" }, { t: "Producto", k: "producto", x: 1 }, { t: "Rubro", k: "rubro" }, { t: "Unidades", k: "stock", fmt: n0 }, { t: "Valor", k: "valor", fmt: usd }], c.negativos, { alto: 300, clic: x => { const v = ventana(); kardex(v, x.clave, null, x.producto); } }));
+      } catch (e) { cq.innerHTML = `<div class="aviso err">${esc(e.message)}</div>`; }
+    } });
+})();

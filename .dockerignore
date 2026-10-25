@@ -1,6 +1,16 @@
 .git
 .env
+.env.*
 **/__pycache__
 datos/*
 !datos/categoria_cuentas.json
+trabajo
+dist
+respaldos
 *.tar.gz
+*.zip
+entregables
+certs
+Caddyfile
+
+trabajo_dev/

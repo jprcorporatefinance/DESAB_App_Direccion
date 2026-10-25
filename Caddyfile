@@ -1,0 +1,10 @@
+# HTTPS interno para DESAB · Gestión integral (perfil «https» de docker compose).
+# Si Sistemas tiene un certificado de la empresa para el nombre, dejá certs/cert.pem y certs/key.pem y cambiá
+# «tls internal» por «tls /certs/cert.pem /certs/key.pem». Con «tls internal», Caddy crea su propia autoridad: hay que
+# instalar trabajo/caddy/caddy/pki/authorities/local/root.crt como confiable en las PC (por GPO) para que no avise.
+{$DESAB_DOMINIO} {
+	tls internal
+	encode gzip
+	reverse_proxy desab-gestion:8790
+	header Strict-Transport-Security "max-age=31536000"
+}

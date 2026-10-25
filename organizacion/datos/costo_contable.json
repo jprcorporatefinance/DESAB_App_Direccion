@@ -1,0 +1,548 @@
+{
+"2026-09": {
+"leido": "2026-10-24T14:20",
+"fuente": "ERP (réplica de sólo lectura): asientos de septiembre 2026, cuentas de sueldos, contribuciones, honorarios de directores y prepaga",
+"filas": [
+{
+"cta": "5.1.01.06.001.002",
+"des": "SUELDOS COMERCIALIZACION RUFINO",
+"ars": 19657727.0,
+"usd": 12958.0
+},
+{
+"cta": "5.1.01.06.001.004",
+"des": "SUELDOS COMERCIALIZACION VENADO",
+"ars": 12930514.0,
+"usd": 8524.0
+},
+{
+"cta": "5.1.01.06.001.005",
+"des": "SUELDOS COMERCIALIZACION CANARIAS",
+"ars": 14471095.0,
+"usd": 9539.0
+},
+{
+"cta": "5.1.01.06.001.006",
+"des": "SUELDOS COMERCIALIZACION TEODELINA",
+"ars": 9408837.0,
+"usd": 6202.0
+},
+{
+"cta": "5.1.01.06.001.007",
+"des": "SUELDOS COMERCIALIZACION MARCOS JUAREZ",
+"ars": 19203602.0,
+"usd": 12659.0
+},
+{
+"cta": "5.1.01.06.001.012",
+"des": "SUELDOS COMERCIALIZACIÓN PTAS OESTE",
+"ars": 6546959.0,
+"usd": 4316.0
+},
+{
+"cta": "5.1.01.06.001.013",
+"des": "SUELDOS COMERCIALIZACION CF",
+"ars": 5847409.0,
+"usd": 3855.0
+},
+{
+"cta": "5.1.01.06.001.016",
+"des": "SUELDOS COMERCIALIZACION PTAS NORTE",
+"ars": 9827620.0,
+"usd": 6478.0
+},
+{
+"cta": "5.1.01.06.001.019",
+"des": "SUELDOS COMERCIALIZACION TEO CENTRO",
+"ars": 5827980.0,
+"usd": 3842.0
+},
+{
+"cta": "5.1.01.06.001.021",
+"des": "SUELDOS COMERCIALIZACION GRAL VILLEGAS SUR",
+"ars": 2489004.0,
+"usd": 1641.0
+},
+{
+"cta": "5.1.01.06.001.022",
+"des": "SUELDOS COMERCIALIZACION GRAL VILLEGAS OESTE",
+"ars": 3303626.0,
+"usd": 2178.0
+},
+{
+"cta": "5.1.01.06.001.024",
+"des": "SUELDOS COMERCIALIZACION PIEDRITAS ESTE",
+"ars": 2544620.0,
+"usd": 1677.0
+},
+{
+"cta": "5.1.01.06.001.025",
+"des": "SUELDOS COMERCIALIZACION PTAS CHARLONE",
+"ars": 3455596.0,
+"usd": 2278.0
+},
+{
+"cta": "5.1.01.06.001.026",
+"des": "SUELDOS COMERCIALIZACION VILLA DOLORES",
+"ars": 6458015.0,
+"usd": 4257.0
+},
+{
+"cta": "5.1.01.06.001.027",
+"des": "SUELDOS COMERCIALIZACION PIEDRITAS II",
+"ars": 3095933.0,
+"usd": 2041.0
+},
+{
+"cta": "5.1.01.06.003.002",
+"des": "CONTRIBUCIONES SOCIALES COMERCIALIZACION RUFINO",
+"ars": 5204979.0,
+"usd": 3431.0
+},
+{
+"cta": "5.1.01.06.003.004",
+"des": "CONTRIBUCIONES SOCIALES COMERCIALIZACION VENADO",
+"ars": 3585773.0,
+"usd": 2364.0
+},
+{
+"cta": "5.1.01.06.003.005",
+"des": "CONTRIBUCIONES SOCIALES COMERCIALIZACION CANARIAS",
+"ars": 4007579.0,
+"usd": 2642.0
+},
+{
+"cta": "5.1.01.06.003.006",
+"des": "CONTRIBUCIONES SOCIALES COMERCIALIZACION TEODELINA",
+"ars": 2584576.0,
+"usd": 1704.0
+},
+{
+"cta": "5.1.01.06.003.007",
+"des": "CONTRIBUCIONES SOCIALES COMERCIALIZACION MARCOS JUAREZ",
+"ars": 5729502.0,
+"usd": 3777.0
+},
+{
+"cta": "5.1.01.06.003.012",
+"des": "CONTRIBUCIONES SOCIALES COMERCIALIZACION PTAS OESTE",
+"ars": 1797416.0,
+"usd": 1185.0
+},
+{
+"cta": "5.1.01.06.003.013",
+"des": "CONTRIBUCIONES SOCIALES COMERCIALIZACION CF",
+"ars": 1605460.0,
+"usd": 1058.0
+},
+{
+"cta": "5.1.01.06.003.016",
+"des": "CONTRIBUCIONES SOCIALES COMERCIALIZACION PTAS NORTE",
+"ars": 2697629.0,
+"usd": 1778.0
+},
+{
+"cta": "5.1.01.06.003.019",
+"des": "CONTRIBUCIONES SOCIALES COMERCIALIZACION TEO CENTRO",
+"ars": 1600128.0,
+"usd": 1055.0
+},
+{
+"cta": "5.1.01.06.003.020",
+"des": "CONTRIBUCIONES SOCIALES COMERCIALIZACION GRAL VILLEGAS ESTE",
+"ars": 907445.0,
+"usd": 598.0
+},
+{
+"cta": "5.1.01.06.003.021",
+"des": "CONTRIBUCIONES SOCIALES COMERCIALIZACION GRAL VILLEGAS SUR",
+"ars": 721661.0,
+"usd": 476.0
+},
+{
+"cta": "5.1.01.06.003.024",
+"des": "CONTRIBUCIONES SOCIALES COMERCIALIZACION PIEDRITAS ESTE",
+"ars": 699174.0,
+"usd": 461.0
+},
+{
+"cta": "5.1.01.06.003.025",
+"des": "CONTRIBUCIONES SOCIALES COMERCIALIZACION PTAS CHARLONE",
+"ars": 949146.0,
+"usd": 626.0
+},
+{
+"cta": "5.1.01.06.003.027",
+"des": "CONTRIBUCIONES SOCIALES COMERCIALIZACION VILLA DOLORES",
+"ars": 1773940.0,
+"usd": 1169.0
+},
+{
+"cta": "5.1.01.06.003.028",
+"des": "CONTRIBUCIONES SOCIALES COMERCIALIZACION PIEDRITAS II",
+"ars": 850454.0,
+"usd": 561.0
+},
+{
+"cta": "5.1.01.06.200.001",
+"des": "SUELDOS REGION II",
+"ars": 10224859.0,
+"usd": 6740.0
+},
+{
+"cta": "5.1.01.06.200.002",
+"des": "CONTRIBUCIONES REGION II",
+"ars": 2806632.0,
+"usd": 1850.0
+},
+{
+"cta": "5.1.02.02.004.001",
+"des": "SUELDOS ADMINISTRACION COMODITTIES",
+"ars": 21538923.0,
+"usd": 14198.0
+},
+{
+"cta": "5.1.02.02.004.003",
+"des": "CONTRIBUCIONES SOCIALES ADM.COMODITTIES",
+"ars": 6063107.0,
+"usd": 3997.0
+},
+{
+"cta": "5.1.02.02.004.061",
+"des": "SUELDOS COMERCIALIZACION COMODITIES",
+"ars": 4143690.0,
+"usd": 2732.0
+},
+{
+"cta": "5.1.02.02.004.062",
+"des": "CONTRIBUCIONES SOCIALES COMERCIALIZACION COMODITIES",
+"ars": 1137959.0,
+"usd": 750.0
+},
+{
+"cta": "5.1.04.02.000.001",
+"des": "SUELDOS DIRECCION COMERCIAL R.B.",
+"ars": 7030814.0,
+"usd": 4635.0
+},
+{
+"cta": "5.1.04.02.000.002",
+"des": "CONTRIBUCION DIRECCION COMERCIAL R.B.",
+"ars": 75480.0,
+"usd": 50.0
+},
+{
+"cta": "5.1.04.02.000.003",
+"des": "HONORARIOS DIRECTORES DIRECCION COMERCIAL R.B.",
+"ars": 10144479.0,
+"usd": 6687.0
+},
+{
+"cta": "5.1.04.02.000.019",
+"des": "PLAN PREPAGA R.B",
+"ars": 1390646.0,
+"usd": 917.0
+},
+{
+"cta": "5.1.04.03.000.001",
+"des": "SUELDOS DIRECCION COMERCIAL N.S.",
+"ars": 7030814.0,
+"usd": 4635.0
+},
+{
+"cta": "5.1.04.03.000.002",
+"des": "CONTRIBUCION DIRECCION COMERCIAL N.S.",
+"ars": 75480.0,
+"usd": 50.0
+},
+{
+"cta": "5.1.04.03.000.003",
+"des": "HONORARIOS DIRECTORES DIRECCION COMERCIAL N.S.",
+"ars": 10144479.0,
+"usd": 6687.0
+},
+{
+"cta": "5.1.04.03.000.021",
+"des": "PLAN PREPAGA N.S.",
+"ars": 1390646.0,
+"usd": 917.0
+},
+{
+"cta": "5.1.04.04.000.001",
+"des": "SUELDOS GERENCIA GENERAL",
+"ars": 16890915.0,
+"usd": 11134.0
+},
+{
+"cta": "5.1.04.04.000.002",
+"des": "CARGAS SOCIALES GERENCIA GENERAL",
+"ars": 4635797.0,
+"usd": 3056.0
+},
+{
+"cta": "5.1.05.00.001.001",
+"des": "SUELDOS ADMINISTRACION",
+"ars": 2782831.0,
+"usd": 1834.0
+},
+{
+"cta": "5.1.05.00.001.002",
+"des": "CONTRIBUCIONES SOCIALES ADMINISTRACION",
+"ars": 764539.0,
+"usd": 504.0
+},
+{
+"cta": "5.1.05.00.002.001",
+"des": "SUELDOS MARKETING",
+"ars": 19010729.0,
+"usd": 12532.0
+},
+{
+"cta": "5.1.05.00.002.002",
+"des": "CONTRIBUCIONES SOCIALES MARKETING",
+"ars": 5445704.0,
+"usd": 3590.0
+},
+{
+"cta": "5.1.05.00.003.001",
+"des": "SUELDOS SFC- TESORERIA",
+"ars": 11645364.0,
+"usd": 7677.0
+},
+{
+"cta": "5.1.05.00.003.002",
+"des": "CONTRIBUCIONES SOCIALES SFC- TESORERIA",
+"ars": 3300037.0,
+"usd": 2175.0
+},
+{
+"cta": "5.1.05.00.005.001",
+"des": "SUELDOS SFC CUENTAS CORRIENTES",
+"ars": 46635033.0,
+"usd": 30742.0
+},
+{
+"cta": "5.1.05.00.005.002",
+"des": "CONTRIBUCIONES SOCIALES SFC CUENTAS CORRIENTES",
+"ars": 13298040.0,
+"usd": 8765.0
+},
+{
+"cta": "5.1.05.00.006.001",
+"des": "SUELDOS RRHH",
+"ars": 10461868.0,
+"usd": 6896.0
+},
+{
+"cta": "5.1.05.00.006.002",
+"des": "CONTRIBUCIONES SOCIALES RRHH",
+"ars": 2872596.0,
+"usd": 1894.0
+},
+{
+"cta": "5.1.05.00.010.001",
+"des": "SUELDOS COMPRAS",
+"ars": 22822994.0,
+"usd": 15045.0
+},
+{
+"cta": "5.1.05.00.010.002",
+"des": "CONTRIBUCIONES SOCIALES COMPRAS",
+"ars": 5565521.0,
+"usd": 3669.0
+},
+{
+"cta": "5.1.05.00.013.001",
+"des": "SUELDOS MAESTRANZA CENTRALIZADO",
+"ars": 4322034.0,
+"usd": 2849.0
+},
+{
+"cta": "5.1.05.00.013.002",
+"des": "CONTRIBUCIONES SOCIALES MAESTRANZA CENTRALIZADO",
+"ars": 1294321.0,
+"usd": 853.0
+},
+{
+"cta": "5.1.06.05.001.005",
+"des": "SUELDOS SOPORTE INFRAESTRUCT. 1º NIV.OPERACIONES T.I.C.",
+"ars": 9351911.0,
+"usd": 6165.0
+},
+{
+"cta": "5.1.06.05.001.015",
+"des": "CONTRIB. SOC SOPORTE INFRAESTRUCT. 1º NIV.OPERACIONES T.I.C.",
+"ars": 2567094.0,
+"usd": 1692.0
+},
+{
+"cta": "5.1.08.01.001.001",
+"des": "SUELDOS LOG ABASTECIMIENTO",
+"ars": 17206980.0,
+"usd": 11343.0
+},
+{
+"cta": "5.1.08.01.001.002",
+"des": "SUELDOS CP FERTLIZANTES GRAL VILLEGAS",
+"ars": -573678.0,
+"usd": -378.0
+},
+{
+"cta": "5.1.08.01.001.003",
+"des": "SUELDOS CD GRAL VILLEGAS",
+"ars": 22415412.0,
+"usd": 14776.0
+},
+{
+"cta": "5.1.08.01.001.004",
+"des": "SUELDOS CD PIEDRITAS",
+"ars": 5476581.0,
+"usd": 3610.0
+},
+{
+"cta": "5.1.08.01.001.005",
+"des": "SUELDOS CD VENADO TUERTO",
+"ars": 9182503.0,
+"usd": 6053.0
+},
+{
+"cta": "5.1.08.01.001.006",
+"des": "SUELDOS CD TEODELINA",
+"ars": 8410542.0,
+"usd": 5544.0
+},
+{
+"cta": "5.1.08.01.001.007",
+"des": "SUELDOS CD RUFINO",
+"ars": 18720454.0,
+"usd": 12340.0
+},
+{
+"cta": "5.1.08.01.001.008",
+"des": "SUELDOS CD ARIAS",
+"ars": 4253912.0,
+"usd": 2804.0
+},
+{
+"cta": "5.1.08.01.001.009",
+"des": "SUELDOS CD MARCOS JUAREZ",
+"ars": 5352964.0,
+"usd": 3529.0
+},
+{
+"cta": "5.1.08.01.001.010",
+"des": "SUELDOS CD VILLA DOLORES",
+"ars": 7631736.0,
+"usd": 5031.0
+},
+{
+"cta": "5.1.08.01.001.012",
+"des": "SUELDOS CD CHOVET",
+"ars": 3213005.0,
+"usd": 2118.0
+},
+{
+"cta": "5.1.08.01.002.001",
+"des": "CONTRIBUCIONES SOCIALES LOG ABASTECIMIENTO",
+"ars": 4803097.0,
+"usd": 3166.0
+},
+{
+"cta": "5.1.08.01.002.002",
+"des": "CONTRIBUCIONES SOCIALES CP FERTILIZANTES GRAL VILLEGAS",
+"ars": 2385281.0,
+"usd": 1572.0
+},
+{
+"cta": "5.1.08.01.002.003",
+"des": "CONTRIBUCIONES SOCIALES CD GRAL VILLEGAS",
+"ars": 10180165.0,
+"usd": 6711.0
+},
+{
+"cta": "5.1.08.01.002.004",
+"des": "CONTRIBUCIONES SOCIALES CD PIEDRITAS",
+"ars": 2109622.0,
+"usd": 1391.0
+},
+{
+"cta": "5.1.08.01.002.005",
+"des": "CONTRIBUCIONES SOCIALES CD VENADO TUERTO",
+"ars": 5099056.0,
+"usd": 3361.0
+},
+{
+"cta": "5.1.08.01.002.006",
+"des": "CONTRIBUCIONES SOCIALES CD TEODELINA",
+"ars": 4618857.0,
+"usd": 3045.0
+},
+{
+"cta": "5.1.08.01.002.007",
+"des": "CONTRIBUCIONES SOCIALES CD RUFINO",
+"ars": 9536855.0,
+"usd": 6287.0
+},
+{
+"cta": "5.1.08.01.002.008",
+"des": "CONTRIBUCIONES SOCIALES CD ARIAS",
+"ars": 3014355.0,
+"usd": 1987.0
+},
+{
+"cta": "5.1.08.01.002.009",
+"des": "CONTRIBUCIONES SOCIALES CD MARCOS JUAREZ",
+"ars": 3185303.0,
+"usd": 2100.0
+},
+{
+"cta": "5.1.08.01.002.010",
+"des": "CONTRIBUCIONES SOCIALES CD VILLA DOLORES",
+"ars": 2128997.0,
+"usd": 1404.0
+},
+{
+"cta": "5.1.08.01.002.011",
+"des": "CONTRIBUCIONES SOCIALES CD CHOVET",
+"ars": 916498.0,
+"usd": 604.0
+},
+{
+"cta": "5.1.09.01.001.001",
+"des": "SUELDOS ADMI COMBUSTIBLES",
+"ars": 9351908.0,
+"usd": 6165.0
+},
+{
+"cta": "5.1.09.01.001.002",
+"des": "CONTRIBUCIONES SOCIALES ADM COMBUSTIBLES",
+"ars": 2567094.0,
+"usd": 1692.0
+},
+{
+"cta": "5.1.09.02.001.001",
+"des": "SUELDOS COMERC. COMBUSTIBLES",
+"ars": 11469161.0,
+"usd": 7560.0
+},
+{
+"cta": "5.1.09.02.001.002",
+"des": "CONTRIBUCIONES SOCIALES COM COMBUSTIBLE",
+"ars": 3043116.0,
+"usd": 2006.0
+},
+{
+"cta": "5.1.09.03.001.001",
+"des": "SUELDOS LOGISTICA COMBUSTIBLES",
+"ars": 16431582.0,
+"usd": 10832.0
+},
+{
+"cta": "5.1.09.03.001.002",
+"des": "CONTRIBUCIONES SOCIALES LOGISTICA COMBUSTIBLES",
+"ars": 4802255.0,
+"usd": 3166.0
+}
+]
+}
+}

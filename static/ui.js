@@ -36,6 +36,7 @@
     const o = { headers: { "Content-Type": "application/json" }, ...opt };
     if (o.body && typeof o.body !== "string") o.body = JSON.stringify(o.body);
     const r = await fetch(url, o);
+    if (r.status === 401) { location.href = "/entrar?volver=" + encodeURIComponent(location.pathname); throw new Error("Tu sesión venció. Volvé a entrar."); }
     let j; try { j = await r.json(); } catch (e) { throw new Error("Respuesta inválida del servidor (" + r.status + ")"); }
     if (!r.ok || j.error) throw new Error(j.error || ("Error " + r.status));
     return j;
@@ -109,16 +110,17 @@
   G.cascada = (div, pasos, op = {}) => {
     // cada barra se dibuja de su piso a su techo (sirve con totales negativos y con escalones que cruzan el cero)
     const u = op.unidad || "M", fv = fmtU(u), eu = ejeU(u);
+    const cc = { total: col("--s1"), sube: col("--s3"), baja: col("--s8"), ...(op.colores || {}) };
     let acc = 0; const d = pasos.map((p, i) => { let lo, hi, c;
-      if (p.total) { lo = Math.min(0, p.v); hi = Math.max(0, p.v); acc = p.v; c = p.v >= 0 ? col("--s1") : col("--s8"); }
-      else { const ini = acc, fin = acc + p.v; lo = Math.min(ini, fin); hi = Math.max(ini, fin); acc = fin; c = p.v >= 0 ? col("--s3") : col("--s8"); }
+      if (p.total) { lo = Math.min(0, p.v); hi = Math.max(0, p.v); acc = p.v; c = p.v >= 0 ? cc.total : cc.baja; }
+      else { const ini = acc, fin = acc + p.v; lo = Math.min(ini, fin); hi = Math.max(ini, fin); acc = fin; c = p.v >= 0 ? cc.sube : cc.baja; }
       p._acc = acc; return { value: [i, lo, hi], color: c, p }; });
     const o = merge(base(), {
       tooltip: { trigger: "item", formatter: q => { const p = q.data.p;
         let h = `<b>${esc(p.n)}</b><br>${p.total ? "Total" : (p.v >= 0 ? "Suma" : "Resta")}: <b>${fv(p.v)}</b>${p.total ? "" : `<br><span style="color:${col("--muted")}">Acumulado: ${fv(p._acc)}</span>`}`;
         if (p.nota) h += `<div style="margin-top:4px;color:${col("--text-2")}">${esc(p.nota)}</div>`;
         if (p.partes && p.partes.length) { const tot = p.partes.reduce((a, x) => a + Math.abs(x.v), 0) || 1;
-          h += `<div style="margin-top:6px;border-top:1px solid ${col("--line")};padding-top:4px">Composición:</div>` + p.partes.slice().sort((a, b) => Math.abs(b.v) - Math.abs(a.v)).slice(0, 8).map(x => filaTip(x.v >= 0 ? col("--s3") : col("--s8"), x.n, `${fv(x.v)} · ${f.P(Math.abs(x.v) / tot, 0)}`)).join(""); }
+          h += `<div style="margin-top:6px;border-top:1px solid ${col("--line")};padding-top:4px">Composición:</div>` + p.partes.slice().sort((a, b) => Math.abs(b.v) - Math.abs(a.v)).slice(0, 8).map(x => filaTip(x.v >= 0 ? cc.sube : cc.baja, x.n, `${fv(x.v)} · ${f.P(Math.abs(x.v) / tot, 0)}`)).join(""); }
         return h; } },
       xAxis: { type: "category", data: pasos.map(p => p.n), axisLabel: { interval: 0, rotate: pasos.length > 7 ? 30 : 0, fontSize: 11 } },
       yAxis: { type: "value", axisLabel: { formatter: eu } },
@@ -140,13 +142,19 @@
     const ser = cfg.series.map((s, i) => ({ name: s.n, type: "bar", stack: cfg.apilado ? "a" : undefined, barMaxWidth: 34, barGap: "12%", color: s.color || serie(s.slot ?? i),
       data: s.d.map((v, j) => ({ value: v, itemStyle: { color: s.colores ? s.colores[j] : (s.color || serie(s.slot ?? i)), borderRadius: cfg.apilado ? 0 : (cfg.horizontal ? [0, 4, 4, 0] : [4, 4, 0, 0]) } })),
       itemStyle: { borderColor: col("--surface"), borderWidth: cfg.apilado ? 1 : 0 } }));
-    if (cfg.ref) ser.push({ name: cfg.ref.n, type: "line", data: cfg.ref.d, symbol: "circle", symbolSize: 7, lineStyle: { width: 2, type: "dashed", color: col("--text-2") }, itemStyle: { color: col("--text-2") } });
+    if (cfg.ref) ser.push({ name: cfg.ref.n, type: "line", data: cfg.ref.d, symbol: "circle", symbolSize: 7, lineStyle: { width: 2, type: "dashed", color: cfg.ref.color || col("--text-2") }, itemStyle: { color: cfg.ref.color || col("--text-2") } });
     const ca = { type: "category", data: cfg.cats, axisLabel: { interval: 0, rotate: !cfg.horizontal && cfg.cats.length > 8 ? 35 : 0, fontSize: 11 } }, va = { type: "value", axisLabel: { formatter: ejeU(u) } };
     const o = merge(base(), {
       legend: { show: cfg.series.length + (cfg.ref ? 1 : 0) > 1 }, grid: { bottom: cfg.series.length > 1 || cfg.ref ? 34 : 8 },
       tooltip: { trigger: "axis", axisPointer: { type: "shadow" }, formatter: ps => { const j = ps[0].dataIndex; let h = `<b>${esc(cfg.cats[j])}</b>`;
-        let tot = 0; ps.forEach(p => { tot += +p.value || 0; h += filaTip(p.color, p.seriesName, fv(p.value)); });
-        if (cfg.apilado && ps.length > 1) h += filaTip("transparent", "Total", fv(tot));
+        // el total suma sólo las barras: la línea de referencia (p. ej. el WACC) es la vara, no un componente
+        const pb = ps.filter(p => p.seriesType === "bar"), pr = ps.filter(p => p.seriesType !== "bar");
+        let tot = 0; pb.forEach(p => { tot += +p.value || 0; h += filaTip(p.color, p.seriesName, fv(p.value)); });
+        if (cfg.apilado && pb.length > 1) h += filaTip("transparent", "Total", fv(tot));
+        pr.forEach(p => { h += filaTip(p.color, p.seriesName, fv(p.value)); });
+        const rv = cfg.ref && cfg.ref.d[j];
+        if (cfg.ref && cfg.ref.brecha && rv != null && pb.length) { const b = tot - rv;
+          h += `<div style="margin-top:4px;border-top:1px solid ${col("--line")};padding-top:4px">` + filaTip(b >= 0 ? col("--pos") : col("--neg"), b >= 0 ? cfg.ref.brecha[0] : cfg.ref.brecha[1], `<span style="color:${b >= 0 ? col("--pos") : col("--neg")}">${b >= 0 ? "+" : "−"}${fv(Math.abs(b))}</span>`) + "</div>"; }
         cfg.series.forEach(s => { if (s.partes && s.partes[j] && s.partes[j].length) h += `<div style="margin-top:6px;color:${col("--muted")}">${esc(s.n)} se compone de:</div>` + s.partes[j].slice(0, 8).map(x => filaTip(col("--line-2"), x.n, fv(x.v))).join(""); });
         if (cfg.nota) h += `<div style="margin-top:6px;color:${col("--text-2")}">${esc(typeof cfg.nota === "function" ? cfg.nota(j) : cfg.nota)}</div>`;
         return h; } },
@@ -253,7 +261,13 @@
   const ctx = { version: null, entidad: "Consolidado", escenario: "central", mes: null, datos: {} };
   try { Object.assign(ctx, JSON.parse(localStorage.getItem("desab.ctx") || "{}")); } catch (e) { }
   const guardarCtx = () => { try { localStorage.setItem("desab.ctx", JSON.stringify({ version: ctx.version, entidad: ctx.entidad, escenario: ctx.escenario, mes: ctx.mes })); } catch (e) { } };
-  function vista(v) { vistas.push(v); }
+  /* Permisos del usuario (los manda el servidor en /api/plataforma). Una pantalla sin permiso no se registra:
+     no aparece en el menú. El servidor igual rechaza su API, así que esto es sólo para no mostrar lo que no corresponde. */
+  const MODULO_DE_GRUPO = { "Dirección": "direccion", "Estados financieros": "estados", "Presupuesto": "presupuesto", "Análisis": "analisis", "Tesorería": "tesoreria",
+    "Bancos": "bancos", "Granos y cobertura": "granos", "Cierre y reporting": "reporting", "Configuración": "usuarios" };   // Comercial y Consultoría declaran su módulo en cada vista
+  const yo = { permisos: null, usuario: "", nombre: "", perfil: "", sin_login: false, version_app: "" };
+  const puede = (modulo, nivel = "L") => !yo.permisos || (nivel === "C" ? yo.permisos[modulo] === "C" : (yo.permisos[modulo] || "-") !== "-");
+  function vista(v) { const m = v.modulo || MODULO_DE_GRUPO[v.grupo]; if (m && !puede(m)) return; vistas.push(v); }
   function setCtx(k, v) { ctx[k] = v; guardarCtx(); oyentes.forEach(fn => fn(k, v)); rutear(); }
   const ICON = {
     casa: '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>', grafico: '<path d="M4 19V5M4 19h16M8 15v-4m4 4V8m4 7v-6"/>',
@@ -262,17 +276,21 @@
     check: '<path d="M4 12l5 5L20 6"/>', regla: '<path d="M4 6h16M4 12h10M4 18h7"/>', riesgo: '<path d="M12 3l9 16H3zM12 10v4m0 3v.01"/>',
     engranaje: '<circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2z"/>',
     gente: '<circle cx="9" cy="8" r="3"/><path d="M3 20c0-3 3-5 6-5s6 2 6 5M16 11a3 3 0 1 0 0-6M18 20c0-2-1-4-3-5"/>', doc: '<path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7"/>',
+    calendario: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+    etiqueta: '<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/>', libro: '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 21V5M8 7h7"/>',
     lupa: '<circle cx="11" cy="11" r="6"/><path d="M20 20l-4-4"/>', flecha: '<path d="M4 12h16M14 6l6 6-6 6"/>', mundo: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
   };
   const icono = n => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICON[n] || ICON.grafico}</svg>`;
-  const GRUPOS = ["Dirección", "Presupuesto", "Análisis", "Tesorería", "Bancos", "Granos y cobertura", "Cierre y reporting", "Configuración"];
+  const GRUPOS = ["Dirección", "Organización", "Estados financieros", "Comercial", "Presupuesto", "Análisis", "Tesorería", "Bancos", "Granos y cobertura", "Cierre y reporting", "Consultoría", "Configuración"];
   function menu() {
     const actual = location.hash.slice(2) || (vistas[0] && vistas[0].id);
     let h = `<div class="marca"><div class="logo">D</div><div><b>DESAB</b><span>Gestión integral</span></div></div>`;
     GRUPOS.forEach(g => { const vs = vistas.filter(v => v.grupo === g); if (!vs.length) return; h += `<div class="grupo">${g}</div>` + vs.map(v => `<a href="#/${v.id}" class="${v.id === actual ? "on" : ""}">${icono(v.icono)}<span>${v.titulo}</span>${v.chip ? `<span class="chip ${v.chip[0]}">${v.chip[1]}</span>` : ""}</a>`).join(""); });
     h += `<div class="pie" id="pieNav"></div>`;
+    h += `<div class="pie yo"><b>${esc(yo.nombre || yo.usuario || "")}</b>${yo.perfil ? ` · ${esc(yo.perfil)}` : ""}${yo.sin_login ? "<br>PC de desarrollo, sin ingreso" : `<br><a href="/entrar?cambiar=1" class="lnk">Cambiar clave</a> · <a href="#" class="lnk" id="salir">Salir</a>`}${yo.version_app ? `<br><span class="mut">Versión ${esc(yo.version_app)}</span>` : ""}</div>`;
     $("#nav").innerHTML = h;
     $$("#nav a").forEach(a => a.onclick = () => document.querySelector(".app").classList.remove("menu"));
+    const sal = $("#salir"); if (sal) sal.onclick = async ev => { ev.preventDefault(); try { await fetch("/api/sesion", { method: "DELETE" }); } catch (e) { } location.href = "/entrar"; };
   }
   const filtrosDisponibles = {};   // id -> fn(ctx) => Element (los registra cada módulo; p. ej. version, entidad, escenario, mes)
   function filtro(id, fn) { filtrosDisponibles[id] = fn; }
@@ -298,13 +316,34 @@
     const e = el(`<div class="filtro"><label>${etq}</label><select>${opciones.map(([v, t]) => `<option value="${esc(v)}" ${String(v) === String(valor) ? "selected" : ""}>${esc(t)}</option>`).join("")}</select></div>`);
     $("select", e).onchange = ev => cambio(ev.target.value); return e;
   }
+  /* «Actualizar todo»: relee el ERP para estados, Tablero Dirección, presupuesto, análisis, cierre y tesorería. */
+  async function actualizarTodo(btn) {
+    try { await api("/api/actualizar-todo", { method: "POST", body: {} }); } catch (e) { toast(e.message); return; }
+    btn.disabled = true; btn.textContent = "Actualizando…";
+    const seguir = async () => {
+      let s; try { s = await api("/api/actualizar-todo"); } catch (e) { setTimeout(seguir, 8000); return; }
+      const ult = s.pasos[s.pasos.length - 1];
+      btn.title = (s.paso || (ult ? ult.nombre : "")) || "";
+      if (s.corriendo) { btn.textContent = "Actualizando " + s.pasos.length + "/3…"; setTimeout(seguir, 5000); return; }
+      btn.disabled = false; btn.textContent = "Actualizar todo";
+      const err = s.pasos.filter(p => p.estado === "error");
+      toast(err.length ? "Terminó con errores: " + err.map(p => p.nombre + " (" + p.error + ")").join(" · ") : "Listo: todo actualizado desde el ERP.", 9000);
+      rutear();
+    };
+    setTimeout(seguir, 3000);
+  }
   function iniciar() {
     window.addEventListener("hashchange", rutear);
+    if (puede("actualizar", "C")) {
+      const b = el(`<button class="btn chico" id="actTodo" title="Relee el ERP para todos los módulos (5 a 10 minutos)">Actualizar todo</button>`);
+      b.onclick = () => actualizarTodo(b); $("#tema").before(b);
+      api("/api/actualizar-todo").then(s => { if (s.corriendo) { b.disabled = true; b.textContent = "Actualizando…"; setTimeout(() => actualizarTodo(b), 10); } }).catch(() => { });
+    }
     $("#tema").onclick = () => { const r = document.documentElement, d = r.dataset.theme === "dark" || (!r.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches); r.dataset.theme = d ? "light" : "dark"; try { localStorage.setItem("desab.tema", r.dataset.theme); } catch (e) { } rutear(); };
     try { const t = localStorage.getItem("desab.tema"); if (t) document.documentElement.dataset.theme = t; } catch (e) { }
     $("#hamb").onclick = () => document.querySelector(".app").classList.toggle("menu");
     rutear();
   }
-  window.UI = { $, $$, api, toast, el, card, grafDiv, kpis, tabla, seg, pestanas, f, cls, esc, col, serie, ctx, setCtx, vista, filtro, selectFiltro, iniciar, rutear, montar, onCtx: fn => oyentes.push(fn), icono };
+  window.UI = { yo, puede, $, $$, api, toast, el, card, grafDiv, kpis, tabla, seg, pestanas, f, cls, esc, col, serie, ctx, setCtx, vista, filtro, selectFiltro, iniciar, rutear, montar, onCtx: fn => oyentes.push(fn), icono };
   window.G = G;
 })();

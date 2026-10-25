@@ -7,6 +7,7 @@
   --nav:#ffffff; --nav-2:#f1f2f8; --nav-text:#4b5565; --nav-muted:#a0a7b4; --nav-on:#111827;
   --accent:#4f5bd5; --accent-2:#4f5bd5; --accent-bg:#eef0fc;
   --s1:#4f5bd5; --s2:#d2643a; --s3:#14977a; --s4:#c99212; --s5:#3d8fd1; --s6:#c95f8f; --s7:#7d62c8; --s8:#d1495b;
+  --rt-rep:#2c5d8f; --rt-norep:#e0a458; --rt-vara:#3f4652; --rt-gris:#a7b0bc; --rt-sube:#2a9d8f; --rt-baja:#d1675a;
   --pos:#13795b; --neg:#c0392b; --pos-bg:#e7f5ef; --neg-bg:#fcecec;
   --good:#16a34a; --warning:#e8a317; --serious:#ea7a4c; --critical:#d1495b;
   --div-neg:#d1495b; --div-mid:#eef0f4; --div-pos:#4f5bd5;
@@ -21,6 +22,7 @@
     --nav:#101217; --nav-2:#1b1e27; --nav-text:#aab2c0; --nav-muted:#6b7383; --nav-on:#ffffff;
     --accent:#959ef0; --accent-2:#6f7ae2; --accent-bg:#1b1f35;
     --s1:#6f7ae2; --s2:#d4683d; --s3:#1c9d7f; --s4:#b38317; --s5:#4a93d6; --s6:#cf6797; --s7:#8670d6; --s8:#dd5260;
+    --rt-rep:#6f9fd4; --rt-norep:#e8b46e; --rt-vara:#d6dbe3; --rt-gris:#5e6878; --rt-sube:#45b8a9; --rt-baja:#e07f73;
     --pos:#4cc79a; --neg:#f07a84; --pos-bg:#11261f; --neg-bg:#2c1518;
     --div-neg:#dd5260; --div-mid:#30353f; --div-pos:#6f7ae2;
     --shadow:0 1px 2px rgba(0,0,0,.3);
@@ -33,6 +35,7 @@
   --nav:#101217; --nav-2:#1b1e27; --nav-text:#aab2c0; --nav-muted:#6b7383; --nav-on:#ffffff;
   --accent:#959ef0; --accent-2:#6f7ae2; --accent-bg:#1b1f35;
   --s1:#6f7ae2; --s2:#d4683d; --s3:#1c9d7f; --s4:#b38317; --s5:#4a93d6; --s6:#cf6797; --s7:#8670d6; --s8:#dd5260;
+  --rt-rep:#6f9fd4; --rt-norep:#e8b46e; --rt-vara:#d6dbe3; --rt-gris:#5e6878; --rt-sube:#45b8a9; --rt-baja:#e07f73;
   --pos:#4cc79a; --neg:#f07a84; --pos-bg:#11261f; --neg-bg:#2c1518;
   --div-neg:#dd5260; --div-mid:#30353f; --div-pos:#6f7ae2;
   --shadow:0 1px 2px rgba(0,0,0,.3);
@@ -147,3 +150,4 @@ input.s{width:66px;text-align:right;padding:3px 6px;min-height:28px;border:1px s
 .demo{background:var(--warning);color:#111;font-weight:700;border-radius:6px;padding:2px 8px;font-size:11.5px}
 .historia{font-size:15px;line-height:1.6;max-width:980px}
 .historia b{font-weight:700}
+.nav .pie.yo{margin-top:0}.nav .lnk{color:var(--accent);text-decoration:none}.nav .lnk:hover{text-decoration:underline}

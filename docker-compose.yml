@@ -1,11 +1,43 @@
+# DESAB · Gestión integral — servidor de Desab (se entra desde la red interna o conectado a la VPN)
+#   Instalar:    ./instalar.sh         (o instalar.ps1 en Windows)
+#   Actualizar:  ./actualizar.sh
+#   Con HTTPS interno (https://gestion.desab.local):  DESAB_HTTPS=1 en .env  →  docker compose --profile https up -d
+name: desab
 services:
   desab-gestion:
-    build: .
-    image: desab/gestion:1.0
+    # Con DESAB_IMAGEN=ghcr.io/... en .env, la imagen se baja ya armada (docker compose pull).
+    # Sin DESAB_IMAGEN, se arma acá mismo con el código de esta carpeta (docker compose up -d --build).
+    image: ${DESAB_IMAGEN:-desab-gestion}:${DESAB_VERSION:-local}
+    build:
+      context: .
+      args:
+        DESAB_VERSION: ${DESAB_VERSION:-local}
     container_name: desab-gestion
     restart: unless-stopped
-    ports:
-      - "8790:8790"
     env_file: .env
+    environment:
+      DESAB_CONSULTORIA: /consultoria
+    ports:
+      # http://gestion.desab.local (o http://<ip-del-servidor>) desde la red y la VPN. Con HTTPS, DESAB_ESCUCHA=127.0.0.1
+      - "${DESAB_ESCUCHA:-0.0.0.0}:${DESAB_PUERTO:-80}:8790"
     volumes:
-      - ./trabajo:/trabajo     # presupuestos, tesorería, bancos, granos, historial y foto de lo real: incluir en el backup
+      - ./trabajo:/trabajo              # usuarios, presupuestos, cotizaciones, tesorería, bancos, granos, fotos del ERP e historial: va en el respaldo
+      - ./entregables:/consultoria:ro   # entregables de la consultoría (los copia JPR; la plataforma sólo los lee)
+    mem_limit: 4g
+
+  # HTTPS dentro de la red: certificado propio de Desab (certs/) o, si no hay, uno interno de Caddy.
+  https:
+    image: caddy:2.8.4
+    profiles: ["https"]
+    restart: unless-stopped
+    ports:
+      - "443:443"
+      - "80:80"
+    environment:
+      DESAB_DOMINIO: ${DESAB_DOMINIO:-gestion.desab.local}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./certs:/certs:ro
+      - ./trabajo/caddy:/data
+    depends_on:
+      - desab-gestion

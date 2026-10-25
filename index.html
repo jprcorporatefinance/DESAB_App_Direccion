@@ -29,9 +29,15 @@
 (async () => {
   const cargar = src => new Promise(ok => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = ok; document.head.append(s); });
   let mods = {}, v = Date.now();
-  try { const p = await UI.api("/api/plataforma"); mods = p.modulos || {}; v = p.version || v; } catch (e) {}
+  try { const p = await UI.api("/api/plataforma"); mods = p.modulos || {}; v = p.version || v; Object.assign(UI.yo, p); } catch (e) {}
   await cargar(`/static/vistas/presupuesto.js?v=${v}`);
-  for (const m of ["direccion", "analisis", "reporting", "tesoreria", "bancos", "granos"]) if (mods[m] && mods[m].ok) await cargar(`/static/vistas/${m}.js?v=${v}`);
+  for (const m of ["direccion", "estados", "analisis", "reporting", "tesoreria", "planificador", "directo", "bancos", "granos", "rentabilidad", "costo", "informes", "usuarios"]) {
+    const mod = m === "usuarios" ? "acceso" : (m === "planificador" || m === "directo") ? "tesoreria" : m;
+    if (mods[mod] && mods[mod].ok && UI.puede(mod === "acceso" ? m : mod)) await cargar(`/static/vistas/${m}.js?v=${v}`);
+  }
+  if (mods.clientes && mods.clientes.ok && (UI.puede("clientes") || UI.puede("cotizador"))) await cargar(`/static/vistas/comercial.js?v=${v}`);
+  if (mods.consultoria && mods.consultoria.ok && UI.puede("consultoria")) await cargar(`/static/vistas/consultoria.js?v=${v}`);
+  if (mods.organizacion && mods.organizacion.ok && (UI.puede("organizacion") || UI.puede("remuneraciones"))) await cargar(`/static/vistas/organizacion.js?v=${v}`);
   UI.iniciar();
 })();
 </script>

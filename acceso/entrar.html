@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ingresar · DESAB Gestión integral</title>
+<style>
+:root{color-scheme:light;--bg:#f6f7f9;--surface:#fff;--line:#e8eaef;--text:#111827;--text-2:#4b5565;--muted:#9099a8;--accent:#4f5bd5;--accent-bg:#eef0fc;--neg:#c0392b;--neg-bg:#fcecec;--pos:#13795b;--pos-bg:#e7f5ef}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0e1014;--surface:#14161c;--line:#252a33;--text:#eceef3;--text-2:#aab2c0;--muted:#727b8b;--accent:#959ef0;--accent-bg:#1b1f35;--neg:#f07a84;--neg-bg:#2c1518;--pos:#4cc79a;--pos-bg:#11261f}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0e1014;--surface:#14161c;--line:#252a33;--text:#eceef3;--text-2:#aab2c0;--muted:#727b8b;--accent:#959ef0;--accent-bg:#1b1f35;--neg:#f07a84;--neg-bg:#2c1518;--pos:#4cc79a;--pos-bg:#11261f}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:24px max(16px,env(safe-area-inset-left,0px)) 24px max(16px,env(safe-area-inset-right,0px))}
+.caja{width:100%;max-width:380px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:28px 26px;display:grid;gap:16px;box-shadow:0 6px 18px -8px rgba(17,24,39,.12)}
+.marca{display:flex;gap:10px;align-items:center}.logo{width:36px;height:36px;border-radius:9px;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:700}
+.marca b{display:block;font-size:16px}.marca span{font-size:12.5px;color:var(--muted)}
+h1{font-size:19px;margin:0;font-weight:650;text-wrap:balance}p{margin:0;color:var(--text-2);font-size:13.5px}
+label{display:grid;gap:5px;font-size:13px;color:var(--text-2)}
+input{font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--text)}
+input:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button{font:inherit;font-weight:600;padding:11px;border:0;border-radius:9px;background:var(--accent);color:#fff;cursor:pointer}
+button:disabled{opacity:.6;cursor:default}
+.msj{font-size:13px;padding:9px 11px;border-radius:8px;background:var(--neg-bg);color:var(--neg)}.msj.ok{background:var(--pos-bg);color:var(--pos)}
+.pie{font-size:12px;color:var(--muted);text-align:center}
+</style>
+</head>
+<body>
+<main class="caja">
+  <div class="marca"><div class="logo">D</div><div><b>DESAB</b><span>Gestión integral</span></div></div>
+  <form id="fEntrar" novalidate style="display:grid;gap:14px">
+    <h1>Ingresá con tu usuario</h1>
+    <label for="usuario">Usuario<input id="usuario" name="usuario" autocomplete="username" autocapitalize="none" required></label>
+    <label for="clave">Clave<input id="clave" name="clave" type="password" autocomplete="current-password" required></label>
+    <div class="msj" id="m1" hidden></div>
+    <button id="b1" type="submit">Ingresar</button>
+    <p>Si no tenés usuario o te olvidaste la clave, pedíselo a quien administra los accesos en Desab.</p>
+  </form>
+  <form id="fCambiar" novalidate style="display:grid;gap:14px" hidden>
+    <h1>Elegí tu clave</h1>
+    <p>Estás usando una clave provisoria. Elegí una propia: al menos 10 caracteres, con mayúsculas, minúsculas y números.</p>
+    <label for="actual">Clave provisoria<input id="actual" type="password" autocomplete="current-password" required></label>
+    <label for="nueva">Clave nueva<input id="nueva" type="password" autocomplete="new-password" required></label>
+    <label for="nueva2">Repetí la clave nueva<input id="nueva2" type="password" autocomplete="new-password" required></label>
+    <div class="msj" id="m2" hidden></div>
+    <button id="b2" type="submit">Guardar y entrar</button>
+  </form>
+  <div class="pie">Preparado por JPR Consulting</div>
+</main>
+<script>
+"use strict";
+(function(){
+  try{const t=localStorage.getItem("desab.tema");if(t)document.documentElement.dataset.theme=t}catch(e){}
+  const q=new URLSearchParams(location.search),volver=(q.get("volver")||"/").startsWith("/")&&!(q.get("volver")||"").startsWith("//")?(q.get("volver")||"/"):"/";
+  const $=s=>document.getElementById(s);
+  const msj=(id,t,ok)=>{const e=$(id);e.textContent=t;e.hidden=!t;e.className="msj"+(ok?" ok":"")};
+  const cambiar=()=>{$("fEntrar").hidden=true;$("fCambiar").hidden=false;$("actual").focus()};
+  async function post(url,body){const r=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body),credentials:"same-origin"});let j={};try{j=await r.json()}catch(e){}if(!r.ok)throw new Error(j.error||("Error "+r.status));return j}
+  $("fEntrar").onsubmit=async e=>{e.preventDefault();msj("m1","");$("b1").disabled=true;
+    try{const j=await post("/api/sesion",{usuario:$("usuario").value,clave:$("clave").value});if(j.debe_cambiar){$("actual").value=$("clave").value;cambiar()}else location.replace(volver)}
+    catch(x){msj("m1",x.message)}finally{$("b1").disabled=false}};
+  $("fCambiar").onsubmit=async e=>{e.preventDefault();msj("m2","");
+    if($("nueva").value!==$("nueva2").value){msj("m2","Las dos claves nuevas no coinciden.");return}
+    $("b2").disabled=true;try{await post("/api/mi-clave",{actual:$("actual").value,nueva:$("nueva").value});msj("m2","Clave guardada.",true);setTimeout(()=>location.replace(volver),600)}
+    catch(x){msj("m2",x.message)}finally{$("b2").disabled=false}};
+  if(q.get("cambiar")==="1")fetch("/api/sesion",{credentials:"same-origin"}).then(r=>r.ok?cambiar():null);
+  else $("usuario").focus();
+})();
+</script>
+</body>
+</html>
