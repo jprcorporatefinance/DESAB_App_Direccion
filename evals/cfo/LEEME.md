@@ -55,7 +55,7 @@ Corridas 21, 27 y 33 con los mismos datos de caja (la 21 antes de la corrección
 - **Las propuestas cambian con lo que la herramienta les deja ver**: la 21 propuso 24 transferencias, porque no entraban
   todas en la respuesta; la 27, las 42, usando «tipo:transferencia». Comparten 19 acciones; el plan también cambió entre una
   y otra.
-- **Cifras**: 1 de 15 sin respaldo en la 27, y es una suma del agente.
+- **Cifras**: 1 de 15 sin respaldo en la 27 (no se revisó a mano si es una suma del agente).
 - **Errores de criterio de la 27**: propuso prestar los 230 mil de Galicia Villegas a Supervielle del 26/10 al 02/11
   «ahorrando 660 USD», pero esos días Supervielle no está en descubierto, porque las transferencias ya lo cubren: no ahorra
   nada.
