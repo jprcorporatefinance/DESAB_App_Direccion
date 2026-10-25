@@ -347,7 +347,7 @@ def calcular(hoy=None, dias=DIAS, params=None):
         a["clave"] = _clave(a)
     return {
         "vacio": False, "hoy": hoy.isoformat(), "fechas": fechas, "habil": habil, "foto": base.get("foto"), "tc": base["tc"],
-        "parametros": P, "cuentas": cuentas, "acciones": acciones, "faltantes": faltantes,
+        "parametros": P, "cuentas": cuentas, "acciones": acciones, "faltantes": faltantes, "chp_a_conciliar": base.get("chp_a_conciliar", 0.0),
         "consolidado": {"ARS": {"antes": cons_a, "despues": cons_b}, "USD": {"antes": cons_usd_a, "despues": cons_usd_b}},
         "conceptos_reprogramables": [{"id": c, "n": D.CONCEPTO[c]["nombre"], "nunca": c in NUNCA} for c in REPROGRAMABLES + NUNCA],
         "aplicados": aplicados(hoy), "clasificados": sum(1 for v in cl.values() if v["fecha"] >= fechas[0]),
@@ -417,3 +417,30 @@ def deshacer(usuario, hoy=None):
     for a in aplicados(hoy):
         n += D.quitar_ajuste(a["grupo"], usuario, "Deshacer el plan de caja")
     return n
+
+
+# ------------------------------------------------------------------ seguimiento de la calidad (evals/cfo)
+def seguimiento():
+    """Después de cada Actualizar: guarda la foto del plan del día y recalifica las anteriores contra lo real
+    (evals/cfo/foto.py y calificar.py). En segundo plano y sin API; si falla, no molesta a nadie."""
+    import importlib.util
+    import pathlib
+    import threading
+    import traceback
+
+    def run():
+        try:
+            base = pathlib.Path(__file__).resolve().parent.parent / "evals" / "cfo"
+            mods = {}
+            for n in ("foto", "calificar"):
+                spec = importlib.util.spec_from_file_location(f"evals_cfo_{n}", base / f"{n}.py")
+                mods[n] = importlib.util.module_from_spec(spec)
+                spec.loader.exec_module(mods[n])
+            mods["foto"].sacar(dt.date.today())
+            K = mods["calificar"]
+            hasta = D.estado()["hasta"]
+            rs = [r for r in (K.calificar_foto(__import__("json").loads(f.read_text(encoding="utf-8")), hasta) for f in sorted(K.FOTOS.glob("*.json"))) if r]
+            (base / "calificacion.md").write_text(K.informe(rs), encoding="utf-8")
+        except Exception:
+            traceback.print_exc()
+    threading.Thread(target=run, daemon=True, name="cfo-seguimiento").start()

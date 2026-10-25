@@ -764,7 +764,14 @@ def proyectar(ents, dias_futuros, hoy, tc, res):
             elif c == "otros_ingresos":
                 repartir(rep["trf"], "otros_ingresos", habil(f), usd, "T" + quien)
             elif c == "cheques_propios":
+                # vencido hace más de N días y todavía pendiente en el sistema: en la prueba contra lo real (evals/cfo) no se
+                # debitaron; se toman como ya debitados y se informan para conciliar, en vez de cargarlos todos al primer día
+                if p.get("vencida") and p.get("fecha_sistema") and (hoy - _d(p["fecha_sistema"])).days > int(P.get("chp_vencidos_dias") or 7):
+                    memo["chp_a_conciliar"][p["fecha_sistema"]] += usd
+                    continue
                 ent = p.get("cuenta_banco") or ""
+                if not ent and "se debita de " in str(p.get("detalle") or ""):          # el banco del cheque viene en el detalle
+                    ent = str(p["detalle"]).split("se debita de ")[-1].split()[0].strip(" ·.")
                 ent = ent if ent in ids else ("otros_bancos" if ent.startswith("1.1.01.02") and "otros_bancos" in ids else None)
                 sub = ("P" + ter) if ter else "T" + quien
                 nro = (str(p.get("detalle") or "").split("N°")[-1].split("·")[0].strip()) or None
@@ -1105,6 +1112,7 @@ def periodo(desde, hasta, hoy=None, ent="consolidado", con_cartera=True, crudo=F
         todo[eid] = {"conceptos": conc, "saldo_inicial": round(ini, 2), "saldo": saldo}
     if crudo:
         return {"vacio": False, "todo": todo, "fechas": fechas, "entidades": ents, "nom": nom, "tc": tc, "foto": (res or {}).get("fecha"),
+                "chp_a_conciliar": round(sum(memo.get("chp_a_conciliar", {}).values()), 2),
                 "habil": [d.weekday() < 5 and d.isoformat() not in fer for d in dias]}
 
     # --- la vista pedida

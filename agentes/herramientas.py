@@ -378,6 +378,7 @@ def plan_caja(ctx, max_acciones: int = 40, tipo: str = "todas") -> dict:
         x["motivo"] = x["motivo"][:110]
     acc = [{k: v for k, v in x.items() if v is not None} for x in acc]
     out = {"desde": r["fechas"][0], "hasta": r["fechas"][-1], "kpis": r["kpis"], "cuentas": cuentas, "faltantes_por_cuenta": list(falt.values()),
+           "cheques_propios_a_conciliar": round(r.get("chp_a_conciliar", 0.0)),
            "acciones": [], "acciones_total": len(acc), "acciones_por_tipo": {t: sum(1 for a in r["acciones"] if a["tipo"] == t) for t in ("transferencia", "reprogramar", "colocacion")},
            "compromisos_clasificados": r["clasificados"],
             "reglas": {k: r["parametros"][k] for k in ("tna_colocacion", "tna_colocacion_usd", "tna_descubierto", "reprogramables", "dias_max", "monto_min")},

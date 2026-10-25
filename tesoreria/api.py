@@ -39,6 +39,8 @@ async def api_actualizar(request):
         return N.solo_lectura()
     try:
         foto = await run_in_threadpool(S.actualizar, N.usuario(request))
+        from . import cfo
+        cfo.seguimiento()                 # foto del plan de caja del día para medir su calidad contra lo real (evals/cfo)
         return N.ok(fecha=foto["fecha"], partidas=len(foto.get("partidas", [])), avisos=foto.get("avisos", []),
                     segundos=foto.get("segundos"))
     except Exception as e:

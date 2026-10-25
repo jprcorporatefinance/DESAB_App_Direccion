@@ -455,6 +455,7 @@
       { l: "Pagos reprogramados", v: fu(k.reprogramado), s: `${k.reprogramaciones} pagos` },
       { l: "Excedente colocado", v: fu(k.colocado), s: `rinde ${fu(k.rendimiento)} en ${k.colocaciones} colocaciones` },
     ]));
+    if (D.chp_a_conciliar < -500) root.append(el(`<div class="aviso info" style="margin-top:10px"><b>Cheques propios a conciliar: ${fu(-D.chp_a_conciliar)}.</b> El sistema los muestra pendientes aunque vencieron hace más de una semana; no se proyectan (contra lo real, los de este tipo no se debitaron). Tesorería tiene que confirmar si ya se debitaron o siguen en la calle.</div>`));
     if (D.clasificados) root.append(el(`<div class="mut" style="font-size:12px;margin-top:6px">${D.clasificados} compromisos clasificados por las áreas (urgente, importante o postergable): el plan no mueve lo urgente y corre primero lo postergable.</div>`));
     if (falt.length) {
       root.append(el(`<div class="aviso err" style="margin-top:10px"><b>Con lo propio no alcanza:</b> ${falt.map(c => `${esc(c.nombre)} queda en descubierto ${c.dias_descubierto_despues} de ${D.fechas.length} días (peor saldo ${fu(c.min_despues)})`).join("; ")}.
