@@ -44,6 +44,10 @@ CREATE INDEX IF NOT EXISTS directo_real3_fam ON directo_real3(fam, fecha);
 CREATE TABLE IF NOT EXISTS directo_tablas(nombre TEXT PRIMARY KEY, data TEXT, t TEXT);
 CREATE TABLE IF NOT EXISTS directo_ediciones2(entidad TEXT, fecha TEXT, concepto TEXT, sub TEXT, importe REAL, nota TEXT, usuario TEXT, t TEXT,
                                               PRIMARY KEY(entidad,fecha,concepto,sub));
+CREATE TABLE IF NOT EXISTS directo_ajustes(id INTEGER PRIMARY KEY AUTOINCREMENT, grupo TEXT, tipo TEXT, entidad TEXT, fecha TEXT, concepto TEXT,
+                                           sub TEXT, importe REAL, nota TEXT, usuario TEXT, t TEXT, ref TEXT);
+CREATE INDEX IF NOT EXISTS directo_ajustes_f ON directo_ajustes(fecha);
+CREATE INDEX IF NOT EXISTS directo_ajustes_g ON directo_ajustes(grupo);
 """
 
 # ------------------------------------------------------------------ conceptos (filas de la grilla)
@@ -77,6 +81,31 @@ CONCEPTO = {c[0]: {"id": c[0], "nombre": c[1], "grupo": c[2], "grupo_cons": c[3]
 GRUPOS = [("ingresos", "Ingresos"), ("egresos", "Egresos"), ("internos", "Movimientos internos")]
 CHEQUES = {"rec_cheques": "rec", "rec_tarjetas": "rec", "acr_cheques": "dep", "acr_tarjetas": "dep", "dep_bancos": "dep",
            "pago_prov_valores": "end", "pago_cheques_propios": "chp"}
+
+# Apertura de lo más agrupado a lo más detallado: partida (el grupo) › rubro › familia › subfamilia (el concepto, que es el
+# medio de pago) › cuenta (el sub: tercero o cuenta contable) › operación (el comprobante, el cheque o la partida proyectada).
+RUBROS = [("comercial", "Comercial"), ("granos", "Granos"), ("personal", "Personal"), ("fiscal", "Impuestos"),
+          ("financiero", "Financiero"), ("estructura", "Estructura y gastos menores"), ("tesoreria", "Tesorería (entre cuentas propias)"),
+          ("otros", "Otros")]
+FAMILIAS = [
+    ("cobranzas",      "Cobranzas de clientes",                 "comercial",  ("cob_efectivo", "cob_transferencia", "rec_cheques", "rec_tarjetas")),
+    ("acreditaciones", "Valores acreditados en bancos",         "tesoreria",  ("acr_transferencias", "acr_cheques", "acr_tarjetas")),
+    ("cobro_granos",   "Cobro de granos",                       "granos",     ("cob_granos",)),
+    ("prestamos",      "Préstamos tomados",                     "financiero", ("prestamos",)),
+    ("otros_ingresos", "Otros ingresos",                        "otros",      ("otros_ingresos",)),
+    ("proveedores",    "Proveedores",                           "comercial",  ("pago_prov_transf", "pago_cheques_propios", "pago_prov_valores", "pago_prov_efectivo")),
+    ("productores",    "Productores de granos",                 "granos",     ("pago_productores",)),
+    ("sueldos",        "Sueldos y cargas sociales",             "personal",   ("sueldos",)),
+    ("impuestos",      "Impuestos",                             "fiscal",     ("impuestos",)),
+    ("deuda",          "Deuda financiera",                      "financiero", ("deuda",)),
+    ("gastos",         "Gastos, comisiones y gastos menores",   "estructura", ("gastos",)),
+    ("otros_egresos",  "Otros egresos",                         "otros",      ("otros_egresos",)),
+    ("depositos",      "Depósitos de valores en bancos",        "tesoreria",  ("dep_bancos",)),
+    ("transferencias", "Transferencias entre cuentas propias",  "tesoreria",  ("int_movimientos",)),
+    ("inversiones",    "Colocaciones y rescates",               "financiero", ("int_inversiones",)),
+]
+FAMILIA_DE = {c: f[0] for f in FAMILIAS for c in f[3]}
+assert set(FAMILIA_DE) == set(CONCEPTO), "cada concepto tiene que estar en una familia"
 
 ES_BANCO = ("1.1.01.02.001", "1.1.01.02.002")
 ES_CAJA = ("1.1.01.01.001",)
@@ -568,7 +597,8 @@ def _dias_mes(ym):
 
 def proyectar(ents, dias_futuros, hoy, tc, res):
     """{entidad: {concepto: {sub: {fecha: usd}}}} para los días >= hoy, los memos de lo que no es caja, la lista de cheques
-    proyectados (nivel 3) y los ritmos usados. Cada cobro y pago va al día y a la cuenta en que pasa por caja según su medio."""
+    proyectados, los ritmos usados y las operaciones: {(entidad, concepto, sub, fecha): {de dónde sale: usd}} (la partida de la
+    foto, la regla del ritmo real o el cheque). Cada cobro y pago va al día y a la cuenta en que pasa por caja según su medio."""
     P = S.parametros()
     fer = set(P.get("feriados") or calculo.FERIADOS_BASE)
     cal = calculo.Calendario(fer)
@@ -583,6 +613,8 @@ def proyectar(ents, dias_futuros, hoy, tc, res):
     pool_prv = defaultdict(lambda: defaultdict(float))   # semana -> proveedor -> lo que se le paga con cheques de terceros
     cartera = "cartera" if "cartera" in ids else None
     caja = "caja" if "caja" in ids else None
+    ops = defaultdict(lambda: defaultdict(float))
+    ctx = {"op": ""}                     # de dónde sale lo que se está poniendo (la operación)
 
     def habil(f, n=0):
         d = cal.proximo_habil(_d(f))
@@ -595,6 +627,7 @@ def proyectar(ents, dias_futuros, hoy, tc, res):
         if ent is None or fecha not in fechas or abs(usd) < 0.5:
             return
         out[ent][concepto][sub][fecha] += usd
+        ops[(ent, concepto, sub, fecha)][ctx["op"] or "Proyección"] += usd
         if grupo:
             programado[(grupo, fecha[:7])] += usd
 
@@ -703,7 +736,11 @@ def proyectar(ents, dias_futuros, hoy, tc, res):
         ter = str(p.get("tercero") or "")
         quien = (p.get("contraparte") or p.get("nombre") or p.get("detalle") or c)[:50]
         suc = p.get("sucursal")
+        det = str(p.get("detalle") or "").strip()
+        prob = float(p["prob"])
+        base = quien + (f" · {det[:70]}" if det and det[:50] != quien else "") + (f" · probabilidad {prob:.0%}" if prob < 0.999 else "")
         for f in fechas_p:
+            ctx["op"] = f"{base} · vence {f}"
             if c == "cheques_cartera":       # ya está en la cartera: se deposita al vencimiento o se endosa antes
                 sub = ("C" + ter) if ter else "T" + quien
                 nro = (str(p.get("detalle") or "").split("N°")[-1].split("(")[0].strip()) or None
@@ -775,6 +812,8 @@ def proyectar(ents, dias_futuros, hoy, tc, res):
             for sub, ars in q(f"SELECT sub, SUM(ABS(ars)) FROM directo_real3 WHERE fecha>=? AND fam IN ({marks}) AND {'ars>0' if signo > 0 else 'ars<0'} GROUP BY sub ORDER BY 2 DESC LIMIT 12", (hace, *fams)):
                 subs[sub] = ars or 0
         tot_subs = sum(subs.values()) or 1.0
+        ctx["op"] = (f"Al ritmo real: promedio de {prom / 1e3:,.0f} mil USD por mes de los últimos 3 meses cerrados, menos lo ya "
+                     "hecho en el mes y lo que ya tiene fecha, repartido con el perfil real por día del mes").replace(",", ".")
         for ym in meses:
             objetivo = prom * signo
             hecho = _realizado_mes(fams, tc, ym, hoy, signo, excl) * signo if ym == hoy.strftime("%Y-%m") else 0.0
@@ -805,6 +844,9 @@ def proyectar(ents, dias_futuros, hoy, tc, res):
 
     # ---- 3. endosos: egreso de la cartera, asignado a los proveedores que esa semana cobran con cheques de terceros
     for f, usd, nro, cli, vence, fp in endosos:
+        ctx["op"] = ((f"Cheque {nro}" if nro else "Cheques a recibir") + (" (cupón de tarjeta)" if fp == "TAR" else "") +
+                     (f" del cliente {cli}" if cli else "") + (f", vence {vence}" if vence else "") +
+                     " · se endosa a los proveedores que esa semana se pagan con cheques de terceros")
         pool = pool_prv.get(_d(f).isocalendar()[:2])
         tot = sum(pool.values()) if pool else 0.0
         if tot > 0:
@@ -820,12 +862,13 @@ def proyectar(ents, dias_futuros, hoy, tc, res):
 
     # ---- 4. depósitos de efectivo de la caja al banco
     dep_caja = _depositos_caja(tc)
+    ctx["op"] = "Depósito del efectivo de la caja al banco (promedio real de ese día de la semana, últimos 90 días)"
     for d in dias_futuros:
         v = dep_caja.get(d.weekday(), 0.0)
         if v > 0.5 and cal.habil(d):
             poner(caja, "int_movimientos", d.isoformat(), -v, "Rdep")
             repartir(rep["efe"], "int_movimientos", d.isoformat(), v, "A1.1.01.01.001.001")
-    return out, memo, valores, ritmos
+    return out, memo, valores, ritmos, ops
 
 
 # ------------------------------------------------------------------ ediciones (sólo hacia adelante)
@@ -861,6 +904,9 @@ def editar(entidad, fecha, concepto, sub, importe, nota, usuario, hoy=None):
         raise ValueError("Esa fila es un total: editá el concepto o un sub-concepto con nombre.")
     r = q("SELECT importe,nota FROM directo_ediciones2 WHERE entidad=? AND fecha=? AND concepto=? AND sub=?", (entidad, fecha, concepto, sub), uno=True)
     antes = {"importe": r[0], "nota": r[1]} if r else None
+    if importe is not None:     # el importe es lo que se quiere ver en la celda: lo que ya movieron las reasignaciones se descuenta
+        cond, args = ("", (entidad, fecha, concepto)) if sub == "" else (" AND sub=?", (entidad, fecha, concepto, sub))
+        importe = float(importe) - (q("SELECT SUM(importe) FROM directo_ajustes WHERE entidad=? AND fecha=? AND concepto=?" + cond, args, uno=True)[0] or 0.0)
     if importe is None:
         q("DELETE FROM directo_ediciones2 WHERE entidad=? AND fecha=? AND concepto=? AND sub=?", (entidad, fecha, concepto, sub))
         despues = None
@@ -875,8 +921,14 @@ def cambios(hoy=None):
     """Ediciones vigentes (de hoy en adelante), por cuenta: cuántas hay y entre qué fechas."""
     hoy = hoy or dt.date.today()
     _migrar_ediciones()
-    return {e: {"n": n, "desde": a, "hasta": b} for e, n, a, b in
-            q("SELECT entidad, COUNT(*), MIN(fecha), MAX(fecha) FROM directo_ediciones2 WHERE fecha>=? GROUP BY entidad", (hoy.isoformat(),))}
+    out = {e: {"n": n, "desde": a, "hasta": b, "ajustes": 0} for e, n, a, b in
+           q("SELECT entidad, COUNT(*), MIN(fecha), MAX(fecha) FROM directo_ediciones2 WHERE fecha>=? GROUP BY entidad", (hoy.isoformat(),))}
+    for e, n, a, b in q("SELECT entidad, COUNT(DISTINCT grupo), MIN(fecha), MAX(fecha) FROM directo_ajustes WHERE fecha>=? GROUP BY entidad", (hoy.isoformat(),)):
+        x = out.setdefault(e, {"n": 0, "desde": a, "hasta": b, "ajustes": 0})
+        x["n"] += n
+        x["ajustes"] = n
+        x["desde"], x["hasta"] = min(x["desde"], a), max(x["hasta"], b)
+    return out
 
 
 def restablecer(usuario, entidad=None, desde=None, hasta=None, hoy=None):
@@ -893,10 +945,82 @@ def restablecer(usuario, entidad=None, desde=None, hasta=None, hoy=None):
         args.append(entidad)
     filas = q("SELECT entidad,fecha,concepto,sub,importe,nota " + sql, tuple(args))
     q("DELETE " + sql, tuple(args))
+    grupos = [g for (g,) in q("SELECT DISTINCT grupo " + sql.replace("directo_ediciones2", "directo_ajustes"), tuple(args))]
+    for g in grupos:
+        quitar_ajuste(g, usuario, motivo="Restablecer lo proyectado por el sistema")
     if filas:
         S.historial(usuario, "directo", f"restablecer|{entidad or 'todas'}|{ini.isoformat()}|{hasta or ''}",
                     [{"entidad": e, "fecha": f, "concepto": c, "sub": sb, "importe": i, "nota": n} for e, f, c, sb, i, n in filas], None,
                     f"Restablecer lo proyectado por el sistema ({len(filas)} cambios)")
+    return len(filas) + len(grupos)
+
+
+# ------------------------------------------------------------------ reasignaciones y movimientos (deltas que se suman a lo proyectado)
+#   Un ajuste es un grupo de renglones que se suman a las celdas: reasignar un pago a otro día, a otra cuenta o a otro medio
+#   (sale de una celda y entra en otra), una transferencia entre bancos propios, una colocación. Se deshace el grupo entero.
+TIPOS_AJUSTE = {"reasignar": "Reasignado", "reprogramar": "Reprogramado", "transferencia": "Transferencia entre cuentas propias",
+                "colocacion": "Colocación del excedente", "rescate": "Rescate de inversiones"}
+
+
+def ajustes(desde, hasta):
+    out = defaultdict(lambda: defaultdict(lambda: defaultdict(lambda: defaultdict(list))))
+    for g, tipo, e, f, c, sub, imp, nota, u, t, ref in q("SELECT grupo,tipo,entidad,fecha,concepto,sub,importe,nota,usuario,t,ref FROM directo_ajustes "
+                                                          "WHERE fecha>=? AND fecha<=? ORDER BY id", (_d(desde).isoformat(), _d(hasta).isoformat())):
+        out[e][c][sub or ""][f].append({"grupo": g, "tipo": tipo, "importe": imp, "nota": nota, "usuario": u, "t": t, "ref": ref})
+    return out
+
+
+def ajustar(filas, tipo, nota, usuario, ref=None, hoy=None):
+    """Graba un grupo de renglones [(entidad, fecha, concepto, sub, importe usd)] que se suman a lo proyectado. Sólo hacia adelante,
+    en cuentas (no en el consolidado). Devuelve el número de grupo."""
+    import uuid
+    hoy = hoy or dt.date.today()
+    if tipo not in TIPOS_AJUSTE:
+        raise ValueError("Tipo de ajuste desconocido.")
+    ids = {e["id"] for e in entidades()}
+    limpias = []
+    for e, f, c, sub, imp in filas:
+        f = _d(f).isoformat()
+        if _d(f) < hoy:
+            raise ValueError(f"El {f} ya pasó: lo pasado viene del sistema y no se mueve.")
+        if e not in ids:
+            raise ValueError("Elegí un banco, la caja o la cartera (el consolidado no se edita).")
+        if c not in CONCEPTO:
+            raise ValueError("Concepto desconocido.")
+        if (sub or "") in ("Rotros", "Rajuste", ""):
+            raise ValueError("Elegí una cuenta con nombre (abrí el concepto): «Otros» y el total no se mueven.")
+        if abs(float(imp)) >= 0.005:
+            limpias.append((e, f, c, sub, round(float(imp), 2)))
+    if not limpias:
+        raise ValueError("No hay nada que mover.")
+    g = uuid.uuid4().hex[:10]
+    t = S._ahora()
+    _muchos("INSERT INTO directo_ajustes(grupo,tipo,entidad,fecha,concepto,sub,importe,nota,usuario,t,ref) VALUES(?,?,?,?,?,?,?,?,?,?,?)",
+            [(g, tipo, e, f, c, sub, imp, nota or "", usuario, t, ref) for e, f, c, sub, imp in limpias])
+    S.historial(usuario, "directo", f"ajuste|{g}|{tipo}", None, [{"entidad": e, "fecha": f, "concepto": c, "sub": sub, "importe": imp} for e, f, c, sub, imp in limpias],
+                nota or TIPOS_AJUSTE[tipo])
+    return g
+
+
+def reasignar(entidad, fecha, concepto, sub, importe, a_entidad=None, a_fecha=None, a_concepto=None, a_sub=None, nota="", usuario="", hoy=None):
+    """Pasa `importe` (con el signo de la celda: negativo si es un pago) de una celda a otro día, otra cuenta, otro medio u otra
+    cuenta contable o tercero. Lo que no se dice queda igual."""
+    a_entidad, a_fecha = a_entidad or entidad, a_fecha or fecha
+    a_concepto, a_sub = a_concepto or concepto, a_sub or sub
+    if (a_entidad, _d(a_fecha), a_concepto, a_sub) == (entidad, _d(fecha), concepto, sub):
+        raise ValueError("El destino es la misma celda: cambiá el día, la cuenta o el medio.")
+    importe = float(importe or 0)
+    tipo = "reprogramar" if (a_entidad, a_concepto, a_sub) == (entidad, concepto, sub) else "reasignar"
+    return ajustar([(entidad, fecha, concepto, sub, -importe), (a_entidad, a_fecha, a_concepto, a_sub, importe)], tipo, nota, usuario, hoy=hoy)
+
+
+def quitar_ajuste(grupo, usuario, motivo=""):
+    filas = q("SELECT tipo,entidad,fecha,concepto,sub,importe,nota FROM directo_ajustes WHERE grupo=?", (grupo,))
+    if not filas:
+        return 0
+    q("DELETE FROM directo_ajustes WHERE grupo=?", (grupo,))
+    S.historial(usuario, "directo", f"ajuste|{grupo}|quitar", [{"tipo": t, "entidad": e, "fecha": f, "concepto": c, "sub": sb, "importe": i, "nota": n}
+                                                               for t, e, f, c, sb, i, n in filas], None, motivo or "Deshacer")
     return len(filas)
 
 
@@ -931,8 +1055,9 @@ def periodo(desde, hasta, hoy=None, ent="consolidado", con_cartera=True):
     nom = _nombres()
     val = _valor(tc, nom.get("plan", {}))
     real, saldo_ini = _real(ents, desde, hasta, hoy, val)
-    proy, memo, _vals, ritmos = _proyeccion_cacheada(ents, futuros, hoy, tc, res) if (futuros and res) else ({}, {}, [], {})
+    proy, memo, _vals, ritmos, _ops = _proyeccion_cacheada(ents, futuros, hoy, tc, res) if (futuros and res) else ({}, {}, [], {}, {})
     eds = ediciones(desde, hasta)
+    ajs = ajustes(desde, hasta)
     fer = set(P0.get("feriados") or calculo.FERIADOS_BASE)
 
     # --- sub-conceptos por entidad: real (pasado) + proyección (futuro) + ediciones (futuro)
@@ -962,8 +1087,14 @@ def periodo(desde, hasta, hoy=None, ent="consolidado", con_cartera=True):
                 actual = sum(v[i] for k, v in subs.items() if k != "Rajuste")
                 subs["Rajuste"][i] = float(x["importe"]) - actual
                 editados[f"|{f}"] = x
-            if subs or editados:
-                conc[c] = {"subs": dict(subs), "editados": editados}
+            ajustados = {}
+            for sub, porf in ajs.get(eid, {}).get(c, {}).items():     # reasignaciones y movimientos: se suman
+                for f, lista in porf.items():
+                    if f in idx:
+                        subs[sub][idx[f]] += sum(x["importe"] for x in lista)
+                        ajustados[f"{sub}|{f}"] = lista
+            if subs or editados or ajustados:
+                conc[c] = {"subs": dict(subs), "editados": editados, "ajustados": ajustados}
         tot = [sum(sum(s[i] for s in d["subs"].values()) for d in conc.values()) for i in range(n)]
         ini = saldo_ini.get(eid, 0.0)
         saldo, s = [], ini
@@ -980,7 +1111,7 @@ def periodo(desde, hasta, hoy=None, ent="consolidado", con_cartera=True):
         ent = "consolidado"
         incluidas = [e["id"] for e in ents if con_cartera or e["id"] != "cartera"]
         grupo_de = {c: (CONCEPTO[c]["grupo_cons"] if con_cartera else CONCEPTO[c]["grupo"]) for c in CONCEPTO}
-    filas, subfilas, editado = {}, {}, {}
+    filas, subfilas, editado, ajustado = {}, {}, {}, {}
     for c in CONCEPTO:
         acc = defaultdict(lambda: [0.0] * n)
         for eid in incluidas:
@@ -993,8 +1124,10 @@ def periodo(desde, hasta, hoy=None, ent="consolidado", con_cartera=True):
                     a[i] += v[i]
             if len(incluidas) == 1:
                 editado.update({f"{c}|{k}": x for k, x in d["editados"].items()})
+            for k, x in d.get("ajustados", {}).items():
+                ajustado.setdefault(f"{c}|{k}", []).extend(x)
         total = [round(sum(v[i] for v in acc.values()), 2) for i in range(n)]
-        if not any(abs(x) > 0.5 for x in total) and not any(k.startswith(c + "|") for k in editado):
+        if not any(abs(x) > 0.5 for x in total) and not any(k.startswith(c + "|") for k in editado) and not any(k.startswith(c + "|") for k in ajustado):
             continue
         filas[c] = total
         # el mismo tercero puede venir con dos claves (id del sistema y nombre de la partida): se juntan por nombre
@@ -1038,10 +1171,11 @@ def periodo(desde, hasta, hoy=None, ent="consolidado", con_cartera=True):
 
     return {"vacio": False, "desde": fechas[0], "hasta": fechas[-1], "hoy": hoy.isoformat(), "fechas": fechas,
             "habil": [d.weekday() < 5 and d.isoformat() not in fer for d in dias],
-            "conceptos": [{"id": c[0], "n": c[1], "grupo": grupo_de[c[0]], "abre": c[4], "cheques": c[0] in CHEQUES} for c in CONCEPTOS],
+            "conceptos": [{"id": c[0], "n": c[1], "grupo": grupo_de[c[0]], "abre": c[4], "cheques": c[0] in CHEQUES, "familia": FAMILIA_DE[c[0]]} for c in CONCEPTOS],
+            "familias": [{"id": x[0], "n": x[1], "rubro": x[2]} for x in FAMILIAS], "rubros": [{"id": r, "n": nm} for r, nm in RUBROS],
             "grupos": GRUPOS, "entidades": ents, "ent": ent, "con_cartera": con_cartera,
             "saldos": {eid: {"saldo_inicial": t["saldo_inicial"], "saldo": t["saldo"]} for eid, t in todo.items()},
-            "vista": {"saldo_inicial": round(saldo_ini_vista, 2), "saldo": saldo, "filas": filas, "subs": subfilas, "editado": editado,
+            "vista": {"saldo_inicial": round(saldo_ini_vista, 2), "saldo": saldo, "filas": filas, "subs": subfilas, "editado": editado, "ajustado": ajustado,
                       "memo": {m: [round(memo.get(m, {}).get(f, 0.0), 2) for f in fechas] for m in ("memo_nocaja_cob", "memo_nocaja_pag")}},
             "por_sucursal": por_sucursal, "directo": estado(), "cambios": cambios(hoy), "demo": bool(N.CFG["demo"]), "tc": tc, "foto": (res or {}).get("fecha"),
             "ritmos": {k: {"promedio": round(v["promedio"], 2)} for k, v in ritmos.items()}}
@@ -1096,3 +1230,125 @@ def cheques(fecha, concepto, ent="consolidado", sub=None, hoy=None):
                         "estimado": bool(x.get("est"))})
     out.sort(key=lambda z: -abs(z["usd"] or 0))
     return {"cheques": out[:400], "total": round(sum(z["usd"] or 0 for z in out), 2), "n": len(out)}
+
+
+# ------------------------------------------------------------------ nivel operación: de qué comprobantes o partidas sale una celda
+_memo_ops = {}
+
+
+def _ops_reales(fecha):
+    """Los asientos de un día que mueven las cuentas propias, repartidos como en `directo_real` (mismas CTE, misma cuenta del
+    renglón), pero sin sumar: uno por asiento, con su comprobante. Se lee del ERP cuando se abre la celda."""
+    clave = (fecha, estado()["hasta"])
+    if clave in _memo_ops:
+        return _memo_ops[clave]
+    import db
+    from . import fuentes
+    sql = fuentes.leer_consultas()["directo_real"].replace("{desde}", fecha).replace("{hasta}", fecha)
+    cte = sql[:sql.rindex("\nSELECT ")]
+    peso = "(ot.w - CASE WHEN (ot.fam='INT' OR ot.fam LIKE 'VAL%') AND ot.cta=cbl.cod THEN cbl.w ELSE 0 END) / (tot.tw - cbl.w)"
+    subx = "CASE WHEN ot.fam LIKE 'VAL%' THEN ter.t WHEN ot.cta<>'' THEN CONCAT('A',ot.cta) ELSE ter.t END"
+    final = f"""
+SELECT cbl.ida, cbl.cod, ot.fam, {subx} sub, a.NroAsiento nro_as, a.Tipo_Cbte tcb, a.Suc_Cbte scb, a.Letra_Cbte lcb, a.NroCbte ncb,
+       a.Concepto txt, ROUND(SUM(cbl.n * {peso}),2) ars, ROUND(SUM(cbl.nu * {peso}),2) usd
+FROM cbl JOIN ot ON ot.ida=cbl.ida JOIN tot ON tot.ida=cbl.ida JOIN ter ON ter.ida=cbl.ida JOIN asientos a ON a.Id=cbl.ida
+WHERE tot.tw - cbl.w > 0 AND (ot.w - CASE WHEN (ot.fam='INT' OR ot.fam LIKE 'VAL%') AND ot.cta=cbl.cod THEN cbl.w ELSE 0 END) > 0
+GROUP BY cbl.ida, cbl.cod, ot.fam, {subx}, a.NroAsiento, a.Tipo_Cbte, a.Suc_Cbte, a.Letra_Cbte, a.NroCbte, a.Concepto"""
+    with db.Sesion() as ses:
+        filas = ses.filas(cte + final)
+    if len(_memo_ops) > 60:
+        _memo_ops.clear()
+    _memo_ops[clave] = filas
+    return filas
+
+
+def _comprobante(tcb, scb, lcb, ncb):
+    tcb = str(tcb or "").strip()
+    try:
+        ncb, scb = int(ncb or 0), int(scb or 0)
+    except (TypeError, ValueError):
+        return tcb
+    if not ncb:
+        return tcb
+    return f"{tcb} {str(lcb or '').strip()} {scb:04d}-{ncb:08d}".replace("  ", " ")
+
+
+def operaciones(fecha, concepto, ent="consolidado", sub=None, con_cartera=True, desde=None, hasta=None, hoy=None):
+    """Las operaciones de una celda (concepto o cuenta, un día, una cuenta propia o el consolidado). Días pasados: los asientos del
+    ERP con su comprobante (suman la celda). Días futuros: las partidas de la foto y las reglas de la proyección de las que sale,
+    las ediciones a mano y las reasignaciones. `desde`/`hasta`: el período que se está viendo (la proyección depende de él)."""
+    hoy = hoy or dt.date.today()
+    fecha = _d(fecha).isoformat()
+    if concepto not in CONCEPTO:
+        raise ValueError("Concepto desconocido.")
+    ents = entidades()
+    nom = _nombres()
+    nombre_ent = {e["id"]: e["nombre"] for e in ents}
+    tipos = {e["id"]: e["tipo"] for e in ents}
+    incl = {ent} if ent not in ("consolidado", "", None) else {e["id"] for e in ents if con_cartera or e["id"] != "cartera"}
+    quiero = nombre_sub(sub, nom).strip().lower() if sub and sub not in ("Rotros",) else None
+    coincide = lambda k: quiero is None or nombre_sub(k, nom).strip().lower() == quiero  # noqa: E731  (las cuentas se juntan por nombre)
+    res = S.proyeccion()
+    tc = float((res or {}).get("tc") or S.parametros().get("tc") or 1)
+    out = []
+    if _d(fecha) < hoy:
+        if N.CFG["demo"]:
+            return {"operaciones": [], "n": 0, "total": 0, "mensaje": "En el modo demo no hay comprobantes del sistema."}
+        val = _valor(tc, nom.get("plan", {}))
+        mapa = _mapa_entidad(ents)
+        eq = None
+        for x in _ops_reales(fecha):
+            e = mapa(x["cod"])
+            if e not in incl:
+                continue
+            k = str(x["sub"] or "")
+            if k.startswith("Q"):
+                eq = eq if eq is not None else _echeq_cliente()
+                k = ("C" + eq[k[1:]]) if k[1:] in eq else "TCOBRANZA SIN ESPECIFICAR"
+            v = val(x["cod"], x["ars"], x["usd"])
+            if abs(v) < 0.005 or concepto_real(tipos[e], x["cod"], x["fam"], k, v) != concepto or not coincide(k):
+                continue
+            out.append({"tipo": "real", "entidad": nombre_ent.get(e, e), "cuenta": nombre_sub(k, nom), "comprobante": _comprobante(x["tcb"], x["scb"], x["lcb"], x["ncb"]),
+                        "asiento": x["nro_as"], "texto": str(x["txt"] or "").strip()[:120], "usd": round(v, 2)})
+    else:
+        ini, fin = max(_d(desde or hoy), hoy), _d(hasta or (hoy + dt.timedelta(days=27)))
+        futuros = [ini + dt.timedelta(days=i) for i in range((fin - ini).days + 1)]
+        if res and futuros and _d(fecha) <= fin:
+            ops = _proyeccion_cacheada(ents, futuros, hoy, tc, res)[4]
+            for (e, c, k, f), por in ops.items():
+                if f != fecha or c != concepto or e not in incl or not coincide(k):
+                    continue
+                for desc, v in por.items():
+                    if abs(v) >= 0.5:
+                        out.append({"tipo": "proyectado", "entidad": nombre_ent.get(e, e), "cuenta": nombre_sub(k, nom), "comprobante": "", "texto": desc,
+                                    "usd": round(v, 2), "_c": (e, k)})
+        delta = defaultdict(float)          # lo que mueven las reasignaciones, por (cuenta propia, sub)
+        for e, porc in ajustes(fecha, fecha).items():
+            if e not in incl:
+                continue
+            for k, porf in porc.get(concepto, {}).items():
+                for x in porf.get(fecha, []):
+                    delta[(e, k)] += float(x["importe"])
+                    if coincide(k):
+                        out.append({"tipo": "ajuste", "entidad": nombre_ent.get(e, e), "cuenta": nombre_sub(k, nom), "comprobante": TIPOS_AJUSTE.get(x["tipo"], x["tipo"]),
+                                    "texto": (f"{x['usuario']}" + (f": {x['nota']}" if x.get("nota") else "") + (f" · propuesta {x['ref']}" if x.get("ref") else "")),
+                                    "usd": round(float(x["importe"]), 2), "grupo": x["grupo"], "_c": (e, k)})
+        tapadas = set()                     # celdas fijadas a mano: valen lo que dice la edición (ya con las reasignaciones)
+        for e, porc in ediciones(_d(fecha), _d(fecha)).items():
+            if e not in incl:
+                continue
+            for k, porf in porc.get(concepto, {}).items():
+                x = porf.get(fecha)
+                if x and (k == "" or coincide(k)):
+                    d_ = sum(v for (e2, k2), v in delta.items() if e2 == e and (k == "" or k2 == k))
+                    tapadas |= {(e, None)} if k == "" else {(e, k)}
+                    out.append({"tipo": "edicion", "entidad": nombre_ent.get(e, e), "cuenta": nombre_sub(k, nom) if k else "Total del concepto",
+                                "comprobante": "", "texto": f"Editado a mano por {x['usuario']}" + (f": {x['nota']}" if x.get("nota") else "") +
+                                " · reemplaza a lo proyectado", "usd": round(float(x["importe"]) + d_, 2)})
+    for z in out:
+        c_ = z.pop("_c", None)
+        if c_ and z["tipo"] != "edicion" and (c_ in tapadas or (c_[0], None) in tapadas):
+            z["dentro"] = True              # ya está dentro del valor editado: se muestra, no se suma
+    out.sort(key=lambda z: (z["tipo"] != "edicion", -abs(z["usd"] or 0)))
+    total = sum(z["usd"] for z in out if not z.get("dentro"))
+    return {"operaciones": out[:500], "n": len(out), "total": round(total, 2), "real": _d(fecha) < hoy}

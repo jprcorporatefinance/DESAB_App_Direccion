@@ -287,6 +287,52 @@ async def api_directo_cheques(request):
     return JSONResponse(N.limpio(out))
 
 
+async def api_directo_operaciones(request):
+    """Las operaciones de una celda: ?fecha=&concepto=&ent=&sub=&cartera=&desde=&hasta= (desde/hasta: el período que se ve).
+    Pasado: los asientos del ERP con su comprobante; futuro: las partidas y reglas de la proyección, ediciones y reasignaciones."""
+    from . import directo
+    q_ = request.query_params
+    try:
+        out = await run_in_threadpool(directo.operaciones, q_.get("fecha", "")[:10], q_.get("concepto", ""), q_.get("ent") or "consolidado",
+                                      q_.get("sub") or None, q_.get("cartera", "1") != "0", q_.get("desde") or None, q_.get("hasta") or None)
+    except ValueError as e:
+        return JSONResponse({"error": str(e)}, status_code=400)
+    except Exception as e:
+        return N.err(e)
+    return JSONResponse(N.limpio(out))
+
+
+async def api_directo_reasignar(request):
+    """Pasa un importe de una celda futura a otro día, otra cuenta propia, otro medio u otro tercero:
+    {entidad, fecha, concepto, sub, importe (USD, con el signo de la celda), a_entidad, a_fecha, a_concepto, a_sub, nota}."""
+    if not N.edita(request):
+        return N.solo_lectura()
+    from . import directo
+    b = await _json(request)
+    try:
+        g = await run_in_threadpool(directo.reasignar, b.get("entidad"), str(b.get("fecha") or "")[:10], b.get("concepto"), b.get("sub") or "",
+                                    float(b.get("importe") or 0), b.get("a_entidad") or None, (str(b.get("a_fecha") or "")[:10] or None),
+                                    b.get("a_concepto") or None, b.get("a_sub") or None, b.get("nota") or "", N.usuario(request))
+    except ValueError as e:
+        return JSONResponse({"error": str(e)}, status_code=400)
+    except Exception as e:
+        return N.err(e)
+    return N.ok(grupo=g)
+
+
+async def api_directo_quitar_ajuste(request):
+    """Deshace una reasignación o un movimiento: {grupo}."""
+    if not N.edita(request):
+        return N.solo_lectura()
+    from . import directo
+    b = await _json(request)
+    try:
+        n = await run_in_threadpool(directo.quitar_ajuste, str(b.get("grupo") or ""), N.usuario(request))
+    except Exception as e:
+        return N.err(e)
+    return N.ok(borrados=n)
+
+
 async def api_directo_editar(request):
     """Edita una celda futura: {entidad, fecha, concepto, sub ('' = el total del concepto), importe (USD; null borra), nota}."""
     if not N.edita(request):
@@ -330,6 +376,9 @@ def lista():
         Route(P + "/directo", api_directo),
         Route(P + "/directo/editar", api_directo_editar, methods=["POST"]),
         Route(P + "/directo/cheques", api_directo_cheques),
+        Route(P + "/directo/operaciones", api_directo_operaciones),
+        Route(P + "/directo/reasignar", api_directo_reasignar, methods=["POST"]),
+        Route(P + "/directo/quitar_ajuste", api_directo_quitar_ajuste, methods=["POST"]),
         Route(P + "/directo/restablecer", api_directo_restablecer, methods=["POST"]),
         Route(P + "/directo/actualizar", api_directo_actualizar, methods=["POST"]),
         Route(P + "/planificador", api_planificador),
