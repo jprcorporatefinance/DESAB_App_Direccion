@@ -4,7 +4,27 @@
 (function () {
   const { api, el, card, kpis, tabla, f, esc, toast } = UI;
   const usd = x => x == null ? "–" : f.usd(x);
+  // markdown mínimo (títulos, listas, negritas, tablas) para el temario
+  function md(t) {
+    const inl = s => esc(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/`(.+?)`/g, "<code>$1</code>");
+    let h = "", lista = 0, tab = false;
+    const cerrar = () => { if (lista) { h += "</ul>".repeat(lista); lista = 0; } if (tab) { h += "</tbody></table></div>"; tab = false; } };
+    for (const l of (t || "").split(/\r?\n/)) {
+      if (/^\s*\|/.test(l)) { const c = l.trim().replace(/^\||\|$/g, "").split("|").map(x => x.trim());
+        if (c.every(x => /^:?-{2,}:?$/.test(x))) continue;
+        if (!tab) { cerrar(); tab = true; h += `<div class="tw"><table class="t"><thead><tr>${c.map(x => `<th>${inl(x)}</th>`).join("")}</tr></thead><tbody>`; }
+        else h += `<tr>${c.map(x => `<td class="x">${inl(x)}</td>`).join("")}</tr>`; continue; }
+      const m = l.match(/^(#{1,4})\s+(.*)/); if (m) { cerrar(); h += `<h${m[1].length + 2} style="margin:12px 0 6px">${inl(m[2])}</h${m[1].length + 2}>`; continue; }
+      const b = l.match(/^(\s*)(?:[-*]|\d+\.)\s+(.*)/);
+      if (b) { if (tab) cerrar(); const n = Math.floor(b[1].length / 2) + 1; while (lista < n) { h += "<ul>"; lista++; } while (lista > n) { h += "</ul>"; lista--; } h += `<li>${inl(b[2])}</li>`; continue; }
+      if (!l.trim()) { cerrar(); continue; }
+      cerrar(); h += `<p>${inl(l)}</p>`;
+    }
+    cerrar(); return `<div class="t2 ag-md">${h}</div>`;
+  }
+
   const TAREAS = {
+    directorio: "Prepará el temario de la próxima reunión del Directorio: tomá lo que excede a los directores, pedí análisis a quien corresponda si falta, simulá el efecto de las palancas de capital (cobro y stock) y recomendá qué decidir en cada tema, ordenado por efecto en el EVA y urgencia. Guardá el temario.",
     dir_ayf: "Con el diagnóstico de causas y la cartera vencida, armá un plan de 90 días para bajar los días de cobro hacia 70, delegando el análisis en tu gerente, y dictaminá lo que te llegue.",
     ger_ayf: "Prepará el informe semanal de caja y cobranzas para el Comité de Dirección: posición del día contra la caja mínima, cartera vencida y propuestas de tus equipos. Dictaminá lo que esté dentro de tu escala.",
     sup_cc: "Revisá la cartera vencida a más de 30 días: elegí los 10 clientes más críticos, pedile a la ejecutiva la carpeta y las propuestas, y dictaminalas.",
@@ -118,7 +138,8 @@
 
   UI.vista({ id: "agentes", grupo: "Dirección", modulo: "agentes", titulo: "Mellizo digital", sub: "Un agente por puesto, generado del manual de procedimientos: buscan datos, proponen y dictaminan según la escala de autorizaciones; decide la persona", icono: "gente", filtros: [],
     render: async root => {
-      const [e, pl, co, pr] = await Promise.all([api("/api/agentes/estado"), api("/api/agentes/plantel"), api("/api/agentes/corridas"), api("/api/agentes/propuestas")]);
+      const [e, pl, co, pr, te] = await Promise.all([api("/api/agentes/estado"), api("/api/agentes/plantel"), api("/api/agentes/corridas"), api("/api/agentes/propuestas"),
+        api("/api/agentes/temarios")]);
       EST = e; PL = Object.fromEntries(pl.agentes.map(a => [a.id, a]));
       const P = pr.propuestas, abiertas = P.filter(p => p.estado === "para aprobar");
       if (!e.credencial) root.append(el(`<div class="aviso">Falta la credencial de la API de Claude en el servidor: definí <code>ANTHROPIC_API_KEY</code> (o <code>ANTHROPIC_API_KEY_FILE</code> con la ruta a un archivo) y reiniciá la plataforma. Mientras tanto se puede ver el plantel y la instrucción de cada agente.</div>`));
@@ -128,6 +149,15 @@
         { l: "En dictamen", v: f.N(P.filter(p => p.estado === "en dictamen").length, 0), s: "entre agentes" },
         { l: "Corridas", v: f.N(co.corridas.length, 0), s: co.corridas[0] ? "última " + co.corridas[0].inicio.replace("T", " ") : "todavía ninguna" },
         { l: "Modelo", v: esc(e.modelo), s: `SDK ${esc(e.sdk || "no instalado")}` }]));
+      const T = te.temarios;
+      if (T.length) {
+        const sel = el(`<div class="ca-metas">${T.length > 1 ? `<label>Temario <select class="ag-sel">${T.map((t, i) => `<option value="${i}">${esc(t.titulo)} · ${esc(t.fecha.replace("T", " "))}</option>`).join("")}</select></label>` : ""}</div>`);
+        const cuerpo = el(`<div></div>`), txt = el(`<div></div>`);
+        const ver = i => { txt.innerHTML = md(T[i].contenido) + `<p class="t2">Armado por el agente del Directorio (corrida #${T[i].corrida}) el ${esc(T[i].fecha.replace("T", " "))}. Decide el Directorio en su reunión.</p>`; };
+        cuerpo.append(sel, txt); ver(0);
+        const s = sel.querySelector("select"); if (s) s.onchange = () => ver(+s.value);
+        root.append(card(`Temario del Directorio: ${esc(T[0].titulo)}`, "Lo que excede a los directores, simulado y con recomendación. Las decisiones se registran en la bandeja.", cuerpo));
+      }
       arbol(root);
       const tb = tabla([{ t: "#", k: "id" }, { t: "Propuesta", k: "titulo", x: 1 }, { t: "Concepto", k: "concepto" }, { t: "Monto", k: "monto", fmt: v => f.N(v, 0) },
         { t: "Propuso", k: "agente", fmt: nombre }, { t: "Aprueba / le toca", k: "aprueba", fmt: (v, r) => r.estado === "en dictamen" && r.pendiente_de ? "dictamina " + esc(nombre(r.pendiente_de)) : esc(v || "") }, { t: "EVA/año", k: "eva", fmt: usd }, { t: "Estado", k: "estado", fmt: chip }], P, { clic: decidir, alto: 420 });

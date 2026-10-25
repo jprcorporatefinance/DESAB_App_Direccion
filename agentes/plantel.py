@@ -13,7 +13,7 @@ from organizacion import catalogo as K
 # (p. ej. claude-sonnet-5-5 o claude-haiku-5-5) cuando el piloto muestre que mantiene la calidad.
 MODELO = os.environ.get("DESAB_AGENTES_MODELO", "claude-opus-5-5")
 MODELO_OPERATIVO = os.environ.get("DESAB_AGENTES_MODELO_OPERATIVO", MODELO)
-ESFUERZO = {2: "high", 3: "medium", 4: "medium", 5: "low", 6: "low"}
+ESFUERZO = {1: "high", 2: "high", 3: "medium", 4: "medium", 5: "low", 6: "low"}
 
 # herramientas de lectura comunes y las de cada procedimiento (un agente recibe las de los procedimientos donde participa;
 # después se filtran por el perfil de acceso del puesto)
@@ -43,7 +43,35 @@ PILOTO = {
     "dir_cyg": {"puesto": "Director de Compras y Granos", "tipo": "decisional", "subordinados": ["ger_gra"]},
     "ger_gra": {"puesto": "Gerente de Granos", "tipo": "decisional", "subordinados": ["com_gra"]},
     "com_gra": {"puesto": "Comercial de Granos Región I", "tipo": "operativo", "subordinados": []},
+    # fase 3 · Directorio: recibe lo que excede a los directores, lo simula y arma el temario; decide el Directorio real
+    "directorio": {"puesto": "Directorio", "tipo": "decisional", "subordinados": ["dir_ayf", "dir_mlc", "dir_cyg"],
+                   "herramientas_extra": ["temario_directorio", "simular_palancas", "posicion_caja", "posicion_granos", "guardar_temario"]},
 }
+
+# Puestos que no están en el catálogo como puesto individual: el Directorio es el órgano colegiado de nivel 1. Su
+# definición sale de lo que el catálogo dice del nivel 1 y de los órganos de gobierno.
+def _virtuales() -> dict:
+    org = {o["organo"]: o for o in K.GOBIERNO["organos"]}
+    d = org.get("Directorio", {})
+    return {"Directorio": {
+        "nivel": 1, "mision": K.NIVELES[1]["txt"],
+        "funciones": [f"Decide: {d.get('decide', '')}", f"Se reúne: {d.get('frecuencia', '')}. Integrantes: {d.get('integrantes', '')}.",
+                      "Recibe lo que excede la escala de cada Director y lo que va «arriba» a un comité, y lo resuelve o lo deriva al órgano que corresponde.",
+                      "Fija los lineamientos del presupuesto: supuestos macro, objetivo de EVA y ROIC por división, caja mínima, apetito de riesgo y dividendos."],
+        "objetivos": [{"kpi": "EVA de la empresa", "meta": "positivo y creciente (hoy negativo)", "frec": "anual"},
+                      {"kpi": "Decisiones pendientes con más de un mes", "meta": "0", "frec": "mensual"},
+                      {"kpi": "Caja contra caja mínima", "meta": "100 % de los meses", "frec": "mensual"}],
+        "procs": [], "autoriza": [x["id"] for x in K.DOA],
+        "organos": K.GOBIERNO["organos"], "calendario": K.GOBIERNO["calendario"]}}
+
+
+def _def(puesto: str) -> dict:
+    return K.PUESTOS.get(puesto) or _virtuales().get(puesto) or {}
+
+
+def _nivel(puesto: str) -> int:
+    v = _virtuales().get(puesto)
+    return v["nivel"] if v else K.nivel_de(puesto)
 
 NIVEL_COL = {5: "n5", 4: "n4", 3: "n3", 2: "n2"}
 # grupos de la escala que corresponden a cada procedimiento del piloto
@@ -64,7 +92,7 @@ def _procs(ids):
 
 
 def _herramientas(a: dict) -> list[str]:
-    h = list(dict.fromkeys(t for pr in K.PUESTOS[a["puesto"]].get("procs", []) for t in HERR_PROC.get(pr, []))) + LECTURA
+    h = list(dict.fromkeys([t for pr in _def(a["puesto"]).get("procs", []) for t in HERR_PROC.get(pr, [])] + a.get("herramientas_extra", []))) + LECTURA
     h.append("registrar_propuesta")              # todos proponen; lo propio lo dictamina el jefe (cuatro ojos)
     if a["tipo"] == "decisional":
         h.append("dictaminar")
@@ -75,8 +103,8 @@ def _herramientas(a: dict) -> list[str]:
 
 def _sistema(aid: str, a: dict, plantel: dict, doa: list[dict]) -> str:
     """Instrucción estable del agente (va en caché): identidad, procedimientos, escala, gobierno y reglas de la plataforma."""
-    p, d = a["puesto"], K.PUESTOS[a["puesto"]]
-    niv = K.nivel_de(p)
+    p, d = a["puesto"], _def(a["puesto"])
+    niv = _nivel(p)
     procs = _procs(d.get("procs", []))
     # la escala que se muestra: lo que el puesto autoriza más los conceptos de los procedimientos donde participa
     grupos = {g for pr in procs for g in GRUPO_PROC.get(pr["id"], [])}
@@ -93,6 +121,17 @@ def _sistema(aid: str, a: dict, plantel: dict, doa: list[dict]) -> str:
         L += [a["nota"]]
     if a.get("region"):
         L += [f"Tu región comercial es la {a['region']}: los datos comerciales que traen tus herramientas son de esa región."]
+    if d.get("organos"):
+        L += ["", "Órganos de gobierno (a quién le corresponde cada decisión):"]
+        L += [f"- {o['organo']} ({o['integrantes']}; {o['frecuencia']}): decide {o['decide']}" for o in d["organos"]]
+        L += ["Calendario: " + "; ".join(f"{c}: {t}" for c, t in d["calendario"])]
+        L += ["", "Cómo trabajás como Directorio:",
+              "- Sos el mellizo del órgano, no del dueño: preparás la decisión y la simulás; decide el Directorio en su reunión.",
+              "- Para cada tema: qué se decide, quién lo decide (Directorio o el comité que corresponda), efecto en el EVA anual y en la caja, "
+              "riesgo, condiciones y tu recomendación. Ordená por efecto en el EVA y urgencia.",
+              "- Usá simular_palancas para ver cómo cambia el EVA de la empresa con distintas metas de días de cobro y de stock.",
+              "- Si un tema necesita más análisis, delegalo en el director que corresponda antes de recomendar.",
+              "- Al terminar, guardá el temario con guardar_temario (en markdown: resumen, temas con su recomendación y lo que falta)."]
     for pr in procs:
         L += ["", f"Procedimiento {pr['id']} · {pr['nombre']} (dueño: {pr['dueno']}). Objetivo: {pr['objetivo']}", "Pasos:"]
         L += [f"{i}. {rol}: {txt}" for i, (rol, txt) in enumerate(pr["pasos"], 1)]
@@ -128,10 +167,10 @@ def plantel(doa: list[dict] | None = None) -> dict:
         doa = organizacion.doa()
     out = {}
     for aid, a in PILOTO.items():
-        if a["puesto"] not in K.PUESTOS:
+        d = _def(a["puesto"])
+        if not d:
             continue
-        niv = K.nivel_de(a["puesto"])
-        d = K.PUESTOS[a["puesto"]]
+        niv = _nivel(a["puesto"])
         out[aid] = {"id": aid, **a, "nivel": niv, "nivel_nombre": K.NIVELES[niv]["nombre"],
                     "procs": d.get("procs", []), "mision": d["mision"],
                     "conceptos": sorted(set(d.get("autoriza", [])) | set(a.get("autoriza_extra", []))),

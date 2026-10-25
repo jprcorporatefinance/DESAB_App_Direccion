@@ -10,6 +10,7 @@ GET  /api/agentes/corrida/{id}        corrida con sus pasos, sus delegaciones y 
 GET  /api/agentes/propuestas?estado   bandeja de propuestas
 POST /api/agentes/decidir             {propuesta, decision: aprobar|rechazar, motivo} (C; quien encargó la tarea no aprueba)
 POST /api/agentes/escalar             encarga a cada jefe las propuestas elevadas que esperan su dictamen (C)
+GET  /api/agentes/temarios            temarios de la reunión del Directorio que armó su agente
 """
 from __future__ import annotations
 
@@ -111,6 +112,9 @@ def rutas():
         b = await r.json()
         return {"propuesta": await run_in_threadpool(decidir, b, N.usuario(r))}
 
+    async def temarios(r):
+        return {"temarios": await run_in_threadpool(A.filas, "SELECT * FROM temarios ORDER BY id DESC LIMIT 12")}
+
     async def escalar_r(r):
         if not M.credencial():
             raise ValueError("Falta la credencial de la API de Claude.")
@@ -126,4 +130,5 @@ def rutas():
             Route("/api/agentes/encargar", h(encargar, True), methods=["POST"]), Route("/api/agentes/corridas", h(corridas)),
             Route("/api/agentes/corrida/{id}", h(corrida)), Route("/api/agentes/propuestas", h(propuestas)),
             Route("/api/agentes/decidir", h(decidir_r, True), methods=["POST"]),
-            Route("/api/agentes/escalar", h(escalar_r, True), methods=["POST"])]
+            Route("/api/agentes/escalar", h(escalar_r, True), methods=["POST"]),
+            Route("/api/agentes/temarios", h(temarios))]

@@ -19,7 +19,14 @@ CREATE TABLE IF NOT EXISTS pasos(id INTEGER PRIMARY KEY AUTOINCREMENT, corrida I
 CREATE TABLE IF NOT EXISTS propuestas(id INTEGER PRIMARY KEY AUTOINCREMENT, corrida INTEGER, agente TEXT, usuario_origen TEXT,
     fecha TEXT, concepto TEXT, titulo TEXT, monto REAL, cliente INTEGER, accion TEXT, fundamento TEXT, eva REAL, caja REAL,
     nivel_req INTEGER, aprueba TEXT, estado TEXT, dictamenes TEXT, decision_usuario TEXT, decision_fecha TEXT, decision_motivo TEXT);
+CREATE TABLE IF NOT EXISTS temarios(id INTEGER PRIMARY KEY AUTOINCREMENT, corrida INTEGER, usuario TEXT, fecha TEXT, titulo TEXT, contenido TEXT);
 """
+
+
+def guardar_temario(corrida: int, usuario: str, titulo: str, contenido: str) -> int:
+    with con() as c:
+        return c.execute("INSERT INTO temarios(corrida, usuario, fecha, titulo, contenido) VALUES(?,?,?,?,?)",
+                         (corrida, usuario, _ahora(), titulo, contenido)).lastrowid
 
 
 def _ahora() -> str:

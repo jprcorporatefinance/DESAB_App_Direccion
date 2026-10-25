@@ -261,18 +261,22 @@ def dictaminar(ctx, propuesta: int, dictamen: str, motivo: str) -> dict:
     a, p = ctx["agente"], A.propuesta(int(propuesta))
     if not p:
         return {"error": f"No existe la propuesta {propuesta}."}
-    if p["estado"] not in ("en dictamen",):
+    # el Directorio también opina sobre lo que ya llegó «para aprobar» a un órgano (Directorio o comité) por encima de los directores
+    del_organo = a["nivel"] == 1 and p["estado"] == "para aprobar" and p["nivel_req"] is None
+    if p["estado"] not in ("en dictamen",) and not del_organo:
         return {"error": f"La propuesta está «{p['estado']}»: ya no se dictamina."}
     if p["agente"] == a["id"]:
         return {"error": "Cuatro ojos: quien propone no dictamina su propia propuesta."}
     if p["concepto"] not in a["conceptos"] and dictamen == "recomendar_aprobar":
         return {"error": f"Tu puesto no autoriza «{p['concepto']}»: elevala o rechazala."}
-    if dictamen == "recomendar_aprobar" and (p["nivel_req"] is None or a["nivel"] > p["nivel_req"]):
+    # lo que va «arriba» de los directores (nivel_req None) sólo lo recomienda el Directorio (nivel 1)
+    if dictamen == "recomendar_aprobar" and (a["nivel"] > (p["nivel_req"] if p["nivel_req"] is not None else 1)):
         return {"error": f"El monto excede tu escala (requiere: {p['aprueba']}). Elevala con tu opinión en el motivo."}
     d = p["dictamenes"] + [{"agente": a["id"], "puesto": a["puesto"], "dictamen": dictamen, "motivo": motivo, "fecha": A._ahora()}]
     if dictamen == "recomendar_aprobar":
-        A.actualizar_propuesta(p["id"], dictamenes=d, estado="para aprobar", aprueba=a["puesto"], pendiente_de=None)
-        sig = f"Pasa a la bandeja de la persona del puesto «{a['puesto']}» para que la apruebe o la rechace."
+        decide = p["aprueba"] if p["nivel_req"] is None else a["puesto"]     # arriba de los directores decide el órgano (Directorio o comité)
+        A.actualizar_propuesta(p["id"], dictamenes=d, estado="para aprobar", aprueba=decide, pendiente_de=None)
+        sig = f"Pasa a la bandeja de «{decide}» para que la apruebe o la rechace."
     elif dictamen == "rechazar":
         A.actualizar_propuesta(p["id"], dictamenes=d, estado="rechazada por dictamen", pendiente_de=None)
         sig = "Queda rechazada; la persona puede verla en la bandeja."
@@ -283,8 +287,47 @@ def dictaminar(ctx, propuesta: int, dictamen: str, motivo: str) -> dict:
             sig = f"Sigue en dictamen: le toca a {ctx['plantel'][jefe]['puesto']} (se le encarga automáticamente al terminar esta tarea)."
         else:
             A.actualizar_propuesta(p["id"], dictamenes=d, estado="para aprobar", pendiente_de=None)
-            sig = f"Elevada fuera de los agentes: la decide {p['aprueba']}."
+            sig = f"Queda para la decisión de {p['aprueba']}, con tu opinión."
     return {"propuesta": p["id"], "dictamen": dictamen, "siguiente": sig}
+
+
+# ------------------------------------------------------------------ Directorio
+def temario_directorio(ctx) -> dict:
+    """Lo que tiene que resolver el Directorio (o un comité): propuestas que exceden a los directores, con sus dictámenes,
+    más el estado de la empresa (EVA, causas, caja del día) para ponerlas en contexto."""
+    filas = A.filas("SELECT id, agente, concepto, titulo, monto, cliente, accion, fundamento, eva, caja, nivel_req, aprueba, estado, pendiente_de, dictamenes, fecha "
+                    "FROM propuestas WHERE (estado='para aprobar' AND nivel_req IS NULL) OR pendiente_de='directorio' "
+                    "OR (estado='para aprobar' AND nivel_req=2) ORDER BY id")
+    temas = []
+    for p in filas:
+        d = json.loads(p.pop("dictamenes") or "[]")
+        p["dictamenes"] = [{"puesto": x["puesto"], "dictamen": x["dictamen"], "motivo": x["motivo"][:900]} for x in d]
+        p["fundamento"] = (p["fundamento"] or "")[:1500]
+        p["decide"] = p["aprueba"] if p["nivel_req"] is None else f"Director de área (nivel 2): {p['aprueba']}"
+        temas.append(p)
+    otras = A.filas("SELECT estado, aprueba, COUNT(*) n FROM propuestas WHERE estado IN ('para aprobar','en dictamen') GROUP BY estado, aprueba")
+    out = {"temas": temas, "resto_de_la_bandeja": otras}
+    try:
+        out["empresa"] = causas_resumen(ctx)
+    except Exception as e:
+        out["empresa"] = {"error": str(e)}
+    return out
+
+
+def simular_palancas(ctx, cobro_dias: float, stock_dias: float) -> dict:
+    """EVA de la empresa con las soluciones de Causas y soluciones para una meta de días de cobro y de stock."""
+    import causas
+    a = causas.arbol(float(cobro_dias), float(stock_dias))
+    return {"metas": a["metas"], "eva_hoy": a["cierre"]["hoy"], "eva_central": a["cierre"]["central"], "rango": [a["cierre"]["min"], a["cierre"]["max"]],
+            "sin_capital": a["cierre"]["sin_capital"],
+            "soluciones": [{"t": s["t"], "eva_min_central_max": s["eva"], "hoy": s["hoy"], "meta": s["meta"], "nota": s["nota"]} for s in a["soluciones"]],
+            "nota": "M USD por año después de impuestos. Suma de efectos anuales (el recargo por plazo ya viene ajustado por el solapamiento con los días); "
+                    "no es el Monte Carlo del plan."}
+
+
+def guardar_temario(ctx, titulo: str, contenido: str) -> dict:
+    tid = A.guardar_temario(ctx["corrida"], ctx["usuario"], titulo, contenido)
+    return {"temario": tid, "siguiente": "Quedó guardado; se ve en Mellizo digital → Temario del Directorio."}
 
 
 def delegar(ctx, agente: str, tarea: str) -> dict:
@@ -338,6 +381,15 @@ def esquemas(agente: dict, plantel: dict, doa: list[dict]) -> list[dict]:
                                       "efecto_eva_usd": {"type": "number", "description": "Efecto estimado en el EVA anual, USD (negativo si empeora)."},
                                       "efecto_caja_usd": {"type": "number", "description": "Efecto estimado en la caja, USD."}},
                                      ["concepto", "titulo", "monto", "cliente", "accion", "fundamento", "efecto_eva_usd", "efecto_caja_usd"])),
+        "temario_directorio": ("Temas que tiene que resolver el Directorio o un comité: propuestas que exceden a los directores, con su fundamento y "
+                               "dictámenes, más el diagnóstico de la empresa.", _obj({}, [])),
+        "simular_palancas": ("Simula el EVA anual de la empresa con las soluciones de Causas y soluciones para una meta de días de cobro y de stock.",
+                             _obj({"cobro_dias": {"type": "number", "description": "Meta de días de cobro (hoy ~105)."},
+                                   "stock_dias": {"type": "number", "description": "Meta de días de stock (hoy ~45)."}}, ["cobro_dias", "stock_dias"])),
+        "guardar_temario": ("Guarda el temario de la reunión del Directorio para que lo vean los directores en la plataforma.",
+                            _obj({"titulo": {"type": "string", "description": "Título, p. ej. «Directorio del 25/11/2026»."},
+                                  "contenido": {"type": "string", "description": "Temario en markdown: resumen, temas con quién decide, efecto, condiciones y recomendación."}},
+                                 ["titulo", "contenido"])),
         "dictaminar": ("Dictamina una propuesta en dictamen: recomendar_aprobar (sólo si el monto está dentro de tu escala y tu puesto autoriza el "
                        "concepto), elevar (al nivel siguiente, con tu opinión) o rechazar.",
                        _obj({"propuesta": {"type": "integer"}, "dictamen": {"type": "string", "enum": ["recomendar_aprobar", "elevar", "rechazar"]},
@@ -361,7 +413,8 @@ FUNCIONES = {"posicion_caja": (posicion_caja, "tesoreria"), "cartera_vencida": (
              "calcular_recargo": (calcular_recargo, "cotizador"), "posicion_granos": (posicion_granos, "granos"),
              "informe_granos": (informe_granos, "granos"),
              "escala_autorizaciones": (escala_autorizaciones, None), "listar_propuestas": (listar_propuestas, None),
-             "registrar_propuesta": (registrar_propuesta, None), "dictaminar": (dictaminar, None), "delegar": (delegar, None)}
+             "registrar_propuesta": (registrar_propuesta, None), "dictaminar": (dictaminar, None), "delegar": (delegar, None),
+             "temario_directorio": (temario_directorio, None), "simular_palancas": (simular_palancas, "causas"), "guardar_temario": (guardar_temario, None)}
 
 
 def ejecutar(ctx, nombre: str, entrada: dict) -> tuple[str, bool]:
