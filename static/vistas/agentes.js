@@ -10,6 +10,16 @@
     sup_cc: "Revisá la cartera vencida a más de 30 días: elegí los 10 clientes más críticos, pedile a la ejecutiva la carpeta y las propuestas, y dictaminalas.",
     ejec_cc: "Armá la carpeta de crédito de los 5 clientes con más vencido a más de 30 días y proponé para cada uno la acción de cobranza y el límite que corresponde.",
     resp_tes: "Revisá la posición de caja del día contra la caja mínima y proponé qué hacer con el excedente o el faltante dentro de la escala de financiamiento.",
+    dir_mlc: "Pedile a cada gerente comercial el diagnóstico de su región (vendedores con EVA negativo, plazo que no se cobra, pedidos chicos) y armá un plan comercial de 90 días con las propuestas que entren en la escala.",
+    ger_com1: "Revisá los vendedores de tu región con EVA negativo y el recargo por plazo que no se cobra; proponé las tres acciones de mayor efecto en el EVA y dictaminá lo que te traiga el RTAC.",
+    ger_com2: "Revisá los vendedores de tu región con EVA negativo y el recargo por plazo que no se cobra; proponé las tres acciones de mayor efecto en el EVA y dictaminá lo que te traiga el RTAC.",
+    ger_com3: "Revisá los vendedores de tu región con EVA negativo y el recargo por plazo que no se cobra; proponé las tres acciones de mayor efecto en el EVA y dictaminá lo que te traiga el RTAC.",
+    rtac1: "Armá la tabla de recargo por plazo (30 a 240 días, grados A a D) para una venta de 10.000 USD y proponé cómo aplicarla en las ventas a cosecha de la región.",
+    rtac2: "Armá la tabla de recargo por plazo (30 a 240 días, grados A a D) para una venta de 10.000 USD y proponé cómo aplicarla en las ventas a cosecha de la región.",
+    rtac3: "Armá la tabla de recargo por plazo (30 a 240 días, grados A a D) para una venta de 10.000 USD y proponé cómo aplicarla en las ventas a cosecha de la región.",
+    dir_cyg: "Con tu gerente, revisá la posición de granos, la cobertura propuesta y lo que Granos necesita para pagar su estructura; armá las propuestas para el Comité de Riesgo.",
+    ger_gra: "Revisá la exposición abierta por cereal contra la escala, los contratos a fijar vencidos y la propuesta de cobertura; proponé y dictaminá lo que corresponda.",
+    com_gra: "Revisá la posición y el canje esperado y proponé cómo llevar la comisión de consignación hacia el equilibrio y qué coberturas hacen falta.",
   };
   const ESTADO = { corriendo: "av", terminada: "ok", error: "no", truncada: "av", declinada: "no", "en dictamen": "neu", "para aprobar": "av", aprobada: "ok", rechazada: "no", "rechazada por dictamen": "no" };
   const chip = s => `<span class="chip ${ESTADO[s] || "neu"}">${esc(s)}</span>`;
@@ -38,7 +48,7 @@
     e.querySelectorAll("[data-ins]").forEach(b => b.onclick = () => { const a = PL[b.dataset.ins], v = ventana();
       v.innerHTML = `<h3 style="margin:0 40px 6px 0">${esc(a.puesto)}: instrucción generada del manual</h3><p class="t2">Se arma sola con el puesto, sus procedimientos, la escala de autorizaciones vigente y los principios de gobierno. Si RRHH cambia el manual, cambia el agente.</p>
         <pre class="ag-pre">${esc(a.sistema)}</pre><p class="t2">Herramientas: ${a.herramientas.map(esc).join(", ")}</p>`; });
-    root.append(card("Plantel: un mellizo por puesto", "Piloto de Administración y Finanzas (P02 Crédito y cobranzas, P07 Tesorería). Los decisionales dictaminan contra la escala; los operativos buscan datos y proponen.", e));
+    root.append(card("Plantel: un mellizo por puesto", "Administración y Finanzas (P02 Crédito y cobranzas, P07 Tesorería), Comercial (P01 Venta, cotización y facturación) y Granos (P05). Los decisionales dictaminan contra la escala; los operativos buscan datos y proponen.", e));
   }
 
   function encargar(aid) {

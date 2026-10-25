@@ -15,22 +15,48 @@ MODELO = os.environ.get("DESAB_AGENTES_MODELO", "claude-opus-5-5")
 MODELO_OPERATIVO = os.environ.get("DESAB_AGENTES_MODELO_OPERATIVO", MODELO)
 ESFUERZO = {2: "high", 3: "medium", 4: "medium", 5: "low", 6: "low"}
 
-LECTURA = ["posicion_caja", "cartera_vencida", "ficha_cliente", "causas_resumen", "escala_autorizaciones", "listar_propuestas"]
+# herramientas de lectura comunes y las de cada procedimiento (un agente recibe las de los procedimientos donde participa;
+# después se filtran por el perfil de acceso del puesto)
+LECTURA = ["causas_resumen", "escala_autorizaciones", "listar_propuestas"]
+HERR_PROC = {"P02": ["cartera_vencida", "ficha_cliente"], "P07": ["posicion_caja"],
+             "P01": ["resumen_comercial", "politica_plazo", "calcular_recargo", "ficha_cliente", "cartera_vencida"],
+             "P05": ["posicion_granos", "informe_granos", "politica_plazo"]}
 
 # id → puesto del catálogo, tipo y subordinados. «autoriza_extra»: conceptos de la escala que el puesto ejerce aunque el
 # catálogo no lo liste (el Responsable SFC del procedimiento P02 no es un puesto del catálogo: lo cubre el Supervisor).
+# «region»: la región comercial del agente (los datos comerciales se le filtran a esa región).
 PILOTO = {
+    # fase 1 · Administración y Finanzas
     "dir_ayf": {"puesto": "Director de Administración y Finanzas", "tipo": "decisional", "subordinados": ["ger_ayf"]},
     "ger_ayf": {"puesto": "Gerente de Administración y Finanzas", "tipo": "decisional", "subordinados": ["sup_cc", "resp_tes"]},
     "sup_cc": {"puesto": "Supervisor de Cuentas Corrientes", "tipo": "decisional", "subordinados": ["ejec_cc"],
                "autoriza_extra": ["credito"], "nota": "Hace de Responsable SFC del procedimiento P02 (aprueba límites dentro de su escala)."},
     "ejec_cc": {"puesto": "Ejecutiva de Cuentas Corrientes", "tipo": "operativo", "subordinados": []},
     "resp_tes": {"puesto": "Responsable de Tesorería", "tipo": "operativo", "subordinados": []},
+    # fase 2 · Marketing, Logística y Comercialización (P01)
+    "dir_mlc": {"puesto": "Director de Marketing, Logística y Comercialización", "tipo": "decisional", "subordinados": ["ger_com1", "ger_com2", "ger_com3"]},
+    **{f"ger_com{k}": {"puesto": f"Gerente Comercial Región {r}", "tipo": "decisional", "subordinados": [f"rtac{k}"], "region": k}
+       for k, r in ((1, "I"), (2, "II"), (3, "III"))},
+    **{f"rtac{k}": {"puesto": "RTAC", "tipo": "operativo", "subordinados": [], "region": k,
+                    "nota": f"Representás a los RTAC de la región comercial {k}."} for k in (1, 2, 3)},
+    # fase 2 · Compras y Granos (P05)
+    "dir_cyg": {"puesto": "Director de Compras y Granos", "tipo": "decisional", "subordinados": ["ger_gra"]},
+    "ger_gra": {"puesto": "Gerente de Granos", "tipo": "decisional", "subordinados": ["com_gra"]},
+    "com_gra": {"puesto": "Comercial de Granos Región I", "tipo": "operativo", "subordinados": []},
 }
 
 NIVEL_COL = {5: "n5", 4: "n4", 3: "n3", 2: "n2"}
 # grupos de la escala que corresponden a cada procedimiento del piloto
-GRUPO_PROC = {"P02": ["Créditos"], "P07": ["Tesorería"]}
+GRUPO_PROC = {"P02": ["Créditos"], "P07": ["Tesorería"], "P01": ["Comercial"], "P05": ["Granos"]}
+
+
+def _monto(v) -> str:
+    """Tope de la escala en castellano, sin perder decimales (1,5 puntos no es 2)."""
+    if v is None:
+        return "—"
+    v = float(v)
+    s = f"{v:,.0f}" if v == int(v) else f"{v:,.2f}".rstrip("0")
+    return s.replace(",", "§").replace(".", ",").replace("§", ".")
 
 
 def _procs(ids):
@@ -38,10 +64,9 @@ def _procs(ids):
 
 
 def _herramientas(a: dict) -> list[str]:
-    h = list(LECTURA)
-    if a["tipo"] == "operativo":
-        h.append("registrar_propuesta")
-    else:
+    h = list(dict.fromkeys(t for pr in K.PUESTOS[a["puesto"]].get("procs", []) for t in HERR_PROC.get(pr, []))) + LECTURA
+    h.append("registrar_propuesta")              # todos proponen; lo propio lo dictamina el jefe (cuatro ojos)
+    if a["tipo"] == "decisional":
         h.append("dictaminar")
     if a["subordinados"]:
         h.append("delegar")
@@ -59,12 +84,15 @@ def _sistema(aid: str, a: dict, plantel: dict, doa: list[dict]) -> str:
     L = [f"Sos el mellizo digital del puesto «{p}» de DESAB (nivel {niv}: {K.NIVELES[niv]['nombre']}). {K.NIVELES[niv]['txt']}",
          f"Tipo de agente: {a['tipo']}. " + ("Ejecutás los pasos de los procedimientos: buscás los datos, armás el análisis y registrás propuestas. Nunca aprobás."
                                             if a["tipo"] == "operativo" else
-                                            "Revisás propuestas y las dictaminás contra la escala de autorizaciones; dentro de tu nivel recomendás aprobar, fuera de tu nivel elevás."),
+                                            "Revisás propuestas y las dictaminás contra la escala de autorizaciones; dentro de tu nivel recomendás aprobar, fuera de tu nivel elevás. "
+                                            "También podés registrar propuestas propias: las dictamina tu jefe (nunca vos)."),
          "", f"Misión: {d['mision']}", "Funciones:"] + [f"- {x}" for x in d["funciones"]]
     if d.get("objetivos"):
         L += ["Objetivos con los que se mide el puesto:"] + [f"- {o['kpi']}: {o['meta']} ({o['frec']})" for o in d["objetivos"]]
     if a.get("nota"):
         L += [a["nota"]]
+    if a.get("region"):
+        L += [f"Tu región comercial es la {a['region']}: los datos comerciales que traen tus herramientas son de esa región."]
     for pr in procs:
         L += ["", f"Procedimiento {pr['id']} · {pr['nombre']} (dueño: {pr['dueno']}). Objetivo: {pr['objetivo']}", "Pasos:"]
         L += [f"{i}. {rol}: {txt}" for i, (rol, txt) in enumerate(pr["pasos"], 1)]
@@ -73,7 +101,7 @@ def _sistema(aid: str, a: dict, plantel: dict, doa: list[dict]) -> str:
     if filas:
         L += ["", "Escala de autorizaciones vigente (montos máximos por nivel; «—» = ese nivel no aprueba):"]
         for x in filas:
-            lim = ", ".join(f"nivel {n}: {('—' if x[c] is None else f'{x[c]:,.0f}'.replace(',', '.'))}" for n, c in NIVEL_COL.items())
+            lim = ", ".join(f"nivel {n}: {_monto(x[c])}" for n, c in NIVEL_COL.items())
             L += [f"- {x['id']} · {x['concepto']} ({x['unidad']}): {lim}; arriba: {x['arriba']}. Quién: {x['quien']}. Regla: {x['regla']}"]
     L += ["", "Principios de gobierno (obligatorios):"] + [f"- {x}" for x in K.GOBIERNO["principios"]]
     L += ["Obligaciones de todos:"] + [f"- {x}" for x in K.COMUN["obligaciones"]]

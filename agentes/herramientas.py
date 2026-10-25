@@ -112,6 +112,109 @@ def ficha_cliente(ctx, cliente: int) -> dict:
     return c
 
 
+GRADOS_PD = {"A": .001, "B": .013, "C": .033, "D": .092, "E": .20}     # los del cotizador (modelo de riesgo de clientes)
+LGD_PRECIO = 0.23                                                    # pérdida dado el incumplimiento medida, una vez por factura
+
+
+def _bi(nombre: str) -> dict:
+    import rentabilidad
+    p = rentabilidad.BI / "costo" / nombre
+    return json.load(open(p, encoding="utf-8")) if p.exists() else {}
+
+
+def resumen_comercial(ctx, region: int) -> dict:
+    """Vendedores de la región con venta de 12 meses (ERP) y su contribución del motor de mix (EJ26). Sin nombres."""
+    import clientes as C
+    from clientes import vendedores as V
+    region = ctx["agente"].get("region") or int(region)
+    mm = _bi("motor_mix.json")
+    det = {d["id_vend"]: d for d in (mm.get("incentivos") or {}).get("detalle", [])}
+    filas, tot = [], {"venta_12m": 0.0, "margen": 0.0, "bonif": 0.0, "contribucion": 0.0, "eva": 0.0}
+    for v in V.lista(C._ej_int)["vendedores"]:
+        if v["region"] != region:
+            continue
+        d = det.get(v["id"], {})
+        filas.append({"vendedor": v["id"], "venta_12m": round(v["vta12"]), "clientes": v["clientes"], "clientes_facturados": v["clientes_fact"],
+                      "margen_ej26": round(d.get("margen", 0)), "bonif_ej26": round(d.get("bonif", 0)), "costo_evitable_ej26": round(d.get("evitable", 0)),
+                      "contribucion_ej26": round(d.get("contrib", 0)), "eva_ej26": round(d.get("eva_comp", 0))})
+        tot["venta_12m"] += v["vta12"]; tot["margen"] += d.get("margen", 0); tot["bonif"] += d.get("bonif", 0)
+        tot["contribucion"] += d.get("contrib", 0); tot["eva"] += d.get("eva_comp", 0)
+    filas.sort(key=lambda f: f["eva_ej26"])
+    return {"region": region, "vendedores": len(filas), "totales_usd": {k: round(v) for k, v in tot.items()}, "por_vendedor": filas,
+            "empresa": {"pedidos_chicos": {k: (mm.get("pedidos") or {}).get(k) for k in ("chicos", "ventas_chicos", "eva_chicos", "clientes_con_chicos")},
+                        "plazas_a_revisar": (mm.get("valor") or {}).get("plazas_revisar")},
+            "nota": "Contribución = margen + bonificaciones − costo evitable de servir (motor de mix, EJ26). EVA con costeo por actividad. "
+                    "Los vendedores se identifican por número."}
+
+
+def politica_plazo(ctx) -> dict:
+    """Cuánto recargo por plazo se cobra y cuánto correspondía (cosecha y canje, EJ24–26) y la regla vigente."""
+    cc, k = _bi("cosecha_canje.json"), costo_capital()
+    t = cc.get("total") or {}
+
+    def res(x):
+        return {c: (round(x[c]) if isinstance(x.get(c), (int, float)) else x.get(c)) for c in
+                ("ventas_usd", "clientes", "plazo_pactado", "dias_cobro", "recargo_cobrado", "recargo_debido", "faltante", "faltante_neto_sobreprecio", "eva_usd")}
+    return {"regla": "Recargo = (1 + costo de capital)^(días/365) − 1 + probabilidad de mora del grado × 23 %, factura por factura (lo calcula el cotizador). "
+                     "La cosecha se cobra igual que cualquier plazo. En el canje: quintales = (contado + recargo) ÷ futuro de la posición de cosecha neto de gastos, "
+                     "y se vende el futuro al firmar.",
+            "costo_capital": k, "probabilidad_mora_por_grado": GRADOS_PD, "perdida_dado_incumplimiento": LGD_PRECIO,
+            "tasa_implicita_cobrada": (cc.get("tasa_implicita_total") or {}).get("tasa"), "sobreprecio_canje": cc.get("sobreprecio_canje"),
+            "ejercicios": cc.get("ejercicios"), "tramo_cosecha_y_canje": res(t.get("tramo") or {}), "solo_canje": res(t.get("solo_canje") or {}),
+            "resto_a_plazo": res(t.get("resto_plazo") or {}), "tasa_implicita_por_ejercicio": {e: v.get("tasa_implicita") for e, v in (cc.get("por_ej") or {}).items()}}
+
+
+def calcular_recargo(ctx, monto_usd: float, dias: int, grado: str) -> dict:
+    k = costo_capital()["wacc"]
+    pd = GRADOS_PD.get(grado.upper(), GRADOS_PD["E"])
+    fin = (1 + k) ** (max(0, dias) / 365) - 1
+    riesgo = pd * LGD_PRECIO if dias > 0 else 0.0
+    return {"monto_contado": monto_usd, "dias": dias, "grado": grado.upper(), "recargo_financiero_pct": round(fin, 5), "recargo_riesgo_pct": round(riesgo, 5),
+            "recargo_total_pct": round(fin + riesgo, 5), "precio_a_plazo": round(monto_usd * (1 + fin + riesgo), 2),
+            "recargo_usd": round(monto_usd * (fin + riesgo), 2), "nota": "Misma fórmula que el cotizador; no incluye impuestos ni costos de cobranza."}
+
+
+def posicion_granos(ctx) -> dict:
+    """Exposición de granos con precio, canje esperado, % cubierto, propuesta de cobertura y contratos a fijar vencidos."""
+    import datetime as _dt
+    from granos import cobertura as COB
+    from granos import posiciones as GP
+    r = COB.resumen()
+    p = COB.parametros()
+    E = COB.exposicion(GP.foto_erp(False), p)
+    prop = COB.propuesta(E, p, "campaña")
+    hoy = _dt.date.today().isoformat()
+    pend = lambda c: c.get("t_sin_fijar_pend") or c.get("t_precio_pend") or 0  # noqa: E731
+    venc = [c for c in E["contratos"] if c.get("abierto") and c.get("tipo") == "a fijar" and c.get("fijacion_hasta") and c["fijacion_hasta"] < hoy and pend(c) > 0]
+    return {"resumen": {k: r.get(k) for k in ("fecha_ajuste", "precios", "toneladas_comprometidas", "canje_esperado_t", "canje_esperado_usd",
+                                              "exposicion_abierta_usd", "exposicion_abierta_abs_usd", "exposicion_por_cereal", "avisos")},
+            "propuesta_cobertura": [{k: f.get(k) for k in ("cereal", "lado", "simbolo", "contratos", "t", "abierta", "costo", "costo_t", "nota")}
+                                    for f in ((prop or {}).get("filas") or [])],
+            "contratos_a_fijar_vencidos": {"cantidad": len(venc), "t_pendientes": round(sum(pend(c) for c in venc), 1),
+                                           "muestra": [{k: c.get(k) for k in ("nro", "cereal", "cosecha", "fijacion_hasta", "t_sin_fijar_pend", "exportador")} for c in venc[:15]]},
+            "nota": "Exposición en toneladas y USD a precio de A3. Canje esperado = cobros en granos de clientes con canje."}
+
+
+def informe_granos(ctx) -> dict:
+    """Resultado histórico de Granos, comisión, carry y reglas (informe de granos de la plataforma)."""
+    import pathlib
+    p = pathlib.Path(__file__).resolve().parent.parent / "informes" / "datos" / "granos.json"
+    g = json.load(open(p, encoding="utf-8")) if p.exists() else {}
+    claves = ("periodo", "resultado_granos_M_EJ13_26", "ventas_granos_M_EJ13_26", "pct_ventas_medio", "t_vendidas_con_precio_EJ16_26", "usd_por_t_EJ16_26",
+              "desvio_cierre_cosecha_ponderado", "margen_fijacion_venta_menos_compra_usd_t", "canje_kilos_fijos_sin_cobertura_M_EJ16_26",
+              "canje_kilos_fijos_con_futuro_M_EJ21_26", "carry_casos", "carry_casos_positivos", "carry_neto_medio_usd_t")
+    ult = [{k: v for k, v in r.items() if k in ("ej", "ventas_granos_M", "resultado_granos_M", "t_lpg_consignacion", "usd_por_t", "eva_M_cap15d")}
+           for r in (g.get("series_por_ej") or [])[-5:]]
+    return {**{k: g.get(k) for k in claves}, "ultimos_ejercicios": ult,
+            "equilibrio": {"estructura_atribuible_musd": 1.96, "comision_hoy_usd_t": 3.4, "comision_equilibrio_usd_t": 8.1,
+                           "nota": "Con toda su estructura (1,96 M) Granos necesita ~16,7 USD/t sobre 136 mil t y gana ~2,5. Escenario 180 mil t, comisión 1 %, "
+                                   "10 % sobre servicios, originación 0,25 M y −25 % de estructura: EVA −0,17 M; equilibrio con comisión ≈ 8,1 USD/t (Causas y soluciones)."},
+            "reglas": ["Granos opera en consignación (LPG tipo 2): gana comisión y servicios, no diferencial de precio.",
+                       "A la cosecha se vende; sólo se guarda con el futuro vendido y carry > costo de capital × días/365 + almacenaje.",
+                       "Canje en kilos fijos: se cubre con futuro el mismo día. Nunca grano sin cubrir por devaluación.",
+                       "El plazo del canje se cobra aparte con el recargo: no paga la estructura de Granos."]}
+
+
 def causas_resumen(ctx) -> dict:
     import causas
     a = causas.arbol()
@@ -148,7 +251,7 @@ def registrar_propuesta(ctx, concepto: str, titulo: str, monto: float, cliente: 
     pid = A.guardar_propuesta(corrida=ctx["corrida"], agente=a["id"], usuario_origen=ctx["usuario"], fecha=A._ahora(), concepto=concepto,
                               titulo=titulo, monto=float(monto), cliente=int(cliente) or None, accion=accion, fundamento=fundamento,
                               eva=float(efecto_eva_usd), caja=float(efecto_caja_usd), nivel_req=niv, aprueba=quien,
-                              estado="en dictamen", dictamenes="[]", pendiente_de=a.get("jefe"))
+                              estado="en dictamen" if a.get("jefe") else "para aprobar", dictamenes="[]", pendiente_de=a.get("jefe"))
     jefe = a.get("jefe")
     return {"propuesta": pid, "nivel_requerido": niv, "aprueba": quien,
             "siguiente": f"La dictamina {ctx['plantel'][jefe]['puesto']}." if jefe else "Queda en la bandeja para la persona."}
@@ -207,6 +310,18 @@ def esquemas(agente: dict, plantel: dict, doa: list[dict]) -> list[dict]:
         "ficha_cliente": ("Ficha de crédito de un cliente por número: límite, categoría, venta y margen de 12 meses, saldo, vencido, plazo, "
                           "cheques rechazados, entregas pendientes e informe Nosis si está cargado.",
                           _obj({"cliente": {"type": "integer", "description": "Número de cliente."}}, ["cliente"])),
+        "resumen_comercial": ("Venta de 12 meses y contribución y EVA de EJ26 por vendedor de una región comercial, con pedidos chicos y plazas a revisar de la empresa. "
+                              "Si tenés región asignada, se usa la tuya.",
+                              _obj({"region": {"type": "integer", "enum": [1, 2, 3], "description": "Región comercial."}}, ["region"])),
+        "politica_plazo": ("Regla del recargo por plazo y cuánto se cobró contra lo que correspondía en cosecha y canje (EJ24–26), con la tasa implícita cobrada.", _obj({}, [])),
+        "calcular_recargo": ("Calcula el recargo por plazo de una venta con la fórmula del cotizador (costo de capital por días + mora del grado × 23 %).",
+                             _obj({"monto_usd": {"type": "number", "description": "Precio de contado, USD."},
+                                   "dias": {"type": "integer", "description": "Días de plazo."},
+                                   "grado": {"type": "string", "enum": ["A", "B", "C", "D", "E"], "description": "Grado de riesgo del cliente."}},
+                                  ["monto_usd", "dias", "grado"])),
+        "posicion_granos": ("Posición de granos: toneladas comprometidas, canje esperado, exposición abierta por cereal y % cubierto, la propuesta de cobertura "
+                            "con futuros de A3 y los contratos a fijar con la fecha de fijación vencida.", _obj({}, [])),
+        "informe_granos": ("Resultado histórico de Granos por tonelada, comisión, carry, canje en kilos y lo que necesita para pagar su estructura, con las reglas vigentes.", _obj({}, [])),
         "causas_resumen": ("Diagnóstico de la empresa: por qué destruye valor y qué lo corrige, con el EVA anual de cada solución (M USD).", _obj({}, [])),
         "escala_autorizaciones": ("Fila vigente de la escala de autorizaciones para un concepto: monto máximo por nivel, quién propone y la regla.",
                                   _obj({"concepto": {"type": "string", "enum": [x["id"] for x in doa]}}, ["concepto"])),
@@ -242,6 +357,9 @@ def permitidas(agente: dict) -> list[str]:
 
 FUNCIONES = {"posicion_caja": (posicion_caja, "tesoreria"), "cartera_vencida": (cartera_vencida, "clientes"),
              "ficha_cliente": (ficha_cliente, "clientes"), "causas_resumen": (causas_resumen, "causas"),
+             "resumen_comercial": (resumen_comercial, "clientes"), "politica_plazo": (politica_plazo, "cotizador"),
+             "calcular_recargo": (calcular_recargo, "cotizador"), "posicion_granos": (posicion_granos, "granos"),
+             "informe_granos": (informe_granos, "granos"),
              "escala_autorizaciones": (escala_autorizaciones, None), "listar_propuestas": (listar_propuestas, None),
              "registrar_propuesta": (registrar_propuesta, None), "dictaminar": (dictaminar, None), "delegar": (delegar, None)}
 
