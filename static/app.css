@@ -151,3 +151,27 @@ input.s{width:66px;text-align:right;padding:3px 6px;min-height:28px;border:1px s
 .historia{font-size:15px;line-height:1.6;max-width:980px}
 .historia b{font-weight:700}
 .nav .pie.yo{margin-top:0}.nav .lnk{color:var(--accent);text-decoration:none}.nav .lnk:hover{text-decoration:underline}
+
+/* Causas y soluciones: árbol causal */
+.ca-arbol{display:grid;gap:14px}
+.ca-raiz{display:grid;gap:3px;justify-items:center;text-align:center;padding:14px 16px;border-radius:12px;background:var(--neg-bg);border:1px solid color-mix(in srgb,var(--neg) 30%,transparent)}
+.ca-raiz b{font-size:19px;color:var(--neg)}
+.ca-ramas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;position:relative}
+.ca-causa{display:grid;gap:4px;align-content:start;padding:12px 14px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line);border-top:4px solid var(--ca);color:var(--text);text-decoration:none}
+.ca-causa:hover{border-color:var(--ca);box-shadow:var(--shadow)}
+.ca-causa .ca-n{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--ca);color:var(--surface);font-size:12px;font-weight:700}
+.ca-causa .ca-v{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--ca)}
+.ca-c1{--ca:var(--rt-baja)}.ca-c2{--ca:var(--rt-rep)}.ca-c3{--ca:var(--rt-norep)}.ca-c4{--ca:var(--rt-vara)}
+.card.ca-c1,.card.ca-c2,.card.ca-c3,.card.ca-c4{border-left:4px solid var(--ca);scroll-margin-top:70px}
+.ca-tesis{font-size:14.5px;line-height:1.55;margin:0 0 10px;max-width:1100px}
+.ca-cuerpo{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:18px;align-items:start}
+.ca-cuerpo:not(:has(.ca-detras)){grid-template-columns:1fr}
+.ca-detras ul{margin:0;padding-left:18px;line-height:1.55}.ca-detras li{margin-bottom:6px}
+.ca-metas{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-bottom:12px}
+.ca-metas input{width:70px;margin:0 4px;padding:4px 6px;border:1px solid var(--line-2);border-radius:6px;background:var(--surface);color:var(--text)}
+.ca-cierre{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:10px}
+.ca-cierre>div{display:grid;gap:2px;padding:10px 12px;border-radius:10px;background:var(--surface-2);border:1px solid var(--line)}
+.ca-cierre b{font-size:20px;font-variant-numeric:tabular-nums}
+.card .lnk{color:var(--accent);text-decoration:none}.card .lnk:hover{text-decoration:underline}
+@media (max-width:1100px){.ca-ramas{grid-template-columns:repeat(2,minmax(0,1fr))}.ca-cuerpo{grid-template-columns:1fr}}
+@media (max-width:760px){.ca-ramas,.ca-cierre{grid-template-columns:1fr}}
