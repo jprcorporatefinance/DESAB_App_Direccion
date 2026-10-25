@@ -144,6 +144,39 @@ def lanzar_escalamiento(usuario: str) -> bool:
     return True
 
 
+def correr_cfo(usuario: str, cid: int, extra: str = "") -> dict:
+    """El agente CFO: primero cada área clasifica sus compromisos de caja de 4 semanas (corridas hijas), después el CFO revisa
+    el plan de caja con esa clasificación y propone a la bandeja lo que comparte."""
+    cliente = _cliente()
+    resumenes = []
+    for sub, que in P.SUBAGENTES_CFO.items():
+        t = (f"Plan de caja de las próximas 4 semanas: clasificá {que}. Usá compromisos_caja y clasificar_compromisos; "
+             "devolvé un resumen corto de lo urgente, lo que se puede correr y los riesgos que veas.")
+        r = correr(sub, t, usuario, padre=cid, profundidad=1, cliente=cliente)
+        resumenes.append(f"- {P.PILOTO[sub]['puesto']}: {(r['resultado'] or r['estado'])[:1500]}")
+    tarea = ("Armá la posición de caja de las próximas 4 semanas por banco y caja. Las áreas ya clasificaron sus compromisos:\n"
+             + "\n".join(resumenes) + "\n\nPedí plan_caja (ya incluye esa clasificación), revisalo y proponé con proponer_plan_caja lo que compartís."
+             + (f"\n\nIndicación de la persona: {extra}" if extra else ""))
+    A.paso(cid, "tarea", "dir_ayf", tarea)
+    return correr("dir_ayf", tarea, usuario, cid=cid, cliente=cliente)
+
+
+def lanzar_cfo(usuario: str, extra: str = "") -> int:
+    a = P.plantel()["dir_ayf"]
+    cid = A.nueva_corrida("dir_ayf", "Agente CFO: posición de caja a 4 semanas" + (f" ({extra[:200]})" if extra else ""), usuario, None, a["modelo"])
+
+    def run():
+        try:
+            correr_cfo(usuario, cid, extra)
+        except Exception as e:
+            A.cerrar_corrida(cid, "error", "", f"{type(e).__name__}: {e}")
+
+    t = threading.Thread(target=run, daemon=True, name=f"agente-cfo-{cid}")
+    t.start()
+    _hilos[cid] = t
+    return cid
+
+
 def lanzar(aid: str, tarea: str, usuario: str) -> int:
     """Arranca la corrida en un hilo y devuelve su número; la vista la sigue con /api/agentes/corrida/{id}."""
     a = P.plantel()[aid]

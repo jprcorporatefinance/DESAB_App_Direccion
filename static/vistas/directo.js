@@ -455,6 +455,7 @@
       { l: "Pagos reprogramados", v: fu(k.reprogramado), s: `${k.reprogramaciones} pagos` },
       { l: "Excedente colocado", v: fu(k.colocado), s: `rinde ${fu(k.rendimiento)} en ${k.colocaciones} colocaciones` },
     ]));
+    if (D.clasificados) root.append(el(`<div class="mut" style="font-size:12px;margin-top:6px">${D.clasificados} compromisos clasificados por las áreas (urgente, importante o postergable): el plan no mueve lo urgente y corre primero lo postergable.</div>`));
     if (falt.length) {
       root.append(el(`<div class="aviso err" style="margin-top:10px"><b>Con lo propio no alcanza:</b> ${falt.map(c => `${esc(c.nombre)} queda en descubierto ${c.dias_descubierto_despues} de ${D.fechas.length} días (peor saldo ${fu(c.min_despues)})`).join("; ")}.
         Ya se usaron los fondos libres de las otras cuentas y no hay pagos movibles que lo resuelvan dentro del plazo. Hace falta un ingreso (adelantar cobranzas o ventas de granos), financiamiento o un acuerdo con el banco; el costo de dejarlo así es ${fu(k.costo_descubierto_despues)}.</div>`));
@@ -610,7 +611,20 @@
       if (D.vacio) { root.innerHTML = `<div class="vacio">${esc(D.mensaje || "Todavía no hay datos.")}</div>`; return; }
       S.D = D;
       const top = el(`<div class="cfo-top"><div class="mut">Del ${fd(D.fechas[0])} al ${fd(D.fechas.at(-1))} · foto del ${D.foto ? f.fecha(D.foto) : "–"} · TC ${NF(0, 2).format(D.tc)} · USD</div></div>`);
-      const rb = el(`<button class="btn chico">↻ Recalcular</button>`); rb.onclick = () => { S.sel = null; pintar(); }; top.append(rb);
+      const bx = el(`<div style="display:flex;gap:8px;flex-wrap:wrap"></div>`);
+      if (D.edita) {
+        const ag = el(`<button class="btn chico" title="Cada área (cobranzas, compras, granos, impuestos y tesorería) clasifica sus compromisos y el agente CFO revisa el plan y lo propone a la bandeja del Mellizo digital. Usa la API de Claude (≈ 1 a 3 USD por corrida).">Pedir al agente CFO</button>`);
+        ag.onclick = async () => {
+          const ind = prompt("¿Alguna indicación para el agente CFO? (opcional)", "");
+          if (ind === null) return;
+          ag.disabled = true;
+          try { const r = await api("/api/agentes/cfo", { method: "POST", body: { indicacion: ind } }); toast(`El agente CFO está trabajando (corrida ${r.corrida}). Se sigue en Mellizo digital; su propuesta llega a la bandeja.`, 9000); }
+          catch (e) { toast(e.message, 8000); }
+          ag.disabled = false;
+        };
+        bx.append(ag);
+      }
+      const rb = el(`<button class="btn chico">↻ Recalcular</button>`); rb.onclick = () => { S.sel = null; pintar(); }; bx.append(rb); top.append(bx);
       root.append(top);
       resumen(D, root);
       const r1 = el(`<div style="display:grid;gap:14px;margin-top:14px"></div>`); root.append(r1);

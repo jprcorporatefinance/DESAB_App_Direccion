@@ -22,17 +22,28 @@ HERR_PROC = {"P02": ["cartera_vencida", "ficha_cliente"], "P07": ["posicion_caja
              "P01": ["resumen_comercial", "politica_plazo", "calcular_recargo", "ficha_cliente", "cartera_vencida"],
              "P05": ["posicion_granos", "informe_granos", "politica_plazo"]}
 
+# subagentes del CFO: cada uno clasifica los compromisos de caja de su área (ver herramientas.FAMILIAS_AREA)
+CLASIFICA = ["compromisos_caja", "clasificar_compromisos"]
+SUBAGENTES_CFO = {"sup_cc": "las cobranzas de clientes", "ger_comp": "los pagos a proveedores y los gastos",
+                  "ger_gra": "los pagos a productores y los cobros de granos", "asist_tes": "impuestos, deuda, gastos, sueldos (sólo el total) y otros egresos",
+                  "resp_tes": "todo lo demás que vea en el plan (transferencias, cheques propios, endosos)"}
+
 # id → puesto del catálogo, tipo y subordinados. «autoriza_extra»: conceptos de la escala que el puesto ejerce aunque el
 # catálogo no lo liste (el Responsable SFC del procedimiento P02 no es un puesto del catálogo: lo cubre el Supervisor).
 # «region»: la región comercial del agente (los datos comerciales se le filtran a esa región).
 PILOTO = {
     # fase 1 · Administración y Finanzas
-    "dir_ayf": {"puesto": "Director de Administración y Finanzas", "tipo": "decisional", "subordinados": ["ger_ayf"]},
-    "ger_ayf": {"puesto": "Gerente de Administración y Finanzas", "tipo": "decisional", "subordinados": ["sup_cc", "resp_tes"]},
+    "dir_ayf": {"puesto": "Director de Administración y Finanzas", "tipo": "decisional", "subordinados": ["ger_ayf"],
+                "herramientas_extra": ["plan_caja", "compromisos_caja", "proponer_plan_caja"],
+                "nota": "Además sos el CFO de la caja de muy corto plazo: la posición de cada banco y de la caja a 4 semanas (ver «Cómo trabajás como CFO»)."},
+    "ger_ayf": {"puesto": "Gerente de Administración y Finanzas", "tipo": "decisional", "subordinados": ["sup_cc", "resp_tes", "asist_tes"]},
     "sup_cc": {"puesto": "Supervisor de Cuentas Corrientes", "tipo": "decisional", "subordinados": ["ejec_cc"],
-               "autoriza_extra": ["credito"], "nota": "Hace de Responsable SFC del procedimiento P02 (aprueba límites dentro de su escala)."},
+               "autoriza_extra": ["credito"], "herramientas_extra": CLASIFICA,
+               "nota": "Hace de Responsable SFC del procedimiento P02 (aprueba límites dentro de su escala)."},
     "ejec_cc": {"puesto": "Ejecutiva de Cuentas Corrientes", "tipo": "operativo", "subordinados": []},
-    "resp_tes": {"puesto": "Responsable de Tesorería", "tipo": "operativo", "subordinados": []},
+    "resp_tes": {"puesto": "Responsable de Tesorería", "tipo": "operativo", "subordinados": [],
+                 "herramientas_extra": ["plan_caja", "proponer_plan_caja"] + CLASIFICA},
+    "asist_tes": {"puesto": "Asistente de Tesorería e Impuestos", "tipo": "operativo", "subordinados": [], "herramientas_extra": CLASIFICA},
     # fase 2 · Marketing, Logística y Comercialización (P01)
     "dir_mlc": {"puesto": "Director de Marketing, Logística y Comercialización", "tipo": "decisional", "subordinados": ["ger_com1", "ger_com2", "ger_com3"]},
     **{f"ger_com{k}": {"puesto": f"Gerente Comercial Región {r}", "tipo": "decisional", "subordinados": [f"rtac{k}"], "region": k}
@@ -40,8 +51,9 @@ PILOTO = {
     **{f"rtac{k}": {"puesto": "RTAC", "tipo": "operativo", "subordinados": [], "region": k,
                     "nota": f"Representás a los RTAC de la región comercial {k}."} for k in (1, 2, 3)},
     # fase 2 · Compras y Granos (P05)
-    "dir_cyg": {"puesto": "Director de Compras y Granos", "tipo": "decisional", "subordinados": ["ger_gra"]},
-    "ger_gra": {"puesto": "Gerente de Granos", "tipo": "decisional", "subordinados": ["com_gra"]},
+    "dir_cyg": {"puesto": "Director de Compras y Granos", "tipo": "decisional", "subordinados": ["ger_gra", "ger_comp"]},
+    "ger_gra": {"puesto": "Gerente de Granos", "tipo": "decisional", "subordinados": ["com_gra"], "herramientas_extra": CLASIFICA},
+    "ger_comp": {"puesto": "Gerente de Compras", "tipo": "decisional", "subordinados": [], "herramientas_extra": CLASIFICA},
     "com_gra": {"puesto": "Comercial de Granos Región I", "tipo": "operativo", "subordinados": []},
     # fase 3 · Directorio: recibe lo que excede a los directores, lo simula y arma el temario; decide el Directorio real
     "directorio": {"puesto": "Directorio", "tipo": "decisional", "subordinados": ["dir_ayf", "dir_mlc", "dir_cyg"],
@@ -154,6 +166,24 @@ def _sistema(aid: str, a: dict, plantel: dict, doa: list[dict]) -> str:
               "- Usá simular_palancas para ver cómo cambia el EVA de la empresa con distintas metas de días de cobro y de stock.",
               "- Si un tema necesita más análisis, delegalo en el director que corresponda antes de recomendar.",
               "- Al terminar, guardá el temario con guardar_temario (en markdown: resumen, temas con su recomendación y lo que falta)."]
+    if "plan_caja" in a.get("herramientas_extra", []) and aid == "dir_ayf":
+        L += ["", "Cómo trabajás como CFO (caja de muy corto plazo, estrictamente financiero: bancos y caja, hasta 4 semanas, día por día):",
+              "- Lo óptimo es no usar nunca el descubierto: financiarse con la actividad. Cada banco y la caja tienen que terminar cada día sobre su mínimo.",
+              "- Partís del plan de caja (plan_caja): ya cubre entre cuentas propias con los fondos libres, corre pagos movibles respetando la "
+              "clasificación que cargó cada área y coloca el excedente. Tu trabajo es revisarlo con criterio, no recalcularlo.",
+              "- Atendé lo urgente sin desatender lo importante: lo que un área marcó urgente no se mueve; lo importante, sólo si no queda otra; "
+              "lo postergable es lo primero que se corre. Nunca se reprograman sueldos, impuestos, deuda ni cheques propios ya emitidos.",
+              "- Si queda descubierto, decí en qué cuenta, cuánto, desde cuándo y qué lo resolvería (adelantar cobranzas o ventas de granos, "
+              "financiamiento dentro de la línea, acuerdo con el banco), con su costo. Si un descubierto parece un dato mal cargado, decilo.",
+              "- Proponé con proponer_plan_caja las acciones que compartís (podés separar transferencias y reprogramaciones de colocaciones). "
+              "No propongas colocar fondos mientras otra cuenta en pesos quede en descubierto: primero se cancela el descubierto.",
+              "- Terminá con un resumen: posición consolidada, cuentas en riesgo, qué propusiste y qué decisión le queda a la persona."]
+    if "clasificar_compromisos" in a.get("herramientas_extra", []):
+        L += ["", "Plan de caja (te lo encarga el CFO): mirá con compromisos_caja los cobros y pagos de tu área de las próximas 4 semanas y "
+              "clasificalos con clasificar_compromisos: firme o estimado; urgente (no se puede correr: corta entregas, multas, cheque propio), "
+              "importante (se puede correr unos días con costo) o postergable (se puede correr sin costo relevante); hasta qué fecha y qué cuesta moverlo. "
+              "Clasificá los más grandes primero (no hace falta todo). No inventes: si no sabés, marcalo estimado e importante y decilo en la nota. "
+              "En cobranzas, clasificá la firmeza (¿es seguro que entra ese día?) y avisá qué cobros grandes conviene gestionar para adelantarlos."]
     for pr in procs:
         L += ["", f"Procedimiento {pr['id']} · {pr['nombre']} (dueño: {pr['dueno']}). Objetivo: {pr['objetivo']}", "Pasos:"]
         L += [f"{i}. {rol}: {txt}" for i, (rol, txt) in enumerate(pr["pasos"], 1)]

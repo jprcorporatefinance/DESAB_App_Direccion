@@ -6,6 +6,7 @@ ctx: {"agente", "plantel", "doa", "corrida", "usuario", "delegar"}.
 """
 from __future__ import annotations
 
+import datetime as dt
 import json
 
 from . import almacen as A
@@ -337,6 +338,139 @@ def delegar(ctx, agente: str, tarea: str) -> dict:
     return ctx["delegar"](agente, tarea)
 
 
+# ------------------------------------------------------------------ CFO: plan de caja de 4 semanas por banco y caja
+# familias del cash flow directo que mira cada área (None: todas)
+FAMILIAS_AREA = {"dir_ayf": None, "resp_tes": None, "ger_ayf": None,
+                 "asist_tes": ["impuestos", "deuda", "gastos", "sueldos", "otros_egresos"],
+                 "sup_cc": ["cobranzas"], "ger_comp": ["proveedores", "gastos"], "ger_gra": ["productores", "cobro_granos"]}
+
+
+def _id_accion(clave: str) -> str:
+    import hashlib
+    return hashlib.sha1(clave.encode("utf-8")).hexdigest()[:8]
+
+
+def plan_caja(ctx, max_acciones: int = 40, tipo: str = "todas") -> dict:
+    """Plan de caja de 4 semanas: posición por cuenta, descubiertos y las acciones propuestas (terceros por número)."""
+    from tesoreria import cfo
+    r = cfo.calcular()
+    if r.get("vacio"):
+        return {"error": r.get("mensaje", "Sin datos del cash flow directo.")}
+    cuentas = [{"cuenta": c["id"], "nombre": c["nombre"], "moneda": c["moneda"], "minimo": c["minimo"], "acuerdo": c["acuerdo"],
+                "saldo_hoy": c["antes"][0], "peor_sin_plan": c["min_antes"], "peor_con_plan": c["min_despues"],
+                "dias_descubierto_sin_plan": c["dias_descubierto_antes"], "dias_descubierto_con_plan": c["dias_descubierto_despues"]}
+               for c in r["cuentas"] if abs(c["min_antes"]) > 500 or c["minimo"] > 0 or abs(c["antes"][0]) > 500
+               or any(c["id"] in (a["entidad"], a.get("a_entidad")) for a in r["acciones"])]
+    acc = [{"id": _id_accion(a["clave"]), "tipo": a["tipo"], "fecha": a["fecha"], "a_fecha": a.get("a_fecha"), "desde": a["nombre_entidad"],
+            "hacia": a.get("nombre_a_entidad"), "concepto": a.get("concepto"), "cuenta": a.get("sub"), "importe": a["importe"],
+            "rendimiento": a.get("rendimiento"), "motivo": a["motivo"] if a["tipo"] != "reprogramar" else a["motivo"].split(":")[0]}
+           for a in r["acciones"] if tipo in ("todas", a["tipo"])]
+    falt = {}
+    for x in r["faltantes"]:
+        f = falt.setdefault(x["nombre"], {"cuenta": x["nombre"], "dias": 0, "peor_faltante": 0.0, "desde": x["fecha"]})
+        f["dias"] += 1
+        f["peor_faltante"] = max(f["peor_faltante"], x["importe"])
+    for x in cuentas:
+        for k in ("minimo", "acuerdo", "saldo_hoy", "peor_sin_plan", "peor_con_plan"):
+            x[k] = round(x[k])
+    for x in acc:
+        x["importe"] = round(x["importe"])
+        x["motivo"] = x["motivo"][:110]
+    acc = [{k: v for k, v in x.items() if v is not None} for x in acc]
+    out = {"desde": r["fechas"][0], "hasta": r["fechas"][-1], "kpis": r["kpis"], "cuentas": cuentas, "faltantes_por_cuenta": list(falt.values()),
+           "acciones": [], "acciones_total": len(acc), "acciones_por_tipo": {t: sum(1 for a in r["acciones"] if a["tipo"] == t) for t in ("transferencia", "reprogramar", "colocacion")},
+           "compromisos_clasificados": r["clasificados"],
+            "reglas": {k: r["parametros"][k] for k in ("tna_colocacion", "tna_colocacion_usd", "tna_descubierto", "reprogramables", "dias_max", "monto_min")},
+            "nota": "USD. El plan es determinístico: cubre entre cuentas propias, corre pagos movibles (respetando la clasificación de cada área), "
+                    "informa el descubierto que queda y coloca el excedente. El «id» identifica cada acción para proponerla."}
+    n = max(1, min(int(max_acciones), 120))
+    while True:                                   # tantas acciones como entren enteras (sin recortar el JSON)
+        out["acciones"] = acc[:n]
+        if n <= 1 or len(json.dumps(out, ensure_ascii=False, default=str)) < MAX_SALIDA - 200:
+            return out
+        n = max(1, n - 4)
+
+
+def compromisos_caja(ctx, familia: str) -> dict:
+    """Cobros y pagos de las próximas 4 semanas de una familia del cash flow directo, por cuenta (tercero o cuenta contable) y día."""
+    from tesoreria import cfo, directo as D
+    permitidas_ = FAMILIAS_AREA.get(ctx["agente"]["id"])
+    if permitidas_ is not None and familia not in permitidas_:
+        return {"error": f"Tu área ve estas familias: {', '.join(permitidas_)}."}
+    concs = [c for f in D.FAMILIAS if f[0] == familia for c in f[3]]
+    if not concs:
+        return {"error": "Familia desconocida.", "familias": [f[0] for f in D.FAMILIAS]}
+    hoy = dt.date.today()
+    base = D.periodo(hoy, hoy + dt.timedelta(days=27), hoy, "consolidado", True, crudo=True)
+    cl = cfo.clasificacion()
+    agg = {}
+    for eid, t in base["todo"].items():
+        for c in concs:
+            for sub, v in t["conceptos"].get(c, {}).get("subs", {}).items():
+                for i, x in enumerate(v):
+                    if abs(x) >= 500:
+                        k = (c, sub, base["fechas"][i])
+                        agg[k] = agg.get(k, 0.0) + x
+    if familia == "sueldos":            # remuneraciones: confidencial, sólo el total por día
+        tot = {}
+        for (c, sub, f), x in agg.items():
+            tot[f] = tot.get(f, 0.0) + x
+        return {"familia": familia, "total_por_dia": {f: round(x, 2) for f, x in sorted(tot.items())},
+                "nota": "Remuneraciones: sólo el total por día (el detalle es confidencial). No se reprograman nunca."}
+    filas = []
+    for (c, sub, f), x in sorted(agg.items(), key=lambda kv: -abs(kv[1])):
+        z = {"concepto": c, "cuenta": sub, "fecha": f, "importe": round(x)}
+        k = cl.get(f"{c}|{sub}|{f}")
+        if k:
+            z["ya_clasificado"] = f"{k['prioridad']}, {k['firmeza']}"
+        filas.append(z)
+    return {"familia": familia, "desde": base["fechas"][0], "hasta": base["fechas"][-1], "compromisos": filas[:90], "total_filas": len(filas),
+            "se_pueden_mover": [c for c in concs if c in cfo.REPROGRAMABLES],
+            "total": round(sum(z["importe"] for z in filas), 2),
+            "nota": "USD; negativo = pago. «cuenta»: C<n> cliente, P<n> proveedor o productor, K corredor, E exportador, A<cuenta contable>, T texto, "
+                    "R etiqueta. Los terceros van por número. Se muestran los de 500 USD o más (los 90 más grandes)."}
+
+
+def clasificar_compromisos(ctx, compromisos: list) -> dict:
+    from tesoreria import cfo
+    return cfo.clasificar(compromisos, ctx["agente"]["puesto"], ctx["usuario"])
+
+
+def proponer_plan_caja(ctx, claves: list, titulo: str, fundamento: str) -> dict:
+    """Propone un conjunto de acciones del plan de caja. Al aprobarla la persona, se graban en el cash flow directo."""
+    from tesoreria import cfo
+    r = cfo.calcular()
+    por = {_id_accion(a["clave"]): a for a in r.get("acciones", [])}
+    ids = []
+    for k in claves:                       # «tipo:transferencia» = todas las acciones de ese tipo (no hace falta listarlas)
+        ids += [i for i, a in por.items() if a["tipo"] == k[5:]] if k.startswith("tipo:") else [k]
+    elegidas = [por[k] for k in dict.fromkeys(ids) if k in por]
+    if not elegidas:
+        return {"error": "Ninguna clave corresponde a una acción del plan vigente: volvé a pedir plan_caja."}
+    coloca = sum(a["importe"] for a in elegidas if a["tipo"] == "colocacion")
+    mueve = sum(a["importe"] for a in elegidas if a["tipo"] != "colocacion")
+    concepto = "financiamiento" if coloca >= mueve else "pagos"
+    fila = next(x for x in ctx["doa"] if x["id"] == concepto)
+    monto = max(coloca, mueve)
+    niv, quien = P.nivel_requerido(fila, monto)
+    a = ctx["agente"]
+    # dentro de la escala del propio puesto la aprueba la persona del puesto (el agente propone, la persona decide)
+    propia = a["tipo"] == "decisional" and niv is not None and a["nivel"] <= niv
+    rend = sum(x.get("rendimiento") or 0 for x in elegidas)
+    accion = "\n".join(f"- {x['tipo']} {x['fecha']}{' → ' + x['a_fecha'] if x.get('a_fecha') else ''}: {x['nombre_entidad']}"
+                        f"{' → ' + x['nombre_a_entidad'] if x['tipo'] == 'transferencia' else ''} · {x['importe']:,.0f} USD"
+                        for x in elegidas[:60]) + (f"\n… y {len(elegidas) - 60} más" if len(elegidas) > 60 else "")
+    pid = A.guardar_propuesta(corrida=ctx["corrida"], agente=a["id"], usuario_origen=ctx["usuario"], fecha=A._ahora(), concepto=concepto,
+                              titulo=titulo, monto=float(monto), cliente=None, accion=accion, fundamento=fundamento,
+                              eva=float(rend * 365 / 28), caja=float(r["kpis"]["costo_descubierto_antes"] - r["kpis"]["costo_descubierto_despues"]),
+                              nivel_req=niv, aprueba=a["puesto"] if propia else quien,
+                              estado="para aprobar" if propia or not a.get("jefe") else "en dictamen", dictamenes="[]",
+                              pendiente_de=None if propia else a.get("jefe"),
+                              datos=json.dumps({"tipo": "plan_caja", "claves": [x["clave"] for x in elegidas]}, ensure_ascii=False))
+    return {"propuesta": pid, "acciones": len(elegidas), "monto": monto, "concepto": concepto, "aprueba": a["puesto"] if propia else quien,
+            "siguiente": "Queda en la bandeja; al aprobarla se graban las acciones en el cash flow directo."}
+
+
 # ------------------------------------------------------------------ esquemas
 def _obj(props: dict, req: list[str]) -> dict:
     return {"type": "object", "properties": props, "required": req, "additionalProperties": False}
@@ -390,6 +524,32 @@ def esquemas(agente: dict, plantel: dict, doa: list[dict]) -> list[dict]:
                             _obj({"titulo": {"type": "string", "description": "Título, p. ej. «Directorio del 25/11/2026»."},
                                   "contenido": {"type": "string", "description": "Temario en markdown: resumen, temas con quién decide, efecto, condiciones y recomendación."}},
                                  ["titulo", "contenido"])),
+        "plan_caja": ("Plan de caja de 4 semanas por banco y caja (cash flow directo): posición, descubiertos que quedan, acciones propuestas "
+                      "(transferencias entre cuentas propias, pagos a reprogramar, colocaciones) con su clave, y las reglas vigentes.",
+                      _obj({"max_acciones": {"type": "integer", "description": "Cuántas acciones devolver (1 a 120; si no entran todas, pedilas por tipo)."},
+                            "tipo": {"type": "string", "enum": ["todas", "transferencia", "reprogramar", "colocacion"]}}, ["max_acciones", "tipo"])),
+        "compromisos_caja": ("Cobros y pagos de las próximas 4 semanas de una familia del cash flow directo, por cuenta y día, con la clasificación ya cargada.",
+                             _obj({"familia": {"type": "string", "enum": ["cobranzas", "cobro_granos", "proveedores", "productores", "sueldos",
+                                                                          "impuestos", "deuda", "gastos", "otros_egresos"]}}, ["familia"])),
+        "clasificar_compromisos": ("Clasifica compromisos de tu área para el plan de caja: firme o estimado; urgente (no se mueve), importante "
+                                   "(se mueve sólo si no queda otra) o postergable (lo primero que se corre); hasta qué fecha se puede correr y cuánto cuesta moverlo.",
+                                   _obj({"compromisos": {"type": "array", "items": _obj({
+                                       "concepto": {"type": "string", "description": "Concepto tal como viene en compromisos_caja."},
+                                       "cuenta": {"type": "string", "description": "Cuenta tal como viene en compromisos_caja."},
+                                       "fecha": {"type": "string", "description": "AAAA-MM-DD."},
+                                       "firmeza": {"type": "string", "enum": ["firme", "estimado"]},
+                                       "prioridad": {"type": "string", "enum": ["urgente", "importante", "postergable"]},
+                                       "fecha_limite": {"type": ["string", "null"], "description": "Hasta cuándo se puede correr (AAAA-MM-DD) o null."},
+                                       "costo_mover": {"type": "string", "description": "Qué cuesta correrlo (recargo, pérdida de descuento, riesgo de corte de entregas...)."},
+                                       "nota": {"type": "string"}}, ["concepto", "cuenta", "fecha", "firmeza", "prioridad", "fecha_limite", "costo_mover", "nota"])}},
+                                        ["compromisos"])),
+        "proponer_plan_caja": ("Propone a la bandeja un conjunto de acciones del plan de caja (por sus id). Al aprobarla la persona, "
+                               "se graban en el cash flow directo. No propongas lo que no compartís.",
+                               _obj({"claves": {"type": "array", "items": {"type": "string"},
+                                                "description": "Los «id» de las acciones de plan_caja, o «tipo:transferencia», «tipo:reprogramar», «tipo:colocacion» para todas las de ese tipo."},
+                                     "titulo": {"type": "string"},
+                                     "fundamento": {"type": "string", "description": "Por qué, con cifras: descubierto evitado, costo, rendimiento, riesgos."}},
+                                    ["claves", "titulo", "fundamento"])),
         "dictaminar": ("Dictamina una propuesta en dictamen: recomendar_aprobar (sólo si el monto está dentro de tu escala y tu puesto autoriza el "
                        "concepto), elevar (al nivel siguiente, con tu opinión) o rechazar.",
                        _obj({"propuesta": {"type": "integer"}, "dictamen": {"type": "string", "enum": ["recomendar_aprobar", "elevar", "rechazar"]},
@@ -414,6 +574,8 @@ FUNCIONES = {"posicion_caja": (posicion_caja, "tesoreria"), "cartera_vencida": (
              "informe_granos": (informe_granos, "granos"),
              "escala_autorizaciones": (escala_autorizaciones, None), "listar_propuestas": (listar_propuestas, None),
              "registrar_propuesta": (registrar_propuesta, None), "dictaminar": (dictaminar, None), "delegar": (delegar, None),
+             "plan_caja": (plan_caja, None), "compromisos_caja": (compromisos_caja, None),
+             "clasificar_compromisos": (clasificar_compromisos, None), "proponer_plan_caja": (proponer_plan_caja, None),
              "temario_directorio": (temario_directorio, None), "simular_palancas": (simular_palancas, "causas"), "guardar_temario": (guardar_temario, None)}
 
 

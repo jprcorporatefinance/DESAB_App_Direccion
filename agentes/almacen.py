@@ -38,6 +38,8 @@ def con():
     c.executescript(ESQUEMA)
     if "pendiente_de" not in {r[1] for r in c.execute("PRAGMA table_info(propuestas)")}:
         c.execute("ALTER TABLE propuestas ADD COLUMN pendiente_de TEXT")      # agente que la tiene que dictaminar ahora
+    if "datos" not in {r[1] for r in c.execute("PRAGMA table_info(propuestas)")}:
+        c.execute("ALTER TABLE propuestas ADD COLUMN datos TEXT")             # lo que se aplica al aprobar (p. ej. las acciones del plan de caja)
     return c
 
 

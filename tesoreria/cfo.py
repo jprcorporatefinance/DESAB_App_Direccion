@@ -70,6 +70,42 @@ def guardar_parametros(cambios, usuario):
     return parametros()
 
 
+# ------------------------------------------------------------------ clasificación de los compromisos (la cargan los subagentes)
+#   Cada área dice de sus compromisos de las próximas semanas si son firmes o estimados, si son urgentes (no se mueven),
+#   importantes (se mueven sólo si no queda otra) o postergables (lo primero que se corre), hasta qué fecha se pueden correr
+#   y cuánto cuesta moverlos. El plan lo respeta. Clave: concepto|cuenta|día (vale para cualquier banco).
+FIRMEZA = ("firme", "estimado")
+PRIORIDAD = ("urgente", "importante", "postergable")
+
+
+def clasificacion():
+    return D._tabla("cfo_clasificacion") or {}
+
+
+def clasificar(items, quien, usuario, hoy=None):
+    hoy = hoy or dt.date.today()
+    cl = dict(clasificacion())
+    for k in [k for k, v in cl.items() if v.get("fecha", "") < hoy.isoformat()]:
+        cl.pop(k)                                   # lo que ya pasó no se guarda
+    n, malos = 0, []
+    for x in items or []:
+        try:
+            c, sub, f = str(x["concepto"]), str(x["cuenta"]), D._d(x["fecha"]).isoformat()
+        except Exception:
+            malos.append(x)
+            continue
+        if c not in D.CONCEPTO or x.get("prioridad") not in PRIORIDAD or x.get("firmeza") not in FIRMEZA:
+            malos.append(x)
+            continue
+        lim = x.get("fecha_limite") or None
+        cl[f"{c}|{sub}|{f}"] = {"concepto": c, "sub": sub, "fecha": f, "firmeza": x["firmeza"], "prioridad": x["prioridad"],
+                                "fecha_limite": D._d(lim).isoformat() if lim else None, "costo_mover": str(x.get("costo_mover") or "")[:200],
+                                "nota": str(x.get("nota") or "")[:300], "quien": quien, "usuario": usuario, "t": S._ahora()}
+        n += 1
+    D._tabla("cfo_clasificacion", cl)
+    return {"clasificados": n, "rechazados": len(malos), "ejemplo_rechazado": malos[:2]}
+
+
 # ------------------------------------------------------------------ el plan
 def _moneda(e):
     return "USD" if e.get("usd") else "ARS"
@@ -137,16 +173,28 @@ def calcular(hoy=None, dias=DIAS, params=None):
 
     # pagos que se pueden correr: {(cuenta, concepto, sub, día): importe (negativo)}
     reprog = [c for c in P["reprogramables"] if c not in NUNCA]
-    pend = {}
+    cl = clasificacion()
+    pend, clase = {}, {}
     for e in ids:
         for c in reprog:
             for sub, v in todo[e]["conceptos"].get(c, {}).get("subs", {}).items():
                 if sub in ("Rotros", "Rajuste", "") or _es_critico(sub, D.nombre_sub(sub, nom), P["criticos"]):
                     continue
                 for i, x in enumerate(v):
-                    if x < -0.5:
+                    k = cl.get(f"{c}|{sub}|{fechas[i]}")
+                    if x < -0.5 and not (k and k["prioridad"] == "urgente"):          # lo urgente no se mueve
                         pend[(e, c, sub, i)] = x
+                        clase[(e, c, sub, i)] = k
     prioridad = {c: k for k, c in enumerate(reprog)}
+    orden_cl = {"postergable": 0, None: 1, "importante": 2}
+
+    def limite(t):
+        """Último día al que se puede correr el pago: el plazo máximo o la fecha límite que dio el área."""
+        tope = min(n - 1, t[3] + int(P["dias_max"]))
+        k = clase.get(t)
+        if k and k.get("fecha_limite") and k["fecha_limite"] in fechas:
+            tope = min(tope, fechas.index(k["fecha_limite"]))
+        return tope
     minimo_accion = float(P["monto_min"])
     pago_min = max(500.0, minimo_accion / 5)       # pagos más chicos no se corren: no cambian nada y llenan el plan
     faltantes = []
@@ -178,13 +226,13 @@ def calcular(hoy=None, dias=DIAS, params=None):
                 # 2. reprogramar un pago movible: primero de la cuenta corta, después de las otras (y luego se transfiere)
                 hecho = False
                 cands = sorted(((y, c, sub, d) for (y, c, sub, d), v in pend.items() if y in grupo and d <= i and v <= -pago_min),
-                               key=lambda t: (t[0] != e, prioridad[t[1]], -t[3], pend[t]))
+                               key=lambda t: (t[0] != e, orden_cl[(clase.get(t) or {}).get("prioridad")], prioridad[t[1]], -t[3], pend[t]))
                 # la cuenta corta se recupera desde `rec`: correr un pago a antes de ese día sólo empuja el problema
                 rec = next((k for k in range(i + 1, n) if holgura(e, k) >= -0.5), None)
                 for y, c, sub, d in cands:
                     if rec is None:
                         break
-                    tope = min(n - 1, d + int(P["dias_max"]))
+                    tope = limite((y, c, sub, d))
                     j = next((k for k in range(max(i + 1, rec), tope + 1) if habil[k] and holgura(y, k) >= -0.5), None)
                     if j is None:
                         continue
@@ -201,7 +249,8 @@ def calcular(hoy=None, dias=DIAS, params=None):
                     pend[(y, c, sub, j)] = pend.get((y, c, sub, j), 0.0)      # lo corrido no se vuelve a correr
                     accion("reprogramar", [(y, d, c, sub, imp), (y, j, c, sub, -imp)], fecha=fechas[d], a_fecha=fechas[j], entidad=y, a_entidad=y,
                            concepto=c, sub=sub, cuenta=D.nombre_sub(sub, nom), importe=imp,
-                           motivo=f"Para que {nombre[e]} no quede {'en descubierto' if cierre(e, i) < 0 else 'por debajo de su mínimo'} el {_fd(fechas[i])}: se corre del {_fd(fechas[d])} al {_fd(fechas[j])} ({(dt.date.fromisoformat(fechas[j]) - dt.date.fromisoformat(fechas[d])).days} días).")
+                           motivo=f"Para que {nombre[e]} no quede {'en descubierto' if cierre(e, i) < 0 else 'por debajo de su mínimo'} el {_fd(fechas[i])}: se corre del {_fd(fechas[d])} al {_fd(fechas[j])} ({(dt.date.fromisoformat(fechas[j]) - dt.date.fromisoformat(fechas[d])).days} días)."
+                           + (f" {k_['quien']} lo marcó {k_['prioridad']}{', costo de moverlo: ' + k_['costo_mover'] if k_.get('costo_mover') else ''}." if (k_ := clase.get((y, c, sub, d))) else ""))
                     hecho = True
                     break
                 if hecho:
@@ -236,6 +285,27 @@ def calcular(hoy=None, dias=DIAS, params=None):
                     else:
                         r = None
                     dias_ = (r - s) if r is not None else p
+                    vuelta = r if r is not None else (dt.date.fromisoformat(fechas[s]) + dt.timedelta(days=p)).isoformat()
+                    # si otra cuenta de la misma moneda está en descubierto en esos días, se le presta antes de colocar:
+                    # cancelar descubierto (TNA de descubierto) rinde más que colocar
+                    rojas = sorted((min(cierre(y, k) for k in range(s, hasta)), y) for y in ids if y != e and mon[y] == mon[e])
+                    if rojas and rojas[0][0] < -TOLERANCIA:
+                        peor, o = rojas[0]
+                        prest = min(x, -(peor // 1000) * 1000)
+                        ahorro = round(prest * P["tna_descubierto"] * dias_ / 365, 2)
+                        mover(e, s, -prest)
+                        mover(o, s, prest)
+                        if r is not None:
+                            mover(o, r, -prest)
+                            mover(e, r, prest)
+                        accion("transferencia", [(e, s, "int_movimientos", "A" + _cod(o), -prest), (o, s, "int_movimientos", "A" + _cod(e), prest),
+                                                 (o, vuelta, "int_movimientos", "A" + _cod(e), -prest), (e, vuelta, "int_movimientos", "A" + _cod(o), prest)],
+                               fecha=fechas[s], a_fecha=fechas[r] if r is not None else vuelta, entidad=e, a_entidad=o, importe=prest, ahorro=ahorro, plazo=dias_,
+                               motivo=f"Préstamo entre cuentas por {dias_} días: {nombre[e]} tiene {_fm(x)} libres y {nombre[o]} está en descubierto; "
+                                      f"cancelarlo ahorra {_fm(ahorro)} (descubierto al {P['tna_descubierto'] * 100:.0f} %) en vez de colocar. Vuelve el {_fd(fechas[r]) if r is not None else _fd(vuelta)}.")
+                        x -= prest
+                        if x < max(minimo_accion, 1000):
+                            continue
                     gan = round(x * tna * dias_ / 365, 2)
                     mover(e, s, -x)
                     filas = [(e, s, "int_inversiones", f"TColocación a {dias_} días", -x)]
@@ -280,7 +350,7 @@ def calcular(hoy=None, dias=DIAS, params=None):
         "parametros": P, "cuentas": cuentas, "acciones": acciones, "faltantes": faltantes,
         "consolidado": {"ARS": {"antes": cons_a, "despues": cons_b}, "USD": {"antes": cons_usd_a, "despues": cons_usd_b}},
         "conceptos_reprogramables": [{"id": c, "n": D.CONCEPTO[c]["nombre"], "nunca": c in NUNCA} for c in REPROGRAMABLES + NUNCA],
-        "aplicados": aplicados(hoy),
+        "aplicados": aplicados(hoy), "clasificados": sum(1 for v in cl.values() if v["fecha"] >= fechas[0]),
         "kpis": {"transferencias": sum(1 for a in acciones if a["tipo"] == "transferencia"),
                  "transferido": round(sum(a["importe"] for a in acciones if a["tipo"] == "transferencia"), 2),
                  "reprogramaciones": sum(1 for a in acciones if a["tipo"] == "reprogramar"),
@@ -305,7 +375,9 @@ def _clave(a):
 
 def _fm(x):
     x = abs(x)
-    return f"{x / 1e6:.2f} M USD".replace(".", ",") if x >= 1e6 else f"{x / 1e3:.0f} mil USD"
+    if x >= 1e6:
+        return f"{x / 1e6:.2f} M USD".replace(".", ",")
+    return f"{x / 1e3:.0f} mil USD" if x >= 1e4 else f"{x:,.0f} USD".replace(",", ".")
 
 
 def _fd(f):

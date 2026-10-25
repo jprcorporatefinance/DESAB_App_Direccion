@@ -10,6 +10,7 @@ GET  /api/agentes/corrida/{id}        corrida con sus pasos, sus delegaciones y 
 GET  /api/agentes/propuestas?estado   bandeja de propuestas
 POST /api/agentes/decidir             {propuesta, decision: aprobar|rechazar, motivo} (C; quien encargó la tarea no aprueba)
 POST /api/agentes/escalar             encarga a cada jefe las propuestas elevadas que esperan su dictamen (C)
+POST /api/agentes/cfo                 {indicacion?} → corrida del agente CFO: las áreas clasifican sus compromisos y el CFO propone el plan de caja (C)
 GET  /api/agentes/temarios            temarios de la reunión del Directorio que armó su agente
 """
 from __future__ import annotations
@@ -58,6 +59,12 @@ def decidir(b: dict, usuario: str) -> dict:
         raise PermissionError("Cuatro ojos: quien encargó la tarea no aprueba su propuesta.")
     A.actualizar_propuesta(p["id"], estado="aprobada" if dec == "aprobar" else "rechazada", decision_usuario=usuario,
                            decision_fecha=A._ahora(), decision_motivo=motivo + (" [PC de desarrollo: sin control de cuatro ojos]" if dev else ""))
+    datos = __import__("json").loads(p.get("datos") or "null") or {}
+    if dec == "aprobar" and datos.get("tipo") == "plan_caja":      # el plan de caja aprobado se graba en el cash flow directo
+        from tesoreria import cfo
+        r = cfo.aplicar(datos.get("claves") or [], usuario, ref=f"propuesta {p['id']}")
+        A.actualizar_propuesta(p["id"], decision_motivo=(motivo + f" [aplicadas {r['aplicadas']} acciones en el cash flow directo"
+                                                         + (f"; {r['no_estaban']} ya no estaban en el plan vigente" if r["no_estaban"] else "") + "]").strip())
     N.historial(usuario, "agentes", f"propuesta {dec}", f"{p['titulo']} · {motivo}", p["id"])
     return A.propuesta(p["id"])
 
@@ -120,6 +127,12 @@ def rutas():
             raise ValueError("Falta la credencial de la API de Claude.")
         return {"lanzado": await run_in_threadpool(M.lanzar_escalamiento, N.usuario(r))}
 
+    async def cfo_r(r):
+        if not M.credencial():
+            raise ValueError("Falta la credencial de la API de Claude.")
+        b = await r.json()
+        return {"corrida": await run_in_threadpool(M.lanzar_cfo, N.usuario(r), str(b.get("indicacion") or "").strip()[:500])}
+
     async def est(r):
         return await run_in_threadpool(ver_estado)
 
@@ -131,4 +144,5 @@ def rutas():
             Route("/api/agentes/corrida/{id}", h(corrida)), Route("/api/agentes/propuestas", h(propuestas)),
             Route("/api/agentes/decidir", h(decidir_r, True), methods=["POST"]),
             Route("/api/agentes/escalar", h(escalar_r, True), methods=["POST"]),
+            Route("/api/agentes/cfo", h(cfo_r, True), methods=["POST"]),
             Route("/api/agentes/temarios", h(temarios))]
