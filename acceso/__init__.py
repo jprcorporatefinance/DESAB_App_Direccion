@@ -58,6 +58,7 @@ MODULOS = {
     "costo": "Costo de ventas por kardex",
     "informes": "Informes: granos (cobertura y rentabilidad) y personal (carga y dotación)",
     "causas": "Causas y soluciones: por qué destruye valor y qué lo corrige",
+    "agentes": "Mellizo digital: agentes por puesto, bandeja de decisiones",
     "clientes": "Clientes: cartera y Pareto, ficha, costos y Nosis",
     "cotizador": "Cotizador y presupuestos (el vendedor ve sólo su cartera)",
     "consultoria": "Consultoría JPR: entregables por etapa y tarea",
@@ -73,7 +74,7 @@ NIVELES = {"C": "Ve y edita", "L": "Sólo ve", "-": "No ve"}
 PERFILES_BASE = {
     "DIR": ("Dirección", {}),
     "AYF": ("Administración y Finanzas", {"direccion": "L", "estados": "C", "presupuesto": "C", "analisis": "C", "tesoreria": "C",
-                                          "bancos": "C", "granos": "L", "reporting": "C", "explorador": "C", "actualizar": "C", "rentabilidad": "C", "costo": "C", "informes": "L", "causas": "L",
+                                          "bancos": "C", "granos": "L", "reporting": "C", "explorador": "C", "actualizar": "C", "rentabilidad": "C", "costo": "C", "informes": "L", "causas": "L", "agentes": "C",
                                           "clientes": "L", "cotizador": "L"}),
     "CON": ("Contable / Impuestos", {"direccion": "L", "estados": "C", "presupuesto": "L", "analisis": "L", "tesoreria": "L",
                                      "bancos": "L", "reporting": "C", "explorador": "C", "actualizar": "C"}),
@@ -336,7 +337,7 @@ _PPTO = ("/api/estado", "/api/nuevo", "/api/version", "/api/calculo", "/api/prev
          "/api/dotacion", "/api/historial", "/api/excel")
 _PREFIJOS = [("/api/actualizar-todo", "actualizar"), ("/api/actualizar", "actualizar"), ("/api/direccion", "direccion"),
              ("/api/analisis", "analisis"), ("/api/reporting", "reporting"), ("/reporting", "reporting"),
-             ("/api/tesoreria", "tesoreria"), ("/api/bancos", "bancos"), ("/api/granos", "granos"), ("/api/drill", "explorador"), ("/api/rentabilidad", "rentabilidad"), ("/api/costo", "costo"), ("/api/informes", "informes"), ("/api/causas", "causas"), ("/api/organizacion", "organizacion"), ("/api/remuneraciones", "remuneraciones"),
+             ("/api/tesoreria", "tesoreria"), ("/api/bancos", "bancos"), ("/api/granos", "granos"), ("/api/drill", "explorador"), ("/api/rentabilidad", "rentabilidad"), ("/api/costo", "costo"), ("/api/informes", "informes"), ("/api/causas", "causas"), ("/api/agentes", "agentes"), ("/api/organizacion", "organizacion"), ("/api/remuneraciones", "remuneraciones"),
              ("/estados", "estados"), ("/clientes", "clientes"), ("/cotizador", "cotizador"), ("/consultoria", "consultoria"),
              ("/api/usuarios", "usuarios"), ("/api/perfiles", "usuarios"), ("/api/accesos", "usuarios")]
 LIBRES = {"/salud", "/entrar", "/api/sesion", "/favicon.ico"}
