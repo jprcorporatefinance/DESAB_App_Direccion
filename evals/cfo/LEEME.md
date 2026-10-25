@@ -41,3 +41,23 @@ proyección (93 mil en «otros egresos»).
   ya la muestra).
 - Clasificación: 115 compromisos; 81 % «importante», 19 % urgente, 0 postergable. Así el plan no tiene qué correr. Cobranzas y
   Granos marcaron todo igual (estimado e importante): la clasificación no discrimina.
+
+## Variación entre corridas (25/10/2026, `variacion.py` y `comparar.py`)
+
+Corridas 21, 27 y 33 con los mismos datos de caja (la 21 antes de la corrección de cheques propios). En la 33 las cinco
+áreas terminaron, pero el paso del CFO falló: la cuenta de la API se quedó sin crédito. Detalle en `variacion.md`.
+
+- **La clasificación es estable donde se superpone**: en los compromisos que clasificaron dos corridas, la prioridad
+  coincide en el 98 al 100 % y la firmeza en el 87 al 94 %. Lo que cambia es cuántos clasifican (114, 144 y 165) y cuántos
+  marcan urgentes (22, 48 y 54).
+- **Sigue sin discriminar lo postergable**: 0, 3 y 0 compromisos. Es el límite del agente con estos datos, no un problema de
+  azar: no sabe qué proveedor tolera un pago tarde. Hace falta darle la historia de pagos por proveedor.
+- **Las propuestas cambian con lo que la herramienta les deja ver**: la 21 propuso 24 transferencias, porque no entraban
+  todas en la respuesta; la 27, las 42, usando «tipo:transferencia». Comparten 19 acciones; el plan también cambió entre una
+  y otra.
+- **Cifras**: 1 de 15 sin respaldo en la 27, y es una suma del agente.
+- **Errores de criterio de la 27**: propuso prestar los 230 mil de Galicia Villegas a Supervielle del 26/10 al 02/11
+  «ahorrando 660 USD», pero esos días Supervielle no está en descubierto, porque las transferencias ya lo cubren: no ahorra
+  nada.
+- **Lo que la prueba destapó en el plan**: transferencias fechadas un domingo y la fecha de vuelta de las colocaciones en
+  pesos mal informada. Ya están corregidas, y el plan se volvió a probar: aplicado entero no propone nada nuevo.

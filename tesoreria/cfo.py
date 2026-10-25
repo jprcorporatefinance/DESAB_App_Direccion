@@ -164,7 +164,7 @@ def calcular(hoy=None, dias=DIAS, params=None):
         for k in range(i, -1, -1):
             if habil[k]:
                 return k
-        return i
+        return next((k for k in range(i, n) if habil[k]), i)     # hoy no es hábil: el primer día hábil que viene
 
     acciones = []
 
@@ -212,7 +212,7 @@ def calcular(hoy=None, dias=DIAS, params=None):
                 _, falta, e = cortas[0]
                 # 1. transferencia desde la cuenta con más fondos libres (el día hábil anterior si el día no es hábil)
                 d0 = dia_habil_antes(i)
-                fuentes = sorted(((holgura(x, d0), x) for x in grupo if x != e), reverse=True)
+                fuentes = sorted(((holgura(x, d0), x) for x in grupo if x != e), reverse=True) if d0 <= i else []   # hoy no hábil: no se cubre hoy
                 if fuentes and fuentes[0][0] >= min(falta, minimo_accion) - 0.5:
                     libre, x = fuentes[0]
                     imp = min(max(falta, minimo_accion), libre)          # nunca transferencias chicas: al menos el monto mínimo si alcanza
@@ -228,7 +228,7 @@ def calcular(hoy=None, dias=DIAS, params=None):
                 cands = sorted(((y, c, sub, d) for (y, c, sub, d), v in pend.items() if y in grupo and d <= i and v <= -pago_min),
                                key=lambda t: (t[0] != e, orden_cl[(clase.get(t) or {}).get("prioridad")], prioridad[t[1]], -t[3], pend[t]))
                 # la cuenta corta se recupera desde `rec`: correr un pago a antes de ese día sólo empuja el problema
-                rec = next((k for k in range(i + 1, n) if holgura(e, k) >= -0.5), None)
+                rec = next((k for k in range(i + 1, n) if holgura(e, k) >= -0.5), None) if d0 <= i else None
                 for y, c, sub, d in cands:
                     if rec is None:
                         break
@@ -314,7 +314,7 @@ def calcular(hoy=None, dias=DIAS, params=None):
                         filas.append((e, r, "int_inversiones", f"TColocación a {dias_} días", x + gan))
                     else:
                         filas.append((e, (dt.date.fromisoformat(fechas[s]) + dt.timedelta(days=p)).isoformat(), "int_inversiones", f"TColocación a {dias_} días", x + gan))
-                    accion("colocacion", filas, fecha=fechas[s], a_fecha=filas[-1][1], entidad=e, importe=x, rendimiento=gan, plazo=dias_,
+                    accion("colocacion", filas, fecha=fechas[s], a_fecha=fechas[r] if r is not None else vuelta, entidad=e, importe=x, rendimiento=gan, plazo=dias_,
                            motivo=f"Sobran {_fm(x)} sobre el mínimo de {nombre[e]} durante {dias_} días: se colocan al {tna * 100:.0f} % anual.")
                     colocado += x
                     rendimiento += gan          # sigue con el plazo siguiente: lo que sobra menos tiempo va a un plazo más corto
