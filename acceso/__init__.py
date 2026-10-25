@@ -55,6 +55,7 @@ MODULOS = {
     "reporting": "Cierre y reporting",
     "explorador": "Explorador de operaciones (asientos y facturas)",
     "rentabilidad": "Rentabilidad: ROIC repetible y no repetible, EVA",
+    "valuacion": "Valuación: CFROI (Madden) y APV, con fuentes y usos de fondos",
     "costo": "Costo de ventas por kardex",
     "informes": "Informes: granos (cobertura y rentabilidad) y personal (carga y dotación)",
     "causas": "Causas y soluciones: por qué destruye valor y qué lo corrige",
@@ -74,7 +75,7 @@ NIVELES = {"C": "Ve y edita", "L": "Sólo ve", "-": "No ve"}
 PERFILES_BASE = {
     "DIR": ("Dirección", {}),
     "AYF": ("Administración y Finanzas", {"direccion": "L", "estados": "C", "presupuesto": "C", "analisis": "C", "tesoreria": "C",
-                                          "bancos": "C", "granos": "L", "reporting": "C", "explorador": "C", "actualizar": "C", "rentabilidad": "C", "costo": "C", "informes": "L", "causas": "L", "agentes": "C",
+                                          "bancos": "C", "granos": "L", "reporting": "C", "explorador": "C", "actualizar": "C", "rentabilidad": "C", "valuacion": "L", "costo": "C", "informes": "L", "causas": "L", "agentes": "C",
                                           "clientes": "L", "cotizador": "L"}),
     "CON": ("Contable / Impuestos", {"direccion": "L", "estados": "C", "presupuesto": "L", "analisis": "L", "tesoreria": "L",
                                      "bancos": "L", "reporting": "C", "explorador": "C", "actualizar": "C"}),
@@ -96,7 +97,7 @@ for _k, (_n, _p) in PERFILES_BASE.items():
     _p.setdefault("organizacion", "L")
 PERFILES_BASE = {k: (n, {m: ("C" if k == "DIR" else p.get(m, "-")) for m in MODULOS}) for k, (n, p) in PERFILES_BASE.items()}
 # módulos que se agregaron después de la primera instalación: al actualizar, cada perfil base los recibe con su valor de fábrica
-MODULOS_NUEVOS_1_2 = ("clientes", "cotizador", "consultoria", "organizacion", "remuneraciones")
+MODULOS_NUEVOS_1_2 = ("clientes", "cotizador", "consultoria", "organizacion", "remuneraciones", "valuacion")
 
 
 def _con():
@@ -337,7 +338,7 @@ _PPTO = ("/api/estado", "/api/nuevo", "/api/version", "/api/calculo", "/api/prev
          "/api/dotacion", "/api/historial", "/api/excel")
 _PREFIJOS = [("/api/actualizar-todo", "actualizar"), ("/api/actualizar", "actualizar"), ("/api/direccion", "direccion"),
              ("/api/analisis", "analisis"), ("/api/reporting", "reporting"), ("/reporting", "reporting"),
-             ("/api/tesoreria", "tesoreria"), ("/api/bancos", "bancos"), ("/api/granos", "granos"), ("/api/drill", "explorador"), ("/api/rentabilidad", "rentabilidad"), ("/api/costo", "costo"), ("/api/informes", "informes"), ("/api/causas", "causas"), ("/api/agentes", "agentes"), ("/api/organizacion", "organizacion"), ("/api/remuneraciones", "remuneraciones"),
+             ("/api/tesoreria", "tesoreria"), ("/api/bancos", "bancos"), ("/api/granos", "granos"), ("/api/drill", "explorador"), ("/api/rentabilidad", "rentabilidad"), ("/api/valuacion", "valuacion"), ("/api/costo", "costo"), ("/api/informes", "informes"), ("/api/causas", "causas"), ("/api/agentes", "agentes"), ("/api/organizacion", "organizacion"), ("/api/remuneraciones", "remuneraciones"),
              ("/estados", "estados"), ("/clientes", "clientes"), ("/cotizador", "cotizador"), ("/consultoria", "consultoria"),
              ("/api/usuarios", "usuarios"), ("/api/perfiles", "usuarios"), ("/api/accesos", "usuarios")]
 LIBRES = {"/salud", "/entrar", "/api/sesion", "/favicon.ico"}
