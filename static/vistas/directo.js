@@ -402,3 +402,224 @@
   UI.vista({ id: "teso-directo", grupo: "Tesorería", titulo: "Cash flow directo", icono: "tabla", filtros: [],
     sub: "Cobros y pagos día por día, por banco, caja y cartera de valores: partida › rubro › familia › medio › cuenta › operación", render });
 })();
+
+/* Tesorería · Posición de caja (CFO): la posición cubierta y eficiente de cada banco y de la caja, día por día, a 4 semanas.
+   Parte del cash flow directo y arma un plan sin costo de API: cubrir entre cuentas propias, reprogramar lo que se puede mover,
+   informar el descubierto que queda y colocar el excedente. Nada se ejecuta solo: lo que se aplica se graba como ajuste del
+   cash flow directo y se deshace desde acá. Datos: /api/tesoreria/cfo/plan. USD. */
+(function () {
+  const { $, $$, api, toast, el, card, grafDiv, kpis, esc, f } = UI;
+  const css = `
+  .cfo-top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}
+  .cfo-top .mut{font-size:12.5px;color:var(--text-2)}
+  .cfo-wrap{overflow:auto;max-height:70vh;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+  .cfo{border-collapse:separate;border-spacing:0;font-size:12px;width:max-content;min-width:100%;font-variant-numeric:tabular-nums}
+  .cfo th,.cfo td{padding:4px 8px;border-bottom:1px solid var(--line);border-right:1px solid var(--line);height:27px;white-space:nowrap;text-align:right}
+  .cfo thead th{position:sticky;top:0;z-index:3;background:var(--surface-2);text-align:center;font-weight:600;color:var(--text-2);font-size:11px}
+  .cfo th.esq,.cfo td.nom{position:sticky;left:0;z-index:2;background:var(--surface);text-align:left;min-width:250px;max-width:300px;overflow:hidden;text-overflow:ellipsis}
+  .cfo th.esq{z-index:4;background:var(--surface-2)}
+  .cfo td.bajo{background:color-mix(in srgb,var(--warning) 20%,transparent)}
+  .cfo td.desc{background:color-mix(in srgb,var(--critical) 18%,transparent);color:var(--critical);font-weight:600}
+  .cfo td.fin{color:var(--muted)}
+  .cfo tr.tot td{font-weight:700;border-top:2px solid var(--text-2)}
+  .cfo input.num{width:86px;text-align:right;background:var(--surface);border:1px solid var(--line-2);border-radius:6px;padding:2px 6px;color:var(--text)}
+  .cfo-tag{display:inline-block;border-radius:999px;padding:0 8px;font-size:11px;white-space:nowrap}
+  .cfo-tag.transferencia{background:var(--accent-bg)}.cfo-tag.reprogramar{background:color-mix(in srgb,var(--warning) 24%,transparent)}
+  .cfo-tag.colocacion{background:color-mix(in srgb,var(--s3) 20%,transparent)}
+  .cfo-acc td{vertical-align:top}.cfo-acc td.x{white-space:normal;text-align:left;min-width:260px;color:var(--text-2)}
+  .cfo-par{display:flex;flex-wrap:wrap;gap:14px 22px;align-items:end}
+  .cfo-par label{display:flex;flex-direction:column;gap:3px;font-size:11.5px;color:var(--text-2)}
+  .cfo-par input[type=number]{background:var(--surface);border:1px solid var(--line-2);border-radius:8px;padding:5px 9px;min-height:32px;width:110px;color:var(--text)}
+  .cfo-par textarea{background:var(--surface);border:1px solid var(--line-2);border-radius:8px;padding:6px 9px;width:min(520px,100%);min-height:70px;color:var(--text);font:inherit;font-size:12.5px}
+  .cfo-chk{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12.5px;color:var(--text-2)}.cfo-chk label{display:flex;gap:6px;align-items:center}
+  .cfo-ayuda{font-size:12.5px;color:var(--text-2);line-height:1.55}.cfo-ayuda b{color:var(--text)}
+  .cfo-seg{display:inline-flex;gap:4px}
+  `;
+  document.head.append(el(`<style id="cfo-css">${css}</style>`));
+  const NF = (a, b) => new Intl.NumberFormat("es-AR", { minimumFractionDigits: a, maximumFractionDigits: b });
+  const fk = v => (v == null || Math.abs(v) < 500) ? "·" : NF(0, 0).format(v / 1e3);
+  const fu = v => v == null || isNaN(v) ? "–" : Math.abs(v) >= 1e6 ? NF(2, 2).format(v / 1e6) + " M USD" : NF(0, 0).format(v / 1e3) + " mil USD";
+  const fd = s => new Date(String(s).slice(0, 10) + "T12:00").toLocaleDateString("es-AR", { weekday: "short", day: "2-digit", month: "2-digit" });
+  const fdc = s => String(s || "").slice(8, 10) + "/" + String(s || "").slice(5, 7);
+  const TIPO = { transferencia: "Transferencia", reprogramar: "Reprogramar", colocacion: "Colocar" };
+  const S = { ver: "despues", sel: null, D: null };
+
+  function resumen(D, root) {
+    const k = D.kpis, falt = D.cuentas.filter(c => c.dias_descubierto_despues > 0);
+    root.insertAdjacentHTML("beforeend", kpis([
+      { l: "Descubierto máximo", v: fu(k.descubierto_max_despues), s: `sin el plan: ${fu(k.descubierto_max_antes)}`, tono: k.descubierto_max_despues > 500 ? "neg" : "pos",
+        ayuda: "El peor saldo negativo de una cuenta en las 4 semanas." },
+      { l: "Días-cuenta en descubierto", v: String(k.dias_descubierto_despues), s: `sin el plan: ${k.dias_descubierto_antes}` },
+      { l: "Costo del descubierto que queda", v: fu(k.costo_descubierto_despues), s: `sin el plan: ${fu(k.costo_descubierto_antes)} · TNA ${Math.round(D.parametros.tna_descubierto * 100)} %` },
+      { l: "Entre cuentas propias", v: fu(k.transferido), s: `${k.transferencias} transferencias` },
+      { l: "Pagos reprogramados", v: fu(k.reprogramado), s: `${k.reprogramaciones} pagos` },
+      { l: "Excedente colocado", v: fu(k.colocado), s: `rinde ${fu(k.rendimiento)} en ${k.colocaciones} colocaciones` },
+    ]));
+    if (falt.length) {
+      root.append(el(`<div class="aviso err" style="margin-top:10px"><b>Con lo propio no alcanza:</b> ${falt.map(c => `${esc(c.nombre)} queda en descubierto ${c.dias_descubierto_despues} de ${D.fechas.length} días (peor saldo ${fu(c.min_despues)})`).join("; ")}.
+        Ya se usaron los fondos libres de las otras cuentas y no hay pagos movibles que lo resuelvan dentro del plazo. Hace falta un ingreso (adelantar cobranzas o ventas de granos), financiamiento o un acuerdo con el banco; el costo de dejarlo así es ${fu(k.costo_descubierto_despues)}.</div>`));
+    } else root.append(el(`<div class="aviso info" style="margin-top:10px">Con el plan ninguna cuenta queda en descubierto en las próximas 4 semanas.</div>`));
+  }
+
+  function grafico(D, root) {
+    const g = grafDiv("medio");
+    root.append(card("Saldo consolidado en pesos (bancos y caja)", "Al cierre de cada día, sin el plan y con el plan. Las colocaciones salen del saldo hasta que vencen.", g));
+    const A = D.consolidado.ARS;
+    G.lineas(g, { x: D.fechas, xFmt: fdc, xTip: fd, unidad: "M", cero: true, series: [{ n: "Con el plan", d: A.despues, slot: 0 }, { n: "Sin el plan", d: A.antes, slot: 4, punteada: true }] });
+  }
+
+  function posicion(D, root, pintar) {
+    const c = card("Posición diaria por cuenta", "Saldo al cierre de cada día, en miles de USD. Amarillo: por debajo del mínimo de la cuenta; rojo: en descubierto. El mínimo y el acuerdo se editan acá (en miles de USD).", "");
+    const cu = $(".cuerpo", c);
+    const sw = el(`<div class="cfo-seg" style="margin-bottom:8px"><button class="btn chico ${S.ver === "despues" ? "pri" : ""}" data-v="despues">Con el plan</button><button class="btn chico ${S.ver === "antes" ? "pri" : ""}" data-v="antes">Sin el plan</button></div>`);
+    $$("button", sw).forEach(b => b.onclick = () => { S.ver = b.dataset.v; pintar(true); });
+    cu.append(sw);
+    let h = `<div class="cfo-wrap"><table class="cfo"><thead><tr><th class="esq">Cuenta</th><th>Mínimo</th><th>Acuerdo</th>`;
+    D.fechas.forEach((x, i) => h += `<th class="${D.habil[i] ? "" : "fin"}">${fd(x)}</th>`);
+    h += `</tr></thead><tbody>`;
+    for (const mon of ["ARS", "USD"]) {
+      const cs = D.cuentas.filter(x => x.moneda === mon && (Math.abs(x.min_antes) > 500 || Math.abs(x.antes.at(-1)) > 500 || x.minimo > 0 || Math.abs(x.min_despues) > 500));
+      if (!cs.length) continue;
+      cs.forEach(x => {
+        const serie = x[S.ver];
+        h += `<tr><td class="nom" title="${esc(x.nombre)}">${esc(x.nombre)}</td>` +
+          `<td>${D.edita ? `<input class="num" data-e="${esc(x.id)}" data-k="minimos" value="${Math.round(x.minimo / 1e3)}" title="Mínimo operativo en miles de USD${x.minimo_cargado ? "" : " (por defecto: la caja mínima repartida según los pagos de la cuenta)"}">` : fk(x.minimo)}</td>` +
+          `<td>${D.edita ? `<input class="num" data-e="${esc(x.id)}" data-k="acuerdos" value="${Math.round(x.acuerdo / 1e3)}" title="Acuerdo de descubierto en miles de USD (0 = no se usa)">` : fk(x.acuerdo)}</td>` +
+          serie.map((v, i) => `<td class="${v < -500 ? "desc" : v < x.minimo - 500 ? "bajo" : ""} ${D.habil[i] ? "" : "fin"}">${fk(v)}</td>`).join("") + `</tr>`;
+      });
+      const tot = D.consolidado[mon][S.ver];
+      h += `<tr class="tot"><td class="nom">Total en ${mon === "ARS" ? "pesos" : "dólares"}</td><td></td><td></td>${tot.map(v => `<td class="${v < -500 ? "desc" : ""}">${fk(v)}</td>`).join("")}</tr>`;
+    }
+    h += `</tbody></table></div>`;
+    cu.append(el(h));
+    if (D.edita) {
+      const b = el(`<button class="btn chico" style="margin-top:8px">Guardar mínimos y acuerdos</button>`);
+      b.onclick = async () => {
+        const min = {}, acu = {};
+        $$("input.num", cu).forEach(i => { (i.dataset.k === "minimos" ? min : acu)[i.dataset.e] = (+i.value || 0) * 1e3; });
+        try { await api("/api/tesoreria/cfo/parametros", { method: "POST", body: { minimos: min, acuerdos: acu } }); toast("Guardado: se recalcula el plan"); S.sel = null; pintar(); } catch (e) { toast(e.message, 6000); }
+      };
+      cu.append(b);
+    }
+    root.append(c);
+  }
+
+  function acciones(D, root, pintar) {
+    const A = D.acciones;
+    if (S.sel === null) S.sel = new Set(A.map(a => a.clave));
+    const c = card(`Acciones propuestas (${A.length})`, "Lo que hace falta para no quedar en descubierto y para que el excedente rinda. Elegí las que se hacen y tocá «Aplicar»: quedan grabadas en el cash flow directo con tu nombre (se ven en la grilla) y se deshacen desde acá.", "");
+    const cu = $(".cuerpo", c);
+    if (!A.length) { cu.append(el(`<div class="vacio">No hay nada que mover: cada cuenta está sobre su mínimo y el excedente ya está colocado.</div>`)); root.append(c); return; }
+    const bar = el(`<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px"><span class="mut" style="font-size:12px">Marcar o desmarcar:</span></div>`);
+    for (const t of ["transferencia", "reprogramar", "colocacion"]) {
+      const n = A.filter(a => a.tipo === t).length; if (!n) continue;
+      const b = el(`<button class="btn chico">${TIPO[t]} (${n})</button>`);
+      b.onclick = () => { const ks = A.filter(a => a.tipo === t).map(a => a.clave), todas = ks.every(k => S.sel.has(k)); ks.forEach(k => todas ? S.sel.delete(k) : S.sel.add(k)); pintar(true); };
+      bar.append(b);
+    }
+    const txt = () => `Aplicar ${S.sel.size} ${S.sel.size === 1 ? "acción" : "acciones"}`;
+    let ap = null;
+    if (D.edita) {
+      ap = el(`<button class="btn pri chico">${txt()}</button>`);
+      ap.disabled = !S.sel.size;
+      ap.onclick = async () => {
+        ap.disabled = true; ap.textContent = "Aplicando…";
+        try { const r = await api("/api/tesoreria/cfo/aplicar", { method: "POST", body: { claves: [...S.sel] } }); toast(`${r.aplicadas} aplicadas${r.no_estaban ? ` · ${r.no_estaban} ya no estaban (el plan cambió)` : ""}`, 6000); S.sel = null; pintar(); }
+        catch (e) { toast(e.message, 8000); ap.disabled = false; ap.textContent = txt(); }
+      };
+      bar.append(ap);
+    }
+    cu.append(bar);
+    let h = `<div class="tw" style="max-height:520px"><table class="t cfo-acc"><thead><tr><th></th><th>Qué</th><th>Día</th><th style="text-align:left">Desde</th><th style="text-align:left">Hacia</th><th>Importe</th><th style="text-align:left">Por qué</th></tr></thead><tbody>`;
+    A.forEach((a, i) => {
+      const hacia = a.tipo === "transferencia" ? esc(a.nombre_a_entidad) : a.tipo === "reprogramar" ? fd(a.a_fecha) : `vence ${fd(a.a_fecha)} · rinde ${fu(a.rendimiento)}`;
+      const desde = a.tipo === "reprogramar" ? `${esc(a.cuenta)}<div class="mut" style="font-size:11px">${esc(a.nombre_entidad)}</div>` : esc(a.nombre_entidad);
+      h += `<tr><td><input type="checkbox" data-i="${i}" ${S.sel.has(a.clave) ? "checked" : ""} ${D.edita ? "" : "disabled"}></td><td><span class="cfo-tag ${a.tipo}">${TIPO[a.tipo]}</span></td><td>${fd(a.fecha)}</td>` +
+        `<td style="text-align:left;white-space:normal">${desde}</td><td style="text-align:left;white-space:normal">${hacia}</td><td>${fu(a.importe)}</td><td class="x">${esc(a.motivo)}</td></tr>`;
+    });
+    h += `</tbody></table></div>`;
+    const t = el(h);
+    $$("input[type=checkbox]", t).forEach(x => x.onchange = () => { const k = A[+x.dataset.i].clave; x.checked ? S.sel.add(k) : S.sel.delete(k); if (ap) { ap.textContent = txt(); ap.disabled = !S.sel.size; } });
+    cu.append(t);
+    root.append(c);
+  }
+
+  function aplicados(D, root, pintar) {
+    if (!D.aplicados.length) return;
+    const c = card(`Ya aplicado (${D.aplicados.length})`, "Movimientos grabados desde el plan o desde propuestas aprobadas. Están en el cash flow directo y en los saldos de arriba.", "");
+    const cu = $(".cuerpo", c);
+    cu.append(UI.tabla([{ t: "Qué", k: "tipo", fmt: v => `<span class="cfo-tag ${v}">${TIPO[v] || esc(v)}</span>` }, { t: "Desde", k: "desde", fmt: fd }, { t: "Hasta", k: "hasta", fmt: fd },
+      { t: "Importe", k: "importe", fmt: fu }, { t: "Por qué", k: "nota", x: true, fmt: v => esc(v) }, { t: "Quién", k: "usuario", fmt: v => esc(v) }], D.aplicados, { alto: 320 }));
+    if (D.edita) {
+      const b = el(`<button class="btn chico" style="margin-top:8px">Deshacer todo lo aplicado</button>`);
+      b.onclick = async () => { if (!confirm("¿Deshacer todos los movimientos aplicados desde el plan?")) return; try { const r = await api("/api/tesoreria/cfo/deshacer", { method: "POST", body: {} }); toast(`Deshecho (${r.borrados} renglones)`); S.sel = null; pintar(); } catch (e) { toast(e.message, 6000); } };
+      cu.append(b);
+    }
+    root.append(c);
+  }
+
+  function parametros(D, root, pintar) {
+    const P = D.parametros;
+    const c = card("Reglas del plan", "Qué se puede mover y a qué tasas. Nunca se reprograman sueldos, impuestos, deuda, cheques propios ya emitidos ni endosos.", "");
+    const cu = $(".cuerpo", c);
+    const dis = D.edita ? "" : "disabled";
+    cu.append(el(`<div class="cfo-par">
+      <label>Colocación en pesos (TNA %)<input type="number" step="0.5" id="cfo-tc" value="${(P.tna_colocacion * 100).toFixed(1)}" ${dis}></label>
+      <label>Colocación en dólares (TNA %)<input type="number" step="0.5" id="cfo-tu" value="${(P.tna_colocacion_usd * 100).toFixed(1)}" ${dis}></label>
+      <label>Descubierto (TNA %)<input type="number" step="0.5" id="cfo-td" value="${(P.tna_descubierto * 100).toFixed(1)}" ${dis}></label>
+      <label>Correr un pago hasta (días)<input type="number" step="1" min="1" max="27" id="cfo-dm" value="${P.dias_max}" ${dis}></label>
+      <label>Monto mínimo de una acción (mil USD)<input type="number" step="1" id="cfo-mm" value="${Math.round(P.monto_min / 1e3)}" ${dis}></label>
+      <label>Caja mínima a repartir (mil USD)<input type="number" step="10" id="cfo-cm" value="${Math.round(P.caja_minima_usd / 1e3)}" ${dis} title="Se reparte entre los bancos en pesos según sus pagos, salvo en los que tienen un mínimo propio"></label>
+    </div>`));
+    cu.append(el(`<div style="margin-top:12px"><div class="mut" style="font-size:11.5px;margin-bottom:4px">Se pueden reprogramar</div><div class="cfo-chk">${D.conceptos_reprogramables.map(x =>
+      `<label><input type="checkbox" data-c="${x.id}" ${P.reprogramables.includes(x.id) ? "checked" : ""} ${x.nunca || !D.edita ? "disabled" : ""}> ${esc(x.n)}${x.nunca ? " <span class='mut'>(nunca)</span>" : ""}</label>`).join("")}</div></div>`));
+    cu.append(el(`<div class="cfo-par" style="margin-top:12px"><label>Proveedores críticos: nunca se corren (uno por renglón; alcanza con parte del nombre)<textarea id="cfo-cr" ${dis}>${esc((P.criticos || []).join("\n"))}</textarea></label>
+      <label style="flex-direction:row;gap:6px;align-items:center"><input type="checkbox" id="cfo-co" ${P.colocar ? "checked" : ""} ${dis}> Proponer colocar el excedente</label></div>`));
+    if (D.edita) {
+      const b = el(`<button class="btn pri chico" style="margin-top:10px">Guardar reglas</button>`);
+      b.onclick = async () => {
+        const body = { tna_colocacion: +$("#cfo-tc", cu).value / 100, tna_colocacion_usd: +$("#cfo-tu", cu).value / 100, tna_descubierto: +$("#cfo-td", cu).value / 100,
+          dias_max: +$("#cfo-dm", cu).value, monto_min: +$("#cfo-mm", cu).value * 1e3, caja_minima_usd: +$("#cfo-cm", cu).value * 1e3,
+          reprogramables: $$("input[data-c]", cu).filter(x => x.checked && !x.disabled).map(x => x.dataset.c),
+          criticos: $("#cfo-cr", cu).value.split("\n"), colocar: $("#cfo-co", cu).checked };
+        try { await api("/api/tesoreria/cfo/parametros", { method: "POST", body }); toast("Guardado: se recalcula el plan"); S.sel = null; pintar(); } catch (e) { toast(e.message, 6000); }
+      };
+      cu.append(b);
+    }
+    root.append(c);
+  }
+
+  const ayuda = () => card("Cómo arma el plan", "", `<div class="cfo-ayuda">
+    Parte del <b>cash flow directo</b>: el saldo proyectado al cierre de cada día en cada banco y en la caja, con lo que ya se editó o reasignó. Después, día por día y sin costo de API:<br>
+    <b>1. Cubrir entre cuentas propias.</b> Si una cuenta queda por debajo de su mínimo, se transfiere desde la cuenta de la misma moneda con más fondos <i>libres</i> (lo que sobra sobre su mínimo en el peor día que viene), así la que da nunca queda corta después. Primero se cubren los descubiertos y, entre ellos, los más chicos, para resolver enteros los que se pueden. Si el día no es hábil, la transferencia va el hábil anterior.<br>
+    <b>2. Reprogramar.</b> Si con todo lo propio no alcanza, se corren pagos que se pueden mover al primer día hábil en que la cuenta ya no queda corta, dentro del plazo máximo. Primero transferencias a proveedores y pagos en efectivo, después gastos y por último productores; nunca los proveedores críticos. Si la cuenta no se recupera dentro de las 4 semanas, correr pagos sólo empuja el problema y no se propone.<br>
+    <b>3. Descubierto.</b> Lo que queda se informa con su costo: el plan nunca lo propone como solución.<br>
+    <b>4. Colocar.</b> Lo que sobra sobre el mínimo durante todo un plazo (28, 21, 14 o 7 días) se coloca a ese plazo; vuelve con el rendimiento al vencer.<br>
+    Al aplicar, cada acción queda como ajuste del cash flow directo (transferencia, reprogramación o colocación) con tu nombre: se ve en la grilla y en los saldos, y se deshace acá o desde la celda. Nada se ejecuta en el banco ni en el sistema: el plan es la hoja de ruta de Tesorería.</div>`);
+
+  async function render(raiz) {
+    const root = el(`<div></div>`); raiz.append(root);
+    const pintar = async (soloRepintar) => {
+      let D = S.D;
+      if (!soloRepintar || !D) {
+        root.innerHTML = `<div class="cargando">Armando el plan de caja…</div>`;
+        try { D = await api("/api/tesoreria/cfo/plan"); } catch (e) { root.innerHTML = `<div class="vacio">${esc(e.message)}</div>`; return; }
+      }
+      const y = window.scrollY;
+      root.innerHTML = "";
+      if (D.vacio) { root.innerHTML = `<div class="vacio">${esc(D.mensaje || "Todavía no hay datos.")}</div>`; return; }
+      S.D = D;
+      const top = el(`<div class="cfo-top"><div class="mut">Del ${fd(D.fechas[0])} al ${fd(D.fechas.at(-1))} · foto del ${D.foto ? f.fecha(D.foto) : "–"} · TC ${NF(0, 2).format(D.tc)} · USD</div></div>`);
+      const rb = el(`<button class="btn chico">↻ Recalcular</button>`); rb.onclick = () => { S.sel = null; pintar(); }; top.append(rb);
+      root.append(top);
+      resumen(D, root);
+      const r1 = el(`<div style="display:grid;gap:14px;margin-top:14px"></div>`); root.append(r1);
+      grafico(D, r1); acciones(D, r1, pintar); posicion(D, r1, pintar); aplicados(D, r1, pintar); parametros(D, r1, pintar); r1.append(ayuda());
+      if (soloRepintar) window.scrollTo(0, y);
+    };
+    await pintar();
+  }
+
+  UI.vista({ id: "teso-cfo", grupo: "Tesorería", titulo: "Posición de caja (CFO)", icono: "calendario", filtros: [],
+    sub: "Cada banco y la caja a 4 semanas: cubrir entre cuentas, reprogramar lo que se puede mover y colocar el excedente, sin usar el descubierto", render });
+})();

@@ -371,6 +371,63 @@ async def api_directo_actualizar(request):
     return N.ok(**r) if r.get("ok") else JSONResponse({"error": r.get("error", "No se pudo leer")}, status_code=503)
 
 
+# ------------------------------------------------------------------ plan de caja del CFO (cfo.py)
+async def api_cfo_plan(request):
+    """Plan de caja a 4 semanas por banco y caja: transferencias, reprogramaciones, colocaciones y lo que queda en descubierto."""
+    from . import cfo
+    try:
+        out = await run_in_threadpool(cfo.calcular)
+    except Exception as e:
+        return N.err(e)
+    out["edita"] = N.edita(request)
+    return JSONResponse(N.limpio(out))
+
+
+async def api_cfo_parametros(request):
+    """GET: los parámetros del plan. POST: los cambia (mínimos y acuerdos por cuenta, tasas, qué se puede reprogramar,
+    proveedores críticos, plazo máximo, monto mínimo). Sólo con acceso de edición."""
+    from . import cfo
+    if request.method == "GET":
+        return JSONResponse(N.limpio(cfo.parametros()))
+    if not N.edita(request):
+        return N.solo_lectura()
+    b = await _json(request)
+    try:
+        out = await run_in_threadpool(cfo.guardar_parametros, b, N.usuario(request))
+    except (ValueError, TypeError) as e:
+        return JSONResponse({"error": str(e)}, status_code=400)
+    except Exception as e:
+        return N.err(e)
+    return JSONResponse(N.limpio(out))
+
+
+async def api_cfo_aplicar(request):
+    """Graba como ajustes del cash flow directo las acciones elegidas del plan: {claves: [...]}."""
+    if not N.edita(request):
+        return N.solo_lectura()
+    from . import cfo
+    b = await _json(request)
+    try:
+        out = await run_in_threadpool(cfo.aplicar, list(b.get("claves") or []), N.usuario(request))
+    except ValueError as e:
+        return JSONResponse({"error": str(e)}, status_code=400)
+    except Exception as e:
+        return N.err(e)
+    return N.ok(**out)
+
+
+async def api_cfo_deshacer(request):
+    """Quita todo lo aplicado desde el plan de caja o desde propuestas aprobadas."""
+    if not N.edita(request):
+        return N.solo_lectura()
+    from . import cfo
+    try:
+        n = await run_in_threadpool(cfo.deshacer, N.usuario(request))
+    except Exception as e:
+        return N.err(e)
+    return N.ok(borrados=n)
+
+
 def lista():
     return [
         Route(P + "/directo", api_directo),
@@ -381,6 +438,10 @@ def lista():
         Route(P + "/directo/quitar_ajuste", api_directo_quitar_ajuste, methods=["POST"]),
         Route(P + "/directo/restablecer", api_directo_restablecer, methods=["POST"]),
         Route(P + "/directo/actualizar", api_directo_actualizar, methods=["POST"]),
+        Route(P + "/cfo/plan", api_cfo_plan),
+        Route(P + "/cfo/parametros", api_cfo_parametros, methods=["GET", "POST"]),
+        Route(P + "/cfo/aplicar", api_cfo_aplicar, methods=["POST"]),
+        Route(P + "/cfo/deshacer", api_cfo_deshacer, methods=["POST"]),
         Route(P + "/planificador", api_planificador),
         Route(P + "/historia", api_historia, methods=["POST"]),
         Route(P + "/estado", api_estado),

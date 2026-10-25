@@ -1034,9 +1034,10 @@ def _proyeccion_cacheada(ents, futuros, hoy, tc, res):
     return r
 
 
-def periodo(desde, hasta, hoy=None, ent="consolidado", con_cartera=True):
+def periodo(desde, hasta, hoy=None, ent="consolidado", con_cartera=True, crudo=False):
     """Arma el cash flow de un período. Para la entidad elegida (o el consolidado) devuelve conceptos y sub-conceptos;
-    para todas, el saldo diario (para el selector y el gráfico)."""
+    para todas, el saldo diario (para el selector y el gráfico). `crudo`: devuelve las series por cuenta sin armar la vista
+    (lo usa el plan de caja)."""
     hoy = hoy or dt.date.today()
     desde, hasta = _d(desde), _d(hasta)
     if (hasta - desde).days > 70:
@@ -1102,6 +1103,9 @@ def periodo(desde, hasta, hoy=None, ent="consolidado", con_cartera=True):
             s += tot[i]
             saldo.append(round(s, 2))
         todo[eid] = {"conceptos": conc, "saldo_inicial": round(ini, 2), "saldo": saldo}
+    if crudo:
+        return {"vacio": False, "todo": todo, "fechas": fechas, "entidades": ents, "nom": nom, "tc": tc, "foto": (res or {}).get("fecha"),
+                "habil": [d.weekday() < 5 and d.isoformat() not in fer for d in dias]}
 
     # --- la vista pedida
     if ent != "consolidado" and ent in todo:
