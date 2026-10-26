@@ -657,6 +657,9 @@ def proyectar(ents, dias_futuros, hoy, tc, res):
            "gas": _reparto(ents, ("GAS",), signo=-1, tipos=("banco", "caja")), "fin": _reparto(ents, ("FIN",))}
     mcli, mprv = _tabla("medios_clientes"), _tabla("medios_proveedores")
     gcli, gprv = _mix_global(mcli, MIX_CLI_DEFECTO), _mix_global(mprv, MIX_PRV_DEFECTO)
+    # proveedores que se suponen pagados todo por banco, no con su mezcla histórica de medios (versión prudente: los
+    # cheques de terceros y la tarjeta para pagarles no están asegurados)
+    pago_banco = {str(x) for x in P.get("proveedores_pago_banco") or []}
 
     def deposito(f, usd, sub, nro=None, cli=None, vence=None, tipo="chq"):
         """Un valor de la cartera que se deposita: sale de la cartera y entra al banco el mismo día."""
@@ -760,7 +763,7 @@ def proyectar(ents, dias_futuros, hoy, tc, res):
                 mix, plazos = _mix(mcli, ter) or gcli
                 cobrar(f, usd, mix, plazos, ("C" + ter) if ter else "T" + quien, suc)
             elif c == "proveedores":
-                mix, plazos = _mix(mprv, ter) or gprv
+                mix, plazos = ({"DEP": 1.0}, {}) if ter in pago_banco else (_mix(mprv, ter) or gprv)
                 pagar(f, usd, mix, plazos, ("P" + ter) if ter else "T" + quien, suc)
             elif c == "venta_granos":
                 repartir(rep["gc"], "cob_granos", habil(f), usd, "Rgranos")

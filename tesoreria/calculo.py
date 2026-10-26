@@ -103,6 +103,7 @@ PARAMETROS_BASE = {
     "horizonte_meses": HORIZONTE_MESES,
     "fuente_clientes": "ctacte",         # ctacte | aplicaciones (FC/ND menos cbtes_aplica_val)
     "proveedores_por_aplicaciones": [1, 37, 7678],  # su Importe_saldo no sirve: partidas abiertas = FC/LI/ND − aplicado (grupo Corteva)
+    "proveedores_pago_banco": [1, 37, 7678],         # se les paga todo por banco en la proyección (prudente), no con su mezcla de medios
     "incluir_inversiones": True,         # FCI, comitentes y plazos fijos dentro del disponible
     "dias_clearing": 1,                  # días de acreditación de un cheque después de su vencimiento
     "prob_cheques": 0.98,                # 1 − tasa de rechazo
