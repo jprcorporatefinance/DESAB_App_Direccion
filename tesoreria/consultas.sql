@@ -71,6 +71,20 @@ FROM ctacte_prov t LEFT JOIN proveedores p ON p.IdProveedor=t.IdProveedor
 WHERE t.IdStatus IN (2,4) AND t.Importe_saldo<>0
   AND t.Fecha_Vence BETWEEN DATE_SUB(CURDATE(),INTERVAL 180 DAY) AND DATE_ADD(CURDATE(),INTERVAL 730 DAY)
 
+-- name: proveedores_aplicaciones
+-- Partidas abiertas de los proveedores en que Importe_saldo no sirve (parámetro proveedores_por_aplicaciones; {prv} se
+-- reemplaza por la lista): cada factura, liquidación o nota de débito en dólares menos lo que tiene aplicado. En Corteva
+-- (1, 37, 7678) cierra exacto contra el saldo de la cuenta corriente (−Σ ImporteM2) al 26/10/2026.
+SELECT f.idtransaccion id, f.TipoCbte tcb, DATE_FORMAT(f.Fecha_Vence,'%Y-%m-%d') f, DATE_FORMAT(f.Fecha,'%Y-%m-%d') fe,
+       f.IdProveedor prv, p.Descripcion nom, f.Es_Granos gr, f.IdSucursal suc, TRIM(f.Concepto) con,
+       ROUND(ABS(f.ImporteM2) - COALESCE(SUM(CASE WHEN f.IdMoneda=2 THEN a.Importe ELSE a.Importe/NULLIF(a.CotizacionM2,0) END),0),2) usd
+FROM ctacte_prov f LEFT JOIN proveedores p ON p.IdProveedor=f.IdProveedor
+LEFT JOIN cbtes_aplica_val a ON a.IdTrans_Destino=f.idtransaccion AND a.IdStatus<>0
+WHERE f.NroRenglon=1 AND f.IdStatus<>0 AND f.IdProveedor IN ({prv}) AND f.TipoCbte IN ('FC','LI','ND')
+  AND f.ImporteM2<>0 AND f.Fecha>=DATE_SUB(CURDATE(),INTERVAL 36 MONTH)
+GROUP BY f.idtransaccion, f.TipoCbte, f.Fecha_Vence, f.Fecha, f.IdProveedor, p.Descripcion, f.Es_Granos, f.IdSucursal, f.Concepto, f.ImporteM2
+HAVING usd>1
+
 -- name: corredores
 -- Granos vendidos pendientes de cobro a corredores y exportadores, por vencimiento.
 SELECT DATE_FORMAT(Fecha_Vence,'%Y-%m-%d') f, IdMoneda m, IdStatus st, ROUND(SUM(Importe_saldo),2) imp, COUNT(*) n

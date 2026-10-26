@@ -123,6 +123,14 @@ def foto_del_dia(P, hoy=None):
                                         "contratos", "cereales", "pizarra", "deuda_financiera", "historico",
                                         "sucursales", "plan")}
         filas["clientes"] = correr("clientes_aplicaciones" if fuente_cli == "aplicaciones" else "clientes_ctacte")
+        prv_ap = [int(x) for x in P.get("proveedores_por_aplicaciones") or []]
+        filas["proveedores_aplicaciones"] = None
+        if prv_ap:
+            try:
+                filas["proveedores_aplicaciones"] = s.filas(Q["proveedores_aplicaciones"].replace("{prv}", ",".join(map(str, prv_ap))))
+                tiempos["proveedores_aplicaciones"] = s.ultimo_s
+            except Exception as e:
+                avisos.append(f"No se pudo leer «proveedores_aplicaciones»: {str(e)[:180]}; esos proveedores quedan con el saldo de ctacte_prov.")
 
     # ---------------- tipo de cambio
     tcs = [_f(r["tc"]) for r in tc_filas if _f(r["tc"]) > 0]
@@ -213,6 +221,19 @@ def foto_del_dia(P, hoy=None):
 
     # ---------------- proveedores (a pagar = negativo)
     prv = filas["proveedores"] or []
+    ap = filas.get("proveedores_aplicaciones")
+    if ap is not None:     # estos proveedores salen de lo facturado menos lo aplicado, con su vencimiento real
+        quitar = {str(x) for x in P.get("proveedores_por_aplicaciones") or []}
+        prv = [r for r in prv if str(r.get("prv")) not in quitar]
+        hoy_s = hoy.isoformat()
+        for r in ap:
+            vencida = r["f"] < hoy_s
+            add(-_f(r["usd"]), True, key=f"cxp:{r['id']}:{r.get('tcb')}:{r['f']}", concepto="proveedores",
+                fecha=hoy_s if vencida else r["f"], prob=1.0, contraparte=r.get("nom") or f"Proveedor {r.get('prv')}",
+                detalle=f"{r.get('tcb') or ''} {r['id']} del {r.get('fe')}" + (f" · {r['con'][:40]}" if r.get("con") else "") +
+                        (f" · vencida el {r['f']}" if vencida else ""),
+                cuenta="2.1.01.01.001.004" if str(r.get("gr")) == "1" else "2.1.01.01.001.002", sucursal=_suc(r),
+                tercero=str(r.get("prv") or ""), origen="sistema", tabla="ctacte_prov − cbtes_aplica_val", vence=r["f"])
     sg = -1 if sum(_f(r["saldo"]) * (tc if _es_usd(r.get("m")) else 1) for r in prv) > 0 else 1
     if sg < 0:
         avisos.append("Proveedores: el saldo vino positivo; se invirtió para leerlo como a pagar.")
