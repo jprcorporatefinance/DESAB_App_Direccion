@@ -10,6 +10,9 @@ cuatro pasos, día por día:
 2. Reprogramar. Si con todo lo propio no alcanza, se corren pagos que se pueden mover (por defecto proveedores, productores
    y gastos; nunca sueldos, impuestos, deuda, cheques propios ya emitidos ni los proveedores críticos) al primer día hábil
    en que la cuenta ya no queda corta, dentro del plazo máximo. Primero los que menos cuesta mover y los más cercanos.
+   Manda lo que dijo el área (urgente, importante, postergable); si no dijo nada, la historia de pagos del proveedor
+   (historia_pagos.py): al que ya aceptó atrasos sin consecuencias se le corre como máximo su atraso mediano; al que se le
+   paga por adelantado o reaccionó mal a un atraso, no se le corre.
 3. Si aun así falta, es descubierto: se informa cuánto, cuándo y lo que cuesta. El plan nunca lo propone como solución.
 4. Colocar el excedente. Lo que sobra sobre el mínimo en todo un plazo (28, 21, 14 o 7 días) se coloca a ese plazo; al
    vencer vuelve con el rendimiento y se puede volver a colocar.
@@ -22,13 +25,14 @@ from __future__ import annotations
 import datetime as dt
 from collections import defaultdict
 
-from . import directo as D, servicio as S
+from . import directo as D, historia_pagos, servicio as S
 
 DIAS = 28
 REPROGRAMABLES = ("pago_prov_transf", "pago_prov_efectivo", "gastos", "pago_productores")   # en este orden: primero lo que menos cuesta mover
 NUNCA = ("sueldos", "impuestos", "deuda", "pago_cheques_propios", "pago_prov_valores", "otros_egresos")
 PLAZOS = (28, 21, 14, 7)
 NO_NODOS = ("cartera", "cajaseg", "fondos", "otros_bancos")    # cuentas que el plan no mueve
+TARDE_HIST = 2             # días: un proveedor que «tolera» menos que esto no da margen para correr nada
 TOLERANCIA = 500.0         # USD: un saldo negativo más chico no cuenta como descubierto (redondeos de la proyección)
 
 
@@ -37,7 +41,7 @@ def _defectos():
     return {"minimos": {}, "acuerdos": {}, "tna_colocacion": float(P.get("tna_inversion") or 0.30),
             "tna_colocacion_usd": 0.03, "tna_descubierto": float(P.get("tna_financiamiento") or 0.45),
             "reprogramables": list(REPROGRAMABLES), "dias_max": 10, "criticos": [], "monto_min": 5000.0,
-            "colocar": True, "caja_minima_usd": float(P.get("colchon_minimo_usd") or 0)}
+            "colocar": True, "usar_historia": True, "caja_minima_usd": float(P.get("colchon_minimo_usd") or 0)}
 
 
 def parametros():
@@ -59,7 +63,7 @@ def guardar_parametros(cambios, usuario):
             nuevo[k] = [c for c in v if c in D.CONCEPTO and c not in NUNCA]
         elif k == "criticos":
             nuevo[k] = [str(x).strip() for x in v if str(x).strip()][:200]
-        elif k == "colocar":
+        elif k in ("colocar", "usar_historia"):
             nuevo[k] = bool(v)
         elif k == "dias_max":
             nuevo[k] = max(1, min(int(v), 27))
@@ -109,6 +113,20 @@ def clasificar(items, quien, usuario, hoy=None):
 # ------------------------------------------------------------------ el plan
 def _moneda(e):
     return "USD" if e.get("usd") else "ARS"
+
+
+def _por_que(k):
+    """Por qué se puede correr ese pago, para el motivo de la acción."""
+    if not k:
+        return ""
+    if k.get("historia"):
+        h = k["historia"]
+        if k["prioridad"] == "a_termino":
+            return (" Sin clasificación del área; a este proveedor siempre se le pagó a término (no se sabe si tolera un atraso): "
+                    "se corre porque no quedaba otro pago para mover.")
+        return (f" Sin clasificación del área; la historia de pagos dice que este proveedor ya aceptó atrasos: {h['episodios_tarde']} pagos "
+                f"tarde en 24 meses, atraso mediano {h['atraso_mediano']} días, y siguió vendiendo. Se corre como máximo {h['dias_tolerados']} días.")
+    return f" {k['quien']} lo marcó {k['prioridad']}{', costo de moverlo: ' + k['costo_mover'] if k.get('costo_mover') else ''}."
 
 
 def _es_critico(sub, nombre, criticos):
@@ -174,26 +192,43 @@ def calcular(hoy=None, dias=DIAS, params=None):
     # pagos que se pueden correr: {(cuenta, concepto, sub, día): importe (negativo)}
     reprog = [c for c in P["reprogramables"] if c not in NUNCA]
     cl = clasificacion()
+    # sin clasificación del área, manda la historia de pagos del proveedor: al que ya aceptó atrasos se le corre hasta lo que
+    # aceptó; al que cobra por adelantado o reaccionó mal a un atraso, no se le corre
+    hist = historia_pagos.leer() if P["usar_historia"] else {}
+    por_historia = {"tolera": 0, "no_mover": 0}
     pend, clase = {}, {}
     for e in ids:
         for c in reprog:
             for sub, v in todo[e]["conceptos"].get(c, {}).get("subs", {}).items():
                 if sub in ("Rotros", "Rajuste", "") or _es_critico(sub, D.nombre_sub(sub, nom), P["criticos"]):
                     continue
+                h = historia_pagos.de_sub(sub, hist)
                 for i, x in enumerate(v):
                     k = cl.get(f"{c}|{sub}|{fechas[i]}")
+                    if not k and h and x < -0.5:
+                        if h["clase"] in ("sensible", "adelantado"):
+                            por_historia["no_mover"] += 1
+                            continue
+                        if h["clase"] == "tolera" and h["dias_tolerados"] > TARDE_HIST:
+                            k = {"prioridad": "postergable", "quien": "historia de pagos", "dias_tolerados": h["dias_tolerados"], "historia": h}
+                            por_historia["tolera"] += 1
+                        elif h["clase"] == "puntual":         # siempre se le pagó a término: se corre sólo si no queda otra
+                            k = {"prioridad": "a_termino", "quien": "historia de pagos", "historia": h}
                     if x < -0.5 and not (k and k["prioridad"] == "urgente"):          # lo urgente no se mueve
                         pend[(e, c, sub, i)] = x
                         clase[(e, c, sub, i)] = k
     prioridad = {c: k for k, c in enumerate(reprog)}
-    orden_cl = {"postergable": 0, None: 1, "importante": 2}
+    orden_cl = {"postergable": 0, None: 1, "a_termino": 1.5, "importante": 2}
 
     def limite(t):
-        """Último día al que se puede correr el pago: el plazo máximo o la fecha límite que dio el área."""
+        """Último día al que se puede correr el pago: el plazo máximo, la fecha límite que dio el área o los días de atraso
+        que el proveedor ya aceptó."""
         tope = min(n - 1, t[3] + int(P["dias_max"]))
         k = clase.get(t)
         if k and k.get("fecha_limite") and k["fecha_limite"] in fechas:
             tope = min(tope, fechas.index(k["fecha_limite"]))
+        if k and k.get("dias_tolerados"):
+            tope = min(tope, t[3] + int(k["dias_tolerados"]))
         return tope
     minimo_accion = float(P["monto_min"])
     pago_min = max(500.0, minimo_accion / 5)       # pagos más chicos no se corren: no cambian nada y llenan el plan
@@ -250,7 +285,7 @@ def calcular(hoy=None, dias=DIAS, params=None):
                     accion("reprogramar", [(y, d, c, sub, imp), (y, j, c, sub, -imp)], fecha=fechas[d], a_fecha=fechas[j], entidad=y, a_entidad=y,
                            concepto=c, sub=sub, cuenta=D.nombre_sub(sub, nom), importe=imp,
                            motivo=f"Para que {nombre[e]} no quede {'en descubierto' if cierre(e, i) < 0 else 'por debajo de su mínimo'} el {_fd(fechas[i])}: se corre del {_fd(fechas[d])} al {_fd(fechas[j])} ({(dt.date.fromisoformat(fechas[j]) - dt.date.fromisoformat(fechas[d])).days} días)."
-                           + (f" {k_['quien']} lo marcó {k_['prioridad']}{', costo de moverlo: ' + k_['costo_mover'] if k_.get('costo_mover') else ''}." if (k_ := clase.get((y, c, sub, d))) else ""))
+                           + _por_que(clase.get((y, c, sub, d))))
                     hecho = True
                     break
                 if hecho:
@@ -350,7 +385,8 @@ def calcular(hoy=None, dias=DIAS, params=None):
         "parametros": P, "cuentas": cuentas, "acciones": acciones, "faltantes": faltantes, "chp_a_conciliar": base.get("chp_a_conciliar", 0.0),
         "consolidado": {"ARS": {"antes": cons_a, "despues": cons_b}, "USD": {"antes": cons_usd_a, "despues": cons_usd_b}},
         "conceptos_reprogramables": [{"id": c, "n": D.CONCEPTO[c]["nombre"], "nunca": c in NUNCA} for c in REPROGRAMABLES + NUNCA],
-        "aplicados": aplicados(hoy), "clasificados": sum(1 for v in cl.values() if v["fecha"] >= fechas[0]),
+        "aplicados": aplicados(hoy), "historia": {"usada": bool(hist), "pagos_tolerados": por_historia["tolera"], "pagos_no_mover": por_historia["no_mover"], "resumen": historia_pagos.resumen(hist) if hist else None},
+        "clasificados": sum(1 for v in cl.values() if v["fecha"] >= fechas[0]),
         "kpis": {"transferencias": sum(1 for a in acciones if a["tipo"] == "transferencia"),
                  "transferido": round(sum(a["importe"] for a in acciones if a["tipo"] == "transferencia"), 2),
                  "reprogramaciones": sum(1 for a in acciones if a["tipo"] == "reprogramar"),

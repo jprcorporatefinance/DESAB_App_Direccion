@@ -61,3 +61,26 @@ Corridas 21, 27 y 33 con los mismos datos de caja (la 21 antes de la corrección
   nada.
 - **Lo que la prueba destapó en el plan**: transferencias fechadas un domingo y la fecha de vuelta de las colocaciones en
   pesos mal informada. Ya están corregidas, y el plan se volvió a probar: aplicado entero no propone nada nuevo.
+
+## Historia de pagos por proveedor (26/10/2026, `tesoreria/historia_pagos.py`)
+
+Para que las áreas y el plan sepan qué se puede correr sin adivinar. Del ERP (sólo lectura), cada factura, nota de débito o
+liquidación pagada con orden de pago en 24 meses (`cbtes_aplica_val`: fecha de la OP contra el vencimiento de la factura;
+en 54 mil aplicaciones la fecha de la OP coincide siempre y el vencimiento en el 99,6 %). Se recalcula con cada «Actualizar».
+
+| Clase | Proveedores | Pagado en 24 meses | Qué hace el plan si el área no clasificó |
+|---|---:|---:|---|
+| Tolera atraso (3+ pagos tarde, 20 %+ del monto, siguió vendiendo) | 339 | 79,6 M USD | Lo corre primero, hasta su atraso mediano |
+| A término | 94 | 51,3 M USD | Sólo si no queda otro pago |
+| Por adelantado | 3 | 29,5 M USD | No lo corre |
+| Sensible (dejó de vender o pasó a anticipo) | 4 | 0,2 M USD | No lo corre |
+| Sin historia (menos de 4 OP) | 382 | 5,5 M USD | Como antes |
+
+- «Siguió vendiendo» se compara con la frecuencia normal de cada proveedor: sin esa comparación salían 73 «sensibles», casi
+  todos proveedores a los que se les compra poco.
+- No mide el costo del atraso (intereses o precio): las notas de débito del proveedor no dicen el motivo. Corteva tolera 18
+  a 27 días, pero su grilla de costos cobra el plazo: el área tiene que decir si correrlo cuesta.
+- Con los datos de hoy no cambia el plan: los faltantes son de cuentas que no se recuperan en 4 semanas (Supervielle, y
+  Nación Granos y Provincia bajo su mínimo todo el período), y correr pagos ahí sólo empuja el problema. Cambia el orden y el
+  tope cuando el faltante es pasajero: `prueba_historia.py` lo prueba con un caso armado (6 controles).
+- Ya antes el plan podía correr pagos sin clasificar; la historia decide cuáles, en qué orden y hasta cuándo.

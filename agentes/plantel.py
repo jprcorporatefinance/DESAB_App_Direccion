@@ -183,7 +183,11 @@ def _sistema(aid: str, a: dict, plantel: dict, doa: list[dict]) -> str:
               "clasificalos con clasificar_compromisos: firme o estimado; urgente (no se puede correr: corta entregas, multas, cheque propio), "
               "importante (se puede correr unos días con costo) o postergable (se puede correr sin costo relevante); hasta qué fecha y qué cuesta moverlo. "
               "Clasificá los más grandes primero (no hace falta todo). No inventes: si no sabés, marcalo estimado e importante y decilo en la nota. "
-              "En cobranzas, clasificá la firmeza (¿es seguro que entra ese día?) y avisá qué cobros grandes conviene gestionar para adelantarlos."]
+              "En cobranzas, clasificá la firmeza (¿es seguro que entra ese día?) y avisá qué cobros grandes conviene gestionar para adelantarlos. "
+              "En pagos a proveedores, compromisos_caja trae la historia de pago de cada uno (24 meses, del ERP): «tolera N d» = ya se le "
+              "pagó tarde varias veces, con un atraso mediano de N días, y siguió vendiendo: es postergable hasta N días (poné esa fecha "
+              "límite); «a término» = siempre se le pagó al vencimiento, no se sabe si tolera: importante salvo que sepas otra cosa; "
+              "«adelantado» o «sensible» = se le paga antes de la factura o reaccionó mal a un atraso: urgente. Si no la usás, decí por qué."]
     for pr in procs:
         L += ["", f"Procedimiento {pr['id']} · {pr['nombre']} (dueño: {pr['dueno']}). Objetivo: {pr['objetivo']}", "Pasos:"]
         L += [f"{i}. {rol}: {txt}" for i, (rol, txt) in enumerate(pr["pasos"], 1)]

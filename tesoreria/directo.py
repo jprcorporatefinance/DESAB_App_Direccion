@@ -372,6 +372,11 @@ def actualizar(hoy=None) -> dict:
             for x in s.filas(Q["directo_medios_proveedores"]):
                 mp[str(x["prv"])][x["fp"]] = {"imp": float(x["imp"] or 0), "n": int(x["n"] or 0), "plazo": float(x["plazo"]) if x.get("plazo") else None}
             _tabla("medios_proveedores", mp)
+            try:                                     # a quién ya se le pagó tarde y si hubo consecuencias (plan de caja)
+                from . import historia_pagos
+                historia_pagos.actualizar(s, Q, hoy)
+            except Exception:
+                traceback.print_exc()
             _tabla("cheques_destino", [{"fp": x["fp"], "destino": x["destino"], "echeq": str(x["echeq"]), "imp": float(x["imp"] or 0)} for x in s.filas(Q["directo_cheques_destino"])])
             _tabla("depositos_banco", [{"cod": x["cod"], "forma": x["forma"], "imp": float(x["imp"] or 0)} for x in s.filas(Q["directo_depositos_banco"])])
             nom = {"plan": {x["cod"]: str(x["des"] or "").strip().title() for x in s.filas(Q["plan"])},

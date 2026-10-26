@@ -392,9 +392,13 @@ def plan_caja(ctx, max_acciones: int = 40, tipo: str = "todas") -> dict:
         n = max(1, n - 4)
 
 
+HIST_CORTA = {"tolera": "tolera {dias_tolerados} d ({episodios_tarde} tarde/24 m)", "puntual": "a término",
+              "adelantado": "adelantado ({adelantado_reciente:.0%} antes de la factura)", "sensible": "sensible", "sin historia": "sin historia"}
+
+
 def compromisos_caja(ctx, familia: str) -> dict:
     """Cobros y pagos de las próximas 4 semanas de una familia del cash flow directo, por cuenta (tercero o cuenta contable) y día."""
-    from tesoreria import cfo, directo as D
+    from tesoreria import cfo, directo as D, historia_pagos
     permitidas_ = FAMILIAS_AREA.get(ctx["agente"]["id"])
     if permitidas_ is not None and familia not in permitidas_:
         return {"error": f"Tu área ve estas familias: {', '.join(permitidas_)}."}
@@ -418,18 +422,26 @@ def compromisos_caja(ctx, familia: str) -> dict:
             tot[f] = tot.get(f, 0.0) + x
         return {"familia": familia, "total_por_dia": {f: round(x, 2) for f, x in sorted(tot.items())},
                 "nota": "Remuneraciones: sólo el total por día (el detalle es confidencial). No se reprograman nunca."}
+    hist = historia_pagos.leer()
     filas = []
     for (c, sub, f), x in sorted(agg.items(), key=lambda kv: -abs(kv[1])):
         z = {"concepto": c, "cuenta": sub, "fecha": f, "importe": round(x)}
         k = cl.get(f"{c}|{sub}|{f}")
         if k:
             z["ya_clasificado"] = f"{k['prioridad']}, {k['firmeza']}"
+        h = historia_pagos.de_sub(sub, hist) if x < 0 else None
+        if h:
+            z["historia"] = HIST_CORTA[h["clase"]].format(**h)
         filas.append(z)
-    return {"familia": familia, "desde": base["fechas"][0], "hasta": base["fechas"][-1], "compromisos": filas[:90], "total_filas": len(filas),
+    out = {"familia": familia, "desde": base["fechas"][0], "hasta": base["fechas"][-1], "compromisos": filas[:90], "total_filas": len(filas),
             "se_pueden_mover": [c for c in concs if c in cfo.REPROGRAMABLES],
             "total": round(sum(z["importe"] for z in filas), 2),
             "nota": "USD; negativo = pago. «cuenta»: C<n> cliente, P<n> proveedor o productor, K corredor, E exportador, A<cuenta contable>, T texto, "
-                    "R etiqueta. Los terceros van por número. Se muestran los de 500 USD o más (los 90 más grandes)."}
+                    "R etiqueta. Los terceros van por número. Se muestran los de 500 USD o más (los 90 más grandes). «historia»: cómo se le pagó "
+                    "al proveedor en 24 meses (tolera N d = aceptó atrasos de N días y siguió vendiendo; a término; adelantado; sensible; sin historia)."}
+    while len(json.dumps(out, ensure_ascii=False)) > MAX_SALIDA - 300 and len(out["compromisos"]) > 20:    # que entre entera
+        out["compromisos"] = out["compromisos"][:-10]
+    return out
 
 
 def clasificar_compromisos(ctx, compromisos: list) -> dict:

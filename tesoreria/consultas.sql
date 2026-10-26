@@ -309,3 +309,20 @@ FROM ban_ctas_mov m JOIN ban_ctas b ON b.IdBanco=m.IdBanco AND b.IdBan_Cta=m.IdB
 JOIN plan_cuentas p ON p.IdCuenta=b.IdCuentaDebitos
 WHERE m.Tipo_Movim=2 AND m.IdStatus IN (1,2) AND m.Fecha>=DATE_SUB(CURDATE(),INTERVAL 6 MONTH)
 GROUP BY p.CodCuenta, m.Forma
+
+-- name: historia_pagos_proveedores
+-- Cada factura, nota de débito o liquidación de proveedor pagada con una orden de pago en los últimos 24 meses: cuándo se
+-- pagó (fecha de la OP: Fecha_O de la aplicación), cuándo vencía y cuánto se aplicó en USD (la aplicación guarda el
+-- importe en la moneda de la factura). Sirve para saber a qué proveedores ya se les pagó tarde y cuánto.
+SELECT a.IdProveedor prv, a.IdTrans_Origen op, DATE_FORMAT(a.Fecha_O,'%Y-%m-%d') fp, DATE_FORMAT(f.Fecha,'%Y-%m-%d') ff,
+       DATE_FORMAT(f.Fecha_Vence,'%Y-%m-%d') fv, a.TipoCbte_D t,
+       ROUND(CASE WHEN f.IdMoneda=2 THEN a.Importe ELSE a.Importe/NULLIF(a.CotizacionM2,0) END,2) usd
+FROM cbtes_aplica_val a JOIN ctacte_prov f ON f.idtransaccion=a.IdTrans_Destino AND f.NroRenglon=1
+WHERE a.IdStatus<>0 AND a.IdProveedor>0 AND a.TipoCbte='OP' AND a.TipoCbte_D IN ('FC','ND','LI') AND f.IdStatus IN (2,4)
+  AND a.Fecha_O>=DATE_SUB(CURDATE(),INTERVAL 24 MONTH)
+
+-- name: facturas_proveedores_dias
+-- Días con factura o liquidación de cada proveedor (26 meses): para ver si siguió vendiendo después de un pago tarde.
+SELECT IdProveedor prv, DATE_FORMAT(Fecha,'%Y-%m-%d') f FROM ctacte_prov
+WHERE TipoCbte IN ('FC','LI') AND IdStatus IN (2,4) AND Fecha>=DATE_SUB(CURDATE(),INTERVAL 26 MONTH)
+GROUP BY IdProveedor, Fecha

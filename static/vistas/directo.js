@@ -457,6 +457,12 @@
     ]));
     if (D.chp_a_conciliar < -500) root.append(el(`<div class="aviso info" style="margin-top:10px"><b>Cheques propios a conciliar: ${fu(-D.chp_a_conciliar)}.</b> El sistema los muestra pendientes aunque vencieron hace más de una semana; no se proyectan (contra lo real, los de este tipo no se debitaron). Tesorería tiene que confirmar si ya se debitaron o siguen en la calle.</div>`));
     if (D.clasificados) root.append(el(`<div class="mut" style="font-size:12px;margin-top:6px">${D.clasificados} compromisos clasificados por las áreas (urgente, importante o postergable): el plan no mueve lo urgente y corre primero lo postergable.</div>`));
+    const H = D.historia;
+    if (H && H.usada && H.resumen) {
+      const r = H.resumen, nr = x => r[x].proveedores;
+      root.append(el(`<div class="mut" style="font-size:12px;margin-top:4px">Historia de pagos (24 meses, del sistema): ${nr("tolera")} proveedores ya aceptaron atrasos y siguieron vendiendo, ${nr("puntual")} se pagaron siempre a término, ${nr("adelantado")} se pagan por adelantado y ${nr("sensible")} reaccionaron mal a un atraso.
+        En las próximas 4 semanas, ${H.pagos_tolerados} pagos sin clasificar son de proveedores que toleran atraso (se corren primero, hasta lo que ya aceptaron) y ${H.pagos_no_mover} no se corren.</div>`));
+    }
     if (falt.length) {
       root.append(el(`<div class="aviso err" style="margin-top:10px"><b>Con lo propio no alcanza:</b> ${falt.map(c => `${esc(c.nombre)} queda en descubierto ${c.dias_descubierto_despues} de ${D.fechas.length} días (peor saldo ${fu(c.min_despues)})`).join("; ")}.
         Ya se usaron los fondos libres de las otras cuentas y no hay pagos movibles que lo resuelvan dentro del plazo. Hace falta un ingreso (adelantar cobranzas o ventas de granos), financiamiento o un acuerdo con el banco; el costo de dejarlo así es ${fu(k.costo_descubierto_despues)}.</div>`));
@@ -576,14 +582,15 @@
     cu.append(el(`<div style="margin-top:12px"><div class="mut" style="font-size:11.5px;margin-bottom:4px">Se pueden reprogramar</div><div class="cfo-chk">${D.conceptos_reprogramables.map(x =>
       `<label><input type="checkbox" data-c="${x.id}" ${P.reprogramables.includes(x.id) ? "checked" : ""} ${x.nunca || !D.edita ? "disabled" : ""}> ${esc(x.n)}${x.nunca ? " <span class='mut'>(nunca)</span>" : ""}</label>`).join("")}</div></div>`));
     cu.append(el(`<div class="cfo-par" style="margin-top:12px"><label>Proveedores críticos: nunca se corren (uno por renglón; alcanza con parte del nombre)<textarea id="cfo-cr" ${dis}>${esc((P.criticos || []).join("\n"))}</textarea></label>
-      <label style="flex-direction:row;gap:6px;align-items:center"><input type="checkbox" id="cfo-co" ${P.colocar ? "checked" : ""} ${dis}> Proponer colocar el excedente</label></div>`));
+      <label style="flex-direction:row;gap:6px;align-items:center"><input type="checkbox" id="cfo-co" ${P.colocar ? "checked" : ""} ${dis}> Proponer colocar el excedente</label>
+      <label style="flex-direction:row;gap:6px;align-items:center"><input type="checkbox" id="cfo-hi" ${P.usar_historia ? "checked" : ""} ${dis}> Usar la historia de pagos de cada proveedor cuando el área no lo clasificó</label></div>`));
     if (D.edita) {
       const b = el(`<button class="btn pri chico" style="margin-top:10px">Guardar reglas</button>`);
       b.onclick = async () => {
         const body = { tna_colocacion: +$("#cfo-tc", cu).value / 100, tna_colocacion_usd: +$("#cfo-tu", cu).value / 100, tna_descubierto: +$("#cfo-td", cu).value / 100,
           dias_max: +$("#cfo-dm", cu).value, monto_min: +$("#cfo-mm", cu).value * 1e3, caja_minima_usd: +$("#cfo-cm", cu).value * 1e3,
           reprogramables: $$("input[data-c]", cu).filter(x => x.checked && !x.disabled).map(x => x.dataset.c),
-          criticos: $("#cfo-cr", cu).value.split("\n"), colocar: $("#cfo-co", cu).checked };
+          criticos: $("#cfo-cr", cu).value.split("\n"), colocar: $("#cfo-co", cu).checked, usar_historia: $("#cfo-hi", cu).checked };
         try { await api("/api/tesoreria/cfo/parametros", { method: "POST", body }); toast("Guardado: se recalcula el plan"); S.sel = null; pintar(); } catch (e) { toast(e.message, 6000); }
       };
       cu.append(b);
@@ -594,7 +601,7 @@
   const ayuda = () => card("Cómo arma el plan", "", `<div class="cfo-ayuda">
     Parte del <b>cash flow directo</b>: el saldo proyectado al cierre de cada día en cada banco y en la caja, con lo que ya se editó o reasignó. Después, día por día y sin costo de API:<br>
     <b>1. Cubrir entre cuentas propias.</b> Si una cuenta queda por debajo de su mínimo, se transfiere desde la cuenta de la misma moneda con más fondos <i>libres</i> (lo que sobra sobre su mínimo en el peor día que viene), así la que da nunca queda corta después. Primero se cubren los descubiertos y, entre ellos, los más chicos, para resolver enteros los que se pueden. Si el día no es hábil, la transferencia va el hábil anterior.<br>
-    <b>2. Reprogramar.</b> Si con todo lo propio no alcanza, se corren pagos que se pueden mover al primer día hábil en que la cuenta ya no queda corta, dentro del plazo máximo. Primero transferencias a proveedores y pagos en efectivo, después gastos y por último productores; nunca los proveedores críticos. Si la cuenta no se recupera dentro de las 4 semanas, correr pagos sólo empuja el problema y no se propone.<br>
+    <b>2. Reprogramar.</b> Si con todo lo propio no alcanza, se corren pagos que se pueden mover al primer día hábil en que la cuenta ya no queda corta, dentro del plazo máximo. Primero transferencias a proveedores y pagos en efectivo, después gastos y por último productores; nunca los proveedores críticos. Manda lo que dijo el área (urgente no se mueve, postergable va primero); si no dijo nada, la <i>historia de pagos</i> del proveedor: al que ya se le pagó tarde varias veces y siguió vendiendo se lo corre primero y como máximo su atraso mediano; al que siempre se le pagó a término, sólo si no queda otro; al que se le paga por adelantado o reaccionó mal a un atraso, nunca. Si la cuenta no se recupera dentro de las 4 semanas, correr pagos sólo empuja el problema y no se propone.<br>
     <b>3. Descubierto.</b> Lo que queda se informa con su costo: el plan nunca lo propone como solución.<br>
     <b>4. Colocar.</b> Lo que sobra sobre el mínimo durante todo un plazo (28, 21, 14 o 7 días) se coloca a ese plazo; vuelve con el rendimiento al vencer.<br>
     Al aplicar, cada acción queda como ajuste del cash flow directo (transferencia, reprogramación o colocación) con tu nombre: se ve en la grilla y en los saldos, y se deshace acá o desde la celda. Nada se ejecuta en el banco ni en el sistema: el plan es la hoja de ruta de Tesorería.</div>`);
