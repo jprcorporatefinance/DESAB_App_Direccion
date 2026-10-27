@@ -11,6 +11,7 @@ datos/*.sqlite-*
 datos/tesoreria*
 datos/costo/
 trabajo/
+secretos/
 dist/
 respaldos/
 entregables/

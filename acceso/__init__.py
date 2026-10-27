@@ -338,7 +338,7 @@ _PPTO = ("/api/estado", "/api/nuevo", "/api/version", "/api/calculo", "/api/prev
          "/api/dotacion", "/api/historial", "/api/excel")
 _PREFIJOS = [("/api/actualizar-todo", "actualizar"), ("/api/actualizar", "actualizar"), ("/api/direccion", "direccion"),
              ("/api/analisis", "analisis"), ("/api/reporting", "reporting"), ("/reporting", "reporting"),
-             ("/api/tesoreria", "tesoreria"), ("/api/bancos", "bancos"), ("/api/granos", "granos"), ("/api/drill", "explorador"), ("/api/rentabilidad", "rentabilidad"), ("/api/valuacion", "valuacion"), ("/api/costo", "costo"), ("/api/informes", "informes"), ("/api/causas", "causas"), ("/api/agentes", "agentes"), ("/api/organizacion", "organizacion"), ("/api/remuneraciones", "remuneraciones"),
+             ("/api/tesoreria", "tesoreria"), ("/api/bancos/credenciales", "usuarios"), ("/api/bancos", "bancos"), ("/api/granos", "granos"), ("/api/drill", "explorador"), ("/api/rentabilidad", "rentabilidad"), ("/api/valuacion", "valuacion"), ("/api/costo", "costo"), ("/api/informes", "informes"), ("/api/causas", "causas"), ("/api/agentes", "agentes"), ("/api/organizacion", "organizacion"), ("/api/remuneraciones", "remuneraciones"),
              ("/estados", "estados"), ("/clientes", "clientes"), ("/cotizador", "cotizador"), ("/consultoria", "consultoria"),
              ("/api/usuarios", "usuarios"), ("/api/perfiles", "usuarios"), ("/api/accesos", "usuarios")]
 LIBRES = {"/salud", "/entrar", "/api/sesion", "/favicon.ico"}

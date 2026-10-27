@@ -55,15 +55,54 @@ def leer_historial(modulo: str | None = None, limite: int = 300) -> list[dict]:
     return [dict(zip(("fecha", "usuario", "modulo", "accion", "referencia", "detalle"), r)) for r in filas]
 
 
+# Credenciales cargadas desde la pantalla: un archivo por credencial, fuera del repositorio y fuera de DESAB_DIR_TRABAJO
+# (no viajan en los respaldos de datos). En Docker, DESAB_SECRETOS apunta a un volumen propio.
+SECRETOS = pathlib.Path(os.environ.get("DESAB_SECRETOS") or (pathlib.Path.home() / ".desab" / "secretos"))
+
+
 def secreto(nombre: str) -> str | None:
-    """Credenciales de integraciones (Interbanking, Primary): variable de entorno o archivo <NOMBRE>_FILE. Nunca se loguean."""
+    """Credenciales de integraciones (Interbanking, Primary): variable de entorno, archivo <NOMBRE>_FILE o la carpeta de
+    secretos de la plataforma, en ese orden. Nunca se loguean."""
     v = os.environ.get(nombre)
     if v:
         return v
     f = os.environ.get(nombre + "_FILE")
     if f and os.path.exists(f):
         return pathlib.Path(f).read_text(encoding="utf-8").strip()
+    p = SECRETOS / nombre
+    if p.is_file():
+        return p.read_text(encoding="utf-8").strip() or None
     return None
+
+
+def origen_secreto(nombre: str) -> str | None:
+    """De dónde sale la credencial (entorno, archivo o plataforma), sin leer su valor."""
+    if os.environ.get(nombre):
+        return "entorno"
+    f = os.environ.get(nombre + "_FILE")
+    if f and os.path.exists(f):
+        return "archivo"
+    return "plataforma" if (SECRETOS / nombre).is_file() else None
+
+
+def guardar_secreto(nombre: str, valor: str | None):
+    """Guarda (o borra, con valor vacío) una credencial en la carpeta de secretos. Una variable de entorno sigue mandando."""
+    p = SECRETOS / nombre
+    if not (valor or "").strip():
+        p.unlink(missing_ok=True)
+        return
+    SECRETOS.mkdir(parents=True, exist_ok=True)
+    try:
+        os.chmod(SECRETOS, 0o700)
+    except OSError:
+        pass
+    tmp = p.with_suffix(".tmp")
+    tmp.write_text(valor.strip(), encoding="utf-8")
+    try:
+        os.chmod(tmp, 0o600)
+    except OSError:
+        pass
+    os.replace(tmp, p)
 
 
 # ------------------------------------------------------------------ serialización

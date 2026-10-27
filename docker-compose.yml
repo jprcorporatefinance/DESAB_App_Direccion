@@ -17,12 +17,14 @@ services:
     env_file: .env
     environment:
       DESAB_CONSULTORIA: /consultoria
+      DESAB_SECRETOS: /secretos
     ports:
       # http://gestion.desab.local (o http://<ip-del-servidor>) desde la red y la VPN. Con HTTPS, DESAB_ESCUCHA=127.0.0.1
       - "${DESAB_ESCUCHA:-0.0.0.0}:${DESAB_PUERTO:-80}:8790"
     volumes:
       - ./trabajo:/trabajo              # usuarios, presupuestos, cotizaciones, tesorería, bancos, granos, fotos del ERP e historial: va en el respaldo
       - ./entregables:/consultoria:ro   # entregables de la consultoría (los copia JPR; la plataforma sólo los lee)
+      - ./secretos:/secretos            # credenciales cargadas desde la pantalla (Interbanking): NO va en el respaldo de datos
     mem_limit: 4g
 
   # HTTPS dentro de la red: certificado propio de Desab (certs/) o, si no hay, uno interno de Caddy.

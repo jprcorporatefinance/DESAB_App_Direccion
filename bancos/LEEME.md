@@ -29,7 +29,19 @@ En **Conexión y configuración › Frecuencia y parámetros › Fijar modo** se
 
 ## Cómo configurarlas
 
-Variables de entorno (o, para Docker/secretos, la misma variable con sufijo `_FILE` apuntando a un archivo con el valor):
+**Desde la pantalla (lo más simple):** **Bancos › Conexión y configuración › Cargar o cambiar las credenciales de Interbanking**.
+Se completan los cuatro campos y «Guardar y probar» las guarda y pide un token y los saldos. Sólo un usuario con permiso de
+administración (`usuarios` = C) puede hacerlo: la ruta `POST /api/bancos/credenciales` se controla como «usuarios».
+Cada credencial queda en un archivo propio dentro de la carpeta de secretos (`DESAB_SECRETOS`; por defecto
+`~/.desab/secretos`, y `/secretos` en Docker con el volumen `./secretos`). Esa carpeta está fuera de la base y de
+`DESAB_DIR_TRABAJO`, así que no viaja en los respaldos de datos. La pantalla nunca vuelve a mostrar los valores, el historial
+registra sólo qué credencial se guardó o borró, y un campo vacío deja la credencial como estaba. Al completar las cuatro, el modo
+pasa a API y arranca la actualización programada sin reiniciar.
+
+La API usa *client credentials* (Client ID + Client Secret + Redirect URL + código de abonado). **No** usa el usuario ni la clave
+de una persona en Interbanking web: con esos datos el administrador sólo entra al portal para crear la aplicación.
+
+**Por variables de entorno** (mandan sobre la pantalla; la pantalla no las puede pisar). Variables de entorno (o, para Docker/secretos, la misma variable con sufijo `_FILE` apuntando a un archivo con el valor):
 
 ```
 IB_CLIENT_ID=...          # Client ID / API key de la aplicación

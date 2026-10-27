@@ -31,6 +31,7 @@
       const T = r.totales, A = T.ARS || { saldo: 0, proy24: 0, proy48: 0, libros: 0 }, U = T.USD || { saldo: 0, proy24: 0, proy48: 0, libros: 0 }, tc = r.tc;
       const c = r.conciliacion || {};
       const difLib = r.cuentas.filter(x => x.moneda === "ARS" && x.diferencia != null).reduce((a, x) => a + x.diferencia, 0);
+      if (r.sin_saldo_banco) { posicionSinSaldo(root, r, A, U, tc, c); return; }
       root.insertAdjacentHTML("beforeend", kpis([
         { l: "Saldo en pesos", v: "$ " + f.M(A.saldo, 1) + " M", s: `${A.cuentas || 0} cuentas · leído ${fechaHora(r.ultima_lectura)}`, ayuda: "Suma de los saldos contables informados por el banco en las cuentas en pesos (los saldos negativos son descubiertos)." },
         { l: "Saldo en dólares", v: "U$S " + f.N(U.saldo, 0), s: `${U.cuentas || 0} cuentas`, ayuda: "Suma de los saldos contables de las cuentas en dólares." },
@@ -72,6 +73,43 @@
         { t: "Cuenta contable", k: "cod" }, { t: "Fuente", k: "origen", fmt: chipOrigen }, { t: "Al", k: "fecha", fmt: f.fecha },
       ], r.cuentas, { alto: 520, clic: x => { st.conc.cuenta = x.cuenta; guardar(); location.hash = "#/bancos-conciliacion"; } })));
     } });
+
+  // Posición con extractos reales del ERP pero sin el saldo que informa el banco (llega con Interbanking):
+  // saldo según libros, movimientos del extracto de los últimos 30 días y la última fecha de extracto de cada cuenta.
+  function posicionSinSaldo(root, r, A, U, tc, c) {
+    const conExtracto = r.cuentas.filter(x => x.movs_30);
+    root.append(el(`<div class="aviso"><b>Datos reales del ERP.</b> Los saldos son los de los libros (cuenta contable a hoy) y los movimientos son los del extracto que Tesorería cargó en el ERP (último: ${f.fecha(r.ultimo_extracto)}). El <b>saldo que informa el banco</b> y el proyectado a 24/48 h quedan sin dato hasta conectar Interbanking: el extracto del ERP no trae saldo.</div>`));
+    root.insertAdjacentHTML("beforeend", kpis([
+      { l: "Saldo en pesos según libros", v: "$ " + f.M(A.libros, 1) + " M", s: `${A.cuentas || 0} cuentas con cuenta contable`, ayuda: "Suma de los saldos de las cuentas contables de bancos en pesos a hoy (los negativos son giros en descubierto registrados)." },
+      { l: "Saldo en dólares según libros", v: "U$S " + f.N(U.libros, 0), s: `${U.cuentas || 0} cuentas`, ayuda: "Suma de los saldos de las cuentas contables de bancos en dólares a hoy." },
+      { l: "Total equivalente (libros)", v: tc ? "$ " + f.M(A.libros + U.libros * tc, 1) + " M" : "–", s: tc ? `dólar a $ ${f.N(tc, 2)}` : "sin cotización", ayuda: "Pesos más dólares convertidos a la cotización del ERP." },
+      { l: "Créditos del extracto (30 días)", v: "$ " + f.M(A.creditos_30 || 0, 1) + " M", s: `${f.N(A.movs_30 || 0)} movimientos en ${conExtracto.length} cuentas`, ayuda: "Acreditaciones de los últimos 30 días según el extracto bancario cargado en el ERP (cuentas en pesos)." },
+      { l: "Débitos del extracto (30 días)", v: "$ " + f.M(A.debitos_30 || 0, 1) + " M", s: "cuentas en pesos", ayuda: "Débitos de los últimos 30 días según el extracto bancario cargado en el ERP." },
+      { l: "Saldo según banco", v: "sin dato", tono: "av", s: "llega con Interbanking", ayuda: "El extracto que se carga en el ERP no trae el saldo del banco. Con las credenciales de Interbanking se lee en línea y aparece acá la diferencia banco − libros." },
+      { l: "Partidas por conciliar", v: f.N(c.cantidad || 0), tono: (c.cantidad || 0) ? "av" : "pos", s: c.mas_antigua ? `la más antigua: ${f.fecha(c.mas_antigua.fecha)} (${c.mas_antigua.banco})` : "sin conciliaciones calculadas", ayuda: "Partidas sin pareja de la última conciliación calculada de cada cuenta." },
+    ]));
+    const fila1 = el(`<div class="fila f2"></div>`);
+    const g1 = UI.grafDiv("alto"), pb = r.por_banco.filter(x => x.ARS || x.USD);
+    fila1.append(card("Saldo por banco según libros", tc ? `En millones de pesos; los dólares, convertidos a $ ${f.N(tc, 2)}.` : "En millones de pesos.", g1));
+    const g2 = UI.grafDiv("alto"), fl = conExtracto.filter(x => x.moneda === "ARS").sort((a, b) => (b.creditos_30 + b.debitos_30) - (a.creditos_30 + a.debitos_30));
+    fila1.append(card("Movimientos del extracto, últimos 30 días", "Créditos y débitos por cuenta en pesos, en millones, según el extracto cargado en el ERP.", g2));
+    root.append(fila1);
+    G.barras(g1, { cats: pb.map(x => x.banco), horizontal: true, apilado: true, unidad: "M",
+      series: [{ n: "En pesos", d: pb.map(x => x.ARS) }, { n: "En dólares (equivalente en $)", d: pb.map(x => x.USD * (tc || 0)) }],
+      nota: j => pb[j].USD ? `Dólares: U$S ${f.N(pb[j].USD, 0)}` : "" });
+    if (fl.length) G.barras(g2, { cats: fl.map(x => `${x.banco_nombre} ${x.numero}`), horizontal: true, unidad: "M",
+      series: [{ n: "Créditos", d: fl.map(x => x.creditos_30 || 0) }, { n: "Débitos", d: fl.map(x => -(x.debitos_30 || 0)) }] });
+    else g2.innerHTML = '<div class="vacio">Sin movimientos de extracto en los últimos 30 días.</div>';
+    root.append(card("Cuentas", "Saldo según libros y movimientos del extracto. Las cuentas sin extracto en el ERP se completan con Interbanking o importando el extracto. Hacé clic en una cuenta para conciliarla.", tabla([
+      { t: "Banco", k: "banco_nombre" }, { t: "Cuenta", k: "numero" }, { t: "Moneda", k: "moneda" },
+      { t: "Libros", k: "libros", fmt: v => v == null ? '<span class="mut">–</span>' : sig(v) },
+      { t: "Créditos 30 d", k: "creditos_30", fmt: v => v == null ? "–" : N2(v) }, { t: "Débitos 30 d", k: "debitos_30", fmt: v => v == null ? "–" : N2(v) },
+      { t: "Movs. 30 d", k: "movs_30", fmt: v => v ? f.N(v) : '<span class="mut">0</span>' },
+      { t: "Último extracto", k: "fecha", fmt: v => v ? f.fecha(v) : '<span class="mut">sin extracto</span>' },
+      { t: "Saldo banco", k: "contable", fmt: () => '<span class="mut">sin dato</span>' },
+      { t: "Cuenta contable", k: "cod" }, { t: "Fuente", k: "origen", fmt: chipOrigen },
+    ], r.cuentas, { alto: 560, clic: x => { st.conc.cuenta = x.cuenta; guardar(); location.hash = "#/bancos-conciliacion"; } })));
+  }
 
   // ================================================================ Movimientos
   UI.vista({ id: "bancos-movimientos", grupo: "Bancos", titulo: "Movimientos", sub: "Movimientos del banco: del día, anteriores y diferidos", icono: "tabla",
@@ -258,12 +296,58 @@
       root.append(avisoModo(e));
       const cfg = e.config;
       // estado de la conexión
-      const cr = Object.entries(e.credenciales);
-      const est = el(`<div><table class="t"><tbody>${cr.map(([k, v]) => `<tr><td>${k}</td><td style="text-align:left">${v ? '<span class="chip ok">presente</span>' : '<span class="chip no">falta</span>'}</td></tr>`).join("")}
+      const cr = Object.entries(e.credenciales), org = e.origen_credenciales || {};
+      const ORIGEN = { entorno: "variable de entorno del servidor", archivo: "archivo del servidor", plataforma: "guardada en la plataforma" };
+      const CAMPOS = [
+        ["IB_CLIENT_ID", "Client ID (API key)", "password", "Del portal de desarrolladores, en la aplicación creada"],
+        ["IB_CLIENT_SECRET", "Client Secret", "password", "Del portal, junto al Client ID"],
+        ["IB_CUSTOMER_ID", "Código de abonado (customer-id)", "text", "Ej.: E12345A · Interbanking web › Administración"],
+        ["IB_SERVICE_URL", "Redirect URL registrada", "text", "https://… idéntica a la del portal"]];
+      const est = el(`<div><table class="t"><tbody>${cr.map(([k, v]) => `<tr><td>${k}</td><td style="text-align:left">${v ? `<span class="chip ok">presente</span> <span class="nota">${ORIGEN[org[k]] || ""}</span>` : '<span class="chip no">falta</span>'}</td></tr>`).join("")}
         <tr><td>Actualización programada</td><td style="text-align:left">${e.hilo ? `<span class="chip ok">activa</span> cada ${cfg.frecuencia_min} min de ${cfg.hora_desde} a ${cfg.hora_hasta} h${cfg.solo_habiles ? ", días hábiles" : ""}` : '<span class="chip neu">inactiva</span> (se activa sola cuando están las cuatro credenciales)'}</td></tr>
         <tr><td>Última lectura</td><td style="text-align:left">${fechaHora(cfg.ultima_lectura)}${e.sincronizando ? ` · <span class="chip av">leyendo ${esc(e.paso || "")}</span>` : ""}</td></tr></tbody></table>
-        <p class="nota">Las credenciales se leen de variables de entorno (o de archivos <code>&lt;NOMBRE&gt;_FILE</code>). Nunca se muestran ni se guardan en la base. Cómo pedirlas: <code>bancos/LEEME.md</code>.</p>
-        <div style="display:flex;gap:8px"><button class="btn" id="pr">Probar conexión</button><button class="btn pri" id="ac">Actualizar ahora</button></div></div>`);
+        <div style="display:flex;gap:8px"><button class="btn" id="pr">Probar conexión</button><button class="btn pri" id="ac">Actualizar ahora</button></div>
+        <details class="d" style="margin-top:12px" ${cr.every(([, v]) => v) ? "" : "open"}><summary>Cargar o cambiar las credenciales de Interbanking</summary>
+        <p class="nota">Se guardan en una carpeta privada del servidor (un archivo por credencial, sólo legible por el usuario que corre la plataforma), fuera de la base y de los respaldos. Nunca se vuelven a mostrar: un campo vacío deja la credencial como está. Sólo un usuario con permiso de administración puede cambiarlas.</p>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px">${CAMPOS.map(([k, t, ty, ph]) => `<div class="filtro"><label>${t}${org[k] ? ` · <span class="chip ok">${org[k] === "plataforma" ? "cargada" : "del servidor"}</span>` : ""}</label>
+          <input type="${ty}" data-ib="${k}" autocomplete="off" spellcheck="false" placeholder="${esc(ph)}" ${org[k] === "entorno" || org[k] === "archivo" ? "disabled" : ""} style="width:100%"></div>`).join("")}</div>
+        <details style="margin-top:8px"><summary class="nota">Avanzado: ambiente de pruebas (vacío = producción)</summary>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px;margin-top:6px">
+          <div class="filtro"><label>URL del token</label><input type="text" data-ib="IB_TOKEN_URL" placeholder="https://auth.interbanking.com.ar/cas/oidc/accessToken" style="width:100%"></div>
+          <div class="filtro"><label>URL base de la API</label><input type="text" data-ib="IB_API_BASE_URL" placeholder="https://api-gw.interbanking.com.ar/api/prod/v1" style="width:100%"></div></div></details>
+        <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn pri" id="gC">Guardar y probar</button><button class="btn" id="bC">Borrar las credenciales guardadas</button></div>
+        <details style="margin-top:10px"><summary class="nota"><b>Cómo se obtienen</b> (lo hace el administrador de Interbanking de DESAB)</summary><ol class="nota" style="margin:6px 0 0;padding-left:18px">
+          <li>Pedir al ejecutivo de Interbanking el alta del plan <b>«Información Financiera»</b> de la API para el abonado de DESAB. Sin ese plan la API responde 403.</li>
+          <li>Entrar a <b>developers.interbanking.com.ar</b> con el usuario administrador de Interbanking, crear una <b>aplicación</b> y suscribirla a ese plan.</li>
+          <li>Al crearla, registrar una <b>Redirect URL</b> con https:// (por ejemplo https://desab.com.ar/interbanking). No tiene que existir, pero acá va idéntica.</li>
+          <li>Copiar el <b>Client ID</b> y el <b>Client Secret</b> de la aplicación.</li>
+          <li>El <b>código de abonado</b> está en Interbanking web › Administración › Bancos y cuentas (formato E12345A).</li>
+          <li>Verificar que cada cuenta esté <b>habilitada para Información Financiera</b> en cada banco.</li></ol>
+          <p class="nota">La API no usa el usuario ni la clave de una persona en Interbanking web: con esos datos sólo se entra al portal para crear la aplicación, y no se cargan acá.</p></details>
+        </details></div>`);
+      const ibVals = () => { const o = {}; est.querySelectorAll("input[data-ib]").forEach(i => { if (i.value.trim()) o[i.dataset.ib] = i.value.trim(); }); return o; };
+      est.querySelector("#gC").onclick = async ev => {
+        const body = ibVals();
+        if (!Object.keys(body).length) { toast("No hay nada para guardar: completá al menos un campo."); return; }
+        ev.target.disabled = true;
+        try {
+          const r = await api("/api/bancos/credenciales", { method: "POST", body });
+          est.querySelectorAll("input[data-ib]").forEach(i => { i.value = ""; });
+          if (Object.values(r.credenciales).every(Boolean)) {
+            try { const p = await api("/api/bancos/probar", { method: "POST", body: {} }); toast(`Credenciales guardadas. Conexión correcta: ${p.cuentas} cuentas en ${p.segundos} s`, 8000); }
+            catch (er) { toast("Credenciales guardadas, pero la prueba falló: " + er.message, 12000); }
+          } else toast("Guardadas. Faltan: " + Object.entries(r.credenciales).filter(([, v]) => !v).map(([k]) => k).join(", "), 8000);
+          UI.rutear();
+        } catch (er) { toast(er.message, 9000); ev.target.disabled = false; }
+      };
+      est.querySelector("#bC").onclick = async ev => {
+        const guardadas = Object.entries(org).filter(([, o]) => o === "plataforma").map(([k]) => k);
+        if (!guardadas.length) { toast("No hay credenciales guardadas en la plataforma."); return; }
+        if (!confirm("¿Borrar las credenciales de Interbanking guardadas en la plataforma? La lectura en línea se detiene.")) return;
+        ev.target.disabled = true;
+        try { await api("/api/bancos/credenciales", { method: "POST", body: { borrar: guardadas } }); toast("Credenciales borradas."); UI.rutear(); }
+        catch (er) { toast(er.message, 9000); ev.target.disabled = false; }
+      };
       est.querySelector("#pr").onclick = async ev => { ev.target.disabled = true; try { const r = await api("/api/bancos/probar", { method: "POST", body: {} }); toast(`Conexión correcta: ${r.cuentas} cuentas en ${r.segundos} s`); } catch (er) { toast(er.message, 9000); } ev.target.disabled = false; };
       est.querySelector("#ac").onclick = ev => actualizar(ev.target);
       const fila = el(`<div class="fila f2"></div>`);

@@ -42,13 +42,46 @@ def credenciales() -> dict:
     return {k: bool(N.secreto(k)) for k in VARIABLES}
 
 
+OPCIONALES = ("IB_TOKEN_URL", "IB_API_BASE_URL")   # vacías = producción
+
+
+def origen_credenciales() -> dict:
+    """De dónde sale cada credencial (entorno, archivo, plataforma o None). Nunca devuelve los valores."""
+    return {k: N.origen_secreto(k) for k in VARIABLES + OPCIONALES}
+
+
+def guardar_credenciales(b: dict, usuario: str) -> dict:
+    """Guarda las credenciales cargadas en pantalla. Un campo vacío no cambia nada; `borrar` lista las que se eliminan.
+    Una credencial que viene del entorno no se puede pisar desde acá (manda la variable)."""
+    borrar = set(b.get("borrar") or []) & set(VARIABLES + OPCIONALES)
+    nuevos = {k: (b.get(k) or "").strip() for k in VARIABLES + OPCIONALES if (b.get(k) or "").strip()}
+    if "IB_SERVICE_URL" in nuevos and not nuevos["IB_SERVICE_URL"].startswith("https://"):
+        raise ValueError("La Redirect URL tiene que empezar con https:// y ser idéntica a la registrada en el portal de Interbanking.")
+    for k in OPCIONALES:
+        if k in nuevos and not nuevos[k].startswith("https://"):
+            raise ValueError(f"{k} tiene que empezar con https://.")
+    if "IB_CUSTOMER_ID" in nuevos:
+        nuevos["IB_CUSTOMER_ID"] = nuevos["IB_CUSTOMER_ID"].upper()
+    fijas = [k for k in set(nuevos) | borrar if N.origen_secreto(k) in ("entorno", "archivo")]
+    if fijas:
+        raise ValueError("Estas credenciales vienen de variables de entorno del servidor y mandan sobre la pantalla: " + ", ".join(sorted(fijas)))
+    for k in borrar:
+        N.guardar_secreto(k, None)
+    for k, v in nuevos.items():
+        N.guardar_secreto(k, v)
+    _cliente["firma"] = None
+    N.historial(usuario, "bancos", "credenciales", json.dumps({"guardadas": sorted(nuevos), "borradas": sorted(borrar)}))   # nombres, nunca valores
+    iniciar_hilo()
+    return {"credenciales": credenciales(), "origen": origen_credenciales(), "modo": modo(), "hilo": _estado["hilo"]}
+
+
 def cliente() -> Cliente | None:
     cfg = A.config()
-    firma = tuple(N.secreto(k) or "" for k in VARIABLES) + (cfg["param_desde"], cfg["param_hasta"])
+    firma = tuple(N.secreto(k) or "" for k in VARIABLES + OPCIONALES) + (cfg["param_desde"], cfg["param_hasta"])
     if _cliente["firma"] != firma:
         _cliente["obj"] = Cliente.desde_entorno(N.secreto, param_desde=cfg["param_desde"], param_hasta=cfg["param_hasta"],
-                                                token_url=os.environ.get("IB_TOKEN_URL") or "https://auth.interbanking.com.ar/cas/oidc/accessToken",
-                                                api_base=os.environ.get("IB_API_BASE_URL") or "https://api-gw.interbanking.com.ar/api/prod/v1")
+                                                token_url=N.secreto("IB_TOKEN_URL") or "https://auth.interbanking.com.ar/cas/oidc/accessToken",
+                                                api_base=N.secreto("IB_API_BASE_URL") or "https://api-gw.interbanking.com.ar/api/prod/v1")
         _cliente["firma"] = firma
     return _cliente["obj"]
 
@@ -225,6 +258,17 @@ def _cuentas_visibles(m=None):
     por = {}
     for p in sorted(pos, key=lambda x: pref.get(x["origen"], 9)):
         por.setdefault(p["cuenta"], p)
+    if m != "demo":
+        # Sin saldo informado por el banco (los extractos del ERP no lo traen): la cuenta igual se muestra, con su saldo en
+        # libros y la última fecha de extracto; el saldo del banco queda «sin dato» hasta leerlo de Interbanking.
+        ult = {r["cuenta"]: r for r in A.filas(f"SELECT cuenta, MAX(fecha) fecha, MAX(alta) leido FROM movimientos WHERE origen IN ({q}) GROUP BY cuenta", orig)}
+        for c in A.filas("SELECT c.id cuenta, c.banco, c.banco_nombre, c.moneda, c.numero, c.nombre, c.tipo, c.origen FROM cuentas c "
+                         "JOIN mapeo m ON m.cuenta=c.id WHERE m.idcuenta IS NOT NULL"):
+            if c["cuenta"] in por:
+                continue
+            u = ult.get(c["cuenta"]) or {}
+            por[c["cuenta"]] = {**c, "contable": None, "operativo": None, "operativo_ini": None, "proy24": None, "proy48": None,
+                                "fecha": u.get("fecha"), "leido": u.get("leido"), "origen": "erp" if u else c["origen"]}
     return list(por.values())
 
 
@@ -245,13 +289,27 @@ def posicion() -> dict:
                       "operativo_ini": c["operativo_ini"], "proy24": c["proy24"], "proy48": c["proy48"], "fecha": c["fecha"], "leido": c["leido"],
                       "origen": c["origen"], "cod": mp.get("cod"), "libros": sl,
                       "diferencia": None if sl is None or c["contable"] is None else round(c["contable"] - sl, 2)})
+    sin_saldo_banco = bool(filas) and all(f["contable"] is None for f in filas)
     tot = defaultdict(lambda: {"saldo": 0.0, "proy24": 0.0, "proy48": 0.0, "libros": 0.0, "cuentas": 0})
     porb = defaultdict(lambda: {"ARS": 0.0, "USD": 0.0})
     for f in filas:
         t = tot[f["moneda"]]
         t["saldo"] += f["contable"] or 0; t["proy24"] += f["proy24"] if f["proy24"] is not None else (f["contable"] or 0)
         t["proy48"] += f["proy48"] if f["proy48"] is not None else (f["contable"] or 0); t["libros"] += f["libros"] or 0; t["cuentas"] += 1
-        porb[f["banco_nombre"]][f["moneda"]] += f["contable"] or 0
+        porb[f["banco_nombre"]][f["moneda"]] += (f["libros"] if sin_saldo_banco else f["contable"]) or 0
+    # movimientos reales del extracto en los últimos 30 días, por cuenta (para leer la posición sin saldo del banco)
+    d30 = (dt.date.today() - dt.timedelta(days=30)).isoformat()
+    oq = C.origenes_visibles(m)
+    flujo = {r["cuenta"]: r for r in A.filas(
+        f"SELECT cuenta, SUM(CASE WHEN importe>0 THEN importe ELSE 0 END) cred, SUM(CASE WHEN importe<0 THEN -importe ELSE 0 END) deb, COUNT(*) n "
+        f"FROM movimientos WHERE origen IN ({','.join('?' * len(oq))}) AND fecha>=? GROUP BY cuenta", (*oq, d30))}
+    for f in filas:
+        x = flujo.get(f["cuenta"]) or {}
+        f["creditos_30"], f["debitos_30"], f["movs_30"] = x.get("cred"), x.get("deb"), x.get("n") or 0
+        t = tot[f["moneda"]]
+        t["creditos_30"] = t.get("creditos_30", 0.0) + (x.get("cred") or 0)
+        t["debitos_30"] = t.get("debitos_30", 0.0) + (x.get("deb") or 0)
+        t["movs_30"] = t.get("movs_30", 0) + (x.get("n") or 0)
     # serie diaria (últimos 60 días), arrastrando el último saldo conocido de cada cuenta
     orig = C.origenes_visibles(m)
     desde = (dt.date.today() - dt.timedelta(days=60)).isoformat()
@@ -273,7 +331,10 @@ def posicion() -> dict:
             for mo in ("ARS", "USD"):
                 serie[mo][f] = round(sum(v for k, v in ult.items() if mon[k] == mo and v is not None), 2)
     cfg = A.config()
-    return {"modo": m, "explica_modo": EXPLICA_MODO[m], "demo": m == "demo", "tc": tc, "cuentas": sorted(filas, key=lambda x: (x["moneda"], -(x["contable"] or 0))),
+    orden = (lambda x: (x["moneda"], -abs(x["libros"] or 0))) if sin_saldo_banco else (lambda x: (x["moneda"], -(x["contable"] or 0)))
+    return {"modo": m, "explica_modo": EXPLICA_MODO[m], "demo": m == "demo", "tc": tc, "sin_saldo_banco": sin_saldo_banco,
+            "ultimo_extracto": max([f["fecha"] or "" for f in filas], default=None) or None,
+            "cuentas": sorted(filas, key=orden),
             "totales": {k: dict(v) for k, v in tot.items()}, "por_banco": [{"banco": b, **v} for b, v in sorted(porb.items(), key=lambda kv: -(kv[1]["ARS"] + kv[1]["USD"] * (tc or 0)))],
             "serie": {mo: {"x": list(s.keys()), "y": list(s.values())} for mo, s in serie.items()},
             "ultima_lectura": cfg.get("ultima_lectura") if m == "api" else max([f["leido"] or "" for f in filas], default=None),
@@ -365,7 +426,7 @@ def estado() -> dict:
                    "(SELECT COUNT(*) FROM movimientos x WHERE x.cuenta=c.id) n_mov, (SELECT MIN(fecha) FROM movimientos x WHERE x.cuenta=c.id AND x.origen<>'demo') desde_real, "
                    "(SELECT MAX(fecha) FROM movimientos x WHERE x.cuenta=c.id AND x.origen<>'demo') hasta_real "
                    "FROM cuentas c LEFT JOIN mapeo m ON m.cuenta=c.id ORDER BY c.moneda, c.banco_nombre, c.numero")
-    return {"modo": m, "explica_modo": EXPLICA_MODO[m], "credenciales": credenciales(), "hilo": _estado["hilo"],
+    return {"modo": m, "explica_modo": EXPLICA_MODO[m], "credenciales": credenciales(), "origen_credenciales": origen_credenciales(), "hilo": _estado["hilo"],
             "sincronizando": _estado["sincronizando"], "paso": _estado["paso"], "generando_demo": _estado["generando_demo"],
             "config": {k: v for k, v in cfg.items() if k not in ("formatos_propios",)}, "formatos_propios": [p["nombre"] for p in cfg.get("formatos_propios") or []],
             "cuentas": ctas, "lotes": lotes, "bancos": BANCOS, "llamadas_api": getattr(_cliente["obj"], "llamadas", 0) if _cliente["obj"] else 0}
@@ -424,6 +485,10 @@ def r_actualizar(r, b):
         return {"demo": res}
     _cache.clear()
     return {"archivo": "En modo archivo no hay lectura en línea: importá el extracto nuevo o traelo del ERP."}
+
+
+def r_credenciales(r, b):
+    return guardar_credenciales(b, N.usuario(r))
 
 
 def r_probar(r, b):
@@ -634,6 +699,7 @@ def rutas() -> list[Route]:
         Route(P + "/movimientos", _h(r_movimientos)),
         Route(P + "/actualizar", _h(r_actualizar), methods=["POST"]),
         Route(P + "/probar", _h(r_probar), methods=["POST"]),
+        Route(P + "/credenciales", _h(r_credenciales), methods=["POST"]),
         Route(P + "/cuentas_erp", _h(r_cuentas_erp)),
         Route(P + "/cuentas/desde_erp", _h(r_cuentas_desde_erp), methods=["POST"]),
         Route(P + "/cuentas", _h(r_alta_cuenta), methods=["POST"]),
