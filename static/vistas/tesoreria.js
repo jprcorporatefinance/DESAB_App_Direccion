@@ -93,8 +93,9 @@
     D.partidas.forEach(p => {
       const n = p.cuotas_n || 1;
       p._n = n;
-      p._fechas = p.cuotas_n ? D.habiles.slice(0, n) : [p.fecha];
-      p._is = p.cuotas_n ? habI.slice(0, n).filter(i => i !== undefined) : (di[p.fecha] !== undefined ? [di[p.fecha]] : []);
+      p._fechas = p.cuotas_f || (p.cuotas_n ? D.habiles.slice(0, n) : [p.fecha]);
+      p._is = p.cuotas_f ? p.cuotas_f.map(f => di[f]).filter(i => i !== undefined)
+        : p.cuotas_n ? habI.slice(0, n).filter(i => i !== undefined) : (di[p.fecha] !== undefined ? [di[p.fecha]] : []);
       p._v = p.importe * p.prob;          // ponderado por cuota
       p._tot = p._v * n;                   // ponderado total
       p.sucursal = String(p.sucursal ?? "0");
@@ -209,6 +210,7 @@
     const imp = Math.abs(p.ajuste?.importe ?? (esManual ? p.importe : (p.importe_sistema ?? p.importe)));
     const dis = ro ? "disabled" : "";
     const b = el(`<div><p style="margin-top:0"><b>${esc(p.contraparte || "")}</b> · ${esc(p.detalle || "")}<br><span class="t2">${esc(CONC[p.concepto].n)} · ${esc(nomSuc(p.sucursal))} · origen ${esc(p.origen)}${p.tabla ? " (" + esc(p.tabla) + ")" : ""} · clave ${esc(kb)}${p.cuenta ? " · cuenta " + esc(nomCta(p.cuenta)) : ""}</span>
+      ${p.modelo ? `<br><span class="tpill">Modelo de cobranza (${esc(p.modelo === "factura" ? "por factura" : p.modelo === "cliente" ? "por cliente: factura posterior a los datos" : "promedio")}): se reparte en ${p._n} fechas de ${fm(p._v)} desde el ${fd(p.fecha)}, con ${Math.round(p.prob * 100)} % en caja. El ajuste aplica a la partida entera y deja de usar el modelo.</span>` : ""}
       ${p.reparto ? `<br><span class="tpill">Vencida: se reparte en ${p._n} cuotas de ${fm(p._v)} desde el ${fd(p.fecha)}. El ajuste aplica a la partida entera.</span>` : ""}
       ${!esManual ? `<br>Según el sistema: ${p.fecha_sistema ? fd(p.fecha_sistema) : fd(p.fecha)} · ${fp(p.importe_sistema ?? p.importe)}${p.moneda === "USD" && p.importe_usd != null ? ` (USD ${Math.round(Math.abs(p.importe_usd)).toLocaleString("es-AR")})` : ""}` : ""}</p>
       <div class="tform">
@@ -645,7 +647,7 @@
       } else if (fl.t === "op") {
         const p = fl.p;
         t += `<b>${esc(p.contraparte || "")}</b><div>${esc(p.detalle || "")}</div><div class="tt-v">${fm(v, 2)}</div>`;
-        if (p._n > 1) t += `<div class="tt-m">En este período; la partida vencida suma ${fm(p._tot, 2)} repartida en ${p._n} cuotas de ${fm(p._v)}:</div>` + p._fechas.slice(0, 6).map(x => `<div class="tt-r"><span>${fd(x)}</span><b>${fm(p._v)}</b></div>`).join("") + (p._n > 6 ? `<div class="tt-m">… ${p._n - 6} cuotas más</div>` : "");
+        if (p._n > 1) t += `<div class="tt-m">En este período; la partida ${p.cuotas_f ? "(modelo de cobranza)" : "vencida"} suma ${fm(p._tot, 2)} repartida en ${p._n} ${p.cuotas_f ? "fechas" : "cuotas"} de ${fm(p._v)}:</div>` + p._fechas.slice(0, 6).map(x => `<div class="tt-r"><span>${fd(x)}</span><b>${fm(p._v)}</b></div>`).join("") + (p._n > 6 ? `<div class="tt-m">… ${p._n - 6} cuotas más</div>` : "");
         t += `<div class="tt-r"><span>Importe${p._n > 1 ? " de cada cuota" : ""}</span><b>${fm(p.importe, 2)}</b></div><div class="tt-r"><span>× probabilidad</span><b>${Math.round(p.prob * 100)}%</b></div>`;
         if (p.moneda === "USD" && p.importe_usd != null) t += `<div class="tt-r"><span>Original</span><b>USD ${Math.round(Math.abs(p.importe_usd)).toLocaleString("es-AR")} × TC ${D.tc}</b></div>`;
         t += `<div class="tt-m">${esc(CONC[p.concepto].n)} · cuenta ${esc(nomCta(p.cuenta))} · ${esc(nomSuc(p.sucursal))}<br>Fecha prevista ${fd(p.fecha)}${p.fecha_sistema ? ` (en el sistema: ${fd(p.fecha_sistema)})` : ""}${p.reparto ? " · " + esc(p.reparto) : ""}${p.parte ? " · " + esc(p.parte) : ""}<br>Origen: ${esc(p.origen)}${p.tabla ? " (" + esc(p.tabla) + ")" : ""}${p.ajustado ? `<br>✎ Ajustada por ${esc(p.ajuste?.usuario || "")}: ${esc(p.ajuste?.motivo || "")}` : ""}</div><div class="tt-c">Clic: editar</div>`;
@@ -838,7 +840,7 @@
     const np = $("[data-np]", c); if (np) np.onclick = () => nuevaManual();
     function listar() {
       const t = F.t.toLowerCase();
-      const ps = D.partidas.filter(p => (!F.c || p.concepto === F.c) && (!F.s || p.sucursal === F.s) && (!F.o || (F.o === "ajustado" ? p.ajustado : F.o === "vencida" ? p._n > 1 : p.origen === F.o)) &&
+      const ps = D.partidas.filter(p => (!F.c || p.concepto === F.c) && (!F.s || p.sucursal === F.s) && (!F.o || (F.o === "ajustado" ? p.ajustado : F.o === "vencida" ? p._n > 1 && !p.cuotas_f : p.origen === F.o)) &&
         (!F.d || p._fechas[p._fechas.length - 1] >= F.d) && (!F.h || p.fecha <= F.h) && (!t || (String(p.contraparte || "") + " " + String(p.detalle || "") + " " + p.key).toLowerCase().includes(t)));
       const tot = ps.reduce((s, p) => s + p._tot, 0);
       res.textContent = `${ps.length.toLocaleString("es-AR")} partidas · neto ponderado ${fm(tot)} · ${D.anuladas.length} anuladas · ${D.fuera_horizonte.toLocaleString("es-AR")} fuera del horizonte`;

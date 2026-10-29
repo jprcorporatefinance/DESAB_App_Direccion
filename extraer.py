@@ -15,6 +15,7 @@ from db import Sesion
 
 DIR = pathlib.Path(__file__).parent / "datos"
 DESDE = "2022-07-01"   # tres ejercicios completos de historia para estacionalidad y tasas
+DESDE_CLIENTES = "2024-07-01"   # venta por cliente: dos ejercicios completos y el en curso (presupuesto por organigrama)
 
 # Misma regla que desab_metrics.config.SQL_CLASE_ASIENTO: la apertura se reconoce por el concepto del 1/7, no por el tipo.
 # Los saldos patrimoniales excluyen cierre y apertura (si no, se duplican cada 1/7) e incluyen AXI y reexpresión.
@@ -77,6 +78,22 @@ Q = {
                AND FechaHasta>='{DESDE}' GROUP BY FechaHasta) cab ON cab.IdAsiento=i.IdAsiento
         WHERE i.Tipo IN ('Deuda u$s','P.Imputar u$s')
         GROUP BY 1,2,3""",
+    # venta y costo por cliente, vendedor, sucursal y rubro (presupuesto por organigrama: la unidad mínima de la venta)
+    "ventas_cliente": f"""
+        SELECT c.IdSucursal suc, DATE_FORMAT(i.Fecha,'%Y-%m') ym, c.IdVendedor vend, c.IdCliente cli, i.Rubro rub,
+               SUM(CASE WHEN c.IdMoneda=2 THEN i.Cantidad*i.ImporteUnitarioM2
+                        ELSE IF(i.ImporteNeto<>0,i.ImporteNeto,i.Cantidad*i.ImporteUnitario)/NULLIF(i.CotizacionM2,0) END) usd,
+               SUM(i.Cantidad*CASE WHEN c.IdMoneda=2 THEN i.Costo ELSE i.Costo/NULLIF(i.CotizacionM2,0) END) costo,
+               SUM((CASE WHEN c.IdMoneda=2 THEN i.Cantidad*i.ImporteUnitarioM2
+                         ELSE IF(i.ImporteNeto<>0,i.ImporteNeto,i.Cantidad*i.ImporteUnitario)/NULLIF(i.CotizacionM2,0) END)
+                   * LEAST(GREATEST(DATEDIFF(c.FecVenc,c.Fecha),0),400)) pl
+        FROM cbtesitems i JOIN cbtes c ON c.IdTransaccion=i.IdTransaccion
+        WHERE c.TipoCbte IN ('FC','NC','LCV') AND c.IDStatus IN (2,4) AND i.Fecha>='{DESDE_CLIENTES}' AND i.Rubro IN (1,2,3,4)
+        GROUP BY 1,2,3,4,5""",
+    "clientes_nom": f"""
+        SELECT cl.IdCliente cli, cl.Razon_Social nombre, cl.IdVendedor vend_asignado FROM clientes cl
+        WHERE cl.IdCliente IN (SELECT DISTINCT IdCliente FROM cbtes WHERE TipoCbte='FC' AND IDStatus IN (2,4) AND Fecha>='{DESDE_CLIENTES}')""",
+    "vendedores_nom": "SELECT IdVendedor vend, Descripcion nombre FROM vendedores",
     "sucursales": "SELECT IdSucursal suc, Descripcion des FROM sucursales",
     # vendedores que facturaron por sucursal y mes (la base no tiene legajos: es la única dotación medible)
     "vendedores": f"""
@@ -94,7 +111,7 @@ def extraer(log=print) -> dict:
             filas = s.filas(sql)
             out[k] = pd.DataFrame(filas)
             log(f"  {k}: {len(filas):,} filas en {s.ultimo_s} s")
-    for k in ("usd", "costo", "ars", "sub_total", "cot", "peso"):
+    for k in ("usd", "costo", "ars", "sub_total", "cot", "peso", "pl"):
         for df in out.values():
             if k in df.columns:
                 df[k] = pd.to_numeric(df[k], errors="coerce").fillna(0.0)

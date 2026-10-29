@@ -75,6 +75,8 @@ def _liviana(p):
     d = {k: v for k, v in p.items() if v not in (None, "") and k not in _FUERA}
     if p.get("cuotas"):
         d["cuotas_n"] = len(p["cuotas"])
+        if p.get("modelo"):     # fechas del modelo de cobranza: no son los primeros hábiles, van como lista
+            d["cuotas_f"] = p["cuotas"]
     if p.get("importe_sistema") is not None and p.get("importe_sistema") != p.get("importe"):
         d["importe_sistema"] = p["importe_sistema"]
     if p.get("fecha_sistema") and str(p["fecha_sistema"])[:10] != p.get("fecha"):

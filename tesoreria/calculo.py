@@ -25,6 +25,8 @@ from __future__ import annotations
 import datetime as dt
 from collections import defaultdict
 
+from . import cobranza_modelo
+
 HORIZONTE_MESES = 6
 
 # Conceptos del flujo. "cuentas" son los códigos del plan de cuentas que lo
@@ -108,6 +110,7 @@ PARAMETROS_BASE = {
     "dias_clearing": 1,                  # días de acreditación de un cheque después de su vencimiento
     "prob_cheques": 0.98,                # 1 − tasa de rechazo
     "prob_clientes": 0.95,
+    "modelo_cobranza": True,             # FC/ND por vencer: fechas y porción en caja del modelo (prediccion/cobranza_produccion.py)
     "prob_corredores": 1.0,
     "granos_signo_operacion": {"1": 1, "2": -1, "3": 1},  # TipoOperacion de contratos: +1 suma toneladas, −1 resta
     "precios_granos_usd_tn": {"Soja": 300.0, "Maíz": 175.0, "Trigo": 205.0, "Girasol": 320.0, "Sorgo": 160.0},
@@ -238,6 +241,8 @@ def proyectar(foto, reglas=(), manuales=(), ajustes=None, parametros=None, horiz
     tc = float(foto.get("tc") or P["tc"])
     atraso = int(P.get("atraso_clientes_dias", 0))
     recupero = P.get("recupero_vencidos", {})
+    usar_modelo = bool(P.get("modelo_cobranza", True))
+    uso_modelo = defaultdict(lambda: [0, 0.0])
 
     # 1. Juntar todas las partidas con su clave estable
     crudas = [dict(p, origen=p.get("origen", "sistema")) for p in foto.get("partidas", [])]
@@ -272,6 +277,15 @@ def proyectar(foto, reglas=(), manuales=(), ajustes=None, parametros=None, horiz
         p["prob"] = float(p["prob"]) if p.get("prob") not in (None, "") else 1.0
         f = _d(p["fecha"])
         if p["concepto"] == "cobranza_clientes" and p.get("origen") == "sistema" and not p.get("ajustado"):
+            m = cobranza_modelo.fechas(p, f, hoy) if usar_modelo and f >= hoy else None
+            if m:   # 10 fechas de igual peso; la probabilidad es la porción que el cliente cobra en caja
+                fs = [cal.proximo_habil(x).isoformat() for x in m[0]]
+                q = dict(p, fecha=fs[0], importe=imp / len(fs), prob=m[1], cuotas=fs, cuotas_de=len(fs), vencida=False,
+                         modelo=m[2])
+                (partidas if fs[0] <= fin.isoformat() else fuera).append(q)
+                uso_modelo[m[2]][0] += 1
+                uso_modelo[m[2]][1] += imp
+                continue
             f = f + dt.timedelta(days=atraso)
         p["vencida"] = f < hoy
         if f < hoy:
@@ -378,6 +392,8 @@ def proyectar(foto, reglas=(), manuales=(), ajustes=None, parametros=None, horiz
         "partidas": sorted(partidas, key=lambda p: (p["fecha"], p["concepto"])),
         "fuera_horizonte": len(fuera), "anuladas": anuladas,
         "granos": granos, "posicion": posicion,
+        "modelo_cobranza": dict(cobranza_modelo.info() or {}, aplicado=usar_modelo,
+                                uso={k: {"n": v[0], "importe": v[1]} for k, v in uso_modelo.items()}) if usar_modelo else None,
         "conceptos": CONCEPTOS, "jerarquia": JERARQUIA, "horizonte_dias": horizonte,
         "sucursales": {SUCURSAL_CENTRAL: "Administración central", **{str(k): v for k, v in (foto.get("sucursales") or {}).items()}},
         "plan": foto.get("plan") or {},

@@ -299,6 +299,24 @@ def guardar_persona(b: dict, quien: str) -> dict:
         return {"id": pid}
 
 
+def guardar_persona_control(request, b: dict, quien: str) -> dict:
+    """Alta de una persona (no vacante) en un sector que ya pasa su límite de costo laboral: se frena salvo excepción fundada."""
+    nuevo = not b.get("id") and b.get("accion") != "baja"
+    if nuevo and not int(b.get("vacante") or 0) and b.get("centro"):
+        ent = (R.CENTROS.get(b["centro"]) or (None, None))[1]
+        s = control_tope(request, ent) if ent else None
+        if s and (s.get("exceso_usd") or 0) > 0:
+            exc = (b.get("excepcion_tope") or "").strip()
+            if not exc:
+                mil = f"{s['exceso_usd'] / 1000:,.0f}".replace(",", ".")
+                dmax = f"{s.get('dotacion_max') or 0:.1f}".replace(".", ",")
+                raise ValueError(f"«{s['entidad']}» ya pasa su límite de costo laboral en {mil} mil USD por año "
+                                 f"({s['personas']} personas; con el costo medio actual el límite alcanza para {dmax}). "
+                                 "Para incorporar hace falta la excepción de la Dirección con su fundamento.")
+            N.historial(quien, "organizacion", "excepción al límite de costo laboral", f"{s['entidad']}: {exc}"[:1500], None)
+    return guardar_persona(b, quien)
+
+
 def dotacion_a_presupuesto(quien: str) -> dict:
     """Escribe la dotación del organigrama por entidad en dotacion_real del presupuesto (lo que pedía el LEEME, punto 4)."""
     ps = [p for p in personas() if not p["vacante"]]
@@ -501,6 +519,150 @@ def guardar_paquete(request, b: dict) -> dict:
 
 
 # ===================================================================================== rutas
+# ===================================================================================== FAL y readecuación de la estructura
+def _fal_con():
+    c = _con()
+    c.executescript("""
+    CREATE TABLE IF NOT EXISTS fal_params(clave TEXT PRIMARY KEY, valor TEXT, usuario TEXT, fecha TEXT);
+    CREATE TABLE IF NOT EXISTS fal_decision(id TEXT PRIMARY KEY, accion TEXT, etapa INTEGER, fecha_egreso TEXT, mejor_rem REAL, nota TEXT,
+        usuario TEXT, fecha TEXT);
+    """)
+    return c
+
+
+def fal_params() -> dict:
+    from . import fal as F  # noqa
+    with _fal_con() as c:
+        ov = {k: json.loads(v) for k, v, *_ in c.execute("SELECT * FROM fal_params")}
+    return {k: {"v": ov.get(k, v[0]), "txt": v[1], "u": v[2], "editado": k in ov} for k, v in F.PARAMS.items()}
+
+
+def _fal_datos(request):
+    from . import fal as F  # noqa
+    R = informe(request, None)
+    if R.get("alcance") != "total":
+        raise PermissionError("El FAL y la readecuación de la estructura los ven Dirección y RRHH (hace falta ver todas las remuneraciones).")
+    P = {k: v["v"] for k, v in fal_params().items()}
+    with _fal_con() as c:
+        dec = {r[0]: {"accion": r[1], "etapa": r[2], "fecha_egreso": r[3], "mejor_rem": r[4], "nota": r[5]} for r in c.execute("SELECT * FROM fal_decision")}
+    altas = {p["id"]: p.get("alta") for p in personas()}
+    try:
+        from causas import arbol, BI
+        A = arbol()
+        cifras, ventas = A["causas"][0]["cifras"], A["problema"]["ventas"] * 1e6
+        mix = (json.loads((BI / "costo" / "motor_mix.json").read_text(encoding="utf-8")) or {}).get("plazas") or {}
+    except Exception as e:  # sin las bases de BI no hay margen por plaza: se informa y se calcula lo que se puede
+        cifras, ventas, mix = {}, None, {}
+        R["aviso_margen"] = f"No se pudo leer el margen por plaza ({e})."
+    return F, R, P, dec, altas, cifras, ventas, mix
+
+
+def fal_informe(request) -> dict:
+    F, R, P, dec, altas, cifras, ventas, mix = _fal_datos(request)
+    out = F.calcular(R["personas"], R["conciliacion"], R["tc"], mix, cifras, P, dec, altas, ventas_cia=ventas)
+    out.update({"params": fal_params(), "mes": R["mes"], "fuente_rem": R["fuente"], "reales": R["reales"], "edita": R["edita"],
+                "aviso_margen": R.get("aviso_margen"), "ejercicio_margen": mix.get("ejercicio")})
+    return out
+
+
+def fal_simular(request, pid: str, egreso: str) -> dict:
+    F, R, P, dec, altas, *_ = _fal_datos(request)
+    p = next((x for x in R["personas"] if x["id"] == pid), None)
+    if not p:
+        raise ValueError("Persona no encontrada.")
+    d = dec.get(pid, {})
+    alta = F._d(altas.get(pid))
+    supuesto = alta is None
+    if supuesto:
+        alta = F._sumar_meses(dt.date.today(), -int(round(float(P["antig_supuesta"]) * 12)))
+    eg = F._d(egreso) or F.fin_de_mes(dt.date.today())
+    rem = float(d.get("mejor_rem") or 0) or float(p.get("bruto") or 0)
+    i = F.indemnizacion(rem, alta, eg, P, p.get("convenio", ""))
+    e = F.elegible(alta, eg, P)
+    proy = F.proyeccion(sum(c.get("sueldos", 0) for c in R["conciliacion"]), P, [])
+    return {"indem": i, "fal": e, "saldo_fal": F.saldo_a(proy, eg) if eg >= F.disponible_desde(P) else 0.0, "alta": alta.isoformat(), "alta_supuesta": supuesto}
+
+
+def fal_guardar_params(b: dict, quien: str):
+    from . import fal as F  # noqa
+    with _fal_con() as c:
+        for k, v in (b.get("params") or {}).items():
+            if k not in F.PARAMS:
+                continue
+            if v in (None, ""):
+                c.execute("DELETE FROM fal_params WHERE clave=?", (k,))
+            else:
+                c.execute("INSERT OR REPLACE INTO fal_params VALUES(?,?,?,?)", (k, json.dumps(v), quien, _ahora()))
+    N.historial(quien, "remuneraciones", "parámetros del FAL", json.dumps(b.get("params"), ensure_ascii=False)[:1500], None)
+
+
+def fal_guardar_persona(b: dict, quien: str) -> dict:
+    from . import fal as F  # noqa
+    pid = b.get("id")
+    if not pid:
+        raise ValueError("Falta la persona.")
+    if b.get("accion") and b["accion"] not in F.ACCIONES:
+        raise ValueError("Acción desconocida.")
+    if "alta" in b:
+        a = F._d(b["alta"]) if b["alta"] else None
+        if b["alta"] and not a:
+            raise ValueError("Fecha de ingreso inválida (usá AAAA-MM-DD o DD/MM/AAAA).")
+        with _con() as c:
+            c.execute("UPDATE personas SET alta=?, modificado=?, modificado_por=? WHERE id=?", (a.isoformat() if a else "", _ahora(), quien, pid))
+    campos = {k: b[k] for k in ("accion", "etapa", "fecha_egreso", "mejor_rem", "nota") if k in b}
+    if campos:
+        if campos.get("accion") == "retiro_fal" and not (b.get("nota") or "").strip():
+            raise ValueError("Un retiro pagado con el FAL necesita el fundamento (nota) y lo decide la Dirección.")
+        with _fal_con() as c:
+            r = c.execute("SELECT accion, etapa, fecha_egreso, mejor_rem, nota FROM fal_decision WHERE id=?", (pid,)).fetchone()
+            cur = dict(zip(("accion", "etapa", "fecha_egreso", "mejor_rem", "nota"), r)) if r else {}
+            cur.update({k: (None if v in ("", None) else v) for k, v in campos.items()})
+            c.execute("INSERT OR REPLACE INTO fal_decision VALUES(?,?,?,?,?,?,?,?)",
+                      (pid, cur.get("accion"), cur.get("etapa"), cur.get("fecha_egreso"), cur.get("mejor_rem"), cur.get("nota"), quien, _ahora()))
+    N.historial(quien, "remuneraciones", "FAL y readecuación · persona", json.dumps(b, ensure_ascii=False)[:1500], pid)
+    return {"id": pid}
+
+
+def fal_importar(b: dict, quien: str) -> dict:
+    """Pega o sube «nombre o legajo; fecha de ingreso; mejor remuneración (opcional)» separado por ; o tabulación."""
+    from . import fal as F  # noqa
+    ps = personas()
+    por = {}
+    for p in ps:
+        por[K.norm(p["nombre"]).lower()] = p["id"]
+        if p.get("legajo"):
+            por[str(p["legajo"]).strip()] = p["id"]
+    ok, mal = 0, []
+    for ln in (b.get("texto") or "").splitlines():
+        cs = [x.strip() for x in (ln.split("\t") if "\t" in ln else ln.split(";"))]
+        if len(cs) < 2 or not cs[0] or cs[0].lower() in ("nombre", "legajo"):
+            continue
+        pid = por.get(cs[0]) or por.get(K.norm(cs[0]).lower())
+        a = F._d(cs[1])
+        if not pid or not a:
+            mal.append(cs[0]); continue
+        d = {"id": pid, "alta": a.isoformat()}
+        if len(cs) > 2 and cs[2]:
+            try:
+                d["mejor_rem"] = float(cs[2].replace(".", "").replace(",", ".")) if "," in cs[2] else float(cs[2])
+            except ValueError:
+                pass
+        fal_guardar_persona(d, quien); ok += 1
+    return {"cargadas": ok, "sin_identificar": mal}
+
+
+def control_tope(request, entidad: str) -> dict | None:
+    """Situación del sector frente a su límite de costo laboral (para frenar altas que lo pasan)."""
+    try:
+        out = fal_informe(request)
+    except Exception:
+        return None
+    s = next((x for x in out["sectores"] if x["entidad"] == entidad), None)
+    if s and s.get("madre"):
+        s = next((x for x in out["sectores"] if x["entidad"] == s["madre"]), s)
+    return s
+
+
 def rutas():
     from starlette.concurrency import run_in_threadpool
     from starlette.responses import JSONResponse
@@ -539,12 +701,17 @@ def rutas():
         Route("/api/organizacion/estructura", envolver(lambda r, b: estructura(r))),
         Route("/api/organizacion/manual", envolver(lambda r, b: manual())),
         Route("/api/organizacion/autorizaciones", envolver(r_aut, escribe=True), methods=["GET", "POST"]),
-        Route("/api/organizacion/persona", envolver(lambda r, b: guardar_persona(b, N.usuario(r)), escribe=True), methods=["POST"]),
+        Route("/api/organizacion/persona", envolver(lambda r, b: guardar_persona_control(r, b, N.usuario(r)), escribe=True), methods=["POST"]),
         Route("/api/organizacion/usuarios", envolver(lambda r, b: {"resultado": crear_usuarios(b.get("ids") or [], b.get("vendedores") or {}, N.usuario(r))},
                                                      escribe=True, permiso_extra="usuarios"), methods=["POST"]),
         Route("/api/organizacion/dotacion-presupuesto", envolver(lambda r, b: dotacion_a_presupuesto(N.usuario(r)), escribe=True), methods=["POST"]),
         Route("/api/organizacion/presupuesto", envolver(lambda r, b: presupuesto(r))),
         Route("/api/organizacion/paquete", envolver(lambda r, b: guardar_paquete(r, b)), methods=["POST"]),
+        Route("/api/remuneraciones/fal", envolver(lambda r, b: fal_informe(r))),
+        Route("/api/remuneraciones/fal/simular", envolver(lambda r, b: fal_simular(r, r.query_params.get("id"), r.query_params.get("egreso")))),
+        Route("/api/remuneraciones/fal/parametros", envolver(lambda r, b: (fal_guardar_params(b, N.usuario(r)), {"params": fal_params()})[1], escribe=True), methods=["POST"]),
+        Route("/api/remuneraciones/fal/persona", envolver(lambda r, b: fal_guardar_persona(b, N.usuario(r)), escribe=True), methods=["POST"]),
+        Route("/api/remuneraciones/fal/importar", envolver(lambda r, b: fal_importar(b, N.usuario(r)), escribe=True), methods=["POST"]),
         Route("/api/remuneraciones/informe", envolver(lambda r, b: informe(r, r.query_params.get("mes")))),
         Route("/api/remuneraciones/parametros", envolver(lambda r, b: (guardar_params(b, N.usuario(r)), {"params": params()})[1], escribe=True), methods=["POST"]),
         Route("/api/remuneraciones/importar", envolver(lambda r, b: importar(b, N.usuario(r)), escribe=True), methods=["POST"]),

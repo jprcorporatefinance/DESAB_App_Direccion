@@ -18,7 +18,7 @@ from collections import defaultdict
 
 import nucleo as N
 
-from . import calculo
+from . import calculo, cobranza_modelo
 
 MODULO = "tesoreria"
 _lock = threading.RLock()
@@ -333,7 +333,7 @@ def _parametros_calculo(foto):
 def proyeccion(foto=None, usar_cache=True):
     es_ultima = foto is None
     if es_ultima:   # sin leer la foto entera: la clave es la fecha y la hora de grabación de la última foto
-        clave = (tuple(fecha_ultima_foto() or ()), _version["n"])
+        clave = (tuple(fecha_ultima_foto() or ()), _version["n"], cobranza_modelo.version())
         if usar_cache and _cache["clave"] == clave:
             return _cache["res"]
     foto = foto or ultima_foto()
@@ -458,7 +458,7 @@ def _sello():
     """Identifica el estado: última foto (fecha y hora de grabación) + último cambio registrado en el historial."""
     f = fecha_ultima_foto()
     h = q("SELECT MAX(id) FROM historial", uno=True)
-    return json.dumps([list(f) if f else None, h[0] if h else None])
+    return json.dumps([list(f) if f else None, h[0] if h else None, cobranza_modelo.version()])
 
 
 def resumen() -> dict:

@@ -28,8 +28,8 @@
 
   // ---------------------------------------------------------------- explorador (sirve en tarjeta y en ventana)
   function explorador(cont, spec) {
-    const pila = [{ ...spec, nivel: spec.entidad ? "clave" : spec.gcc ? "entidad" : "gcc" }];
-    const q = o => Object.entries({ grupos: Array.isArray(o.grupos) ? o.grupos.join("|") : (o.grupos || ESTRUCTURA), fuente: o.fuente, version: o.version || UI.ctx.version, desde: o.desde, hasta: o.hasta, gcc: o.gcc, entidad: o.entidad, cuenta: o.cuenta, rubro: o.rubro })
+    const pila = [{ ...spec, nivel: spec.entidad ? "clave" : spec.gcc ? "entidad" : spec.por === "grupo" ? "grupo" : "gcc" }];
+    const q = o => Object.entries({ grupos: Array.isArray(o.grupos) ? o.grupos.join("|") : (o.grupos || ESTRUCTURA), fuente: o.fuente, version: o.version || UI.ctx.version, desde: o.desde, hasta: o.hasta, gcc: o.gcc, entidad: o.entidad, cuenta: o.cuenta, rubro: o.rubro, por: o.nivel === "grupo" ? "grupo" : null })
       .filter(([, v]) => v != null && v !== "").map(([k, v]) => k + "=" + encodeURIComponent(v)).join("&");
     async function pintar() {
       const s = pila[pila.length - 1];
@@ -59,11 +59,24 @@
         pasos.push({ n: "Total", v: r.total, total: true, pct: r.pct_total });
         const abrir = i => { const x = r.items[i]; if (!x) return;
           const nx = { ...s, _titulo: x.n };
-          if (x.abre === "entidad") Object.assign(nx, { nivel: "entidad", gcc: x.clave });
+          if (s.nivel === "grupo") Object.assign(nx, { nivel: "gcc", grupos: [x.clave], _titulo: x.n + " por centro de costo" });
+          else if (x.abre === "entidad") Object.assign(nx, { nivel: "entidad", gcc: x.clave });
           else if (x.abre === "clave") Object.assign(nx, { nivel: "clave", entidad: x.clave });
           else Object.assign(nx, { nivel: "operaciones", cuenta: x.cuenta || null, rubro: x.cuenta ? null : (x.rubro || x.n) });
           pila.push(nx); pintar(); };
-        G.cascada(g, pasos, { unidad: "M", etiqueta: p => etqMonto(p.v, p.pct), alClic: i => abrir(i), extra: { xAxis: { axisLabel: { rotate: pasos.length > 6 ? 28 : 0, width: 120, overflow: "truncate" } } } });
+        // pocos conceptos: cascada (se ve cómo se llega al total); muchos: barras horizontales ordenadas, con el nombre completo y sin superponerse
+        if (s.nivel === "grupo" || pasos.length <= 8) {
+          if (s.nivel === "grupo") { const ven = r.items.find(x => x.n === "Ventas"); if (ven) ven.nota = "La venta del período: el punto de partida"; }
+          G.cascada(g, pasos.map(p => ({ ...p, n: p.n.length > 22 ? p.n.slice(0, 21) + "…" : p.n, nombre: p.n })), { unidad: "M", etiqueta: p => etqMonto(p.v, p.pct), alClic: i => abrir(i),
+            extra: { xAxis: { axisLabel: { rotate: pasos.length > 6 ? 24 : 0, width: 130, overflow: "truncate", fontSize: 11 } }, grid: { bottom: 14 } } });
+        } else {
+          const it = r.items.slice().sort((a, b) => a.v - b.v);
+          g.style.height = Math.min(900, 46 + it.length * 26) + "px";
+          G.barras(g, { cats: it.map(x => x.n.length > 46 ? x.n.slice(0, 45) + "…" : x.n), horizontal: true, unidad: "M", alClic: j => abrir(r.items.indexOf(it[j])),
+            series: [{ n: NOM_FUENTE[s.fuente], d: it.map(x => x.v), colores: it.map(x => x.v >= 0 ? col("--s3") : col("--s8")), partes: it.map(x => (x.partes || []).map(p => ({ n: p.n, v: p.v })).sort((a, b) => Math.abs(b.v) - Math.abs(a.v))) }],
+            nota: j => `${it[j].n}: ${f.usd(it[j].v)} · ${f.P(Math.abs(it[j].pct || 0), 2)} de la venta. Tocá la barra para abrirla.`,
+            extra: { series: [{ label: { show: true, position: "right", fontSize: 11, color: col("--text-2"), formatter: q => etqMonto(q.value, it[q.dataIndex].pct) } }], grid: { right: 110 } } });
+        }
         cont.append(tabla([{ t: "Concepto", k: "n", x: 1 }, { t: "Monto", k: "v", fmt: f.usd, signo: 1 }, { t: "% de la venta", k: "pct", fmt: v => v == null ? "–" : f.P(Math.abs(v), 2) }, ...(r.venta_entidad ? [{ t: "% venta entidad", k: "pct_entidad", fmt: v => v == null ? "–" : f.P(Math.abs(v), 1) }] : []), { t: "Se compone de", k: "partes", x: 1, fmt: v => (v || []).sort((a, b) => Math.abs(b.v) - Math.abs(a.v)).slice(0, 3).map(p => `${esc(p.n)} ${f.usd(p.v)}`).join(" · ") }],
           r.items, { clic: (x) => abrir(r.items.indexOf(x)), barras: ["v"] }));
         cont.append(el(`<p class="dr-ayuda">Tocá una barra o una fila para abrirla. ${r.siguiente === "operaciones" ? (s.fuente === "ppto" ? "En el presupuesto el último nivel muestra de dónde sale cada línea (fórmula y supuesto)." : "El próximo nivel son las operaciones, leídas de la base en el momento.") : ""}</p>`));
@@ -145,6 +158,8 @@
 
   // ---------------------------------------------------------------- traducción de un escalón de cascada a su apertura
   const MAPA = [
+    [/^ventas?$/i, ["Ventas"]], [/^costo de ventas$/i, ["Costo de ventas"]],
+    [/^gastos fijos/i, ["Gastos fijos"]], [/^(semifijos|gastos semifijos)/i, ["Gastos semifijos y no recurrentes"]], [/^gastos variables/i, ["Gastos variables"]],
     [/^(venta|costo|margen bruto|más o menos venta|precio y costo|mezcla|volumen)/i, ["Ventas", "Costo de ventas"]],
     [/^bonificaciones y recuperos/i, ["Bonificaciones de proveedores", "Recuperos y servicios", "Otros ingresos operativos"]],
     [/^bonificaciones/i, ["Bonificaciones de proveedores"]],
@@ -155,11 +170,13 @@
     [/^amortizaciones/i, ["Amortizaciones"]],
     [/^estructura central/i, "central"],
     [/^estructura/i, ESTRUCTURA],
-    [/^(ebit|resultado|contribución|resultado propio)/i, ["Ventas", "Costo de ventas", "Bonificaciones de proveedores", "Recuperos y servicios", "Otros ingresos operativos", "Sueldos y cargas", "Gastos fijos", "Gastos semifijos y no recurrentes", "Gastos variables", "Amortizaciones"]],
+    [/^(ebit|resultado|contribución|resultado propio)/i, "resultado", ["Ventas", "Costo de ventas", "Bonificaciones de proveedores", "Recuperos y servicios", "Otros ingresos operativos", "Sueldos y cargas", "Gastos fijos", "Gastos semifijos y no recurrentes", "Gastos variables", "Amortizaciones"]],
     [/^ajuste contable/i, "ajuste"],
   ];
   function desdePaso(nombre, base) {
-    for (const [re, g] of MAPA) if (re.test(nombre)) {
+    for (const [re, g0, g1] of MAPA) if (re.test(nombre)) {
+      const g = g0 === "resultado" ? g1 : g0;
+      if (g0 === "resultado" && !base.entidad) return { ...base, grupos: g, por: "grupo", titulo: nombre + ": de la venta al resultado" };
       if (g === "central") return { ...base, entidad: null, gcc: null, grupos: ESTRUCTURA, titulo: "Estructura central (áreas)" };
       if (g === "ajuste") return { ...base, grupos: ["Ventas", "Costo de ventas"], entidad: "Diferencia de costo contable", titulo: "Diferencia de costo contable" };
       return { ...base, grupos: g, titulo: base.entidad || nombre };

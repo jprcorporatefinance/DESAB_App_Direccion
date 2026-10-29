@@ -1,6 +1,6 @@
 # DESAB · Gestión integral — instalación, usuarios y versiones
 
-Guía para Sistemas de Desab. Preparada por JPR Consulting · Juan Pablo Rossi. Versión 1.2.0.
+Guía para Sistemas de Desab. Preparada por JPR Consulting · Juan Pablo Rossi. Versión 1.3.0.
 
 La plataforma reúne en una sola dirección web:
 
@@ -9,14 +9,17 @@ La plataforma reúne en una sola dirección web:
 - el presupuesto, el análisis por entidad, la tesorería, los bancos, los granos y el cierre mensual;
 - **Consultoría JPR**: todos los entregables del proyecto, por etapa y por tarea, con la conclusión de cada una.
 
-Se entra **desde la red de Desab o conectado a la VPN**: no queda nada publicado en internet. Lee el ERP en modo de sólo
-lectura: no puede modificar nada del sistema de gestión.
+Se entra **desde la red de Desab o conectado a la VPN**, o con un **link web con HTTPS** (punto 8) para quien no tiene VPN.
+En los dos casos cada persona entra con su usuario y su clave. Lee el ERP en modo de sólo lectura: no puede modificar nada
+del sistema de gestión.
+
+Qué hace cada módulo y a quién conviene darlo: `GUIA_DE_ACCESOS.md` (para la Dirección), con la planilla de personas.
 
 ## 1. Qué hace falta
 
 | Recurso | Mínimo |
 |---|---|
-| Servidor | Linux (Ubuntu 22.04 o 24.04, recomendado) o Windows Server con Docker. 2 núcleos, 6 GB de memoria, 30 GB de disco |
+| Servidor | Linux (Ubuntu 22.04 o 24.04, recomendado) o Windows Server con Docker. 2 núcleos, 6 GB de memoria, 30 GB de disco. El ERP de Desab corre en AWS: lo natural es una instancia nueva en la misma VPC (punto 8) |
 | Docker | Docker Engine 24 o más nuevo con el plugin `docker compose` |
 | Red | El servidor llega al MySQL del ERP (`mysql.desab.noc:3306`). Las PC de la oficina y la VPN llegan al servidor por el puerto 80 (o 443 con HTTPS). Salida a internet por 443 sólo para bajar versiones nuevas |
 | Base | Un usuario de MySQL con permiso **sólo SELECT** (`scripts/crear_usuario_mysql.sql`) |
@@ -162,9 +165,76 @@ Después se apaga la app anterior.
   Si Sistemas tiene certificado de la empresa, se deja en `certs/` y se ajusta `Caddyfile`; si no, Caddy crea uno propio
   y hay que instalar su raíz (`trabajo/caddy/caddy/pki/authorities/local/root.crt`) como confiable en las PC, por GPO.
 
-Si algún día se quiere entrar sin VPN, se puede sumar un túnel de Cloudflare con acceso por correo; hoy no hace falta.
+Para entrar sin VPN, ver el punto 8.
 
-## 8. Versiones nuevas
+## 8. Link web público (sin VPN)
+
+Para que Andrés y el equipo entren desde cualquier navegador, sin VPN, con una dirección del tipo
+`https://desab.jprconsulting.io` (prueba) y después `https://gestion.desab.com.ar` (definitiva). Los datos no salen de
+Desab: el servidor está en la misma red de AWS que el ERP y sólo expone la pantalla de ingreso, con HTTPS.
+
+### 8.1 El servidor en AWS (quien administra la cuenta de AWS de Desab)
+
+El MySQL del ERP corre en una instancia EC2 de la región **us-east-1** (Virginia), red privada `10.3.x.x`.
+
+| Paso | Qué hacer |
+|---|---|
+| Instancia | EC2 **Ubuntu 24.04 LTS**, tipo **t3.large** (2 vCPU, 8 GB), disco **gp3 de 40 GB**, en la **misma VPC** que el ERP y en una subred pública (con salida a internet) |
+| IP fija | Una **Elastic IP** asociada a la instancia. Es la dirección a la que apunta el DNS |
+| Grupo de seguridad de la instancia nueva | Entrada: **443** y **80** desde `0.0.0.0/0` (el 80 sólo lo usa Let's Encrypt para el certificado y redirige a 443); **22** (SSH) sólo desde el rango de la VPN o la IP del administrador. Nada más |
+| Grupo de seguridad del MySQL | Agregar entrada **3306 desde el grupo de seguridad de la instancia nueva** (no desde internet) |
+| Nombre del ERP | Desde la instancia: `getent hosts mysql.desab.noc`. Si no resuelve, en `.env` va la IP privada del MySQL en `DESAB_DB_HOST` |
+| Respaldo | Una política de snapshots diarios del disco (AWS Backup o Data Lifecycle Manager), además de `respaldo.sh` |
+
+En la instancia: `curl -fsSL https://get.docker.com | sh`, copiar el zip a `/opt/desab` e instalar como en el punto 2.
+
+### 8.2 El nombre (DNS)
+
+- **Prueba, con el dominio de JPR:** en Netlify → *Domains* → `jprconsulting.io` → *DNS settings* → *Add new record*:
+  tipo **A**, nombre **desab**, valor **la Elastic IP**. A los pocos minutos `desab.jprconsulting.io` apunta al servidor.
+  La web de JPR en Netlify no se toca.
+- **Definitivo, con el dominio de Desab:** quien administra el dominio agrega el mismo registro A (por ejemplo
+  `gestion` → la Elastic IP). Se cambia `DESAB_DOMINIO` en `.env` y `docker compose --profile https up -d https`.
+  Usuarios, datos y versiones siguen igual. Después se borra el registro de prueba en Netlify.
+
+### 8.3 El `.env` para el link público
+
+```
+DESAB_DOMINIO=desab.jprconsulting.io
+DESAB_HTTPS=1
+DESAB_TLS=<correo para avisos del certificado>
+DESAB_ESCUCHA=127.0.0.1
+DESAB_PUERTO=8790
+DESAB_REDES_PERMITIDAS=
+```
+
+`./instalar.sh` (o `./actualizar.sh` si ya estaba instalada) arranca la plataforma y el HTTPS. El certificado de
+Let's Encrypt se pide solo la primera vez que alguien entra y se renueva solo. La plataforma queda escuchando sólo dentro
+del servidor: desde afuera se llega únicamente por el 443.
+
+### 8.4 Probar
+
+```bash
+curl -I https://desab.jprconsulting.io/entrar      # 200, con certificado válido
+curl -s https://desab.jprconsulting.io/api/plataforma        # 401: sin sesión no devuelve datos
+```
+
+Desde el navegador: entra Andrés con `DESAB_ADMIN_USUARIO` y la clave provisoria, elige su clave y da de alta al resto.
+
+### 8.5 Qué protege la entrada pública
+
+- Cada persona con su usuario y su clave (10 caracteres o más, con mayúsculas, minúsculas y números); la provisoria se
+  cambia al entrar.
+- Bloqueo de 15 minutos tras 6 intentos fallidos sobre un usuario o 10 desde una misma dirección.
+- Sesión con cookie segura (HttpOnly, sólo HTTPS) que vence a las 12 horas sin actividad.
+- Permisos por módulo controlados en el servidor; el historial registra cada ingreso, cada rechazo y cada cambio.
+- Usuarios de prueba con fecha de vencimiento («Acceso hasta» en el alta) y baja inmediata.
+- Si se quiere una segunda puerta (un código por correo antes de la pantalla de ingreso), se puede poner Cloudflare Access
+  delante sin tocar la plataforma; requiere que el dominio esté en Cloudflare.
+
+**Nunca** se publica una instalación arrancada con `DESAB_SIN_LOGIN=1` (el modo de la PC de desarrollo).
+
+## 9. Versiones nuevas
 
 JPR Consulting publica cada versión con un número (1.2.0, 1.3.0…). Hay dos formas de recibirlas; la primera es la recomendada:
 
@@ -191,12 +261,12 @@ Para fijar una versión puntual (o volver a la anterior): `DESAB_VERSION=1.2.0` 
 Ninguna actualización borra datos: usuarios, presupuestos, cotizaciones, Nosis, tesorería, bancos, granos, fotos del ERP
 e historial viven en `trabajo`, fuera de la imagen.
 
-## 9. Respaldo
+## 10. Respaldo
 
 Todo lo que la gente carga y el historial está en `/opt/desab/trabajo`. `./respaldo.sh` deja una copia comprimida por
 día en `respaldos/` (guarda las últimas 30). Conviene copiar esa carpeta al respaldo general de Desab.
 
-## 10. Diagnóstico
+## 11. Diagnóstico
 
 ```bash
 docker compose ps                         # estado

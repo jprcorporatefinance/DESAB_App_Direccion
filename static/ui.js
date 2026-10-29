@@ -84,9 +84,10 @@
   function base() {
     const t2 = col("--text-2"), ln = col("--line"), tx = col("--text");
     return {
-      animation: false, textStyle: { fontFamily: getComputedStyle(document.body).fontFamily, color: t2 },
+      animation: true, animationDuration: 460, animationEasing: "cubicOut",
+      textStyle: { fontFamily: getComputedStyle(document.body).fontFamily, color: t2 },
       grid: { left: 8, right: 14, top: 22, bottom: 8, containLabel: true },
-      tooltip: { backgroundColor: col("--surface"), borderColor: col("--line-2"), textStyle: { color: tx, fontSize: 12 }, extraCssText: "box-shadow:0 6px 20px rgba(0,0,0,.14);border-radius:8px;max-width:380px;white-space:normal" },
+      tooltip: { backgroundColor: col("--surface"), borderColor: col("--line-2"), textStyle: { color: tx, fontSize: 12 }, extraCssText: "box-shadow:0 8px 24px rgba(0,0,0,.16);border-radius:9px;max-width:390px;white-space:normal" },
       legend: { bottom: 0, icon: "roundRect", itemWidth: 10, itemHeight: 10, textStyle: { color: t2, fontSize: 12 } },
       xAxis: { axisLine: { lineStyle: { color: ln } }, axisTick: { show: false }, axisLabel: { color: t2, fontSize: 11.5 }, splitLine: { show: false } },
       yAxis: { axisLine: { show: false }, axisTick: { show: false }, axisLabel: { color: t2, fontSize: 11.5 }, splitLine: { lineStyle: { color: ln, type: [3, 3] } } },
@@ -100,11 +101,31 @@
     return ch;
   }
   const merge = (a, b) => { const o = { ...a }; for (const k in b) o[k] = (b[k] && typeof b[k] === "object" && !Array.isArray(b[k]) && a[k] && typeof a[k] === "object") ? merge(a[k], b[k]) : b[k]; return o; };
-  const fmtU = (u, d = 2) => u === "%" ? (v => f.P(v)) : u === "M" ? (v => f.M(v, d) + " M") : u === "K" ? (v => f.K(v) + " mil") : u === "d" ? (v => f.N(v) + " días") : (v => f.N(v, d));
-  const ejeU = u => u === "%" ? (v => f.P(v, 0)) : u === "M" ? (v => f.M(v, Math.abs(v) < 1e7 ? 1 : 0)) : u === "K" ? (v => f.K(v)) : (v => f.N(v));
+  const fmtU = (u, d = 2) => u === "%" ? (v => f.P(v)) : u === "M" ? (v => f.M(v, d) + " M") : u === "K" ? (v => f.K(v) + " mil") : u === "d" ? (v => f.N(v) + " días") : u === "x" ? (v => f.N(v, 2)) : (v => f.N(v, d));
+  const ejeU = u => u === "%" ? (v => f.P(v, 0)) : u === "M" ? (v => f.M(v, Math.abs(v) < 1e7 ? 1 : 0)) : u === "K" ? (v => f.K(v)) : u === "x" ? (v => f.N(v, 2)) : (v => f.N(v));
   const filaTip = (color, n, v, extra = "") => `<div style="display:flex;gap:8px;align-items:center;justify-content:space-between;min-width:200px"><span><i style="display:inline-block;width:9px;height:9px;border-radius:3px;background:${color};margin-right:6px"></i>${esc(n)}</span><b style="font-variant-numeric:tabular-nums">${v}</b>${extra}</div>`;
 
+  // ayuda flotante para cualquier elemento con data-tip (concepto), data-tip-t (título) y data-tip-f (fórmula)
+  (() => {
+    let box = null, act = null;
+    const ocultar = () => { if (box) box.style.display = "none"; act = null; };
+    document.addEventListener("mouseover", e => {
+      const a = e.target.closest ? e.target.closest("[data-tip]") : null;
+      if (a === act) return;
+      if (!a) return ocultar();
+      act = a;
+      if (!box) { box = document.createElement("div"); box.className = "ayuda-flot"; box.setAttribute("role", "tooltip"); document.body.append(box); }
+      box.innerHTML = (a.dataset.tipT ? `<b>${esc(a.dataset.tipT)}</b>` : "") + `<div>${esc(a.dataset.tip)}</div>` + (a.dataset.tipF ? `<code>${esc(a.dataset.tipF)}</code>` : "");
+      box.style.display = "block";
+      const r = a.getBoundingClientRect(), w = box.offsetWidth, h = box.offsetHeight;
+      const x = Math.min(window.innerWidth - w - 8, Math.max(8, r.left + r.width / 2 - w / 2));
+      let y = r.bottom + 8; if (y + h > window.innerHeight - 8) y = Math.max(8, r.top - h - 8);
+      box.style.left = x + "px"; box.style.top = y + "px";
+    });
+    window.addEventListener("scroll", ocultar, true);
+  })();
   const G = {};
+  G.montar = montar; G.base = base; G.merge = merge;   // para gráficos a medida en una vista
   /* Cascada: pasos [{n, v, total?, partes?:[{n,v}], nota?}]. Total = barra desde 0; delta = sube (+) o baja (−) desde el acumulado.
      Tooltip: valor, acumulado y la composición del paso (sus partes ordenadas). */
   G.cascada = (div, pasos, op = {}) => {
@@ -123,11 +144,12 @@
           h += `<div style="margin-top:6px;border-top:1px solid ${col("--line")};padding-top:4px">Composición:</div>` + p.partes.slice().sort((a, b) => Math.abs(b.v) - Math.abs(a.v)).slice(0, 8).map(x => filaTip(x.v >= 0 ? cc.sube : cc.baja, x.n, `${fv(x.v)} · ${f.P(Math.abs(x.v) / tot, 0)}`)).join(""); }
         return h; } },
       xAxis: { type: "category", data: pasos.map(p => p.n), axisLabel: { interval: 0, rotate: pasos.length > 7 ? 30 : 0, fontSize: 11 } },
-      yAxis: { type: "value", axisLabel: { formatter: eu } },
-      series: [{ type: "custom", data: d, encode: { x: 0, y: [1, 2] },
-        renderItem: (params, a) => { const i = a.value(0), lo = a.value(1), hi = a.value(2), w = Math.min(46, a.size([1, 0])[0] * 0.62);
+      yAxis: { type: "value", axisLabel: { formatter: eu }, ...(op.corte != null ? { max: op.corte * 1.12 } : {}) },
+      series: [{ type: "custom", data: d, encode: { x: 0, y: [1, 2] }, clip: true,
+        renderItem: (params, a) => { const cte = op.corte ?? Infinity, i = a.value(0), lo = Math.min(a.value(1), cte), hi0 = a.value(2), hi = Math.min(hi0, cte), w = Math.min(46, a.size([1, 0])[0] * 0.62);
           const x = a.coord([i, 0])[0], y1 = a.coord([i, hi])[1], y0 = a.coord([i, lo])[1], it = d[params.dataIndex], p = it.p;
           const ch = [{ type: "rect", shape: { x: x - w / 2, y: y1, width: w, height: Math.max(1.5, y0 - y1), r: 3 }, style: { fill: it.color } }];
+          if (hi0 > hi) ch.push({ type: "polyline", shape: { points: [[x - w / 2 - 3, y1 + 9], [x - w / 6, y1 + 4], [x + w / 6, y1 + 12], [x + w / 2 + 3, y1 + 7]] }, style: { stroke: col("--surface"), lineWidth: 4, fill: null } });
           if (op.etiquetas !== false) ch.push({ type: "text", style: { text: op.etiqueta ? op.etiqueta(p) : (p.total ? "" : p.v >= 0 ? "+" : "−") + eu(p.total ? p.v : Math.abs(p.v)), x, y: (p.total ? p.v >= 0 : p.v >= 0) ? y1 - 4 : y0 + 4, align: "center", verticalAlign: (p.total ? p.v >= 0 : p.v >= 0) ? "bottom" : "top", fill: col("--text-2"), fontSize: 11 } });
           if (params.dataIndex + 1 < d.length) { const nx = a.coord([i + 1, 0])[0], ya = a.coord([i, p._acc])[1]; ch.push({ type: "line", shape: { x1: x + w / 2, y1: ya, x2: nx - w / 2, y2: ya }, style: { stroke: col("--line-2"), lineDash: [3, 3] } }); }
           return { type: "group", children: ch, cursor: op.alClic ? "pointer" : "default" }; } }],
@@ -207,36 +229,61 @@
     return montar(div, merge(o, cfg.extra || {}));
   };
   /* Cintas (ribbon chart): {cats(periodos), series:[{n,d}]}. En cada período las series se ordenan de mayor a menor;
-     las cintas unen la misma serie entre períodos: se ve el tamaño y el cambio de posición. */
+     las cintas unen la misma serie entre períodos: se ve el tamaño y el cambio de posición. Cada cinta lleva su nombre al final;
+     al pasar el mouse se resalta sola (las demás se apagan) y el tooltip cuenta de dónde viene y el ranking completo del período. */
   G.cintas = (div, cfg) => {
     const u = cfg.unidad || "M", fv = fmtU(u), P = cfg.cats.length, S = cfg.series.length, pos = [];
     for (let j = 0; j < P; j++) { const ord = cfg.series.map((s, i) => ({ i, v: Math.max(0, s.d[j] || 0) })).sort((a, b) => b.v - a.v); let y = 0; const m = {}; ord.forEach((o, k) => { m[o.i] = { y0: y, y1: y + o.v, rk: k + 1 }; y += o.v; }); pos.push(m); }
     const tot = pos.map(m => Math.max(...Object.values(m).map(x => x.y1)));
     const data = []; for (let i = 0; i < S; i++) for (let j = 0; j < P; j++) data.push([j, i]);
+    let foco = null;
+    const ranking = (j, i) => cfg.series.map((s, k) => ({ k, v: s.d[j] || 0, rk: pos[j][k].rk })).sort((a, b) => a.rk - b.rk).map(o => {
+      const prev = j > 0 ? pos[j - 1][o.k].rk : null, fl = prev == null ? "" : prev > o.rk ? ` <span style="color:${col("--pos")}">▲${prev - o.rk}</span>` : prev < o.rk ? ` <span style="color:${col("--neg")}">▼${o.rk - prev}</span>` : "";
+      return `<div style="display:flex;gap:8px;justify-content:space-between;min-width:250px;${o.k === i ? "font-weight:700" : "opacity:.85"}"><span><i style="display:inline-block;width:9px;height:9px;border-radius:3px;background:${serie(o.k)};margin-right:6px"></i>${o.rk}. ${esc(cfg.series[o.k].n)}${fl}</span><b style="font-variant-numeric:tabular-nums">${fv(o.v)} · ${f.P(o.v / (tot[j] || 1), 0)}</b></div>`; }).join("");
     const o = merge(base(), {
-      legend: { show: true, type: "scroll", data: cfg.series.map(s => s.n) }, grid: { bottom: 40 },
-      tooltip: { trigger: "item", formatter: q => { const [j, i] = q.data, s = cfg.series[i], m = pos[j][i], prev = j > 0 ? pos[j - 1][i] : null;
-        return `<b>${esc(s.n)} · ${esc(cfg.cats[j])}</b>` + filaTip(serie(i), "Valor", fv(s.d[j])) + filaTip("transparent", "Participación", f.P((s.d[j] || 0) / (tot[j] || 1))) + filaTip("transparent", "Posición", `${m.rk}.º de ${S}`) + (prev ? `<div style="margin-top:4px;color:${col("--text-2")}">${m.rk < prev.rk ? "Subió" : m.rk > prev.rk ? "Bajó" : "Mantuvo"} su posición respecto de ${esc(cfg.cats[j - 1])} (${prev.rk}.º)</div>` : ""); } },
+      legend: { show: true, type: "scroll", top: 0, bottom: "auto", data: cfg.series.map(s => s.n), itemWidth: 14, itemHeight: 10, textStyle: { fontSize: 12.5 } },
+      grid: { top: 34, bottom: 8, right: 150 },
+      tooltip: { trigger: "item", confine: true, formatter: q => { const [j, i] = q.data, s = cfg.series[i], m = pos[j][i], prev = j > 0 ? pos[j - 1][i] : null, d0 = j > 0 ? (s.d[j - 1] || 0) : null, v = s.d[j] || 0;
+        return `<b>${esc(s.n)} · ${esc(cfg.cats[j])}</b>` + filaTip(serie(i), "Valor", fv(v)) + filaTip("transparent", "Participación", f.P(v / (tot[j] || 1))) +
+          (prev ? `<div style="margin-top:4px;color:${col("--text-2")}">Viene de ${esc(cfg.cats[j - 1])}: ${fv(d0)} (${prev.rk}.º) → ${fv(v)} (${m.rk}.º). ${m.rk < prev.rk ? "Sube" : m.rk > prev.rk ? "Baja" : "Mantiene"} su lugar y ${v >= d0 ? "crece" : "cae"} ${d0 ? f.P(Math.abs(v / d0 - 1), 0) : "–"}.</div>` : "") +
+          `<div style="margin-top:6px;border-top:1px solid ${col("--line")};padding-top:4px;color:${col("--muted")}">Ranking de ${esc(cfg.cats[j])}</div>` + ranking(j, i); } },
       xAxis: { type: "category", data: cfg.cats }, yAxis: { type: "value", max: Math.max(...tot) * 1.04, axisLabel: { formatter: ejeU(u) } },
       series: cfg.series.map((s, i) => ({ name: s.n, type: "custom", itemStyle: { color: serie(i) }, data: data.filter(d => d[1] === i), encode: { x: 0 },
-        renderItem: (params, a) => { const j = a.value(0), k = a.value(1), m = pos[j][k], bw = a.size([1, 0])[0] * 0.42;
+        renderItem: (params, a) => { const j = a.value(0), k = a.value(1), m = pos[j][k], bw = a.size([1, 0])[0] * 0.42, ap = foco == null || foco === k ? 1 : .16;
           const c = a.coord([j, 0]), y0 = a.coord([j, m.y0])[1], y1 = a.coord([j, m.y1])[1], ch = [];
-          ch.push({ type: "rect", shape: { x: c[0] - bw / 2, y: y1, width: bw, height: Math.max(0, y0 - y1 - 1.5), r: 2 }, style: { fill: serie(k) } });
+          ch.push({ type: "rect", shape: { x: c[0] - bw / 2, y: y1, width: bw, height: Math.max(0, y0 - y1 - 1.5), r: 2 }, style: { fill: serie(k), opacity: ap } });
           if (j + 1 < P) { const n = pos[j + 1][k], c2 = a.coord([j + 1, 0]), z0 = a.coord([j + 1, n.y0])[1], z1 = a.coord([j + 1, n.y1])[1];
-            ch.push({ type: "polygon", shape: { points: [[c[0] + bw / 2, y1], [c2[0] - bw / 2, z1], [c2[0] - bw / 2, z0 - 1.5], [c[0] + bw / 2, y0 - 1.5]] }, style: { fill: serie(k), opacity: .28 } }); }
+            ch.push({ type: "polygon", shape: { points: [[c[0] + bw / 2, y1], [c2[0] - bw / 2, z1], [c2[0] - bw / 2, z0 - 1.5], [c[0] + bw / 2, y0 - 1.5]] }, style: { fill: serie(k), opacity: foco === k ? .55 : .28 * ap } }); }
+          else if (y0 - y1 > 9) { const nm = cfg.series[k].n; ch.push({ type: "text", silent: true, style: { text: `${nm.length > 20 ? nm.slice(0, 19) + "…" : nm}  ${fv(cfg.series[k].d[j])}`, x: c[0] + bw / 2 + 6, y: (y0 + y1) / 2, verticalAlign: "middle", fill: serie(k), fontSize: 11.5, fontWeight: 600, opacity: ap } }); }
           return { type: "group", children: ch }; } })),
     });
-    return montar(div, merge(o, cfg.extra || {}));
+    const ch = montar(div, merge(o, cfg.extra || {}));
+    if (ch) { const pinta = k => { if (foco === k) return; foco = k; ch.setOption({ series: cfg.series.map(() => ({})) }); };
+      ch.off("mouseover"); ch.off("globalout"); ch.on("mouseover", q => q.componentType === "series" && pinta(q.seriesIndex)); ch.on("globalout", () => pinta(null)); }
+    return ch;
   };
-  /* Flujo (Sankey): {nodos:[{n, color?}], enlaces:[{de,a,v,txt?}]} — de dónde viene y a dónde va cada dólar */
+  /* Flujo (Sankey): {nodos:[{n, color?, txt?, lado?}], enlaces:[{de,a,v,txt?}], base?: monto contra el que se mide el % (la venta)}
+     — de dónde viene y a dónde va cada dólar. Al pasar el mouse sobre un nodo se ve todo lo que entra y sale de él y se apaga el resto. */
   G.flujo = (div, cfg) => {
-    const fv = fmtU(cfg.unidad || "M");
+    const fv = fmtU(cfg.unidad || "M"), bs = cfg.base, pct = v => bs ? ` · ${f.P(v / bs, 1)} de ${esc(cfg.baseN || "la venta")}` : "";
+    const L = cfg.enlaces.filter(l => l.v > 0), nod = {}; cfg.nodos.forEach((n, i) => nod[n.n] = { ...n, i });
+    const ent = n => L.filter(l => l.a === n), sal = n => L.filter(l => l.de === n), sm = a => a.reduce((x, l) => x + l.v, 0);
+    const colorDe = n => nod[n] ? (nod[n].color || serie(nod[n].slot ?? nod[n].i)) : col("--muted");
+    const lista = (ls, lado) => ls.slice().sort((a, b) => b.v - a.v).map(l => filaTip(colorDe(lado === "de" ? l.de : l.a), lado === "de" ? l.de : l.a, fv(l.v))).join("");
     const o = merge(base(), {
-      tooltip: { trigger: "item", formatter: q => q.dataType === "edge" ? `<b>${esc(q.data.source)} → ${esc(q.data.target)}</b><br>${fv(q.data.value)}${q.data.txt ? `<div style="margin-top:4px;color:${col("--text-2")}">${esc(q.data.txt)}</div>` : ""}` : `<b>${esc(q.name)}</b><br>${fv(q.value)}` },
-      series: [{ type: "sankey", left: 8, right: 190, top: 10, bottom: 10, nodeWidth: 14, nodeGap: 10, draggable: false, layoutIterations: 64,
-        data: cfg.nodos.map((n, i) => ({ name: n.n, itemStyle: { color: n.color || serie(n.slot ?? i), borderWidth: 0 } })),
-        links: cfg.enlaces.filter(l => l.v > 0).map(l => ({ source: l.de, target: l.a, value: l.v, txt: l.txt })),
-        lineStyle: { color: "gradient", opacity: .32, curveness: .5 }, label: { color: col("--text"), fontSize: 11.5, formatter: q => `${q.name}  ${fv(q.value)}` }, emphasis: { focus: "adjacency" } }],
+      tooltip: { trigger: "item", confine: true, formatter: q => {
+        if (q.dataType === "edge") { const d = q.data, tS = sm(sal(d.source));
+          return `<b>${esc(d.source)} → ${esc(d.target)}</b>` + filaTip(colorDe(d.source), "Fluye", fv(d.value)) +
+            `<div style="color:${col("--text-2")}">${f.P(d.value / (tS || 1), 0)} de lo que sale de «${esc(d.source)}»${pct(d.value)}</div>` + (d.txt ? `<div style="margin-top:4px;color:${col("--text-2")}">${esc(d.txt)}</div>` : ""); }
+        const n = q.name, e = ent(n), s = sal(n), N0 = nod[n] || {};
+        return `<b>${esc(n)}</b> <span style="color:${col("--muted")}">${fv(q.value)}${pct(q.value)}</span>` + (N0.txt ? `<div style="margin:3px 0;color:${col("--text-2")}">${esc(N0.txt)}</div>` : "") +
+          (e.length ? `<div style="margin-top:5px;color:${col("--muted")}">Entra desde</div>` + lista(e, "de") : "") + (s.length ? `<div style="margin-top:5px;color:${col("--muted")}">Sale hacia</div>` + lista(s, "a") : ""); } },
+      series: [{ type: "sankey", left: cfg.izq ?? 150, right: cfg.der ?? 200, top: 12, bottom: 12, nodeWidth: 16, nodeGap: cfg.gap ?? 12, draggable: false, layoutIterations: 64, nodeAlign: cfg.alinear || "justify",
+        data: cfg.nodos.map((n, i) => ({ name: n.n, itemStyle: { color: n.color || serie(n.slot ?? i), borderWidth: 0 }, label: n.lado === "izq" ? { position: "left" } : n.oculto ? { show: false } : undefined })),
+        links: L.map(l => ({ source: l.de, target: l.a, value: l.v, txt: l.txt })),
+        lineStyle: { color: "source", opacity: .3, curveness: .5 },
+        label: { color: col("--text"), fontSize: 12, formatter: q => `{n|${q.name}}${cfg.unaLinea ? "  " : "\n"}{v|${fv(q.value)}${bs ? " · " + f.P(q.value / bs, 1) : ""}}`, rich: { n: { fontWeight: 600, fontSize: 12, color: col("--text") }, v: { fontSize: 11, color: col("--text-2") } } },
+        emphasis: { focus: "trajectory", lineStyle: { opacity: .6 } }, blur: { itemStyle: { opacity: .15 }, lineStyle: { opacity: .05 }, label: { opacity: .3 } } }],
     });
     return montar(div, merge(o, cfg.extra || {}));
   };
@@ -267,7 +314,7 @@
     "Bancos": "bancos", "Granos y cobertura": "granos", "Cierre y reporting": "reporting", "Configuración": "usuarios" };   // Comercial y Consultoría declaran su módulo en cada vista
   const yo = { permisos: null, usuario: "", nombre: "", perfil: "", sin_login: false, version_app: "" };
   const puede = (modulo, nivel = "L") => !yo.permisos || (nivel === "C" ? yo.permisos[modulo] === "C" : (yo.permisos[modulo] || "-") !== "-");
-  function vista(v) { const m = v.modulo || MODULO_DE_GRUPO[v.grupo]; if (m && !puede(m)) return; vistas.push(v); }
+  function vista(v) { const m = v.modulo || MODULO_DE_GRUPO[v.grupo]; if (m && !puede(m)) return; const i = v.despues ? vistas.findIndex(x => x.id === v.despues) : -1; if (i >= 0) vistas.splice(i + 1, 0, v); else vistas.push(v); }
   function setCtx(k, v) { ctx[k] = v; guardarCtx(); oyentes.forEach(fn => fn(k, v)); rutear(); }
   const ICON = {
     casa: '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>', grafico: '<path d="M4 19V5M4 19h16M8 15v-4m4 4V8m4 7v-6"/>',
@@ -282,16 +329,237 @@
   };
   const icono = n => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICON[n] || ICON.grafico}</svg>`;
   const GRUPOS = ["Dirección", "Organización", "Estados financieros", "Comercial", "Presupuesto", "Análisis", "Tesorería", "Bancos", "Granos y cobertura", "Cierre y reporting", "Consultoría", "Configuración"];
+  let navCerrados = {};
+  try { navCerrados = JSON.parse(localStorage.getItem("desab.navCerrados") || "{}"); } catch (e) { }
+  let filtroNavTxt = "";
+
   function menu() {
     const actual = location.hash.slice(2) || (vistas[0] && vistas[0].id);
-    let h = `<div class="marca"><div class="logo">D</div><div><b>DESAB</b><span>Gestión integral</span></div></div>`;
-    GRUPOS.forEach(g => { const vs = vistas.filter(v => v.grupo === g); if (!vs.length) return; h += `<div class="grupo">${g}</div>` + vs.map(v => `<a href="#/${v.id}" class="${v.id === actual ? "on" : ""}">${icono(v.icono)}<span>${v.titulo}</span>${v.chip ? `<span class="chip ${v.chip[0]}">${v.chip[1]}</span>` : ""}</a>`).join(""); });
+    const q = filtroNavTxt.trim().toLowerCase();
+    let h = `<div class="marca"><div class="logo">D</div><div><b>DESAB</b><span>Gobernanza y Valor</span></div></div>`;
+    h += `<div class="nav-buscar-wrap"><input type="search" class="nav-buscar" id="nav-buscar-inp" placeholder="Filtrar pantallas… (/)" value="${esc(filtroNavTxt)}"></div>`;
+    GRUPOS.forEach(g => {
+      const vs = vistas.filter(v => v.grupo === g && (!q || v.titulo.toLowerCase().includes(q) || g.toLowerCase().includes(q) || (v.sub || "").toLowerCase().includes(q)));
+      if (!vs.length) return;
+      const tieneActual = vs.some(v => v.id === actual);
+      const abierto = q || tieneActual || !navCerrados[g];
+      h += `<details class="nav-sec" data-g="${esc(g)}" ${abierto ? "open" : ""}><summary>${esc(g)}</summary>` +
+        vs.map(v => `<a href="#/${v.id}" class="${v.id === actual ? "on" : ""}" title="${esc(v.sub || v.titulo)}">${icono(v.icono)}<span>${v.titulo}</span>${v.chip ? `<span class="chip ${v.chip[0]}">${v.chip[1]}</span>` : ""}</a>`).join("") +
+        `</details>`;
+    });
     h += `<div class="pie" id="pieNav"></div>`;
     h += `<div class="pie yo"><b>${esc(yo.nombre || yo.usuario || "")}</b>${yo.perfil ? ` · ${esc(yo.perfil)}` : ""}${yo.sin_login ? "<br>PC de desarrollo, sin ingreso" : `<br><a href="/entrar?cambiar=1" class="lnk">Cambiar clave</a> · <a href="#" class="lnk" id="salir">Salir</a>`}${yo.version_app ? `<br><span class="mut">Versión ${esc(yo.version_app)}</span>` : ""}</div>`;
     $("#nav").innerHTML = h;
     $$("#nav a").forEach(a => a.onclick = () => document.querySelector(".app").classList.remove("menu"));
+    $$("details.nav-sec", $("#nav")).forEach(d => d.ontoggle = () => {
+      if (!filtroNavTxt) { navCerrados[d.dataset.g] = !d.open; try { localStorage.setItem("desab.navCerrados", JSON.stringify(navCerrados)); } catch (e) { } }
+    });
+    const inp = $("#nav-buscar-inp");
+    if (inp) {
+      inp.oninput = ev => {
+        filtroNavTxt = ev.target.value;
+        const pos = inp.selectionStart;
+        menu();
+        const ni = $("#nav-buscar-inp");
+        if (ni) { ni.focus(); ni.setSelectionRange(pos, pos); }
+      };
+    }
     const sal = $("#salir"); if (sal) sal.onclick = async ev => { ev.preventDefault(); try { await fetch("/api/sesion", { method: "DELETE" }); } catch (e) { } location.href = "/entrar"; };
   }
+
+  // ---------------------------------------------------------------- Pulso Corporativo y Gobernanza Siempre Conectados
+  let pulsoDatos = null;
+  const fmtFoco = (v, u) => v == null ? "–" : u === "%" ? f.P(v, 1) : u === "pp" ? f.PP(v, 1) : u === "M" ? (v >= 0 ? "+" : "") + f.N(v, 2) + " M" : u === "d" ? f.N(v, 0) + " d" : f.N(v, 2) + (u === "x" ? "x" : "");
+
+  function renderPulsoBarra(P) {
+    const bar = $("#pulso-barra"); if (!bar || !P) return;
+    const dotTop = $("#pulso-dot-top");
+    if (dotTop) dotTop.className = "pulso-dot " + (P.estado_global || "ok");
+    const pil = P.pilares || {}, gob = P.gobernanza || {}, op = P.operacion || {};
+    const orden = ["Liquidez", "Rentabilidad", "Solvencia", "Riesgo"];
+    const itemsPil = orden.map(d => {
+      const p = pil[d]; if (!p) return "";
+      return `<button type="button" class="pulso-item" data-ir-dim="${esc(d)}" title="${esc(d)}: ${p.ok}/${p.total} en meta · ${esc(p.foco_lbl)}: ${fmtFoco(p.foco_val, p.foco_u)} (clic para abrir en Equilibrio)">
+        <span class="pulso-dot ${p.estado}"></span>
+        <span class="pi-dim">${esc(d)}</span>
+        <span class="pi-val">${fmtFoco(p.foco_val, p.foco_u)}</span>
+        <span class="pi-sub">${p.ok}/${p.total}</span>
+      </button>`;
+    }).join("");
+    const nDec = (gob.decisiones_aprobar || 0) + (gob.decisiones_dictamen || 0);
+    const estGob = gob.decisiones_aprobar > 0 ? "av" : "ok";
+    const cobGr = op.granos && op.granos.pct_cubierto != null ? ` · Granos ${f.P(op.granos.pct_cubierto, 0)} cub.` : "";
+    bar.innerHTML = `
+      <button type="button" class="pulso-item" id="pi-score" title="Índice de Equilibrio Corporativo ponderado (Liquidez, Rentabilidad, Solvencia y Riesgo). Clic para abrir el Radar en vivo.">
+        <span class="pulso-dot ${P.estado_global || "ok"}"></span>
+        <span class="pi-dim">Equilibrio</span>
+        <span class="pi-val">${P.score_global ?? "–"}/100</span>
+      </button>
+      <span class="pulso-sep"></span>
+      ${itemsPil}
+      <span class="pulso-sep"></span>
+      <a href="#/agentes" class="pulso-item" title="Gobernanza Corporativa (Escala DoA y Bandeja del Mellizo Digital)">
+        <span class="pulso-dot ${estGob}"></span>
+        <span class="pi-dim">Gobernanza DoA</span>
+        <span class="pi-val">${nDec ? nDec + " pend." : "Al día"}</span>
+        <span class="pi-sub">Cierre ${gob.cierre_ok || 0}/${gob.cierre_total || 0}</span>
+      </a>
+      <div class="pulso-der">
+        <span class="mut" style="white-space:nowrap;font-size:11px">ERP conectado · Corte <b>${esc(f.mes(P.cerrado) || P.cerrado || "")}</b>${cobGr}</span>
+        <a href="#/equilibrio" class="btn chico" style="min-height:24px;padding:1px 8px;font-size:11px">Simulador ⚖</a>
+      </div>`;
+    const bScore = $("#pi-score", bar); if (bScore) bScore.onclick = () => abrirRadar(true);
+    $$("[data-ir-dim]", bar).forEach(b => b.onclick = () => {
+      ctx.eqDim = b.dataset.irDim;
+      if (location.hash === "#/equilibrio") rutear(); else location.hash = "#/equilibrio";
+    });
+  }
+
+  function renderRadarDrawer(P) {
+    const dr = $("#radar-drawer"); if (!dr || !P) return;
+    const pil = P.pilares || {}, gob = P.gobernanza || {}, op = P.operacion || {}, crit = P.criticos || [];
+    const colEst = e => e === "ok" ? col("--good") : e === "av" ? col("--warning") : col("--critical");
+    dr.innerHTML = `
+      <div class="radar-cab">
+        <div>
+          <div class="migas">Monitoreo continuo conectado al ERP</div>
+          <h2 style="margin:2px 0 0;font-size:16px">Radar de Equilibrio, Riesgo y Gobernanza</h2>
+        </div>
+        <button class="btn chico" id="cerrar-radar">✕ Cerrar</button>
+      </div>
+      <div class="radar-cuerpo">
+        <div class="card" style="padding:12px 14px;background:var(--surface-2)">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div>
+              <div class="mut" style="font-size:11px;text-transform:uppercase;letter-spacing:.05em;font-weight:650">Índice de Equilibrio Corporativo</div>
+              <div style="font-size:24px;font-weight:750;font-variant-numeric:tabular-nums">${P.score_global}/100 <span class="chip ${P.estado_global}" style="vertical-align:middle">${P.estado_global === "ok" ? "En equilibrio" : P.estado_global === "av" ? "Tensión moderada" : "Desequilibrio activo"}</span></div>
+            </div>
+            <a href="#/equilibrio" class="btn pri chico" id="ir-eq-sim">Abrir Simulador</a>
+          </div>
+          <div class="nota" style="margin-top:4px">Balance en tiempo real entre Liquidez (caja), Rentabilidad (ROIC−WACC), Solvencia (estructura de fondeo) y Riesgo (crédito y granos).</div>
+        </div>
+
+        <div class="radar-pilares">
+          ${["Liquidez", "Rentabilidad", "Solvencia", "Riesgo"].map(d => {
+            const p = pil[d] || {};
+            return `<div class="radar-pilar" data-rdim="${esc(d)}">
+              <div class="rp-top"><span>${esc(d)}</span><span class="chip ${p.estado || "neu"}">${p.ok || 0}/${p.total || 0} meta</span></div>
+              <div class="rp-val">${fmtFoco(p.foco_val, p.foco_u)}</div>
+              <div class="rp-sub">${esc(p.foco_lbl || "")} · Meta ${fmtFoco(p.foco_meta, p.foco_u)}</div>
+              <div class="radar-barra-prog"><i style="width:${p.score || 0}%;background:${colEst(p.estado)}"></i></div>
+            </div>`;
+          }).join("")}
+        </div>
+
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+            <b style="font-size:12.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--text-2)">Desvíos críticos y Reglas de Gobernanza (DoA)</b>
+            <a href="#/causas" class="lnk" style="font-size:12px" id="ir-causas-r">Ver árbol causal →</a>
+          </div>
+          <div style="display:grid;gap:8px">
+            ${crit.length ? crit.slice(0, 6).map(c => `
+              <div style="padding:10px 12px;border-radius:9px;border:1px solid var(--line);background:var(--surface-2);font-size:12px">
+                <div style="display:flex;justify-content:space-between;gap:8px;align-items:center">
+                  <b><span class="pulso-dot ${c.estado}" style="margin-right:6px"></span>${esc(c.nombre)} (${esc(c.dim)})</b>
+                  <span style="font-variant-numeric:tabular-nums"><b>${fmtFoco(c.hoy, c.unidad)}</b> <span class="mut">vs ${c.sentido}${fmtFoco(c.meta, c.unidad)}</span></span>
+                </div>
+                ${c.gob && c.gob.puesto ? `<div class="t2" style="margin-top:4px"><b>Responsable:</b> ${esc(c.gob.puesto)} · <b>DoA:</b> ${esc(c.gob.doa)}</div>` : ""}
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;gap:8px">
+                  <span class="mut" style="font-size:11.5px">${esc((c.gob && c.gob.palanca) || "")}</span>
+                  ${c.gob && c.gob.vista ? `<a href="#/${esc(c.gob.vista)}" class="btn chico radar-nav-lnk" style="min-height:24px;padding:1px 8px;font-size:11px">${esc(c.gob.vista_lbl || "Ir")} →</a>` : ""}
+                </div>
+              </div>`).join("") : `<div class="aviso info">Los 18 indicadores están dentro de la meta del Directorio.</div>`}
+          </div>
+        </div>
+
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+            <b style="font-size:12.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--text-2)">Bandeja de Decisiones y Control Interno</b>
+            <a href="#/agentes" class="lnk radar-nav-lnk" style="font-size:12px">Ir a Bandeja (${(gob.decisiones_aprobar || 0) + (gob.decisiones_dictamen || 0)}) →</a>
+          </div>
+          ${(gob.propuestas_top || []).length ? `<div style="display:grid;gap:6px">${gob.propuestas_top.map(p => `
+            <a href="#/agentes" class="radar-nav-lnk" style="display:block;padding:8px 11px;border-radius:8px;border:1px solid var(--line);background:var(--surface-2);color:var(--text);text-decoration:none;font-size:12px">
+              <div style="display:flex;justify-content:space-between;gap:6px"><b>#${p.id} · ${esc(p.titulo)}</b><span class="chip ${p.estado === "para aprobar" ? "av" : "neu"}">${esc(p.estado)}</span></div>
+              <div class="mut" style="margin-top:2px">Propone: ${esc(p.puesto)} · Aprueba: <b>${esc(p.aprueba)}</b>${p.impacto_eva_usd ? ` · EVA +${f.M(p.impacto_eva_usd)} M` : ""}</div>
+            </a>`).join("")}</div>` : `<div class="mut" style="font-size:12px">No hay propuestas pendientes de firma en la Bandeja.</div>`}
+        </div>
+
+        <div style="padding:10px 12px;border-radius:9px;border:1px solid var(--line);background:var(--surface-2);font-size:12px;display:grid;gap:4px">
+          <b style="font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)">Módulos Operativos Conectados</b>
+          <div><b>Tesorería:</b> ${op.tesoreria && !op.tesoreria.error ? `Posición neta ${f.M(op.tesoreria.posicion_neta)} M · Brecha vs. mínima ${f.S(op.tesoreria.brecha_caja_minima)} M` : "Sin sincronizar"}</div>
+          <div><b>Bancos:</b> ${op.bancos && !op.bancos.error ? `Saldo ${f.M(op.bancos.saldo_bancos)} M · ${op.bancos.pendientes_conciliar || 0} partidas por conciliar` : "Sin sincronizar"}</div>
+          <div><b>Granos A3:</b> ${op.granos && !op.granos.error ? `Exposición neta ${f.M(op.granos.posicion_neta_usd)} M · Cobertura ${f.P(op.granos.pct_cubierto, 0)}` : "Sin sincronizar"}</div>
+          <div><b>Presupuesto por puesto:</b> ${gob.ppto_aprobados || 0}/${gob.ppto_total || 0} paquetes aprobados · <b>Cierre:</b> ${gob.cierre_ok || 0}/${gob.cierre_total || 0} controles OK</div>
+        </div>
+      </div>`;
+    const btnC = $("#cerrar-radar", dr); if (btnC) btnC.onclick = () => abrirRadar(false);
+    const btnSim = $("#ir-eq-sim", dr); if (btnSim) btnSim.onclick = () => abrirRadar(false);
+    $$(".radar-nav-lnk", dr).forEach(a => a.onclick = () => abrirRadar(false));
+    $$("[data-rdim]", dr).forEach(elP => elP.onclick = () => {
+      ctx.eqDim = elP.dataset.rdim;
+      abrirRadar(false);
+      if (location.hash === "#/equilibrio") rutear(); else location.hash = "#/equilibrio";
+    });
+  }
+
+  function abrirRadar(mostrar) {
+    const dr = $("#radar-drawer"); if (!dr) return;
+    const on = mostrar === undefined ? !dr.classList.contains("abierto") : !!mostrar;
+    dr.classList.toggle("abierto", on);
+    dr.setAttribute("aria-hidden", on ? "false" : "true");
+    if (on && pulsoDatos) renderRadarDrawer(pulsoDatos);
+  }
+
+  async function cargarPulso() {
+    try {
+      pulsoDatos = await api("/api/equilibrio/pulso");
+      renderPulsoBarra(pulsoDatos);
+      const dr = $("#radar-drawer");
+      if (dr && dr.classList.contains("abierto")) renderRadarDrawer(pulsoDatos);
+    } catch (e) { /* silencioso si el módulo no está disponible */ }
+  }
+
+  // ---------------------------------------------------------------- Paleta de Comandos (Ctrl+K)
+  function abrirCmd(mostrar) {
+    const m = $("#cmd-modal"); if (!m) return;
+    const on = mostrar === undefined ? !m.classList.contains("abierto") : !!mostrar;
+    m.classList.toggle("abierto", on);
+    m.setAttribute("aria-hidden", on ? "false" : "true");
+    if (!on) return;
+    const items = [
+      ...vistas.map(v => ({ t: v.titulo, sub: v.sub || "", g: v.grupo, fn: () => { location.hash = "#/" + v.id; } })),
+      { t: "Abrir Radar de Equilibrio y Gobernanza en Vivo", sub: "Monitoreo simultáneo de Liquidez, Rentabilidad, Solvencia, Riesgo y DoA", g: "Acción rápida", fn: () => abrirRadar(true) },
+      { t: "Simulador Interactivo de Equilibrio Financiero", sub: "Probar impacto simultáneo en Caja, EVA y Altman Z″", g: "Acción rápida", fn: () => { ctx.eqSim = true; location.hash = "#/equilibrio"; } },
+      { t: "Cambiar tema visual (Claro / Oscuro)", sub: "Alternar apariencia de la plataforma", g: "Acción rápida", fn: () => $("#tema").click() },
+    ];
+    m.innerHTML = `<div class="cmd-box" role="dialog" aria-label="Buscador rápido">
+      <input type="search" class="cmd-input" id="cmd-inp" placeholder="Buscar pantalla, indicador de equilibrio, riesgo o decisión de gobierno… (Esc para cerrar)">
+      <div class="cmd-lista" id="cmd-lista"></div>
+    </div>`;
+    const inp = $("#cmd-inp", m), lst = $("#cmd-lista", m);
+    let sel = 0, filtrados = items;
+    const pintar = () => {
+      const q = inp.value.trim().toLowerCase();
+      filtrados = !q ? items : items.filter(x => x.t.toLowerCase().includes(q) || x.g.toLowerCase().includes(q) || x.sub.toLowerCase().includes(q));
+      sel = Math.min(sel, Math.max(0, filtrados.length - 1));
+      lst.innerHTML = filtrados.length ? filtrados.map((x, i) => `<div class="cmd-item ${i === sel ? "activo" : ""}" data-i="${i}">
+        <div><b>${esc(x.t)}</b>${x.sub ? `<div class="mut" style="font-size:11.5px">${esc(x.sub)}</div>` : ""}</div>
+        <span class="ci-g">${esc(x.g)}</span>
+      </div>`).join("") : `<div class="vacio">Sin coincidencias</div>`;
+      $$(".cmd-item", lst).forEach(elI => elI.onclick = () => { const it = filtrados[+elI.dataset.i]; abrirCmd(false); if (it) it.fn(); });
+    };
+    inp.oninput = () => { sel = 0; pintar(); };
+    inp.onkeydown = ev => {
+      if (ev.key === "ArrowDown") { ev.preventDefault(); sel = Math.min(sel + 1, filtrados.length - 1); pintar(); }
+      else if (ev.key === "ArrowUp") { ev.preventDefault(); sel = Math.max(sel - 1, 0); pintar(); }
+      else if (ev.key === "Enter" && filtrados[sel]) { ev.preventDefault(); const it = filtrados[sel]; abrirCmd(false); it.fn(); }
+      else if (ev.key === "Escape") { ev.preventDefault(); abrirCmd(false); }
+    };
+    m.onclick = ev => { if (ev.target === m) abrirCmd(false); };
+    pintar();
+    setTimeout(() => inp.focus(), 20);
+  }
+
   const filtrosDisponibles = {};   // id -> fn(ctx) => Element (los registra cada módulo; p. ej. version, entidad, escenario, mes)
   function filtro(id, fn) { filtrosDisponibles[id] = fn; }
   let rutaActual = null, renderToken = 0;
@@ -299,6 +567,7 @@
     const id = location.hash.slice(2) || (vistas[0] && vistas[0].id);
     const v = vistas.find(x => x.id === id) || vistas[0]; if (!v) return;
     rutaActual = v; menu();
+    const mg = $("#migas"); if (mg) mg.textContent = v.grupo || "Gobernanza corporativa";
     $("#titulo").textContent = v.titulo; $("#subtitulo").textContent = v.sub || "";
     const fl = $("#filtros"); fl.innerHTML = "";
     (v.filtros || []).forEach(k => { const fn = filtrosDisponibles[k]; if (fn) { const e = fn(ctx); if (e) fl.append(e); } });
@@ -328,6 +597,7 @@
       btn.disabled = false; btn.textContent = "Actualizar todo";
       const err = s.pasos.filter(p => p.estado === "error");
       toast(err.length ? "Terminó con errores: " + err.map(p => p.nombre + " (" + p.error + ")").join(" · ") : "Listo: todo actualizado desde el ERP.", 9000);
+      cargarPulso();
       rutear();
     };
     setTimeout(seguir, 3000);
@@ -335,15 +605,34 @@
   function iniciar() {
     window.addEventListener("hashchange", rutear);
     if (puede("actualizar", "C")) {
-      const b = el(`<button class="btn chico" id="actTodo" title="Relee el ERP para todos los módulos (5 a 10 minutos)">Actualizar todo</button>`);
+      const b = el(`<button class="btn chico" id="actTodo" title="Relee el ERP para todos los módulos (5 a 10 minutos)">↻ Sincronizar ERP</button>`);
       b.onclick = () => actualizarTodo(b); $("#tema").before(b);
       api("/api/actualizar-todo").then(s => { if (s.corriendo) { b.disabled = true; b.textContent = "Actualizando…"; setTimeout(() => actualizarTodo(b), 10); } }).catch(() => { });
     }
     $("#tema").onclick = () => { const r = document.documentElement, d = r.dataset.theme === "dark" || (!r.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches); r.dataset.theme = d ? "light" : "dark"; try { localStorage.setItem("desab.tema", r.dataset.theme); } catch (e) { } rutear(); };
     try { const t = localStorage.getItem("desab.tema"); if (t) document.documentElement.dataset.theme = t; } catch (e) { }
     $("#hamb").onclick = () => document.querySelector(".app").classList.toggle("menu");
+    const btnCol = $("#colapsar-nav");
+    if (btnCol) {
+      try { if (localStorage.getItem("desab.navCol") === "1") $(".app").classList.add("nav-colapsado"); } catch (e) { }
+      btnCol.onclick = () => {
+        const c = $(".app").classList.toggle("nav-colapsado");
+        btnCol.textContent = c ? "⇥" : "⇤";
+        try { localStorage.setItem("desab.navCol", c ? "1" : "0"); } catch (e) { }
+        setTimeout(() => charts.forEach(ch => { try { ch.resize(); } catch (e) { } }), 210);
+      };
+    }
+    const btnRadar = $("#btn-radar"); if (btnRadar) btnRadar.onclick = () => abrirRadar();
+    const btnCmd = $("#btn-cmd"); if (btnCmd) btnCmd.onclick = () => abrirCmd(true);
+    window.addEventListener("keydown", ev => {
+      if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === "k") { ev.preventDefault(); abrirCmd(); }
+      else if (ev.altKey && ev.key.toLowerCase() === "m" && btnCol) { ev.preventDefault(); btnCol.click(); }
+      else if (ev.key === "/" && !["INPUT", "TEXTAREA", "SELECT"].includes(( document.activeElement || {} ).tagName)) { ev.preventDefault(); abrirCmd(true); }
+    });
+    cargarPulso();
+    setInterval(cargarPulso, 60000);
     rutear();
   }
-  window.UI = { yo, puede, $, $$, api, toast, el, card, grafDiv, kpis, tabla, seg, pestanas, f, cls, esc, col, serie, ctx, setCtx, vista, filtro, selectFiltro, iniciar, rutear, montar, onCtx: fn => oyentes.push(fn), icono };
+  window.UI = { yo, puede, $, $$, api, toast, el, card, grafDiv, kpis, tabla, seg, pestanas, f, cls, esc, col, serie, ctx, setCtx, vista, filtro, selectFiltro, iniciar, rutear, montar, cargarPulso, abrirRadar, abrirCmd, onCtx: fn => oyentes.push(fn), icono };
   window.G = G;
 })();

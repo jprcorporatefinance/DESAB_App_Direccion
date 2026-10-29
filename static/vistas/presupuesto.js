@@ -43,6 +43,31 @@
       { n: "Impuesto", v: t("Impuesto a las ganancias") }, { n: "Resultado neto", v: t("Resultado neto"), total: true }];
   }
   UI.cascadaResultado = cascadaResultado;
+  // de la venta al EBIT, cada escalón con su % de la venta (la cascada del resumen y de la apertura de un mes)
+  function cascadaVenta(E, j) {
+    const t = k => j == null ? suma(E[k]) : (E[k][j] || 0), V = t("Ventas") || 1, pc = v => " · " + f.P(Math.abs(v) / V, 1) + " de la venta";
+    const sue = t("Sueldos y cargas"), fij = t("Gastos: fijo") - sue;
+    return [{ n: "Venta", v: t("Ventas"), total: true, nota: "Venta presupuestada del período: el 100 %" },
+      { n: "Costo de ventas", v: t("Costo de ventas"), nota: "Lo que cuesta la mercadería vendida" + pc(t("Costo de ventas")) },
+      { n: "Margen bruto", v: t("Margen bruto"), total: true, nota: "Venta − costo" + pc(t("Margen bruto")) },
+      { n: "Bonificaciones y recuperos", v: t("Bonificaciones y recuperos") + t("Otros ingresos operativos"), partes: [{ n: "Bonificaciones y recuperos", v: t("Bonificaciones y recuperos") }, { n: "Otros ingresos operativos", v: t("Otros ingresos operativos") }],
+        nota: "Bonificaciones que liquidan los proveedores (en bloque: julio revierte, junio y feb–mar suman) y recuperos" + pc(t("Bonificaciones y recuperos") + t("Otros ingresos operativos")) },
+      { n: "Sueldos y cargas", v: sue, nota: "Dotación × costo por persona × 13 sueldos" + pc(sue) },
+      { n: "Gastos fijos", v: fij, nota: "Alquileres, honorarios, servicios: no se mueven con la venta" + pc(fij) },
+      { n: "Semifijos y no recurrentes", v: t("Gastos: semifijo y no recurrente"), nota: "Escalones que cambian con el nivel de actividad" + pc(t("Gastos: semifijo y no recurrente")) },
+      { n: "Gastos variables", v: t("Gastos: variable"), nota: "Fletes, comisiones, impuestos sobre la venta: se mueven con la venta" + pc(t("Gastos: variable")) },
+      { n: "Amortizaciones", v: t("Amortizaciones"), nota: "Desgaste de los bienes de uso" + pc(t("Amortizaciones")) },
+      { n: "EBIT", v: t("EBIT"), total: true, nota: "Resultado operativo" + pc(t("EBIT")) }].map(p => ({ ...p, pct: p.v / V }));
+  }
+  UI.cascadaVenta = cascadaVenta;
+  // por qué un mes da lo que da: los dos o tres rubros que más lo mueven
+  function porQueMes(E, j) {
+    const V = E.Ventas[j] || 1, b = E["Bonificaciones y recuperos"][j], mb = E["Margen bruto"][j], es_ = E.Estructura[j], eb = E.EBIT[j];
+    let t = `Venta ${f.M(E.Ventas[j])} M · margen bruto ${f.M(mb)} M (${f.P(mb / V)}) · bonificaciones y recuperos ${f.M(b)} M · estructura ${f.M(es_)} M (${f.P(-es_ / V)}) → EBIT ${f.M(eb)} M.`;
+    if (b < -0.3 * Math.abs(mb)) t += " El mes cae por la reversión de bonificaciones que los proveedores liquidan en julio (calendario real), no por gastos.";
+    else if (eb < 0 && mb < -es_) t += " La venta del mes no alcanza: el margen bruto no cubre la estructura fija (mes de baja estacional).";
+    return t;
+  }
   function limites(c) {
     const filas = []; (c.mc && c.mc.limites || []).forEach(l => filas.push({ t: l.txt, v: fmtU(l.valor, l.unidad), tope: l.sentido + " " + fmtU(l.limite, l.unidad), e: l.dentro }));
     c.operativos.forEach(l => { const vs = l.valores, peor = l.sentido === ">=" ? Math.min(...vs) : Math.max(...vs); filas.push({ t: l.txt, v: "peor mes " + fmtU(peor, l.unidad), tope: l.sentido + " " + fmtU(l.limite, l.unidad), e: !l.meses_fuera.length, n: l.meses_fuera.length }); });
@@ -64,15 +89,16 @@
         { l: "Deuda bancaria máxima", v: f.M(r.deuda_max) + " M", s: "en " + f.mes(r.mes_deuda_max) },
         { l: "Dotación", v: f.N(r.dotacion), s: "personas (estimada)" }]);
       const f1 = el('<div class="fila f2"></div>');
-      const cg = card("Del margen al resultado", "Cascada del año en millones de USD: pasá el mouse para ver la composición de cada escalón", grafDiv("alto"));
+      const cg = card("De la venta al EBIT", "Cascada del año en millones de USD, cada escalón con su % de la venta. Tocá un escalón para abrirlo.", grafDiv("alto"));
       const cm = card("Venta mes a mes", "Millones de USD · la estacionalidad de la campaña", grafDiv("alto")); f1.append(cg, cm); root.append(f1);
-      G.cascada($(".graf", cg), cascadaResultado(E), { alClic: (i, p) => UI.drill.escalon(p.n, { fuente: "ppto" }) });
+      const pv = cascadaVenta(E), mxv = Math.max(...pv.filter(x => !["Venta", "Costo de ventas"].includes(x.n)).map(x => Math.abs(x.v))) * 2.2;
+      G.cascada($(".graf", cg), pv, { corte: Math.abs(pv[0].v) > 3 * mxv ? mxv : null, extra: { xAxis: { axisLabel: { rotate: 0, interval: 0, width: 66, overflow: "break", fontSize: 10.5, lineHeight: 12 } } }, etiqueta: p => `${f.M(p.v, 1)} · ${f.P(Math.abs(p.pct), 1)}`, alClic: (i, p) => UI.drill.escalon(p.n === "Venta" ? "Ventas" : p.n, { fuente: "ppto" }) });
       G.barras($(".graf", cm), { alClic: j => UI.drill.abrir({ grupos: ["Ventas"], fuente: "ppto", desde: c.meses[j], hasta: c.meses[j], titulo: "Venta de " + f.mes(c.meses[j]) }), cats: ms, series: [{ n: "Venta", d: E.Ventas, slot: 0 }], nota: j => `Margen bruto ${f.M(E["Margen bruto"][j])} M (${f.P(E["Margen bruto"][j] / E.Ventas[j])}) · estructura ${f.M(-E["Estructura total"][j])} M` });
       const f2 = el('<div class="fila f3"></div>');
-      const ce = card("EBIT mes a mes", "Millones de USD: los meses de baja venta no cubren la estructura", grafDiv());
+      const ce = card("EBIT mes a mes", "Millones de USD. Pasá el mouse para ver por qué; tocá un mes para ver su composición de la venta al EBIT", grafDiv());
       const cc = card("Caja y deuda bancaria", "Cierre de cada mes: la deuda se toma para sostener la caja mínima", grafDiv());
       const cl = card("Límites del año", "Apetito de riesgo y límites operativos", limites(c)); f2.append(ce, cc, cl); root.append(f2);
-      G.barras($(".graf", ce), { alClic: j => UI.drill.abrir({ grupos: ["Ventas", "Costo de ventas", "Bonificaciones de proveedores", "Recuperos y servicios", "Otros ingresos operativos", "Sueldos y cargas", "Gastos fijos", "Gastos semifijos y no recurrentes", "Gastos variables", "Amortizaciones"], fuente: "ppto", desde: c.meses[j], hasta: c.meses[j], titulo: "Resultado de " + f.mes(c.meses[j]) }), cats: ms, series: [{ n: "EBIT", d: E.EBIT, colores: E.EBIT.map(v => v >= 0 ? col("--s3") : col("--s8")) }], nota: j => `Venta ${f.M(E.Ventas[j])} M · margen ${f.M(E["Margen bruto"][j])} M · estructura ${f.M(-E["Estructura total"][j])} M` });
+      G.barras($(".graf", ce), { alClic: j => UI.drill.abrir({ grupos: ["Ventas", "Costo de ventas", "Bonificaciones de proveedores", "Recuperos y servicios", "Otros ingresos operativos", "Sueldos y cargas", "Gastos fijos", "Gastos semifijos y no recurrentes", "Gastos variables", "Amortizaciones"], por: "grupo", fuente: "ppto", desde: c.meses[j], hasta: c.meses[j], titulo: "EBIT de " + f.mes(c.meses[j]) + ": de la venta al resultado" }), cats: ms, series: [{ n: "EBIT", d: E.EBIT, colores: E.EBIT.map(v => v >= 0 ? col("--s3") : col("--s8")) }], nota: j => porQueMes(E, j) });
       G.lineas($(".graf", cc), { x: ms, series: [{ n: "Caja", d: B.Disponibilidades, slot: 3 }, { n: "Deuda bancaria", d: B["Deudas financieras"], slot: 7, area: true }] });
       if (c.valor_palancas) root.append(card("Valor de cada palanca en el año", "Cada palanca sola, desde el primer mes que se puede decidir hoy (miles de USD)", (() => { const d = grafDiv(); setTimeout(() => G.barras(d, { cats: c.valor_palancas.map(p => p.nombre), series: [{ n: "Δ EVA del año", d: c.valor_palancas.map(p => p.d_eva), colores: c.valor_palancas.map(p => p.d_eva >= 0 ? col("--s3") : col("--s8")) }], horizontal: true, unidad: "K", nota: j => { const p = c.valor_palancas[j]; return `Desde ${f.mes(p.desde)} · plazo ${p.plazo_meses} meses · P(EVA>0) ${f.PP(p.d_p_eva_pos)} · deuda P90 ${f.K(p.d_deuda_p90)} mil. ${p.fuente}`; } }), 0); return d; })()));
     } });

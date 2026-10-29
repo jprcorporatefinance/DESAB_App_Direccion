@@ -33,7 +33,7 @@ if (-not $SoloZip) {
 
 New-Item -ItemType Directory -Force dist | Out-Null
 $zip = "dist\desab-gestion-$Version.zip"
-git archive --format=zip --prefix=desab-gestion/ -o $zip HEAD     # sólo lo versionado: nunca viaja el .env ni los datos
+git -c core.autocrlf=false archive --format=zip --prefix=desab-gestion/ -o $zip HEAD     # sólo lo versionado: nunca viaja el .env ni los datos
 $h = (Get-FileHash $zip -Algorithm SHA256).Hash
 Set-Content "$zip.sha256" "$h  desab-gestion-$Version.zip"
 Write-Host "Zip para Desab: $zip"

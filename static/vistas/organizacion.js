@@ -125,6 +125,10 @@
               .map(x => ({ ...x, u: x.v / (R.tc || 1) })), { tot: x => /Neto|todo concepto|Costo total/.test(x.c) })));
         } catch (e) { }
       }
+      if (B.E.yo.ve_rem && !p.vacante) {
+        const fb = el(`<div class="card" style="margin-top:12px"><div class="cab"><div><h2>Indemnización y FAL</h2><p class="nota">Despido sin causa a la fecha, cuándo entra en el Fondo de Asistencia Laboral y la readecuación propuesta. Confidencial.</p></div></div><div class="cuerpo"></div></div>`);
+        v.querySelector("#og-rem").after(fb); fichaFal(fb.querySelector(".cuerpo"), id, () => { v.cerrar(); ficha(id); }).catch(() => fb.remove());
+      }
       if (B.E.yo.edita_org) { const b = el(`<button class="btn">Editar posición</button>`); b.onclick = () => { v.cerrar(); editar(p, B); }; v.querySelector("#og-ed").append(b); }
     } catch (e) { v.innerHTML = `<div class="aviso err">${esc(e.message)}</div>`; }
   }
@@ -146,10 +150,11 @@
         <label>Usuario de la plataforma<input class="c" name="usuario" value="${esc(p.usuario || "")}"></label>
         <label>Nota<input class="c" name="nota" value="${esc(p.nota || "")}"></label>
         <label style="flex-direction:row;align-items:center;gap:6px"><input type="checkbox" name="vacante" ${p.vacante ? "checked" : ""}> Es una vacante</label>
+        ${nuevo ? `<label style="grid-column:1/-1">Excepción al límite de costo laboral del sector (sólo si la Dirección la autorizó: fundamento)<input class="c" name="excepcion_tope" placeholder="Ej.: reemplazo de una baja, aprobado por Dirección el 12/11/2026"></label>` : ""}
       </div><div style="display:flex;gap:8px;margin-top:14px"><button class="btn pri" id="g">Guardar</button>${nuevo ? "" : '<button class="btn" id="b">Dar de baja</button>'}</div>
       <p class="t2" style="margin-top:10px">Los cambios quedan en el historial con tu usuario. Al dar de baja, su equipo pasa a reportar a su jefe.</p>`;
     const val = () => { const o = {}; v.querySelectorAll("[name]").forEach(i => o[i.name] = i.type === "checkbox" ? (i.checked ? 1 : 0) : i.value.trim()); return o; };
-    v.querySelector("#g").onclick = async () => { try { await api("/api/organizacion/persona", { method: "POST", body: { ...val(), id: nuevo ? undefined : p.id, reporta_a: val().reporta_a || null, centro: val().centro || null } }); limpiar(); v.cerrar(); toast("Guardado."); UI.rutear(); } catch (e) { toast(e.message); } };
+    v.querySelector("#g").onclick = async () => { try { await api("/api/organizacion/persona", { method: "POST", body: { ...val(), id: nuevo ? undefined : p.id, reporta_a: val().reporta_a || null, centro: val().centro || null } }); limpiar(); v.cerrar(); toast("Guardado."); UI.rutear(); } catch (e) { toast(e.message, 10000); } };
     const bb = v.querySelector("#b"); if (bb) bb.onclick = async () => { if (!confirm(`¿Dar de baja a ${p.nombre}?`)) return; try { await api("/api/organizacion/persona", { method: "POST", body: { id: p.id, accion: "baja" } }); limpiar(); v.cerrar(); toast("Baja registrada."); UI.rutear(); } catch (e) { toast(e.message); } };
   }
 
@@ -587,4 +592,150 @@
         return d;
       }
     } });
+
+  // ================================================================ FAL Y ESTRUCTURA (meta de costo laboral)
+  const ACC_CHIP = { mantener: "neu", reforzar: "ok", reubicar: "av", centralizar: "av", no_reponer: "av", retiro_fal: "no" };
+  const accTxt = { mantener: "Mantener", reforzar: "Reforzar", reubicar: "Reubicar", centralizar: "Centralizar", no_reponer: "No reponer", retiro_fal: "Retiro con FAL" };
+  const M$ = x => x == null ? "–" : "$ " + f.N(x / 1e6, Math.abs(x) >= 1e8 ? 0 : 1) + " M";
+  const antig = a => a == null ? "–" : (a < 1 ? f.N(a * 12, 0) + " meses" : f.N(a, 1) + " años");
+  async function datoFal(nuevo) { return dato("/api/remuneraciones/fal", nuevo); }
+
+  // ficha FAL de una persona: indemnización, cuándo entra en el FAL, simulador de fecha y decisión
+  async function fichaFal(box, id, alCambiar) {
+    const D = await datoFal(); const x = D.personas.find(p => p.id === id); if (!x) { box.innerHTML = '<span class="mut">Sin datos de remuneración para esta persona.</span>'; return; }
+    const ed = D.edita; const disp = D.disponible;
+    const tbl = i => `<table class="t"><tbody>
+      <tr><td>Mejor remuneración mensual (a la fecha)</td><td>${M$(i.rem)}</td></tr>
+      <tr><td>Antigüedad (art. 245): ${i.en_prueba ? "en período de prueba" : `${i.anios} ${i.anios === 1 ? "año" : "años"} computables`}${i.tope_aplicado ? " · con tope del convenio" : ""}</td><td>${M$(i.art245)}</td></tr>
+      <tr><td>Preaviso (${i.en_prueba ? "15 días" : i.anios_enteros < 5 ? "1 mes" : "2 meses"}) + SAC</td><td>${M$(i.preaviso + i.sac_preaviso)}</td></tr>
+      <tr><td>Integración del mes + SAC</td><td>${M$(i.integracion + i.sac_integracion)}</td></tr>
+      <tr class="tot"><td>Lo que puede pagar el FAL</td><td>${M$(i.fal_cubre)}</td></tr>
+      <tr><td class="mut">Liquidación final, no la cubre el FAL (vacaciones ${i.dias_vac} días y SAC proporcional)</td><td class="mut">${M$(i.liq_final)}</td></tr>
+      <tr class="tot"><td>Total a pagar</td><td>${M$(i.total)}</td></tr>
+      <tr><td class="mut">En sueldos de hoy · en USD al TC de ${f.mes(D.mes)}</td><td class="mut">${M$(i.total / i.deflactor)} · ${f.usd(i.total / i.deflactor / D.tc)}</td></tr></tbody></table>`;
+    box.innerHTML = `<div class="bl">
+      <div class="bx"><h4>Antigüedad y remuneración</h4>
+        <div>Ingreso: <b>${f.fecha(x.alta)}</b> ${x.alta_supuesta ? '<span class="chip av">supuesto: falta la fecha real</span>' : ""} · ${antig(x.antig_anios)}</div>
+        <div>Mejor remuneración: <b>${M$(x.rem)}</b> por mes ${x.rem_editada ? '<span class="chip ok">cargada por RRHH</span>' : `<span class="chip neu">${x.fuente === "real" ? "liquidación real" : "estimada por centro de costo"}</span>`}</div>
+        ${ed ? `<div class="og-form" style="margin-top:8px"><label>Fecha de ingreso<input class="c" type="date" id="fa-alta" value="${x.alta_supuesta ? "" : x.alta}"></label><label>Mejor remuneración mensual ($)<input class="c" id="fa-rem" value="${x.rem_editada ? Math.round(x.rem) : ""}" placeholder="${Math.round(x.rem)}"></label></div><button class="btn chico" id="fa-g1" style="margin-top:6px">Guardar</button>` : ""}
+        <h4 style="margin-top:12px">¿Entra en el FAL?</h4>
+        <div>${x.fal.entra ? `<span class="chip ok">Sí, desde el ${f.fecha(x.fal.desde)}</span>` : `<span class="chip av">Desde el ${f.fecha(x.fal.desde)}</span>`}</div>
+        <div class="mut" style="margin-top:4px">El fondo se puede usar después de 6 meses de aportes (${f.fecha(disp)}) y sólo para trabajadores registrados con 12 meses o más de antigüedad al egreso. DESAB no está obligada a usarlo; si no alcanza, completa con fondos propios.</div></div>
+      <div class="bx"><h4>Indemnización hoy (egreso ${f.fecha(x.indem_hoy.egreso)})</h4>${tbl(x.indem_hoy)}</div>
+      <div class="bx"><h4>Simular otra fecha de egreso</h4><input class="c" type="date" id="fa-eg" value="${x.fecha_egreso || x.indem_fal.egreso}"> <button class="btn chico" id="fa-sim">Calcular</button><div id="fa-res" style="margin-top:8px"></div></div>
+      <div class="bx"><h4>Readecuación propuesta</h4><div><span class="chip ${ACC_CHIP[x.accion_propuesta]}">${accTxt[x.accion_propuesta]}</span> ${esc(x.porque)}</div>
+        ${x.decidido ? `<div style="margin-top:6px">Decidido: <span class="chip ${ACC_CHIP[x.accion]}">${accTxt[x.accion]}</span> · ${esc(D.etapas_txt[x.etapa] || "sin etapa")}${x.fecha_egreso ? " · egreso " + f.fecha(x.fecha_egreso) : ""}${x.nota ? `<div class="mut">${esc(x.nota)}</div>` : ""}</div>` : ""}
+        ${ed ? `<div class="og-form" style="margin-top:8px"><label>Acción<select class="c" id="fa-ac">${Object.entries(D.acciones_txt).map(([k, t]) => `<option value="${k}" ${k === x.accion ? "selected" : ""}>${esc(t)}</option>`).join("")}</select></label>
+          <label>Etapa<select class="c" id="fa-et"><option value="0">—</option>${Object.entries(D.etapas_txt).map(([k, t]) => `<option value="${k}" ${+k === x.etapa ? "selected" : ""}>${esc(t)}</option>`).join("")}</select></label>
+          <label>Fecha de egreso (retiro)<input class="c" type="date" id="fa-fe" value="${x.fecha_egreso || ""}"></label></div>
+          <textarea id="fa-nt" rows="2" style="width:100%;margin-top:6px" placeholder="Fundamento (obligatorio para un retiro con el FAL)">${esc(x.nota || "")}</textarea><button class="btn chico pri" id="fa-g2" style="margin-top:6px">Guardar decisión</button>` : ""}</div></div>`;
+    const sim = async () => { const r = box.querySelector("#fa-res"); r.innerHTML = '<span class="mut">Calculando…</span>';
+      try { const S = await api(`/api/remuneraciones/fal/simular?id=${encodeURIComponent(id)}&egreso=${box.querySelector("#fa-eg").value}`);
+        r.innerHTML = `<div style="margin-bottom:6px">${S.fal.entra ? '<span class="chip ok">Entra en el FAL</span>' : `<span class="chip av">${esc(S.fal.motivo)}</span>`} · saldo proyectado del FAL a esa fecha <b>${M$(S.saldo_fal)}</b>${S.fal.entra ? ` · cubre ${f.P(Math.min(1, S.saldo_fal / S.indem.fal_cubre), 0)} si se usa sólo para esta persona` : ""}</div>${tbl(S.indem)}`; } catch (e) { r.innerHTML = `<div class="aviso err">${esc(e.message)}</div>`; } };
+    box.querySelector("#fa-sim").onclick = sim; sim();
+    const g1 = box.querySelector("#fa-g1"); if (g1) g1.onclick = async () => { try { const rem = box.querySelector("#fa-rem").value.replace(/\./g, "").replace(",", ".");
+      await api("/api/remuneraciones/fal/persona", { method: "POST", body: { id, alta: box.querySelector("#fa-alta").value, mejor_rem: rem ? +rem : "" } }); toast("Guardado."); limpiar(); alCambiar && alCambiar(); } catch (e) { toast(e.message); } };
+    const g2 = box.querySelector("#fa-g2"); if (g2) g2.onclick = async () => { try {
+      await api("/api/remuneraciones/fal/persona", { method: "POST", body: { id, accion: box.querySelector("#fa-ac").value, etapa: +box.querySelector("#fa-et").value || "", fecha_egreso: box.querySelector("#fa-fe").value, nota: box.querySelector("#fa-nt").value } }); toast("Decisión guardada."); limpiar(); alCambiar && alCambiar(); } catch (e) { toast(e.message); } };
+  }
+  function ventanaFal(id, nombre, alCambiar) {
+    const v = ventana("min(1100px,96vw)"); v.classList.add("og-ficha"); v.innerHTML = `<h3>${esc(nombre)}</h3><div class="sub">Indemnización, Fondo de Asistencia Laboral y readecuación</div><div id="fb"></div>`;
+    fichaFal(v.querySelector("#fb"), id, () => { v.cerrar(); alCambiar && alCambiar(); });
+  }
+
+  UI.vista({ id: "org-fal", grupo: "Organización", modulo: "remuneraciones", titulo: "FAL y estructura", sub: "Indemnización de cada persona, cuándo entra en el Fondo de Asistencia Laboral, límite de costo laboral por sector y plan por etapas hacia la meta", icono: "regla", filtros: [], chip: ["no", "confidencial"],
+    render: async root => {
+      const D = await datoFal(true); const T = D.totales; const P = D.params; const meta = P.meta.v; const baseV = P.base.v === "venta";
+      const st_ = UI.ctx.datos.fal || (UI.ctx.datos.fal = { sec: null, q: "" });
+      const E = D.etapas; const e3 = E[E.length - 1];
+      root.append(el(`<div class="aviso ${T.ratio_margen > meta * 1.5 ? "" : "info"}"><b>Hoy el costo laboral es ${f.P(baseV ? T.ratio_venta : T.ratio_margen)} ${baseV ? "de la venta" : "del margen bruto"}; la meta es ${f.P(meta, 0)}.</b>
+        Con el plan propuesto (sin despidos: centralizar, reubicar, no reponer y las tres palancas de margen de «Causas y soluciones») llega a <b>${f.P(e3.ratio)}</b> al cierre de la etapa 3.
+        ${e3.ratio > meta ? ` Para el ${f.P(meta, 0)} faltan <b>${f.usd(e3.brecha_usd)} USD por año</b>: ${baseV ? "" : `con la estructura protegida, el margen bruto tendría que llegar a <b>${f.usd(e3.margen_necesario)}</b> (hoy ${f.usd(T.margen)})`}. Recortar esa diferencia en personas resentiría el servicio: la meta se alcanza sobre todo por margen, y la estructura acompaña con el límite por sector.` : ""}
+        ${T.altas_faltantes ? `<br><span class="chip av">${T.altas_faltantes} de ${T.personas} personas sin fecha de ingreso</span> se calculan con ${P.antig_supuesta.v} años supuestos hasta que RRHH las cargue (abajo, «Cargar fechas de ingreso»).` : ""}
+        ${D.reales < T.personas ? ` Las remuneraciones de ${T.personas - D.reales} personas son estimadas por centro de costo (${f.mes(D.mes)}).` : ""}</div>`));
+      root.insertAdjacentHTML("beforeend", kpis([
+        { l: `Costo laboral ÷ ${baseV ? "venta" : "margen bruto"}`, v: f.P(baseV ? T.ratio_venta : T.ratio_margen), s: `${f.usd(T.costo_usd)} USD/año sobre ${f.usd(baseV ? T.ventas : T.margen)} · meta ${f.P(meta, 0)}`, tono: "neg" },
+        { l: "Costo laboral máximo con la meta", v: f.usd(T.limite_cia), s: `exceso hoy ${f.usd(T.costo_usd - T.limite_cia)} USD/año` },
+        { l: "Con el plan (etapa 3)", v: f.P(e3.ratio), s: `ahorro ${f.usd(e3.ahorro)} + margen ${f.usd(e3.palancas)} USD/año`, tono: e3.ratio <= meta ? "pos" : "av" },
+        { l: "Indemnizaciones si todos se fueran hoy", v: f.usd(T.pasivo_indem_hoy_usd), s: `USD · ${M$(T.pasivo_indem_hoy_ars)} · pasivo contingente` },
+        { l: "Aporte mensual al FAL", v: M$(T.aporte_mes), s: `${f.P(P.alicuota.v)} de la masa SIPA · sale del F.931, no es costo nuevo` },
+        { l: `FAL disponible desde ${f.fecha(D.disponible)}`, v: M$(T.saldo_disponible), s: `a 12 meses ${M$(T.saldo_12m)} · cubre ${f.P(T.cobertura_disponible)} del pasivo elegible` }]));
+      // ---------------- organigrama por sector con indemnización
+      const secs = D.sectores.filter(s => !s.madre || s.personas);
+      const porEnt = {}; D.personas.forEach(x => (porEnt[x.entidad] = porEnt[x.entidad] || []).push(x));
+      const barra = el(`<div class="og-xb"><input class="c" placeholder="Buscar persona, puesto o sector…" style="min-width:280px" value="${esc(st_.q)}"><div class="og-xc"></div></div>`);
+      barra.querySelector(".og-xc").append(seg([["todos", "Todos"], ["fal", "Entran al FAL"], ["cambio", "Con readecuación"], ["exceso", "Sectores que pasan el límite"]], st_.filtro || "todos", v => { st_.filtro = v; pintar(); }));
+      const grid = el(`<div class="og-grid" style="padding:0"></div>`);
+      const pintar = () => {
+        grid.innerHTML = ""; const qq = (st_.q || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+        const ok = x => (!qq || [x.nombre, x.puesto, x.entidad, x.sector].join(" ").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().includes(qq))
+          && (st_.filtro !== "fal" || x.fal.entra) && (st_.filtro !== "cambio" || x.accion !== "mantener");
+        secs.slice().sort((a, b) => (b.exceso_usd || 0) - (a.exceso_usd || 0)).forEach(s => {
+          const ps = (porEnt[s.entidad] || []).filter(ok); if (!ps.length || (st_.filtro === "exceso" && !((s.exceso_usd ?? 0) > 0))) return;
+          const lim = s.madre ? (D.sectores.find(y => y.entidad === s.madre) || s) : s; const uso = lim.limite_usd ? lim.costo_usd / lim.limite_usd : null;
+          const b = el(`<div class="og-ger"><div class="h" style="justify-content:space-between"><div><b>${esc(s.entidad)}</b>${s.madre ? ` <span class="mut">(dentro de ${esc(s.madre)})</span>` : ""}<div class="mut" style="font-size:11.5px">${s.personas} personas · ${f.usd(s.costo_usd)} USD/año${s.venta_por_empleado ? ` · venta/empleado ${f.usd(s.venta_por_empleado)}` : ""}</div></div>
+            ${uso != null ? `<span class="chip ${uso > 1 ? "no" : "ok"}" title="Costo laboral contra el límite del sector">${f.P(uso, 0)} del límite</span>` : ""}</div>
+            ${uso != null ? `<div class="og-bar"><i style="width:${Math.min(100, Math.round(100 / Math.max(1, uso)))}%;background:var(--s3)"></i></div>` : ""}<div class="ps" style="margin-top:6px"></div></div>`);
+          const L = b.querySelector(".ps");
+          ps.sort((a, c) => a.nivel - c.nivel || a.nombre.localeCompare(c.nombre, "es")).forEach(x => {
+            const r = el(`<div class="og-p">${av(x)}<div style="flex:1"><div class="nm">${esc(x.nombre)}</div><div class="pu">${esc(x.puesto)} · ${antig(x.antig_anios)}${x.alta_supuesta ? "*" : ""}</div></div>
+              <div style="text-align:right;font-size:11.5px"><div><b>${M$(x.indem_hoy.total)}</b></div><div>${x.fal.entra ? '<span class="chip ok">FAL</span>' : '<span class="chip neu">FAL ' + f.fecha(x.fal.desde).slice(3) + "</span>"} ${x.accion !== "mantener" ? `<span class="chip ${ACC_CHIP[x.accion]}">${accTxt[x.accion]}</span>` : ""}</div></div></div>`);
+            r.onclick = () => ventanaFal(x.id, x.nombre, () => UI.rutear()); L.append(r);
+          });
+          grid.append(b);
+        });
+        if (!grid.children.length) grid.innerHTML = '<div class="vacio">No hay coincidencias.</div>';
+      };
+      let tq; barra.querySelector("input").oninput = e => { clearTimeout(tq); tq = setTimeout(() => { st_.q = e.target.value; pintar(); }, 180); };
+      const cOrg = el(`<div></div>`); cOrg.append(barra, grid);
+      root.append(card("Organigrama por sector: indemnización y FAL de cada persona", `Tocá una persona para ver el cálculo (antigüedad, preaviso, integración y liquidación final), simular otra fecha de egreso y registrar la decisión. El monto es lo que costaría un despido sin causa a fin de este mes. * antigüedad supuesta.`, cOrg));
+      pintar();
+      // ---------------- límite por sector
+      const sv = D.sectores.filter(s => !s.madre);
+      const g1 = grafDiv();
+      root.append(card(`Límite de costo laboral por sector`, `Unidades con margen propio (plazas, combustibles y granos): límite = ${f.P(P.meta_directa.v, 0)} de su ${baseV ? "venta" : "margen bruto"}. Servicios centrales: lo que queda de la meta de la compañía (${f.usd(T.limite_cia)}) repartido según su costo actual. Una incorporación en un sector que pasa su límite queda frenada hasta que la Dirección la autorice con fundamento.`, g1));
+      const ord = sv.slice().sort((a, b) => b.costo_usd - a.costo_usd);
+      G.barras(g1, { cats: ord.map(s => s.entidad), unidad: "K", series: [{ n: "Costo laboral USD/año", d: ord.map(s => s.costo_usd), colores: ord.map(s => s.costo_usd > s.limite_usd ? UI.col("--s8") : UI.col("--s3")) }],
+        ref: { n: "Límite", d: ord.map(s => s.limite_usd), brecha: ["Dentro del límite por", "Pasa el límite por"] }, nota: j => { const s = ord[j]; return `${s.personas} personas${s.venta_por_empleado ? ` · venta por empleado ${f.usd(s.venta_por_empleado)} USD · mínima para el límite ${f.usd(s.venta_min_por_empleado)}` : ""}${s.dotacion_max != null ? ` · dotación máxima con el costo medio actual ${f.N(s.dotacion_max, 1)}` : ""}`; },
+        alClic: j => { st_.q = ord[j].entidad; UI.rutear(); } });
+      root.append(card("Venta, margen y costo por empleado de cada sector", "Venta mínima por empleado: la que hace falta, con el margen y el costo medio actuales del sector, para quedar dentro del límite. Dotación máxima: cuántas personas entran en el límite con el costo medio actual.",
+        tabla([{ t: "Sector", k: "entidad" }, { t: "Tipo", k: "tipo", fmt: v => v === "unidad" ? "Con margen" : "Central" }, { t: "Personas", k: "personas" }, { t: "Costo laboral USD", k: "costo_usd", fmt: f.usd },
+          { t: "Venta USD", k: "ventas", fmt: f.usd }, { t: "Margen bruto USD", k: "margen", fmt: f.usd }, { t: "Venta / empleado", k: "venta_por_empleado", fmt: f.usd }, { t: "Margen / empleado", k: "margen_por_empleado", fmt: f.usd },
+          { t: `Costo ÷ ${baseV ? "venta" : "margen"}`, k: "ratio", fmt: v => v == null ? "–" : f.P(v) }, { t: "Límite USD", k: "limite_usd", fmt: f.usd }, { t: "Exceso USD", k: "exceso_usd", fmt: v => v > 0 ? `<span class="neg">${f.usd(v)}</span>` : `<span class="pos">${f.usd(v)}</span>` },
+          { t: "Venta mínima / empleado", k: "venta_min_por_empleado", fmt: f.usd }, { t: "Dotación máxima", k: "dotacion_max", fmt: n1 }], ord, { clic: s => { st_.q = s.entidad; UI.rutear(); } })));
+      // ---------------- plan por etapas
+      const g2 = grafDiv();
+      root.append(card("Plan progresivo hacia la meta", `Costo laboral ÷ ${baseV ? "venta" : "margen bruto"} en cada etapa. Ahorro: el costo que liberan las acciones por persona de esa etapa o anteriores (centralizar ${f.P(P.ahorro_centralizar.v, 0)}, reubicar ${f.P(P.ahorro_reubicar.v, 0)}, no reponer y retiro 100 %). Margen: palancas de «Causas y soluciones».`, g2));
+      G.barras(g2, { cats: E.map(e => e.nombre), unidad: "%", series: [{ n: "Costo laboral ÷ base", d: E.map(e => e.ratio) }], ref: { n: `Meta ${f.P(meta, 0)}`, d: E.map(() => meta) },
+        nota: j => { const e = E[j]; return `Costo ${f.usd(e.costo_usd)} · margen ${f.usd(e.margen)} · ahorro acumulado ${f.usd(e.ahorro)} · palancas ${f.usd(e.palancas)} · ${e.personas_afectadas} personas con readecuación · faltan ${f.usd(e.brecha_usd)} USD/año para la meta`; } });
+      root.append(card("Etapas", "", tabla([{ t: "Etapa", k: "nombre", x: 1 }, { t: "Costo laboral USD", k: "costo_usd", fmt: f.usd }, { t: "Margen bruto USD", k: "margen", fmt: f.usd }, { t: "Ratio", k: "ratio", fmt: v => f.P(v) },
+        { t: "Ahorro acumulado", k: "ahorro", fmt: f.usd }, { t: "Palancas de margen", k: "palancas", fmt: f.usd }, { t: "Personas", k: "personas_afectadas" }, { t: "Costo máximo con la meta", k: "costo_max_meta", fmt: f.usd },
+        { t: "Faltante USD/año", k: "brecha_usd", fmt: f.usd }, ...(baseV ? [] : [{ t: "Margen necesario", k: "margen_necesario", fmt: f.usd }])], E)));
+      // ---------------- quién y cómo
+      const cam = D.personas.filter(x => x.accion !== "mantener").sort((a, b) => (a.etapa || 9) - (b.etapa || 9) || a.entidad.localeCompare(b.entidad, "es"));
+      root.append(fila(card("Readecuación por tipo de acción", "Ninguna acción propuesta es un despido: los retiros con el FAL los decide la Dirección persona por persona, con fundamento.",
+        tabla([{ t: "Acción", k: "txt", x: 1 }, { t: "Personas", k: "personas" }, { t: "Costo USD/año", k: "costo_usd", fmt: f.usd }, { t: "Ahorro USD/año", k: "ahorro_usd", fmt: f.usd }], D.acciones)),
+        card("Quién y cuándo", "Tocá una persona para ver su indemnización y cambiar la decisión.",
+          tabla([{ t: "Persona", k: "nombre" }, { t: "Puesto", k: "puesto", x: 1 }, { t: "Sector", k: "entidad" }, { t: "Acción", k: "accion", fmt: v => `<span class="chip ${ACC_CHIP[v]}">${accTxt[v]}</span>` },
+            { t: "Etapa", k: "etapa", fmt: v => v || "–" }, { t: "Por qué", k: "porque", x: 1 }, { t: "Indemnización si se fuera al quedar disponible el FAL", k: "_i", fmt: (v, x) => M$(x.indem_fal.fal_cubre) }, { t: "FAL desde", k: "_f", fmt: (v, x) => f.fecha(x.fal.desde) }],
+            cam, { clic: x => ventanaFal(x.id, x.nombre, () => UI.rutear()) }))));
+      // ---------------- saldo del FAL
+      const g3 = grafDiv(); const Y = D.proyeccion;
+      root.append(card("Saldo del FAL", `Aporte de ${f.P(P.alicuota.v)} de la masa salarial (con SAC en junio y diciembre), rendimiento ${f.P(P.tna.v)} menos comisión ${f.P(P.comision.v)}, sueldos que suben ${f.P(P.ajuste_salarial.v)} por mes. Línea punteada: el mismo saldo en pesos de ${f.mes(D.mes)}. Disponible desde ${f.fecha(D.disponible)}.`, g3));
+      G.lineas(g3, { x: Y.map(y => y.mes), xFmt: v => f.mes(v), xTip: v => f.mes(v), unidad: "M", hoy: Y.findIndex(y => y.disponible), hoyTxt: "disponible",
+        series: [{ n: "Saldo (pesos corrientes)", d: Y.map(y => y.saldo), area: true }, { n: `Saldo en pesos de ${f.mes(D.mes)}`, d: Y.map(y => y.saldo_hoy), punteada: true }, { n: "Pagado con el FAL", d: Y.map(y => y.pagado) }],
+        nota: j => `Acreditado ${M$(Y[j].acreditado)} · rendimiento ${M$(Y[j].rendimiento)}${Y[j].desab_completa ? ` · DESAB completa ${M$(Y[j].desab_completa)}` : ""}` });
+      // ---------------- parámetros y carga de fechas
+      if (D.edita) {
+        const pr = el(`<div><div class="og-form">${Object.entries(P).map(([k, p]) => `<label title="${esc(p.txt)}">${esc(p.txt)}${p.editado ? " ✎" : ""}<input class="c" data-k="${k}" data-u="${p.u}" value="${p.u === "%" ? +(p.v * 100).toFixed(4) : esc(p.v)}"></label>`).join("")}</div><button class="btn pri" style="margin-top:8px">Guardar parámetros</button></div>`);
+        pr.querySelector("button").onclick = async () => { const b = {}; pr.querySelectorAll("input").forEach(i => { const v = i.value.trim(); b[i.dataset.k] = v === "" ? null : i.dataset.u === "%" ? +v.replace(",", ".") / 100 : ["fecha", "mes", "texto"].includes(i.dataset.u) ? v : +v.replace(",", "."); });
+          try { await api("/api/remuneraciones/fal/parametros", { method: "POST", body: { params: b } }); toast("Parámetros guardados."); limpiar(); UI.rutear(); } catch (e) { toast(e.message); } };
+        const im = el(`<div><p class="t2" style="margin-top:0">Una línea por persona: <b>nombre o legajo; fecha de ingreso; mejor remuneración mensual (opcional)</b>. Sirve el export del sistema de sueldos o del F.931 pegado desde Excel.</p><input type="file" accept=".csv,.txt"><textarea rows="6" style="width:100%" placeholder="Antonela Tomera;15/03/2016;2950000"></textarea><button class="btn pri" style="margin-top:8px">Cargar fechas de ingreso</button><div class="res"></div></div>`);
+        im.querySelector("input").onchange = async e => { const fl = e.target.files[0]; if (fl) im.querySelector("textarea").value = await fl.text(); };
+        im.querySelector("button").onclick = async () => { try { const r = await api("/api/remuneraciones/fal/importar", { method: "POST", body: { texto: im.querySelector("textarea").value } });
+          im.querySelector(".res").innerHTML = `<div class="aviso ${r.sin_identificar.length ? "" : "info"}" style="margin-top:8px">${r.cargadas} personas actualizadas.${r.sin_identificar.length ? " Sin identificar: " + esc(r.sin_identificar.join(", ")) : ""}</div>`; limpiar(); } catch (e) { toast(e.message); } };
+        root.append(fila(card("Parámetros del FAL, la meta y el plan", "Validar con el asesor laboral y el contador: texto vigente de la Ley 27.802, topes de convenio y reglamentación de ARCA.", pr), card("Cargar fechas de ingreso y remuneraciones", "", im)));
+      }
+    } });
+
 })();

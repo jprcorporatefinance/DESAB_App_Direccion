@@ -173,3 +173,12 @@ Al cargar las rutas se copia una sola vez lo que haya en `flujo_fondos.sqlite` d
   - **Pizarra de granos:** vencida desde 2025.
   - **`TipoOperacion` de contratos:** sin confirmar con Sistemas.
 - **Probar las ediciones desde el navegador.** Los diálogos se probaron por la API; en el navegador sólo se vio que abren.
+
+## Modelo de cobranza (desde el 28/10/2026)
+
+Las FC/ND de clientes **por vencer** ya no se proyectan con «vencimiento + `atraso_clientes_dias`» y probabilidad `prob_clientes`: usan el modelo de árboles (HistGradientBoosting) ganador del backtest de `prediccion/cobranza_red.py`.
+
+- `prediccion/cobranza_produccion.py` lo entrena con toda la historia de etiqueta conocida y escribe `datos/prediccion/cobranza_modelo.json`: atraso esperado y porción en caja de cada factura abierta, más un respaldo por cliente (facturas posteriores a los datos) y uno global. Se vuelve a correr cuando llegan extractos nuevos (~1 min).
+- `cobranza_modelo.py` reparte cada factura en 10 fechas de igual peso (atraso esperado + deciles del error en validación), descarta las anteriores a hoy y usa como probabilidad la porción que el cliente cobra en caja.
+- Las vencidas siguen con `recupero_vencidos`. Una partida ajustada a mano deja de usar el modelo. Se apaga con el parámetro `modelo_cobranza = false`.
+- Error fuera de tiempo: 25 % semana a semana, −3 % / +16 % a 13 semanas, sesgo +5,7 % (proyecta de más).

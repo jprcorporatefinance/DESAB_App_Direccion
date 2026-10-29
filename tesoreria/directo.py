@@ -735,7 +735,7 @@ def proyectar(ents, dias_futuros, hoy, tc, res):
             g = {"gastos_operativos": "gastos"}.get(c, c)
             cuentas_reglas[g]["A" + str(p.get("cuenta") or "")] += abs(float(p["importe"]))
             continue
-        if p.get("cuotas") and c in ("cobranza_clientes", "proveedores"):
+        if p.get("cuotas") and c in ("cobranza_clientes", "proveedores") and not p.get("modelo"):  # vencidas: al ritmo real
             continue
         fechas_p = [f for f in (p.get("cuotas") or [p["fecha"]]) if f <= fin]
         if not fechas_p:
@@ -1041,7 +1041,7 @@ def quitar_ajuste(grupo, usuario, motivo=""):
 
 # ------------------------------------------------------------------ armado del período
 def _proyeccion_cacheada(ents, futuros, hoy, tc, res):
-    clave = (res.get("fecha"), S._version["n"], hoy.isoformat(), futuros[0].isoformat(), futuros[-1].isoformat(), estado()["hasta"])
+    clave = (res.get("fecha"), S._version["n"], (res.get("modelo_cobranza") or {}).get("generado"), hoy.isoformat(), futuros[0].isoformat(), futuros[-1].isoformat(), estado()["hasta"])
     if _cache["proy"] and _cache["proy"][0] == clave:
         return _cache["proy"][1]
     r = proyectar(ents, futuros, hoy, tc, res)

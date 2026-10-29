@@ -227,6 +227,15 @@ def calendario_bonificaciones(df: pd.DataFrame, ej: int, n_ej: int = 3) -> list[
 
 
 # =============================================================== cálculo
+def _mes(base_: np.ndarray, mensual: list | None) -> np.ndarray:
+    """Reemplaza los meses cargados a mano (lista de 12, None = el mes sigue la fórmula)."""
+    x = np.array(np.broadcast_to(base_, (12,)), float)
+    for i, v in enumerate(mensual or []):
+        if v is not None and i < 12:
+            x[i] = float(v)
+    return x
+
+
 def calcular(sup: dict, detalle: bool = True, choque: dict | None = None) -> dict:
     """Presupuesto mensual. `choque` (Monte Carlo): {'ventas': {ent: factor}, 'margen': pp, 'cobro': factor, 'prov': factor}."""
     ej = sup["ej"]; M = C.meses_ej(ej); n = 12
@@ -256,6 +265,11 @@ def calcular(sup: dict, detalle: bool = True, choque: dict | None = None) -> dic
         for r, rr in ne["rubros"].items():
             v = rr["venta"] * (1 + rr.get("crecimiento", 0)) * est * fv
             m = rr["margen"] + ch.get("margen", 0.0)
+            # partidas editadas mes a mes (None = sigue la fórmula): venta en USD del escenario central y margen sobre la venta
+            if rr.get("venta_mensual"):
+                v = _mes(v, [None if x is None else x * fv for x in rr["venta_mensual"]])
+            if rr.get("margen_mensual"):
+                m = _mes(np.full(n, m), [None if x is None else x + ch.get("margen", 0.0) for x in rr["margen_mensual"]])
             if ne["tipo"] == "plaza":
                 m = m + up_pp * R["precio_plazo"] + pm_pp * R["pedido_minimo"]
             c = -v * (1 - m)
@@ -290,7 +304,8 @@ def calcular(sup: dict, detalle: bool = True, choque: dict | None = None) -> dic
         sigue = ch.get("ventas", {}).get(e, 1.0) if ch else 1.0      # el variable de la plaza sigue a su venta
         pers = 0
         for d in es.get("dotacion", []):
-            c = -d["personas"] * d["costo_mes"] * 13 / 12 * deriva
+            pm = _mes(np.full(n, float(d["personas"])), d.get("personas_mensual"))
+            c = -pm * d["costo_mes"] * 13 / 12 * deriva
             if C.TIPO.get(e) == "plaza":
                 c = c * (1 - flex) + c * flex * sigue
             GAS[e] += c; FIJ[e] += c; SUE[e] += c
@@ -300,11 +315,13 @@ def calcular(sup: dict, detalle: bool = True, choque: dict | None = None) -> dic
         for l in es.get("lineas", []):
             capa = l["capa"]
             if l["tipo"] == "variable":
-                x = l.get("pct", 0.0) * (V[e] if (por_ent and l.get("base") == "ventas_entidad") else VT)
+                pct = _mes(np.full(n, l.get("pct", 0.0)), l.get("pct_mensual"))
+                x = pct * (V[e] if (por_ent and l.get("base") == "ventas_entidad") else VT)
             else:
                 x = l.get("anual", 0.0) / 12 * (deriva if capa in ("GF", "GO") else np.ones(n))
                 if C.TIPO.get(e) == "plaza" and capa in ("GF", "GO"):
                     x = x * (1 - flex) + x * flex * sigue
+                x = _mes(x, l.get("mensual"))
             fila(e, "Gastos", l["detalle"], l["cuenta"], capa, x)
             if capa == "AM":
                 AM += x
@@ -370,6 +387,21 @@ def calcular(sup: dict, detalle: bool = True, choque: dict | None = None) -> dic
     d_inv = np.array(ct["dias_inventario"], float) * (1 - R["dias_inventario"] * baja_inv)
     inv = np.maximum(d_inv, 0) / 365 * ci12
     prov = np.array(ct["dias_proveedores"], float) * ch.get("prov", 1.0) / 365 * ct12
+    # reforecast: hasta el último mes real los saldos son los del ERP; después, el capital de trabajo real que excede al plan
+    # se lleva al plan en `cierre_brecha` meses (si la empresa cumple los días del plan)
+    RE = sup.get("real") or {}
+    kr = M.index(RE["hasta"]) if RE.get("hasta") in M else -1
+    rb = RE.get("balance") or {}
+    otras = ap["Otras deudas"] * np.ones(n)
+    if kr >= 0:
+        cierre = max(1, int(RE.get("cierre_brecha", 4))); recupera = float(RE.get("recupera_brecha", 1.0))   # fracción del exceso que se recupera
+        for arr, col in ((deud, "Créditos por ventas"), (inv, "Bienes de cambio"), (prov, "Deudas comerciales")):
+            gap = rb[M[kr]][col] - arr[kr]
+            for i in range(n):
+                arr[i] = rb[M[i]][col] if i <= kr else arr[i] + gap * (1 - recupera * min(1.0, (i - kr) / cierre))
+        otras[:] = rb[M[kr]]["Otras deudas"]
+        for i in range(kr + 1):
+            otras[i] = rb[M[i]]["Otras deudas"]
     compras = -CT + (inv - np.r_[ap["Bienes de cambio"], inv[:-1]])
 
     # ---------- resultado, impuestos, caja y deuda (mes a mes)
@@ -378,6 +410,8 @@ def calcular(sup: dict, detalle: bool = True, choque: dict | None = None) -> dic
     EBITDA = MB + BONT + OIO + EST
     EBIT = EBITDA + AM
     INT_CLI = fin.get("intereses_clientes_pct", 0.0) * VT
+    for i in range(kr + 1):          # meses reales: EBIT económico (costo kardex); los intereses a clientes ya están en lo real
+        EBIT[i] = RE["er"][M[i]]["EBIT"]; INT_CLI[i] = 0.0
     DIFC = fin.get("diferencia_cambio_anual", 0.0) / 12 * np.ones(n)
     t = fin["tasa_impuesto"]
     caja, deuda, pn, interes, imp, imp_pag, fisc, bu_net, otros_cr, invers, div = (np.zeros(n) for _ in range(11))
@@ -408,6 +442,10 @@ def calcular(sup: dict, detalle: bool = True, choque: dict | None = None) -> dic
             cancelar = min(d0, pre - fin["caja_minima"])
             d1, c1 = d0 - cancelar, pre - cancelar
         p1 = p0 + rn - div[i]
+        if i <= kr:                  # mes real: el saldo es el del balance del ERP
+            b = rb[M[i]]
+            c1, d1, p1, f1 = b["Disponibilidades"], b["Deudas financieras"], b["Patrimonio neto"], b["Deudas fiscales"]
+            b1, o1, i1 = b["Bienes de uso netos"], b["Otros créditos"], b["Inversiones"]
         caja[i], deuda[i], pn[i], fisc[i], bu_net[i], otros_cr[i], invers[i] = c1, d1, p1, f1, b1, o1, i1
         c0, d0, p0, f0, b0, o0, i0 = c1, d1, p1, f1, b1, o1, i1
         deu_prev, prov_prev, inv_p = deud[i], prov[i], inv[i]
@@ -418,7 +456,7 @@ def calcular(sup: dict, detalle: bool = True, choque: dict | None = None) -> dic
     fila("Corporativo", "Impuesto a las ganancias", "Impuesto devengado", "", "IG", imp)
     Bal = pd.DataFrame({"Disponibilidades": caja, "Créditos por ventas": deud, "Otros créditos": otros_cr, "Bienes de cambio": inv,
                         "Bienes de uso netos": bu_net, "Inversiones": invers, "Deudas comerciales": prov, "Deudas financieras": deuda,
-                        "Deudas fiscales": fisc, "Otras deudas": ap["Otras deudas"] * np.ones(n), "Patrimonio neto": pn}, index=M)
+                        "Deudas fiscales": fisc, "Otras deudas": otras, "Patrimonio neto": pn}, index=M)
     Bal["Activo"] = Bal[C.ACTIVO].sum(axis=1); Bal["Pasivo"] = Bal[C.PASIVO].sum(axis=1)
     Bal["Diferencia"] = Bal.Activo - Bal.Pasivo - Bal["Patrimonio neto"]
     # ---------- EVA
@@ -433,6 +471,8 @@ def calcular(sup: dict, detalle: bool = True, choque: dict | None = None) -> dic
            "ebit": EBIT, "rn": RN, "capital": cap, "estructura": EST, "dotacion": DOT, "int_cli": INT_CLI}
     if not detalle:
         return out
+    if kr >= 0:                      # meses reales: los renglones del ERP (con el ajuste a costo kardex) reemplazan a los del plan
+        filas = [f for f in filas if f[0] > M[kr]] + [tuple(f) for f in RE.get("filas", [])]
     df = pd.DataFrame(filas, columns=["ym", "entidad", "linea", "detalle", "cuenta", "capa", "usd", "sueldo"])
     df["ej"] = ej
     E = base.er_consolidado(df).reindex(M).fillna(0.0)

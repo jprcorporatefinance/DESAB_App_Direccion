@@ -1,4 +1,4 @@
-# DESAB · Gestión integral — servidor de Desab (se entra desde la red interna o conectado a la VPN)
+# DESAB · Gestión integral — servidor de Desab (red interna y VPN, o link público con HTTPS: LEEME_INSTALACION.md punto 8)
 #   Instalar:    ./instalar.sh         (o instalar.ps1 en Windows)
 #   Actualizar:  ./actualizar.sh
 #   Con HTTPS interno (https://gestion.desab.local):  DESAB_HTTPS=1 en .env  →  docker compose --profile https up -d
@@ -27,7 +27,7 @@ services:
       - ./secretos:/secretos            # credenciales cargadas desde la pantalla (Interbanking): NO va en el respaldo de datos
     mem_limit: 4g
 
-  # HTTPS dentro de la red: certificado propio de Desab (certs/) o, si no hay, uno interno de Caddy.
+  # HTTPS: interno (certificado propio de Desab en certs/ o uno de Caddy) o público con Let's Encrypt (DESAB_TLS=<correo>).
   https:
     image: caddy:2.8.4
     profiles: ["https"]
@@ -37,6 +37,7 @@ services:
       - "80:80"
     environment:
       DESAB_DOMINIO: ${DESAB_DOMINIO:-gestion.desab.local}
+      DESAB_TLS: ${DESAB_TLS:-internal}
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - ./certs:/certs:ro

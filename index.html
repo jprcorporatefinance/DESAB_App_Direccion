@@ -3,26 +3,42 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DESAB · Gestión integral</title>
-<link rel="stylesheet" href="/static/app.css?v=3">
+<title>DESAB · Gestión integral y Gobernanza</title>
+<link rel="stylesheet" href="/static/app.css?v=4">
 <script src="/static/echarts.min.js"></script>
-<script src="/static/ui.js?v=3"></script>
-<script src="/static/drill.js?v=2"></script>
+<script src="/static/ui.js?v=4"></script>
+<script src="/static/drill.js?v=3"></script>
 </head>
 <body>
-<div class="app">
+<div class="app" id="app-shell">
   <aside class="nav" id="nav"></aside>
   <div class="principal">
-    <div class="barra">
-      <button class="btn chico hamb" id="hamb" aria-label="Menú">☰</button>
-      <div><h1 id="titulo">DESAB</h1><div class="sub" id="subtitulo"></div></div>
-      <div class="sp"></div>
-      <div class="filtros" id="filtros"></div>
-      <button class="btn chico" id="tema" title="Tema claro u oscuro">◐</button>
-    </div>
+    <header class="cabecera-sticky">
+      <div class="barra">
+        <button class="btn chico hamb" id="hamb" aria-label="Menú">☰</button>
+        <button class="btn chico icono-btn" id="colapsar-nav" title="Contraer o expandir menú lateral (Alt+M)">⇤</button>
+        <div class="titulo-bloque">
+          <div class="migas" id="migas">Gobernanza corporativa</div>
+          <h1 id="titulo">DESAB</h1>
+          <div class="sub" id="subtitulo"></div>
+        </div>
+        <div class="sp"></div>
+        <div class="filtros" id="filtros"></div>
+        <button class="btn chico cmd-trigger" id="btn-cmd" title="Ir a cualquier módulo, indicador o decisión (Ctrl+K)">
+          <span>⌕ Buscar o ir a…</span><kbd>Ctrl K</kbd>
+        </button>
+        <button class="btn chico" id="btn-radar" title="Abrir Radar de Equilibrio y Gobernanza en vivo">
+          <span class="pulso-dot ok" id="pulso-dot-top"></span><span>Pulso</span>
+        </button>
+        <button class="btn chico icono-btn" id="tema" title="Cambiar tema claro / oscuro">◐</button>
+      </div>
+      <div class="pulso-barra" id="pulso-barra" aria-label="Equilibrio financiero y gobernanza en vivo"></div>
+    </header>
     <main class="contenido" id="contenido"><div class="cargando">Cargando…</div></main>
   </div>
 </div>
+<aside class="radar-drawer" id="radar-drawer" aria-hidden="true"></aside>
+<div class="cmd-backdrop" id="cmd-modal" aria-hidden="true"></div>
 <div class="toast" id="toast"></div>
 <script>
 /* Carga las vistas de los módulos instalados (el servidor informa cuáles están) y arranca. */
@@ -31,13 +47,15 @@
   let mods = {}, v = Date.now();
   try { const p = await UI.api("/api/plataforma"); mods = p.modulos || {}; v = p.version || v; Object.assign(UI.yo, p); } catch (e) {}
   await cargar(`/static/vistas/presupuesto.js?v=${v}`);
-  for (const m of ["direccion", "estados", "analisis", "reporting", "tesoreria", "planificador", "directo", "bancos", "granos", "rentabilidad", "valuacion", "costo", "informes", "causas", "agentes", "usuarios"]) {
+  await cargar(`/static/vistas/ppto_pyg.js?v=${v}`);
+  for (const m of ["direccion", "estados", "analisis", "reporting", "tesoreria", "planificador", "directo", "bancos", "granos", "rentabilidad", "valuacion", "costo", "informes", "causas", "equilibrio", "agentes", "usuarios"]) {
     const mod = m === "usuarios" ? "acceso" : (m === "planificador" || m === "directo") ? "tesoreria" : m;
     if (mods[mod] && mods[mod].ok && UI.puede(mod === "acceso" ? m : mod)) await cargar(`/static/vistas/${m}.js?v=${v}`);
   }
   if (mods.clientes && mods.clientes.ok && (UI.puede("clientes") || UI.puede("cotizador"))) await cargar(`/static/vistas/comercial.js?v=${v}`);
   if (mods.consultoria && mods.consultoria.ok && UI.puede("consultoria")) await cargar(`/static/vistas/consultoria.js?v=${v}`);
   if (mods.organizacion && mods.organizacion.ok && (UI.puede("organizacion") || UI.puede("remuneraciones"))) await cargar(`/static/vistas/organizacion.js?v=${v}`);
+  if (mods.presupuesto_org && mods.presupuesto_org.ok && mods.organizacion && mods.organizacion.ok && UI.puede("organizacion")) await cargar(`/static/vistas/ppto_org.js?v=${v}`);
   UI.iniciar();
 })();
 </script>

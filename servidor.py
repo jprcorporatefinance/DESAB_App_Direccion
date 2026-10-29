@@ -53,6 +53,7 @@ from ppto_servicio import (DBF, _con, _hist, _version, _guardar, _dotacion_real,
                            detalle_entidad, control_version, _estado, _cache, _lock)
 import ppto_servicio as PS  # noqa: E402
 import base, config as C, control, extraer, motor, optimizar  # noqa: E401,E402
+import pyg  # noqa: E402  (estado de resultados por partida y objetivos)
 _num, _df, _registros, _limpio = N.num, N.df_json, N.registros, N.limpio
 
 # ------------------------------------------------------------------ rutas
@@ -156,6 +157,10 @@ async def api_accion(request):
         return JSONResponse({"error": "No existe esa versión."}, status_code=404)
     u = _usuario(request)
     if acc == "aprobar":
+        ob = await run_in_threadpool(pyg.objetivos_version, vid)     # sólo se aprueba un presupuesto que cumple todos los objetivos
+        if not ob["cumple"]:
+            return JSONResponse({"error": f"No se puede aprobar: incumple {ob['fuera']} de {ob['total']} objetivos y topes. "
+                                 + " · ".join(c["txt"] for c in ob["checks"] if not c["ok"]), "objetivos": ob}, status_code=409)
         _guardar(v["supuestos"], u, vid, estado="aprobado"); _hist(u, vid, "aprobar")
     elif acc == "duplicar":
         s = copy.deepcopy(v["supuestos"]); s["nombre"] = s.get("nombre", "") + " (copia)"
@@ -279,7 +284,7 @@ async def api_excel(request):
 
 
 # ------------------------------------------------------------------ módulos de la plataforma
-MODULOS = ["acceso", "estados", "clientes", "consultoria", "analisis", "direccion", "reporting", "tesoreria", "bancos", "granos", "drill", "rentabilidad", "costo", "informes", "causas", "agentes", "organizacion", "valuacion"]
+MODULOS = ["acceso", "estados", "clientes", "consultoria", "analisis", "direccion", "reporting", "tesoreria", "bancos", "granos", "drill", "rentabilidad", "costo", "informes", "causas", "equilibrio", "agentes", "organizacion", "presupuesto_org", "valuacion"]
 _rutas_mod, ESTADO_MODULOS = [], {}
 for _m in MODULOS:
     try:
@@ -400,6 +405,7 @@ app = Starlette(routes=[
     Route("/api/dotacion", api_dotacion, methods=["GET", "POST"]),
     Route("/api/historial", api_historial),
     Route("/api/excel/{vid:int}", api_excel),
+    *pyg.rutas(),
     *_rutas_mod,
     Mount("/static", StaticFiles(directory=AQUI / "static"), name="static"),
 ], middleware=[Middleware(acceso.Acceso), Middleware(SinCacheEstatica), Middleware(GZipMiddleware, minimum_size=2000)])

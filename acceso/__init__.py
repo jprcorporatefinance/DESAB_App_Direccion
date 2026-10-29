@@ -59,6 +59,7 @@ MODULOS = {
     "costo": "Costo de ventas por kardex",
     "informes": "Informes: granos (cobertura y rentabilidad) y personal (carga y dotación)",
     "causas": "Causas y soluciones: por qué destruye valor y qué lo corrige",
+    "equilibrio": "Equilibrio financiero: liquidez, rentabilidad, solvencia y riesgo con su meta",
     "agentes": "Mellizo digital: agentes por puesto, bandeja de decisiones",
     "clientes": "Clientes: cartera y Pareto, ficha, costos y Nosis",
     "cotizador": "Cotizador y presupuestos (el vendedor ve sólo su cartera)",
@@ -75,7 +76,7 @@ NIVELES = {"C": "Ve y edita", "L": "Sólo ve", "-": "No ve"}
 PERFILES_BASE = {
     "DIR": ("Dirección", {}),
     "AYF": ("Administración y Finanzas", {"direccion": "L", "estados": "C", "presupuesto": "C", "analisis": "C", "tesoreria": "C",
-                                          "bancos": "C", "granos": "L", "reporting": "C", "explorador": "C", "actualizar": "C", "rentabilidad": "C", "valuacion": "L", "costo": "C", "informes": "L", "causas": "L", "agentes": "C",
+                                          "bancos": "C", "granos": "L", "reporting": "C", "explorador": "C", "actualizar": "C", "rentabilidad": "C", "valuacion": "L", "costo": "C", "informes": "L", "causas": "L", "equilibrio": "L", "agentes": "C",
                                           "clientes": "L", "cotizador": "L"}),
     "CON": ("Contable / Impuestos", {"direccion": "L", "estados": "C", "presupuesto": "L", "analisis": "L", "tesoreria": "L",
                                      "bancos": "L", "reporting": "C", "explorador": "C", "actualizar": "C"}),
@@ -335,10 +336,10 @@ def cerrar_sesion(t: str | None):
 
 # ------------------------------------------------------------------ qué módulo pide cada ruta
 _PPTO = ("/api/estado", "/api/nuevo", "/api/version", "/api/calculo", "/api/previa", "/api/entidad", "/api/control",
-         "/api/dotacion", "/api/historial", "/api/excel")
+         "/api/dotacion", "/api/historial", "/api/excel", "/api/pyg")
 _PREFIJOS = [("/api/actualizar-todo", "actualizar"), ("/api/actualizar", "actualizar"), ("/api/direccion", "direccion"),
              ("/api/analisis", "analisis"), ("/api/reporting", "reporting"), ("/reporting", "reporting"),
-             ("/api/tesoreria", "tesoreria"), ("/api/bancos/credenciales", "usuarios"), ("/api/bancos", "bancos"), ("/api/granos", "granos"), ("/api/drill", "explorador"), ("/api/rentabilidad", "rentabilidad"), ("/api/valuacion", "valuacion"), ("/api/costo", "costo"), ("/api/informes", "informes"), ("/api/causas", "causas"), ("/api/agentes", "agentes"), ("/api/organizacion", "organizacion"), ("/api/remuneraciones", "remuneraciones"),
+             ("/api/tesoreria", "tesoreria"), ("/api/bancos/credenciales", "usuarios"), ("/api/bancos", "bancos"), ("/api/granos", "granos"), ("/api/drill", "explorador"), ("/api/rentabilidad", "rentabilidad"), ("/api/valuacion", "valuacion"), ("/api/costo", "costo"), ("/api/informes", "informes"), ("/api/causas", "causas"), ("/api/equilibrio", "equilibrio"), ("/api/agentes", "agentes"), ("/api/organizacion", "organizacion"), ("/api/remuneraciones", "remuneraciones"),
              ("/estados", "estados"), ("/clientes", "clientes"), ("/cotizador", "cotizador"), ("/consultoria", "consultoria"),
              ("/api/usuarios", "usuarios"), ("/api/perfiles", "usuarios"), ("/api/accesos", "usuarios")]
 LIBRES = {"/salud", "/entrar", "/api/sesion", "/favicon.ico"}
@@ -359,6 +360,8 @@ def modulo_de(path: str) -> str | None:
 
 def nivel(permisos: dict, path: str, metodo: str) -> str:
     """Nivel efectivo para la ruta: C, L o -."""
+    if path.startswith("/static/presentacion/"):
+        return permisos["consultoria"]      # la presentación al Directorio y la memoria: como la Consultoría JPR
     if path in COMUNES or path.startswith("/static/"):
         return "C"
     m = modulo_de(path)

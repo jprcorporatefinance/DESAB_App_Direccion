@@ -1,0 +1,683 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DESAB · Del dato a la decisión</title>
+<style>
+:root{
+  --bg:#f4f6f9; --surface:#fff; --surface-2:#f8fafc; --surface-3:#eef2f6; --line:#e4e8f0; --line-2:#d2d8e4;
+  --text:#0f172a; --text-2:#475569; --muted:#7c899e;
+  --accent:#12614a; --accent-2:#157358; --accent-bg:#eaf4f0;
+  --pos:#0f7656; --neg:#be2e26; --pos-bg:#e6f5ef; --neg-bg:#fdecec;
+  --warn:#b7740a; --warn-bg:#fdf3e1; --rep:#1e4e79; --norep:#d99441;
+  --shadow:0 1px 2px rgba(15,23,42,.04),0 10px 28px -12px rgba(15,23,42,.14);
+  --radius:14px;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0a0c10; --surface:#11141b; --surface-2:#161a23; --surface-3:#1d222e; --line:#212734; --line-2:#2c3446;
+  --text:#edf1f7; --text-2:#9ba6b8; --muted:#687387;
+  --accent:#38b892; --accent-2:#279b78; --accent-bg:#112620;
+  --pos:#38b892; --neg:#f2747e; --pos-bg:#102820; --neg-bg:#2d1519;
+  --warn:#e3a43a; --warn-bg:#2a2010; --rep:#689cd2; --norep:#e8b46e;
+  --shadow:0 1px 3px rgba(0,0,0,.35),0 12px 28px -12px rgba(0,0,0,.6);
+}}
+:root[data-theme="dark"]{
+  --bg:#0a0c10; --surface:#11141b; --surface-2:#161a23; --surface-3:#1d222e; --line:#212734; --line-2:#2c3446;
+  --text:#edf1f7; --text-2:#9ba6b8; --muted:#687387;
+  --accent:#38b892; --accent-2:#279b78; --accent-bg:#112620;
+  --pos:#38b892; --neg:#f2747e; --pos-bg:#102820; --neg-bg:#2d1519;
+  --warn:#e3a43a; --warn-bg:#2a2010; --rep:#689cd2; --norep:#e8b46e;
+  --shadow:0 1px 3px rgba(0,0,0,.35),0 12px 28px -12px rgba(0,0,0,.6);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--text);font:16px/1.45 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;overflow:hidden}
+.num{font-variant-numeric:tabular-nums}
+
+/* barra superior */
+.top{position:fixed;inset:0 0 auto 0;height:52px;display:flex;align-items:center;gap:14px;padding:0 20px;background:var(--surface);border-bottom:1px solid var(--line);z-index:5}
+.top .marca{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.02em}
+.top .logo{width:28px;height:28px;border-radius:8px;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:800}
+.top .acto{color:var(--text-2);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top .esp{flex:1}
+.top button,.top a.bt{background:var(--surface-2);border:1px solid var(--line);color:var(--text);border-radius:9px;padding:6px 11px;font:inherit;font-size:13px;cursor:pointer;text-decoration:none;white-space:nowrap}
+.top button:hover,.top a.bt:hover{border-color:var(--accent)}
+.prog{position:fixed;top:52px;left:0;height:3px;background:var(--accent);transition:width .3s;z-index:5}
+
+/* diapositivas */
+.deck{position:fixed;inset:55px 0 46px 0}
+section.sl{position:absolute;inset:0;overflow:auto;padding:34px max(16px,calc((100vw - 1180px)/2)) 40px;opacity:0;pointer-events:none;transform:translateX(24px);transition:opacity .28s,transform .28s}
+section.sl.on{opacity:1;pointer-events:auto;transform:none}
+.kick{font-size:13px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--accent)}
+h1{font-size:clamp(28px,3.6vw,46px);line-height:1.08;margin:6px 0 10px;letter-spacing:-.01em}
+h2{font-size:clamp(22px,2.5vw,32px);line-height:1.15;margin:6px 0 8px}
+h3{font-size:17px;margin:0 0 6px}
+.lead{font-size:clamp(16px,1.5vw,20px);color:var(--text-2);max-width:900px;margin:0 0 22px}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;box-shadow:var(--shadow)}
+.card p{margin:4px 0 0;color:var(--text-2);font-size:15px}
+.card.ok{border-left:4px solid var(--pos)} .card.no{border-left:4px solid var(--neg)} .card.av{border-left:4px solid var(--warn)}
+.big{font-size:clamp(26px,2.6vw,36px);font-weight:750;line-height:1.1}
+.big.neg{color:var(--neg)} .big.pos{color:var(--pos)}
+.lbl{font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;font-weight:600}
+.sub{font-size:13px;color:var(--text-2)}
+.pill{display:inline-block;font-size:12px;font-weight:700;border-radius:99px;padding:2px 9px}
+.pill.ok{background:var(--pos-bg);color:var(--pos)} .pill.no{background:var(--neg-bg);color:var(--neg)} .pill.av{background:var(--warn-bg);color:var(--warn)}
+.frase{font-size:clamp(18px,1.8vw,24px);font-weight:600;border-left:4px solid var(--accent);padding:6px 0 6px 16px;margin:20px 0;max-width:980px}
+
+/* botones de prueba */
+.pruebas{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px;align-items:center}
+.pruebas .t{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-right:4px}
+a.ir,a.doc{display:inline-flex;align-items:center;gap:7px;text-decoration:none;font-size:14px;font-weight:600;border-radius:10px;padding:8px 13px;border:1px solid var(--line-2)}
+a.ir{background:var(--accent);border-color:var(--accent);color:#fff}
+a.ir:hover{background:var(--accent-2)}
+a.doc{background:var(--surface);color:var(--text)}
+a.doc:hover{border-color:var(--accent)}
+a.ir.chico,a.doc.chico{font-size:12.5px;padding:5px 9px;border-radius:8px}
+.card .pruebas{margin-top:10px}
+:root[data-theme="dark"] a.ir,:root:not([data-theme="light"]) a.ir{color:#fff}
+
+/* tablas */
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);text-align:left;padding:8px 10px;border-bottom:1px solid var(--line-2)}
+td{padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+
+/* cascadas */
+.wf{display:flex;align-items:flex-end;gap:10px;height:260px;padding:10px 4px 0;border-bottom:1px solid var(--line-2);position:relative}
+.wf .c{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;position:relative;min-width:0}
+.wf .b{width:100%;max-width:74px;border-radius:5px 5px 2px 2px;position:absolute}
+.wf .v{position:absolute;font-size:13px;font-weight:700;white-space:nowrap}
+.wf-l{display:flex;gap:10px;padding:6px 4px 0}
+.wf-l div{flex:1;text-align:center;font-size:12px;color:var(--text-2);line-height:1.2;min-width:0}
+.wf .cero{position:absolute;left:0;right:0;border-top:1px dashed var(--muted)}
+
+/* barras horizontales */
+.hb{display:grid;grid-template-columns:150px 1fr 70px;gap:8px 10px;align-items:center;font-size:14px}
+.hb .tr{height:22px;background:var(--surface-3);border-radius:5px;position:relative;overflow:hidden}
+.hb .tr i{position:absolute;top:0;bottom:0;border-radius:5px}
+
+/* agenda */
+.agenda{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));margin-top:10px}
+.agenda button{all:unset;cursor:pointer;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;box-shadow:var(--shadow);display:block}
+.agenda button:hover{border-color:var(--accent)}
+.agenda b{display:block;font-size:24px;color:var(--accent)}
+.agenda span{display:block;font-weight:650;margin:2px 0}
+.agenda em{font-style:normal;font-size:13px;color:var(--text-2)}
+.flujo{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:18px 0 6px;font-size:14px}
+.flujo .e{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+.flujo .e.fin{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:700}
+.flujo .a{color:var(--muted)}
+
+/* hoja resumen */
+.hoja-cab{display:flex;gap:16px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;margin-bottom:12px}
+.hoja-cab>div:first-child{flex:1 1 560px;min-width:0}
+#hoja{padding-top:20px}
+#hoja h2{font-size:clamp(22px,2.1vw,28px)}
+#hoja .card{padding:12px 14px}
+.hoja-acc{display:flex;flex-wrap:wrap;gap:6px;flex:0 0 300px;justify-content:flex-end}
+.hoja-fila .flujo{gap:5px;font-size:13px}
+.hoja-fila .flujo .e{padding:6px 9px}
+.bt-hoja{background:var(--accent);color:#fff;border:0;border-radius:8px;padding:6px 11px;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}
+.hoja-fila{display:grid;grid-template-columns:minmax(300px,0.9fr) 1.4fr;gap:12px;margin-bottom:12px}
+.hoja-tabla td,.hoja-tabla th{padding:5px 8px;font-size:13.5px}
+td.pos{color:var(--pos);font-weight:700} td.neg{color:var(--neg);font-weight:700}
+.obj{background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:12.5px;color:var(--text-2)}
+.obj b{display:block;color:var(--text);font-size:14px;margin-bottom:2px}
+.actos{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.acto-c{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 13px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:6px}
+.acto-c.fin{border:2px solid var(--accent)}
+.ac-n{font-size:22px;font-weight:800;color:var(--accent);line-height:1}
+.ac-q{font-weight:700;font-size:15px}
+.ac-m{font-size:13px;color:var(--text-2);flex:1}
+.ac-k{display:flex;flex-wrap:wrap;gap:5px}
+.ac-k span{font-size:12px;font-weight:700;background:var(--surface-3);border-radius:6px;padding:2px 7px}
+.ac-k .neg{color:var(--neg);background:var(--neg-bg)} .ac-k .pos{color:var(--pos);background:var(--pos-bg)}
+.ac-b{display:flex;flex-wrap:wrap;gap:5px}
+.ac-b a.chico{font-size:12px;padding:4px 8px}
+.ac-ir{all:unset;cursor:pointer;font-size:12.5px;font-weight:700;color:var(--accent);margin-top:2px}
+.ac-ir:hover{text-decoration:underline}
+@media (max-width:1100px){.actos{grid-template-columns:repeat(2,1fr)}.hoja-fila{grid-template-columns:1fr}}
+@media (max-width:600px){.actos{grid-template-columns:1fr}}
+
+/* decisiones */
+.dec{display:grid;grid-template-columns:36px 1fr;gap:10px;align-items:start}
+.dec input{width:22px;height:22px;margin-top:3px;accent-color:var(--accent)}
+.dec.hecha h3{text-decoration:line-through;color:var(--muted)}
+
+/* aviso */
+.aviso{background:var(--warn-bg);border:1px solid color-mix(in srgb,var(--warn) 40%,transparent);color:var(--text);border-radius:10px;padding:10px 14px;font-size:14px;margin-top:14px}
+.aviso b{color:var(--warn)}
+
+/* notas del presentador */
+.notas{display:none;margin-top:22px;background:var(--surface-3);border:1px dashed var(--line-2);border-radius:12px;padding:12px 16px;font-size:14.5px;color:var(--text-2)}
+.notas b{color:var(--text)}
+body.con-notas .notas{display:block}
+
+/* pie */
+.pie{position:fixed;inset:auto 0 0 0;height:46px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;background:var(--surface);border-top:1px solid var(--line);font-size:13px;color:var(--muted);z-index:5}
+.pie button{background:none;border:1px solid var(--line);color:var(--text);border-radius:8px;padding:5px 12px;font:inherit;cursor:pointer}
+.pie button:hover{border-color:var(--accent)}
+.vivo{font-size:11px;font-weight:700;color:var(--pos);margin-left:6px}
+@media (max-width:700px){.top .acto{display:none}.hb{grid-template-columns:110px 1fr 56px}.wf{height:200px}.wf .v{font-size:11px}}
+@media print{body{overflow:visible}.top,.pie,.prog,.notas,.bt-hoja{display:none!important}.deck{position:static}section.sl{position:relative;opacity:1;transform:none;page-break-after:always;inset:auto}
+  body.solo-hoja section.sl:not(#hoja){display:none}
+  body.solo-hoja{background:#fff}
+  body.solo-hoja #hoja{padding:0;zoom:.68;page-break-after:auto;width:1500px}
+  body.solo-hoja .actos{grid-template-columns:repeat(4,1fr)!important}
+  body.solo-hoja .hoja-fila{grid-template-columns:.9fr 1.4fr!important}
+  .card,.acto-c{box-shadow:none}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+@page{size:A4 landscape;margin:9mm}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="marca"><div class="logo">D</div>DESAB</div>
+  <div class="acto" id="acto">Del dato a la decisión</div>
+  <div class="esp"></div>
+  <button id="b-resumen" title="Volver a la hoja resumen (R)">Resumen</button>
+  <a class="bt" href="/" target="desab_app" title="Abrir la plataforma en otra pestaña">Plataforma ↗</a>
+  <button id="b-notas" title="Notas del presentador (N)">Notas</button>
+  <button id="b-tema" title="Modo claro u oscuro">◐</button>
+  <button id="b-full" title="Pantalla completa (F)">⛶</button>
+</div>
+<div class="prog" id="prog"></div>
+
+<main class="deck" id="deck">
+
+<!-- 1 · Portada -->
+<section class="sl" data-acto="Portada">
+  <div class="kick">DESAB S.A. · Reingeniería de valor · 27/10/2026</div>
+  <h1>Del dato a la decisión</h1>
+  <p class="lead">Cuatro etapas de análisis sobre toda la historia del ERP, una memoria razonada de 214 páginas y una plataforma de gestión. Todo termina en dos herramientas para conducir el próximo ejercicio: <b>el presupuesto y el cash flow</b>.</p>
+  <div class="frase">¿DESAB crea valor para sus dueños? Hoy no. Con estos cambios puede hacerlo, y la plataforma permite medirlo mes a mes.</div>
+  <div class="grid g4" style="margin-top:22px">
+    <div class="card"><div class="lbl">Rentable</div><p>Que el margen pague la estructura y el capital.</p></div>
+    <div class="card"><div class="lbl">Líquido</div><p>Menos capital atado en cuentas a cobrar y stock.</p></div>
+    <div class="card"><div class="lbl">Solvente</div><p>Depender menos del crédito de proveedores.</p></div>
+    <div class="card"><div class="lbl">Riesgo y gobierno</div><p>Límites escritos, presupuesto aprobado y control mensual.</p></div>
+  </div>
+  <div class="pruebas"><span class="t">Respaldo</span>
+    <a class="doc" href="docs/una_pagina.pdf" target="desab_doc">📄 Resumen en una página</a>
+    <a class="doc" href="docs/memoria.pdf" target="desab_doc">📘 Memoria razonada (214 págs.)</a>
+  </div>
+  <aside class="notas"><b>Qué decir:</b> «Andrés, en una hora te muestro qué encontramos, por qué pasa y qué cambiamos. El documento grande queda de respaldo. Cada número que veas lo podemos abrir en la plataforma hasta llegar a la factura.» <b>Teclas:</b> flechas o espacio para avanzar, N para las notas y F para la pantalla completa.</aside>
+</section>
+
+<!-- 2 · Hoja resumen -->
+<section class="sl" data-acto="Hoja resumen" id="hoja">
+  <div class="hoja-cab">
+    <div>
+      <div class="kick">Hoja resumen · DESAB · Reingeniería de valor · 27/10/2026</div>
+      <h2 style="margin-bottom:4px">Hoy DESAB destruye valor; el plan suma 13,8 M USD esperados</h2>
+      <p class="sub" style="font-size:14.5px;max-width:860px;margin:0">Cada dólar invertido rinde 2,6 centavos contra un costo del capital de 18,3. El plazo se vende al 8,7 % anual y lo financian los proveedores, con 186 días; el grupo Corteva es el 29 % de las compras. Sin la macro, entre EJ19 y EJ26 DESAB habría perdido 6,1 M. El plan se valuó sin esas rentas.</p>
+    </div>
+    <div class="hoja-acc">
+      <button class="bt-hoja" id="b-imprimir">🖨 Imprimir la hoja</button>
+      <a class="doc chico" href="docs/una_pagina.pdf" target="desab_doc">📄 Una página (PDF)</a>
+      <a class="doc chico" href="docs/memo.pdf" target="desab_doc">📄 Memo de decisión</a>
+      <a class="doc chico" href="docs/memoria.pdf" target="desab_doc">📘 Memoria completa</a>
+    </div>
+  </div>
+
+  <div class="hoja-fila">
+    <div class="card hoja-tabla">
+      <div class="lbl" style="margin-bottom:4px">Hoy contra el plan</div>
+      <table>
+        <tr><th>Indicador</th><th class="n">Hoy</th><th class="n">Con el plan</th></tr>
+        <tr><td>Patrimonio económico (M USD)</td><td class="n">5,03</td><td class="n pos">28,74</td></tr>
+        <tr><td>Probabilidad de crear valor</td><td class="n neg">34,5 %</td><td class="n pos">69,3 %</td></tr>
+        <tr><td>EVA del peor 10 % (M USD)</td><td class="n neg">−5,93</td><td class="n">−2,49</td></tr>
+        <tr><td>Patrimonio negativo algún mes</td><td class="n neg">5,9 %</td><td class="n pos">0,5 %</td></tr>
+        <tr><td>Apetito de riesgo (7 métricas)</td><td class="n neg">fuera en 4</td><td class="n pos">dentro</td></tr>
+        <tr><td>EVA del año 1 (M USD)</td><td class="n neg">−1,81</td><td class="n">−1,12</td></tr>
+        <tr><td>Cobertura si los proveedores acortan 30 días</td><td class="n neg">0,55×</td><td class="n pos">1,35×</td></tr>
+      </table>
+    </div>
+    <div class="card">
+      <div class="lbl" style="margin-bottom:4px">Del análisis a las herramientas</div>
+      <div class="flujo" style="margin:6px 0 10px">
+        <span class="e">1 · Descriptivo<br><small>qué pasó</small></span><span class="a">→</span>
+        <span class="e">2 · Diagnóstico<br><small>por qué</small></span><span class="a">→</span>
+        <span class="e">3 · Predictivo<br><small>qué pasará</small></span><span class="a">→</span>
+        <span class="e">4 · Prescriptivo<br><small>qué hacer</small></span><span class="a">→</span>
+        <span class="e fin">Presupuesto + Cash flow<br><small>cómo conducirlo</small></span>
+      </div>
+      <div class="grid" style="grid-template-columns:repeat(4,1fr);gap:8px">
+        <div class="obj"><b>Rentable</b><span>lista por plazo · pedido mínimo · 3 plazas · estructura ≤ 11 %</span></div>
+        <div class="obj"><b>Líquido</b><span>capital a 70/30 días: libera 19,5 M · caja mínima 2,95 M</span></div>
+        <div class="obj"><b>Solvente</b><span>convenio de plazo · línea comprometida · dividendos en 0 %</span></div>
+        <div class="obj"><b>Riesgo y gobierno</b><span>7 límites firmados · presupuesto aprobado · control mensual</span></div>
+      </div>
+      <div class="sub" style="margin-top:10px">Presupuesto EJ27: EVA de <b>−0,30</b> sin cambios a <b>+1,26 M</b> optimizado, con P(EVA &gt; 0) del 79 %. Hoy es un borrador y hay que aprobarlo.</div>
+    </div>
+  </div>
+
+  <div class="actos">
+    <div class="acto-c"><div class="ac-n">0</div><div class="ac-q">La respuesta corta</div>
+      <div class="ac-m">Destruye valor: ROIC 2,6 % contra WACC 18,3 %.</div>
+      <div class="ac-k"><span class="neg">EVA −1,81</span><span>plan +13,8 M</span></div>
+      <div class="ac-b"><a class="ir chico" href="/#/direccion" target="desab_app">▶ Dirección</a><a class="doc chico" href="docs/memoria.pdf#page=5" target="desab_doc">📘 p. 5</a></div>
+      <button class="ac-ir" data-ir="2">Ver diapositiva →</button></div>
+    <div class="acto-c"><div class="ac-n">1</div><div class="ac-q">Qué pasó · Descriptivo</div>
+      <div class="ac-m">Vende más que nunca en dólares, pero el negocio ya no paga su estructura.</div>
+      <div class="ac-k"><span>venta +9 % s/ppto</span><span class="neg">ácida 0,68</span></div>
+      <div class="ac-b"><a class="ir chico" href="/#/estados" target="desab_app">▶ Estados</a><a class="ir chico" href="/#/analisis" target="desab_app">▶ Análisis</a><a class="doc chico" href="docs/memoria.pdf#page=30" target="desab_doc">📘 p. 30</a></div>
+      <button class="ac-ir" data-ir="3">Ver diapositiva →</button></div>
+    <div class="acto-c"><div class="ac-n">2</div><div class="ac-q">Por qué · Diagnóstico</div>
+      <div class="ac-m">Hay 4 causas: el margen no paga la estructura, el capital está atado, la macro lo tapaba y la empresa es frágil.</div>
+      <div class="ac-k"><span>105 días de cobro</span><span class="neg">repetible −6,1</span></div>
+      <div class="ac-b"><a class="ir chico" href="/#/causas" target="desab_app">▶ Causas</a><a class="ir chico" href="/#/rentabilidad" target="desab_app">▶ Repetible</a><a class="doc chico" href="docs/memoria.pdf#page=53" target="desab_doc">📘 p. 53</a></div>
+      <button class="ac-ir" data-ir="4">Ver diapositivas →</button></div>
+    <div class="acto-c"><div class="ac-n">3</div><div class="ac-q">Si seguimos igual · Predictivo</div>
+      <div class="ac-m">Crea valor en 35 de cada 100 futuros. No necesita un banco más barato: necesita menos fondos.</div>
+      <div class="ac-k"><span class="neg">PD 18,8 %</span><span class="neg">4 de 7 fuera</span></div>
+      <div class="ac-b"><a class="ir chico" href="/#/presupuesto/riesgo" target="desab_app">▶ Riesgo</a><a class="ir chico" href="/#/valuacion-cfroi" target="desab_app">▶ Valuación</a><a class="doc chico" href="docs/memoria.pdf#page=96" target="desab_doc">📘 p. 96</a></div>
+      <button class="ac-ir" data-ir="6">Ver diapositiva →</button></div>
+    <div class="acto-c"><div class="ac-n">4</div><div class="ac-q">Qué cambiar · Prescriptivo</div>
+      <div class="ac-m">Cobrar el plazo, rotar el capital y volver flexible la estructura.</div>
+      <div class="ac-k"><span class="pos">5,0 → 28,7 M</span><span>EVA −5,63 → −0,45</span></div>
+      <div class="ac-b"><a class="ir chico" href="/#/causas" target="desab_app">▶ Soluciones</a><a class="ir chico" href="/#/cotizador" target="desab_app">▶ Cotizador</a><a class="doc chico" href="docs/memoria.pdf#page=135" target="desab_doc">📘 p. 135</a></div>
+      <button class="ac-ir" data-ir="7">Ver diapositivas →</button></div>
+    <div class="acto-c fin"><div class="ac-n">5</div><div class="ac-q">Las herramientas</div>
+      <div class="ac-m">Presupuesto por responsable, cash flow diario y control mensual contra lo real.</div>
+      <div class="ac-k"><span class="pos">ppto +1,26 M</span><span>posición <b id="h-pos">20,52 M</b></span></div>
+      <div class="ac-b"><a class="ir chico" href="/#/ppto-org" target="desab_app">▶ Presupuesto</a><a class="ir chico" href="/#/teso-posicion" target="desab_app">▶ Tesorería</a><a class="ir chico" href="/#/control" target="desab_app">▶ Control</a><a class="ir chico" href="/#/equilibrio" target="desab_app">▶ Equilibrio</a></div>
+      <button class="ac-ir" data-ir="9">Ver diapositivas →</button></div>
+    <div class="acto-c"><div class="ac-n">6</div><div class="ac-q">Decisiones de hoy</div>
+      <div class="ac-m">Convenio de plazo, línea de 8,1 M, dividendos en 0 %, lista por plazo, límites de riesgo y aprobar el presupuesto.</div>
+      <div class="ac-k"><span id="h-dec">0 de 6 decididas</span></div>
+      <div class="ac-b"><a class="ir chico" href="/#/presupuesto/versiones" target="desab_app">▶ Versiones</a><a class="doc chico" href="docs/memo.pdf" target="desab_doc">📄 Memo</a></div>
+      <button class="ac-ir" data-ir="13">Ver diapositiva →</button></div>
+    <div class="acto-c"><div class="ac-n">→</div><div class="ac-q">Lo que sigue</div>
+      <div class="ac-m">Ruta a 30, 60 y 90 días, y lo que DESAB tiene que validar y firmar.</div>
+      <div class="ac-k"><span>supuestos y firmas</span></div>
+      <div class="ac-b"><a class="ir chico" href="/#/consultoria" target="desab_app">▶ Entregables</a><a class="doc chico" href="docs/memoria.pdf#page=192" target="desab_doc">📘 p. 192</a></div>
+      <button class="ac-ir" data-ir="14">Ver diapositiva →</button></div>
+  </div>
+  <aside class="notas">Ésta es la hoja a la que se vuelve siempre: tecla <b>R</b> o el botón «Resumen» de arriba. Cada acto tiene sus pruebas en la plataforma y en la memoria, y «Ver diapositiva» entra al detalle. Duración total: alrededor de 90 minutos. El acto 5 es el corazón de la reunión; si falta tiempo, se acortan el 1 y el 3.</aside>
+</section>
+
+<!-- 3 · Acto 0 -->
+<section class="sl" data-acto="Acto 0 · La respuesta corta" data-agenda="0|La respuesta corta|5 min">
+  <div class="kick">Acto 0 · La respuesta corta</div>
+  <h2>Hoy DESAB destruye valor; el plan suma 13,8 M USD esperados</h2>
+  <p class="lead">Cada dólar invertido rinde 2,6 centavos y el capital cuesta 18,3. La operación se sostiene con los 186 días que financian los proveedores.</p>
+  <div class="grid g4">
+    <div class="card no"><div class="lbl">EVA del EJ26</div><div class="big neg num">−1,81 M</div><div class="sub">ROIC 2,6 % contra WACC 18,3 %</div></div>
+    <div class="card"><div class="lbl">Patrimonio económico</div><div class="big num">5,03 M</div><div class="sub">contra 13,71 M de libros</div></div>
+    <div class="card no"><div class="lbl">Probabilidad de crear valor</div><div class="big neg num">34,5 %</div><div class="sub">con el plan, 69,3 %</div></div>
+    <div class="card ok"><div class="lbl">Valor del plan</div><div class="big pos num">+13,8 M</div><div class="sub">esperado (central 23,7 · piso 6,9)</div></div>
+  </div>
+  <div class="frase">No se cobra el tiempo: el plazo se vende al 8,7 % anual implícito mientras el capital cuesta 18,3 %.</div>
+  <div class="pruebas"><span class="t">Justificar</span>
+    <a class="doc" href="docs/una_pagina.pdf" target="desab_doc">📄 Resumen en una página</a>
+    <a class="doc" href="docs/memoria.pdf#page=5" target="desab_doc">📘 Memoria · resumen, p. 5</a>
+    <a class="ir" href="/#/direccion" target="desab_app">▶ Resumen para la Dirección</a>
+  </div>
+  <aside class="notas"><b>Entregale la hoja impresa.</b> Es todo el proyecto en una página; el resto de la reunión lo justifica. Si pregunta por qué la Dirección muestra un EVA de −1,08: es el de los últimos 12 meses (hasta septiembre), mientras que −1,81 es el ejercicio cerrado EJ26.</aside>
+</section>
+
+<!-- 4 · Acto 1 -->
+<section class="sl" data-acto="Acto 1 · Qué pasó" data-agenda="1|Qué pasó|10 min · Descriptivo">
+  <div class="kick">Acto 1 · Etapa 1 · Descriptivo</div>
+  <h2>Los números son confiables y muestran que DESAB vende más que nunca, pero el negocio ya no paga su estructura</h2>
+  <p class="lead">Primero se validó la base: los totales contables se sostienen sin diferencias. Recién después se analizó.</p>
+  <div class="lbl" style="margin-bottom:8px">Ejercicio en curso, julio a septiembre <span class="vivo" id="vivo-dir"></span></div>
+  <div class="grid g3" id="kpis-dir">
+    <div class="card ok"><div class="lbl">Venta del ejercicio</div><div class="big num">38,66 M</div><div class="sub">presupuesto 35,44 · año anterior 34,69</div></div>
+    <div class="card ok"><div class="lbl">EBIT del ejercicio</div><div class="big num">−0,10 M</div><div class="sub">presupuesto −0,39</div></div>
+    <div class="card av"><div class="lbl">Estructura / venta</div><div class="big num">12,0 %</div><div class="sub">tope 11 %</div></div>
+    <div class="card no"><div class="lbl">EVA de 12 meses</div><div class="big num">−1,08 M</div><div class="sub">ROIC 8,2 % contra WACC 18,3 %</div></div>
+    <div class="card ok"><div class="lbl">Caja y deuda bancaria</div><div class="big num">4,13 M</div><div class="sub">deuda 3,14 · línea 8,1</div></div>
+    <div class="card no"><div class="lbl">Liquidez ácida</div><div class="big num">0,68</div><div class="sub">mínimo 0,80</div></div>
+  </div>
+  <div class="pruebas"><span class="t">Justificar</span>
+    <a class="ir" href="/#/direccion" target="desab_app">▶ Resumen para la Dirección</a>
+    <a class="ir" href="/#/estados" target="desab_app">▶ Estados y Tablero</a>
+    <a class="ir" href="/#/analisis" target="desab_app">▶ Análisis por entidad</a>
+    <a class="doc" href="docs/memoria.pdf#page=11" target="desab_doc">📘 Calidad de la información, p. 11</a>
+    <a class="doc" href="docs/memoria.pdf#page=30" target="desab_doc">📘 Descriptivo, p. 30</a>
+  </div>
+  <aside class="notas"><b>Demostración:</b> en el Resumen para la Dirección, tocá la barra de Venado Tuerto. Se abre el explorador: grupo, sucursal, cuenta, asiento y factura. <b>Frase:</b> «Ningún número está suelto: todos se pueden bajar hasta el comprobante.» Las tarjetas de esta diapositiva se leen en vivo de la plataforma cuando está la marca «en vivo».</aside>
+</section>
+
+<!-- 5 · Acto 2 -->
+<section class="sl" data-acto="Acto 2 · Por qué destruye valor" data-agenda="2|Por qué destruye valor|15 min · Diagnóstico">
+  <div class="kick">Acto 2 · Etapa 2 · Diagnóstico</div>
+  <h2>Cuatro causas explican por qué DESAB destruye valor</h2>
+  <p class="lead">El problema de fondo es de tiempo y de dinero: se vende a plazo sin cobrarlo, y el plazo lo financian los proveedores.</p>
+  <div class="grid g2">
+    <div class="card no"><h3>1 · El margen no paga la estructura</h3><p>Los tres márgenes suman 17,7 M y la estructura cuesta 17,2 M. Detrás: pedidos chicos (−1,52 M de EVA), tres plazas en rojo hace tres ejercicios, y Granos usa estructura que no paga.</p>
+      <div class="pruebas"><a class="ir chico" href="/#/causas" target="desab_app">▶ Causas y soluciones</a><a class="ir chico" href="/#/analisis" target="desab_app">▶ Por entidad</a><a class="ir chico" href="/#/informe-granos" target="desab_app">▶ Granos</a></div></div>
+    <div class="card no"><h3>2 · El capital está atado</h3><p>Deudores por 40,5 M, a 105 días. En cosecha y canje se cobra sólo el 40 % del recargo por plazo que corresponde. El stock está en 95 días contra 74.</p>
+      <div class="pruebas"><a class="ir chico" href="/#/clientes" target="desab_app">▶ Clientes</a><a class="ir chico" href="/#/granos/canje" target="desab_app">▶ Canje y cosecha</a><a class="ir chico" href="/#/costo-kardex" target="desab_app">▶ Stock por kardex</a></div></div>
+    <div class="card no"><h3>3 · La macro lo tapaba</h3><p>El 69 % del resultado operativo entre EJ13 y EJ26 vino de rentas de la macro. Cuando se fueron, quedó a la vista que el margen siempre fue fino.</p>
+      <div class="pruebas"><a class="ir chico" href="/#/rentabilidad" target="desab_app">▶ ROIC repetible y no repetible</a></div></div>
+    <div class="card no"><h3>4 · La empresa es frágil</h3><p>Los proveedores financian el 81 % del capital y el grupo Corteva concentra el 29 % de las compras. Si acortan 30 días, el plazo se vuelve un problema de caja.</p>
+      <div class="pruebas"><a class="ir chico" href="/#/equilibrio" target="desab_app">▶ Equilibrio financiero</a><a class="ir chico" href="/#/teso-posicion" target="desab_app">▶ Posición del día</a></div></div>
+  </div>
+  <div class="pruebas"><span class="t">Memoria</span>
+    <a class="doc" href="docs/memoria.pdf#page=53" target="desab_doc">📘 Diagnóstico, p. 53</a>
+    <a class="doc" href="docs/memoria.pdf#page=74" target="desab_doc">📘 Causa raíz, p. 74</a>
+  </div>
+  <aside class="notas"><b>Pantalla clave:</b> Análisis → Causas y soluciones. Muestra el árbol con las cifras en vivo. <b>Cuidado:</b> ahí el EVA es −5,63 porque mide EJ26 contra el costo neto completo del capital, incluido el crédito de proveedores. Elegí una sola cifra para el relato (−1,81 de la memoria) y decí que la otra es el mismo problema medido con el costo completo del financiamiento.</aside>
+</section>
+
+<!-- 6 · Acto 2b -->
+<section class="sl" data-acto="Acto 2 · La macro lo tapaba">
+  <div class="kick">Acto 2 · Diagnóstico · el hallazgo que cambia la conversación</div>
+  <h2>Entre EJ19 y EJ26 DESAB mostró 31,7 M de resultado operativo; sin las rentas de la macro habría perdido 6,1 M</h2>
+  <p class="lead">El margen sin rentas siempre fue fino y la caída reciente es el fin de las rentas. Por eso el plan se valuó sin rentas.</p>
+  <div class="card"><div class="lbl" style="margin-bottom:6px">Resultado operativo EJ19–EJ26 en M USD: de lo repetible a lo informado</div>
+    <div id="wf-macro"></div></div>
+  <div class="pruebas"><span class="t">Justificar</span>
+    <a class="ir" href="/#/rentabilidad" target="desab_app">▶ ROIC repetible y no repetible</a>
+    <a class="doc" href="docs/memoria.pdf#page=74" target="desab_doc">📘 Memoria, p. 74</a>
+  </div>
+  <aside class="notas"><b>Qué decir:</b> «La licuación de la estructura en dólares y los intereses en pesos hicieron parecer rentable un negocio que no lo era. No es que se haya gestionado peor: se terminó la ayuda.» Es la diapositiva que más suele impactar a un dueño. La brecha cambiaria se probó y no explica el margen.</aside>
+</section>
+
+<!-- 7 · Acto 3 -->
+<section class="sl" data-acto="Acto 3 · Qué pasa si seguimos igual" data-agenda="3|Si seguimos igual|10 min · Predictivo">
+  <div class="kick">Acto 3 · Etapa 3 · Predictivo</div>
+  <h2>Con el negocio de hoy, DESAB crea valor sólo en 35 de cada 100 futuros posibles</h2>
+  <p class="lead">Se simularon 50.000 trayectorias a cinco años. Lo que decide el resultado es el capital de trabajo y la relación con los proveedores.</p>
+  <div class="grid g4">
+    <div class="card no"><div class="lbl">Probabilidad de crear valor</div><div class="big neg num">34,5 %</div><div class="sub">límite propuesto ≥ 50 %</div></div>
+    <div class="card no"><div class="lbl">Probabilidad de default a 5 años</div><div class="big neg num">18,8 %</div><div class="sub">límite propuesto ≤ 10 %</div></div>
+    <div class="card no"><div class="lbl">Patrimonio negativo en algún mes</div><div class="big neg num">5,9 %</div><div class="sub">límite propuesto ≤ 5 %</div></div>
+    <div class="card no"><div class="lbl">Apetito de riesgo</div><div class="big neg num">4 de 7</div><div class="sub">métricas fuera de límite</div></div>
+  </div>
+  <div class="frase">DESAB no necesita un banco más barato: necesita necesitar menos fondos.</div>
+  <div class="pruebas"><span class="t">Justificar</span>
+    <a class="ir" href="/#/presupuesto/riesgo" target="desab_app">▶ Riesgo (Monte Carlo)</a>
+    <a class="ir" href="/#/valuacion-cfroi" target="desab_app">▶ Valor por CFROI</a>
+    <a class="ir" href="/#/valuacion-apv" target="desab_app">▶ Valor por APV</a>
+    <a class="doc" href="docs/memoria.pdf#page=96" target="desab_doc">📘 Predictivo, p. 96</a>
+    <a class="doc" href="docs/memoria.pdf#page=115" target="desab_doc">📘 Costo de capital y valor, p. 115</a>
+  </div>
+  <aside class="notas"><b>Qué decir:</b> «La empresa vale en el mercado bastante menos que lo que dicen los libros, porque rinde menos de lo que cuesta su capital.» En Valuación los parámetros se pueden cambiar en pantalla si Andrés quiere probar otra tasa.</aside>
+</section>
+
+<!-- 8 · Acto 4 -->
+<section class="sl" data-acto="Acto 4 · Qué hay que cambiar" data-agenda="4|Qué hay que cambiar|15 min · Prescriptivo">
+  <div class="kick">Acto 4 · Etapa 4 · Prescriptivo</div>
+  <h2>Cobrar el plazo, rotar el capital y volver flexible la estructura: el patrimonio pasa de 5,0 a 28,7 M</h2>
+  <p class="lead">El puente de valor está ordenado en el orden en que se ejecuta. Ejecutado completo, duplica la probabilidad de crear valor: de 34,5 % a 69,3 %.</p>
+  <div class="card"><div class="lbl" style="margin-bottom:6px">Puente de valor del patrimonio, en M USD (valor central)</div>
+    <div id="wf-plan"></div></div>
+  <div class="grid g3" style="margin-top:14px">
+    <div class="card"><div class="lbl">Central</div><div class="big num">+23,7 M</div><div class="sub">si todo sale como se diseñó</div></div>
+    <div class="card ok"><div class="lbl">Esperado</div><div class="big pos num">+13,8 M</div><div class="sub">ponderado por la probabilidad de ejecución</div></div>
+    <div class="card"><div class="lbl">Piso</div><div class="big num">+6,9 M</div><div class="sub">escenario pesimista</div></div>
+  </div>
+  <div class="pruebas"><span class="t">Justificar</span>
+    <a class="ir" href="/#/causas" target="desab_app">▶ Causas y soluciones</a>
+    <a class="ir" href="/#/cotizador" target="desab_app">▶ Cotizador con precio por plazo</a>
+    <a class="doc" href="docs/memoria.pdf#page=135" target="desab_doc">📘 Prescriptivo, p. 135</a>
+    <a class="doc" href="docs/memoria.pdf#page=157" target="desab_doc">📘 Verificaciones, p. 157</a>
+  </div>
+  <aside class="notas"><b>Honestidad que da credibilidad:</b> el plan reduce mucho la destrucción, pero el primer año no alcanza solo. El EVA pasa de −1,81 a −1,12 M. Por eso hacen falta además +1 punto de margen en insumos (≈ 0,96 M) y −10 % de estructura (≈ 1,72 M), más el mix: pedido mínimo de 1.000 USD y el formato de tres plazas, que suma 3,1 M.</aside>
+</section>
+
+<!-- 9 · Acto 4b -->
+<section class="sl" data-acto="Acto 4 · Lo que se hace mal y su corrección">
+  <div class="kick">Acto 4 · De lo que se hace mal a la corrección</div>
+  <h2>Cinco correcciones llevan el EVA anual de −5,63 a −0,45 M</h2>
+  <p class="lead">Medido por año y después de impuestos, con el costo completo del capital. Rango: de −1,92 a +0,74.</p>
+  <div class="grid g2">
+    <div class="card"><div id="wf-sol"></div></div>
+    <div class="card"><table>
+      <tr><th>Hoy se hace así</th><th>Se corrige con</th><th class="n">EVA/año</th></tr>
+      <tr><td>Se cobra a 105 días y el stock rota a 95</td><td>Capital a 70/30 días: libera 19,5 M</td><td class="n">+3,34</td></tr>
+      <tr><td>El margen es igual a 11 que a 234 días</td><td>Lista de precios por plazo</td><td class="n">+1,03</td></tr>
+      <tr><td>Pedidos de menos de 1.000 USD dan pérdida</td><td>Pedido mínimo</td><td class="n">+0,35</td></tr>
+      <tr><td>Tres plazas en rojo hace tres ejercicios</td><td>Convertir Villegas, Teodelina y Marcos Juárez</td><td class="n">+0,34</td></tr>
+      <tr><td>Tareas administrativas duplicadas</td><td>Back office</td><td class="n">+0,12</td></tr>
+    </table></div>
+  </div>
+  <div class="pruebas"><span class="t">Justificar</span>
+    <a class="ir" href="/#/causas" target="desab_app">▶ Causas y soluciones (cascada)</a>
+    <a class="ir" href="/#/clientes" target="desab_app">▶ Clientes</a>
+    <a class="ir" href="/#/informe-personal" target="desab_app">▶ Personal y automatización</a>
+  </div>
+  <aside class="notas">Granos y Corteva quedan fuera de esta suma y se tratan aparte. Granos necesita una comisión de 8,1 USD/t (≈ 1,2 %) para no destruir valor; hoy cobra 3,4. Sin la palanca de capital, el EVA sólo llega a −3,79: <b>el capital de trabajo es la decisión más importante</b>.</aside>
+</section>
+
+<!-- 10 · Acto 5 -->
+<section class="sl" data-acto="Acto 5 · Las herramientas que guían" data-agenda="5|Las herramientas|25 min · Presupuesto y cash flow">
+  <div class="kick">Acto 5 · Las herramientas que guían</div>
+  <h2>Cada corrección entra en el presupuesto y en el cash flow, con un responsable y una medida mensual</h2>
+  <p class="lead">El análisis no queda en un documento: se convierte en metas por responsable, en una proyección de caja y en un control mensual contra lo real.</p>
+  <table class="card" style="padding:6px 8px">
+    <tr><th>Objetivo</th><th>Qué se venía haciendo mal</th><th>Qué cambia en el próximo ejercicio</th><th>Dónde se conduce</th></tr>
+    <tr><td><b>Rentable</b></td><td>Se regala el plazo; pedidos chicos y plazas sin escala</td><td>Lista por plazo, pedido mínimo, 3 plazas, estructura ≤ 11 % de la venta</td><td><a class="ir chico" href="/#/ppto-org" target="desab_app">▶ Presupuesto por organigrama</a> <a class="ir chico" href="/#/presupuesto/reglas" target="desab_app">▶ Reglas</a></td></tr>
+    <tr><td><b>Líquido</b></td><td>Inventario a 95 días contra 74; cobro lento</td><td>Capital a 70/30 días; caja mínima de 2,95 M</td><td><a class="ir chico" href="/#/teso-posicion" target="desab_app">▶ Posición del día</a> <a class="ir chico" href="/#/teso-planificador" target="desab_app">▶ Planificador</a></td></tr>
+    <tr><td><b>Solvente</b></td><td>Los proveedores financian el 81 % del capital</td><td>Convenio de plazo, línea comprometida, dividendos en 0 % hasta volver al apetito</td><td><a class="ir chico" href="/#/presupuesto/estados" target="desab_app">▶ Estados presupuestados</a> <a class="ir chico" href="/#/equilibrio" target="desab_app">▶ Equilibrio</a></td></tr>
+    <tr><td><b>Riesgo y gobierno</b></td><td>No hay límites ni presupuesto aprobado</td><td>7 límites firmados, presupuesto aprobado, cierre y control mensual</td><td><a class="ir chico" href="/#/presupuesto/riesgo" target="desab_app">▶ Riesgo</a> <a class="ir chico" href="/#/control" target="desab_app">▶ Control</a> <a class="ir chico" href="/#/org-autorizaciones" target="desab_app">▶ Autorizaciones</a></td></tr>
+  </table>
+  <aside class="notas"><b>Este es el corazón de la reunión.</b> Recorré las tres diapositivas que siguen: el presupuesto, el cash flow y el control. Mostrá cada una en vivo.</aside>
+</section>
+
+<!-- 11 · Acto 5a Presupuesto -->
+<section class="sl" data-acto="Acto 5 · El presupuesto">
+  <div class="kick">Acto 5 · Herramienta 1 · El presupuesto</div>
+  <h2>Un presupuesto construido persona por persona, optimizado por EVA y con los hallazgos ya aplicados</h2>
+  <p class="lead">Se arma desde la unidad mínima (cliente × rubro × mes) hasta el estado de resultados. Cada responsable carga y envía sus partidas, y su cadena de mando las aprueba.</p>
+  <div class="grid g3">
+    <div class="card no"><div class="lbl">EJ27 sin cambios</div><div class="big neg num">EVA −0,30 M</div><div class="sub">versión base</div></div>
+    <div class="card ok"><div class="lbl">EJ27 optimizado</div><div class="big pos num">EVA +1,26 M</div><div class="sub">P(EVA &gt; 0) 79 % · dentro del apetito de riesgo</div></div>
+    <div class="card av"><div class="lbl">Estado</div><div class="big num">Borrador</div><div class="sub">falta la aprobación de la Dirección</div></div>
+  </div>
+  <div class="grid g3" style="margin-top:14px">
+    <div class="card"><h3>Hallazgos aplicados</h3><p>Precio del plazo por grado, previsión, estructura, pedido mínimo, tres plazas, línea comprometida, fideicomiso, posición en pesos y fiscal. Cada uno con su responsable.</p><div class="pruebas"><a class="ir chico" href="/#/ppto-org" target="desab_app">▶ Presupuesto por organigrama</a></div></div>
+    <div class="card"><h3>Reglas de decisión</h3><p>Topes de estructura y dotación, piso de precio y apetito de riesgo. Son las reglas con las que el optimizador eligió.</p><div class="pruebas"><a class="ir chico" href="/#/presupuesto/reglas" target="desab_app">▶ Reglas</a><a class="ir chico" href="/#/presupuesto/supuestos" target="desab_app">▶ Supuestos</a></div></div>
+    <div class="card"><h3>Estados mes a mes</h3><p>Resultados, situación patrimonial y flujo por entidad, con escenarios central, P10 y P90.</p><div class="pruebas"><a class="ir chico" href="/#/presupuesto" target="desab_app">▶ Resumen</a><a class="ir chico" href="/#/presupuesto/estados" target="desab_app">▶ Estados</a><a class="ir chico" href="/#/presupuesto/versiones" target="desab_app">▶ Versiones</a></div></div>
+  </div>
+  <aside class="notas"><b>Demostración:</b> en Presupuesto por organigrama, abrí «Hallazgos aplicados» y mostrá que cada análisis de la memoria tiene un dueño con nombre. Después abrí el organigrama y bajá desde la empresa hasta una persona. <b>Cierre:</b> «Para que esto funcione, hoy necesito que lo aprobemos.»</aside>
+</section>
+
+<!-- 12 · Acto 5b Cash flow -->
+<section class="sl" data-acto="Acto 5 · El cash flow">
+  <div class="kick">Acto 5 · Herramienta 2 · El cash flow</div>
+  <h2>La tesorería se mira todos los días: posición real, proyección a 6 meses y planificación de pagos</h2>
+  <p class="lead">Es la herramienta que protege la liquidez. Permite ver la necesidad de fondos antes de que llegue el pico de la campaña.</p>
+  <div class="grid g4">
+    <div class="card"><div class="lbl">Posición neta del día <span class="vivo" id="vivo-teso"></span></div><div class="big num" id="t-pos">20,52 M</div><div class="sub" id="t-fecha">USD · foto del 26/10</div></div>
+    <div class="card"><div class="lbl">Bancos y caja</div><div class="big num" id="t-caja">6,62 M</div><div class="sub">más inversiones por 3,19 M</div></div>
+    <div class="card"><div class="lbl">Caja mínima definida</div><div class="big num">2,95 M</div><div class="sub">piso operativo</div></div>
+    <div class="card av"><div class="lbl">Línea necesaria al pico</div><div class="big num">10,3 M</div><div class="sub">hoy 8,1 M · P90 de la deuda máxima 9,4 M</div></div>
+  </div>
+  <div class="grid g3" style="margin-top:14px">
+    <div class="card"><h3>Posición del día</h3><p>Caja, bancos, inversiones, cheques y granos, todo conciliado contra el saldo contable.</p><div class="pruebas"><a class="ir chico" href="/#/teso-posicion" target="desab_app">▶ Posición</a><a class="ir chico" href="/#/teso-cfo" target="desab_app">▶ Caja (CFO)</a></div></div>
+    <div class="card"><h3>Cash flow y planificación</h3><p>Flujo directo, planificador de pagos con la historia de cada proveedor, y lo proyectado contra lo real.</p><div class="pruebas"><a class="ir chico" href="/#/teso-directo" target="desab_app">▶ Cash flow directo</a><a class="ir chico" href="/#/teso-planificador" target="desab_app">▶ Planificador</a><a class="ir chico" href="/#/teso-real" target="desab_app">▶ Proyectado vs real</a></div></div>
+    <div class="card av"><h3>Proyección a 6 meses</h3><p>La herramienta está lista, pero las cifras todavía se validan con Tesorería: proveedores vencidos, deudores, cheques y préstamos.</p><div class="pruebas"><a class="ir chico" href="/#/teso-proyeccion" target="desab_app">▶ Proyección (en revisión)</a></div></div>
+  </div>
+  <aside class="notas"><b>Antes de abrir la proyección:</b> el saldo mínimo que muestra no es un pronóstico validado. Presentala como «la herramienta que vamos a validar con Tesorería esta semana». No abras el módulo Bancos: está en modo demo hasta tener las credenciales de Interbanking.<br><br><b>Qué decir:</b> «La pregunta ya no es cuánta caja tenemos hoy, sino cuánta vamos a necesitar en el pico de la campaña y con qué la cubrimos.» Desde acá pasás a la decisión de la línea comprometida.</aside>
+</section>
+
+<!-- 13 · Acto 5c Control y gobierno -->
+<section class="sl" data-acto="Acto 5 · Control y gobierno">
+  <div class="kick">Acto 5 · Herramienta 3 · Control y gobierno corporativo</div>
+  <h2>Todos los meses se compara lo real con el presupuesto, y los desvíos tienen dueño</h2>
+  <p class="lead">El control ya funciona con los primeros tres meses del ejercicio, y ya detectó un desvío.</p>
+  <div class="grid g3">
+    <div class="card ok"><div class="lbl">EBIT jul–sep</div><div class="big pos num">−0,10 M</div><div class="sub">presupuesto −0,39 · mejor</div></div>
+    <div class="card no"><div class="lbl">Días de inventario</div><div class="big neg num">95 días</div><div class="sub">presupuesto 74 · inmoviliza 4,78 M de caja</div></div>
+    <div class="card av"><div class="lbl">Cierre del mes</div><div class="big num">5 de 11</div><div class="sub">controles del cierre en verde</div></div>
+  </div>
+  <div class="grid g3" style="margin-top:14px">
+    <div class="card"><h3>Control del presupuesto</h3><p>Real contra presupuesto por entidad y cuenta. Cada desvío se abre hasta el asiento.</p><div class="pruebas"><a class="ir chico" href="/#/control" target="desab_app">▶ Control</a><a class="ir chico" href="/#/reporting" target="desab_app">▶ Cierre del mes</a></div></div>
+    <div class="card"><h3>Equilibrio financiero</h3><p>18 indicadores de liquidez, rentabilidad, solvencia y riesgo, cada uno con su meta y su semáforo.</p><div class="pruebas"><a class="ir chico" href="/#/equilibrio" target="desab_app">▶ Equilibrio</a></div></div>
+    <div class="card"><h3>Organización</h3><p>El organigrama, el manual de puestos, la matriz de autorizaciones por nivel y el presupuesto por responsable.</p><div class="pruebas"><a class="ir chico" href="/#/org-mapa" target="desab_app">▶ Organigrama</a><a class="ir chico" href="/#/org-autorizaciones" target="desab_app">▶ Autorizaciones</a><a class="ir chico" href="/#/agentes" target="desab_app">▶ Mellizo digital</a></div></div>
+  </div>
+  <div class="frase">Gobierno corporativo = límites escritos + presupuesto aprobado + control mensual + responsables con nombre.</div>
+  <aside class="notas"><b>Demostración:</b> en Control, tocá el desvío de inventario y mostrá en qué sucursales está. Es la prueba de que la herramienta sirve para corregir a tiempo, no para explicar después.</aside>
+</section>
+
+<!-- 14 · Acto 6 -->
+<section class="sl" data-acto="Acto 6 · Las decisiones de hoy" data-agenda="6|Decisiones de hoy|10 min">
+  <div class="kick">Acto 6 · Lo que se decide hoy</div>
+  <h2>Cinco decisiones que no pueden esperar a la campaña gruesa</h2>
+  <p class="lead">Protegen el valor que ya existe y ordenan lo que sigue. Marcá cada una a medida que se decide; queda guardada en esta PC.</p>
+  <div class="grid g2" id="decisiones">
+    <div class="card dec"><input type="checkbox" data-k="d1"><div><h3>1 · Convenio de plazo con el proveedor principal</h3><p>Plazo por escrito, al menos dos campañas, con preaviso. Si acortan 30 días se pierden entre 1,3 y 2,9 M (10,0 M si arrastra a todos).</p><div class="sub">Dirección + Finanzas · firmado en 30 días</div></div></div>
+    <div class="card dec"><input type="checkbox" data-k="d2"><div><h3>2 · Línea comprometida</h3><p>8,1 M USD a 2–3 años, de respaldo. La cobertura pasa de 0,55× a 1,35×. Costo ≈ 0,04–0,08 M por año.</p><div class="sub">Finanzas · ofertas en 30 días, firmada en 60</div></div></div>
+    <div class="card dec"><input type="checkbox" data-k="d3"><div><h3>3 · Dividendos en 0 %</h3><p>Hasta volver dentro del apetito de riesgo. Hoy la probabilidad de patrimonio negativo es 5,9 %, sobre el límite de 5 %.</p><div class="sub">Directorio · en la sesión</div></div></div>
+    <div class="card dec"><input type="checkbox" data-k="d4"><div><h3>4 · Lista de precios por plazo</h3><p>Aprobar la regla y la primera lista (357 productos, 92 % de la venta agro), con piloto de 30 días en una sucursal. Es la palanca más valiosa: 5,6 M centrales.</p><div class="sub">Comercial + Finanzas · piloto desde la aprobación</div></div></div>
+    <div class="card dec"><input type="checkbox" data-k="d5"><div><h3>5 · Límites del apetito de riesgo</h3><p>Siete métricas por escrito. Hoy DESAB está fuera en 4 de 7; con el plan queda dentro en las de valor.</p><div class="sub">Directorio · en la sesión</div></div></div>
+    <div class="card dec"><input type="checkbox" data-k="d6"><div><h3>6 · Aprobar el presupuesto EJ27</h3><p>Sin una versión aprobada, el control compara contra un borrador.</p><div class="sub">Dirección · en la sesión</div></div></div>
+  </div>
+  <div class="pruebas"><span class="t">Justificar</span>
+    <a class="doc" href="docs/memo.pdf" target="desab_doc">📄 Memo de decisión (2 págs.)</a>
+    <a class="ir" href="/#/presupuesto/versiones" target="desab_app">▶ Versiones del presupuesto</a>
+    <a class="ir" href="/#/presupuesto/riesgo" target="desab_app">▶ Apetito de riesgo</a>
+  </div>
+  <aside class="notas">Llevá impreso el memo con el registro de decisiones para firmar. Si Andrés no quiere decidir todo hoy, priorizá la 1, la 2 y la 6: son las que tienen fecha por la campaña.</aside>
+</section>
+
+<!-- 15 · Cierre -->
+<section class="sl" data-acto="Lo que sigue">
+  <div class="kick">Lo que sigue</div>
+  <h2>El análisis está terminado: lo que sigue son decisiones, firmas y datos</h2>
+  <div class="grid g3">
+    <div class="card"><div class="lbl">Primeros 30 días</div><p>Convenio de plazo con el proveedor · ofertas por la línea · piloto de la lista por plazo · validar la proyección de Tesorería · presupuesto aprobado.</p></div>
+    <div class="card"><div class="lbl">60 días</div><p>Línea firmada · scoring y cupos de crédito · stock ABC/XYZ · evaluación del piloto y lista completa.</p></div>
+    <div class="card"><div class="lbl">90 días</div><p>Días de cobro a la meta · costeo por actividad · estructura variable · formato de las tres plazas · comité semanal de Finanzas.</p></div>
+  </div>
+  <div class="card" style="margin-top:14px"><h3>Lo que necesitamos de DESAB</h3><p>Validar los supuestos y firmar · confirmar la razón social del proveedor principal · moneda y tasa de los cinco préstamos · credenciales de Interbanking · dotación real por entidad.</p></div>
+  <div class="frase">Rentable, líquida y solvente, con el riesgo bajo límites escritos: así se crea valor para los dueños.</div>
+  <div class="pruebas"><span class="t">Respaldo</span>
+    <a class="doc" href="docs/memoria.pdf#page=192" target="desab_doc">📘 Supuestos y firmas, p. 192</a>
+    <a class="doc" href="docs/memoria.pdf#page=213" target="desab_doc">📘 Cierre, p. 213</a>
+    <a class="ir" href="/#/consultoria" target="desab_app">▶ Entregables por etapa</a>
+  </div>
+</section>
+
+</main>
+
+<div class="pie">
+  <button id="b-ant">← Anterior</button>
+  <span id="pag" class="num"></span>
+  <button id="b-sig">Siguiente →</button>
+</div>
+
+<script>
+(function () {
+  const sl = [...document.querySelectorAll("section.sl")];
+  let i = 0;
+  const fmt = (v, d = 1) => v.toLocaleString("es-AR", { minimumFractionDigits: d, maximumFractionDigits: d });
+
+  function ir(n) {
+    i = Math.max(0, Math.min(sl.length - 1, n));
+    sl.forEach((s, k) => s.classList.toggle("on", k === i));
+    document.getElementById("acto").textContent = sl[i].dataset.acto || "";
+    document.getElementById("pag").textContent = (i + 1) + " / " + sl.length;
+    document.getElementById("prog").style.width = ((i + 1) / sl.length * 100) + "%";
+    try { history.replaceState(null, "", "#" + (i + 1)); } catch (e) { }
+  }
+
+  // hoja resumen: saltos a las diapositivas, volver e imprimir
+  const iHoja = sl.indexOf(document.getElementById("hoja"));
+  document.querySelectorAll("[data-ir]").forEach(b => b.onclick = () => ir(+b.dataset.ir));
+  document.getElementById("b-resumen").onclick = () => ir(iHoja);
+  document.getElementById("b-imprimir").onclick = () => {
+    document.body.classList.add("solo-hoja");
+    window.print();
+    document.body.classList.remove("solo-hoja");
+  };
+
+  document.getElementById("b-ant").onclick = () => ir(i - 1);
+  document.getElementById("b-sig").onclick = () => ir(i + 1);
+  document.getElementById("b-notas").onclick = () => document.body.classList.toggle("con-notas");
+  document.getElementById("b-full").onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+  document.getElementById("b-tema").onclick = () => {
+    const r = document.documentElement, oscuro = r.dataset.theme ? r.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+    r.dataset.theme = oscuro ? "light" : "dark";
+    try { localStorage.setItem("desab.pres.tema", r.dataset.theme); } catch (e) { }
+  };
+  try { const t = localStorage.getItem("desab.pres.tema"); if (t) document.documentElement.dataset.theme = t; } catch (e) { }
+
+  document.addEventListener("keydown", e => {
+    if (e.target.tagName === "INPUT") return;
+    if (["ArrowRight", "PageDown", " "].includes(e.key)) { e.preventDefault(); ir(i + 1); }
+    else if (["ArrowLeft", "PageUp"].includes(e.key)) { e.preventDefault(); ir(i - 1); }
+    else if (e.key === "Home") ir(0);
+    else if (e.key === "End") ir(sl.length - 1);
+    else if (e.key.toLowerCase() === "n") document.body.classList.toggle("con-notas");
+    else if (e.key.toLowerCase() === "f") document.getElementById("b-full").click();
+    else if (e.key.toLowerCase() === "r") ir(iHoja);
+  });
+
+  // decisiones tildadas (sólo en esta PC); la hoja resumen muestra cuántas van
+  const cbs = [...document.querySelectorAll("#decisiones input")];
+  const cuenta = () => { document.getElementById("h-dec").textContent = cbs.filter(c => c.checked).length + " de " + cbs.length + " decididas"; };
+  cbs.forEach(cb => {
+    const k = "desab.pres." + cb.dataset.k;
+    try { cb.checked = localStorage.getItem(k) === "1"; } catch (e) { }
+    const pinta = () => cb.closest(".dec").classList.toggle("hecha", cb.checked);
+    pinta();
+    cb.onchange = () => { pinta(); cuenta(); try { localStorage.setItem(k, cb.checked ? "1" : "0"); } catch (e) { } };
+  });
+  cuenta();
+
+  // cascada: pasos [etiqueta, valor, tipo] con tipo "t" = total
+  function cascada(el, pasos, d = 1) {
+    let acc = 0; const barras = [];
+    pasos.forEach(([l, v, t]) => {
+      if (t === "t") { barras.push({ l, a: 0, b: v, v, t }); acc = v; }
+      else { barras.push({ l, a: acc, b: acc + v, v, t }); acc += v; }
+    });
+    const lo = Math.min(0, ...barras.map(b => Math.min(b.a, b.b))), hi = Math.max(0, ...barras.map(b => Math.max(b.a, b.b)));
+    const y = v => (v - lo) / (hi - lo) * 82 + 9; // % desde abajo, deja lugar a las etiquetas
+    let h = `<div class="wf"><div class="cero" style="bottom:${y(0)}%"></div>`;
+    barras.forEach(b => {
+      const bajo = Math.min(b.a, b.b), alto = Math.max(b.a, b.b);
+      const col = b.t === "t" ? (b.v < 0 ? "var(--neg)" : "var(--accent)") : b.t === "n" ? "var(--norep)" : (b.v < 0 ? "var(--neg)" : "var(--pos)");
+      const txt = (b.t === "t" ? "" : b.v > 0 ? "+" : "") + fmt(b.v, d);
+      const arriba = b.v >= 0 || b.t === "t" && b.v >= 0;
+      h += `<div class="c"><div class="b" style="bottom:${y(bajo)}%;height:${Math.max(.6, y(alto) - y(bajo))}%;background:${col}"></div>` +
+        `<div class="v num" style="${arriba ? "bottom:calc(" + y(alto) + "% + 4px)" : "bottom:calc(" + y(bajo) + "% - 20px)"}">${txt}</div></div>`;
+    });
+    h += `</div><div class="wf-l">${barras.map(b => `<div>${b.l}</div>`).join("")}</div>`;
+    el.innerHTML = h;
+  }
+
+  cascada(document.getElementById("wf-macro"), [
+    ["Repetible", -6.1, "t"], ["Licuación de la estructura", 23.1, "n"], ["Intereses en pesos", 11.2, "n"],
+    ["Remedición", 2.8, "n"], ["Tenencia", 0.7, "n"], ["Informado", 31.7, "t"]]);
+  cascada(document.getElementById("wf-plan"), [
+    ["Hoy", 5.0, "t"], ["Cobrar el plazo", 5.7], ["Scoring y cupos", 0.1], ["Stock ABC/XYZ", 4.8], ["Días de cobro", 3.3],
+    ["Planificación impositiva", 1.0], ["Costeo por actividad", 1.4], ["Capital no operativo", 4.0], ["Estructura variable", 3.4], ["Con el plan", 28.7, "t"]]);
+  cascada(document.getElementById("wf-sol"), [
+    ["EVA EJ26", -5.63, "t"], ["Capital 70/30", 3.34], ["Lista por plazo", 1.03], ["Pedidos chicos", 0.35],
+    ["Tres plazas", 0.34], ["Back office", 0.12], ["Con las soluciones", -0.45, "t"]], 2);
+
+  // datos en vivo de la plataforma (si responde; si no, quedan las cifras fijas)
+  fetch("/api/direccion").then(r => r.json()).then(d => {
+    if (!d.ok || !d.kpis) return;
+    document.getElementById("kpis-dir").innerHTML = d.kpis.map(k =>
+      `<div class="card ${k.estado}"><div class="lbl">${k.l}</div><div class="big num">${k.v}</div><div class="sub">${k.s}</div></div>`).join("");
+    document.getElementById("vivo-dir").textContent = "● en vivo · " + d.mes;
+    const t = d.tesoreria;
+    if (t && t.ok) {
+      document.getElementById("t-pos").textContent = document.getElementById("h-pos").textContent = fmt(t.posicion_neta / 1e6, 2) + " M";
+      document.getElementById("t-caja").textContent = fmt(t.bancos_y_caja / 1e6, 2) + " M";
+      document.getElementById("t-fecha").textContent = (t.moneda || "USD") + " · foto del " + (t.fecha_foto || "").split("-").reverse().join("/");
+      document.getElementById("vivo-teso").textContent = "● en vivo";
+    }
+  }).catch(() => { });
+
+  const n0 = parseInt(location.hash.slice(1), 10);
+  ir(isNaN(n0) ? 0 : n0 - 1);
+})();
+</script>
+</body>
+</html>

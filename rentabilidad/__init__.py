@@ -56,6 +56,84 @@ def _f(x):
         return None
 
 
+SIGMA_ACTIVOS = 0.245     # volatilidad anual de los activos: la misma de la valuación (valuacion/motor_apv.py)
+
+
+def _balances_junio() -> dict:
+    """Balance al 30/6 de cada ejercicio (M USD) de las métricas mensuales de la base de BI; {} si no están."""
+    p = BI / "metricas" / "metricas_mensuales.csv"
+    if not p.exists():
+        return {}
+    m = pd.read_csv(p, sep=";")
+    m = m[m.mes.str[5:7] == "06"]
+    return {int(r.mes[:4]): {"A": float(r.activo_total), "P": float(r.pasivo_total), "PN": float(r.patrimonio), "BU": float(r.bienes_uso)}
+            for r in m.itertuples() if r.activo_total and r.activo_total > 1}
+
+
+def _solvencia(f: dict, b: dict | None):
+    """Altman Z″ (emergentes, con la constante 3,25) descompuesto y Merton a 1 y 5 años con el balance de junio."""
+    from statistics import NormalDist
+    from math import log, sqrt
+    if not b or f.get("ebit") is None:
+        return
+    A, P, PN = b["A"], b["P"], b["PN"]
+    x = {"X1": (A - b["BU"] - P) / A, "X2": PN / A, "X3": f["ebit"] / A, "X4": PN / P if P > 0 else None}
+    if x["X4"] is None:
+        return
+    pesos = {"X1": 6.56, "X2": 3.26, "X3": 6.72, "X4": 1.05}
+    f["altman"] = {"x": x, "aporte": {k: pesos[k] * v for k, v in x.items()}, "const": 3.25}
+    f["z"] = 3.25 + sum(f["altman"]["aporte"].values())
+    f["z_zona"] = "segura" if f["z"] >= 5.85 else "gris" if f["z"] >= 4.35 else "crítica"
+    s, mu = SIGMA_ACTIVOS, f.get("rf") or 0.04
+    for T_, k in ((1, "pd1"), (5, "pd5")):
+        dd = (log(A / P) + (mu - s * s / 2) * T_) / (s * sqrt(T_))
+        f[k] = NormalDist().cdf(-dd)
+        if T_ == 1:
+            f["dd"] = dd
+    f["merton"] = {"V": A, "D": P, "sigma": s, "mu": mu}
+    f["balance_junio"] = b
+
+
+def _comparables(filas: list[dict]):
+    """ROE contra Ke, RONIC, margen EVA y EVA momentum, con la misma base de la serie (M USD)."""
+    for i, f in enumerate(filas):
+        E, ant = f.get("patrimonio"), (filas[i - 1] if i else None)
+        D = (f.get("Dprov") or 0) + (f.get("banco") or 0)
+        ok = E is not None and E > 0.5
+        f["roe"] = f["resultado_neto"] / E if ok and f.get("resultado_neto") is not None else None
+        f["de"] = D / E if ok else None
+        f["ke"] = f["ku"] + (f["ku"] - f["kd"]) * D / E if ok and f.get("ku") is not None and f.get("kd") is not None else None
+        f["spread"] = f["roic"] - f["wacc"] if f.get("roic") is not None and f.get("wacc") is not None else None
+        f["spread_eq"] = f["roe"] - f["ke"] if f["roe"] is not None and f["ke"] is not None else None
+        f["eva_margen"] = f["eva"] / f["ventas"] if f.get("ventas") else None
+        f["eva_momentum"] = (f["eva"] - ant["eva"]) / ant["ventas"] if ant and ant.get("ventas") else None
+        for n, k in ((1, "ronic"), (3, "ronic3")):
+            a = filas[i - n] if i >= n else None
+            dk = f["K"] - a["K"] if a else None
+            f[k] = (f["nopat"] - a["nopat"]) / dk if a and f["K"] > 0.5 and a["K"] > 0.5 and abs(dk) > 0.05 * f["K"] else None
+            f["dK" if n == 1 else "dK3"] = dk
+        # reinversión y crecimiento: cuánto del NOPAT se volvió capital nuevo y a qué crecimiento lleva
+        # a 3 años, como el RONIC: con NOPAT chico la tasa de un solo año no significa nada
+        t3 = filas[i - 2:i + 1] if i >= 3 else []
+        sn = sum(x["nopat"] for x in t3)
+        f["reinversion"] = f["dK3"] / sn if t3 and sn > 0.5 and filas[i - 3]["K"] > 0.5 else None
+        r3 = [x["roic"] for x in t3 if x.get("roic") is not None]
+        f["g_fund"] = f["reinversion"] * sum(r3) / len(r3) if f["reinversion"] is not None and len(r3) == 3 else None
+        f["g_ventas"] = f["ventas"] / ant["ventas"] - 1 if ant and ant.get("ventas") else None
+        f["g_nopat"] = f["nopat"] / ant["nopat"] - 1 if ant and ant["nopat"] > 0.1 else None
+    BJ = _balances_junio()
+    for f in filas:
+        _solvencia(f, BJ.get(f["ej"]))
+        # dividendos: con RONIC < WACC crecer destruye valor y conviene devolver la caja; antes, a quien cobra más caro
+        r, w, z = f.get("ronic3"), f.get("wacc"), f.get("z")
+        if r is None or w is None:
+            f["dividendos"] = None
+        elif r >= w:
+            f["dividendos"] = "retener"
+        else:
+            f["dividendos"] = "distribuir" if z is not None and z >= 5.85 else "desendeudar"
+
+
 def serie() -> dict:
     p = AQUI / "roic_descompuesto.json"
     k = ("S", p.stat().st_mtime if p.exists() else 0)
@@ -88,6 +166,7 @@ def serie() -> dict:
             fila["rentas"] = {k2: _f(RR[ej].get(k2)) for k2 in ("tenencia", "remedicion", "intereses", "licuacion", "brecha")}
             fila["tcr"] = _f(RR[ej].get("tcr"))
         filas.append(fila)
+    _comparables(filas)
     out = N.limpio({"filas": filas, "t": T, "metodo": {
         "nopat": "Resultado antes de impuestos × (1 − 35 %), con el interés implícito de proveedores fuera del costo de mercadería",
         "capital": "Deudores + inventario + bienes de uso − crédito sin costo de proveedores (el crédito con costo es deuda)",
@@ -95,7 +174,17 @@ def serie() -> dict:
         "subsidio": "(kd − tasa del proveedor) × (1 − 35 %) × deuda con proveedores",
         "eva": "NOPAT − WACC × capital + subsidio de proveedores",
         "repetible": "Margen de insumos a reposición + granos + servicios y bonificaciones − estructura a dólar real de EJ26 + interés implícito de proveedores (reclasificado)",
-        "no_repetible": "Tenencia de stock + remedición de saldos en pesos + intereses en pesos + licuación de la estructura"}})
+        "no_repetible": "Tenencia de stock + remedición de saldos en pesos + intereses en pesos + licuación de la estructura",
+        "roe": "Resultado neto ÷ patrimonio neto al cierre (sin dato con patrimonio negativo, EJ12–15 y EJ17)",
+        "ke": "ku + (ku − kd) × D/E, con D = deuda con costo (proveedores con costo + bancos) y E = patrimonio neto: el mismo supuesto del WACC (ku − 35 %·kd·D/K)",
+        "ronic": "Δ NOPAT ÷ Δ capital: lo que rindió el capital agregado. Anual y a 3 años; sin dato si el capital casi no cambió (menos del 5 %)",
+        "eva_margen": "EVA ÷ ventas: cuántos centavos de valor por dólar vendido",
+        "eva_momentum": "(EVA del año − EVA del año anterior) ÷ ventas del año anterior: cuánto mejoró el valor, en proporción a la venta",
+        "reinversion": "Tasa de reinversión a 3 años = Δ capital invertido en 3 años ÷ NOPAT de esos 3 años: qué parte de lo ganado volvió al negocio como capital nuevo (más de 100 %: se invirtió más de lo que se ganó, con deuda)",
+        "crecimiento": "Crecimiento fundamental = tasa de reinversión × ROIC promedio de los 3 años: lo que puede crecer el NOPAT por lo que se reinvierte; se compara con el crecimiento real de las ventas y del NOPAT",
+        "dividendos": "Con RONIC a 3 años ≥ WACC conviene retener y reinvertir; si es menor, crecer destruye valor y la caja se devuelve: primero se cancela deuda con costo si el Altman no está en zona segura, después dividendos",
+        "altman": "Z″ = 3,25 + 6,56·X1 + 3,26·X2 + 6,72·X3 + 1,05·X4, con X1 = capital de trabajo ÷ activo, X2 = patrimonio ÷ activo (en lugar de resultados acumulados, que el balance de BI no separa), X3 = EBIT ÷ activo, X4 = patrimonio ÷ pasivo; balance al 30/6. Segura ≥ 5,85; gris 4,35–5,85; crítica < 4,35",
+        "merton": "Distancia al default = [ln(V/D) + (μ − σ²/2)·T] ÷ (σ·√T) y probabilidad = N(−distancia), con V = activo al 30/6, D = pasivo total (casi todo de corto plazo), σ = 24,5 % (la de la valuación) y μ = tasa libre de riesgo; a 1 y 5 años. V es contable: un piso de lo que valen los activos"}})
     _cache.clear(); _cache[k] = out
     return out
 

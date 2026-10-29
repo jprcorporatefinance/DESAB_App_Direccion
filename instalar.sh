@@ -40,5 +40,6 @@ docker compose exec -T desab-gestion python -u servidor.py --actualizar-todo || 
 docker compose exec -T desab-gestion python servidor.py --preparar || true
 echo
 if [ "${DESAB_HTTPS:-0}" = "1" ]; then URL="https://${DESAB_DOMINIO:-gestion.desab.local}"; else P="${DESAB_PUERTO:-80}"; URL="http://${DESAB_DOMINIO:-$(hostname -I 2>/dev/null | awk '{print $1}')}$([ "$P" = "80" ] || echo ":$P")"; fi
-echo "Listo. Desde la red de Desab o con la VPN conectada, entrá a $URL  con el usuario ${DESAB_ADMIN_USUARIO:-?} y la clave de DESAB_ADMIN_CLAVE."
+case "${DESAB_TLS:-internal}" in internal|/*) DONDE="Desde la red de Desab o con la VPN conectada";; *) DONDE="Desde cualquier navegador";; esac
+echo "Listo. $DONDE, entrá a $URL  con el usuario ${DESAB_ADMIN_USUARIO:-?} y la clave de DESAB_ADMIN_CLAVE."
 echo "Al entrar te pide elegir una clave propia. Después creá los demás usuarios en Configuración → Usuarios y accesos."

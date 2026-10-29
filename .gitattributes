@@ -1,0 +1,14 @@
+# binarios: nunca convertir fin de línea
+*.pdf binary
+*.xlsx binary
+*.xls binary
+*.png binary
+*.jpg binary
+*.ico binary
+*.zip binary
+*.sqlite binary
+*.pkl binary
+# scripts que corren en el servidor Linux: siempre LF
+*.sh text eol=lf
+Caddyfile text eol=lf
+Dockerfile text eol=lf

@@ -90,11 +90,22 @@ def _filas(fuente: str, vid, desde: str, hasta: str) -> pd.DataFrame:
     return pd.concat([r, p], ignore_index=True)          # var = real − presupuesto
 
 
-def nivel(grupos: list[str], fuente: str, vid, desde: str, hasta: str, gcc: str | None, entidad: str | None) -> dict:
+def nivel(grupos: list[str], fuente: str, vid, desde: str, hasta: str, gcc: str | None, entidad: str | None, por: str | None = None) -> dict:
     d = _filas(fuente, vid, desde, hasta)
     venta_tot = float(_filas(fuente if fuente != "var" else "real", vid, desde, hasta).query("grupo == 'Ventas'").usd.sum())
     sel = d[d.grupo.isin(grupos)]
     ruta = [{"nivel": "gcc", "titulo": "Todos los centros de costo"}]
+    if por == "grupo" and not gcc and not entidad:
+        # primer nivel de un resultado (EBIT, contribución): de la venta al resultado, rubro por rubro, sin netear por centro de costo
+        g = sel.groupby("grupo").usd.sum()
+        items = [{"n": k, "clave": k, "v": float(g[k]), "abre": "gcc", "pct": float(g[k]) / venta_tot if venta_tot else None,
+                  "partes": [{"n": e, "v": float(v)} for e, v in sel[sel.grupo == k].groupby("gcc").usd.sum().items() if abs(v) >= 1]}
+                 for k in control.ORDEN_GRUPO if k in g.index and abs(g[k]) >= 1]
+        total = float(sum(x["v"] for x in items))
+        return N.limpio({"titulo": "De la venta al resultado", "ruta": ruta, "siguiente": "gcc", "items": items, "total": total,
+                         "venta": venta_tot, "pct_total": total / venta_tot if venta_tot else None, "venta_entidad": None,
+                         "fuente": fuente, "desde": desde, "hasta": hasta, "grupos": grupos, "gcc": None, "entidad": None,
+                         "por": "grupo", "con_operaciones": fuente != "ppto"})
     if entidad:
         sel = sel[sel.entidad == entidad]
         ruta += [{"nivel": "entidad", "titulo": E2G.get(entidad, ""), "gcc": E2G.get(entidad)}, {"nivel": "clave", "titulo": entidad, "entidad": entidad}]
@@ -293,7 +304,7 @@ async def api_nivel(r):
         g = _q(r, "grupos", "estructura")
         grupos = ESTRUCTURA if g == "estructura" else [x for x in g.split("|") if x]
         desde, hasta = _periodo(r)
-        return N.ok(await run_in_threadpool(nivel, grupos, _q(r, "fuente", "real"), _q(r, "version"), desde, hasta, _q(r, "gcc"), _q(r, "entidad")))
+        return N.ok(await run_in_threadpool(nivel, grupos, _q(r, "fuente", "real"), _q(r, "version"), desde, hasta, _q(r, "gcc"), _q(r, "entidad"), _q(r, "por")))
     except Exception as e:
         return N.err(e)
 
