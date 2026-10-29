@@ -68,6 +68,7 @@ MODULOS = {
     "usuarios": "Usuarios y accesos (administración)",
     "organizacion": "Organización: organigrama, mi puesto, manual, autorizaciones y presupuesto integral por responsable",
     "remuneraciones": "Remuneraciones, neto y costo laboral por persona (confidencial)",
+    "cierre": "Cierre contable anual (RT 54): puente gestión–contabilidad, estados reexpresados, ajustes y anexos",
 }
 NIVELES = {"C": "Ve y edita", "L": "Sólo ve", "-": "No ve"}
 
@@ -76,17 +77,17 @@ NIVELES = {"C": "Ve y edita", "L": "Sólo ve", "-": "No ve"}
 PERFILES_BASE = {
     "DIR": ("Dirección", {}),
     "AYF": ("Administración y Finanzas", {"direccion": "L", "estados": "C", "presupuesto": "C", "analisis": "C", "tesoreria": "C",
-                                          "bancos": "C", "granos": "L", "reporting": "C", "explorador": "C", "actualizar": "C", "rentabilidad": "C", "valuacion": "L", "costo": "C", "informes": "L", "causas": "L", "equilibrio": "L", "agentes": "C",
+                                          "bancos": "C", "granos": "L", "reporting": "C", "explorador": "C", "actualizar": "C", "rentabilidad": "C", "cierre": "C", "valuacion": "L", "costo": "C", "informes": "L", "causas": "L", "equilibrio": "L", "agentes": "C",
                                           "clientes": "L", "cotizador": "L"}),
     "CON": ("Contable / Impuestos", {"direccion": "L", "estados": "C", "presupuesto": "L", "analisis": "L", "tesoreria": "L",
-                                     "bancos": "L", "reporting": "C", "explorador": "C", "actualizar": "C"}),
+                                     "bancos": "L", "reporting": "C", "explorador": "C", "actualizar": "C", "cierre": "C"}),
     "CYC": ("Créditos y Cobranzas", {"tesoreria": "L", "granos": "L", "clientes": "C", "cotizador": "L"}),
     "GRA": ("Granos", {"tesoreria": "L", "granos": "C"}),
     "COM": ("Gerencia comercial", {"clientes": "C", "cotizador": "C"}),
     "VEN": ("Vendedor (sólo su cartera)", {"cotizador": "C"}),
     "SIS": ("Sistemas", {"actualizar": "C", "usuarios": "C"}),
     "AUD": ("Auditor / asesor externo", {"direccion": "L", "estados": "L", "presupuesto": "L", "analisis": "L", "reporting": "L",
-                                         "explorador": "L"}),
+                                         "explorador": "L", "cierre": "L"}),
 }
 # 1.4: perfiles por puesto del organigrama (organizacion/catalogo.py) y «organizacion» en sólo lectura para todos
 try:
@@ -97,8 +98,9 @@ except Exception:  # sin el módulo Organización la plataforma sigue igual
 for _k, (_n, _p) in PERFILES_BASE.items():
     _p.setdefault("organizacion", "L")
 PERFILES_BASE = {k: (n, {m: ("C" if k == "DIR" else p.get(m, "-")) for m in MODULOS}) for k, (n, p) in PERFILES_BASE.items()}
-# módulos que se agregaron después de la primera instalación: al actualizar, cada perfil base los recibe con su valor de fábrica
-MODULOS_NUEVOS_1_2 = ("clientes", "cotizador", "consultoria", "organizacion", "remuneraciones", "valuacion")
+# módulos que se agregaron después de la primera instalación: al actualizar, cada perfil base recibe con su valor de fábrica
+# los módulos que le falten (lo que la Dirección ya configuró a mano no se toca)
+MODULOS_NUEVOS_1_2 = tuple(MODULOS)
 
 
 def _con():
@@ -339,7 +341,7 @@ _PPTO = ("/api/estado", "/api/nuevo", "/api/version", "/api/calculo", "/api/prev
          "/api/dotacion", "/api/historial", "/api/excel", "/api/pyg")
 _PREFIJOS = [("/api/actualizar-todo", "actualizar"), ("/api/actualizar", "actualizar"), ("/api/direccion", "direccion"),
              ("/api/analisis", "analisis"), ("/api/reporting", "reporting"), ("/reporting", "reporting"),
-             ("/api/tesoreria", "tesoreria"), ("/api/bancos/credenciales", "usuarios"), ("/api/bancos", "bancos"), ("/api/granos", "granos"), ("/api/drill", "explorador"), ("/api/rentabilidad", "rentabilidad"), ("/api/valuacion", "valuacion"), ("/api/costo", "costo"), ("/api/informes", "informes"), ("/api/causas", "causas"), ("/api/equilibrio", "equilibrio"), ("/api/agentes", "agentes"), ("/api/organizacion", "organizacion"), ("/api/remuneraciones", "remuneraciones"),
+             ("/api/tesoreria", "tesoreria"), ("/api/bancos/credenciales", "usuarios"), ("/api/bancos", "bancos"), ("/api/granos", "granos"), ("/api/drill", "explorador"), ("/api/rentabilidad", "rentabilidad"), ("/api/valuacion", "valuacion"), ("/api/costo", "costo"), ("/api/informes", "informes"), ("/api/causas", "causas"), ("/api/equilibrio", "equilibrio"), ("/api/agentes", "agentes"), ("/api/organizacion", "organizacion"), ("/api/remuneraciones", "remuneraciones"), ("/api/cierre", "cierre"),
              ("/estados", "estados"), ("/clientes", "clientes"), ("/cotizador", "cotizador"), ("/consultoria", "consultoria"),
              ("/api/usuarios", "usuarios"), ("/api/perfiles", "usuarios"), ("/api/accesos", "usuarios")]
 LIBRES = {"/salud", "/entrar", "/api/sesion", "/favicon.ico"}

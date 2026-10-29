@@ -10,7 +10,7 @@ organigrama, cada una con el perfil sugerido según su puesto, para que marques 
 
 - Cada persona entra con **su usuario y su clave**. Nadie comparte usuario. La primera vez, la plataforma le pide cambiar
   la clave provisoria.
-- Cada usuario tiene un **perfil**: el de su gerencia o su puesto. El perfil dice, para cada una de las 23 secciones, si la
+- Cada usuario tiene un **perfil**: el de su gerencia o su puesto. El perfil dice, para cada una de las 24 secciones, si la
   persona **ve y edita** (C), **sólo ve** (L) o **no ve** (–).
 - Si a alguien hay que darle o sacarle una sección puntual, se cambia sólo para esa persona, sin tocar su perfil. Queda
   marcado como «ajustado».
@@ -49,6 +49,7 @@ La columna «Cuidado» resume qué expone la sección si se da de más.
 | **Clientes** | Cartera, Pareto, ficha integral de cada cliente, costos y precios, Nosis | **Datos crediticios y personales de los clientes** | Créditos y Cobranzas y Gerencia comercial editan |
 | **Cotizador** | Arma presupuestos a clientes. **El vendedor ve sólo su cartera** | Precios y condiciones | Vendedores, Comercial, Energía |
 | **Consultoría JPR** | Los entregables de la consultoría, la presentación al Directorio y la memoria del proyecto | Diagnóstico completo de la empresa | De fábrica, **sólo Dirección**. Se puede abrir por carpeta (por ejemplo, la Etapa 4 al auditor) |
+| **Cierre contable (RT 54)** | El puente entre gestión y contabilidad, los estados contables reexpresados con comparativo, anexos, notas y los ajustes de cierre (se proponen y los aprueba otra persona) | Prepara el balance que firma el contador: quien edita propone ajustes que cambian el resultado | AyF y Contable editan; auditor lee |
 | **Botón «Actualizar»** | Vuelve a leer el ERP y recalcula todo (5 a 20 minutos) | No cambia datos del ERP, pero ocupa el servidor | AyF, Contable y Sistemas |
 | **Usuarios y accesos** | Alta, baja, perfiles y el historial de accesos | **Quien la tiene puede darse cualquier permiso** | **Dos o tres personas como máximo**: Andrés y Sistemas |
 | **Organización** | Organigrama, «mi puesto», manual de puestos, autorizaciones y el presupuesto por responsable | Cada uno ve según su nivel: el director toda la empresa, el operario sólo su puesto | Todos en lectura; RRHH edita |
@@ -99,7 +100,7 @@ Explorador del perfil.
 
 - **Personas:** las 119 personas del organigrama, con su puesto, su área, el perfil sugerido y un usuario sugerido. Para
   cada una completás «¿Accede?» (Sí/No), y si querés otro perfil, «Perfil final», excepciones y fecha de «Acceso hasta».
-- **Perfiles:** la matriz de los 16 perfiles por las 23 secciones (C / L / –). Si cambiás algo, Sistemas lo carga en la
+- **Perfiles:** la matriz de los 16 perfiles por las 24 secciones (C / L / –). Si cambiás algo, Sistemas lo carga en la
   pestaña «Perfiles por gerencia».
 - **Secciones:** el resumen de la tabla del punto 2.
 
