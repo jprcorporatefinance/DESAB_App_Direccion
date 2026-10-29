@@ -13,6 +13,9 @@ POST /api/organizacion/ppto/estado                {nodo, estado, nota}
 POST /api/organizacion/ppto/hallazgo              {id, intensidad, desde} (Dirección)
 POST /api/organizacion/ppto/asignar               {vendedor, persona} o {entidad, persona} (Dirección)
 GET  /api/organizacion/ppto/control               lo real de cada partida en los meses cerrados presupuestados, por nodo
+GET  /api/organizacion/ppto/supuestos             supuestos base estimados (historia, estacionalidad, ruido y macro) y el escenario macro
+POST /api/organizacion/ppto/macro                 {macro: {...}} cambia el escenario macro y re-estima (Dirección)
+POST /api/organizacion/ppto/reestimar             vuelve a estimar los supuestos base sobre la propuesta (Dirección)
 """
 from __future__ import annotations
 
@@ -28,6 +31,7 @@ import pandas as pd
 import nucleo as N
 
 from . import calculo as K
+from . import estimacion as ES
 from . import reglas as RG
 
 TITULO = "Presupuesto por organigrama"
@@ -46,6 +50,7 @@ def _con():
     CREATE TABLE IF NOT EXISTS estados(ciclo TEXT, nodo TEXT, estado TEXT, nota TEXT, usuario TEXT, fecha TEXT, PRIMARY KEY(ciclo, nodo));
     CREATE TABLE IF NOT EXISTS asignaciones(tipo TEXT, clave TEXT, persona TEXT, usuario TEXT, fecha TEXT, PRIMARY KEY(tipo, clave));
     CREATE TABLE IF NOT EXISTS historial(fecha TEXT, usuario TEXT, accion TEXT, detalle TEXT);
+    CREATE TABLE IF NOT EXISTS macro(ciclo TEXT PRIMARY KEY, datos TEXT, usuario TEXT, fecha TEXT);
     """)
     return c
 
@@ -119,12 +124,63 @@ def generar(usuario: str) -> dict:
     with _lock:
         X, R = _real()
         P = K.generar(X, R, personas(), _grados(), _asig("entidad"), {int(k): v for k, v in _asig("vendedor").items()})
+        P = ES.reestimar(P, X, R, _macro())
         blob = zlib.compress(json.dumps(P, ensure_ascii=False).encode("utf-8"), 6)
         with _con() as c:
             c.execute("INSERT OR REPLACE INTO propuesta VALUES(?,?,?,?)", (RG.CICLO, blob, _ahora(), usuario))
         _cache.clear()
     _hist(usuario, "generar", f"{len(P['partidas'])} partidas; real hasta {P['meta']['cerrado']}")
     return {"partidas": len(P["partidas"]), "cerrado": P["meta"]["cerrado"]}
+
+
+def _macro() -> dict:
+    with _con() as c:
+        r = c.execute("SELECT datos FROM macro WHERE ciclo=?", (RG.CICLO,)).fetchone()
+    return ES.macro_vigente(json.loads(r[0]) if r else None)
+
+
+def reestimar(usuario: str) -> dict:
+    """Re-estima los supuestos base sobre la propuesta guardada (sin regenerarla: no hace falta la foto por cliente)."""
+    with _lock:
+        X, R = _real()
+        P = _propuesta()
+        if P is None:
+            raise RuntimeError("Todavía no hay propuesta: generala primero.")
+        P = json.loads(json.dumps(P))
+        P["meta"].pop("generado", None); P["meta"].pop("generado_por", None)
+        P = ES.reestimar(P, X, R, _macro())
+        blob = zlib.compress(json.dumps(P, ensure_ascii=False).encode("utf-8"), 6)
+        with _con() as c:
+            c.execute("INSERT OR REPLACE INTO propuesta VALUES(?,?,?,?)", (RG.CICLO, blob, _ahora(), usuario))
+        _cache.clear()
+    _hist(usuario, "reestimar", "supuestos base con historia y macro")
+    return {"ok": True, "fecha": P["meta"]["estimacion"]["fecha"]}
+
+
+def supuestos(request) -> dict:
+    P = _propuesta()
+    if P is None:
+        return {"vacio": True}
+    with _con() as c:
+        r = c.execute("SELECT usuario, fecha FROM macro WHERE ciclo=?", (RG.CICLO,)).fetchone()
+    return N.limpio({"estimacion": P["meta"].get("estimacion"), "macro": _macro(), "macro_editado": {"usuario": r[0], "fecha": r[1]} if r else None,
+                     "cerrado": P["meta"]["cerrado"], "meses": P["meta"]["meses"]})
+
+
+def guardar_macro(request, b: dict) -> dict:
+    from organizacion import personas
+    y = _yo_min(request, personas())
+    if not y["direccion"]:
+        raise PermissionError("El escenario macro lo define la Dirección.")
+    m = b.get("macro") or {}
+    for mm, v in (m.get("meses") or {}).items():
+        for k_ in ("inflacion", "tc", "tamar"):
+            if k_ in v and v[k_] is not None and not (float(v[k_]) >= 0):
+                raise ValueError(f"Valor inválido en {mm}: {k_}")
+    with _con() as c:
+        c.execute("INSERT OR REPLACE INTO macro VALUES(?,?,?,?)", (RG.CICLO, json.dumps(m, ensure_ascii=False), y["usuario"], _ahora()))
+    _hist(y["usuario"], "macro", json.dumps(m, ensure_ascii=False))
+    return reestimar(y["usuario"])
 
 
 # ===================================================================================== árbol
@@ -630,11 +686,21 @@ def rutas():
             raise PermissionError("La propuesta la genera la Dirección.")
         return generar(y["usuario"])
 
+    def r_reestimar(request, b):
+        from organizacion import personas
+        y = _yo_min(request, personas())
+        if not y["direccion"]:
+            raise PermissionError("Los supuestos base los re-estima la Dirección.")
+        return reestimar(y["usuario"])
+
     return [
         Route("/api/organizacion/ppto/arbol", envolver(lambda r, b: arbol(r))),
         Route("/api/organizacion/ppto/nodo", envolver(lambda r, b: nodo(r, r.query_params.get("id") or "_raiz"))),
         Route("/api/organizacion/ppto/control", envolver(lambda r, b: control(r))),
         Route("/api/organizacion/ppto/generar", envolver(r_generar, escribe=True), methods=["POST"]),
+        Route("/api/organizacion/ppto/supuestos", envolver(lambda r, b: supuestos(r))),
+        Route("/api/organizacion/ppto/macro", envolver(guardar_macro, escribe=True), methods=["POST"]),
+        Route("/api/organizacion/ppto/reestimar", envolver(r_reestimar, escribe=True), methods=["POST"]),
         Route("/api/organizacion/ppto/ajuste", envolver(ajuste, escribe=True), methods=["POST"]),
         Route("/api/organizacion/ppto/estado", envolver(estado, escribe=True), methods=["POST"]),
         Route("/api/organizacion/ppto/hallazgo", envolver(hallazgo, escribe=True), methods=["POST"]),

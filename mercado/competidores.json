@@ -1,0 +1,839 @@
+{
+ "actualizado": "2026-10-29",
+ "nota": "Investigación en fuentes públicas (sitios de las empresas, mapa público de ACA, guía comercial de Venado Tuerto, notas de prensa). Los tamaños son los publicados (algunos viejos, con su año); null = no hay dato público. Las coordenadas son las de la localidad. No se encontraron listas públicas de distribuidores oficiales de Corteva, Bayer, BASF, Don Mario ni Profertil/Yara por localidad. verificado=false: la fuente es un aviso laboral o una red social, no la página de la empresa.",
+ "mercado_nacional": [
+  {
+   "dato": "Consumo de fertilizantes 2025 (preliminar, Fertilizar): 5,1 Mt, +3 % interanual",
+   "fuente": "https://safras.com.br/es/consumo-sube-3-en-2025-con-51-millones-de-toneladas-segun-fertilizar/",
+   "verificado": false
+  },
+  {
+   "dato": "Mercado de bioinsumos 2025: US$ 118,7 M (estudio Pampas Group/Somera para CASAFE)",
+   "fuente": "https://www.infocampo.com.ar/?p=604949",
+   "verificado": false
+  },
+  {
+   "dato": "Fitosanitarios: no hay una cifra total reciente y confiable de CASAFE o Kleffmann en fuentes abiertas",
+   "fuente": null,
+   "verificado": false
+  }
+ ],
+ "competidores": [
+  {
+   "nombre": "ACA – Asociación de Cooperativas Argentinas (centros de desarrollo cooperativo propios)",
+   "tipo": "cooperativa",
+   "sedes": [
+    {
+     "localidad": "General Villegas",
+     "lat": -35.033,
+     "lon": -63.015
+    },
+    {
+     "localidad": "Rufino",
+     "lat": -34.262,
+     "lon": -62.711
+    },
+    {
+     "localidad": "Venado Tuerto",
+     "lat": -33.746,
+     "lon": -61.969
+    },
+    {
+     "localidad": "Arias",
+     "lat": -33.642,
+     "lon": -62.404
+    },
+    {
+     "localidad": "Murphy",
+     "lat": -33.642,
+     "lon": -61.859
+    },
+    {
+     "localidad": "La Chispa",
+     "lat": -33.544,
+     "lon": -61.973
+    },
+    {
+     "localidad": "Los Quirquinchos",
+     "lat": -33.375,
+     "lon": -61.708
+    },
+    {
+     "localidad": "Hughes",
+     "lat": -33.802,
+     "lon": -61.336
+    }
+   ],
+   "localidades": [
+    "General Villegas",
+    "Rufino",
+    "Venado Tuerto",
+    "Arias",
+    "Murphy",
+    "La Chispa",
+    "Los Quirquinchos",
+    "Hughes"
+   ],
+   "lat": -35.033,
+   "lon": -63.015,
+   "rubros": [
+    "acopio y originación",
+    "fitosanitarios",
+    "fertilizantes",
+    "semillas",
+    "combustibles",
+    "seguros"
+   ],
+   "tamano": "26,4 Mt comercializadas (19,6 % de los granos del país); más de 130 cooperativas y 50.000 productores (sitio de ACA)",
+   "marcas": null,
+   "fuente": "https://www.acacoop.com.ar/originacion.html",
+   "fuente2": "https://www.google.com/maps/d/kml?mid=12qGmABhR34ypr51ay4Pr2tyVVZvX34c&forcekml=1",
+   "verificado": true
+  },
+  {
+   "nombre": "Coop. Agrícola Unión y Fuerza de Santa Isabel y Teodelina (adherida a ACA)",
+   "tipo": "cooperativa",
+   "sedes": [
+    {
+     "localidad": "Santa Isabel",
+     "lat": -33.887,
+     "lon": -61.692
+    }
+   ],
+   "localidades": [
+    "Santa Isabel"
+   ],
+   "lat": -33.887,
+   "lon": -61.692,
+   "rubros": [
+    "acopio",
+    "insumos vía ACA"
+   ],
+   "tamano": null,
+   "marcas": null,
+   "fuente": "https://www.google.com/maps/d/kml?mid=12qGmABhR34ypr51ay4Pr2tyVVZvX34c&forcekml=1",
+   "fuente2": "https://www.acacoop.com.ar/nosotros.html",
+   "verificado": true
+  },
+  {
+   "nombre": "Coop. Agropecuaria Unificada de Elortondo (adherida a ACA)",
+   "tipo": "cooperativa",
+   "sedes": [
+    {
+     "localidad": "Elortondo",
+     "lat": -33.7,
+     "lon": -61.617
+    }
+   ],
+   "localidades": [
+    "Elortondo"
+   ],
+   "lat": -33.7,
+   "lon": -61.617,
+   "rubros": [
+    "acopio",
+    "insumos"
+   ],
+   "tamano": null,
+   "marcas": null,
+   "fuente": "https://www.google.com/maps/d/kml?mid=12qGmABhR34ypr51ay4Pr2tyVVZvX34c&forcekml=1",
+   "fuente2": null,
+   "verificado": true
+  },
+  {
+   "nombre": "Coop. Agrícola Ganadera y de Consumo Gral. San Martín de Murphy (adherida a ACA)",
+   "tipo": "cooperativa",
+   "sedes": [
+    {
+     "localidad": "Murphy",
+     "lat": -33.642,
+     "lon": -61.859
+    }
+   ],
+   "localidades": [
+    "Murphy"
+   ],
+   "lat": -33.642,
+   "lon": -61.859,
+   "rubros": [
+    "acopio",
+    "insumos"
+   ],
+   "tamano": null,
+   "marcas": null,
+   "fuente": "https://www.google.com/maps/d/kml?mid=12qGmABhR34ypr51ay4Pr2tyVVZvX34c&forcekml=1",
+   "fuente2": null,
+   "verificado": true
+  },
+  {
+   "nombre": "Coop. Agrícola Ganadera de Sancti Spiritu (adherida a ACA)",
+   "tipo": "cooperativa",
+   "sedes": [
+    {
+     "localidad": "Sancti Spiritu",
+     "lat": -34.003,
+     "lon": -62.142
+    }
+   ],
+   "localidades": [
+    "Sancti Spiritu"
+   ],
+   "lat": -34.003,
+   "lon": -62.142,
+   "rubros": [
+    "acopio",
+    "insumos"
+   ],
+   "tamano": null,
+   "marcas": null,
+   "fuente": "https://www.google.com/maps/d/kml?mid=12qGmABhR34ypr51ay4Pr2tyVVZvX34c&forcekml=1",
+   "fuente2": null,
+   "verificado": true
+  },
+  {
+   "nombre": "Coop. Agrícola Ganadera Federada de Villa Cañás (adherida a ACA)",
+   "tipo": "cooperativa",
+   "sedes": [
+    {
+     "localidad": "Villa Cañás",
+     "lat": -34.004,
+     "lon": -61.606
+    }
+   ],
+   "localidades": [
+    "Villa Cañás"
+   ],
+   "lat": -34.004,
+   "lon": -61.606,
+   "rubros": [
+    "acopio",
+    "insumos"
+   ],
+   "tamano": null,
+   "marcas": null,
+   "fuente": "https://www.google.com/maps/d/kml?mid=12qGmABhR34ypr51ay4Pr2tyVVZvX34c&forcekml=1",
+   "fuente2": null,
+   "verificado": true
+  },
+  {
+   "nombre": "Cooperativa Agropecuaria General Paz de Marcos Juárez (adherida a ACA)",
+   "tipo": "cooperativa",
+   "sedes": [
+    {
+     "localidad": "Marcos Juárez",
+     "lat": -32.691,
+     "lon": -62.101
+    },
+    {
+     "localidad": "General Roca (Cba.)",
+     "lat": -32.731,
+     "lon": -61.916
+    },
+    {
+     "localidad": "Noetinger",
+     "lat": -32.366,
+     "lon": -62.311
+    },
+    {
+     "localidad": "Cruz Alta",
+     "lat": -33.009,
+     "lon": -61.808
+    },
+    {
+     "localidad": "Inriville",
+     "lat": -32.944,
+     "lon": -62.23
+    }
+   ],
+   "localidades": [
+    "Marcos Juárez",
+    "General Roca (Cba.)",
+    "Noetinger",
+    "Cruz Alta",
+    "Inriville"
+   ],
+   "lat": -32.691,
+   "lon": -62.101,
+   "rubros": [
+    "acopio",
+    "semillas",
+    "fitosanitarios",
+    "fertilizantes",
+    "combustibles",
+    "seguros"
+   ],
+   "tamano": "Dato de 2012: 230.000 t de almacenaje en 6 plantas, ~600 productores, 25 % de los insumos de su zona de 600.000 ha",
+   "marcas": null,
+   "fuente": "https://www.infocampo.com.ar/?p=262019",
+   "fuente2": "https://www.google.com/maps/d/kml?mid=12qGmABhR34ypr51ay4Pr2tyVVZvX34c&forcekml=1",
+   "verificado": true
+  },
+  {
+   "nombre": "Cooperativas de Leones (Unión Agrícola y Agrícola Ganadera, adheridas a ACA)",
+   "tipo": "cooperativa",
+   "sedes": [
+    {
+     "localidad": "Leones",
+     "lat": -32.662,
+     "lon": -62.298
+    }
+   ],
+   "localidades": [
+    "Leones"
+   ],
+   "lat": -32.662,
+   "lon": -62.298,
+   "rubros": [
+    "acopio",
+    "insumos"
+   ],
+   "tamano": null,
+   "marcas": null,
+   "fuente": "https://www.google.com/maps/d/kml?mid=12qGmABhR34ypr51ay4Pr2tyVVZvX34c&forcekml=1",
+   "fuente2": null,
+   "verificado": true
+  },
+  {
+   "nombre": "Coop. Agrícola Ganadera de Monte Buey (adherida a ACA)",
+   "tipo": "cooperativa",
+   "sedes": [
+    {
+     "localidad": "Monte Buey",
+     "lat": -32.916,
+     "lon": -62.457
+    }
+   ],
+   "localidades": [
+    "Monte Buey"
+   ],
+   "lat": -32.916,
+   "lon": -62.457,
+   "rubros": [
+    "acopio",
+    "insumos"
+   ],
+   "tamano": null,
+   "marcas": null,
+   "fuente": "https://www.google.com/maps/d/kml?mid=12qGmABhR34ypr51ay4Pr2tyVVZvX34c&forcekml=1",
+   "fuente2": null,
+   "verificado": true
+  },
+  {
+   "nombre": "Coop. Agrícola Ganadera de Justiniano Posse (adherida a ACA)",
+   "tipo": "cooperativa",
+   "sedes": [
+    {
+     "localidad": "Justiniano Posse",
+     "lat": -32.884,
+     "lon": -62.678
+    }
+   ],
+   "localidades": [
+    "Justiniano Posse"
+   ],
+   "lat": -32.884,
+   "lon": -62.678,
+   "rubros": [
+    "acopio",
+    "insumos"
+   ],
+   "tamano": null,
+   "marcas": null,
+   "fuente": "https://www.google.com/maps/d/kml?mid=12qGmABhR34ypr51ay4Pr2tyVVZvX34c&forcekml=1",
+   "fuente2": null,
+   "verificado": true
+  },
+  {
+   "nombre": "AFA – Agricultores Federados Argentinos (CCP Chovet, Marcos Juárez y Firmat)",
+   "tipo": "cooperativa",
+   "sedes": [
+    {
+     "localidad": "Chovet",
+     "lat": -33.599,
+     "lon": -61.604
+    },
+    {
+     "localidad": "General Villegas",
+     "lat": -35.033,
+     "lon": -63.015
+    },
+    {
+     "localidad": "Elortondo",
+     "lat": -33.7,
+     "lon": -61.617
+    },
+    {
+     "localidad": "Marcos Juárez",
+     "lat": -32.691,
+     "lon": -62.101
+    },
+    {
+     "localidad": "Firmat",
+     "lat": -33.459,
+     "lon": -61.484
+    }
+   ],
+   "localidades": [
+    "Chovet",
+    "General Villegas",
+    "Elortondo",
+    "Marcos Juárez",
+    "Firmat"
+   ],
+   "lat": -33.599,
+   "lon": -61.604,
+   "rubros": [
+    "acopio",
+    "fitosanitarios (formuladora propia)",
+    "fertilizantes",
+    "semillas",
+    "combustibles (Shell Agro)",
+    "seguros"
+   ],
+   "tamano": "~5 Mt por año, 36.000 productores, más de 1.600 empleados, 26 CCP (Agrofy News, ene-2022)",
+   "marcas": "Marcas propias FIDEPLUS, FIDEMAX, EFIMAX; Shell Agro",
+   "fuente": "https://www.afascl.coop/afascl/ccp-chovet",
+   "fuente2": "https://www.afascl.coop/afascl/ccp-marcos-juarez",
+   "verificado": true
+  },
+  {
+   "nombre": "Lartirigoyen y Cía. S.A.",
+   "tipo": "acopio-distribuidor",
+   "sedes": [
+    {
+     "localidad": "General Villegas",
+     "lat": -35.033,
+     "lon": -63.015
+    },
+    {
+     "localidad": "Marcos Juárez",
+     "lat": -32.691,
+     "lon": -62.101
+    },
+    {
+     "localidad": "Cañada Seca",
+     "lat": -34.42,
+     "lon": -62.96
+    }
+   ],
+   "localidades": [
+    "General Villegas",
+    "Marcos Juárez",
+    "Cañada Seca"
+   ],
+   "lat": -35.033,
+   "lon": -63.015,
+   "rubros": [
+    "fitosanitarios",
+    "fertilizantes",
+    "semillas",
+    "silo bolsas",
+    "combustibles",
+    "acopio, canje y cobertura"
+   ],
+   "tamano": "41 sucursales y 21 plantas de acopio (sitio, 2026); ~2,6 Mt originadas y facturación esperada de US$ 980 M (Apertura, 2021); 50 % de Viterra (hoy Bunge)",
+   "marcas": null,
+   "fuente": "https://www.lartirigoyen.com.ar/contacto",
+   "fuente2": "https://www.cronista.com/apertura/empresas/el-pulpo-de-las-pampas-la-historia-del-acopio-que-hoy-factura-mil-millones-de-dolares",
+   "verificado": true
+  },
+  {
+   "nombre": "Nutrien Ag Solutions (ex Agroservicios Pampeanos)",
+   "tipo": "distribuidor",
+   "sedes": [
+    {
+     "localidad": "General Villegas",
+     "lat": -35.033,
+     "lon": -63.015
+    },
+    {
+     "localidad": "Rufino",
+     "lat": -34.262,
+     "lon": -62.711
+    },
+    {
+     "localidad": "Chapuy",
+     "lat": -33.8,
+     "lon": -61.744
+    },
+    {
+     "localidad": "General Roca (Cba.)",
+     "lat": -32.731,
+     "lon": -61.916
+    },
+    {
+     "localidad": "América",
+     "lat": -35.489,
+     "lon": -62.975
+    },
+    {
+     "localidad": "Laboulaye",
+     "lat": -34.127,
+     "lon": -63.391
+    }
+   ],
+   "localidades": [
+    "General Villegas",
+    "Rufino",
+    "Chapuy",
+    "General Roca (Cba.)",
+    "América",
+    "Laboulaye"
+   ],
+   "lat": -35.033,
+   "lon": -63.015,
+   "rubros": [
+    "fertilizantes (incluye líquidos)",
+    "fitosanitarios",
+    "semillas de maíz y girasol",
+    "aplicaciones"
+   ],
+   "tamano": "36 agrocentros y 4 unidades satélite (sitio de Nutrien)",
+   "marcas": "Loveland (marca propia)",
+   "fuente": "https://www.nutrienagsolutions.com.ar/agrocentros.html",
+   "fuente2": "https://www.nutrienagsolutions.com.ar/assets/datos/ubicaciones.json",
+   "verificado": true
+  },
+  {
+   "nombre": "AGD – Aceitera General Deheza",
+   "tipo": "acopio-distribuidor",
+   "sedes": [
+    {
+     "localidad": "Rufino",
+     "lat": -34.262,
+     "lon": -62.711
+    },
+    {
+     "localidad": "Firmat",
+     "lat": -33.459,
+     "lon": -61.484
+    },
+    {
+     "localidad": "Laboulaye",
+     "lat": -34.127,
+     "lon": -63.391
+    }
+   ],
+   "localidades": [
+    "Rufino",
+    "Firmat",
+    "Laboulaye"
+   ],
+   "lat": -34.262,
+   "lon": -62.711,
+   "rubros": [
+    "acopio y originación"
+   ],
+   "tamano": "~4 Mt de acopio (Agrofy News, ene-2022)",
+   "marcas": null,
+   "fuente": "https://www.agd.com.ar/es/rufino-acopio",
+   "fuente2": "https://news.agrofy.com.ar/noticia/197792/guardianes-granos-lista-12-principales-acopios-argentina",
+   "verificado": true
+  },
+  {
+   "nombre": "Cargill",
+   "tipo": "acopio-distribuidor",
+   "sedes": [
+    {
+     "localidad": "Venado Tuerto",
+     "lat": -33.746,
+     "lon": -61.969
+    }
+   ],
+   "localidades": [
+    "Venado Tuerto"
+   ],
+   "lat": -33.746,
+   "lon": -61.969,
+   "rubros": [
+    "originación y acopio",
+    "insumos y semillas (según guía comercial)"
+   ],
+   "tamano": "Más de 8 Mt de acopio (Agrofy News, ene-2022)",
+   "marcas": null,
+   "fuente": "https://www.devenado.ar/agro-insumos-catid2.html",
+   "fuente2": "https://news.agrofy.com.ar/noticia/197792/guardianes-granos-lista-12-principales-acopios-argentina",
+   "verificado": true
+  },
+  {
+   "nombre": "COFCO International",
+   "tipo": "acopio-distribuidor",
+   "sedes": [
+    {
+     "localidad": "General Villegas",
+     "lat": -35.033,
+     "lon": -63.015
+    }
+   ],
+   "localidades": [
+    "General Villegas"
+   ],
+   "lat": -35.033,
+   "lon": -63.015,
+   "rubros": [
+    "originación y acopio"
+   ],
+   "tamano": "~7 Mt (Agrofy News, ene-2022)",
+   "marcas": null,
+   "fuente": "https://cazvid.com/en/job/comercial-de-acopio-c88bd39f",
+   "fuente2": "https://news.agrofy.com.ar/noticia/197792/guardianes-granos-lista-12-principales-acopios-argentina",
+   "verificado": false
+  },
+  {
+   "nombre": "YPF Agro",
+   "tipo": "multinacional/canal",
+   "sedes": [
+    {
+     "localidad": "General Villegas",
+     "lat": -35.033,
+     "lon": -63.015
+    }
+   ],
+   "localidades": [
+    "General Villegas"
+   ],
+   "lat": -35.033,
+   "lon": -63.015,
+   "rubros": [
+    "fertilizantes",
+    "fitosanitarios",
+    "semillas",
+    "combustibles",
+    "canje"
+   ],
+   "tamano": null,
+   "marcas": "YPF",
+   "fuente": "https://cazvid.com/en/job/comercial-de-insumos-agro-daireaux-general-villegas-bs-as-afe00ba6",
+   "fuente2": null,
+   "verificado": false
+  },
+  {
+   "nombre": "SIGRA Villegas S.A.",
+   "tipo": "acopio-distribuidor",
+   "sedes": [
+    {
+     "localidad": "General Villegas",
+     "lat": -35.033,
+     "lon": -63.015
+    }
+   ],
+   "localidades": [
+    "General Villegas"
+   ],
+   "lat": -35.033,
+   "lon": -63.015,
+   "rubros": [
+    "acopio",
+    "agroinsumos",
+    "semillas",
+    "combustibles",
+    "seguros"
+   ],
+   "tamano": null,
+   "marcas": null,
+   "fuente": "https://www.facebook.com/sigravillegas/",
+   "fuente2": null,
+   "verificado": false
+  },
+  {
+   "nombre": "Compañía Argentina de Granos S.A.",
+   "tipo": "acopio-distribuidor",
+   "sedes": [
+    {
+     "localidad": "Venado Tuerto",
+     "lat": -33.746,
+     "lon": -61.969
+    }
+   ],
+   "localidades": [
+    "Venado Tuerto"
+   ],
+   "lat": -33.746,
+   "lon": -61.969,
+   "rubros": [
+    "granos",
+    "insumos y semillas"
+   ],
+   "tamano": null,
+   "marcas": null,
+   "fuente": "https://www.devenado.ar/agro-insumos-catid2.html",
+   "fuente2": null,
+   "verificado": true
+  },
+  {
+   "nombre": "El Bozal S.R.L.",
+   "tipo": "agronomía",
+   "sedes": [
+    {
+     "localidad": "Venado Tuerto",
+     "lat": -33.746,
+     "lon": -61.969
+    }
+   ],
+   "localidades": [
+    "Venado Tuerto"
+   ],
+   "lat": -33.746,
+   "lon": -61.969,
+   "rubros": [
+    "insumos",
+    "semillas"
+   ],
+   "tamano": null,
+   "marcas": null,
+   "fuente": "https://www.devenado.ar/agro-insumos-catid2.html",
+   "fuente2": null,
+   "verificado": true
+  },
+  {
+   "nombre": "Agrodap",
+   "tipo": "agronomía",
+   "sedes": [
+    {
+     "localidad": "Venado Tuerto",
+     "lat": -33.746,
+     "lon": -61.969
+    }
+   ],
+   "localidades": [
+    "Venado Tuerto"
+   ],
+   "lat": -33.746,
+   "lon": -61.969,
+   "rubros": [
+    "insumos",
+    "semillas"
+   ],
+   "tamano": null,
+   "marcas": null,
+   "fuente": "https://www.devenado.ar/agro-insumos-catid2.html",
+   "fuente2": null,
+   "verificado": true
+  },
+  {
+   "nombre": "Rancho Viejo S.R.L.",
+   "tipo": "agronomía",
+   "sedes": [
+    {
+     "localidad": "Teodelina",
+     "lat": -34.19,
+     "lon": -61.527
+    }
+   ],
+   "localidades": [
+    "Teodelina"
+   ],
+   "lat": -34.19,
+   "lon": -61.527,
+   "rubros": [
+    "insumos",
+    "semillas"
+   ],
+   "tamano": null,
+   "marcas": null,
+   "fuente": "https://www.devenado.ar/agro-insumos-catid2.html",
+   "fuente2": null,
+   "verificado": true
+  },
+  {
+   "nombre": "Fiordani-Renzi Cereales S.A.",
+   "tipo": "acopio-distribuidor",
+   "sedes": [
+    {
+     "localidad": "Godeken",
+     "lat": -33.4,
+     "lon": -61.845
+    }
+   ],
+   "localidades": [
+    "Godeken"
+   ],
+   "lat": -33.4,
+   "lon": -61.845,
+   "rubros": [
+    "cereales",
+    "insumos y semillas"
+   ],
+   "tamano": null,
+   "marcas": null,
+   "fuente": "https://www.devenado.ar/agro-insumos-catid2.html",
+   "fuente2": null,
+   "verificado": true
+  },
+  {
+   "nombre": "Syngenta (plantas de semillas en Venado Tuerto; venta por representantes zonales)",
+   "tipo": "multinacional/canal",
+   "sedes": [
+    {
+     "localidad": "Venado Tuerto",
+     "lat": -33.746,
+     "lon": -61.969
+    }
+   ],
+   "localidades": [
+    "Venado Tuerto"
+   ],
+   "lat": -33.746,
+   "lon": -61.969,
+   "rubros": [
+    "semillas",
+    "fitosanitarios",
+    "canje"
+   ],
+   "tamano": null,
+   "marcas": "Syngenta, NK",
+   "fuente": "https://bichosdecampo.com/syngenta-ahora-abastece-el-100-de-la-energia-electrica-que-requieren-sus-plantas-de-venado-tuerto-desde-parques-eolicos-y-solares/",
+   "fuente2": null,
+   "verificado": false
+  },
+  {
+   "nombre": "Corteva Agriscience (planta de semillas en Venado Tuerto)",
+   "tipo": "multinacional/canal",
+   "sedes": [
+    {
+     "localidad": "Venado Tuerto",
+     "lat": -33.746,
+     "lon": -61.969
+    }
+   ],
+   "localidades": [
+    "Venado Tuerto"
+   ],
+   "lat": -33.746,
+   "lon": -61.969,
+   "rubros": [
+    "semillas",
+    "fitosanitarios"
+   ],
+   "tamano": null,
+   "marcas": "Pioneer, Brevant",
+   "fuente": "https://bichosdecampo.com/quien-es-corteva-el-gigante-agricola-que-nacio-del-cruce-entre-dow-y-dupont-y-que-domina-en-el-negocio-de-semillas-y-agroquimicos/",
+   "fuente2": null,
+   "verificado": false
+  },
+  {
+   "nombre": "Agroquímicos Bio San S.R.L.",
+   "tipo": "agronomía",
+   "sedes": [
+    {
+     "localidad": "Villa Dolores",
+     "lat": -31.945,
+     "lon": -65.19
+    }
+   ],
+   "localidades": [
+    "Villa Dolores"
+   ],
+   "lat": -31.945,
+   "lon": -65.19,
+   "rubros": [
+    "fitosanitarios"
+   ],
+   "tamano": null,
+   "marcas": null,
+   "fuente": "https://villa-dolores.infoisinfo-ar.com/ficha/agroquimicos-bio-san-srl/107122",
+   "fuente2": null,
+   "verificado": false
+  }
+ ]
+}

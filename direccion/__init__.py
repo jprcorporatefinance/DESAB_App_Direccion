@@ -135,8 +135,16 @@ def _armar(vid=None) -> dict:
     if calc:
         er_p = dict(zip(calc["er"]["columns"], zip(*calc["er"]["data"])))
         g_venta["ppto"] = list(np.cumsum(er_p["Ventas"]))
-    ent = [e for e in (calc["entidades"] if calc else []) if e["tipo"] != "area"]
-    g_plazas = sorted([{"n": e["entidad"], "eva": e["eva"], "ebit": e["ebit"], "ventas": e["ventas"], "roic": e["roic"]} for e in ent], key=lambda x: x["eva"])
+    # EVA por plaza: real del último ejercicio cerrado, la fuente única de la plataforma (cierra con el EVA de la empresa)
+    try:
+        import rentabilidad
+        rp = rentabilidad.plazas()
+        g_plazas = sorted([{"n": e["entidad"], "eva": e["eva"], "ebit": e["ebit"], "ventas": e["ventas"], "roic": e["roic"]} for e in rp["plazas"]], key=lambda x: x["eva"])
+        g_plazas_ej = rp["ej"]
+    except Exception:
+        ent = [e for e in (calc["entidades"] if calc else []) if e["tipo"] != "area"]
+        g_plazas = sorted([{"n": e["entidad"], "eva": e["eva"], "ebit": e["ebit"], "ventas": e["ventas"], "roic": e["roic"]} for e in ent], key=lambda x: x["eva"])
+        g_plazas_ej = None
     meses13 = ge["meses"]
     B = X["balance"]
     g_caja = {"meses": meses13, "caja": N.num(B["Disponibilidades"].reindex(meses13).values), "deuda": N.num(B["Deudas financieras"].reindex(meses13).values)}
@@ -161,7 +169,7 @@ def _armar(vid=None) -> dict:
                    {"n": "Amortizaciones y otros", "v": resto}, {"n": "EBIT real", "v": erl, "total": True}]
     return N.limpio({"mes": mes, "foto": X["generado"], "titular": es(titular), "kpis": kpis, "mensajes": msgs, "decisiones": dec[:7],
                      "cierre": {"ok": ci["ok"], "total": ci["total"]}, "version": v and {"id": v["id"], "nombre": v["nombre"], "estado": v["estado"]},
-                     "graficos": {"venta": g_venta, "plazas": g_plazas, "caja": g_caja, "estructura": g_estructura, "cascada": cascada},
+                     "graficos": {"venta": g_venta, "plazas": g_plazas, "plazas_ej": g_plazas_ej, "caja": g_caja, "estructura": g_estructura, "cascada": cascada},
                      "tesoreria": tes, "bancos": ban, "granos": gra,
                      "presupuesto": calc and {"eva": calc["resumen"]["eva"], "p_eva_pos": (v["optimizacion"] or {}).get("optimo", {}).get("mc", {}).get("p_eva_pos") if v["optimizacion"] else None}})
 

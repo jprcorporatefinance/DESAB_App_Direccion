@@ -76,9 +76,9 @@
       await cargar(true);
       if (A.vacio) { root.append(vacio()); return; }
       const cuerpo = el(`<div></div>`);
-      const tabs = [["plan", "El plan"], ["org", "Organigrama"], ["er", "Estado de resultados"], ["hal", "Hallazgos aplicados"], ["ctl", "Control contra lo real"], ["metodo", "Cómo se construye"]];
+      const tabs = [["plan", "El plan"], ["org", "Organigrama"], ["er", "Estado de resultados"], ["sup", "Supuestos base"], ["hal", "Hallazgos aplicados"], ["ctl", "Control contra lo real"], ["metodo", "Cómo se construye"]];
       root.append(pestanas(tabs, pest, v => { pest = v; pintar(); }), cuerpo);
-      async function pintar() { cuerpo.innerHTML = ""; try { await ({ plan, org, er: erTab, hal, ctl, metodo })[pest](cuerpo); } catch (e) { cuerpo.innerHTML = `<div class="aviso err">${esc(e.message)}</div>`; console.error(e); } }
+      async function pintar() { cuerpo.innerHTML = ""; try { await ({ plan, org, er: erTab, sup, hal, ctl, metodo })[pest](cuerpo); } catch (e) { cuerpo.innerHTML = `<div class="aviso err">${esc(e.message)}</div>`; console.error(e); } }
       pintar();
     } });
 
@@ -335,14 +335,115 @@
         C.filas.filter(r => Math.abs(r.var) > 1 || Math.abs(r.ppto) > 1).sort((a, b) => Math.abs(b.var) - Math.abs(a.var)).map(r => ({ ...r, n: esc((por[r.id] || {}).detalle || r.id) + ((por[r.id] || {}).rubro ? ` <span class="mut">· ${esc(por[r.id].rubro)}</span>` : "") })), { alto: 520, barras: ["var"] })));
   }
 
+  // ================================================================ supuestos base estimados (historia, estacionalidad, ruido y macro)
+  async function sup(c) {
+    const S = await api("/api/organizacion/ppto/supuestos");
+    const E = S.estimacion, MC = S.macro;
+    const tip = (t, d, fo) => `<span class="tipi" data-tip-t="${esc(t)}" data-tip="${esc(d)}" data-tip-f="${esc(fo || "")}">${esc(t)}</span>`;
+    const pct = (x, d = 1) => x == null || !isFinite(x) ? "–" : f.P(x, d);
+    const gx = x => x == null ? "–" : (x >= 1 ? "+" : "") + f.P(x - 1, 1);
+    const acc = A.yo.direccion ? `<button class="btn" id="re">Re-estimar</button>` : "";
+    if (!E) {
+      c.append(card("Supuestos base", "La propuesta todavía no tiene los supuestos estimados con la historia y la macro.", A.yo.direccion ? `<button class="btn pri" id="re">Estimar los supuestos base</button>` : `<span class="mut">Los estima la Dirección.</span>`));
+      const b = c.querySelector("#re"); if (b) b.onclick = () => reest(b, c);
+      return;
+    }
+    const pi = E.prior_insumos || {};
+    c.append(el(`<div class="po-hero">
+      ${hk("Crecimiento de fondo (macro)", gx(1 + pi.g), "agro + ingreso del productor por tonelada", "--s1")}
+      ${hk("Ruido de la venta año a año", pct(E.ruido.tendencia, 0), "por plaza × rubro: cuánto salta de un año a otro", "--s5")}
+      ${hk("Ruido del ritmo del ejercicio", pct(E.ruido.ritmo, 0), `error de ${f.mes(S.meses[0])}–${f.mes(S.cerrado)} para predecir el año`, "--s4")}
+      ${hk("Estacionalidad de varios años", pct((E.alfa || {}).Fitosanitarios, 0), "peso del perfil de la plaza sobre el año del cliente (fitosanitarios)", "--s3")}
+      ${hk("Contracción del margen", f.N(E.v0_margen / 1e3, 0) + " mil", "V0: volumen al que el margen del cliente pesa la mitad", "--s7")}</div>`));
+    // ---------------- escenario macro
+    const meses = Object.keys(MC.meses).sort();
+    const ind = {}; (E.indices || []).forEach(i => ind[i.ym] = i);
+    const ed = A.yo.direccion;
+    const inp = (m, k, v, st) => ed ? `<input class="c" data-m="${m}" data-k="${k}" type="number" step="${st}" value="${v ?? ""}" style="width:86px">` : (v ?? "–");
+    const tm = el(`<div style="overflow:auto"><table class="t"><thead><tr><th>Mes</th>
+      <th>${tip("Inflación mensual", "IPC nivel general esperado (REM BCRA, mediana).", "")}</th>
+      <th>${tip("Dólar mayorista", "Promedio del mes esperado (REM BCRA, mediana).", "")}</th>
+      <th>${tip("TCR contra el año anterior", "Tipo de cambio real: índice de precios ÷ dólar. Más de 1: el peso está más caro en dólares que en el mismo mes del año anterior, y los gastos en pesos pesan más en USD.", "(IPC ÷ dólar) ÷ (IPC ÷ dólar del mismo mes de 2025/26)")}</th>
+      <th>${tip("TAMAR", "Tasa mayorista de bancos privados, TNA (REM BCRA).", "")}</th></tr></thead><tbody>
+      ${S.meses.map(m => { const x = MC.meses[m], i = ind[m] || {}; const real = !x || m <= S.cerrado;
+        return `<tr${real ? ' class="real"' : ""}><td>${f.mes(m)}${real ? ' <span class="mut">real</span>' : ""}</td>
+        <td>${real ? "–" : inp(m, "inflacion", +(x.inflacion * 100).toFixed(2), "0.1")}${real ? "" : " %"}</td>
+        <td>${real ? f.N(i.tc, 0) : inp(m, "tc", x.tc, "1")}</td><td>${f.N(i.tcr_vs_anterior, 3)}</td>
+        <td>${real ? "–" : inp(m, "tamar", +(x.tamar * 100).toFixed(2), "0.1")}${real ? "" : " %"}</td></tr>`; }).join("")}</tbody></table></div>`);
+    const par = el(`<div class="po-ed" style="margin-top:10px"><div class="g">
+      <label>${tip("PBI 2027", "Crecimiento del PBI (REM). Mueve la venta de Combustibles.", "")}<input data-p="pbi" type="number" step="0.1" value="${+(MC.pbi * 100).toFixed(2)}" ${ed ? "" : "disabled"}></label>
+      <label>${tip("PBI agro 2027", "Crecimiento del sector agropecuario (Presupuesto 2027): volumen de la actividad del productor.", "")}<input data-p="pbi_agro" type="number" step="0.1" value="${+(MC.pbi_agro * 100).toFixed(2)}" ${ed ? "" : "disabled"}></label>
+      <label>Soja: cosecha anterior (USD/t)<input data-p="soja_a" type="number" value="${MC.precio_soja.cosecha_anterior}" ${ed ? "" : "disabled"}></label>
+      <label>Soja: futuro de cosecha (USD/t)<input data-p="soja_f" type="number" value="${MC.precio_soja.futuro}" ${ed ? "" : "disabled"}></label>
+      <label>Maíz: cosecha anterior (USD/t)<input data-p="maiz_a" type="number" value="${MC.precio_maiz.cosecha_anterior}" ${ed ? "" : "disabled"}></label>
+      <label>Maíz: futuro de cosecha (USD/t)<input data-p="maiz_f" type="number" value="${MC.precio_maiz.futuro}" ${ed ? "" : "disabled"}></label>
+      <label>${tip("Elasticidad al ingreso del productor", "Cuánto cambia la compra de insumos en USD por cada 1 % de cambio del ingreso por tonelada del productor.", "")}<input data-p="elasticidad_ingreso" type="number" step="0.05" value="${MC.elasticidad_ingreso}" ${ed ? "" : "disabled"}></label>
+      <label>${tip("σ de la macro", "Error de la macro como predictor del crecimiento de fondo. Más chico: la macro pesa más contra la tendencia y el ritmo del ejercicio.", "")}<input data-p="sigma_macro" type="number" step="0.01" value="${MC.sigma_macro}" ${ed ? "" : "disabled"}></label></div>
+      ${ed ? `<div style="margin-top:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button class="btn pri" id="gm">Guardar el escenario y re-estimar</button><span class="mut">${S.macro_editado ? `Editado por ${esc(S.macro_editado.usuario)} el ${esc(S.macro_editado.fecha.replace("T", " ").slice(0, 16))}` : "Escenario de fábrica"}</span></div>` : ""}</div>`);
+    const gtc = grafDiv();
+    const fm = el(`<div class="fila f21"></div>`);
+    const cm = el(`<div></div>`); cm.append(tm, par);
+    fm.append(card("Escenario macro de los próximos meses", esc(MC.fuente), cm), card("Tipo de cambio real contra el año anterior", "Más de 1: el peso más caro en dólares que en el mismo mes de 2025/26 (los sueldos y gastos en pesos pesan más en USD).", gtc));
+    c.append(fm);
+    setTimeout(() => G.lineas(gtc, { x: S.meses.map(f.mes), unidad: "x", series: [{ n: "TCR ÷ mismo mes del año anterior", d: S.meses.map(m => (ind[m] || {}).tcr_vs_anterior) }, { n: "Sin cambio", d: S.meses.map(() => 1), punteada: true }] }), 0);
+    if (ed) par.querySelector("#gm").onclick = async e => {
+      const b = e.target, m = { meses: {} };
+      tm.querySelectorAll("input[data-m]").forEach(i => { const o = m.meses[i.dataset.m] = m.meses[i.dataset.m] || {}; const v = +i.value; o[i.dataset.k] = i.dataset.k === "tc" ? v : v / 100; });
+      const p = k => +par.querySelector(`[data-p="${k}"]`).value;
+      Object.assign(m, { pbi: p("pbi") / 100, pbi_agro: p("pbi_agro") / 100, elasticidad_ingreso: p("elasticidad_ingreso"), sigma_macro: p("sigma_macro"),
+        precio_soja: { cosecha_anterior: p("soja_a"), futuro: p("soja_f") }, precio_maiz: { cosecha_anterior: p("maiz_a"), futuro: p("maiz_f") } });
+      b.disabled = true; b.textContent = "Re-estimando…";
+      try { await api("/api/organizacion/ppto/macro", { method: "POST", body: { macro: m } }); toast("Escenario guardado: se re-estimaron todos los supuestos y se recalculó el plan.", 6000); await cargar(true); sup(limpio(c)); }
+      catch (er) { toast(er.message); b.disabled = false; b.textContent = "Guardar el escenario y re-estimar"; }
+    };
+    // ---------------- venta por plaza × rubro
+    const filas = (E.ventas || []).map(v => {
+      const cp = n => (v.componentes || []).find(x => x.n === n) || {};
+      const t = cp("tendencia"), r = cp("ritmo"), m = cp("macro");
+      const h = v.historia || {}, ks = Object.keys(h);
+      return { n: `${esc(v.entidad)} <span class="mut">· ${esc(v.rubro)}</span>`, ej: h[ks[ks.length - 1]], hist: ks.map(k => h[k]),
+        t: t.g, tw: t.peso, r: r.g, rw: r.peso, m: m.g, mw: m.peso, g: v.g, p10: v.p10, p90: v.p90, mb0: v.mb_anterior, mb: v.mb };
+    });
+    const comp = (g, w) => g == null ? "–" : `${gx(1 + g)} <span class="mut" style="font-size:11px">· ${f.P(w || 0, 0)}</span>`;
+    const spark = a => { const mx = Math.max(...a.map(x => x || 0)) || 1; return `<span style="display:inline-flex;gap:2px;align-items:flex-end;height:18px">${a.map(x => `<i style="width:6px;height:${Math.max(2, 18 * (x || 0) / mx)}px;background:var(--s1);border-radius:1px;display:inline-block"></i>`).join("")}</span>`; };
+    c.append(card("Venta: crecimiento estimado por plaza × rubro",
+      "Tres estimaciones del crecimiento, cada una con su peso según su ruido medido en la historia (el porcentaje gris). La banda P10–P90 suma el ruido propio de la serie: a nivel plaza × rubro la venta salta mucho de un año a otro.",
+      tabla([{ t: "Plaza · rubro", k: "n", x: 1 }, { t: "EJ23→EJ26", k: "hist", fmt: v => spark(v) }, { t: "EJ26", k: "ej", fmt: K0 },
+        { t: tip("Tendencia", "Crecimiento medio de los ejercicios cerrados.", "promedio de ln(venta EJ ÷ venta EJ anterior)"), k: "t", fmt: (v, r) => comp(v, r.tw) },
+        { t: tip("Ritmo del ejercicio", "Meses cerrados de 2026/27 contra los mismos de 2025/26.", "ln(venta jul–sep 2026 ÷ jul–sep 2025)"), k: "r", fmt: (v, r) => comp(v, r.rw) },
+        { t: tip("Macro", "Agro + elasticidad × ingreso del productor por tonelada (futuros de cosecha).", "ln(1 + PBI agro) + ε · ln(ingreso futuro ÷ ingreso de la cosecha anterior)"), k: "m", fmt: (v, r) => comp(v, r.mw) },
+        { t: tip("Estimado", "Combinación por precisión: cada estimación pesa 1 ÷ σ².", "exp(Σ wᵢ · xᵢ ÷ Σ wᵢ)"), k: "g", fmt: v => `<b>${gx(v)}</b>` },
+        { t: "P10 – P90", k: "p10", fmt: (v, r) => `<span class="mut">${gx(v)} a ${gx(r.p90)}</span>` },
+        { t: tip("Margen", "Margen bruto de la plaza × rubro: último ejercicio, promedio de varios años y ritmo del ejercicio, combinados por precisión.", "1 − costo ÷ venta"), k: "mb", fmt: (v, r) => `${pct(r.mb0)} → <b>${pct(v)}</b>` }], filas, { alto: 560 })));
+    // ---------------- gastos en pesos
+    const gs = (E.gastos || []).map(g => ({ n: `${esc(g.linea)}${g.sueldo ? " · sueldos y cargas" : ""}`, beta: g.beta, bd: g.beta_datos, base: g.base_ppto, est: g.estimado, d: g.estimado - g.base_ppto }));
+    c.append(card("Gastos en pesos: el tipo de cambio real",
+      "En USD, un gasto en pesos sube cuando la inflación le gana al dólar. β = cuánto se mueve cada clase de gasto con el tipo de cambio real (1 = totalmente en pesos), estimado con la historia y contraído hacia 0,8; después se corrige el nivel con los meses cerrados según su ruido. Base = 2025/26 en los mismos meses.",
+      tabla([{ t: "Clase de gasto", k: "n", x: 1 }, { t: tip("β", "Sensibilidad al tipo de cambio real usada (entre 0 y 1).", "ln(gasto USD 12 m) = a + β · ln(TCR 12 m)"), k: "beta", fmt: v => f.N(v, 2) },
+        { t: "β de los datos", k: "bd", fmt: v => v == null ? "–" : `<span class="mut">${f.N(v, 2)}</span>` },
+        { t: "Base 2025/26 (meses a presupuestar)", k: "base", fmt: K0 }, { t: "Estimado", k: "est", fmt: K0 }, { t: "Diferencia", k: "d", fmt: K0, signo: 1 }], gs)));
+    c.append(card("Cómo se estimó cada supuesto", `Estimado el ${f.fecha(E.fecha)}. Cada responsable edita sus partidas y envía el dato definitivo: sus ajustes se aplican encima de esta estimación.`, `<ul class="lista">
+      <li><b>Venta.</b> Por plaza × rubro, tres estimaciones del crecimiento en USD: la tendencia de los ejercicios cerrados, el ritmo de los meses cerrados de este ejercicio y la macro. Cada una pesa según cuánto se equivocó en la historia (ruido): con la venta saltando ${pct(E.ruido.tendencia, 0)} de un año a otro y el ritmo de ${S.meses.indexOf(S.cerrado) + 1} meses errando ${pct(E.ruido.ritmo, 0)}, la macro pesa más.</li>
+      <li><b>Estacionalidad.</b> El mes a mes de cada cliente mezcla su propio 2025/26 con el perfil de varios años de su plaza × rubro. La mezcla que mejor predijo 2025/26 desde 2024/25 fue ${Object.entries(E.alfa || {}).map(([r, a]) => `${esc(r)} ${f.P(a, 0)}`).join(", ")} de perfil de la plaza: el calendario de un cliente en un año es casi todo ruido.</li>
+      <li><b>Margen.</b> El de la plaza × rubro más el desvío propio de cada cliente, que pesa V ÷ (V + ${f.N(E.v0_margen / 1e3, 0)} mil USD): en la historia el margen propio de un cliente casi no anticipa el del año siguiente, así que se usa el de su plaza.</li>
+      <li><b>Gastos en pesos.</b> Base 2025/26 del mismo mes × (tipo de cambio real proyectado ÷ el de ese mes)^β, por el nivel de los meses cerrados. Los gastos variables, las bonificaciones y los recuperos siguen a la venta estimada de su plaza.</li>
+      <li><b>Lo que no se estima acá:</b> el plazo de cada cliente (sale de su cuenta corriente), los hallazgos de la consultoría (pestaña Hallazgos) y el impuesto (35 % del resultado).</li></ul>`, { acc }));
+    const b = c.querySelector("#re"); if (b) b.onclick = () => reest(b, c);
+  }
+  async function reest(b, c) {
+    b.disabled = true; b.textContent = "Estimando…";
+    try { await api("/api/organizacion/ppto/reestimar", { method: "POST", body: {} }); toast("Supuestos re-estimados: se recalculó el plan.", 5000); await cargar(true); sup(limpio(c)); }
+    catch (e) { toast(e.message); b.disabled = false; b.textContent = "Re-estimar"; }
+  }
+
   // ================================================================ 6. método
   function metodo(c) {
     c.append(card("De la unidad mínima a la empresa", "Seis niveles. Cada uno suma el de abajo y agrega lo suyo; nadie presupuesta lo que no controla.", pasos(A.metodo)));
     const fl = el(`<div class="fila f2"></div>`);
     fl.append(card("Qué es una partida", "", `<ul class="lista">
-      <li><b>Cliente × rubro × plaza</b>, mes a mes: venta, margen y plazo. Es del RTAC que le vende. La propuesta trae lo que compró en 2025/26, el ritmo real de la plaza en 2026/27 y el recargo del plazo según su grado de riesgo.</li>
+      <li><b>Cliente × rubro × plaza</b>, mes a mes: venta, margen y plazo. Es del RTAC que le vende. La propuesta trae lo que compró en 2025/26 y lo lleva a 2026/27 con los supuestos base estimados (tendencia, ritmo del ejercicio y macro, estacionalidad de varios años y margen de su plaza; pestaña «Supuestos base»), más el recargo del plazo según su grado de riesgo.</li>
       <li><b>Clientes nuevos</b> de cada vendedor: los que empezaron a comprar en 2026/27, proyectados con la estacionalidad de la plaza (hasta el 35 % de la plaza).</li>
-      <li><b>Cuenta contable × entidad</b>, mes a mes: todo el resto del estado de resultados. Es del responsable de la entidad. Lo variable va con la venta; lo fijo, al ritmo real del gasto en 2026/27.</li>
+      <li><b>Cuenta contable × entidad</b>, mes a mes: todo el resto del estado de resultados. Es del responsable de la entidad. Lo variable va con la venta; lo que se paga en pesos, con el tipo de cambio real proyectado y el nivel de los meses cerrados.</li>
       <li><b>Hallazgo</b>: el efecto de una decisión de la consultoría que no vive dentro de otra partida (ahorros, previsión, costo del fideicomiso).</li>
       <li><b>Impuesto a las ganancias</b>: 35 % del resultado del ejercicio menos la planificación fiscal; lo carga Contabilidad.</li></ul>`),
       card("Estados y aprobación", "", `<ul class="lista"><li>${chipE("pendiente", A.estados)} nadie tocó la propuesta.</li><li>${chipE("en_carga", A.estados)} el responsable está revisando sus partidas.</li><li>${chipE("enviado", A.estados)} terminó: lo revisa su jefe directo.</li><li>${chipE("observado", A.estados)} el jefe pidió cambios (con nota).</li><li>${chipE("aprobado", A.estados)} el jefe lo aprobó: entra en el compromiso de la división.</li></ul>

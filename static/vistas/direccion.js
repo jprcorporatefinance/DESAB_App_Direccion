@@ -75,13 +75,13 @@
       // 5. Plazas (EVA) | Estructura | Caja y Deuda
       const f3 = el('<div class="fila f3"></div>'), g3 = grafDiv("alto"), g4 = grafDiv("alto"), g5 = grafDiv("alto");
       f3.append(
-        card("¿Dónde se crea y dónde se destruye valor?", "EVA presupuestado del año por plaza y negocio (miles de USD). Verde crea valor; rojo lo destruye después de pagar el capital.", g3),
+        card("¿Dónde se crea y dónde se destruye valor?", `EVA real ${g.plazas_ej ? "del EJ" + String(g.plazas_ej).slice(2) : "del último ejercicio cerrado"} por plaza y negocio (miles de USD), con la misma definición que el EVA de la empresa. Verde crea valor; rojo lo destruye después de pagar el capital.`, g3),
         card("¿La estructura está en su tamaño?", "Estructura sobre venta de los últimos 12 meses contra el tope de gobernabilidad del 11 %.", g4),
         card("¿Cómo evolucionan la liquidez y la deuda?", "Caja disponible y deuda bancaria al cierre de cada mes (millones de USD).", g5)
       );
       root.append(f3);
       G.barras(g3, {
-        alClic: j => UI.drill.periodo("ppto").then(per => UI.drill.abrir({ ...per, grupos: ["Ventas", "Costo de ventas", "Bonificaciones de proveedores", "Recuperos y servicios", "Otros ingresos operativos", "Sueldos y cargas", "Gastos fijos", "Gastos semifijos y no recurrentes", "Gastos variables", "Amortizaciones"], fuente: "ppto", entidad: g.plazas[j].n, titulo: g.plazas[j].n })),
+        alClic: j => UI.drill.periodo("real").then(per => UI.drill.abrir({ ...per, ...(g.plazas_ej ? { desde: `${g.plazas_ej - 1}-07`, hasta: `${g.plazas_ej}-06` } : {}), grupos: ["Ventas", "Costo de ventas", "Bonificaciones de proveedores", "Recuperos y servicios", "Otros ingresos operativos", "Sueldos y cargas", "Gastos fijos", "Gastos semifijos y no recurrentes", "Gastos variables", "Amortizaciones"], fuente: "real", entidad: g.plazas[j].n, titulo: g.plazas[j].n })),
         cats: g.plazas.map(x => x.n), horizontal: true, unidad: "K",
         series: [{ n: "EVA", d: g.plazas.map(x => x.eva), colores: g.plazas.map(x => x.eva >= 0 ? col("--s3") : col("--s8")) }],
         nota: j => { const x = g.plazas[j]; return `Venta ${f.M(x.ventas)} M · EBIT ${f.M(x.ebit)} M · ROIC ${x.roic == null ? "–" : f.P(x.roic)}`; }

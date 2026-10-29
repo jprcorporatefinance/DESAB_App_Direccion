@@ -264,6 +264,85 @@ def regenerar():
     return {"ok": True}
 
 
+def plazas_meses(meses: list[str], ej_ref: int | None = None) -> dict:
+    """EVA REAL por plaza y negocio en cualquier período (meses AAAA-MM), con la MISMA definición que el EVA de la empresa:
+    EBIT de cada plaza con la estructura central repartida por su criterio (motor.eva_entidades); el capital invertido de la
+    empresa (serie de rentabilidad del ejercicio de referencia) repartido: deudores propios del período; stock y proveedores
+    sin costo por costo de insumos; bienes de uso por venta. NOPAT = (EBIT + financiación de proveedores por costo) × (1 − t);
+    EVA = NOPAT − WACC × capital × meses/12 + subsidio de proveedores por costo × meses/12.
+    Es la única fuente del EVA por plaza de la plataforma (presentación, Mercado, Comercial y Dirección)."""
+    import numpy as np
+    import config as C
+    import motor
+    import ppto_servicio as PS
+    X = PS.real()
+    df = X["resultados"]
+    M = sorted(set(meses))
+    n = len(M) or 12
+    d = df[df.ym.isin(M)].copy()
+    filas_serie = serie()["filas"]
+    cerrados = [f for f in filas_serie if f.get("K") and f.get("wacc")]
+    ej_ref = ej_ref or C.ejercicio(M[-1])
+    f = next((x for x in cerrados if x["ej"] == ej_ref), None) or (cerrados[-1] if cerrados else {})
+    w = f.get("wacc") or 0.17
+    t = 0.35
+    neg = [e for e in C.NEGOCIOS if d[(d.entidad == e) & (d.linea == "Ventas")].usd.sum() > 0]
+    serie_m = lambda q: {e: q[q.entidad == e].groupby("ym").usd.sum().reindex(M).fillna(0.0).values for e in neg + list(C.AREAS)}
+    V, G = d[d.linea == "Ventas"], d[d.linea == "Gastos"]
+    o = {"resultados": d, "ventas_ent": serie_m(V), "costo_ent": serie_m(d[d.linea == "Costo de ventas"]),
+         "fs_ent": serie_m(V[V.detalle.isin(["Fitosanitarios", "Semillas"])]), "fert_ent": serie_m(V[V.detalle == "Fertilizantes"]),
+         "sueldos_ent": serie_m(G[G.sueldo]), "gastos_ent": serie_m(G), "fijo_ent": serie_m(G[G.capa == "GF"]), "variable_ent": serie_m(G[G.capa == "GV"]),
+         "deudores_ent": {e: (X["deudores"][e].reindex(M).fillna(0.0).values if e in X["deudores"].columns else np.zeros(n)) for e in neg},
+         "int_cli": np.zeros(n), "balance": X["balance"].reindex(M), "dotacion": {}}
+    sup = {"finanzas": {"tasa_impuesto": t, "wacc": w}, "negocios": {e: {"tipo": C.TIPO[e]} for e in neg}}
+    E = motor.eva_entidades(o, sup)
+    E = E[E.tipo != "area"].set_index("entidad")
+    res = d[~d.linea.isin(["Resultados financieros", "Impuesto a las ganancias"])].groupby(["entidad", "linea"]).usd.sum().unstack().fillna(0.0)
+    g = lambda e, l: float(res.loc[e, l]) if e in res.index and l in res.columns else 0.0
+    deu = {e: float(np.mean(o["deudores_ent"][e])) for e in neg}
+    sd = sum(max(v, 0) for v in deu.values()) or 1
+    ci = {e: (-float(np.sum(o["costo_ent"][e])) if e != "Granos" else 0.0) for e in neg}
+    sc = sum(ci.values()) or 1
+    ve = {e: float(np.sum(o["ventas_ent"][e])) for e in neg}
+    sv = sum(ve.values()) or 1
+    k_ = n / 12
+    libres = f.get("proveedores", 0) - f.get("Dprov", 0)
+    fin = (f.get("rep_musd") or {}).get("Financiación de proveedores", 0.0) * 1e6 * k_
+    sub_tot = f.get("subsidio", 0) * 1e6 * k_
+    filas = []
+    for e in neg:
+        cap = (f.get("deudores", 0) * max(deu[e], 0) / sd + (f.get("inventario", 0) - libres) * ci[e] / sc + f.get("bienes_uso", 0) * ve[e] / sv) * 1e6
+        fin_e = fin * ci[e] / sc
+        ebit = float(E.at[e, "ebit"])
+        nop = (ebit + fin_e) * (1 - t)
+        sub = sub_tot * ci[e] / sc
+        filas.append({"entidad": e, "tipo": E.at[e, "tipo"], "ventas": float(E.at[e, "ventas"]), "margen_bruto": float(E.at[e, "margen_bruto"]),
+                      "mb": float(E.at[e, "margen_bruto"]), "bonif": g(e, "Bonificaciones y recuperos"), "gastos": g(e, "Gastos"),
+                      "central": float(E.at[e, "estructura_central"]), "estructura_central": float(E.at[e, "estructura_central"]),
+                      "intereses": fin_e, "ebit": ebit, "nopat": nop, "capital": cap, "deudores": f.get("deudores", 0) * 1e6 * max(deu[e], 0) / sd,
+                      "subsidio": sub, "cargo": w * cap * k_, "roic": nop / k_ / cap if cap > 0 else None, "eva": nop - w * cap * k_ + sub})
+    return {"meses": [M[0], M[-1]], "n_meses": n, "ej_ref": f.get("ej"), "wacc": w, "tasa": t, "plazas": N.limpio(filas),
+            "metodo": "EBIT real de cada plaza con la estructura central repartida por su criterio; capital invertido de la empresa repartido "
+                      "(deudores propios; stock y proveedores sin costo por costo de insumos; bienes de uso por venta); NOPAT = (EBIT + "
+                      "financiación de proveedores) × (1 − t); EVA = NOPAT − WACC × capital + subsidio de proveedores. Cierra con el EVA de la empresa "
+                      "en cada ejercicio cerrado; la diferencia (rentas de la macro) queda sin asignar."}
+
+
+def plazas(ej: int | None = None) -> dict:
+    """EVA real por plaza de un ejercicio cerrado, reconciliado con el EVA de la empresa (fila «sin asignar»)."""
+    import config as C
+    import ppto_servicio as PS
+    X = PS.real()
+    ej = int(ej or max(e for e in X["resultados"].ej.unique() if C.meses_ej(e)[-1] <= X["cerrado"]))
+    r = plazas_meses(C.meses_ej(ej), ej)
+    f = next((x for x in serie()["filas"] if x["ej"] == ej), None) or {}
+    resto = None
+    if f:
+        resto = {"entidad": "Sin asignar (rentas de la macro y diferencias)", "nopat": f["nopat"] * 1e6 - sum(x["nopat"] for x in r["plazas"]),
+                 "capital": f["K"] * 1e6 - sum(x["capital"] for x in r["plazas"]), "eva": f["eva"] * 1e6 - sum(x["eva"] for x in r["plazas"])}
+    return {"ej": ej, "wacc": r["wacc"], "plazas": r["plazas"], "sin_asignar": N.limpio(resto), "eva_empresa": (f.get("eva") or 0) * 1e6, "metodo": r["metodo"]}
+
+
 def rutas():
     from starlette.concurrency import run_in_threadpool
     from starlette.routing import Route
@@ -290,6 +369,7 @@ def rutas():
 
     return [
         Route("/api/rentabilidad/serie", envolver(lambda r: serie())),
+        Route("/api/rentabilidad/plazas", envolver(lambda r: plazas(q(r, "ej")))),
         Route("/api/rentabilidad/cuentas", envolver(lambda r: cuentas(int(q(r, "ej")), q(r, "concepto")), 503)),
         Route("/api/rentabilidad/asientos", envolver(lambda r: asientos(int(q(r, "ej")), q(r, "cuenta"), q(r, "saldo") == "1"), 503)),
         Route("/api/rentabilidad/regenerar", api_regenerar, methods=["POST"]),

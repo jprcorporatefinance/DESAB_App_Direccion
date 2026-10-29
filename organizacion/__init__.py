@@ -19,6 +19,9 @@ GET  /api/remuneraciones/informe?mes=AAAA-MM personas con bruto, neto, costo; su
 POST /api/remuneraciones/parametros          parámetros legales (C)
 POST /api/remuneraciones/importar            liquidación real del mes (CSV / pegado de Excel) (C)
 POST /api/remuneraciones/actualizar          relee del ERP las cuentas de personal de un mes (C)
+GET  /api/organizacion/organigrama           organigrama en esquema con costo propio y de la rama (montos sólo con «remuneraciones»)
+GET  /api/organizacion/monotributo           monotributistas recurrentes: empleados encubiertos, servicios y eventuales (esquema.py)
+POST /api/organizacion/monotributo/{umbrales,clase,extraer}   criterios, reclasificación a mano y foto del ERP (remuneraciones C)
 """
 from __future__ import annotations
 
@@ -697,7 +700,8 @@ def rutas():
             N.historial(N.usuario(request), "organizacion", "matriz de autorizaciones", json.dumps(b, ensure_ascii=False)[:1500], b.get("id"))
         return autorizaciones(request)
 
-    return [
+    from . import esquema
+    return esquema.rutas(envolver) + [
         Route("/api/organizacion/estructura", envolver(lambda r, b: estructura(r))),
         Route("/api/organizacion/manual", envolver(lambda r, b: manual())),
         Route("/api/organizacion/autorizaciones", envolver(r_aut, escribe=True), methods=["GET", "POST"]),

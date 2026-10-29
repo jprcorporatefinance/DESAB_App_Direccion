@@ -326,7 +326,12 @@ def valores(p: dict, meta: dict, aj: dict, hcfg: dict) -> dict:
         vol = float(aj.get("vol", 1.0))
         if aj.get("baja"):
             vol = 0.0
-        vbase = np.array(B["v26"]) * d["g"] * vol
+        v26 = np.array(B["v26"])
+        if d.get("s") and d.get("alfa"):     # estacionalidad: mezcla del año del cliente con el perfil de varios años de su plaza × rubro
+            s = np.array(d["s"]) * b
+            if s.sum() > 0:
+                v26 = np.where(b, (1 - d["alfa"]) * v26 + d["alfa"] * v26[b].sum() * s / s.sum(), v26)
+        vbase = v26 * d["g"] * vol
         man = np.zeros(12, dtype=bool)
         if aj.get("meses") and len(aj["meses"]) == 12:     # el responsable escribió la venta total del mes (con el recargo)
             man = np.array([x is not None for x in aj["meses"]])
@@ -345,7 +350,7 @@ def valores(p: dict, meta: dict, aj: dict, hcfg: dict) -> dict:
         venta = np.where(b, vbase + rec, np.array(B["v27"]))
         costo = np.where(b, -vbase * (1 - d["mb"]), -np.array(B["c27"]))
         out = {"Ventas": venta, "Costo de ventas": costo, "_recargo": np.where(b, rec, 0.0),
-               "_grado5": np.where(b, (np.array(B["v26"]) * d["g"] * vol - vbase) * d["mb"], 0.0) if p["drv"].get("grado") == 5 else np.zeros(12)}
+               "_grado5": np.where(b, (v26 * d["g"] * vol - vbase) * d["mb"], 0.0) if p["drv"].get("grado") == 5 else np.zeros(12)}
     elif t == "cuenta":
         B = p["base"]; d = p["drv"]
         v26 = np.array(B["v26"])
@@ -354,7 +359,7 @@ def valores(p: dict, meta: dict, aj: dict, hcfg: dict) -> dict:
         elif d["regla"] == "fx":
             pb = v26 * hcfg.get("fx", {}).get("intensidad", 0.5)
         else:
-            pb = v26 * d["f"]
+            pb = v26 * d["f"] * np.array(d.get("m") or np.ones(12))   # m: tipo de cambio real y nivel estimados (estimacion.py)
         if "anual" in aj and aj["anual"] is not None:            # total de los meses presupuestados, repartido como la base
             tot_b = pb[b].sum()
             pb = pb * (float(aj["anual"]) / tot_b) if abs(tot_b) > 1 else np.where(b, float(aj["anual"]) / max(1, b.sum()), 0.0)

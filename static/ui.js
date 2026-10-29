@@ -82,28 +82,34 @@
   // ---------------------------------------------------------------- gráficos (ECharts)
   const charts = new Set();
   function base() {
-    const t2 = col("--text-2"), ln = col("--line"), tx = col("--text");
+    // tema común de todos los gráficos: tinta de texto en etiquetas, grilla recesiva (línea fina continua), tooltip sobre la superficie
+    const t2 = col("--text-2"), mu = col("--muted"), ln = col("--line"), l2 = col("--line-2"), tx = col("--text");
     return {
-      animation: true, animationDuration: 460, animationEasing: "cubicOut",
+      animation: true, animationDuration: 520, animationEasing: "cubicOut", animationDurationUpdate: 360,
+      color: [1, 2, 3, 4, 5, 6, 7, 8].map(i => col("--s" + i)),
       textStyle: { fontFamily: getComputedStyle(document.body).fontFamily, color: t2 },
-      grid: { left: 8, right: 14, top: 22, bottom: 8, containLabel: true },
-      tooltip: { backgroundColor: col("--surface"), borderColor: col("--line-2"), textStyle: { color: tx, fontSize: 12 }, extraCssText: "box-shadow:0 8px 24px rgba(0,0,0,.16);border-radius:9px;max-width:390px;white-space:normal" },
-      legend: { bottom: 0, icon: "roundRect", itemWidth: 10, itemHeight: 10, textStyle: { color: t2, fontSize: 12 } },
-      xAxis: { axisLine: { lineStyle: { color: ln } }, axisTick: { show: false }, axisLabel: { color: t2, fontSize: 11.5 }, splitLine: { show: false } },
-      yAxis: { axisLine: { show: false }, axisTick: { show: false }, axisLabel: { color: t2, fontSize: 11.5 }, splitLine: { lineStyle: { color: ln, type: [3, 3] } } },
+      grid: { left: 8, right: 16, top: 24, bottom: 8, containLabel: true },
+      tooltip: { backgroundColor: col("--surface"), borderColor: ln, borderWidth: 1, padding: [10, 13], textStyle: { color: tx, fontSize: 12.5, lineHeight: 19 },
+        axisPointer: { lineStyle: { color: l2, width: 1 }, shadowStyle: { color: col("--surface-3"), opacity: .55 }, crossStyle: { color: l2 } },
+        extraCssText: "box-shadow:0 12px 32px -8px rgba(16,24,40,.22),0 2px 6px rgba(16,24,40,.06);border-radius:10px;max-width:390px;white-space:normal" },
+      legend: { bottom: 0, icon: "roundRect", itemWidth: 10, itemHeight: 10, itemGap: 18, inactiveColor: l2, textStyle: { color: t2, fontSize: 12 } },
+      xAxis: { axisLine: { lineStyle: { color: l2 } }, axisTick: { show: false }, axisLabel: { color: mu, fontSize: 11.5, margin: 10 }, splitLine: { show: false }, nameTextStyle: { color: t2 } },
+      yAxis: { axisLine: { show: false }, axisTick: { show: false }, axisLabel: { color: mu, fontSize: 11.5, margin: 10 }, splitLine: { lineStyle: { color: ln, width: 1, type: "solid" } }, nameTextStyle: { color: t2 } },
     };
   }
   function montar(div, option) {
     if (!window.echarts) { div.innerHTML = '<div class="vacio">Falta echarts.min.js</div>'; return null; }
     const ch = echarts.getInstanceByDom(div) || echarts.init(div, null, { renderer: "canvas" });
     ch.setOption(option, true); charts.add(ch);
+    // si la tipografía todavía no terminó de cargar, se vuelve a pintar el texto con ella cuando llega (sólo estilo)
+    if (document.fonts && document.fonts.status !== "loaded") document.fonts.ready.then(() => { try { if (!ch.isDisposed()) ch.setOption({ textStyle: { fontFamily: getComputedStyle(document.body).fontFamily } }); } catch (e) { } });
     if (!div._obs) { div._obs = new ResizeObserver(() => ch.resize()); div._obs.observe(div); }
     return ch;
   }
   const merge = (a, b) => { const o = { ...a }; for (const k in b) o[k] = (b[k] && typeof b[k] === "object" && !Array.isArray(b[k]) && a[k] && typeof a[k] === "object") ? merge(a[k], b[k]) : b[k]; return o; };
   const fmtU = (u, d = 2) => u === "%" ? (v => f.P(v)) : u === "M" ? (v => f.M(v, d) + " M") : u === "K" ? (v => f.K(v) + " mil") : u === "d" ? (v => f.N(v) + " días") : u === "x" ? (v => f.N(v, 2)) : (v => f.N(v, d));
   const ejeU = u => u === "%" ? (v => f.P(v, 0)) : u === "M" ? (v => f.M(v, Math.abs(v) < 1e7 ? 1 : 0)) : u === "K" ? (v => f.K(v)) : u === "x" ? (v => f.N(v, 2)) : (v => f.N(v));
-  const filaTip = (color, n, v, extra = "") => `<div style="display:flex;gap:8px;align-items:center;justify-content:space-between;min-width:200px"><span><i style="display:inline-block;width:9px;height:9px;border-radius:3px;background:${color};margin-right:6px"></i>${esc(n)}</span><b style="font-variant-numeric:tabular-nums">${v}</b>${extra}</div>`;
+  const filaTip = (color, n, v, extra = "") => `<div style="display:flex;gap:8px;align-items:center;justify-content:space-between;min-width:200px;padding:1px 0"><span style="display:inline-flex;align-items:center"><i style="display:inline-block;width:8px;height:8px;border-radius:2px;background:${color};margin-right:8px;flex:none"></i>${esc(n)}</span><b style="font-variant-numeric:tabular-nums;font-weight:600">${v}</b>${extra}</div>`;
 
   // ayuda flotante para cualquier elemento con data-tip (concepto), data-tip-t (título) y data-tip-f (fórmula)
   (() => {
@@ -148,7 +154,7 @@
       series: [{ type: "custom", data: d, encode: { x: 0, y: [1, 2] }, clip: true,
         renderItem: (params, a) => { const cte = op.corte ?? Infinity, i = a.value(0), lo = Math.min(a.value(1), cte), hi0 = a.value(2), hi = Math.min(hi0, cte), w = Math.min(46, a.size([1, 0])[0] * 0.62);
           const x = a.coord([i, 0])[0], y1 = a.coord([i, hi])[1], y0 = a.coord([i, lo])[1], it = d[params.dataIndex], p = it.p;
-          const ch = [{ type: "rect", shape: { x: x - w / 2, y: y1, width: w, height: Math.max(1.5, y0 - y1), r: 3 }, style: { fill: it.color } }];
+          const ch = [{ type: "rect", shape: { x: x - w / 2, y: y1, width: w, height: Math.max(1.5, y0 - y1), r: 4 }, style: { fill: it.color } }];
           if (hi0 > hi) ch.push({ type: "polyline", shape: { points: [[x - w / 2 - 3, y1 + 9], [x - w / 6, y1 + 4], [x + w / 6, y1 + 12], [x + w / 2 + 3, y1 + 7]] }, style: { stroke: col("--surface"), lineWidth: 4, fill: null } });
           if (op.etiquetas !== false) ch.push({ type: "text", style: { text: op.etiqueta ? op.etiqueta(p) : (p.total ? "" : p.v >= 0 ? "+" : "−") + eu(p.total ? p.v : Math.abs(p.v)), x, y: (p.total ? p.v >= 0 : p.v >= 0) ? y1 - 4 : y0 + 4, align: "center", verticalAlign: (p.total ? p.v >= 0 : p.v >= 0) ? "bottom" : "top", fill: col("--text-2"), fontSize: 11 } });
           if (params.dataIndex + 1 < d.length) { const nx = a.coord([i + 1, 0])[0], ya = a.coord([i, p._acc])[1]; ch.push({ type: "line", shape: { x1: x + w / 2, y1: ya, x2: nx - w / 2, y2: ya }, style: { stroke: col("--line-2"), lineDash: [3, 3] } }); }
@@ -163,7 +169,7 @@
     const u = cfg.unidad || "M", fv = fmtU(u);
     const ser = cfg.series.map((s, i) => ({ name: s.n, type: "bar", stack: cfg.apilado ? "a" : undefined, barMaxWidth: 34, barGap: "12%", color: s.color || serie(s.slot ?? i),
       data: s.d.map((v, j) => ({ value: v, itemStyle: { color: s.colores ? s.colores[j] : (s.color || serie(s.slot ?? i)), borderRadius: cfg.apilado ? 0 : (cfg.horizontal ? [0, 4, 4, 0] : [4, 4, 0, 0]) } })),
-      itemStyle: { borderColor: col("--surface"), borderWidth: cfg.apilado ? 1 : 0 } }));
+      itemStyle: { borderColor: col("--surface"), borderWidth: cfg.apilado ? 1.5 : 0 }, emphasis: { focus: cfg.series.length > 1 ? "series" : "none" } }));
     if (cfg.ref) ser.push({ name: cfg.ref.n, type: "line", data: cfg.ref.d, symbol: "circle", symbolSize: 7, lineStyle: { width: 2, type: "dashed", color: cfg.ref.color || col("--text-2") }, itemStyle: { color: cfg.ref.color || col("--text-2") } });
     const ca = { type: "category", data: cfg.cats, axisLabel: { interval: 0, rotate: !cfg.horizontal && cfg.cats.length > 8 ? 35 : 0, fontSize: 11 } }, va = { type: "value", axisLabel: { formatter: ejeU(u) } };
     const o = merge(base(), {
@@ -193,8 +199,8 @@
       ser.push({ name: "_lo", type: "line", data: cfg.banda.lo, stack: "b", symbol: "none", lineStyle: { opacity: 0 }, tooltip: { show: false }, silent: true });
       ser.push({ name: cfg.banda.n || "Rango P10–P90", type: "line", data: cfg.banda.hi.map((h, i) => h - cfg.banda.lo[i]), stack: "b", symbol: "none", lineStyle: { opacity: 0 }, areaStyle: { color: col("--s1"), opacity: .14 }, silent: true });
     }
-    cfg.series.forEach((s, i) => ser.push({ name: s.n, type: "line", data: s.d, smooth: false, symbol: "circle", symbolSize: s.d.length > 40 ? 0 : 6, showSymbol: s.d.length <= 40,
-      lineStyle: { width: 2, type: s.punteada ? "dashed" : "solid", color: s.color || serie(s.slot ?? i) }, itemStyle: { color: s.color || serie(s.slot ?? i) },
+    cfg.series.forEach((s, i) => ser.push({ name: s.n, type: "line", data: s.d, smooth: false, symbol: "circle", symbolSize: s.d.length > 40 ? 0 : 7, showSymbol: s.d.length <= 40,
+      lineStyle: { width: 2, type: s.punteada ? "dashed" : "solid", color: s.color || serie(s.slot ?? i), cap: "round", join: "round" }, itemStyle: { color: s.color || serie(s.slot ?? i), borderColor: col("--surface"), borderWidth: 1.5 },
       areaStyle: s.area ? { opacity: .10, color: s.color || serie(s.slot ?? i) } : undefined, connectNulls: false,
       markLine: i === 0 && cfg.cero ? { silent: true, symbol: "none", lineStyle: { color: col("--muted"), type: "solid", width: 1 }, label: { show: false }, data: [{ yAxis: 0 }] } : undefined }));
     if (cfg.hoy != null && ser.length) ser[ser.length - 1].markLine = { silent: true, symbol: "none", label: { formatter: cfg.hoyTxt || "hoy", color: col("--text-2") }, lineStyle: { color: col("--muted"), type: "dashed" }, data: [{ xAxis: cfg.hoy }] };
@@ -311,7 +317,7 @@
   /* Permisos del usuario (los manda el servidor en /api/plataforma). Una pantalla sin permiso no se registra:
      no aparece en el menú. El servidor igual rechaza su API, así que esto es sólo para no mostrar lo que no corresponde. */
   const MODULO_DE_GRUPO = { "Dirección": "direccion", "Estados financieros": "estados", "Presupuesto": "presupuesto", "Análisis": "analisis", "Tesorería": "tesoreria",
-    "Bancos": "bancos", "Granos y cobertura": "granos", "Cierre y reporting": "reporting", "Configuración": "usuarios" };   // Comercial y Consultoría declaran su módulo en cada vista
+    "Bancos": "bancos", "Granos y cobertura": "granos", "Mercado y entorno": "mercado", "Cierre y reporting": "reporting", "Configuración": "usuarios" };   // Comercial y Consultoría declaran su módulo en cada vista
   const yo = { permisos: null, usuario: "", nombre: "", perfil: "", sin_login: false, version_app: "" };
   const puede = (modulo, nivel = "L") => !yo.permisos || (nivel === "C" ? yo.permisos[modulo] === "C" : (yo.permisos[modulo] || "-") !== "-");
   function vista(v) { const m = v.modulo || MODULO_DE_GRUPO[v.grupo]; if (m && !puede(m)) return; const i = v.despues ? vistas.findIndex(x => x.id === v.despues) : -1; if (i >= 0) vistas.splice(i + 1, 0, v); else vistas.push(v); }
@@ -328,7 +334,7 @@
     lupa: '<circle cx="11" cy="11" r="6"/><path d="M20 20l-4-4"/>', flecha: '<path d="M4 12h16M14 6l6 6-6 6"/>', mundo: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
   };
   const icono = n => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICON[n] || ICON.grafico}</svg>`;
-  const GRUPOS = ["Dirección", "Organización", "Estados financieros", "Comercial", "Presupuesto", "Análisis", "Tesorería", "Bancos", "Granos y cobertura", "Cierre y reporting", "Consultoría", "Configuración"];
+  const GRUPOS = ["Dirección", "Organización", "Estados financieros", "Comercial", "Presupuesto", "Análisis", "Tesorería", "Bancos", "Granos y cobertura", "Mercado y entorno", "Cierre y reporting", "Consultoría", "Configuración"];
   let navCerrados = {};
   try { navCerrados = JSON.parse(localStorage.getItem("desab.navCerrados") || "{}"); } catch (e) { }
   let filtroNavTxt = "";
