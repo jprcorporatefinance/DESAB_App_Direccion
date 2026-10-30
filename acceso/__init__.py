@@ -60,6 +60,7 @@ MODULOS = {
     "informes": "Informes: granos (cobertura y rentabilidad) y personal (carga y dotación)",
     "causas": "Causas y soluciones: por qué destruye valor y qué lo corrige",
     "equilibrio": "Equilibrio financiero: liquidez, rentabilidad, solvencia y riesgo con su meta",
+    "punto_equilibrio": "Punto de equilibrio económico, financiero y de caja, por mes y por familia de negocio",
     "agentes": "Mellizo digital: agentes por puesto, bandeja de decisiones",
     "clientes": "Clientes: cartera y Pareto, ficha, costos y Nosis",
     "cotizador": "Cotizador y presupuestos (el vendedor ve sólo su cartera)",
@@ -79,7 +80,7 @@ NIVELES = {"C": "Ve y edita", "L": "Sólo ve", "-": "No ve"}
 PERFILES_BASE = {
     "DIR": ("Dirección", {}),
     "AYF": ("Administración y Finanzas", {"direccion": "L", "estados": "C", "presupuesto": "C", "analisis": "C", "tesoreria": "C",
-                                          "bancos": "C", "granos": "L", "reporting": "C", "explorador": "C", "actualizar": "C", "rentabilidad": "C", "cierre": "C", "valuacion": "L", "costo": "C", "informes": "L", "causas": "L", "equilibrio": "L", "agentes": "C",
+                                          "bancos": "C", "granos": "L", "reporting": "C", "explorador": "C", "actualizar": "C", "rentabilidad": "C", "cierre": "C", "valuacion": "L", "costo": "C", "informes": "L", "causas": "L", "equilibrio": "L", "punto_equilibrio": "L", "agentes": "C",
                                           "clientes": "L", "cotizador": "L", "mercado": "C"}),
     "CON": ("Contable / Impuestos", {"direccion": "L", "estados": "C", "presupuesto": "L", "analisis": "L", "tesoreria": "L",
                                      "bancos": "L", "reporting": "C", "explorador": "C", "actualizar": "C", "cierre": "C"}),
@@ -346,7 +347,7 @@ _PPTO = ("/api/estado", "/api/nuevo", "/api/version", "/api/calculo", "/api/prev
          "/api/dotacion", "/api/historial", "/api/excel", "/api/pyg")
 _PREFIJOS = [("/api/actualizar-todo", "actualizar"), ("/api/actualizar", "actualizar"), ("/api/direccion", "direccion"),
              ("/api/analisis", "analisis"), ("/api/reporting", "reporting"), ("/reporting", "reporting"),
-             ("/api/tesoreria", "tesoreria"), ("/api/bancos/credenciales", "usuarios"), ("/api/bancos", "bancos"), ("/api/granos", "granos"), ("/api/drill", "explorador"), ("/api/rentabilidad", "rentabilidad"), ("/api/valuacion", "valuacion"), ("/api/costo", "costo"), ("/api/informes", "informes"), ("/api/causas", "causas"), ("/api/equilibrio", "equilibrio"), ("/api/agentes", "agentes"), ("/api/organizacion", "organizacion"), ("/api/remuneraciones", "remuneraciones"), ("/api/cierre", "cierre"), ("/api/mercado", "mercado"), ("/api/comercial", "comercial"),
+             ("/api/tesoreria", "tesoreria"), ("/api/bancos/credenciales", "usuarios"), ("/api/bancos", "bancos"), ("/api/granos", "granos"), ("/api/drill", "explorador"), ("/api/rentabilidad", "rentabilidad"), ("/api/valuacion", "valuacion"), ("/api/costo", "costo"), ("/api/informes", "informes"), ("/api/causas", "causas"), ("/api/equilibrio", "equilibrio"), ("/api/punto_equilibrio", "punto_equilibrio"), ("/api/agentes", "agentes"), ("/api/organizacion", "organizacion"), ("/api/remuneraciones", "remuneraciones"), ("/api/cierre", "cierre"), ("/api/mercado", "mercado"), ("/api/comercial", "comercial"),
              ("/estados", "estados"), ("/clientes", "clientes"), ("/cotizador", "cotizador"), ("/consultoria", "consultoria"),
              ("/api/usuarios", "usuarios"), ("/api/perfiles", "usuarios"), ("/api/accesos", "usuarios")]
 LIBRES = {"/salud", "/entrar", "/api/sesion", "/favicon.ico"}
