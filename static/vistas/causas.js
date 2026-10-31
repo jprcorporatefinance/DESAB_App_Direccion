@@ -137,3 +137,85 @@
         ${Object.values(F.supuestos).map(s => `<li>${esc(s)}</li>`).join("")}</ul>`));
     } });
 })();
+
+/* Camino a superar el costo del capital: las palancas con su causa, la facturación de EVA cero, la hoja de ruta mes a mes,
+   la caja que libera el plan y lo que el presupuesto tiene que marcar (/api/causas/camino). */
+(function () {
+  const { api, el, card, grafDiv, kpis, tabla, f, esc, col } = UI;
+  const M = x => x == null ? "–" : f.usd(x * 1e6), pct = x => x == null ? "–" : f.P(x, 1), sg = x => (x >= 0 ? "+" : "") + f.N(x, 2) + " M";
+  const PC = { capital: "--s1", plazo: "--s3", pedidos: "--s5", plazas: "--s6", back_office: "--s7", granos: "--s4", clientes: "--s2", crecer: "--pos" };
+  const mes = ym => f.mes ? f.mes(ym) : ym;
+  let Z = null;
+  function ventana() {
+    const velo = el(`<div class="dr-velo"><div class="dr-ventana ficha"><button class="dr-cerrar" title="Cerrar (Esc)">✕</button><div class="dr-cuerpo"></div></div></div>`);
+    document.body.append(velo);
+    const cerrar = () => { velo.remove(); document.removeEventListener("keydown", k); };
+    const k = e => { if (e.key === "Escape") cerrar(); };
+    velo.querySelector(".dr-cerrar").onclick = cerrar; velo.onclick = e => { if (e.target === velo) cerrar(); }; document.addEventListener("keydown", k);
+    return velo.querySelector(".dr-cuerpo");
+  }
+  function abrir(p) {
+    const v = ventana(), i = Z.palancas.indexOf(p) + 1;
+    v.innerHTML = `<h3 style="margin:0 40px 8px 0"><span style="display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:${col(PC[p.id])};color:#fff;font-size:13px;margin-right:8px">${i}</span>${esc(p.t)}</h3>`;
+    v.insertAdjacentHTML("beforeend", kpis([{ l: "EVA por año (central)", v: sg(p.eva[1]), s: `rango ${sg(p.eva[0])} a ${sg(p.eva[2])}`, tono: "pos" },
+      { l: p.indicador, v: `${p.hoy} → ${p.meta}`, s: "hoy → meta" }, { l: "Arranca", v: mes(p.inicio), s: `efecto pleno en ${p.rampa} meses` },
+      { l: "Venta", v: p.dventas[0] ? sg(p.dventas[0]) : "sin cambio", s: p.dventas[1] !== p.dventas[0] ? `si se depura ${sg(p.dventas[1])}` : "" }]));
+    v.append(el(`<div class="fila f2" style="margin-top:10px"><div><h4 style="margin:0 0 4px">Por qué · la causa última</h4><p style="margin:0 0 8px">${esc(p.por_que)}</p>
+      ${tabla([{ t: "Evidencia", k: "n", x: 1 }, { t: "Valor", k: "v", fmt: (x, r) => r.u === "M" ? M(x) : r.u === "n" ? f.N(x, 0) : f.N(x, 1) + " " + r.u }], p.evidencia).outerHTML}</div>
+      <div><h4 style="margin:0 0 4px">Cómo se hace</h4><p style="margin:0 0 8px">${esc(p.como)}</p><table class="t"><tbody><tr><td>Responsable</td><td>${esc(p.responsable)}</td></tr>
+      <tr><td>Dónde entra en el presupuesto</td><td><b>${esc(p.presupuesto)}</b></td></tr><tr><td>Estado</td><td>${esc(p.estado)}</td></tr><tr><td>Nota</td><td class="t2">${esc(p.nota || "")}</td></tr></tbody></table></div></div>`));
+    const b = el(`<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">${p.app.map(([id, t]) => `<a class="btn chico pri" href="#/${id}">Ver la causa: ${esc(t)}</a>`).join("")}
+      <button class="btn chico" data-x="1">Abrir la estructura cuenta por cuenta</button><a class="btn chico" href="/static/presentacion/directorio.html#${p.lamina}">Ver en la presentación</a></div>`); v.append(b);
+    b.querySelectorAll("a[href^='#/']").forEach(a => a.addEventListener("click", () => v.closest(".dr-velo").remove()));
+    b.querySelector("[data-x]").onclick = () => UI.drill.abrir({ grupos: ["Sueldos y cargas", "Gastos fijos", "Gastos semifijos y no recurrentes", "Gastos variables", "Amortizaciones"], fuente: "real",
+      desde: `${Z.ej - 1}-07`, hasta: `${Z.ej}-06`, titulo: `Estructura EJ${String(Z.ej).slice(2)}` });
+    const g = grafDiv(); v.append(el(`<h4 style="margin:12px 0 2px">Cuándo pega: EVA anualizado que aporta</h4>`), g);
+    G.lineas(g, { x: Z.trayectoria.map(t => mes(t.mes)), unidad: "M", series: [{ n: p.t, d: Z.trayectoria.map(t => (t.por[p.id] || 0) * 1e6), color: col(PC[p.id]) }] });
+  }
+  UI.vista({ id: "camino-wacc", despues: "causas", grupo: "Análisis", modulo: "causas", titulo: "Camino a superar el costo del capital", sub: "Las palancas con su causa, la facturación de EVA cero, la hoja de ruta mes a mes, la caja y lo que el presupuesto tiene que marcar", icono: "grafico", filtros: [],
+    render: async root => {
+      Z = Z || await api("/api/causas/camino");
+      const P_ = Z.palancas, dz = Z.despues, cc = dz.con_crecer, U_ = Z.unit, E_ = Z.estructuras;
+      root.insertAdjacentHTML("beforeend", kpis([
+        { l: `EVA hoy (EJ${String(Z.ej).slice(2)}, repetible)`, v: sg(Z.eva_rep), s: `ROIC ${pct(Z.nopat_rep / Z.K)} contra costo neto ${pct(Z.costo_neto)}`, tono: "neg" },
+        { l: "Con las palancas, misma venta", v: sg(dz.eva), s: `ROIC ${pct(dz.roic)} contra ${pct(dz.costo_neto)}`, tono: dz.eva >= 0 ? "pos" : "neg" },
+        { l: "Con el plan completo", v: sg(cc.eva), s: `ROIC ${pct(cc.roic)} contra ${pct(cc.costo_neto)} · WACC de mercado ${pct(Z.wacc)}`, tono: "pos" },
+        { l: "EVA positivo desde", v: Z.cruce ? mes(Z.cruce) : "–", s: "con el calendario de las palancas" }]));
+      // cascada
+      const gc = grafDiv("alto");
+      const pasos = [{ n: "EVA hoy", v: Z.eva_rep * 1e6, total: true }, ...P_.map((p, i) => ({ n: `${i + 1}. ${p.t}`, v: p.eva[1] * 1e6, nota: p.por_que })), { n: "EVA con el plan", v: cc.eva * 1e6, total: true }];
+      root.append(card("Del EVA de hoy al EVA positivo", "Cada escalón es una palanca con su causa medida. Tocá una para ver por qué, cómo, quién, dónde entra en el presupuesto y cuándo pega.", gc));
+      G.cascada(gc, pasos, { unidad: "M", alClic: i => { const p = P_[i - 1]; if (p) abrir(p); }, extra: { grid: { bottom: 130 }, xAxis: { axisLabel: { rotate: 30, width: 160, overflow: "truncate" } } } });
+      root.append(card("Las palancas", "Tocá una fila para abrirla.", tabla([{ t: "#", k: "i" }, { t: "Palanca", k: "t", x: 1 }, { t: "EVA por año", k: "e", fmt: sg }, { t: "Indicador: hoy → meta", k: "ind", x: 1 },
+        { t: "Responsable", k: "responsable", x: 1 }, { t: "Arranca", k: "inicio", fmt: mes }],
+        P_.map((p, i) => ({ ...p, i: i + 1, e: p.eva[1], ind: `${p.indicador}: ${p.hoy} → ${p.meta}` })), { clic: p => abrir(P_[p.i - 1]) })));
+      // EVA cero
+      const ge = grafDiv("alto"), cols = [col("--neg"), col("--s4"), col("--pos")];
+      const ce = card("La facturación de EVA cero", `EVA = pendiente × venta de insumos + fijo. Hoy cada dólar deja ${f.N(E_[0].pendiente * 100, 1)} centavos y el EVA cero pide ${M(E_[0].v0)} de insumos (hoy ${M(U_.ventas_insumos)}). Con las palancas deja ${f.N(E_[2].pendiente * 100, 1)} centavos y el EVA cero baja a ${M(E_[2].v0)}.`, ge);
+      const gs = grafDiv();
+      const cs = card("Vender menos y ganar más", "Venta total y EVA de cada escenario: depurar saca la venta que hoy resta valor.", gs);
+      const fl = el(`<div class="fila f2"></div>`); fl.append(ce, cs); root.append(fl);
+      G.montar(ge, G.merge(G.base(), { legend: { show: true }, tooltip: { trigger: "axis", formatter: qs => `<b>Venta de insumos ${M(qs[0].data[0])}</b><br>` + qs.map(q => `${esc(q.seriesName)}: ${M(q.data[1])}`).join("<br>") },
+        xAxis: { type: "value", min: 40, max: 220, name: "venta de insumos (M USD)", nameLocation: "middle", nameGap: 26 }, yAxis: { type: "value", min: -10, max: 6, name: "EVA (M USD)" },
+        series: E_.map((e, i) => ({ name: e.t, type: "line", symbol: "none", data: e.curva, lineStyle: { width: 3, color: cols[i] }, itemStyle: { color: cols[i] },
+          markPoint: e.v0 && e.v0 < 220 ? { symbol: "circle", symbolSize: 12, data: [{ coord: [e.v0, 0] }], label: { show: true, position: "top", formatter: "EVA 0: " + M(e.v0), color: cols[i], fontWeight: 700 }, itemStyle: { color: cols[i] } } : undefined,
+          markLine: i === 0 ? { silent: true, symbol: "none", data: [{ xAxis: U_.ventas_insumos, label: { formatter: "hoy" } }, { yAxis: 0, label: { show: false } }], lineStyle: { type: "dashed", color: col("--muted") } } : undefined })) }));
+      const S_ = Z.escenarios;
+      G.barras(gs, { cats: S_.map(s => s.t), unidad: "M", series: [{ n: "EVA", d: S_.map(s => s.eva * 1e6), colores: S_.map(s => s.eva >= 0 ? col("--pos") : col("--neg")) }], nota: j => `Venta total ${M(S_[j].ventas)}${S_[j].roic != null ? " · ROIC " + pct(S_[j].roic) : ""}`,
+        extra: { xAxis: { axisLabel: { width: 120, overflow: "break", rotate: 0 } }, grid: { bottom: 60 } } });
+      // hoja de ruta y caja
+      const T_ = Z.trayectoria, xs = T_.map(t => mes(t.mes));
+      const gr = grafDiv(), gk = grafDiv();
+      const f2 = el(`<div class="fila f2"></div>`);
+      f2.append(card("ROIC anualizado contra el costo del capital", `Mes a mes, con cada palanca en su rampa. EVA positivo desde ${Z.cruce ? mes(Z.cruce) : "–"}.`, gr), card("Caja que libera el plan", "Capital de trabajo liberado (cobro y stock) más la mejora del resultado, acumulado.", gk));
+      root.append(f2);
+      G.lineas(gr, { x: xs, unidad: "%", series: [{ n: "ROIC", d: T_.map(t => t.roic), color: col("--s1") }, { n: "Costo neto", d: T_.map(t => t.costo_neto), color: col("--s8") }, { n: "WACC de mercado", d: T_.map(t => t.wacc), color: col("--muted"), punteada: true }] });
+      G.barras(gk, { cats: xs, unidad: "M", apilado: true, series: [{ n: "Capital liberado", d: T_.map(t => t.caja_capital * 1e6), color: col("--s1") }, { n: "Mejora del resultado", d: T_.map(t => t.caja_resultado * 1e6), color: col("--pos") }],
+        ref: { n: "Acumulado", d: T_.map(t => t.caja_acum * 1e6), color: col("--text") } });
+      root.append(card("Lo que el presupuesto tiene que marcar", "Último ejercicio contra el plan completo. Cada palanca entra en el presupuesto en la línea indicada.", tabla([{ t: "", k: "n", x: 1 }, { t: `EJ${String(Z.ej).slice(2)}`, k: "hoy", fmt: (v, r) => r.u === "%" ? pct(v) : r.u === "días" ? f.N(v, 0) + " días" : M(v) },
+        { t: "Con el plan", k: "plan", fmt: (v, r) => r.u === "%" ? pct(v) : r.u === "días" ? f.N(v, 0) + " días" : M(v) }], Z.presupuesto), { acc: `<a class="btn chico" href="#/ppto-org">Presupuesto por organigrama</a> <a class="btn chico" href="#/teso-planificador">Planificador de caja</a>` }));
+      root.append(card("Dónde entra cada palanca", "", tabla([{ t: "#", k: "i" }, { t: "Palanca", k: "t", x: 1 }, { t: "Dónde entra en el presupuesto", k: "presupuesto", x: 1 }, { t: "Responsable", k: "responsable", x: 1 }],
+        P_.map((p, i) => ({ ...p, i: i + 1 })), { clic: p => abrir(P_[p.i - 1]) })));
+      root.append(card("Supuestos", "", `<p class="t2" style="margin:0">${esc(Z.supuestos.texto)}</p>`));
+    } });
+})();

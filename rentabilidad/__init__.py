@@ -98,11 +98,18 @@ def _comparables(filas: list[dict]):
     """ROE contra Ke, RONIC, margen EVA y EVA momentum, con la misma base de la serie (M USD)."""
     for i, f in enumerate(filas):
         E, ant = f.get("patrimonio"), (filas[i - 1] if i else None)
-        D = (f.get("Dprov") or 0) + (f.get("banco") or 0)
+        # Ke del dueño con la deuda FINANCIERA (bancos). El crédito de proveedores es financiación operativa: su costo y su
+        # ventaja ya están en el WACC y en el subsidio; sumarlo a D/E con un patrimonio de libros chico hace explotar el Ke
+        # (EJ26: 54 % con proveedores, 91 % si además se toma el patrimonio residual del capital invertido).
+        D = f.get("banco") or 0
+        Dt = D + (f.get("Dprov") or 0)
         ok = E is not None and E > 0.5
+        hay = ok and f.get("ku") is not None and f.get("kd") is not None
         f["roe"] = f["resultado_neto"] / E if ok and f.get("resultado_neto") is not None else None
         f["de"] = D / E if ok else None
-        f["ke"] = f["ku"] + (f["ku"] - f["kd"]) * D / E if ok and f.get("ku") is not None and f.get("kd") is not None else None
+        f["de_con_prov"] = Dt / E if ok else None
+        f["ke"] = f["ku"] + (f["ku"] - f["kd"]) * D / E if hay else None
+        f["ke_con_prov"] = f["ku"] + (f["ku"] - f["kd"]) * Dt / E if hay else None
         f["spread"] = f["roic"] - f["wacc"] if f.get("roic") is not None and f.get("wacc") is not None else None
         f["spread_eq"] = f["roe"] - f["ke"] if f["roe"] is not None and f["ke"] is not None else None
         f["eva_margen"] = f["eva"] / f["ventas"] if f.get("ventas") else None
@@ -176,7 +183,7 @@ def serie() -> dict:
         "repetible": "Margen de insumos a reposición + granos + servicios y bonificaciones − estructura a dólar real de EJ26 + interés implícito de proveedores (reclasificado)",
         "no_repetible": "Tenencia de stock + remedición de saldos en pesos + intereses en pesos + licuación de la estructura",
         "roe": "Resultado neto ÷ patrimonio neto al cierre (sin dato con patrimonio negativo, EJ12–15 y EJ17)",
-        "ke": "ku + (ku − kd) × D/E, con D = deuda con costo (proveedores con costo + bancos) y E = patrimonio neto: el mismo supuesto del WACC (ku − 35 %·kd·D/K)",
+        "ke": "ku + (ku − kd) × D/E, con D = deuda financiera (bancos) y E = patrimonio neto. El crédito de proveedores no entra: es financiación operativa, su costo y su ventaja ya están en el WACC y en el subsidio, y con un patrimonio chico haría explotar el Ke (se informa aparte como ke_con_prov)",
         "ronic": "Δ NOPAT ÷ Δ capital: lo que rindió el capital agregado. Anual y a 3 años; sin dato si el capital casi no cambió (menos del 5 %)",
         "eva_margen": "EVA ÷ ventas: cuántos centavos de valor por dólar vendido",
         "eva_momentum": "(EVA del año − EVA del año anterior) ÷ ventas del año anterior: cuánto mejoró el valor, en proporción a la venta",
@@ -343,6 +350,63 @@ def plazas(ej: int | None = None) -> dict:
     return {"ej": ej, "wacc": r["wacc"], "plazas": r["plazas"], "sin_asignar": N.limpio(resto), "eva_empresa": (f.get("eva") or 0) * 1e6, "metodo": r["metodo"]}
 
 
+UNIDAD = {"plaza": "Insumos agrícolas", "Combustibles": "Combustibles", "Granos": "Granos"}
+
+
+def _agrupar(xs: list[dict], K: float, ventas: float) -> dict:
+    s = lambda k: sum(x.get(k) or 0.0 for x in xs)
+    o = {k: s(k) for k in ("ventas", "margen_bruto", "bonif", "gastos", "central", "estructura_central", "intereses", "ebit", "nopat", "capital", "deudores", "cargo", "subsidio", "eva")}
+    o["roic"] = o["nopat"] / o["capital"] if o["capital"] > 1 else None
+    o["margen_nopat"] = o["nopat"] / o["ventas"] if o["ventas"] else None
+    o["rotacion"] = o["ventas"] / o["capital"] if o["capital"] > 1 else None
+    o["aporte_roic"] = o["nopat"] / K if K else None              # puntos del ROIC de la empresa que pone esta unidad
+    o["peso_capital"] = o["capital"] / K if K else None
+    o["peso_ventas"] = o["ventas"] / ventas if ventas else None
+    return o
+
+
+def unidades(ej: int | None = None) -> dict:
+    """ROIC por unidad de negocio (Insumos agrícolas = las plazas, Combustibles, Granos) y por plaza, de cada ejercicio cerrado
+    con resultados por entidad, con la misma definición que el ROIC de la empresa (rentabilidad.plazas). Lo que no se asigna
+    (rentas de la macro) queda como su propio aporte: Σ aportes = ROIC de la empresa."""
+    import config as C
+    import ppto_servicio as PS
+    X = PS.real()
+    k = ("U", X["cerrado"], (AQUI / "roic_descompuesto.json").stat().st_mtime)
+    if k not in _cache:
+        S = {x["ej"]: x for x in serie()["filas"]}
+        out = []
+        for e in sorted(int(v) for v in X["resultados"].ej.unique()):
+            if not C.meses_ej(e) or C.meses_ej(e)[-1] > X["cerrado"] or e not in S:
+                continue
+            try:
+                z = plazas(e)
+            except Exception:
+                continue
+            f = S[e]; K = f["K"] * 1e6; Vt = sum(p["ventas"] for p in z["plazas"]) or 1
+            hijos = {}
+            for p in z["plazas"]:
+                u = UNIDAD["plaza"] if p["tipo"] == "plaza" else UNIDAD.get(p["entidad"], p["entidad"])
+                p = {**p, "unidad": u, "margen_nopat": p["nopat"] / p["ventas"] if p["ventas"] else None,
+                     "rotacion": p["ventas"] / p["capital"] if p["capital"] > 1 else None, "aporte_roic": p["nopat"] / K,
+                     "peso_capital": p["capital"] / K, "peso_ventas": p["ventas"] / Vt}
+                hijos.setdefault(u, []).append(p)
+            us = []
+            for u in UNIDAD.values():
+                if u in hijos:
+                    us.append({"unidad": u, **_agrupar(hijos[u], K, Vt), "plazas": sorted(hijos[u], key=lambda p: -p["capital"])})
+            sa = z.get("sin_asignar") or {}
+            out.append({"ej": e, "wacc": z["wacc"], "roic": f["roic"], "K": K, "nopat": f["nopat"] * 1e6, "eva": z["eva_empresa"], "ventas": Vt,
+                        "unidades": us, "sin_asignar": {"nopat": sa.get("nopat"), "eva": sa.get("eva"), "aporte_roic": (sa.get("nopat") or 0) / K}})
+        _cache[k] = N.limpio({"ejercicios": out, "metodo": "ROIC = NOPAT ÷ capital invertido de cada unidad; aporte = NOPAT de la unidad ÷ capital "
+                              "de la empresa, de modo que Σ aportes + lo no asignado = ROIC de la empresa. Insumos agrícolas suma las plazas; "
+                              "el stock y los proveedores se reparten por costo de insumos, por eso Granos casi no lleva capital propio."})
+    r = _cache[k]
+    if ej:
+        return {**r, "ejercicios": [x for x in r["ejercicios"] if x["ej"] == int(ej)]}
+    return r
+
+
 def rutas():
     from starlette.concurrency import run_in_threadpool
     from starlette.routing import Route
@@ -370,6 +434,7 @@ def rutas():
     return [
         Route("/api/rentabilidad/serie", envolver(lambda r: serie())),
         Route("/api/rentabilidad/plazas", envolver(lambda r: plazas(q(r, "ej")))),
+        Route("/api/rentabilidad/unidades", envolver(lambda r: unidades(q(r, "ej")))),
         Route("/api/rentabilidad/cuentas", envolver(lambda r: cuentas(int(q(r, "ej")), q(r, "concepto")), 503)),
         Route("/api/rentabilidad/asientos", envolver(lambda r: asientos(int(q(r, "ej")), q(r, "cuenta"), q(r, "saldo") == "1"), 503)),
         Route("/api/rentabilidad/regenerar", api_regenerar, methods=["POST"]),

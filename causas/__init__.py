@@ -6,6 +6,7 @@ no tiene archivo propio va en SUPUESTOS con su fuente. Todo en M USD; el EVA de 
 impuestos, comparable con la brecha del último ejercicio.
 
 GET /api/causas/arbol?cobro=70&stock=30   problema, causas con evidencia y series, soluciones con rango y cascada de cierre
+GET /api/causas/camino                   camino a superar el costo del capital (causas/camino.py)
 """
 from __future__ import annotations
 
@@ -202,4 +203,10 @@ def rutas():
             return N.ok(await run_in_threadpool(arbol, float(q.get("cobro", 70)), float(q.get("stock", 30))))
         except Exception as e:
             return N.err(e)
-    return [Route("/api/causas/arbol", h)]
+    async def h_camino(r):
+        try:
+            from causas.camino import camino
+            return N.ok(await run_in_threadpool(camino))
+        except Exception as e:
+            return N.err(e)
+    return [Route("/api/causas/arbol", h), Route("/api/causas/camino", h_camino)]

@@ -366,3 +366,110 @@
       root.append(card("Cómo se mide", "", `<ul class="t2" style="line-height:1.6;margin:0">${Object.entries({ "NOPAT": S.metodo.nopat, "Capital invertido": S.metodo.capital, "WACC del año": S.metodo.wacc, "Subsidio de proveedores": S.metodo.subsidio, "EVA": S.metodo.eva, "Repetible": S.metodo.repetible, "No repetible": S.metodo.no_repetible, "ROE": S.metodo.roe, "Ke": S.metodo.ke, "RONIC": S.metodo.ronic, "Margen EVA": S.metodo.eva_margen, "EVA momentum": S.metodo.eva_momentum, "Reinversión": S.metodo.reinversion, "Crecimiento": S.metodo.crecimiento, "Retener o distribuir": S.metodo.dividendos, "Altman Z″": S.metodo.altman, "Merton": S.metodo.merton }).map(([k, v]) => `<li><b>${k}:</b> ${esc(v)}</li>`).join("")}</ul>`));
     } });
 })();
+
+/* ROIC por unidad de negocio (Insumos agrícolas = las plazas, Combustibles, Granos): cuánto rinde cada una, cuánto pesa en el
+   capital y en la venta, cuánto pone en el ROIC de la empresa, y la apertura plaza por plaza hasta su camino de la venta al EVA. */
+(function () {
+  const { api, el, card, grafDiv, kpis, tabla, f, esc, col } = UI;
+  const pct = x => x == null ? "–" : f.P(x, 1), usd = x => f.usd(x), EJN = e => "EJ" + String(e).slice(2);
+  const COL = { "Insumos agrícolas": "--s1", Combustibles: "--s5", Granos: "--s4" };
+  const cu = u => col(COL[u] || "--s6");
+  let U = null, EJ = null, MED = "capital";
+  function ventana() {
+    const velo = el(`<div class="dr-velo"><div class="dr-ventana ficha"><button class="dr-cerrar" title="Cerrar (Esc)">✕</button><div class="dr-cuerpo"></div></div></div>`);
+    document.body.append(velo);
+    const cerrar = () => { velo.remove(); document.removeEventListener("keydown", k); };
+    const k = e => { if (e.key === "Escape") cerrar(); };
+    velo.querySelector(".dr-cerrar").onclick = cerrar; velo.onclick = e => { if (e.target === velo) cerrar(); }; document.addEventListener("keydown", k);
+    return velo.querySelector(".dr-cuerpo");
+  }
+  const pasosEVA = x => [{ n: "Margen bruto", v: x.margen_bruto }, { n: "Bonificaciones y recuperos", v: x.bonif }, { n: "Gastos propios", v: x.gastos },
+    { n: "Estructura central asignada", v: x.central }, { n: "EBIT", v: x.ebit, total: true }, { n: "Financiación de proveedores", v: x.intereses },
+    { n: "Impuesto (35 %)", v: x.nopat - x.ebit - x.intereses }, { n: "NOPAT", v: x.nopat, total: true }, { n: "Cargo por el capital", v: -x.cargo },
+    { n: "Subsidio de proveedores", v: x.subsidio }, { n: "EVA", v: x.eva, total: true }];
+  const resumen = (x, e) => kpis([
+    { l: "ROIC", v: pct(x.roic), s: `WACC ${pct(e.wacc)}`, tono: x.roic >= e.wacc ? "pos" : "neg" },
+    { l: "Margen NOPAT × rotación", v: `${pct(x.margen_nopat)} × ${f.N(x.rotacion, 2)}`, s: "cuánto deja cada dólar y cuántas veces gira el capital" },
+    { l: "Peso en la empresa", v: pct(x.peso_capital), s: `del capital · ${pct(x.peso_ventas)} de la venta` },
+    { l: "EVA", v: usd(x.eva), s: `aporta ${f.N(x.aporte_roic * 100, 2)} pp al ROIC`, tono: x.eva >= 0 ? "pos" : "neg" }]);
+  function abrirPlaza(e, p) {
+    const v = ventana();
+    v.innerHTML = `<h3 style="margin:0 40px 8px 0">${esc(p.entidad)} · ${EJN(e.ej)}</h3>`;
+    v.insertAdjacentHTML("beforeend", resumen(p, e));
+    v.append(el(`<p class="t2">ROIC = ${pct(p.margen_nopat)} × ${f.N(p.rotacion, 2)} = <b>${pct(p.roic)}</b>. Capital ${usd(p.capital)}: deudores propios ${usd(p.deudores)}; el resto es stock y bienes de uso repartidos.</p>`));
+    const g = grafDiv(); v.append(g);
+    G.cascada(g, pasosEVA(p), { unidad: "M" });
+    const b = el(`<button class="btn chico pri" style="margin-top:8px">Abrir su estructura cuenta por cuenta, hasta las operaciones del ERP</button>`); v.append(b);
+    b.onclick = () => UI.drill.abrir({ grupos: ["Sueldos y cargas", "Gastos fijos", "Gastos semifijos y no recurrentes", "Gastos variables", "Amortizaciones"], fuente: "real",
+      desde: `${e.ej - 1}-07`, hasta: `${e.ej}-06`, entidad: p.entidad, titulo: `${p.entidad} · estructura ${EJN(e.ej)}` });
+  }
+  function abrirUnidad(e, u) {
+    if (u.plazas.length === 1) return abrirPlaza(e, { ...u.plazas[0], entidad: u.unidad });
+    const v = ventana();
+    v.innerHTML = `<h3 style="margin:0 40px 8px 0">${esc(u.unidad)} · ${EJN(e.ej)}</h3>`;
+    v.insertAdjacentHTML("beforeend", resumen(u, e));
+    const ps = u.plazas.slice().sort((a, b) => (b.roic ?? -9) - (a.roic ?? -9));
+    v.append(el(`<h4 style="margin:10px 0 2px">ROIC de cada plaza contra el WACC</h4><p class="t2" style="margin:0">Tocá una plaza para ver de su venta a su EVA.</p>`));
+    const g = grafDiv(); g.style.height = (70 + ps.length * 30) + "px"; v.append(g);
+    G.barras(g, { cats: ps.map(p => p.entidad), horizontal: true, unidad: "%", series: [{ n: "ROIC", d: ps.map(p => p.roic), colores: ps.map(p => p.roic >= e.wacc ? col("--pos") : col("--neg")) }],
+      ref: { n: "WACC", d: ps.map(() => e.wacc), color: col("--s8"), brecha: ["Crea valor", "Destruye valor"] }, alClic: i => abrirPlaza(e, ps[i]), extra: { grid: { left: 140 } } });
+    v.append(el(`<h4 style="margin:12px 0 2px">De la venta al EVA de ${esc(u.unidad)}</h4>`));
+    const g2 = grafDiv(); v.append(g2);
+    G.cascada(g2, pasosEVA(u), { unidad: "M" });
+  }
+  UI.vista({ id: "rentabilidad-unidades", despues: "rentabilidad", grupo: "Análisis", modulo: "rentabilidad", titulo: "ROIC por unidad de negocio", sub: "Cuánto rinde cada unidad y cada plaza, cuánto pesa en el capital y en la venta, y cuánto pone en el ROIC de la empresa", icono: "grafico", filtros: [],
+    render: async root => {
+      U = U || await api("/api/rentabilidad/unidades");
+      const E = U.ejercicios;
+      if (!E.length) { root.append(card("Sin datos", "No hay ejercicios cerrados con resultados por entidad.")); return; }
+      EJ = EJ || E[E.length - 1].ej;
+      const e = E.find(x => x.ej === EJ) || E[E.length - 1];
+      const sel = el(`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">${E.map(x => `<button class="btn chico${x.ej === e.ej ? " pri" : ""}" data-ej="${x.ej}">${EJN(x.ej)}</button>`).join("")}</div>`);
+      sel.querySelectorAll("button").forEach(b => b.onclick = () => { EJ = +b.dataset.ej; UI.rutear(); });
+      root.append(sel);
+      root.insertAdjacentHTML("beforeend", kpis([...e.unidades.map(u => ({ l: u.unidad, v: pct(u.roic), s: `${pct(u.peso_capital)} del capital · ${pct(u.peso_ventas)} de la venta`, tono: u.roic >= e.wacc ? "pos" : "neg" })),
+        { l: "Empresa", v: pct(e.roic), s: `WACC ${pct(e.wacc)} · EVA ${usd(e.eva)}`, tono: e.roic >= e.wacc ? "pos" : "neg" }]));
+      // cuánto pesa cada unidad
+      const gs = grafDiv("alto");
+      const bt = el(`<div style="display:flex;gap:6px;margin-bottom:6px">${[["capital", "Capital invertido"], ["ventas", "Venta"], ["margen_bruto", "Margen bruto"]].map(([k, t]) => `<button class="btn chico${k === MED ? " pri" : ""}" data-k="${k}">${t}</button>`).join("")}</div>`);
+      const cpeso = card("Cuánto pesa cada unidad", "Anillo interior: unidad de negocio; exterior: sus plazas (más claras las que no llegan al WACC). Tocá un sector para abrirlo.", "");
+      cpeso.querySelector(".cuerpo").append(bt, gs);
+      let chS = null;
+      const pinta = () => {
+        const tot = e.unidades.reduce((a, u) => a + Math.max(0, u[MED]), 0) || 1;
+        const data = e.unidades.map(u => ({ name: u.unidad, value: Math.max(0, u[MED]), itemStyle: { color: cu(u.unidad) }, _u: u,
+          children: u.plazas.length > 1 ? u.plazas.map(p => ({ name: p.entidad, value: Math.max(0, p[MED]), _p: p, itemStyle: { color: cu(u.unidad), opacity: p.roic >= e.wacc ? 1 : .55 } })) : [] }));
+        chS = G.montar(gs, G.merge(G.base(), { legend: { show: false }, tooltip: { trigger: "item", formatter: q => { const x = q.data._u || q.data._p;
+            return `<b>${esc(q.name)}</b><br>Peso ${pct(q.value / tot)} · ${usd(q.value)}${x ? `<br>ROIC ${pct(x.roic)} · EVA ${usd(x.eva)}` : ""}`; } },
+          series: [{ type: "sunburst", radius: ["14%", "92%"], sort: null, nodeClick: false, data, itemStyle: { borderColor: col("--surface"), borderWidth: 2, borderRadius: 4 },
+            levels: [{}, { r0: "14%", r: "52%", label: { fontSize: 13, fontWeight: 700, color: "#fff", formatter: q => q.value / tot > .08 ? q.name + "\n" + pct(q.value / tot) : " " } }, { r0: "54%", r: "92%", label: { fontSize: 10.5, color: col("--text"), formatter: q => q.value / tot > .025 ? q.name : " " } }] }] }));
+        if (chS) { chS.off("click"); chS.on("click", q => { if (q.data._u) abrirUnidad(e, q.data._u); else if (q.data._p) abrirPlaza(e, q.data._p); }); }
+      };
+      bt.querySelectorAll("button").forEach(b => b.onclick = () => { MED = b.dataset.k; bt.querySelectorAll("button").forEach(x => x.classList.toggle("pri", x === b)); pinta(); });
+      // ROIC de cada unidad y aporte al ROIC de la empresa
+      const gb = grafDiv(), ga = grafDiv();
+      const us = e.unidades.slice().sort((a, b) => (b.roic ?? -9) - (a.roic ?? -9));
+      const fila2 = el(`<div class="fila f2"></div>`);
+      fila2.append(cpeso, card("ROIC de cada unidad contra el WACC", "Tocá una unidad para abrir sus plazas y su camino de la venta al EVA.", ""));
+      fila2.lastElementChild.querySelector(".cuerpo").append(gb);
+      root.append(fila2);
+      pinta();
+      G.barras(gb, { cats: us.map(u => u.unidad), horizontal: true, unidad: "%", series: [{ n: "ROIC", d: us.map(u => u.roic), colores: us.map(u => cu(u.unidad)) }], alClic: i => abrirUnidad(e, us[i]),
+        ref: { n: "WACC", d: us.map(() => e.wacc), color: col("--s8"), brecha: ["Crea valor", "Destruye valor"] }, extra: { grid: { left: 140 } } });
+      const cap = card("Cuánto pone cada unidad en el ROIC de la empresa", "Aporte = NOPAT de la unidad ÷ capital de toda la empresa. Suma el ROIC de la empresa.", "");
+      cap.querySelector(".cuerpo").append(ga); root.append(cap);
+      G.cascada(ga, [...e.unidades.map(u => ({ n: u.unidad, v: u.aporte_roic, nota: `ROIC ${pct(u.roic)} × peso ${pct(u.peso_capital)}` })), { n: "Rentas de la macro (sin asignar)", v: e.sin_asignar.aporte_roic }, { n: "ROIC de la empresa", v: e.roic, total: true }], { unidad: "%" });
+      // historia
+      const gh = grafDiv();
+      root.append(card("ROIC por unidad y WACC por ejercicio", "Ejercicios con resultados por plaza en el ERP.", gh));
+      const nombres = [...new Set(E.flatMap(x => x.unidades.map(u => u.unidad)))];
+      G.lineas(gh, { x: E.map(x => EJN(x.ej)), unidad: "%", series: [...nombres.map(n => ({ n, d: E.map(x => (x.unidades.find(u => u.unidad === n) || {}).roic ?? null), color: cu(n) })),
+        { n: "Empresa", d: E.map(x => x.roic), color: col("--text") }, { n: "WACC", d: E.map(x => x.wacc), color: col("--s8"), punteada: true }] });
+      // todas las plazas
+      const filas = e.unidades.flatMap(u => u.plazas.map(p => ({ ...p, unidad: u.unidad })));
+      root.append(card("Todas las plazas y negocios", "Tocá una fila para abrirla.", tabla([{ t: "Unidad", k: "unidad" }, { t: "Plaza o negocio", k: "entidad", x: 1 }, { t: "Venta", k: "ventas", fmt: usd }, { t: "Capital", k: "capital", fmt: usd },
+        { t: "Peso en el capital", k: "peso_capital", fmt: pct }, { t: "Margen NOPAT", k: "margen_nopat", fmt: pct }, { t: "Rotación", k: "rotacion", fmt: x => f.N(x, 2) },
+        { t: "ROIC", k: "roic", fmt: pct }, { t: "EVA", k: "eva", fmt: usd, signo: 1 }], filas, { clic: p => abrirPlaza(e, p), barras: ["capital"] })));
+      root.append(card("Cómo se mide", "", `<p class="t2" style="margin:0">${esc(U.metodo)}</p>`));
+    } });
+})();

@@ -366,7 +366,7 @@
       `ROIC = NOPAT ÷ capital invertido<br>= (NOPAT ÷ venta) × (venta ÷ capital)`,
       `${EJ(u.ej)}: NOPAT ${M(u.nopat, 2)} ÷ capital ${M(u.K)} = <b>${P(u.roic)}</b>, contra un WACC de ${P(u.wacc)}: brecha de ${pp(u.roic - u.wacc)}. Repetible ${P(u.roic_rep)}, macro ${P(u.roic_norep)}.`)}
       <div class="acc">${irApp("rentabilidad", "Rentabilidad: ROIC repetible")}</div></div>
-      <div class="tj"><h3>ROIC por componente, WACC y plan</h3><div class="t2">Puntos porcentuales del ROIC después de impuestos. Tocá un ejercicio para abrirlo.</div><div class="graf alto"></div></div></div>`);
+      <div class="tj"><h3>ROIC por componente, WACC y plan</h3><div class="t2">Puntos porcentuales del ROIC después de impuestos. Tocá un ejercicio para abrir el ROIC de cada unidad de negocio.</div><div class="graf alto"></div></div></div>`);
     r.append(w);
     const c = C(), comps = Object.keys(u.rep_pp || {}), compsN = Object.keys(u.norep_pp || {});
     const pal = [c.s3, c.s4, c.s5, c.s2, c.s6], paln = [c.s7, c.s8, "#94a3b8", "#64748b"];
@@ -381,25 +381,144 @@
         { name: "ROIC", type: "line", data: [...H.map(f => f.roic), ...nul], lineStyle: { width: 3, color: c.text }, itemStyle: { color: c.text }, z: 5 },
         { name: "WACC", type: "line", data: [...H.map(f => f.wacc), ...nul], lineStyle: { width: 2.5, color: c.s8 }, itemStyle: { color: c.s8 }, z: 5 },
         { name: "ROIC del plan", type: "line", data: [...H.map((f, i) => i === nH - 1 ? f.roic : null), ...D.plan.map(y => y.roic)], lineStyle: { type: "dashed", width: 2.5, color: c.s1 }, itemStyle: { color: c.s1 }, z: 5 }] })
-      .on("click", q => { const f = H[q.dataIndex]; if (f) abrirDrill(composicionEJ(f)); });
+      .on("click", q => { const f = H[q.dataIndex]; if (f) abrirROIC(f); });
+  });
+
+  // ---------------------------------------------------------------- ROIC por unidad de negocio (rentabilidad.unidades)
+  const UNI = () => lazy("uni", "/api/rentabilidad/unidades");
+  const colUni = u => ({ "Insumos agrícolas": C().s1, Combustibles: C().s5, Granos: C().s4 }[u] || C().s6);
+  const tarjetaU = (l, v, s_, col) => `<div style="flex:1;min-width:170px;border:1px solid var(--line);border-top:4px solid ${col};border-radius:12px;padding:10px 14px;background:var(--surface-2)">
+    <div style="font-size:12.5px;color:var(--text-2);font-weight:600">${esc(l)}</div><div style="font-size:26px;font-weight:750;letter-spacing:-.02em;color:${col}">${v}</div><div style="font-size:12px;color:var(--muted)">${s_}</div></div>`;
+  const enDrill = ch => { vivosDrill.add(ch); vivos.delete(ch); return ch; };
+  /* de la venta al EVA de una unidad o una plaza (USD) */
+  const pasosEVA = x => [{ n: "Margen bruto", v: x.margen_bruto / 1e6 }, { n: "Bonificaciones y recuperos", v: x.bonif / 1e6 }, { n: "Gastos propios", v: x.gastos / 1e6 },
+    { n: "Estructura central asignada", v: x.central / 1e6, nota: "Las áreas centrales repartidas por su criterio" }, { n: "EBIT", v: x.ebit / 1e6, total: true },
+    { n: "Financiación de proveedores", v: x.intereses / 1e6, nota: "Interés implícito en el plazo de los proveedores, reclasificado fuera del costo" },
+    { n: "Impuesto 35 %", v: (x.nopat - x.ebit - x.intereses) / 1e6 }, { n: "NOPAT", v: x.nopat / 1e6, total: true },
+    { n: "Cargo por el capital", v: -x.cargo / 1e6, nota: `WACC × capital ${Mu(x.capital, 2)}` }, { n: "Subsidio de proveedores", v: x.subsidio / 1e6 }, { n: "EVA", v: x.eva / 1e6, total: true }];
+  function barrasROIC(div, xs, W, alClic, grafX = grafD) {
+    const c = C(), it = xs.slice().sort((a, b) => (a.roic ?? -9) - (b.roic ?? -9));
+    const ch = grafX(div, { legend: false, grid: { left: 10, right: 70, top: 26, bottom: 10, containLabel: true },
+      tooltip: { trigger: "item", formatter: q => { const x = it[q.dataIndex]; return `<b>${esc(x.unidad || x.entidad)}</b>${fila("ROIC", c.text, P(x.roic))}${fila("Margen NOPAT", c.t2, P(x.margen_nopat))}${fila("Rotación del capital", c.t2, nf(x.rotacion, 2) + " veces")}${fila("Capital", c.t2, Mu(x.capital, 2) + " · " + P(x.peso_capital) + " del total")}${fila("Venta", c.t2, Mu(x.ventas, 2))}${fila("EVA", x.eva >= 0 ? c.pos : c.neg, Mu(x.eva, 2))}<div style="margin-top:4px;color:${c.mut}">Tocá para abrir</div>`; } },
+      xAxis: { type: "value", max: v => Math.max(v.max, W * 1.15), splitNumber: 4, axisLabel: { formatter: v => nf(v * 100, 0) + " %" } },
+      yAxis: { type: "category", data: it.map(x => x.unidad || x.entidad), axisLabel: { fontSize: 12.5, fontWeight: 600 } },
+      series: [{ type: "bar", barMaxWidth: 26, data: it.map(x => ({ value: x.roic, itemStyle: { color: x.unidad ? colUni(x.unidad) : (x.roic >= W ? c.pos : c.neg), borderRadius: 4 } })),
+        label: { show: true, position: "right", formatter: q => P(q.value), fontSize: 11.5, fontWeight: 650, color: c.text },
+        markLine: { silent: true, symbol: "none", lineStyle: { type: "dashed", color: c.s8, width: 2 }, label: { formatter: "WACC " + P(W), color: c.s8, position: "end" }, data: [{ xAxis: W }] } }] });
+    ch.on("click", q => alClic && alClic(it[q.dataIndex]));
+    return ch;
+  }
+  function nivelPlazaROIC(e, p) {
+    return { titulo: p.entidad, pintar: async cu => {
+      const c = C();
+      cu.append(el(`<div style="display:flex;gap:12px;flex-wrap:wrap;margin:8px 0 14px">${tarjetaU("ROIC", P(p.roic), `NOPAT ${Mu(p.nopat, 2)} ÷ capital ${Mu(p.capital, 2)}`, p.roic >= e.wacc ? c.pos : c.neg)}
+        ${tarjetaU("Margen NOPAT", P(p.margen_nopat), `NOPAT ÷ venta ${Mu(p.ventas, 2)}`, c.s3)}${tarjetaU("Rotación", nf(p.rotacion, 2) + " veces", "venta ÷ capital", c.s6)}
+        ${tarjetaU("Peso en la empresa", P(p.peso_capital), `del capital · ${P(p.peso_ventas)} de la venta`, c.s7)}${tarjetaU("EVA", Mu(p.eva, 2), `aporta ${pp(p.aporte_roic, 2)} al ROIC de la empresa`, p.eva >= 0 ? c.pos : c.neg)}</div>`));
+      cu.append(el(`<p class="mut" style="margin:0 0 6px">ROIC = margen NOPAT × rotación = ${P(p.margen_nopat)} × ${nf(p.rotacion, 2)} = <b>${P(p.roic)}</b>. Capital: deudores propios ${Mu(p.deudores, 2)}; el resto es stock y bienes de uso repartidos.</p>`));
+      const g = el(`<div style="height:340px"></div>`); cu.append(g);
+      enDrill(cascada(g, pasosEVA(p), { unidad: x => M(x, 2) }));
+      const b = el(`<div style="margin-top:10px"><button class="bt pri">Abrir la estructura cuenta por cuenta ↘</button></div>`); cu.append(b);
+      const [d, h] = ejMeses(e.ej);
+      b.querySelector("button").onclick = () => bajar(nivelExplorador({ titulo: p.entidad + ": estructura " + EJ(e.ej), nivel: "clave", entidad: p.entidad, desde: d, hasta: h }));
+    } };
+  }
+  function nivelUnidad(e, u) {
+    if (u.plazas.length === 1) return { ...nivelPlazaROIC(e, u.plazas[0]), titulo: u.unidad };
+    return { titulo: u.unidad, pintar: async cu => {
+      const c = C();
+      cu.append(el(`<div style="display:flex;gap:12px;flex-wrap:wrap;margin:8px 0 14px">${tarjetaU("ROIC de la unidad", P(u.roic), `NOPAT ${Mu(u.nopat, 2)} ÷ capital ${Mu(u.capital, 2)}`, u.roic >= e.wacc ? c.pos : c.neg)}
+        ${tarjetaU("Margen NOPAT × rotación", P(u.margen_nopat) + " × " + nf(u.rotacion, 2), "cuánto deja cada dólar y cuántas veces gira", c.s3)}
+        ${tarjetaU("Peso en la empresa", P(u.peso_capital), `del capital · ${P(u.peso_ventas)} de la venta`, colUni(u.unidad))}${tarjetaU("EVA", Mu(u.eva, 2), `aporta ${pp(u.aporte_roic, 2)} al ROIC`, u.eva >= 0 ? c.pos : c.neg)}</div>`));
+      cu.append(el(`<h3 style="margin:4px 0">ROIC de cada plaza · ${EJ(e.ej)}</h3><p class="mut" style="margin:0 0 6px">Verde rinde más que el WACC, rojo menos. Tocá una plaza para ver de su venta a su EVA.</p>`));
+      const g = el(`<div style="height:${60 + u.plazas.length * 34}px"></div>`); cu.append(g);
+      barrasROIC(g, u.plazas, e.wacc, p => bajar(nivelPlazaROIC(e, p)));
+      cu.append(el(`<h3 style="margin:14px 0 4px">De la venta al EVA de ${esc(u.unidad)} · millones de USD</h3>`));
+      const g2 = el(`<div style="height:340px"></div>`); cu.append(g2);
+      enDrill(cascada(g2, pasosEVA(u), { unidad: x => M(x, 2) }));
+    } };
+  }
+  function nivelUnidadesEJ(e) {
+    return { titulo: "ROIC por unidad de negocio · " + EJ(e.ej), pintar: async cu => {
+      const c = C();
+      cu.append(el(`<div style="display:flex;gap:12px;flex-wrap:wrap;margin:8px 0 14px">${e.unidades.map(u => tarjetaU(u.unidad, P(u.roic), `${P(u.peso_capital)} del capital · ${P(u.peso_ventas)} de la venta`, colUni(u.unidad))).join("")}
+        ${tarjetaU("Empresa", P(e.roic), `WACC ${P(e.wacc)}`, c.text)}</div>`));
+      cu.append(el(`<p class="mut" style="margin:0 0 6px">Tocá una unidad para abrir sus plazas y su camino de la venta al EVA.</p>`));
+      const g = el(`<div style="height:${70 + e.unidades.length * 46}px"></div>`); cu.append(g);
+      barrasROIC(g, e.unidades, e.wacc, u => bajar(nivelUnidad(e, u)));
+      cu.append(el(`<h3 style="margin:14px 0 4px">Cuánto pone cada unidad en el ROIC de la empresa · puntos porcentuales</h3><p class="mut" style="margin:0 0 6px">Aporte = NOPAT de la unidad ÷ capital de toda la empresa. La suma da el ROIC de la empresa.</p>`));
+      const g2 = el(`<div style="height:300px"></div>`); cu.append(g2);
+      enDrill(cascada(g2, [...e.unidades.map(u => ({ n: u.unidad, v: u.aporte_roic * 100, nota: `ROIC ${P(u.roic)} × peso ${P(u.peso_capital)}` })), { n: "Macro (sin asignar)", v: e.sin_asignar.aporte_roic * 100, nota: "Rentas de la macro y diferencias que no se asignan a ninguna unidad" }, { n: "ROIC empresa", v: e.roic * 100, total: true }], { unidad: x => nf(x, 2) + " pp" }));
+      const f = D.H.find(x => x.ej === e.ej);
+      if (f) { const b = el(`<div style="margin-top:10px"><button class="bt">Ver lo repetible y lo que puso la macro ↘</button></div>`); cu.append(b); b.querySelector("button").onclick = () => bajar(composicionEJ(f)); }
+    } };
+  }
+  function abrirROIC(f) {
+    UNI().then(U => { const e = U.ejercicios.find(x => x.ej === f.ej); abrirDrill(e ? nivelUnidadesEJ(e) : composicionEJ(f)); }).catch(() => abrirDrill(composicionEJ(f)));
+  }
+
+  L(1, "unidades", "ROIC por unidad de negocio", r => {
+    const h = espera(r, "Calculando el ROIC de cada unidad…");
+    UNI().then(U => {
+      h.remove();
+      const E = U.ejercicios, e = E[E.length - 1];
+      if (!e) { r.append(el(`<div class="aviso">No hay ejercicios cerrados con resultados por entidad.</div>`)); return; }
+      const c = C(), ins = e.unidades.find(u => u.unidad === "Insumos agrícolas") || e.unidades[0];
+      r.append(el(`<div>${lam("1 · Las variables · ROIC por unidad", "El promedio esconde: cada unidad de negocio rinde distinto", `En el ${EJ(e.ej)} el ROIC de la empresa fue ${P(e.roic)}. ${esc(ins.unidad)} pone ${P(ins.peso_capital, 0)} del capital y rinde ${P(ins.roic)}; ${e.unidades.filter(u => u !== ins).map(u => `${esc(u.unidad)}, ${P(u.roic)} con ${P(u.peso_capital, 0)} del capital`).join(" y ")}. Ninguna llega al WACC de ${P(e.wacc)}.`)}</div>`));
+      const w = el(`<div class="g2"><div class="tj">${concepto(`<p>El ROIC de la empresa es el promedio de sus unidades <b>pesado por el capital</b> que usa cada una. Por eso hay que mirar dos cosas a la vez: cuánto rinde cada unidad y cuánto pesa.</p>`,
+        `ROIC empresa = Σ (capital de la unidad ÷ capital total) × ROIC de la unidad<br>ROIC unidad = margen NOPAT × rotación del capital`,
+        `${EJ(e.ej)}: ${e.unidades.map(u => `${P(u.peso_capital)} × ${P(u.roic)}`).join(" + ")} + rentas de la macro ${pp(e.sin_asignar.aporte_roic, 2)} = <b>${P(e.roic)}</b>.`)}
+        <div class="acc">${irApp("rentabilidad-unidades", "ROIC por unidad en la plataforma")}${irApp("rentabilidad", "Rentabilidad")}</div></div>
+        <div class="tj"><h3>Cuánto pesa cada unidad · ${EJ(e.ej)}</h3><div class="t2">Anillo interior: unidad de negocio; exterior: sus plazas (más claras las que no llegan al WACC). Tocá un sector para abrirlo.</div>
+          <div class="sel" style="display:flex;gap:6px;margin:6px 0">${[["capital", "Capital invertido"], ["ventas", "Venta"], ["margen_bruto", "Margen bruto"]].map(([k, t], i) => `<button class="bt${i ? "" : " pri"}" data-k="${k}">${t}</button>`).join("")}</div>
+          <div class="graf alto"></div></div></div>`); r.append(w);
+      const gs = w.querySelector(".graf");
+      let ch = null;
+      const pinta = k => {
+        if (ch) { ch.dispose(); vivos.delete(ch); }
+        const tot = sum(e.unidades.map(u => Math.max(0, u[k])));
+        const data = e.unidades.map(u => ({ name: u.unidad, value: Math.max(0, u[k]) / 1e6, itemStyle: { color: colUni(u.unidad) }, _u: u,
+          children: u.plazas.length > 1 ? u.plazas.map(p => ({ name: p.entidad, value: Math.max(0, p[k]) / 1e6, _p: p, itemStyle: { color: colUni(u.unidad), opacity: p.roic >= e.wacc ? 1 : .55 } })) : [] }));
+        ch = graf(gs, { legend: false, tooltip: { trigger: "item", formatter: q => { const x = q.data._u || q.data._p; return `<b>${esc(q.name)}</b>${fila("Peso", c.t2, P(q.value * 1e6 / tot))}${fila("Valor", c.t2, M(q.value, 2))}${x ? fila("ROIC", c.text, P(x.roic)) + fila("EVA", x.eva >= 0 ? c.pos : c.neg, Mu(x.eva, 2)) : ""}`; } },
+          series: [{ type: "sunburst", radius: ["14%", "92%"], sort: null, nodeClick: false, data, itemStyle: { borderColor: c.sur, borderWidth: 2, borderRadius: 4 },
+            levels: [{}, { r0: "14%", r: "52%", label: { fontSize: 13, fontWeight: 700, color: "#fff", formatter: q => q.value * 1e6 / tot > .08 ? q.name + "\n" + P(q.value * 1e6 / tot, 0) : " " } }, { r0: "54%", r: "92%", label: { fontSize: 10.5, color: c.text, align: "left", formatter: q => q.value * 1e6 / tot > .025 ? q.name : " " } }] }] });
+        ch.on("click", q => { const x = q.data._u, p = q.data._p; if (x) abrirDrill(nivelUnidad(e, x)); else if (p) abrirDrill(nivelPlazaROIC(e, p)); });
+      };
+      w.querySelectorAll(".sel button").forEach(b => b.onclick = () => { w.querySelectorAll(".sel button").forEach(x => x.classList.toggle("pri", x === b)); pinta(b.dataset.k); });
+      pinta("capital");
+      const w2 = el(`<div class="g2" style="margin-top:18px"><div class="tj"><h3>ROIC de cada unidad contra el WACC · ${EJ(e.ej)}</h3><div class="t2">Tocá una unidad para ver sus plazas y de su venta a su EVA.</div><div class="graf"></div></div>
+        <div class="tj"><h3>Cuánto pone cada unidad en el ROIC de la empresa</h3><div class="t2">Puntos porcentuales: NOPAT de la unidad ÷ capital de toda la empresa.</div><div class="graf"></div></div></div>`); r.append(w2);
+      const [ga, gb] = w2.querySelectorAll(".graf");
+      barrasROIC(ga, e.unidades, e.wacc, u => abrirDrill(nivelUnidad(e, u)), graf);
+      cascada(gb, [...e.unidades.map(u => ({ n: u.unidad, v: u.aporte_roic * 100, nota: `ROIC ${P(u.roic)} × peso ${P(u.peso_capital)}` })), { n: "Macro (sin asignar)", v: e.sin_asignar.aporte_roic * 100, nota: "Rentas de la macro y diferencias que no se asignan a ninguna unidad" }, { n: "ROIC empresa", v: e.roic * 100, total: true }], { unidad: x => nf(x, 2) + " pp" });
+      const w3 = el(`<div class="tj" style="margin-top:18px"><h3>ROIC por unidad y WACC por ejercicio</h3><div class="t2">Ejercicios con resultados por plaza en el ERP. Tocá un ejercicio para abrirlo.</div><div class="graf bajo"></div></div>`); r.append(w3);
+      const us = [...new Set(E.flatMap(x => x.unidades.map(u => u.unidad)))];
+      graf(w3.querySelector(".graf"), { tooltip: { valueFormatter: x => P(x) }, xAxis: { type: "category", data: E.map(x => EJ(x.ej)) }, yAxis: { type: "value", axisLabel: { formatter: v => nf(v * 100, 0) + " %" } },
+        series: [...us.map(u => ({ name: u, type: "line", data: E.map(x => (x.unidades.find(y => y.unidad === u) || {}).roic ?? null), lineStyle: { width: 2.6, color: colUni(u) }, itemStyle: { color: colUni(u) }, symbolSize: 8 })),
+          { name: "Empresa", type: "line", data: E.map(x => x.roic), lineStyle: { width: 3, color: c.text }, itemStyle: { color: c.text } },
+          { name: "WACC", type: "line", data: E.map(x => x.wacc), lineStyle: { type: "dashed", width: 2.5, color: c.s8 }, itemStyle: { color: c.s8 } }] })
+        .on("click", q => abrirDrill(nivelUnidadesEJ(E[q.dataIndex])));
+      if (e.unidades.some(u => u.unidad === "Granos")) r.append(el(`<p class="mut" style="margin-top:10px">Granos casi no lleva capital propio (el stock y los proveedores se reparten por costo de insumos): su ROIC en porcentaje es muy sensible; conviene leerlo junto con su EVA.</p>`));
+    }).catch(err => { h.remove(); r.append(el(`<div class="aviso">El ROIC por unidad no respondió (${esc(err.message)}). La lámina no muestra datos inventados.</div>`)); });
   });
 
   L(1, "wacc", "WACC", r => {
-    const u = D.u;
-    const cp = u.w_prov * u.i_prov * (1 - 0.35), cb = u.w_banco * u.kd * (1 - 0.35), ce = u.costo_neto - cp - cb, sub = u.subsidio / u.K;
-    r.append(el(`<div>${lam("1 · Las variables · WACC", "El costo del capital: quién financia y cuánto cobra", `Los proveedores ponen ${P(u.w_prov, 0)} del capital y cobran ${P(u.i_prov)} (implícito en la lista de precios por plazo); los bancos ${P(u.w_banco, 0)} al ${P(u.kd)}; el dueño ${P(u.w_eq, 0)} y, por el riesgo que corre con tanta deuda, pide mucho más.`)}</div>`));
-    const w = el(`<div class="g2"><div class="tj">${concepto(`<p>El <b>costo neto</b> es lo que la empresa paga de verdad. El <b>WACC de mercado</b> agrega el ${tip("subsidio de proveedores", "Diferencia entre lo que cobraría un banco y lo que cobra el proveedor por el mismo plazo: es una ventaja de DESAB, que suma al EVA.", "(kd − tasa del proveedor) × (1 − t) × deuda con proveedores")}: lo que costaría ese mismo capital si no existiera el crédito barato de los proveedores.</p>`,
-      `WACC = Σ peso × costo × (1 − t)<br>ku = Rf + β·(1 − R²)·ERP + EMBI·λ + primas`,
-      `Proveedores ${pp(cp)} + bancos ${pp(cb)} + patrimonio ${pp(ce)} (Ke implícito ${P(ce / u.w_eq, 0)}) = costo neto <b>${P(u.costo_neto)}</b>; + subsidio ${pp(sub)} = WACC de mercado <b>${P(u.wacc)}</b>.`)}
+    const u = D.u, t = 0.35;
+    const esc_ = u.ku - u.wacc, sub = u.subsidio / u.K;
+    r.append(el(`<div>${lam("1 · Las variables · WACC", "El costo del capital: quién financia y cuánto cobra", `Los proveedores ponen ${P(u.w_prov, 0)} del capital y cobran ${P(u.i_prov)} (implícito en la lista de precios por plazo); los bancos ${P(u.w_banco, 0)} al ${P(u.kd)}; el dueño ${P(u.w_eq, 0)}. El negocio sin deuda cuesta ${P(u.ku)}; la deuda baja el costo por el ahorro de impuestos y los proveedores, además, cobran menos que el mercado.`)}</div>`));
+    const w = el(`<div class="g2"><div class="tj">${concepto(`<p>Se parte del ${tip("ku", "Costo del capital si la empresa no debiera nada: sólo el riesgo del negocio en dólares.", "Rf + β·(1 − R²)·ERP + EMBI·λ + primas de tamaño e iliquidez")}, el riesgo del negocio. La deuda lo baja porque sus intereses se descuentan del impuesto: así se llega al <b>WACC de mercado</b>. El ${tip("subsidio de proveedores", "Diferencia entre lo que cobraría un banco y lo que cobra el proveedor por el mismo plazo: es una ventaja de DESAB, que suma al EVA.", "(kd − tasa del proveedor) × (1 − t) × deuda con proveedores")} lo baja otra vez hasta el <b>costo neto</b>, lo que DESAB paga de verdad.</p>
+      <p>El dueño, con la deuda bancaria que tiene, debería exigir un ${tip("Ke", "Costo del capital propio: lo que debería exigir el dueño con la deuda financiera de la empresa.", "ku + (ku − kd) × deuda bancaria ÷ patrimonio")} de <b>${P(u.ke)}</b>; el ROE fue ${P(u.roe)}.</p>`,
+      `WACC = ku − t × kd × D ÷ K &nbsp;·&nbsp; costo neto = WACC − subsidio ÷ K<br>ku = Rf + β·(1 − R²)·ERP + EMBI·λ + primas &nbsp;·&nbsp; Ke = ku + (ku − kd) × D bancos ÷ patrimonio`,
+      `${EJ(u.ej)}: ku ${P(u.ku)} − ahorro de impuestos ${nf(esc_ * 100, 1)} pp = WACC de mercado <b>${P(u.wacc)}</b>; − subsidio ${nf(sub * 100, 1)} pp = costo neto <b>${P(u.costo_neto)}</b>. Ke = ${P(u.ku)} + (${P(u.ku)} − ${P(u.kd)}) × ${nf(u.de, 2)} = <b>${P(u.ke)}</b>.`)}
       <div class="acc">${irApp("valuacion-apv", "Valuación APV")}${irApp("rentabilidad", "Rentabilidad")}</div></div>
       <div class="tj"><h3>Cómo se arma el WACC · ${EJ(u.ej)}</h3><div class="t2">Puntos porcentuales sobre el capital invertido.</div><div class="graf"></div></div></div>`);
     r.append(w);
-    cascada(w.querySelector(".graf"), [{ n: "Proveedores", v: cp * 100, nota: `${P(u.w_prov)} del capital × ${P(u.i_prov)} × (1 − 35 %)` }, { n: "Bancos", v: cb * 100, nota: `${P(u.w_banco)} × ${P(u.kd)} × (1 − 35 %)` },
-      { n: "Patrimonio", v: ce * 100, nota: `${P(u.w_eq)} × Ke implícito ${P(ce / u.w_eq)}` }, { n: "Costo neto", v: u.costo_neto * 100, total: true }, { n: "Subsidio de proveedores", v: sub * 100 }, { n: "WACC de mercado", v: u.wacc * 100, total: true }], { unidad: x => nf(x, 2) + " pp" });
+    cascada(w.querySelector(".graf"), [{ n: "ku: riesgo del negocio", v: u.ku * 100, total: true, nota: `Rf ${P(u.rf)} + mercado + riesgo país + tamaño e iliquidez` },
+      { n: "Ahorro de impuestos de la deuda", v: -esc_ * 100, nota: `${nf(t * 100, 0)} % × kd ${P(u.kd)} × deuda con costo ${P(u.w_prov + u.w_banco)} del capital` }, { n: "WACC de mercado", v: u.wacc * 100, total: true },
+      { n: "Subsidio de proveedores", v: -sub * 100, nota: `Proveedores al ${P(u.i_prov)} en lugar de ${P(u.kd)}` }, { n: "Costo neto", v: u.costo_neto * 100, total: true }], { unidad: x => nf(x, 2) + " pp" });
     const H = D.H, c = C();
-    const w2 = el(`<div class="tj" style="margin-top:18px"><h3>WACC, costo del capital propio (ku) y de la deuda (kd) por ejercicio</h3><div class="graf bajo"></div></div>`); r.append(w2);
+    const w2 = el(`<div class="tj" style="margin-top:18px"><h3>WACC, costo del negocio sin deuda (ku), del dueño (Ke) y de la deuda (kd) por ejercicio</h3><div class="graf bajo"></div></div>`); r.append(w2);
     graf(w2.querySelector(".graf"), { tooltip: { valueFormatter: x => P(x) }, xAxis: { type: "category", data: ejsH() }, yAxis: { type: "value", axisLabel: { formatter: v => nf(v * 100, 0) + " %" } },
-      series: [["WACC", "wacc", c.s8], ["ku (sin deuda)", "ku", c.s7], ["kd bancos", "kd", c.s5], ["Tasa de proveedores", "i_prov", c.s4], ["Riesgo país", "embi", c.mut]].map(([n, k, col]) => ({ name: n, type: "line", data: H.map(f => f[k]), lineStyle: { color: col, width: k === "wacc" ? 3 : 1.8 }, itemStyle: { color: col }, symbolSize: 5 })) });
+      series: [["WACC", "wacc", c.s8], ["ku (sin deuda)", "ku", c.s7], ["Ke (dueño)", "ke", c.s3], ["kd bancos", "kd", c.s5], ["Tasa de proveedores", "i_prov", c.s4], ["Riesgo país", "embi", c.mut]].map(([n, k, col]) => ({ name: n, type: "line", data: H.map(f => f[k]), lineStyle: { color: col, width: k === "wacc" ? 3 : 1.8 }, itemStyle: { color: col }, symbolSize: 5 })) });
   });
 
   L(1, "eva", "EVA", r => {
@@ -421,6 +540,18 @@
         { name: "Plan", type: "line", data: [...H.map((f, i) => i === nH - 1 ? f.eva : null), ...D.plan.map(evaP)], lineStyle: { type: "dashed", width: 2.5, color: c.s1 }, itemStyle: { color: c.s1 } },
         { name: "Si nada cambia", type: "line", data: [...H.map((f, i) => i === nH - 1 ? f.eva : null), ...D.igual.map(evaP)], lineStyle: { type: "dotted", width: 2, color: c.mut }, itemStyle: { color: c.mut } }] })
       .on("click", q => { const f = H[q.dataIndex]; if (f) abrirDrill(composicionEJ(f)); });
+    // dos medidas del EVA: la de la memoria razonada (crédito de proveedores sin costo, fuera del capital) y la de la plataforma
+    const fin = (u.rep_musd || {})["Financiación de proveedores"] || 0, WM = 0.1829, km = u.K - u.Dprov, nm = u.nopat - fin * 0.65, em = nm - WM * km;
+    const w3 = el(`<div class="g2" style="margin-top:18px"><div class="tj">${concepto(`<p><b>Dos medidas, la misma conclusión.</b> La memoria razonada trata el crédito de los proveedores como gratis: lo resta del capital y deja su interés implícito dentro del costo de la mercadería. La plataforma lo trata como deuda a tasa de mercado y le suma al EVA el ahorro que dan los proveedores con su tasa baja. La segunda es más exigente porque no supone que ese crédito es gratis.</p>`,
+      `Memoria: EVA = NOPAT sin el interés implícito − WACC × (capital − crédito de proveedores)<br>Plataforma: EVA = NOPAT − WACC × capital + subsidio de proveedores`,
+      `${EJ(u.ej)}: memoria ${M(nm, 2)} − ${P(WM, 2)} × ${M(km, 2)} = <b>${M(em, 2)}</b>; plataforma ${M(u.nopat, 2)} − ${P(u.wacc, 1)} × ${M(u.K)} + ${M(u.subsidio, 2)} = <b>${M(u.eva, 2)}</b>.`)}</div>
+      <div class="tj"><h3>Del EVA de la memoria al de la plataforma · ${EJ(u.ej)}</h3><div class="t2">Millones de USD. Pasá el mouse por cada escalón.</div><div class="graf"></div></div></div>`); r.append(w3);
+    cascada(w3.querySelector(".graf"), [{ n: "EVA memoria", v: em, total: true, nota: `Crédito de proveedores gratis: capital ${M(km, 2)} al ${P(WM, 2)}` },
+      { n: "Interés implícito de proveedores", v: fin * 0.65, nota: "Sale del costo de la mercadería y pasa al NOPAT, después de impuestos" },
+      { n: "Cargo por el crédito de proveedores", v: -u.wacc * u.Dprov, nota: `${M(u.Dprov, 1)} de crédito de proveedores al WACC de ${P(u.wacc, 1)}` },
+      { n: "Subsidio de proveedores", v: u.subsidio, nota: "Lo que se ahorra porque los proveedores cobran menos que un banco" },
+      { n: "Diferencia de WACC", v: -(u.wacc - WM) * km, nota: `${P(WM, 2)} en la memoria contra ${P(u.wacc, 1)} en la plataforma, sobre ${M(km, 2)}` },
+      { n: "EVA plataforma", v: u.eva, total: true }], { unidad: x => M(x, 2) });
   });
 
   L(1, "relaciones", "Crecer, rendir y valer", r => {
@@ -772,6 +903,7 @@
     const K = D.causas;
     r.append(el(`<div>${lam("4 · El plan", "Cinco decisiones llevan el EVA de " + (K ? M(K.cierre.hoy, 1) : "–") + " a " + (K ? M(K.cierre.central, 2) : "–"), K ? `Escenario central. Rango: ${M(K.cierre.min, 2)} en el mínimo a ${M(K.cierre.max, 2)} en el máximo. Cada escalón es una decisión con su indicador y su meta; tocá un escalón para ver su rango y cómo se mide.` : "")}</div>`));
     if (!K) { r.append(el(falta("causas"))); return; }
+    r.append(el(`<div class="aviso" style="margin-bottom:12px">Con estas cinco el EVA todavía no alcanza. <a href="#palancas"><b>Las palancas</b></a> suman Granos, los clientes que sólo restan y crecer con la estructura congelada: ahí se supera el costo del capital.</div>`));
     const w = el(`<div class="g2"><div class="tj"><h3>Cascada del EVA (millones de USD)</h3><div class="graf alto"></div></div><div class="tj" id="sol-l"></div></div>`); r.append(w);
     const cas = K.cascada.map(x => ({ ...x, n: x.n.length > 28 ? x.n.slice(0, 27) + "…" : x.n, nombre: x.n }));
     cascada(w.querySelector(".graf"), cas, { alClic: i => { const s = K.soluciones.find(z => z.t === K.cascada[i].n); if (s) abrirDrill(solucion(s)); } });
@@ -783,6 +915,137 @@
       cu.append(el(`<table class="t"><tbody><tr><td>Cómo</td><td>${esc(s.como)}</td></tr><tr><td>Indicador</td><td>${esc(s.indicador)}</td></tr><tr><td>Hoy</td><td>${esc(s.hoy)}</td></tr><tr><td>Meta</td><td>${esc(s.meta)}</td></tr><tr><td>Nota</td><td>${esc(s.nota || "")}</td></tr><tr><td>Estado</td><td>${esc(s.estado)}</td></tr></tbody></table>`));
     } };
   }
+
+  // ---------------------------------------------------------------- camino a superar el costo del capital (/api/causas/camino)
+  const CAM = () => lazy("camino", "/api/causas/camino");
+  const PAL_COL = { capital: "--s1", plazo: "--s3", pedidos: "--s5", plazas: "--s6", back_office: "--s7", granos: "--s4", clientes: "--s2", crecer: "--pos" };
+  const palCol = id => css(PAL_COL[id] || "--s6");
+  const mesL = ym => mes(ym);
+  function nivelPalanca(Z, p) {
+    return { titulo: p.t, pintar: async cu => {
+      const c = C(), i = Z.palancas.indexOf(p) + 1;
+      cu.append(el(`<div class="kp">${kpi("EVA por año · central", M(p.eva[1], 2), `rango ${M(p.eva[0], 2)} a ${M(p.eva[2], 2)}`, PAL_COL[p.id])}${kpi("Indicador", esc(p.hoy) + " → " + esc(p.meta), esc(p.indicador), "--s8")}
+        ${kpi("Arranca", mesL(p.inicio), `efecto pleno en ${p.rampa} meses`, "--s7")}${kpi("Venta", p.dventas[0] ? sg(p.dventas[0]) + " M" : "sin cambio", p.dventas[1] && p.dventas[1] !== p.dventas[0] ? `si se depura: ${sg(p.dventas[1])} M` : "", "--s5")}</div>`));
+      cu.append(el(`<div class="g2" style="gap:16px"><div><h3 style="margin:0 0 6px">Por qué · la causa última</h3><p style="margin:0 0 10px;font-size:15px;line-height:1.5">${esc(p.por_que)}</p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">${p.evidencia.map(e => `<div style="border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--surface-2);min-width:130px"><div class="mut" style="font-size:12px">${esc(e.n)}</div><b style="font-size:18px">${e.u === "M" ? M(e.v, 2) : e.u === "n" ? nf(e.v, 0) : nf(e.v, e.u === "centavos" ? 1 : 0) + " " + esc(e.u)}</b></div>`).join("")}</div></div>
+        <div><h3 style="margin:0 0 6px">Cómo se hace</h3><p style="margin:0 0 10px">${esc(p.como)}</p>
+        <table class="t"><tbody><tr><td>Responsable</td><td>${esc(p.responsable)}</td></tr><tr><td>Dónde entra en el presupuesto</td><td><b>${esc(p.presupuesto)}</b></td></tr>
+        <tr><td>Estado</td><td>${esc(p.estado)}</td></tr><tr><td>Nota</td><td class="mut">${esc(p.nota || "")}</td></tr></tbody></table></div></div>`));
+      const acc = el(`<div class="acc" style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap">${p.app.map(([v, t]) => irApp(v, t)).join("")}<a class="bt" href="#${p.lamina}">Ver la lámina de la causa</a></div>`); cu.append(acc);
+      acc.querySelector(`a[href="#${p.lamina}"]`).onclick = () => $("#drill").classList.remove("on");
+      // un nivel más: la causa con datos del ERP
+      const [d, h] = ejMeses(Z.ej);
+      const mas = [];
+      if (p.id === "plazas" || p.id === "granos") mas.push(["Abrir el ROIC de cada unidad y plaza", () => UNI().then(U => { const e = U.ejercicios.find(x => x.ej === Z.ej); if (e) bajar(p.id === "granos" ? nivelUnidad(e, e.unidades.find(u => u.unidad === "Granos")) : nivelUnidad(e, e.unidades.find(u => u.unidad === "Insumos agrícolas"))); })]);
+      if (p.id === "back_office" || p.id === "plazas" || p.id === "crecer") mas.push(["Abrir la estructura cuenta por cuenta", () => bajar(nivelExplorador({ titulo: "Estructura " + EJ(Z.ej), desde: d, hasta: h }))]);
+      if (p.id === "capital" || p.id === "plazo") { const f = D.H.find(x => x.ej === Z.ej); if (f) mas.push(["Ver el capital y el EVA del ejercicio", () => bajar(composicionEJ(f))]); }
+      if (mas.length) { const b = el(`<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">${mas.map((m, j) => `<button class="bt pri" data-j="${j}">${esc(m[0])} ↘</button>`).join("")}</div>`); cu.append(b); b.querySelectorAll("button").forEach(x => x.onclick = mas[+x.dataset.j][1]); }
+      cu.append(el(`<h3 style="margin:16px 0 4px">Cuándo pega · EVA anualizado que aporta esta palanca</h3>`));
+      const g = el(`<div style="height:220px"></div>`); cu.append(g);
+      const T_ = Z.trayectoria;
+      enDrill(graf(g, { legend: false, tooltip: { valueFormatter: v => M(v, 2) }, xAxis: { type: "category", data: T_.map(t => mesL(t.mes)) }, yAxis: { type: "value", axisLabel: { formatter: v => nf(v, 1) } },
+        series: [{ type: "line", areaStyle: { opacity: .25 }, data: T_.map(t => t.por[p.id] || 0), lineStyle: { color: palCol(p.id), width: 2.5 }, itemStyle: { color: palCol(p.id) }, symbol: "none" }] }));
+    } };
+  }
+
+  L(4, "palancas", "Las palancas para superar el costo del capital", r => {
+    const h = espera(r, "Armando el camino…");
+    CAM().then(Z => {
+      h.remove();
+      const c = C(), P_ = Z.palancas, dz = Z.despues, cc = dz.con_crecer;
+      r.append(el(`<div>${lam("4 · El plan · Las palancas", `De un EVA de ${M(Z.eva_rep, 1)} a superar el costo del capital`, `Hoy el negocio rinde ${P(Z.nopat_rep / Z.K)} sobre un capital que cuesta ${P(Z.costo_neto)} neto. ${P_.length - 1} palancas, cada una con su causa medida, lo llevan a ${P(dz.roic)} contra ${P(dz.costo_neto)} con la misma venta; creciendo después con la estructura congelada, a <b>${P(cc.roic)}</b>: EVA de <b>${M(cc.eva, 2)}</b> por año.`)}</div>`));
+      const pasos = [{ n: "EVA hoy", v: Z.eva_rep, total: true, nota: "Repetible: sin las rentas de la macro" }, ...P_.map((p, i) => ({ n: (i + 1) + ". " + p.t, nombre: p.t, v: p.eva[1], nota: p.por_que, _p: p })), { n: "EVA con el plan", v: cc.eva, total: true }];
+      const w = el(`<div class="g2"><div class="tj"><h3>Del EVA de hoy al EVA positivo · millones de USD por año</h3><div class="t2">Tocá una palanca para ver su causa, cómo se hace, dónde entra en el presupuesto y cuándo pega.</div><div class="graf alto"></div></div>
+        <div class="tj"><h3>Las palancas y sus responsables</h3><div class="lista"></div></div></div>`); r.append(w);
+      cascada(w.querySelector(".graf"), pasos.map(x => ({ ...x, n: x.n.length > 30 ? x.n.slice(0, 29) + "…" : x.n })), { unidad: x => M(x, 2), alClic: i => pasos[i]._p && abrirDrill(nivelPalanca(Z, pasos[i]._p)) });
+      const li = w.querySelector(".lista");
+      P_.forEach((p, i) => {
+        const d = el(`<div class="clic" style="display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:start;border-bottom:1px solid var(--line);padding:9px 2px;cursor:pointer">
+          <div style="width:28px;height:28px;border-radius:50%;background:${palCol(p.id)};color:#fff;display:grid;place-items:center;font-weight:750">${i + 1}</div>
+          <div><b>${esc(p.t)}</b><div class="t2" style="font-size:12.5px">${esc(p.responsable)}</div><div class="mut" style="font-size:12px">${esc(p.indicador)}: ${esc(p.hoy)} → <b>${esc(p.meta)}</b> · desde ${mesL(p.inicio)}</div></div>
+          <div style="text-align:right"><b style="font-size:17px;color:${c.pos}">${sg(p.eva[1], 2)}</b><div class="mut" style="font-size:11.5px">M por año</div></div></div>`);
+        d.onclick = () => abrirDrill(nivelPalanca(Z, p)); li.append(d);
+      });
+      const w2 = el(`<div class="g2" style="margin-top:18px"><div class="tj">${concepto(`<p>Hay dos varas. El <b>costo neto</b> es lo que DESAB paga de verdad, porque los proveedores financian barato; el <b>WACC de mercado</b> es lo que costaría si ese crédito se cortara. El plan supera el costo neto con holgura; el WACC de mercado es la meta de largo plazo y la razón para no depender de un solo proveedor.</p>`,
+        `EVA &gt; 0 ⇔ ROIC &gt; costo neto = WACC − subsidio de proveedores ÷ capital`,
+        `Con el plan: ROIC ${P(cc.roic)} contra costo neto ${P(cc.costo_neto)} (${pp(cc.roic - cc.costo_neto)}) y WACC de mercado ${P(Z.wacc)}. El capital baja de ${M(Z.K)} a ${M(cc.K)}.`)}
+        <div class="acc">${irApp("camino-wacc", "Camino al WACC en la plataforma")}${irApp("causas", "Causas y soluciones")}</div></div>
+        <div class="tj"><h3>ROIC contra las dos varas</h3><div class="graf"></div></div></div>`); r.append(w2);
+      const cats = ["Hoy", "Con las palancas", "Con el plan (y crecer)"], ro = [Z.nopat_rep / Z.K, dz.roic, cc.roic], cn = [Z.costo_neto, dz.costo_neto, cc.costo_neto];
+      graf(w2.querySelector(".graf"), { tooltip: { valueFormatter: v => P(v) }, xAxis: { type: "category", data: cats }, yAxis: { type: "value", axisLabel: { formatter: v => nf(v * 100, 0) + " %" } },
+        series: [{ name: "ROIC", type: "bar", barMaxWidth: 60, data: ro.map((v, i) => ({ value: v, itemStyle: { color: v >= cn[i] ? c.pos : c.neg, borderRadius: 5 } })), label: { show: true, position: "top", formatter: q => P(q.value), fontWeight: 700 } },
+          { name: "Costo neto del capital", type: "line", data: cn, lineStyle: { color: c.s8, width: 3 }, itemStyle: { color: c.s8 }, symbolSize: 9 },
+          { name: "WACC de mercado", type: "line", data: cats.map(() => Z.wacc), lineStyle: { color: c.mut, type: "dashed", width: 2 }, itemStyle: { color: c.mut }, symbol: "none" }] });
+    }).catch(err => { h.remove(); r.append(el(`<div class="aviso">El camino no respondió (${esc(err.message)}).</div>`)); });
+  });
+
+  L(4, "eva-cero", "La facturación de EVA cero", r => {
+    const h = espera(r, "Calculando el EVA según la facturación…");
+    CAM().then(Z => {
+      h.remove();
+      const c = C(), U_ = Z.unit, E_ = Z.estructuras, S_ = Z.escenarios, hoy = E_[0], fin = E_[2];
+      r.append(el(`<div>${lam("4 · El plan · Facturación y EVA", "Vender más no alcanza: primero hay que cambiar lo que deja cada dólar", `Hoy cada dólar más de insumos deja ${nf(hoy.pendiente * 100, 1)} centavos de EVA y la estructura fija resta ${M(-hoy.fijo, 1)}: el EVA cero pide vender <b>${M(hoy.v0, 0)}</b> de insumos (hoy ${M(U_.ventas_insumos, 0)}, ${pp(hoy.v0 / U_.ventas_insumos - 1, 0).replace("pp", "%")}) sin sumar un peso de estructura. Con las palancas, el EVA cero baja a <b>${M(fin.v0, 0)}</b>: con la venta de hoy, o incluso menos, ya se crea valor.`)}</div>`));
+      const dz = U_.desglose;
+      const w = el(`<div class="g2"><div class="tj">${concepto(`<p>El EVA de la empresa es una recta contra la venta de insumos: la <b>pendiente</b> es lo que deja cada dólar vendido (margen, menos el costo del capital que ese dólar inmoviliza en deudores y stock, más el crédito barato de los proveedores) y la <b>ordenada</b> es lo fijo (estructura, bienes de uso y Granos). Donde la recta cruza el cero está la facturación de EVA cero.</p>`,
+        `EVA = pendiente × venta de insumos + fijo &nbsp;·&nbsp; venta de EVA cero = − fijo ÷ pendiente`,
+        `Por dólar, hoy: margen después de impuestos ${nf(dz["margen después de impuestos"] * 100, 1)} ¢ − capital ${nf(-dz["cargo por el capital que inmoviliza"] * 100, 1)} ¢ + subsidio ${nf(dz["subsidio de proveedores"] * 100, 1)} ¢ = <b>${nf(hoy.pendiente * 100, 1)} ¢</b>. El capital se come ${P(-dz["cargo por el capital que inmoviliza"] / dz["margen después de impuestos"], 0)} del margen: por eso la primera palanca es el capital.`)}
+        <div class="acc">${irApp("camino-wacc", "Camino al WACC")}${irApp("punto-equilibrio", "Punto de equilibrio")}</div></div>
+        <div class="tj"><h3>EVA según la venta de insumos · millones de USD</h3><div class="t2">Cada recta es una estructura del negocio. El punto marca dónde cruza el cero; la línea vertical, la venta de hoy.</div><div class="graf alto"></div></div></div>`); r.append(w);
+      const cols = [c.neg, c.s4, c.pos];
+      graf(w.querySelector(".graf"), { tooltip: { trigger: "axis", formatter: qs => `<b>Venta de insumos ${M(qs[0].data[0], 0)}</b>` + qs.map(q => fila(q.seriesName, q.color, M(q.data[1], 2))).join("") },
+        xAxis: { type: "value", min: 40, max: 220, name: "venta de insumos (M USD)", nameLocation: "middle", nameGap: 28 }, yAxis: { type: "value", name: "EVA", min: -10, max: 6 },
+        series: E_.map((e, i) => ({ name: e.t, type: "line", symbol: "none", data: e.curva, lineStyle: { width: 3, color: cols[i] }, itemStyle: { color: cols[i] },
+          markPoint: e.v0 && e.v0 < 220 ? { symbol: "circle", symbolSize: 14, data: [{ coord: [e.v0, 0], value: M(e.v0, 0) }], label: { show: true, position: "top", formatter: "EVA 0: " + M(e.v0, 0), color: cols[i], fontWeight: 700 }, itemStyle: { color: cols[i] } } : undefined,
+          markLine: i === 0 ? { silent: true, symbol: "none", data: [{ xAxis: U_.ventas_insumos, label: { formatter: "hoy " + M(U_.ventas_insumos, 0), color: c.text } }, { yAxis: 0, label: { show: false } }], lineStyle: { color: c.mut, type: "dashed" } } : undefined })) });
+      const w2 = el(`<div class="g2" style="margin-top:18px"><div class="tj"><h3>Vender menos y ganar más</h3><div class="t2">Venta total y EVA en cada escenario. Depurar saca venta que hoy resta valor: pedidos chicos, clientes que sólo restan, las tres plazas cerradas con 80 % de retención y Granos a la mitad.</div><div class="graf"></div></div>
+        <div class="tj"><h3>Por qué pasa cada cosa</h3><ul style="line-height:1.55;margin:6px 0 0 18px">
+          <li><b>Más venta hoy no sirve:</b> cada dólar deja ${nf(hoy.pendiente * 100, 1)} ¢ pero arrastra ${nf(Z.unit.k * 100, 0)} ¢ de capital. Para cubrir ${M(-hoy.fijo, 1)} de fijos haría falta ${M(hoy.v0, 0)} de insumos, y la estructura no se quedaría quieta.</li>
+          <li><b>Con el capital a 70 y 30 días</b> cada dólar deja ${nf(E_[1].pendiente * 100, 1)} ¢ y el EVA cero baja a ${M(E_[1].v0, 0)}.</li>
+          <li><b>Con todas las palancas</b> deja ${nf(fin.pendiente * 100, 1)} ¢ y el EVA cero queda en ${M(fin.v0, 0)}, por debajo de la venta de hoy.</li>
+          <li><b>Depurar</b> baja la venta a ${M(S_[2].ventas, 0)} pero sube el EVA a ${M(S_[2].eva, 2)}: lo que se deja de vender tenía EVA negativo.</li>
+          <li><b>Recién entonces crecer crea valor:</b> ${M(S_[3].ventas, 0)} de venta con la estructura en dólares del EJ${String(Z.ej).slice(2)} da ${M(S_[3].eva, 2)}.</li></ul></div></div>`); r.append(w2);
+      graf(w2.querySelector(".graf"), { legend: false, grid: { left: 60, right: 30, bottom: 46 }, tooltip: { trigger: "item", formatter: q => { const s = S_[q.dataIndex]; return `<b>${esc(s.t)}</b>${fila("Venta total", c.t2, M(s.ventas, 1))}${fila("EVA", s.eva >= 0 ? c.pos : c.neg, M(s.eva, 2))}${s.roic != null ? fila("ROIC", c.t2, P(s.roic)) : ""}`; } },
+        xAxis: { type: "value", name: "venta total (M USD)", nameLocation: "middle", nameGap: 28, min: v => Math.floor(v.min / 10) * 10 - 5, max: v => Math.ceil(v.max / 10) * 10 + 5 }, yAxis: { type: "value", name: "EVA" },
+        series: [{ type: "scatter", symbolSize: 26, data: S_.map(s => [s.ventas, s.eva]), itemStyle: { color: q => S_[q.dataIndex].eva >= 0 ? c.pos : c.neg, borderColor: c.sur, borderWidth: 2 },
+          label: { show: true, position: "right", formatter: q => S_[q.dataIndex].t, fontSize: 11.5, color: c.text, width: 170, overflow: "break" }, markLine: { silent: true, symbol: "none", data: [{ yAxis: 0 }], lineStyle: { color: c.mut, type: "dashed" }, label: { show: false } } }] });
+    }).catch(err => { h.remove(); r.append(el(`<div class="aviso">El camino no respondió (${esc(err.message)}).</div>`)); });
+  });
+
+  L(4, "hoja-de-ruta", "La hoja de ruta: presupuesto y caja", r => {
+    const h = espera(r, "Armando la hoja de ruta…");
+    CAM().then(Z => {
+      h.remove();
+      const c = C(), T_ = Z.trayectoria, P_ = Z.palancas, cc = Z.despues.con_crecer;
+      const caja12 = T_.slice(0, 13).reduce((a, t) => a + t.caja_capital, 0);
+      r.append(el(`<div>${lam("4 · El plan · Hoja de ruta", `El EVA pasa a positivo en ${Z.cruce ? mesL(Z.cruce) : "–"} si el presupuesto lo marca mes a mes`, `Cada palanca entra en el presupuesto con su responsable y su mes. Bajar el capital libera ${M(caja12, 1)} de caja en el primer año: con eso se cancela la deuda bancaria y se deja de depender del plazo de un solo proveedor.`)}</div>`));
+      const w = el(`<div class="tj"><h3>Calendario de las palancas</h3><div class="t2">Barra clara: rampa hasta el efecto pleno. Los meses son supuestos de implementación para acordar con cada responsable. Tocá una palanca para abrirla.</div><div class="graf" style="height:${80 + P_.length * 34}px"></div></div>`); r.append(w);
+      const m0 = T_[0].mes, idx = ym => (int(ym.slice(0, 4)) - int(m0.slice(0, 4))) * 12 + int(ym.slice(5)) - int(m0.slice(5));
+      function int(s) { return parseInt(s, 10); }
+      const it = P_.slice().reverse();
+      graf(w.querySelector(".graf"), { legend: false, grid: { left: 10, right: 30, top: 10, bottom: 30, containLabel: true }, tooltip: { trigger: "item", formatter: q => { const p = it[q.dataIndex]; return `<b>${esc(p.t)}</b><br>Desde ${mesL(p.inicio)}, pleno en ${p.rampa} meses<br>${esc(p.responsable)}<br>EVA ${M(p.eva[1], 2)} por año`; } },
+        xAxis: { type: "value", min: 0, max: T_.length - 1, interval: 3, axisLabel: { formatter: v => T_[v] ? mesL(T_[v].mes) : "" } }, yAxis: { type: "category", data: it.map(p => p.t.length > 46 ? p.t.slice(0, 45) + "…" : p.t), axisLabel: { fontSize: 11.5 } },
+        series: [{ type: "bar", stack: "g", data: it.map(p => Math.max(0, idx(p.inicio))), itemStyle: { color: "transparent" }, silent: true, tooltip: { show: false } },
+          { type: "bar", stack: "g", barMaxWidth: 20, data: it.map(p => ({ value: p.rampa, itemStyle: { color: palCol(p.id), opacity: .45, borderRadius: [4, 0, 0, 4] } })) },
+          { type: "bar", stack: "g", barMaxWidth: 20, data: it.map(p => ({ value: Math.max(0, T_.length - 1 - idx(p.inicio) - p.rampa), itemStyle: { color: palCol(p.id), borderRadius: [0, 4, 4, 0] } })),
+            markLine: Z.cruce ? { silent: true, symbol: "none", data: [{ xAxis: idx(Z.cruce) }], lineStyle: { color: c.pos, width: 2, type: "dashed" }, label: { formatter: "EVA > 0", color: c.pos, fontWeight: 700 } } : undefined }] })
+        .on("click", q => abrirDrill(nivelPalanca(Z, it[q.dataIndex])));
+      const w2 = el(`<div class="g2" style="margin-top:18px"><div class="tj"><h3>ROIC anualizado contra el costo del capital</h3><div class="t2">Mes a mes, con cada palanca en su rampa.</div><div class="graf"></div></div>
+        <div class="tj"><h3>Caja que libera el plan · millones de USD acumulados</h3><div class="t2">Capital de trabajo que se libera (cobro y stock) más la mejora del resultado.</div><div class="graf"></div></div></div>`); r.append(w2);
+      const [ga, gb] = w2.querySelectorAll(".graf"), xs = T_.map(t => mesL(t.mes));
+      graf(ga, { tooltip: { valueFormatter: v => P(v) }, xAxis: { type: "category", data: xs }, yAxis: { type: "value", axisLabel: { formatter: v => nf(v * 100, 0) + " %" } },
+        series: [{ name: "ROIC", type: "line", data: T_.map(t => t.roic), lineStyle: { width: 3.5, color: c.s1 }, itemStyle: { color: c.s1 }, symbol: "none", areaStyle: { opacity: .08 } },
+          { name: "Costo neto", type: "line", data: T_.map(t => t.costo_neto), lineStyle: { width: 2.5, color: c.s8 }, itemStyle: { color: c.s8 }, symbol: "none" },
+          { name: "WACC de mercado", type: "line", data: T_.map(t => t.wacc), lineStyle: { width: 2, type: "dashed", color: c.mut }, itemStyle: { color: c.mut }, symbol: "none" }] });
+      graf(gb, { tooltip: { valueFormatter: v => M(v, 2) }, xAxis: { type: "category", data: xs }, yAxis: { type: "value" },
+        series: [{ name: "Capital liberado", type: "bar", stack: "c", data: T_.map(t => t.caja_capital), itemStyle: { color: c.s1 } }, { name: "Mejora del resultado", type: "bar", stack: "c", data: T_.map(t => t.caja_resultado), itemStyle: { color: c.pos } },
+          { name: "Acumulado", type: "line", data: T_.map(t => t.caja_acum), lineStyle: { width: 3, color: c.text }, itemStyle: { color: c.text }, symbol: "none" }] });
+      const w3 = el(`<div class="g2" style="margin-top:18px"><div class="tj"><h3>Lo que el presupuesto tiene que marcar</h3><table class="t"><thead><tr><th></th><th class="n">EJ${String(Z.ej).slice(2)}</th><th class="n">Con el plan</th></tr></thead><tbody>${Z.presupuesto.map(f => {
+          const fm = v => f.u === "%" ? P(v) : f.u === "días" ? nf(v, 0) + " días" : M(v, 1); return `<tr><td>${esc(f.n)}</td><td class="n">${fm(f.hoy)}</td><td class="n"><b>${fm(f.plan)}</b></td></tr>`; }).join("")}</tbody></table>
+        <div class="acc" style="margin-top:10px">${irApp("ppto-org", "Presupuesto por organigrama")}${irApp("teso-planificador", "Planificador de caja")}${irApp("camino-wacc", "Camino al WACC")}</div></div>
+        <div class="tj"><h3>Dónde entra cada palanca en el presupuesto</h3>${P_.map((p, i) => `<div style="display:grid;grid-template-columns:26px 1fr;gap:8px;border-bottom:1px solid var(--line);padding:7px 0"><div style="width:22px;height:22px;border-radius:50%;background:${palCol(p.id)};color:#fff;display:grid;place-items:center;font-size:12px;font-weight:750">${i + 1}</div><div><b>${esc(p.presupuesto)}</b><div class="mut" style="font-size:12px">${esc(p.t)} · ${esc(p.responsable)}</div></div></div>`).join("")}
+        <p class="mut" style="margin-top:8px;font-size:12px">${esc(Z.supuestos.texto)}</p></div></div>`); r.append(w3);
+    }).catch(err => { h.remove(); r.append(el(`<div class="aviso">El camino no respondió (${esc(err.message)}).</div>`)); });
+  });
 
   L(4, "presupuesto", "El presupuesto por organigrama", r => {
     const A = D.ppto;
