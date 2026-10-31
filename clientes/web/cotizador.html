@@ -162,7 +162,7 @@ dialog::backdrop{background:rgba(20,30,45,.35)}
    <label class="campo" data-solo="cheque"><span>El cheque</span><select id="qDesc"><option value="no">Se endosa a un proveedor</option><option value="dep">Se deposita al vencimiento</option><option value="si">Se descuenta en banco</option></select></label>
    <label class="campo" data-solo="canje"><span>Grano</span><select id="qGrano"></select></label>
    <label class="campo" data-solo="canje"><span>Entrega del grano</span><input id="qFechaG" type="date"></label>
-   <label class="campo" data-solo="canje"><span>Precio del grano USD/t</span><input class="num" id="qPrecioG" type="number" step="0.5"></label>
+   <label class="campo" data-solo="canje"><span>Futuro del mes de entrega USD/t</span><input class="num" id="qPrecioG" type="number" step="0.5"></label>
    <label class="campo" data-solo="canje"><span>Fijación</span><select id="qFija"><option value="kilos">Kilos fijos hoy + cobertura</option><option value="fijar">Precio a fijar</option></select></label>
    <label class="campo"><span>Entrega</span><select id="qLog"><option value="retira">Retira el productor</option><option value="desab">Flete DESAB incluido</option><option value="aparte">Flete DESAB cobrado aparte</option></select></label>
    <label class="campo"><span>Costo fijo</span><select id="qFijoM"><option value="auto">Según cobertura del mes</option><option value="falta">Lo que falta cubrir</option><option value="prorrateo">Prorrateo</option><option value="marginal">Marginal</option></select></label>
@@ -474,7 +474,7 @@ function agregar(art,q){const m=ST.mcMap[+art];if(m&&m.rub===5){alert("Los combu
 /* ============ carga de datos ============ */
 async function cargarBase(){const tareas=[
   api("/api/v/parametros").then(r=>{if(r.parametros)P=Object.assign({},PDEF,r.parametros,{ich:PDEF.ich,ichRec:PDEF.ichRec,percNoRec:PDEF.percNoRec,fijoPedido:PDEF.fijoPedido,vtaEstMes:null,usarRappel:true});P.lgd=.4;P.lgdPrecio=.23;W=wacc()}).catch(()=>{}),
-  api("/api/v/mercado").then(r=>{if(r.tc>0){P.tc=r.tc;P.tcFecha=r.tc_fecha}(r.pizarra||[]).forEach(x=>ST.grano[x.grano]={usd:x.usd,f:x.f});llenarGranos()}).catch(()=>llenarGranos()),
+  api("/api/v/mercado").then(r=>{if(r.tc>0){P.tc=r.tc;P.tcFecha=r.tc_fecha}(r.pizarra||[]).forEach(x=>ST.grano[x.grano]={usd:x.usd,f:x.f});ST.fut=r.futuros||null;llenarGranos()}).catch(()=>llenarGranos()),
   api("/api/analisis/estructura").catch(()=>api("/api/analisis/estructura")).then(r=>ST.est=r).catch(()=>{}),
   api("/api/analisis/proveedores").then(r=>{ST.prov=Object.fromEntries((r.proveedores||[]).map(x=>[x.prov,x]))}).catch(()=>{})];
  pintarMC(true);
@@ -485,8 +485,14 @@ function pintarMC(c){const el=$("qMC");if(c){el.innerHTML=`<span class="spin">Le
  if(ST.mcErr){el.innerHTML=`<span class="neg">Maestro de costos no disponible: ${esc(ST.mcErr)}</span>`;return}
  if(ST.mc){const A=ST.mc.articulos||[];el.textContent=`Costos de ${nf(A.length)} artículos al ${String(ST.mc.generado||"").replace("T"," ").slice(0,16)} · lista de costos ${ST.mc.lista?"«"+ST.mc.lista.d+"»":"no encontrada"} · TC ${nf(P.tc,2)} · WACC ${pc(W.w,2)}`}}
 function llenarGranos(){const gs=Object.keys(ST.grano).length?Object.keys(ST.grano):Object.keys(P.vol);$("qGrano").innerHTML=gs.map(g=>`<option ${normTxt(g)==="soja"?"selected":""}>${esc(g)}</option>`).join("");fijarGrano()}
-function fijarGrano(){const g=$("qGrano").value,info=ST.grano[g];if(info)$("qPrecioG").value=info.usd;const y=hoy.getFullYear(),mm=hoy.getMonth()+1;
- const mes={soja:5,maiz:5,sorgo:5,girasol:3,trigo:12}[normTxt(g)]||5;const yy=(mes>mm||(mes===mm&&hoy.getDate()<15))?y:y+1;$("qFechaG").value=`${yy}-${String(mes).padStart(2,"0")}-15`}
+function fijarGrano(){const g=$("qGrano").value;const y=hoy.getFullYear(),mm=hoy.getMonth()+1;
+ const mes={soja:5,maiz:5,sorgo:5,girasol:3,trigo:12}[normTxt(g)]||5;const yy=(mes>mm||(mes===mm&&hoy.getDate()<15))?y:y+1;$("qFechaG").value=`${yy}-${String(mes).padStart(2,"0")}-15`;precioGrano()}
+// Regla del instructivo (22/10/2026): el canje se valúa al futuro de A3 del mes de entrega, no a la pizarra del día.
+// Mismo criterio que la plataforma (granos.mercado.futuro_para): ese mes si cotiza, si no el siguiente; entrega vencida → disponible.
+function futuroPara(g,fe){const C=ST.fut&&ST.fut.curvas||{},k=Object.keys(C).find(x=>normTxt(x)===normTxt(g)),c=k?C[k]:[];if(!c.length)return null;
+ const ym=String(fe||"").slice(0,7),fu=c.filter(f=>f.ym);if(!ym||ym<=hoyISO.slice(0,7))return c.find(f=>!f.ym)||fu[0]||null;return fu.find(f=>f.ym>=ym)||fu[fu.length-1]||null}
+function precioGrano(){const g=$("qGrano").value,f=futuroPara(g,$("qFechaG").value),piz=ST.grano[g]||ST.grano[Object.keys(ST.grano).find(k=>normTxt(k)===normTxt(g))];
+ if(f){$("qPrecioG").value=f.ajuste;ST.gSrc={simbolo:f.simbolo,fecha:ST.fut.fecha,piz:piz?piz.usd:null}}else{if(piz)$("qPrecioG").value=piz.usd;ST.gSrc={simbolo:null,fecha:piz?piz.f:null,piz:piz?piz.usd:null}}}
 
 async function cargarCartera(fresco){const vid=ST.vid;if(!vid){$("tCart").querySelector("tbody").innerHTML=`<tr><td class="l">Elegí un vendedor arriba a la derecha.</td></tr>`;$("cKpis").innerHTML="";return}
  $("cInfo").innerHTML=`<span class="spin">Leyendo la cartera del sistema (la primera vez tarda unos 20 segundos)</span>`;
@@ -579,7 +585,7 @@ $("bRec").onclick=()=>{ST.lineas.forEach(L=>L.precio=null);pintarCot()};
 $("bObj").onclick=()=>{const M=modalidad();ST.lineas.forEach(L=>{L.precio=r2(comps(L,M).pObj)});pintarCot()};
 
 /* ============ condiciones ============ */
-["qMod","qDias","qDesc","qGrano","qFechaG","qPrecioG","qFija","qLog","qFijoM","qEva"].forEach(id=>$(id).addEventListener("change",()=>{if(id==="qGrano")fijarGrano();if(id!=="qLog"&&id!=="qEva")ST.codigo=null;pintarCot()}));
+["qMod","qDias","qDesc","qGrano","qFechaG","qPrecioG","qFija","qLog","qFijoM","qEva"].forEach(id=>$(id).addEventListener("change",()=>{if(id==="qGrano")fijarGrano();if(id==="qFechaG")precioGrano();if(id!=="qLog"&&id!=="qEva")ST.codigo=null;pintarCot()}));
 ["kNom","kPlazo","kMon","kIva","kGanar"].forEach(id=>$(id).addEventListener("change",()=>{ST.comp={nom:$("kNom").value,plazo:N($("kPlazo").value),mon:$("kMon").value,iva:$("kIva").value==="1",ganar:N($("kGanar").value)/100};
  if(id==="kGanar")ST.cfg={...ST.cfg,ganar_por:N($("kGanar").value)};pintarCot()}));
 
@@ -638,10 +644,16 @@ function controles(Ls,R,M){const c=M.cli,bloq=[],aprob=[],avisos=[];const tot=Ls
  if(ST.pend&&ST.pend.some(x=>x.facturado))avisos.push("El cliente tiene mercadería facturada sin retirar (ver abajo).");
  Ls.forEach((L,i)=>{if(L.alertas&&L.alertas.length)avisos.push(`${L.des}: ${L.alertas[0]}.`)});
  return{bloq,aprob,avisos,tot}}
+// Quintales = total con el recargo hasta la entrega ÷ (futuro × (1 − descuentos al productor)); 4,7 % = comisión 0,8 % + deducciones de calidad 3,9 %
+// medidas en 7.361 certificados de canje EJ25–26. Flete y almacenaje no se le descuentan al productor: los absorbe DESAB y van en el precio (P.acopio).
+function canjeQ(tot,c){const de=P.deducCanje??.047,t=tot/(c.precioG*(1-de));return{t,qq:t*10,de}}
+function canjeKpi(tot,c){const q=canjeQ(tot,c),s=ST.gSrc||{};
+ const src=s.simbolo?`futuro ${esc(s.simbolo)} ${usd(c.precioG,2)}/t (A3 ${esc(s.fecha||"")})${s.piz?` · pizarra hoy ${usd(s.piz,2)}`:""}`:`${usd(c.precioG,2)}/t <b class="neg">sin futuro de A3: precio disponible</b>`;
+ return["Quintales a pactar",nf(q.qq,1)+" qq",`${nf(q.t,2)} t de ${esc(c.grano)} · ${src} · neto de comisión y deducciones ${pc(q.de,1)} · Granos vende el futuro por esos kilos al firmar`]}
 function resumen(Ls,R,M){const{bloq,aprob,avisos,tot}=controles(Ls,R,M);const piso=Ls.reduce((a,L,i)=>a+R[i].piso*N(L.q),0),obj=Ls.reduce((a,L,i)=>a+R[i].obj*N(L.q),0),eva=R.reduce((a,r)=>a+r.eva,0);
  const adm=ST.rol==="admin";
  return`<div class="kpis">${[["Total cotizado",usd(tot),`${MODN[M.mod]}${M.d?" · "+nf(M.d)+" días":""} · sin IVA`],["Piso del pedido",usd(piso),"por debajo se pierde plata",""],["Margen para negociar",usd(tot-piso),pc(tot?1-piso/tot:0,1)+" del total",tot<piso?"neg":"pos"],
-  ["EVA de la operación",usd(eva),`objetivo ${usd(obj)}`,eva<0?"neg":"pos"],...(M.mod==="canje"&&M.c.precioG>0?[["Equivale a",nf(tot/M.c.precioG,2)+" t",`de ${esc(M.c.grano)} a ${usd(M.c.precioG,2)}/t`]]:[])]
+  ["EVA de la operación",usd(eva),`objetivo ${usd(obj)}`,eva<0?"neg":"pos"],...(M.mod==="canje"&&M.c.precioG>0?[canjeKpi(tot,M.c)]:[])]
   .map(([t,v,s,c])=>`<div class="kpi"><div class="eyebrow">${t}</div><b class="${c||""}">${v}</b><small>${s}</small></div>`).join("")}</div>
  ${bloq.map(b=>`<div class="nota alerta" style="margin-top:8px">${esc(b)}</div>`).join("")}${aprob.length?`<div class="nota" style="margin-top:8px;border-left-color:var(--ambar)"><b>Requiere aprobación de Créditos:</b> ${aprob.map(esc).join(" ")} El presupuesto se puede emitir, pero sale marcado y la venta no se factura sin esa aprobación.</div>`:""}${avisos.length?`<details style="margin-top:6px"${avisos.length<=2?" open":""}><summary class="muted" style="font-size:13px;cursor:pointer">${nf(avisos.length)} ${avisos.length>1?"observaciones":"observación"}</summary>${avisos.map(b=>`<div class="nota" style="margin-top:6px">${esc(b)}</div>`).join("")}</details>`:""}
  <div class="fila" style="margin-top:10px"><button class="btn" id="bEmitir" ${bloq.length&&!adm?"disabled":""}>Emitir presupuesto</button><button class="btn sec" id="bEmitirI" ${bloq.length&&!adm?"disabled":""}>Versión interna con pisos</button><button class="btn sec" id="bCopiar">Copiar resumen</button>
@@ -672,7 +684,8 @@ function armarDoc(){const M=modalidad(),c=cliQ();const Ls=ST.lineas;const R=Ls.m
  const neto=lin.reduce((a,l)=>a+l.q*l.precio,0),iva=lin.reduce((a,l)=>a+l.q*l.precio*l.iva,0);
  return{cliente:c.id?String(c.id):"",nombre:c.nombre||"",cuit:c.cuit||"",grado:c.grado.g,modalidad:MODN[M.mod],mod:M.mod,dias:M.d,logistica:LOGN[M.log],lineas:lin,neto,iva,total:neto+iva,
   tc:P.tc,validez:7,eva:lin.reduce((a,l)=>a+l.eva,0),piso:lin.reduce((a,l)=>a+l.piso*l.q,0),wacc:W.w,vendedor:ST.vid,vendedorNombre:ST.vendNombre,
-  competencia:ST.comp.nom||"",excepcion:bloq.length?bloq:null,aprobacion:aprob.length?aprob:null,estado:"emitido",grano:M.mod==="canje"?{grano:M.c.grano,precio:M.c.precioG,fecha:M.c.fechaG}:null}}
+  competencia:ST.comp.nom||"",excepcion:bloq.length?bloq:null,aprobacion:aprob.length?aprob:null,estado:"emitido",grano:M.mod==="canje"?{grano:M.c.grano,precio:M.c.precioG,fecha:M.c.fechaG,simbolo:(ST.gSrc||{}).simbolo||null,
+  qq:M.c.precioG>0?canjeQ(Ls.reduce((a,L,i)=>a+R[i].pOf*N(L.q),0),M.c).qq:null,deduc:P.deducCanje??.047}:null}}
 async function emitir(interno){if(!ST.lineas.length)return;const d=armarDoc();
  if(d.excepcion){if(ST.rol!=="admin")return;const mot=prompt("Este presupuesto no cumple las reglas:\n\n"+d.excepcion.join("\n")+"\n\nEscribí el motivo de la excepción para emitirlo igual:");if(!mot)return;d.motivoExcepcion=mot}
  try{const r=await api("/api/presupuesto",jbody({...d,codigo:ST.codigo}));ST.codigo=r.codigo;d.codigo=r.codigo}catch(e){alert("No se pudo registrar el presupuesto: "+e.message);return}
@@ -691,7 +704,7 @@ function imprimir(d,interno){let ov=$("impresion");if(!ov){ov=document.createEle
  <div class="cab"><div><div class="mono" style="font-size:11px;letter-spacing:.12em;color:#9A6E3A">DESAB S.A. · INSUMOS AGROPECUARIOS</div><h1>Presupuesto${interno?" · uso interno":""}</h1></div>
  <div style="text-align:right"><div class="mono" style="font-size:18px;color:#14463A">${esc(d.codigo)}</div><div style="font-size:13px">Fecha ${fd(f)} · válido hasta ${fd(venc)}</div>${d.vendedorNombre||d.vendedor?`<div style="font-size:12.5px">Vendedor: ${esc(d.vendedorNombre||"N.º "+d.vendedor)}</div>`:""}</div></div>
  <table><tr><td class="l" style="border:0"><b>Cliente:</b> ${esc(d.nombre||"—")} ${d.cliente?`(${esc(d.cliente)})`:""}<br><b>CUIT:</b> ${esc(d.cuit||"—")}</td>
- <td class="l" style="border:0"><b>Forma de pago:</b> ${esc(d.modalidad)}${d.dias?` a ${nf(d.dias)} días`:""}${d.grano?`<br><b>Canje:</b> ${esc(d.grano.grano)} a ${usd(d.grano.precio,2)}/t, entrega ${esc(d.grano.fecha)}`:""}<br><b>Entrega:</b> ${esc(d.logistica)}</td></tr></table>
+ <td class="l" style="border:0"><b>Forma de pago:</b> ${esc(d.modalidad)}${d.dias?` a ${nf(d.dias)} días`:""}${d.grano?`<br><b>Canje:</b> ${d.grano.qq?`${nf(d.grano.qq,1)} qq de `:""}${esc(d.grano.grano)} a ${usd(d.grano.precio,2)}/t${d.grano.simbolo?` (futuro ${esc(d.grano.simbolo)})`:""}, neto de comisión y deducciones ${pc(d.grano.deduc??.047,1)}, entrega ${esc(d.grano.fecha)}`:""}<br><b>Entrega:</b> ${esc(d.logistica)}</td></tr></table>
  <table><thead><tr><th class="l">Código</th><th class="l">Producto</th><th>Cantidad</th><th>Precio unit. USD</th><th>IVA</th><th>Subtotal USD</th>${interno?"<th>Piso</th><th>EVA</th>":""}</tr></thead><tbody>
  ${d.lineas.map(l=>`<tr><td class="l mono">${l.art}</td><td class="l">${esc(l.des)}</td><td>${nf(l.q,2)} ${esc(l.med)}</td><td>${nf(l.precio,2)}</td><td>${pc(l.iva,1)}</td><td>${nf(l.q*l.precio,2)}</td>${interno?`<td>${nf(l.piso,2)}</td><td>${nf(l.eva,0)}</td>`:""}</tr>`).join("")}
  <tr><td></td><td class="l"><b>Neto</b></td><td></td><td></td><td></td><td><b>${nf(d.neto,2)}</b></td>${interno?"<td></td><td></td>":""}</tr>

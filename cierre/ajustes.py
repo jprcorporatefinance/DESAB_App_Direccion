@@ -1,7 +1,7 @@
 """Cierre contable · ajustes de cierre: se proponen, se aprueban y quedan registrados (quién, cuándo y por qué).
 
 Cada ajuste mueve un importe en moneda de cierre de un rubro o línea (debe) a otro (haber): por ejemplo, la previsión para
-deudores incobrables (debe «Gastos de comercialización», haber «Créditos por ventas») o el impuesto a las ganancias del
+deudores incobrables (debe «Gastos de comercialización», haber «Cuentas por cobrar a clientes en moneda») o el impuesto a las ganancias del
 ejercicio. Sólo los aprobados entran en los estados; los propuestos y los rechazados quedan en el historial.
 """
 from __future__ import annotations
@@ -34,7 +34,8 @@ def aprobados(ej: int) -> list[dict]:
 
 def proponer(ej: int, concepto: str, debe: str, haber: str, importe: float, nota: str, quien: str) -> dict:
     from . import rubros as RB
-    validos = {x[0] for x in RB.ESP} | set(RB.ER)
+    validos = {x[0] for x in RB.ESP} | (set(RB.ER) - set(RB.SUBTOTALES))
+    debe, haber = RB.actual(debe), RB.actual(haber)
     if debe not in validos or haber not in validos or debe == haber:
         raise ValueError("Elegí un rubro o línea del estado para el debe y otro para el haber")
     if not importe or importe <= 0:

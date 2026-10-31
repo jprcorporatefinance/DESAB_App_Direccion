@@ -11,14 +11,22 @@
   const fila = (...c) => { const d = el(`<div class="fila f${c.length}"></div>`); c.forEach(x => d.append(x)); return d; };
   const aviso = (t, c = "info") => el(`<div class="aviso ${c}">${t}</div>`);
   const tip = (t, d, fo) => `<span class="tipi" data-tip-t="${esc(t)}" data-tip="${esc(d)}" data-tip-f="${esc(fo || "")}">${esc(t)}</span>`;
-  const ER = ["Ventas netas", "Costo de ventas", "Resultado bruto", "Gastos de comercialización", "Gastos de administración", "Otros ingresos y egresos",
-    "Resultados financieros y por tenencia", "Resultado antes de impuestos", "Impuesto a las ganancias", "Resultado del ejercicio"];
-  const ESP = [["AC", "Activo corriente", ["Caja y bancos", "Inversiones", "Créditos por ventas", "Otros créditos", "Bienes de cambio"]],
-    ["ANC", "Activo no corriente", ["Otros créditos no corrientes", "Inversiones no corrientes", "Bienes de uso", "Activos intangibles"]],
-    ["PC", "Pasivo corriente", ["Deudas comerciales", "Préstamos", "Remuneraciones y cargas sociales", "Cargas fiscales", "Otras deudas"]],
-    ["PNC", "Pasivo no corriente", ["Préstamos no corrientes", "Otras deudas no corrientes"]],
-    ["PN", "Patrimonio neto", ["Capital suscripto", "Ajuste de capital", "Reserva legal", "Otras reservas", "Resultados no asignados", "Resultado del ejercicio"]]];
-  const TOT = l => /^(Resultado bruto|Resultado antes|Resultado del ejercicio)/.test(l);
+  // rubros y líneas con los nombres y el orden de los estados contables de DESAB (RT 54); deben coincidir con cierre/rubros.py
+  const RFT = "Resultados financieros y por tenencia (incluido el RECPAM)";
+  const ER = ["Ventas netas de bienes y servicios", "Costo de bienes vendidos y servicios prestados", "Comisiones por operaciones de cuenta y orden",
+    "Resultado bruto de ventas y servicios", "Otros resultados por ventas de bienes y servicios", "Ganancia bruta",
+    "Gastos de comercialización", "Gastos de administración", "Gastos de logística",
+    "Resultado por participaciones en subsidiarias, asociadas y negocios conjuntos", RFT, "Otros ingresos y egresos",
+    "Resultado antes de impuestos", "Impuesto a las ganancias", "Resultado del ejercicio"];
+  const ESP = [["AC", "Activo corriente", ["Caja y bancos", "Inversiones financieras", "Cuentas por cobrar a clientes en moneda", "Créditos impositivos",
+      "Otras cuentas por cobrar en moneda", "Bienes de cambio"]],
+    ["ANC", "Activo no corriente", ["Bienes de uso", "Activos intangibles", "Participaciones en subsidiarias, asociadas y negocios conjuntos",
+      "Otras cuentas por cobrar no corrientes"]],
+    ["PC", "Pasivo corriente", ["Proveedores de bienes y servicios", "Préstamos y otros pasivos financieros", "Deudas fiscales",
+      "Deudas laborales y previsionales", "Otras deudas"]],
+    ["PNC", "Pasivo no corriente", ["Préstamos y otros pasivos financieros no corrientes", "Deudas fiscales no corrientes", "Otras deudas no corrientes"]],
+    ["PN", "Patrimonio neto", ["Capital suscripto", "Ajuste de capital", "Reserva legal", "Reserva voluntaria", "Resultados no asignados", "Resultado del ejercicio"]]];
+  const TOT = l => /^(Resultado bruto|Ganancia bruta|Resultado antes|Resultado del ejercicio)/.test(l);
   let EJS = null, EJ = null, BASE = "reexpresado";
 
   async function ejercicios() {
@@ -177,7 +185,7 @@
           const fi = Object.entries(E.financieros || {}).filter(([, v]) => v != null && Math.abs(v) > 1).map(([n, v]) => ({ n, a: v }));
           zona.append(fila(card("Estado de resultados", "Por función. El RECPAM está dentro de los resultados financieros y por tenencia.",
             tabla([{ t: "Concepto", k: "n" }, { t: "Ejercicio", k: "a", fmt: ar, signo: 1 }, { t: "Anterior", k: "b", fmt: ar, signo: 1 }], fl, { tot: r => r.tot })),
-            card("Resultados financieros y por tenencia", "Apertura (para la nota).", tabla([{ t: "Concepto", k: "n" }, { t: "Importe", k: "a", fmt: ar, signo: 1 }], fi))));
+            card(RFT, "Apertura (para la nota).", tabla([{ t: "Concepto", k: "n" }, { t: "Importe", k: "a", fmt: ar, signo: 1 }], fi))));
         } else if (p === "eepn") {
           const ee = E.eepn;
           zona.append(card("Estado de evolución del patrimonio neto", "Moneda de cierre. «Reexpresión y diferencias de medición» muestra lo que no explican los movimientos ni el resultado: si no es cero, hay que revisarlo.",
@@ -202,7 +210,7 @@
             card("Anexo · Moneda extranjera", `Cambio de cierre: ${f.N(A.tc_cierre, 2)}. Saldo contable en pesos ÷ cambio de cierre.`,
               tabla([{ t: "Rubro", k: "rubro" }, { t: "Sección", k: "seccion" }, { t: "USD", k: "usd", fmt: us }, { t: "Pesos", k: "pesos", fmt: ar }], A.moneda_extranjera))));
           zona.append(card("Anexo · Gastos por naturaleza y función (Ley 19.550, art. 64)", "La naturaleza sale del nombre de cada cuenta: revisar «Otros gastos».",
-            tabla([{ t: "Naturaleza", k: "naturaleza" }, { t: "Costo de ventas", k: "Costo de ventas", fmt: ar }, { t: "Comercialización", k: "Gastos de comercialización", fmt: ar }, { t: "Administración", k: "Gastos de administración", fmt: ar }, { t: "Total", k: "total", fmt: ar }], A.gastos)));
+            tabla([{ t: "Naturaleza", k: "naturaleza" }, { t: "Comerciales", k: "Gastos de comercialización", fmt: ar }, { t: "Administrativos", k: "Gastos de administración", fmt: ar }, { t: "Logística", k: "Gastos de logística", fmt: ar }, { t: "Total", k: "total", fmt: ar }], A.gastos)));
         } else if (p === "notas") {
           pintarNotas(zona, E);
         } else if (p === "impdif") {
@@ -312,7 +320,7 @@
     const lista = el("<div></div>");
     z.append(card("Mapeo de cuentas a rubros y líneas", "Cada cuenta con importe en el ejercicio y dónde cae en los estados. Cambiá el destino y los estados se recalculan; queda registrado quién lo cambió. «Regla» = asignación automática por código y nombre.", ctl), lista);
     const opts = r => (r.tipo === "patrimonial" ? MP.rubros : MP.lineas).map(o => `<option${o === r.destino ? " selected" : ""}>${esc(o)}</option>`).join("");
-    const subs = r => `<select class="c" data-s="${esc(r.cta)}"${r.destino === "Resultados financieros y por tenencia" ? "" : " hidden"}>${MP.subrubros.map(o => `<option${o === r.sub ? " selected" : ""}>${esc(o)}</option>`).join("")}</select>`;
+    const subs = r => `<select class="c" data-s="${esc(r.cta)}"${r.destino === RFT ? "" : " hidden"}>${MP.subrubros.map(o => `<option${o === r.sub ? " selected" : ""}>${esc(o)}</option>`).join("")}</select>`;
     const pintar = () => {
       const q = ctl.querySelector("#mp-q").value.trim().toUpperCase(), d = ctl.querySelector("#mp-d").value, m = ctl.querySelector("#mp-m").checked;
       const fl = MP.filas.filter(r => (!q || (r.cta + " " + r.nombre).toUpperCase().includes(q)) && (!d || r.destino === d) && (!m || r.manual));
@@ -331,9 +339,9 @@
       lista.querySelectorAll("select[data-c]").forEach(sel => sel.onchange = () => {
         const r = MP.filas.find(x => x.cta === sel.dataset.c), sub = lista.querySelector(`select[data-s="${CSS.escape(r.cta)}"]`);
         enviar(r.cta, r.tipo === "patrimonial" ? { esp: sel.value }
-          : { er: sel.value, sub: sel.value === "Resultados financieros y por tenencia" ? (sub ? sub.value : MP.subrubros[0]) : null });
+          : { er: sel.value, sub: sel.value === RFT ? (sub ? sub.value : MP.subrubros[0]) : null });
       });
-      lista.querySelectorAll("select[data-s]").forEach(sel => sel.onchange = () => enviar(sel.dataset.s, { er: "Resultados financieros y por tenencia", sub: sel.value }));
+      lista.querySelectorAll("select[data-s]").forEach(sel => sel.onchange = () => enviar(sel.dataset.s, { er: RFT, sub: sel.value }));
       lista.querySelectorAll("button[data-v]").forEach(b => b.onclick = () => enviar(b.dataset.v, {}));
     };
     ["#mp-q", "#mp-d", "#mp-m"].forEach(id => ctl.querySelector(id).addEventListener(id === "#mp-q" ? "input" : "change", pintar));
@@ -349,10 +357,10 @@
       <label>Importe (pesos de cierre)<input class="c" id="aj-i" type="number" min="0" step="1"></label>
       <label style="grid-column:1/4">Nota (fundamento)<input class="c" id="aj-n"></label>
       <button class="btn pri" id="aj-ok">Proponer ajuste</button></div>`);
-    const PRESETS = [["Previsión para deudores incobrables", "Gastos de comercialización", "Créditos por ventas", "Créditos vencidos de cobro dudoso, según el análisis de antigüedad y garantías"],
-      ["Impuesto a las ganancias del ejercicio", "Impuesto a las ganancias", "Cargas fiscales", "Impuesto determinado según la declaración jurada, neto de lo ya registrado"],
-      ["Honorarios a directores (art. 261)", "Gastos de administración", "Otras deudas", "Honorarios a aprobar por la asamblea, devengados en el ejercicio"],
-      ["Valor recuperable de bienes de cambio", "Costo de ventas", "Bienes de cambio", "Mercadería con valor neto de realización menor que su costo reexpresado (vencida, obsoleta o con precio menor)"],
+    const PRESETS = [["Previsión para deudores incobrables", "Gastos de comercialización", "Cuentas por cobrar a clientes en moneda", "Créditos vencidos de cobro dudoso, según el análisis de antigüedad y garantías"],
+      ["Impuesto a las ganancias del ejercicio", "Impuesto a las ganancias", "Deudas fiscales", "Impuesto determinado según la declaración jurada, neto de lo ya registrado"],
+      ["Honorarios a directores (art. 261)", "Gastos de administración", "Proveedores de bienes y servicios", "Honorarios a aprobar por la asamblea, devengados en el ejercicio"],
+      ["Valor recuperable de bienes de cambio", "Costo de bienes vendidos y servicios prestados", "Bienes de cambio", "Mercadería con valor neto de realización menor que su costo reexpresado (vencida, obsoleta o con precio menor)"],
       ["Contingencia probable", "Otros ingresos y egresos", "Otras deudas", "Juicio o reclamo probable y cuantificable (ver la nota de contingencias)"]];
     const pre = el(`<div class="fila" style="gap:6px;flex-wrap:wrap;margin-bottom:8px;grid-column:1/-1"><span class="mut">Plantillas:</span>${PRESETS.map((x, i) => `<button class="btn chico" data-p="${i}">${esc(x[0])}</button>`).join("")}</div>`);
     pre.querySelectorAll("button[data-p]").forEach(b => b.onclick = () => {

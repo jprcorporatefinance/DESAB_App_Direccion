@@ -90,7 +90,7 @@ def _historia(firma: tuple) -> list:
         g = p.get("gestion") or {}
         us = p["dolares"] if "error" not in p["dolares"] else None
         tc = p.get("tc_cierre")
-        filas.append({"ej": e["ej"], "tc": tc, "ventas_usd": us["er"]["lineas"]["Ventas netas"] if us else None,
+        filas.append({"ej": e["ej"], "tc": tc, "ventas_usd": us["er"]["lineas"].get("Ventas netas de bienes y servicios") if us else None,
                       "rn_libros": L(p["registrado"]), "rn_reexpresado": L(p["reexpresado"]), "rn_usd": L(us) if us else None,
                       "rn_gestion": g.get("resultado_neto"), "eva": g.get("eva"), "margen_eva": g.get("eva_margen"),
                       "pn_libros": p["registrado"]["tot"]["Patrimonio neto"], "pn_reexpresado": p["reexpresado"]["tot"]["Patrimonio neto"],
@@ -164,7 +164,7 @@ def excel(ej: int, base: str) -> bytes:
     filas += [["TOTAL DEL ACTIVO", E["tot"]["Activo"], ta.get("Activo")], ["TOTAL DEL PASIVO", E["tot"]["Pasivo"], ta.get("Pasivo")]]
     hoja("Situación patrimonial", "Estado de situación patrimonial", ["Rubro", f"Al {E['cierre']}", "Ejercicio anterior"], filas)
     hoja("Resultados", "Estado de resultados", ["Concepto", "Ejercicio", "Ejercicio anterior"],
-         [[k, E["er"].get(k, 0.0), ant["er"].get(k)] for k in RB.ER] + [[], ["Resultados financieros y por tenencia: apertura"]] +
+         [[k, E["er"].get(k, 0.0), ant["er"].get(k)] for k in RB.ER] + [[], ["Resultados financieros y por tenencia (incluido el RECPAM): apertura"]] +
          [[k, v] for k, v in (E.get("financieros") or {}).items() if v is not None])
     ee = E["eepn"]
     hoja("Evolución del PN", "Estado de evolución del patrimonio neto", ["Concepto"] + ee["columnas"] + ["Total"],
@@ -188,9 +188,9 @@ def excel(ej: int, base: str) -> bytes:
           ["Existencia al cierre", -c["existencia_final"] if c["existencia_final"] is not None else None], ["Costo de las mercaderías vendidas", c["costo_de_ventas"]]])
     hoja("Anexo moneda extranjera", "Anexo · Activos y pasivos en moneda extranjera", ["Rubro", "Sección", "Monto en USD", "Cambio vigente", "Monto en pesos"],
          [[m["rubro"], m["seccion"], m["usd"], m["cambio"], m["pesos"]] for m in A["moneda_extranjera"]], (34, 22))
-    hoja("Anexo gastos", "Anexo · Gastos por naturaleza y función (Ley 19.550, art. 64)", ["Naturaleza", "Costo de ventas", "Comercialización",
-         "Administración", "Total"], [[g["naturaleza"], g["Costo de ventas"], g["Gastos de comercialización"], g["Gastos de administración"], g["total"]]
-                                      for g in A["gastos"]], (40,))
+    hoja("Anexo gastos", "Anexo · Gastos por naturaleza y función (Ley 19.550, art. 64)", ["Naturaleza", "Comerciales", "Administrativos",
+         "Logística", "Total"], [[g["naturaleza"], g["Gastos de comercialización"], g["Gastos de administración"], g["Gastos de logística"], g["total"]]
+                                 for g in A["gastos"]], (40,))
     filas = []
     for rub, cs in A["composicion"].items():
         filas.append([str(rub).upper()])

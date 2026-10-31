@@ -68,6 +68,51 @@ MEDIDA = {(1, "Lts."): 1.0, (1, "Kgs."): 1.0, (2, "Tn."): 1.0, (2, "Kgs."): 0.00
 RUBRO_KARDEX = {1: "fito", 2: "fert", 3: "sem", 4: "var", 5: "comb"}
 
 
+# ---------------------------------------------------------------- criterio de DESAB para fijos y variables
+# Respuesta de DESAB al pedido P45 (cuestionario consolidado, 31/10/2026): son VARIABLES las comisiones pagadas, los
+# combustibles y lubricantes, los viáticos, los impuestos y tasas y los ingresos brutos; son FIJOS papelería y útiles,
+# donaciones, seguros, alojamiento y comida, servicios públicos, gastos varios, sellados, seguridad y EPP, promoción y
+# publicidad, telefonía, tecnología, mantenimiento, alquileres y leasing, amortizaciones, cargas sociales, honorarios y
+# sueldos. Se aplica por la naturaleza de la cuenta (no por la unidad de negocio: «SUELDOS ... COMBUSTIBLES» es sueldo) y
+# sólo a esas naturalezas; lo que DESAB no clasificó (fletes, costos directos de granos, bonificaciones otorgadas,
+# incobrables) conserva el criterio anterior de la plataforma. Con CRITERIO_P45 = False vuelve el criterio anterior.
+CRITERIO_P45 = True
+P45 = [  # (patrón sobre el nombre de la cuenta, clase); gana el primero que coincide
+    (r"SUELDO|JORNAL|CONTRIBUCIONES SOC|CARGAS SOC|AGUINALDO|INDEMNIZ", "fijo"),
+    (r"HONORAR", "fijo"),
+    (r"SELLAD|SELLOS", "fijo"),
+    (r"VIATIC|MOVILIDAD", "var"),
+    (r"T\.I\.C|\bTIC\b|TECNOLOG|SOFTWARE|SISTEMA", "fijo"),
+    (r"COMISION", "var"),
+    (r"COMBUSTIB|LUBRIC", "var"),
+    (r"IMPUEST|\bIMP\.|TASA|INGRESOS BRUTOS|ING\. ?BRUTOS|IIBB|LEY 25413|DEBITOS", "var"),
+    (r"ALQUIL|LEASING|MANTEN|REPARAC|SEGURO|PAPEL|UTILES|DONACI|COLABORAC|ALOJAM|COMIDA|SERVICIOS BASICOS|ENERG|ELECT|"
+     r"\bAGUA\b|SEGURIDAD|EPP|INDUMENT|PROMOC|PUBLICID|TELEF|GASTOS VARIOS|AMORTIZ", "fijo"),
+]
+_P45 = [(__import__("re").compile(pat), cl) for pat, cl in P45]
+
+
+def clase_p45(detalle: str) -> str | None:
+    """Fijo o variable según la respuesta de DESAB a P45; None si la naturaleza no está en su lista."""
+    u = (detalle or "").upper()
+    return next((cl for rx, cl in _P45 if rx.search(u)), None)
+
+
+def _fam_var(ent: str, det: str) -> str:
+    """Familia a la que se carga un gasto variable."""
+    if ent in ("Combustibles", "Granos"):
+        return "comb" if ent == "Combustibles" else "gra"
+    u = det.upper()
+    hit = next((f for p, f in PALABRA_FAM if p in u), None)
+    if "FLETE" in u:
+        return "serv"                     # el flete pagado es el costo del flete que se cobra (Fletes y servicios)
+    if hit:
+        return hit
+    if ent == "Impuestos sobre ventas y débitos bancarios" or clase_p45(det) == "var" and _P45[7][0].search(u):
+        return "*todas"                   # impuestos sobre ventas y débitos bancarios: todas las familias
+    return "*insumos"
+
+
 # ---------------------------------------------------------------- clasificación de cada renglón de resultados
 def _fin_tipo(cuenta: str, detalle: str) -> str:
     """Resultado financiero: «cobrado» (intereses a clientes), «bancario» (intereses y gastos que salen de caja) o
@@ -109,21 +154,10 @@ def clasificar(df: pd.DataFrame) -> pd.DataFrame:
             clase[i] = "amort"; continue
         if cta.startswith("4") and capa in ("GV", "OI"):      # ingresos por servicios que hoy netean la estructura
             clase[i] = "serv_ing"; fam[i] = "serv"; continue
-        if capa == "GV":
+        c45 = clase_p45(det) if CRITERIO_P45 else None
+        if c45 == "var" or (c45 is None and capa == "GV"):
             clase[i] = "var"
-            if ent in ("Combustibles", "Granos"):
-                fam[i] = "comb" if ent == "Combustibles" else "gra"
-            else:
-                u = det.upper()
-                hit = next((f for p, f in PALABRA_FAM if p in u), None)
-                if "FLETE" in u:
-                    fam[i] = "serv"                   # el flete pagado es el costo del flete que se cobra (Fletes y servicios)
-                elif hit:
-                    fam[i] = hit
-                elif ent == "Impuestos sobre ventas y débitos bancarios":
-                    fam[i] = "*todas"
-                else:
-                    fam[i] = "*insumos"
+            fam[i] = _fam_var(ent, det)
             continue
         clase[i] = "fijo"
     d["clase"] = clase

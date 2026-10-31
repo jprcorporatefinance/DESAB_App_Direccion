@@ -156,23 +156,33 @@ def politica_plazo(ctx) -> dict:
     def res(x):
         return {c: (round(x[c]) if isinstance(x.get(c), (int, float)) else x.get(c)) for c in
                 ("ventas_usd", "clientes", "plazo_pactado", "dias_cobro", "recargo_cobrado", "recargo_debido", "faltante", "faltante_neto_sobreprecio", "eva_usd")}
-    return {"regla": "Recargo = (1 + costo de capital)^(días/365) − 1 + probabilidad de mora del grado × 23 %, factura por factura (lo calcula el cotizador). "
+    return {"regla": "Recargo = costo de capital × días/365 + probabilidad de mora del grado × 23 %, una vez por factura a crédito (regla de la lista de precios por plazo). "
                      "La cosecha se cobra igual que cualquier plazo. En el canje: quintales = (contado + recargo) ÷ futuro de la posición de cosecha neto de gastos, "
                      "y se vende el futuro al firmar.",
-            "costo_capital": k, "probabilidad_mora_por_grado": GRADOS_PD, "perdida_dado_incumplimiento": LGD_PRECIO,
+            "costo_capital": k, "wacc_de_la_lista": wacc_precio(), "probabilidad_mora_por_grado": GRADOS_PD, "perdida_dado_incumplimiento": LGD_PRECIO,
             "tasa_implicita_cobrada": (cc.get("tasa_implicita_total") or {}).get("tasa"), "sobreprecio_canje": cc.get("sobreprecio_canje"),
             "ejercicios": cc.get("ejercicios"), "tramo_cosecha_y_canje": res(t.get("tramo") or {}), "solo_canje": res(t.get("solo_canje") or {}),
             "resto_a_plazo": res(t.get("resto_plazo") or {}), "tasa_implicita_por_ejercicio": {e: v.get("tasa_implicita") for e, v in (cc.get("por_ej") or {}).items()}}
 
 
+def wacc_precio() -> float:
+    """WACC con el que se arma la lista de precios por plazo (valuacion/costo_capital.json); si no está, el de la serie."""
+    import rentabilidad
+    p = rentabilidad.BI / "valuacion" / "costo_capital.json"
+    try:
+        return float(json.load(open(p, encoding="utf-8"))["wacc_elegido"])
+    except (OSError, KeyError, ValueError):
+        return costo_capital()["wacc"]
+
+
 def calcular_recargo(ctx, monto_usd: float, dias: int, grado: str) -> dict:
-    k = costo_capital()["wacc"]
+    k = wacc_precio()
     pd = GRADOS_PD.get(grado.upper(), GRADOS_PD["E"])
-    fin = (1 + k) ** (max(0, dias) / 365) - 1
+    fin = k * max(0, dias) / 365                      # tasa simple, como la lista de precios por plazo
     riesgo = pd * LGD_PRECIO if dias > 0 else 0.0
     return {"monto_contado": monto_usd, "dias": dias, "grado": grado.upper(), "recargo_financiero_pct": round(fin, 5), "recargo_riesgo_pct": round(riesgo, 5),
             "recargo_total_pct": round(fin + riesgo, 5), "precio_a_plazo": round(monto_usd * (1 + fin + riesgo), 2),
-            "recargo_usd": round(monto_usd * (fin + riesgo), 2), "nota": "Misma fórmula que el cotizador; no incluye impuestos ni costos de cobranza."}
+            "recargo_usd": round(monto_usd * (fin + riesgo), 2), "nota": "Misma regla que la lista de precios por plazo; no incluye impuestos ni costos de cobranza."}
 
 
 def posicion_granos(ctx) -> dict:
@@ -504,7 +514,7 @@ def esquemas(agente: dict, plantel: dict, doa: list[dict]) -> list[dict]:
                               "Si tenés región asignada, se usa la tuya.",
                               _obj({"region": {"type": "integer", "enum": [1, 2, 3], "description": "Región comercial."}}, ["region"])),
         "politica_plazo": ("Regla del recargo por plazo y cuánto se cobró contra lo que correspondía en cosecha y canje (EJ24–26), con la tasa implícita cobrada.", _obj({}, [])),
-        "calcular_recargo": ("Calcula el recargo por plazo de una venta con la fórmula del cotizador (costo de capital por días + mora del grado × 23 %).",
+        "calcular_recargo": ("Calcula el recargo por plazo de una venta con la regla de la lista (costo de capital × días/365 + mora del grado × 23 %).",
                              _obj({"monto_usd": {"type": "number", "description": "Precio de contado, USD."},
                                    "dias": {"type": "integer", "description": "Días de plazo."},
                                    "grado": {"type": "string", "enum": ["A", "B", "C", "D", "E"], "description": "Grado de riesgo del cliente."}},

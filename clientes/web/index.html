@@ -373,7 +373,7 @@ function gHBar(items,o={}){const Wd=o.w||560,rh=22,H=items.length*rh+20,m={l:o.m
 "use strict";
 /* ============ calificación (misma función para la cartera y la ficha) ============ */
 /* mora anual por grado: la observada en el modelo de riesgo de clientes del proyecto (A–D, AUC 0,88) y la misma que usa la lista
-   de precios por plazo; E no está en el modelo (es sin crédito): queda el supuesto de 20 %. Pérdida dado el incumplimiento: 40 % (P.lgd). */
+   de precios por plazo; E no está en el modelo (es sin crédito): queda el supuesto de 20 %. Pérdida dado el incumplimiento: 40 % (P.lgd) para el cupo; 23 % (P.lgdPrecio) para el precio, una vez por factura a crédito. */
 const GRADOS=[{g:"A",min:80,pd:.001,plazo:180,f:1.0},{g:"B",min:65,pd:.013,plazo:120,f:.8},{g:"C",min:50,pd:.033,plazo:60,f:.5},{g:"D",min:35,pd:.092,plazo:30,f:.25},{g:"E",min:-1,pd:.20,plazo:0,f:0}];
 const lin01=(v,a,b)=>clamp((v-a)/(b-a),0,1)*100;
 function calificar(x){

@@ -118,7 +118,7 @@ def _acum_resultados(M, antes_de: str, col: str, sin_axi: bool) -> float:
     return float(x[col].sum())
 
 
-PN_CAP = ("Capital suscripto", "Ajuste de capital", "Reserva legal", "Otras reservas")
+PN_CAP = ("Capital suscripto", "Ajuste de capital", "Reserva legal", "Reserva voluntaria")
 
 
 def pn_partes(ej: int, modo: str) -> dict | None:
@@ -178,6 +178,9 @@ def _partir_pn(esp: dict, partes: dict | None) -> dict:
     if not partes:
         return esp
     total = sum(esp.get(k, 0.0) for k in PN_CAP + ("Resultados no asignados",))
+    if abs(partes.get("Capital suscripto", 0.0)) < 1 and RB.CAPITAL_SUSCRIPTO:
+        # el ERP no separa el capital nominal del ajuste: se toma del estatuto y sale de los resultados no asignados
+        partes = dict(partes, **{"Capital suscripto": RB.CAPITAL_SUSCRIPTO})
     for k in PN_CAP:
         esp[k] = partes[k]
     esp["Resultados no asignados"] = total - sum(partes.values())
@@ -208,11 +211,7 @@ def _er(res: pd.Series, cuentas: pd.DataFrame) -> dict:
         out[c.at[cta, "linea"]] -= v                       # ingresos +, egresos −
         if c.at[cta, "sub"]:
             sub[c.at[cta, "sub"]] -= v
-    out["Resultado bruto"] = out["Ventas netas"] + out["Costo de ventas"]
-    out["Resultado antes de impuestos"] = (out["Resultado bruto"] + out["Gastos de comercialización"] + out["Gastos de administración"]
-                                           + out["Otros ingresos y egresos"] + out["Resultados financieros y por tenencia"])
-    out["Resultado del ejercicio"] = out["Resultado antes de impuestos"] + out["Impuesto a las ganancias"]
-    return {"lineas": out, "financieros": sub}
+    return {"lineas": RB.totalizar(out), "financieros": sub}
 
 
 def _totales(r: dict) -> dict:
@@ -249,7 +248,7 @@ def edad_stock(M: pd.DataFrame, cu: pd.DataFrame, h: str) -> int:
     n = M[~M.axi]
     stock = float(n[(n.ym <= h) & n.cta.map(lambda c: rub.get(c) == "Bienes de cambio")].ars.sum())
     desde = (pd.Period(h) - 11).strftime("%Y-%m")
-    cmv = float(n[(n.ym >= desde) & (n.ym <= h) & n.cta.map(lambda c: lin.get(c) == "Costo de ventas")].ars.sum())
+    cmv = float(n[(n.ym >= desde) & (n.ym <= h) & n.cta.map(lambda c: lin.get(c) == RB.CV)].ars.sum())
     if cmv <= 0 or stock <= 0:
         return 0
     return int(min(12, max(0, round(stock / (cmv / 12) / 2))))
@@ -316,7 +315,7 @@ def costo_ventas_reexp(ej: int) -> dict | None:
     lin = cu.set_index("cta").linea
     n = M[~M.axi]
     st = n[n.cta.map(lambda c: rub.get(c) == "Bienes de cambio")].groupby("ym").ars.sum().sort_index().cumsum()
-    cv = n[(n.ym >= d) & (n.ym <= h) & n.cta.map(lambda c: lin.get(c) == "Costo de ventas")].groupby("ym").ars.sum()
+    cv = n[(n.ym >= d) & (n.ym <= h) & n.cta.map(lambda c: lin.get(c) == RB.CV)].groupby("ym").ars.sum()
     if cv.empty:
         return None
     meses = pd.period_range(d, h, freq="M").strftime("%Y-%m")
@@ -347,8 +346,8 @@ def reexpresado(ej: int) -> dict:
     er = _er(res_r, cu)
     cmv = costo_ventas_reexp(ej)
     if cmv is not None:          # reemplaza el costo reexpresado por mes de venta (la mercadería se compró antes)
-        dif = -cmv["cmv"] - er["lineas"]["Costo de ventas"]
-        for k in ("Costo de ventas", "Resultado bruto", "Resultado antes de impuestos", "Resultado del ejercicio"):
+        dif = -cmv["cmv"] - er["lineas"][RB.CV]
+        for k in (RB.CV, RB.RBV, RB.GB, RB.RAI, RB.RN):
             er["lineas"][k] += dif
     # patrimonio: capital y reservas desde su origen; el resultado acumulado y el RECPAM salen del balance reexpresado
     esp = _esp(s[[x for x in s.index if x[0] in "12"]], cu, 0.0, 0.0)
@@ -376,7 +375,7 @@ def reexpresado(ej: int) -> dict:
     tenencia = residuo - recpam if residuo is not None else None
     if residuo is not None:
         lineas = dict(lineas)
-        for k in ("Resultados financieros y por tenencia", "Resultado antes de impuestos", "Resultado del ejercicio"):
+        for k in (RB.RFT, RB.RAI, RB.RN):
             lineas[k] += residuo
         er = {"lineas": lineas, "financieros": dict(er["financieros"], **{"RECPAM determinado": recpam,
                                                                          "Tenencia y medición del stock": tenencia})}
@@ -458,9 +457,9 @@ def dolares(ej: int) -> dict:
     lineas = dict(er["lineas"])
     remed = total - lineas["Resultado del ejercicio"] if total is not None else None
     if remed is not None:
-        for k in ("Resultados financieros y por tenencia", "Resultado antes de impuestos", "Resultado del ejercicio"):
+        for k in (RB.RFT, RB.RAI, RB.RN):
             lineas[k] += remed
-    cap_res = sum(esp.get(k, 0.0) for k in ("Capital suscripto", "Ajuste de capital", "Reserva legal", "Otras reservas"))
+    cap_res = sum(esp.get(k, 0.0) for k in PN_CAP)
     esp["Resultado del ejercicio"] = total if total is not None else er["lineas"]["Resultado del ejercicio"]
     esp["Resultados no asignados"] = pn - cap_res - esp["Resultado del ejercicio"]
     return {"esp": esp, "tot": _totales(esp), "er": {"lineas": lineas, "financieros": dict(er["financieros"], **{"Remedición de partidas en pesos": remed})},
@@ -525,12 +524,12 @@ def puente(ej: int) -> dict:
         k = ge["costo_insumos_kardex"]
         dk = (ge["costo_insumos_contable"] - k) if k is not None else 0.0
         out["gestion_vs_contable"] = {
-            "ventas_gestion": ge["ventas"], "ventas_contables_usd": lu["Ventas netas"],
+            "ventas_gestion": ge["ventas"], "ventas_contables_usd": lu[RB.V],
             "resultado_gestion": ge["resultado_neto"], "resultado_contable_usd": lu["Resultado del ejercicio"],
             "ajuste_costo_kardex": dk,
             "resultado_gestion_con_kardex": ge["resultado_neto"] + dk * (1 - T),
             "rentas_macro": sum(ge["rentas"].values()), "interes_proveedores_reclasificado": ge["interes_proveedores"],
             "metodo_de_conversion": lu["Resultado del ejercicio"] - ge["resultado_neto"],
-            "nopat": ge["nopat"], "eva": ge["eva"], "margen_neto_contable": lu["Resultado del ejercicio"] / lu["Ventas netas"] if lu["Ventas netas"] else None,
+            "nopat": ge["nopat"], "eva": ge["eva"], "margen_neto_contable": lu["Resultado del ejercicio"] / lu[RB.V] if lu[RB.V] else None,
             "margen_eva": ge["eva_margen"]}
     return out

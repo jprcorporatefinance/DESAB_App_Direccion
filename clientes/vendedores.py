@@ -5,17 +5,28 @@ Cotizador del vendedor: cartera de cada vendedor y accesos individuales (sólo l
   cartera(ej, vid, meses)       clientes del vendedor (asignados en el maestro o facturados por él en 24 meses)
                                 con ventas, costo, cuenta corriente, cheques rechazados y última compra
   clientes_de(ej, vid)          conjunto de clientes del vendedor, para controlar el acceso
-  mercado(ej)                   tipo de cambio de la última factura en USD y pizarra de granos
+  mercado(ej)                   tipo de cambio de la última factura en USD, pizarra de granos y curva de futuros de A3
+                                (el canje se valúa al futuro del mes de entrega, regla del instructivo del 22/10/2026)
 
 Los accesos de los vendedores (usuario = número de vendedor, clave propia) se guardan en el SQLite
 de la app con PBKDF2; la clave en claro sólo se muestra una vez, al generarla.
 """
 from __future__ import annotations
 
+import datetime as dt
 import hashlib
+import json
+import re
 import secrets
+import urllib.parse
+import urllib.request
 
 from .analisis import COS, RUBRO_COMB, VTA, WV, _f, _rows
+
+# A3 Mercados (ex Matba Rofex): ajustes diarios públicos, misma fuente y símbolos que el módulo Granos de la plataforma
+A3_URL = "https://apicem.matbarofex.com.ar/api/v2/closing-prices"
+A3_PRODUCTO = {"Soja": "SOJ.ROS", "Maíz": "MAI.ROS", "Trigo": "TRI.ROS", "Girasol": "GIR.ROS", "Sorgo": "SOR.ROS"}
+MESES = ["ENE", "FEB", "MAR", "ABR", "MAY", "JUN", "JUL", "AGO", "SEP", "OCT", "NOV", "DIC"]
 
 
 def _vid(v):
@@ -105,14 +116,49 @@ def cartera(ej, vid, meses=12, cliente=None):
 
 
 def mercado(ej):
-    tc = _rows(ej, """SELECT CotizacionM2 tc, DATE_FORMAT(Fecha,'%Y-%m-%d') f FROM cbtes
-                      WHERE IDStatus<>0 AND IdMoneda=2 AND TipoCbte='FC' AND CotizacionM2>0
-                      ORDER BY Fecha DESC, IdTransaccion DESC LIMIT 1""", 1)
-    piz = _rows(ej, """SELECT b.Grano grano, DATE_FORMAT(b.FechaOperacion,'%Y-%m-%d') f, b.PrecioDolar usd FROM bcr_pizarra b
-                       JOIN (SELECT IdGrano, MAX(FechaOperacion) mf FROM bcr_pizarra WHERE PrecioDolar>0 GROUP BY IdGrano) m
-                         ON m.IdGrano=b.IdGrano AND m.mf=b.FechaOperacion WHERE b.PrecioDolar>0""", 20)
+    try:                                         # base y A3 fallan por separado: sin VPN igual llegan los futuros
+        tc = _rows(ej, """SELECT CotizacionM2 tc, DATE_FORMAT(Fecha,'%Y-%m-%d') f FROM cbtes
+                          WHERE IDStatus<>0 AND IdMoneda=2 AND TipoCbte='FC' AND CotizacionM2>0
+                          ORDER BY Fecha DESC, IdTransaccion DESC LIMIT 1""", 1)
+        piz = _rows(ej, """SELECT b.Grano grano, DATE_FORMAT(b.FechaOperacion,'%Y-%m-%d') f, b.PrecioDolar usd FROM bcr_pizarra b
+                           JOIN (SELECT IdGrano, MAX(FechaOperacion) mf FROM bcr_pizarra WHERE PrecioDolar>0 GROUP BY IdGrano) m
+                             ON m.IdGrano=b.IdGrano AND m.mf=b.FechaOperacion WHERE b.PrecioDolar>0""", 20)
+    except Exception:
+        tc, piz = [], []
+    try:
+        fut = futuros_a3()
+    except Exception as e:                       # sin A3 el cotizador sigue con la pizarra y lo avisa
+        fut = {"fecha": None, "curvas": {}, "error": str(e)[:200]}
     return {"tc": _f(tc[0]["tc"]) if tc else None, "tc_fecha": tc[0]["f"] if tc else None,
-            "pizarra": [{"grano": (r["grano"] or "").strip(), "f": r["f"], "usd": _f(r["usd"])} for r in piz]}
+            "pizarra": [{"grano": (r["grano"] or "").strip(), "f": r["f"], "usd": _f(r["usd"])} for r in piz], "futuros": fut}
+
+
+def futuros_a3(dias=7):
+    """Curva de futuros en USD/t (Rosario) de la última rueda de los últimos `dias`: {grano: [{simbolo, ym, ajuste, ia}]}.
+    El disponible (DIS) va con ym = None; se excluyen los contratos en pesos (.P/)."""
+    hoy = dt.date.today()
+    q = {"segment": "Agropecuario", "type": "FUT", "excludeEmptyVol": "false", "from": (hoy - dt.timedelta(days=dias)).isoformat(),
+         "to": hoy.isoformat(), "page": 1, "pageSize": 5000}
+    req = urllib.request.Request(A3_URL + "?" + urllib.parse.urlencode(q), headers={"Accept": "application/json", "User-Agent": "DESAB-cotizador/1.0"})
+    with urllib.request.urlopen(req, timeout=30) as r:
+        filas = json.loads(r.read().decode("utf-8")).get("data") or []
+    filas = [x for x in filas if (x.get("settlement") or 0) > 0 and x.get("symbol")]
+    if not filas:
+        return {"fecha": None, "curvas": {}}
+    fecha = max(str(x.get("dateTime"))[:10] for x in filas)
+    curvas = {}
+    for g, p in A3_PRODUCTO.items():
+        c = []
+        for x in filas:
+            s = x["symbol"]
+            if str(x.get("dateTime"))[:10] != fecha or not s.startswith(p + "/"):
+                continue
+            m = re.search(r"/([A-Z]{3})(\d{2})$", s)
+            ym = None if "/DIS" in s or not m or m.group(1) not in MESES else f"20{m.group(2)}-{MESES.index(m.group(1)) + 1:02d}"
+            c.append({"simbolo": s, "ym": ym, "ajuste": _f(x["settlement"]), "ia": _f(x.get("openInterest") or 0)})
+        if c:
+            curvas[g] = sorted(c, key=lambda f: f["ym"] or "0000")
+    return {"fecha": fecha, "curvas": curvas}
 
 
 # ------------------------------------------------------------------ claves de acceso de cada vendedor

@@ -22,22 +22,31 @@ from . import motor as MO
 from . import rubros as RB
 
 ORDEN_ESP = [x[0] for x in RB.ESP]
-PN_COLS = ["Capital suscripto", "Ajuste de capital", "Reserva legal", "Otras reservas", "Resultados no asignados"]
+PN_COLS = ["Capital suscripto", "Ajuste de capital", "Reserva legal", "Reserva voluntaria", "Resultados no asignados"]
 
-NATURALEZA = [  # anexo de gastos (Ley 19.550, art. 64, inc. b): naturaleza por palabras del nombre de la cuenta
-    ("Sueldos y cargas sociales", r"SUELDO|CARGAS SOC|CONTRIB|APORTE|ART\b|INDEMNI|VACACION|AGUINALDO|SAC\b|PERSONAL|REMUNER"),
-    ("Honorarios", r"HONORAR"),
-    ("Impuestos, tasas y contribuciones", r"IMPUEST|IIBB|INGRESOS BRUTOS|TASA|SELLOS|ITC|IDC|DEBITOS Y CREDITOS|MUNICIP"),
-    ("Amortizaciones", r"AMORTIZ"),
-    ("Fletes y acarreos", r"FLETE|ACARREO|TRANSPORTE"),
+NATURALEZA = [  # anexo de gastos (Ley 19.550, art. 64, inc. b) con los conceptos del anexo de DESAB: naturaleza por el nombre
+    ("Cargas sociales", r"CONTRIB|CARGAS SOC|APORTE|\bART\b|F\.?931|OBRA SOCIAL"),
+    ("Sueldos y jornales", r"SUELDO|JORNAL|INDEMNI|VACACION|AGUINALDO|\bSAC\b|REMUNER|PERSONAL"),
+    ("Honorarios profesionales", r"HONORAR|ASESORAM|DIRECCION COMERCIAL|DIRECCION ADMINISTRATIVA|GERENCIA GENERAL"),
+    ("Depreciaciones y amortizaciones", r"AMORTIZ|DEPRECIA"),
+    ("Fletes y manipuleos", r"FLETE|MANIPULEO|ACARREO|TRANSPORTE|LOG\. ABASTECIMIENTO|GESTION LOG"),
+    ("Impuestos y tasas", r"IMPUEST|IIBB|INGRESOS BRUTOS|TASA|ITC|IDC|LEY 25413|DEBITOS Y CREDITOS|MUNICIP|PATENTE|BS PERSONALES|INSPECC"),
+    ("Sellados", r"SELLO|SELLAD"),
     ("Alquileres", r"ALQUIL|ARRENDAM"),
-    ("Movilidad, viáticos y combustibles", r"MOVILID|VIATIC|COMBUSTIBLE|PEAJE|RODADO"),
-    ("Mantenimiento y reparaciones", r"MANTEN|REPARAC|REPUEST"),
+    ("Combustibles y lubricantes", r"COMBUSTIBLE|LUBRICANTE"),
+    ("Viáticos y movilidad", r"MOVILID|VIATIC|PEAJE|TRASLADO"),
+    ("Alojamiento y comida", r"ALOJAM|COMIDA|COMESTIBLE"),
+    ("Conservación y mantenimiento", r"MANTEN|REPARAC|REPUEST|CONSERVAC"),
     ("Seguros", r"SEGURO"),
-    ("Publicidad y marketing", r"PUBLICID|MARKETING|PROPAGANDA|MKT|EVENTO"),
-    ("Servicios y comunicaciones", r"LUZ|ENERG|GAS\b|AGUA|TELEF|INTERNET|COMUNIC|SERVICIO|SISTEMA|SOFTWARE|T\.I\.C"),
+    ("Seguridad y EPP", r"SEGURIDAD|EPP|INDUMENTARIA|HIGIENE"),
+    ("Promoción y publicidad", r"PUBLICID|MARKETING|PROPAGANDA|MKT|EVENTO|PROMOCION"),
+    ("Tecnología inf. y comunicación", r"T\.?I\.?C\b|TECNOLOG|SISTEMA|SOFTWARE|CONECTIV"),
+    ("Telefonía y comunicación", r"TELEF|INTERNET|COMUNICAC"),
+    ("Servicios públicos", r"LUZ|ENERG|\bGAS\b|AGUA|SERVICIOS BASICOS|ELECT"),
+    ("Pap., útiles y correspondencia", r"PAPEL|UTILES|CORRESPOND|LIBRERIA|MATERIALES E INSUMOS PARA OFICINA"),
+    ("Donaciones y colaboraciones", r"DONACI|COLABORAC"),
+    ("Comisiones", r"COMISION"),
     ("Deudores incobrables", r"INCOBR"),
-    ("Gastos bancarios", r"BANC|COMISION"),
 ]
 
 
@@ -56,7 +65,7 @@ def _con_ajustes(m: dict, ej: int) -> tuple[dict, dict, list]:
     aplicados = AJ.aprobados(ej)
     for a in aplicados:
         for lado, signo in (("debe", 1), ("haber", -1)):
-            dest = a[lado]
+            dest = RB.actual(a[lado])
             v = a["importe"] * signo
             if dest in ORDEN_ESP:
                 sec = next(x[1] for x in RB.ESP if x[0] == dest)
@@ -64,10 +73,7 @@ def _con_ajustes(m: dict, ej: int) -> tuple[dict, dict, list]:
             elif dest in RB.ER:
                 er[dest] = er.get(dest, 0.0) - v           # en resultados el debe es pérdida
                 esp["Resultado del ejercicio"] = esp.get("Resultado del ejercicio", 0.0) - v
-    er["Resultado bruto"] = er["Ventas netas"] + er["Costo de ventas"]
-    er["Resultado antes de impuestos"] = (er["Resultado bruto"] + er["Gastos de comercialización"] + er["Gastos de administración"]
-                                          + er["Otros ingresos y egresos"] + er["Resultados financieros y por tenencia"])
-    er["Resultado del ejercicio"] = er["Resultado antes de impuestos"] + er["Impuesto a las ganancias"]
+    RB.totalizar(er)
     return esp, er, aplicados
 
 
@@ -133,17 +139,21 @@ def efe(ej: int, esp: dict, er: dict, prev: dict | None, base: str) -> dict | No
     am = M[(M.ym >= dd) & (M.ym <= h) & M.cl.eq("5") & ~M.axi & M.cta.map(lambda c: bool(re.search("AMORTIZ", str(cu.at[c, "nombre"]) if c in cu.index else "")))]
     c = I.coef(sorted(am.ym.unique()) or [h], h)
     amort = float((am.ars * am.ym.map(c)).sum())
-    efectivo = lambda e: e.get("Caja y bancos", 0.0) + e.get("Inversiones", 0.0)
+    efectivo = lambda e: e.get("Caja y bancos", 0.0) + e.get("Inversiones financieras", 0.0)
     oper = {"Resultado del ejercicio": er["Resultado del ejercicio"], "Amortizaciones": amort,
-            "Créditos por ventas": -d("Créditos por ventas"), "Otros créditos": -(d("Otros créditos") + d("Otros créditos no corrientes")),
-            "Bienes de cambio": -d("Bienes de cambio"), "Deudas comerciales": d("Deudas comerciales"),
-            "Remuneraciones y cargas sociales": d("Remuneraciones y cargas sociales"), "Cargas fiscales": d("Cargas fiscales"),
+            "Cuentas por cobrar a clientes": -d("Cuentas por cobrar a clientes en moneda"),
+            "Créditos impositivos": -d("Créditos impositivos"),
+            "Otras cuentas por cobrar": -(d("Otras cuentas por cobrar en moneda") + d("Otras cuentas por cobrar no corrientes")),
+            "Bienes de cambio": -d("Bienes de cambio"), "Proveedores de bienes y servicios": d("Proveedores de bienes y servicios"),
+            "Deudas laborales y previsionales": d("Deudas laborales y previsionales"),
+            "Deudas fiscales": d("Deudas fiscales") + d("Deudas fiscales no corrientes"),
             "Otras deudas": d("Otras deudas") + d("Otras deudas no corrientes")}
     inv = {"Bienes de uso e intangibles (neto de amortizaciones)": -(d("Bienes de uso") + d("Activos intangibles") + amort),
-           "Inversiones no corrientes": -d("Inversiones no corrientes")}
+           "Participaciones en subsidiarias, asociadas y negocios conjuntos": -d("Participaciones en subsidiarias, asociadas y negocios conjuntos")}
     ee = eepn(ej, esp, prev)
     divid = next(f for f in ee["filas"] if f["concepto"].startswith("Distribuciones"))["Total"]
-    fin = {"Préstamos": d("Préstamos") + d("Préstamos no corrientes"), "Dividendos y movimientos con los dueños": divid}
+    fin = {"Préstamos y otros pasivos financieros": d("Préstamos y otros pasivos financieros") + d("Préstamos y otros pasivos financieros no corrientes"),
+           "Dividendos y movimientos con los dueños": divid}
     var = efectivo(esp) - efectivo(pe)
     to, ti, tf = sum(oper.values()), sum(inv.values()), sum(fin.values())
     resid = var - to - ti - tf
@@ -188,7 +198,7 @@ def anexos(ej: int, base: str, esp: dict, er: dict, prev: dict | None) -> dict:
     # costo de ventas: existencia inicial + compras y producción (por diferencia) − existencia final
     ei = prev["esp"].get("Bienes de cambio", 0.0) if prev else None
     ef = esp.get("Bienes de cambio", 0.0)
-    cmv = -er["Costo de ventas"]
+    cmv = -er[RB.CV]
     costo = {"existencia_inicial": ei, "compras_y_produccion": (cmv + ef - ei) if ei is not None else None, "existencia_final": ef, "costo_de_ventas": cmv}
     # moneda extranjera: cuentas en dólares al cierre (saldo contable en pesos ÷ cambio de cierre)
     tc = B["tc"].get(h)
@@ -204,22 +214,18 @@ def anexos(ej: int, base: str, esp: dict, er: dict, prev: dict | None) -> dict:
             v = v if sec in ("AC", "ANC") else -v
             if abs(v) > 1:
                 me.append({"rubro": rub, "seccion": RB.SECCIONES[sec], "usd": v / tc, "cambio": tc, "pesos": v})
-    # gastos por naturaleza y función (moneda de cierre)
-    res = N_[(N_.ym >= d) & (N_.ym <= h) & N_.cl.eq("5")]
+    # gastos por naturaleza y función (moneda de cierre), con los recuperos de la sección 4.1.05 netos dentro de su gasto
+    res = N_[(N_.ym >= d) & (N_.ym <= h) & N_.cl.isin(["4", "5"])]
     gastos = {}
-    for r in res.groupby("cta").r.sum().items():
-        cta, v = r
+    for cta, v in res.groupby("cta").r.sum().items():
         if cta not in cu.index:
             continue
         lin = cu.at[cta, "linea"]
-        if lin not in ("Costo de ventas", "Gastos de comercialización", "Gastos de administración"):
+        if lin not in RB.GASTOS:
             continue
-        nom = str(cu.at[cta, "nombre"])
-        if lin == "Costo de ventas":
-            nat = "Costo de las mercaderías vendidas"
-        else:
-            nat = next((n for n, p in NATURALEZA if re.search(p, nom.upper())), "Otros gastos")
-        g = gastos.setdefault(nat, {"Costo de ventas": 0.0, "Gastos de comercialización": 0.0, "Gastos de administración": 0.0})
+        nom = str(cu.at[cta, "nombre"]).upper()
+        nat = next((n for n, p in NATURALEZA if re.search(p, nom)), "Recuperos y servicios facturados" if cta[0] == "4" else "Gastos varios")
+        g = gastos.setdefault(nat, {k: 0.0 for k in RB.GASTOS})
         g[lin] += float(v)
     gastos_f = [{"naturaleza": n, **v, "total": sum(v.values())} for n, v in sorted(gastos.items(), key=lambda kv: -abs(sum(kv[1].values())))]
     return {"bienes_de_uso": bu, "costo_de_ventas": costo, "moneda_extranjera": me, "gastos": gastos_f, "tc_cierre": tc,
@@ -249,7 +255,7 @@ def indicadores(esp: dict, er: dict, tot: dict) -> dict:
             "solvencia": s(tot["Patrimonio neto"], tot["Pasivo"]), "endeudamiento": s(tot["Pasivo"], tot["Patrimonio neto"]),
             "inmovilizacion": s(tot["Activo no corriente"], tot["Activo"]),
             "rentabilidad_pn": s(er["Resultado del ejercicio"], tot["Patrimonio neto"] - er["Resultado del ejercicio"]),
-            "margen_neto": s(er["Resultado del ejercicio"], er["Ventas netas"])}
+            "margen_neto": s(er["Resultado del ejercicio"], er[RB.V])}
 
 
 def control(ej: int, act: dict, base: str) -> dict:

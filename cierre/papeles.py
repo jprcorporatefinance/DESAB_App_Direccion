@@ -34,7 +34,7 @@ _KW_PARTES = re.compile(r"DIRECTOR|ACCIONISTA|SOCIO|APORTE|DIVIDENDO|VINCULAD|RE
 _KW_DIFERIDO = re.compile(r"IMPUESTO\s+DIFERIDO", re.I)
 TASA_DEFECTO = 0.35
 FILAS_ID = [("Bienes de cambio", "activo"), ("Bienes de uso", "activo"), ("Activos intangibles", "activo"),
-            ("Créditos por ventas", "activo"), ("Otras deudas", "pasivo"), ("Quebrantos impositivos acumulados", "quebranto")]
+            ("Cuentas por cobrar a clientes en moneda", "activo"), ("Otras deudas", "pasivo"), ("Quebrantos impositivos acumulados", "quebranto")]
 
 
 def _con():
@@ -79,7 +79,7 @@ def mapeo(ej: int) -> dict:
         filas.append({"cta": cta, "nombre": x.nombre, "tipo": "patrimonial" if pat else "resultado", "importe": float(v if cta[0] in "15" else -v),
                       "destino": x.rubro if pat else x.linea, "sub": None if pat else x.sub, "manual": RB.manual(cta) is not None})
     filas.sort(key=lambda r: (r["tipo"], r["destino"] or "", -abs(r["importe"])))
-    return {"filas": filas, "rubros": [x[0] for x in RB.ESP], "lineas": [l for l in RB.ER if not l.startswith(("Resultado ",))] ,
+    return {"filas": filas, "rubros": [x[0] for x in RB.ESP], "lineas": [l for l in RB.ER if l not in RB.SUBTOTALES],
             "subrubros": RB.SUB_FIN, "manuales": sum(r["manual"] for r in filas)}
 
 
@@ -135,15 +135,15 @@ def impuesto_diferido(ej: int, E: dict) -> dict:
     reg_aj = 0.0
     for a in AJ.aprobados(ej):
         if a["concepto"].lower().startswith("impuesto diferido"):
-            s = 1 if a["haber"] in ("Cargas fiscales", "Otras deudas no corrientes") else -1
+            s = 1 if RB.actual(a["haber"]) in ("Deudas fiscales", "Deudas fiscales no corrientes", "Otras deudas no corrientes") else -1
             reg_aj += s * a["importe"]
     registrado = reg_libros + reg_aj
     ajuste = neto - registrado
     prop = None
     cargado = bool(guard.get("fiscal"))
     if cargado and abs(ajuste) >= 1:          # sin bases fiscales cargadas no se propone nada (se revertiría lo registrado)
-        prop = ({"debe": "Impuesto a las ganancias", "haber": "Cargas fiscales"} if ajuste > 0
-                else {"debe": "Cargas fiscales", "haber": "Impuesto a las ganancias"})
+        prop = ({"debe": "Impuesto a las ganancias", "haber": "Deudas fiscales no corrientes"} if ajuste > 0
+                else {"debe": "Deudas fiscales no corrientes", "haber": "Impuesto a las ganancias"})
         prop.update(importe=abs(ajuste), concepto=f"Impuesto diferido: {'mayor pasivo' if ajuste > 0 else 'menor pasivo'} al cierre")
     return {"tasa": t, "filas": filas, "pasivo_neto_requerido": neto, "registrado_libros": reg_libros, "registrado_ajustes": reg_aj,
             "registrado": registrado, "ajuste": ajuste if cargado else None, "propuesta": prop, "cargado": cargado, "cuentas_libros": [{"cuenta": c, "nombre": cu.at[c, "nombre"]} for c in ctas],
@@ -173,7 +173,7 @@ def notas(ej: int, base: str, E: dict) -> dict:
          "Patrimonio neto: reexpresado desde las fechas de aporte o de origen. Impuesto a las ganancias: método del impuesto diferido."),
         ("Capital social", f"El capital suscripto e integrado es de {ps(cap)} (valor nominal); su reexpresión se expone en «Ajuste de capital» "
          f"({ps(E['esp'].get('Ajuste de capital'))})."),
-        ("Resultados financieros y por tenencia", "Incluyen las diferencias de cambio, los intereses, el resultado por tenencia de los bienes "
+        ("Resultados financieros y por tenencia (incluido el RECPAM)", "Incluyen las diferencias de cambio, los intereses, el resultado por tenencia de los bienes "
          f"de cambio y el resultado por exposición al cambio en el poder adquisitivo de la moneda (RECPAM) de {ps(fin.get('RECPAM determinado'))}."),
         ("Restricciones a la distribución de utilidades", "El 5 % del resultado del ejercicio debe destinarse a la reserva legal hasta "
          f"alcanzar el 20 % del capital ajustado (Ley 19.550, art. 70): {ps(max(rl, 0.0))} sobre el resultado de este ejercicio."),
