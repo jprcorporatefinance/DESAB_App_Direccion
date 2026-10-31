@@ -1,6 +1,6 @@
 # DESAB · Gestión integral — requisitos para la presentación y el trabajo con Sistemas
 
-Preparada por JPR Consulting · Juan Pablo Rossi. Versión 1.4.0 (30/10/2026).
+Preparada por JPR Consulting · Juan Pablo Rossi. Versión 1.5.0 (31/10/2026).
 
 Para la jornada en Desab: exposición del trabajo a la Dirección, instalación con el equipo de Sistemas y taller para que
 puedan modificar y adecuar la plataforma.
@@ -74,9 +74,9 @@ pip install -r requirements.txt                          # starlette, uvicorn, p
 
 ## 4. Qué lleva JPR
 
-- `desab-gestion-1.4.0.zip` y su huella `desab-gestion-1.4.0.zip.sha256` (el código para instalar).
+- `desab-gestion-1.5.0.zip` y su huella `desab-gestion-1.5.0.zip.sha256` (el código para instalar).
 - `desab-consultoria-AAAAMMDD.zip` (los entregables de la consultoría para el módulo Consultoría JPR).
-- `Paquete_Sistemas_DESAB_1.4.0.pdf` (esta guía, la de instalación y la de accesos, impresas).
+- `Paquete_Sistemas_DESAB_1.5.0.pdf` (esta guía, la de instalación y la de accesos, impresas).
 - `Guia_conceptos_Direccion_DESAB.pdf` (para la Dirección) y `accesos_desab.xlsx` (la planilla de accesos).
 - La notebook con la plataforma corriendo y los datos al día, como respaldo si el servidor todavía no está listo.
 
