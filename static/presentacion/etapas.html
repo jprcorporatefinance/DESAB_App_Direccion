@@ -1,0 +1,1179 @@
+<!doctype html>
+<html lang="es" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DESAB · Cuatro preguntas</title>
+<meta name="description" content="Presentación a la Dirección de DESAB en cuatro etapas (descriptivo, diagnóstico, predictivo y prescriptivo), conectada a la plataforma de gestión.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Identidad JPR v2.0: papel marfil, verde bosque, bronce como único acento. Lienzo fijo de 1600 × 900 escalado a la pantalla. */
+:root{
+  --bosqueD:#0D3229;--bosque:#14463A;--bosqueM:#1F6A54;--bosqueL:#4E9B81;--bosqueP:#D9E5DE;
+  --papel:#FBF9F4;--arena:#F1ECE1;--blanco:#FFFFFF;--linea:#E0D9C9;
+  --tinta:#14201B;--tinta2:#3C4741;--salvia:#6E7A73;--salvia2:#97A19A;
+  --broncD:#7C5729;--bronce:#9A6E3A;--bronceL:#C79A5E;
+  --rojo:#A63A2B;--rojoD:#7E271C;--ambar:#B07C2A;
+  --fondo:var(--papel);--sup:var(--blanco);--txt:var(--tinta);--txt2:var(--tinta2);--mut:var(--salvia);--borde:var(--linea);--prim:var(--bosque);--suave:var(--bosqueP);--acento:var(--bronce);
+  --r:3px;--rL:4px;
+  --serif:"Source Serif 4",Georgia,"Times New Roman",serif;--disp:"Newsreader",Georgia,serif;--mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--fondo:#0D3229;--sup:#12372D;--txt:#F1ECE1;--txt2:#D9E5DE;--mut:#97A19A;--borde:#24564A;--prim:#4E9B81;--suave:#1B4B3E;--acento:#C79A5E;--rojo:#D4675A;--ambar:#D9A552;--arena:#0F2E26}}
+:root[data-theme="dark"]{--fondo:#0D3229;--sup:#12372D;--txt:#F1ECE1;--txt2:#D9E5DE;--mut:#97A19A;--borde:#24564A;--prim:#4E9B81;--suave:#1B4B3E;--acento:#C79A5E;--rojo:#D4675A;--ambar:#D9A552;--arena:#0F2E26}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bosqueD);overflow:hidden}
+body{font-family:var(--serif);color:var(--txt);-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+#vp{position:fixed;inset:0}
+#deck{width:1600px;height:900px;position:absolute;left:50%;top:50%;background:var(--fondo);transform-origin:center center;overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:2px solid var(--bronce);outline-offset:2px}
+
+/* cabecera: marca, las cuatro etapas y el contador */
+.top{position:absolute;left:0;right:0;top:0;height:64px;display:flex;align-items:center;gap:28px;padding:0 56px;border-bottom:1px solid var(--borde);background:var(--fondo);z-index:5}
+.marca{font:500 11px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--acento);white-space:nowrap}
+.etapas{display:flex;gap:4px;flex:1;justify-content:center}
+.etapas button{display:flex;align-items:center;gap:10px;padding:8px 16px;border-radius:var(--r);color:var(--mut);font:400 15px/1 var(--serif);border-bottom:2px solid transparent;transition:color .2s,border-color .2s}
+.etapas button b{font:500 11px/1 var(--mono);letter-spacing:.06em;color:inherit}
+.etapas button:hover{color:var(--txt)}
+.etapas button.on{color:var(--txt);border-bottom-color:var(--acento)}
+.etapas button.on b{color:var(--acento)}
+.etapas button.hecha{color:var(--txt2)}
+.cont{font:500 12px/1 var(--mono);color:var(--mut);letter-spacing:.06em;white-space:nowrap}
+.prog{position:absolute;left:0;bottom:-1px;height:2px;background:var(--acento);transition:width .3s}
+.dark .top{background:transparent;border-bottom-color:rgba(241,236,225,.14)}
+.dark .etapas button{color:rgba(241,236,225,.55)}.dark .etapas button.on,.dark .etapas button:hover{color:#F1ECE1}
+.dark .cont{color:rgba(241,236,225,.6)}
+
+/* pie: botones a la app y ayudas */
+.pie{position:absolute;left:0;right:0;bottom:0;height:72px;display:flex;align-items:center;gap:12px;padding:0 56px;border-top:1px solid var(--borde);background:var(--fondo);z-index:5}
+.pie .lbl{font:500 11px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mut);margin-right:4px;white-space:nowrap}
+.pie .apps{display:flex;gap:8px;flex-wrap:nowrap;overflow:hidden;flex:1}
+.btn-app{display:inline-flex;align-items:center;gap:10px;background:var(--bosque);color:#FBF9F4;border-radius:var(--r);padding:10px 16px;font:600 14px/1.1 var(--serif);white-space:nowrap;transition:background .2s}
+.btn-app:hover{background:var(--bosqueM)}
+.btn-app i{font-style:normal;font:500 11px/1 var(--mono);color:var(--bronceL)}
+.btn-app.sec{background:transparent;color:var(--prim);border:1px solid var(--prim)}
+.btn-app.sec:hover{background:var(--suave)}
+.btn-app.sec i{color:var(--acento)}
+.nav{display:flex;gap:6px;align-items:center}
+.nav button{width:38px;height:38px;border:1px solid var(--borde);border-radius:var(--r);color:var(--txt2);font:500 16px/1 var(--mono)}
+.nav button:hover{border-color:var(--prim);color:var(--prim)}
+.ayuda{font:400 11px/1.4 var(--mono);color:var(--mut);text-align:right;white-space:nowrap}
+.dark .pie{background:transparent;border-top-color:rgba(241,236,225,.14)}
+.dark .pie .lbl,.dark .ayuda{color:rgba(241,236,225,.55)}
+.dark .btn-app{background:#F1ECE1;color:var(--bosqueD)}.dark .btn-app i{color:var(--bronce)}
+.dark .btn-app.sec{background:transparent;color:#F1ECE1;border-color:rgba(241,236,225,.5)}
+.dark .nav button{border-color:rgba(241,236,225,.3);color:#F1ECE1}
+
+/* láminas */
+.sl{position:absolute;left:0;right:0;top:64px;bottom:72px;padding:44px 88px 30px;display:none;opacity:0;transition:opacity .25s}
+.sl.on{display:block;opacity:1}
+.sl.osc{background:var(--bosqueD);color:#F1ECE1}
+#deck.dark{background:var(--bosqueD)}
+.eb{font:500 13px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mut);margin-bottom:14px;display:flex;gap:14px;align-items:center}
+.eb .n{color:var(--acento)}
+.osc .eb{color:rgba(241,236,225,.6)}.osc .eb .n{color:var(--bronceL)}
+h1,h2,h3{font-family:var(--disp);font-weight:500;text-wrap:balance;letter-spacing:-.005em}
+h1{font-size:60px;line-height:1.06}
+h2{font-size:42px;line-height:1.1;max-width:1250px}
+h3{font-size:24px;line-height:1.2}
+.baj{font-size:21px;line-height:1.5;color:var(--txt2);max-width:1120px;margin-top:12px}
+.osc .baj{color:rgba(241,236,225,.78)}
+p{font-size:18px;line-height:1.5}
+.mut{color:var(--mut)}
+.mono{font-family:var(--mono)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.g64{display:grid;grid-template-columns:1.55fr 1fr;gap:32px}
+.g46{display:grid;grid-template-columns:1fr 1.5fr;gap:32px}
+.mt{margin-top:26px}.mt2{margin-top:16px}
+.card{background:var(--sup);border:1px solid var(--borde);border-top:2px solid var(--prim);border-radius:var(--r);padding:20px 22px;transition:border-color .2s}
+.card:hover{border-top-color:var(--acento)}
+.card h3{margin-bottom:8px}
+.card p{font-size:16.5px;color:var(--txt2)}
+.kpi .eb{font-size:11px;margin-bottom:10px}
+.kpi .v{font:500 40px/1 var(--disp);letter-spacing:-.01em}
+.kpi .l{font-size:14.5px;color:var(--mut);margin-top:8px;line-height:1.4}
+.neg{color:var(--rojo)!important}.pos{color:var(--bosqueM)!important}.amb{color:var(--ambar)!important}
+.nota{background:var(--arena);border-left:3px solid var(--bronce);padding:14px 18px;border-radius:0 var(--r) var(--r) 0;font-size:16px;line-height:1.5;color:var(--txt2)}
+.nota.alerta{border-left-color:var(--rojo)}
+.chip{display:inline-flex;align-items:center;gap:6px;font:500 11.5px/1 var(--mono);padding:5px 9px;border-radius:999px;background:var(--suave);color:var(--prim);white-space:nowrap}
+.chip.r{background:#F3E1DD;color:var(--rojo)}.chip.a{background:#F4E8D2;color:var(--ambar)}.chip.n{background:var(--arena);color:var(--txt2)}
+.vivo{font:500 11px/1 var(--mono);letter-spacing:.06em;color:var(--mut);display:inline-flex;align-items:center;gap:6px}
+.vivo:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--salvia2)}
+.vivo.ok:before{background:var(--bosqueL)}
+.seg{display:inline-flex;border:1px solid var(--borde);border-radius:var(--r);overflow:hidden}
+.seg button{padding:8px 14px;font:500 12.5px/1 var(--mono);color:var(--mut);border-right:1px solid var(--borde)}
+.seg button:last-child{border-right:0}
+.seg button.on{background:var(--prim);color:#FBF9F4}
+.chart{width:100%}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.chart text{font-family:var(--mono);font-size:12px;fill:var(--mut)}
+.chart .lb{fill:var(--txt2);font-size:12.5px}
+.chart .vl{fill:var(--txt);font-size:13px;font-weight:500}
+.chart .hit{cursor:help}
+.chart .hit:hover{opacity:.82}
+.tb{width:100%;border-collapse:collapse;font-size:15.5px}
+.tb th{font:500 11px/1.2 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mut);text-align:left;padding:9px 10px;background:var(--arena);border-bottom:1px solid var(--borde)}
+.tb td{padding:9px 10px;border-bottom:1px solid var(--borde);vertical-align:top;line-height:1.35}
+.tb td.n,.tb th.n{text-align:right;font-family:var(--mono);font-size:14px;white-space:nowrap}
+.tb tr.tot td{background:var(--arena);font-weight:600}
+.flecha{color:var(--bronce);font:500 22px/1 var(--mono)}
+
+/* portadas de etapa */
+.portal{display:none}
+.portal.on{display:grid;grid-template-columns:400px 1fr;gap:56px}
+.numeral{font:400 230px/0.82 var(--disp);color:var(--bronceL);letter-spacing:-.04em}
+.portal h2{font-size:56px;color:#F1ECE1}
+.portal .pq{font:500 14px/1.4 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--bronceL);margin-top:30px}
+.gantt{display:grid;grid-template-columns:repeat(13,1fr);gap:4px;margin-top:22px}
+.gantt div{height:30px;border-radius:2px;background:rgba(241,236,225,.08);position:relative}
+.gantt div.e{background:rgba(241,236,225,.22)}
+.gantt div.e.act{background:var(--bronceL)}
+.gantt-sem{display:grid;grid-template-columns:repeat(13,1fr);gap:4px;margin-top:6px;font:400 10.5px/1 var(--mono);color:rgba(241,236,225,.5);text-align:center}
+.tareas{display:grid;grid-template-columns:1fr 1fr;gap:6px 18px;margin-top:20px}
+.tareas div{font-size:15px;line-height:1.35;color:rgba(241,236,225,.86);display:flex;gap:10px}
+.tareas b{font:500 12px/1.6 var(--mono);color:var(--bronceL);min-width:34px}
+.prom{margin-top:22px;border-top:1px solid rgba(241,236,225,.16)}
+.prom div{display:grid;grid-template-columns:1fr 1.15fr;gap:20px;padding:9px 0;border-bottom:1px solid rgba(241,236,225,.1);font-size:15.5px;line-height:1.35}
+.prom div span:first-child{color:#F1ECE1}.prom div span:last-child{color:rgba(241,236,225,.66)}
+.cifras{display:flex;gap:30px;margin-top:26px}
+.cifras div{font:500 13px/1.4 var(--mono);color:rgba(241,236,225,.6)}
+.cifras b{display:block;font:500 34px/1 var(--disp);color:#F1ECE1;margin-bottom:4px}
+
+/* conclusiones */
+.concl{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:start}
+.concl blockquote{font:400 40px/1.18 var(--disp);color:var(--txt);border-left:3px solid var(--bronce);padding-left:28px;text-wrap:balance}
+.concl ol{list-style:none;counter-reset:c}
+.concl li{counter-increment:c;display:grid;grid-template-columns:44px 1fr;gap:6px;padding:15px 0;border-bottom:1px solid var(--borde);font-size:18.5px;line-height:1.45;color:var(--txt2)}
+.concl li:before{content:counter(c,decimal-leading-zero);font:500 13px/1.9 var(--mono);color:var(--acento)}
+.concl li b{color:var(--txt);font-weight:600}
+
+/* flujogramas */
+.flujo{display:grid;align-items:stretch;gap:0}
+.caja{background:var(--sup);border:1px solid var(--borde);border-radius:var(--r);padding:12px 14px}
+.caja h4{font:500 17px/1.2 var(--disp);margin-bottom:5px}
+.caja .f{font:400 12.5px/1.4 var(--mono);color:var(--mut)}
+.caja.res{border-color:var(--prim);background:var(--suave)}
+.caja.alr{border-color:var(--rojo)}
+.caja.clk{cursor:pointer;transition:border-color .2s}
+.caja.clk:hover{border-color:var(--bronce)}
+.ar{display:grid;place-items:center;color:var(--bronce);font:500 20px/1 var(--mono);padding:0 6px}
+
+/* interacciones */
+.tabs{display:flex;gap:10px;flex-wrap:wrap}
+.tabs button{padding:12px 16px;border:1px solid var(--borde);border-radius:var(--r);background:var(--sup);text-align:left;min-width:0;transition:border-color .2s}
+.tabs button.on{border-color:var(--prim);box-shadow:inset 0 -2px 0 var(--bronce)}
+.tabs button .k{font:500 11px/1 var(--mono);letter-spacing:.08em;color:var(--acento);display:block;margin-bottom:6px}
+.tabs button h3{font-size:19px}
+.det{margin-top:18px}
+.rng{display:grid;grid-template-columns:150px 1fr 110px;gap:14px;align-items:center;margin:10px 0}
+.rng label{font:500 12px/1.3 var(--mono);color:var(--mut);letter-spacing:.04em}
+.rng output{font:500 16px/1 var(--mono);text-align:right}
+input[type=range]{width:100%;accent-color:var(--bosque)}
+.big{font:500 64px/1 var(--disp);letter-spacing:-.02em}
+.acc .it{border-bottom:1px solid var(--borde)}
+.acc .it>button{display:grid;grid-template-columns:40px 1fr 20px;align-items:center;gap:10px;width:100%;padding:13px 4px;text-align:left}
+.acc .it>button b{font:500 13px/1 var(--mono);color:var(--acento)}
+.acc .it>button strong{font:500 20px/1.25 var(--disp);font-weight:500}
+.acc .it .b{display:none;padding:0 4px 14px 54px;font-size:16.5px;line-height:1.5;color:var(--txt2)}
+.acc .it.on .b{display:block}
+.acc .it.on>button span{transform:rotate(45deg)}
+.acc .it>button span{font:500 18px/1 var(--mono);color:var(--mut);transition:transform .2s}
+.mod{display:flex;flex-direction:column;gap:8px}
+.mod h3{font-size:20px;display:flex;gap:10px;align-items:baseline}
+.mod h3 b{font:500 12px/1 var(--mono);color:var(--acento)}
+.mod a{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:8px 10px;border:1px solid var(--borde);border-radius:var(--r);background:var(--sup);font-size:15px;color:var(--txt);text-decoration:none;cursor:pointer;transition:border-color .2s}
+.mod a:hover{border-color:var(--bronce)}
+.mod a i{font:normal 500 11px/1 var(--mono);color:var(--acento)}
+.ciclo{position:relative;height:540px}
+.ciclo .caja{position:absolute;width:250px}
+
+/* tooltip pedagógico, índice y notas */
+#tip{position:fixed;z-index:50;display:none;max-width:380px;background:var(--sup);color:var(--txt);border:1px solid var(--borde);border-top:2px solid var(--bronce);border-radius:var(--r);padding:12px 14px;font-size:14px;line-height:1.45;pointer-events:none;box-shadow:0 10px 30px rgba(13,50,41,.18)}
+#tip .t{font:500 11px/1.2 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+#tip .v{font:500 24px/1.1 var(--disp);margin:4px 0 6px}
+#tip .f{font:400 12px/1.4 var(--mono);color:var(--txt2);background:var(--arena);padding:5px 7px;border-radius:2px;margin:6px 0}
+#tip .s{font:400 11px/1.3 var(--mono);color:var(--mut);margin-top:6px}
+#notas{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);width:min(980px,92vw);z-index:40;display:none;background:var(--sup);color:var(--txt);border:1px solid var(--borde);border-top:2px solid var(--bronce);border-radius:var(--rL);padding:16px 20px;font-size:16px;line-height:1.5;box-shadow:0 18px 40px rgba(13,50,41,.25)}
+#notas .t{font:500 11px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--acento);margin-bottom:8px}
+#notas ul{margin-left:18px}
+#indice{position:fixed;inset:0;z-index:60;display:none;background:rgba(13,50,41,.94);overflow:auto;padding:48px 64px;color:#F1ECE1}
+#indice h2{color:#F1ECE1;margin-bottom:20px;font-size:34px}
+#indice .col{display:grid;grid-template-columns:repeat(5,1fr);gap:26px}
+#indice h3{font:500 12px/1.2 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--bronceL);margin-bottom:10px}
+#indice button{display:block;text-align:left;padding:7px 0;border-bottom:1px solid rgba(241,236,225,.12);width:100%;font-size:15px;color:rgba(241,236,225,.88)}
+#indice button:hover{color:#fff}
+#indice button b{font:500 11px/1 var(--mono);color:var(--bronceL);margin-right:8px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media print{html,body{overflow:visible;background:#fff}#vp{position:static;display:block}#deck{transform:none!important}}
+</style>
+</head>
+<body>
+<div id="vp"><div id="deck">
+<header class="top">
+  <div class="marca">DESAB · JPR Consulting</div>
+  <nav class="etapas" id="etapas" aria-label="Etapas">
+    <button data-e="1"><b>01</b>¿Qué pasó?</button>
+    <button data-e="2"><b>02</b>¿Por qué pasó?</button>
+    <button data-e="3"><b>03</b>¿Qué es probable que pase?</button>
+    <button data-e="4"><b>04</b>¿Qué proponemos?</button>
+  </nav>
+  <div class="cont" id="cont">1 / 1</div>
+  <div class="prog" id="prog"></div>
+</header>
+
+<main id="slides">
+
+<!-- ======================================================= APERTURA -->
+<section class="sl osc" data-id="portada" data-e="0" data-t="Portada"
+  data-notas="Abrir con la pregunta del encargo. Decir que la presentación y la app van juntas y que vamos a ir y volver.|Mostrar las cuatro etapas: es el orden en que trabajamos y el orden de esta exposición.">
+  <div style="display:grid;grid-template-columns:1.25fr 1fr;gap:72px;height:100%;align-items:center">
+    <div>
+      <div class="eb"><span class="n">DESAB S.A.</span><span>Presentación a la Dirección · noviembre de 2026</span></div>
+      <h1 style="color:#F1ECE1;font-size:66px">Qué pasó, por qué pasó, qué es probable que pase y qué proponemos</h1>
+      <p class="baj" style="font-size:22px">Trece semanas de trabajo en cuatro etapas, cincuenta tareas y una sola herramienta que convierte el análisis en presupuesto, caja y control de cada mes.</p>
+      <p class="mono" style="margin-top:34px;font-size:13px;color:rgba(241,236,225,.6);letter-spacing:.06em">JPR CONSULTING · JUAN PABLO ROSSI</p>
+    </div>
+    <div style="display:grid;gap:12px" id="portada-etapas"></div>
+  </div>
+</section>
+
+<section class="sl" data-id="encargo" data-e="0" data-t="El encargo y el plan"
+  data-app='[["Entregables por etapa","consultoria"]]'
+  data-notas="Recordar por qué nos contrataron: responder cuatro preguntas en ese orden.|Hacer clic en cada etapa del cronograma: semanas, tareas, horas y la reunión de cierre.|Puente: lo que van a ver de acá en adelante sale de la app.">
+  <div class="eb"><span class="n">El encargo</span><span>Método JPR de cuatro fases</span></div>
+  <h2>Cuatro preguntas, en este orden: cada una se apoya en la anterior</h2>
+  <div class="g46 mt">
+    <div id="escalera" style="display:grid;gap:10px"></div>
+    <div>
+      <div class="card" style="border-top-color:var(--bronce)">
+        <div class="eb" style="margin-bottom:6px">Cronograma de 13 semanas · tocá una etapa</div>
+        <div class="chart" id="gantt"></div>
+        <div id="gantt-det" class="mt2"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sl" data-id="herramienta" data-e="0" data-t="La herramienta"
+  data-app='[["Abrir la plataforma","direccion"]]'
+  data-notas="Cada etapa dejó módulos en la app. No es un informe que se archiva: se actualiza desde el ERP.|Tocar dos o tres módulos para mostrar que la app está viva; volver con el botón «Volver a la presentación».">
+  <div class="eb"><span class="n">La herramienta</span><span>DESAB · Gestión integral 1.4 · lee el ERP en sólo lectura</span></div>
+  <h2>Cada pregunta dejó pantallas en la plataforma, y todas leen el mismo ERP</h2>
+  <div class="g4 mt" id="mods"></div>
+  <div class="nota mt2">Una sola fuente: la réplica del ERP, leída en sólo lectura. Lo que la gente carga (presupuestos, ajustes de caja, metas) queda en la plataforma con autor y fecha. Tocá cualquier pantalla: abre la app y el botón «Volver a la presentación» trae de vuelta a esta lámina.</div>
+</section>
+
+<!-- ======================================================= ETAPA 1 -->
+<section class="sl osc portal" data-id="e1" data-e="1" data-t="Etapa 1 · ¿Qué pasó?" data-portal="1"
+  data-notas="Etapa 1: semanas 1 y 2. Objetivo: una foto única y confiable.|Leer las promesas de la etapa: lo que la empresa iba a saber al terminarla."></section>
+
+<section class="sl" data-id="foto" data-e="1" data-t="Una sola versión de la verdad"
+  data-app='[["Costo de ventas por kardex","costo-kardex"],["Gestión y contabilidad: el puente","cierre-puente"],["Estados financieros","estados"]]'
+  data-notas="Antes de opinar hubo que decidir si los números merecían ser analizados.|Tres trabajos: leer el ERP sin tocarlo, reconstruir el costo desde el kardex y conciliar gestión con contabilidad.|Mostrar en la app el costo kardex y el puente.">
+  <div class="eb"><span class="n">1.2 · 1.3 · 1.4</span><span>Conexión, admisibilidad y batería descriptiva</span></div>
+  <h2>Antes de opinar, una sola versión de la verdad</h2>
+  <p class="baj">Los números de la contabilidad, los de gestión y los de las planillas no coincidían. La primera tarea fue reconstruirlos desde los movimientos del sistema.</p>
+  <div class="g3 mt">
+    <div class="card"><div class="eb">01 · El dato</div><h3>Del ERP, sin tocarlo</h3><p>La plataforma lee la réplica del sistema en sólo lectura. Nada se escribe en el ERP: lo que se calcula queda aparte, con autor y fecha.</p></div>
+    <div class="card"><div class="eb">02 · El costo</div><h3>Reconstruido desde el kardex</h3><p>El costo contable llega tarde y en bloque. Con el kardex, el costo de julio a septiembre es <b class="mono">1,08 M USD</b> mayor que el contable: el margen real es más fino de lo que muestra la contabilidad.</p></div>
+    <div class="card"><div class="eb">03 · La conciliación</div><h3>Gestión y contabilidad, puenteadas</h3><p>El cierre RT 54 explica, partida por partida, por qué difieren el resultado de gestión y el contable, con los estados reexpresados.</p></div>
+  </div>
+  <div class="g2 mt">
+    <div class="nota">La brecha de <b class="mono">9,03 M USD</b> entre fuentes no la explican las notas de crédito de proveedores: lo confirmó DESAB en su respuesta al pedido de información (31/10).</div>
+    <div class="nota">Pedido formal de información: <b class="mono">37 de 56</b> respuestas recibidas. Las 19 pendientes están marcadas en cada cifra que las necesita.</div>
+  </div>
+</section>
+
+<section class="sl" data-id="historia" data-e="1" data-t="Dieciséis ejercicios"
+  data-app='[["ROIC repetible y no repetible","rentabilidad"],["Estados y tablero","estados"]]'
+  data-notas="La serie sale en vivo de la app (Rentabilidad).|Primero Ventas: casi se duplicaron. Después ROIC contra WACC: el rendimiento nunca alcanzó al costo, salvo EJ16. Cerrar con EVA: negativo 15 de 16 años.|Puente a la etapa 2: si vendemos más, ¿por qué no aparece el valor?">
+  <div class="eb"><span class="n">1.4 · 1.5</span><span>Batería descriptiva · EJ11 a EJ26</span><span class="vivo" id="vivo-hist">cifras del 31/10</span></div>
+  <h2>Dieciséis ejercicios: la venta casi se duplicó, el valor no apareció</h2>
+  <div class="g64 mt">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <div class="seg" id="hist-seg"><button data-v="v" class="on">Ventas</button><button data-v="r">ROIC contra WACC</button><button data-v="e">EVA</button></div>
+        <span class="mono mut" style="font-size:12px" id="hist-u">M USD por ejercicio</span>
+      </div>
+      <div class="chart" id="hist"></div>
+    </div>
+    <div style="display:grid;gap:14px;align-content:start">
+      <div class="card kpi"><div class="eb">Ventas</div><div class="v" id="k-ventas">75 → 140 M</div><div class="l">EJ11 a EJ26, en dólares. Pico de 154 M en EJ22.</div></div>
+      <div class="card kpi"><div class="eb">Años con EVA positivo</div><div class="v neg" id="k-evapos">1 de 16</div><div class="l">Sólo EJ16 cubrió el costo de todo el capital.</div></div>
+      <div class="card kpi"><div class="eb">EJ26 · rinde contra cuesta</div><div class="v"><span class="neg" id="k-roic">3,9 %</span> <span class="mut" style="font-size:24px">contra</span> <span id="k-wacc">17,1 %</span></div><div class="l">ROIC sobre el capital empleado contra el WACC del ejercicio.</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="sl" data-id="capital" data-e="1" data-t="Dónde está la plata"
+  data-app='[["ROIC por unidad de negocio","rentabilidad-unidades"],["Equilibrio financiero","equilibrio"],["Posición de caja (CFO)","teso-cfo"]]'
+  data-notas="Dos barras: en qué está invertido el capital y quién lo financia.|Deudores 40,5 M = 105 días de venta. Los proveedores financian 81 %.|Interrelación: más días de cobro → más capital → más cargo de capital → peor EVA, y más dependencia de los proveedores.">
+  <div class="eb"><span class="n">1.4</span><span>Capital empleado y ciclo de caja · EJ26</span></div>
+  <h2>Dónde está la plata del negocio, y quién la pone</h2>
+  <p class="baj">El capital que usa DESAB para vender está casi todo en la calle y en el depósito. Lo financian, sobre todo, los proveedores.</p>
+  <div class="card mt"><div class="chart" id="cap"></div></div>
+  <div class="g3 mt2">
+    <div class="nota"><b class="mono">105 días</b> de venta en deudores: 40,5 M USD esperando cobrarse.</div>
+    <div class="nota"><b class="mono">81 %</b> del capital lo financian los proveedores; el grupo Corteva es el 29 % de las compras.</div>
+    <div class="nota">Cada día de cobro o de stock es capital que cuesta el <b class="mono">17,1 %</b> anual en dólares.</div>
+  </div>
+</section>
+
+<section class="sl" data-id="mapa" data-e="1" data-t="Dónde se gana y dónde se pierde"
+  data-app='[["Mapa por zona: venta y EVA","mercado-mapa"],["ROIC por unidad","rentabilidad-unidades"],["Clientes","clientes"],["Vendedores","vendedores"]]'
+  data-notas="Llevar la foto a la geografía y a los clientes: el valor no se destruye parejo.|Abrir el mapa por zona en la app y mostrar las tres plazas y Granos.|Mencionar el Pareto de clientes: la mayoría del valor viene de pocos clientes.">
+  <div class="eb"><span class="n">1.4 · 1.5</span><span>Concentración: plazas, negocios y clientes</span></div>
+  <h2>El valor no se destruye parejo: hay plazas, negocios y pedidos que lo explican</h2>
+  <div class="g2 mt">
+    <div class="card"><div class="chart" id="plazas"></div></div>
+    <div style="display:grid;gap:14px;align-content:start">
+      <div class="card"><div class="eb">Granos</div><h3>Vende mucho y usa estructura que no cobra</h3><p>EVA de <b class="mono">−1,6 a −3,8 M USD</b> según cómo se reparta la estructura central. Se mide en la app por tonelada.</p></div>
+      <div class="card"><div class="eb">Plazas</div><h3>Tres plazas no cubren su capital</h3><p>General Villegas, Teodelina y Marcos Juárez: convertirlas o cerrarlas vale entre <b class="mono">0,34 y 0,69 M USD</b> por año.</p></div>
+      <div class="card"><div class="eb">Pedidos chicos</div><h3>Cuestan más de lo que dejan</h3><p>Un pedido mínimo o un cargo por pedido chico vale entre <b class="mono">0,10 y 0,51 M USD</b> por año.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="sl" data-id="c1" data-e="1" data-t="Conclusión · ¿Qué pasó?"
+  data-app='[["Resumen para la Dirección","direccion"]]'
+  data-notas="Leer la frase de la izquierda despacio. Es la respuesta a la pregunta 1.|Pasar a la etapa 2: ya sabemos qué pasó; ahora, por qué.">
+  <div class="eb"><span class="n">Conclusión de la etapa 1</span><span>¿Qué pasó?</span></div>
+  <div class="concl mt">
+    <blockquote>DESAB vende el doble que hace quince años, pero cada dólar de capital rinde menos de lo que cuesta. El crecimiento consumió capital y lo financiaron los proveedores.</blockquote>
+    <ol>
+      <li><span><b>La foto es confiable</b> porque se reconstruyó desde los movimientos del ERP: costo por kardex y gestión conciliada con la contabilidad.</span></li>
+      <li><span><b>El EVA fue negativo 15 de 16 años.</b> En EJ26, el ROIC fue 3,9 % contra un costo de capital de 17,1 %.</span></li>
+      <li><span><b>El capital está en la calle y en el depósito:</b> 40,5 M en deudores (105 días) y 17,4 M en inventario.</span></li>
+      <li><span><b>Los proveedores financian el 81 %</b> del capital; un solo grupo es el 29 % de las compras.</span></li>
+    </ol>
+  </div>
+</section>
+
+<!-- ======================================================= ETAPA 2 -->
+<section class="sl osc portal" data-id="e2" data-e="2" data-t="Etapa 2 · ¿Por qué pasó?" data-portal="2"
+  data-notas="Etapa 2: semanas 3 a 5. De los síntomas a las causas.|Leer las promesas: valor, DuPont, triángulo de valor, crecimiento sostenible, contingencia fiscal y controles."></section>
+
+<section class="sl" data-id="ecuacion" data-e="2" data-t="La ecuación del valor"
+  data-app='[["ROIC repetible y no repetible","rentabilidad"],["Indicadores de valor","equilibrio"]]'
+  data-notas="Explicar el EVA con la calculadora: lo que deja la operación menos lo que cuesta el capital que usa.|Mover el capital a la mitad: el EVA mejora más que con cualquier aumento de margen razonable.|Aclarar las dos medidas: la memoria trata el crédito de proveedores sin costo (−1,81); la app lo trata como deuda a tasa de mercado (−5,63). El veredicto es el mismo.">
+  <div class="eb"><span class="n">2.3</span><span>Creación o destrucción de valor</span></div>
+  <h2>Crea valor quien gana más de lo que cuesta su capital</h2>
+  <div class="g2 mt">
+    <div class="card">
+      <div class="eb" style="margin-bottom:4px">Calculadora · EJ26 · millones de USD</div>
+      <div class="rng"><label>NOPAT<br>lo que deja la operación</label><input type="range" id="cN" min="0" max="10" step="0.01"><output id="oN"></output></div>
+      <div class="rng"><label>CAPITAL<br>deudores + stock + bienes</label><input type="range" id="cK" min="20" max="70" step="0.1"><output id="oK"></output></div>
+      <div class="rng"><label>COSTO DEL CAPITAL<br>en dólares</label><input type="range" id="cW" min="8" max="25" step="0.01"><output id="oW"></output></div>
+      <div class="rng"><label>SUBSIDIO<br>tasa baja de proveedores</label><input type="range" id="cS" min="0" max="4" step="0.01"><output id="oS"></output></div>
+      <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap"><div class="seg" id="cP"><button data-p="app" class="on">EJ26 · plataforma</button><button data-p="mem">EJ26 · memoria</button><button data-p="eq">EVA = 0</button></div></div>
+    </div>
+    <div class="card" style="display:grid;align-content:center;gap:12px">
+      <div class="eb">EVA = NOPAT − costo × capital + subsidio</div>
+      <div class="big" id="oE">−5,63 M</div>
+      <div class="mono" style="font-size:15px;color:var(--txt2)" id="oF"></div>
+      <div class="g2" style="gap:14px">
+        <div><div class="eb" style="margin:0 0 6px">ROIC</div><div class="mono" style="font-size:24px" id="oR"></div></div>
+        <div><div class="eb" style="margin:0 0 6px">Cargo por capital</div><div class="mono" style="font-size:24px" id="oQ"></div></div>
+      </div>
+      <div class="nota" id="oL" style="font-size:15px"></div>
+    </div>
+  </div>
+</section>
+
+<section class="sl" data-id="causas" data-e="2" data-t="Las cuatro causas"
+  data-app='[["Causas y soluciones","causas"]]'
+  data-notas="Recorrer las cuatro causas en orden. Cada una con su cifra.|Remarcar: la cuarta (proveedores) no explica la pérdida; explica la fragilidad.|Abrir Causas y soluciones en la app: el árbol con la cifra de cada rama.">
+  <div class="eb"><span class="n">2.1 · 2.2 · 2.7</span><span>Árbol de hipótesis y mapa de interrelaciones</span><span class="vivo" id="vivo-causas">cifras del 31/10</span></div>
+  <h2>Cuatro causas explican un EVA de <span class="neg" id="cz-eva">−5,63 M USD</span></h2>
+  <div class="tabs mt" id="cz-tabs" style="display:grid;grid-template-columns:repeat(4,1fr)"></div>
+  <div class="card det" id="cz-det"></div>
+</section>
+
+<section class="sl" data-id="macro" data-e="2" data-t="La macro lo tapaba"
+  data-app='[["ROIC repetible y no repetible","rentabilidad"]]'
+  data-notas="Separar el ROIC en lo repetible (el negocio) y lo no repetible (inflación, intereses en pesos, tenencia).|Mostrar EJ20 a EJ24: la parte verde oscura (macro) sostenía el resultado.|Frase clave: la caída reciente no es que el negocio empeoró; es el fin de las rentas.">
+  <div class="eb"><span class="n">2.2</span><span>Descomposición de la rentabilidad · resultado repetible</span></div>
+  <h2>La macro tapaba un margen que siempre fue fino</h2>
+  <div class="g64 mt">
+    <div class="card"><div class="eb" style="margin-bottom:6px">ROIC de cada ejercicio, en puntos: repetible y no repetible; línea: WACC</div><div class="chart" id="rep"></div></div>
+    <div style="display:grid;gap:14px;align-content:start">
+      <div class="card kpi"><div class="eb">Ganancia operativa EJ13–EJ26 que vino de la macro</div><div class="v amb">69 %</div><div class="l">Licuación de la estructura, intereses en pesos y tenencia de stock.</div></div>
+      <div class="card kpi"><div class="eb">EJ19–EJ26 · mostrado contra repetible</div><div class="v"><span>31,7</span> <span class="mut" style="font-size:22px">contra</span> <span class="neg">−6,1 M</span></div><div class="l">Resultado operativo informado contra el que se repite sin rentas.</div></div>
+      <div class="card kpi"><div class="eb">EVA acumulado sin la macro</div><div class="v neg">−60,8 M</div><div class="l">EJ13 a EJ26, en dólares.</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="sl" data-id="plazo" data-e="2" data-t="El plazo no se cobra"
+  data-app='[["Canje y cosecha","granos/canje"],["Cotizador","cotizador"],["Clientes","clientes"]]'
+  data-notas="El plazo es financiación que DESAB da y que le cuesta al costo de capital.|Se cobra cerca de 8,7 % anual por el plazo cuando el capital cuesta 18,8 %.|En cosecha y canje: 5,2 M cobrados contra 13,1 M que correspondían. Mostrar el cotizador: el precio a d días ya incluye el costo del plazo.">
+  <div class="eb"><span class="n">2.2 · 2.5</span><span>Precio, plazo y paradoja del crecimiento</span></div>
+  <h2>El plazo se vende por debajo de lo que cuesta</h2>
+  <div class="g3 mt">
+    <div class="card"><div class="eb" style="margin-bottom:6px">Tasa anual · lo que se cobra contra lo que cuesta</div><div class="chart" id="pl1"></div></div>
+    <div class="card"><div class="eb" style="margin-bottom:6px">Cosecha y canje · recargo por plazo, M USD</div><div class="chart" id="pl2"></div></div>
+    <div class="card"><div class="eb" style="margin-bottom:6px">Valor creado por dólar facturado</div><div class="chart" id="pl3"></div></div>
+  </div>
+  <div class="nota mt2">Precio a d días = contado × [1 + WACC × d / 365 + mora × 23 %]. La regla ya está en el cotizador de la app: el vendedor ve el piso y el crédito largo pide aprobación.</div>
+</section>
+
+<section class="sl" data-id="estructura" data-e="2" data-t="Margen contra estructura"
+  data-app='[["Punto de equilibrio","punto-equilibrio"],["Equilibrio financiero","equilibrio"],["Personal y automatización","informe-personal"]]'
+  data-notas="Los tres márgenes juntos apenas pagan la estructura: +0,5 M antes del crédito de proveedores.|La estructura sube con las ventas (0,95) pero casi no baja cuando caen (0,07): trinquete.|Puntos de equilibrio: la venta de EJ26 (140,4) está apenas arriba de los tres.">
+  <div class="eb"><span class="n">2.4 · 2.6</span><span>Riesgo estructural y diagnóstico organizacional</span></div>
+  <h2>El margen apenas paga la estructura, y la estructura no baja</h2>
+  <div class="g2 mt">
+    <div class="card"><div class="eb" style="margin-bottom:6px">Puntos de equilibrio EJ26 contra la venta · M USD</div><div class="chart" id="pe"></div></div>
+    <div style="display:grid;gap:14px;align-content:start">
+      <div class="card kpi"><div class="eb">Márgenes contra estructura · EJ26</div><div class="v">17,7 <span class="mut" style="font-size:22px">contra</span> 17,2 M</div><div class="l">Insumos, granos y servicios contra la estructura: quedan +0,5 M antes del crédito de proveedores.</div></div>
+      <div class="card"><div class="eb" style="margin-bottom:6px">Trinquete de la estructura · elasticidad al gasto</div><div class="chart" id="tri"></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="sl" data-id="fragil" data-e="2" data-t="La fragilidad"
+  data-app='[["Posición de caja (CFO)","teso-cfo"],["Posición bancaria","bancos-posicion"],["Equilibrio financiero","equilibrio"]]'
+  data-notas="Esta causa no explica la pérdida: explica por qué un cambio externo puede convertir una empresa que pierde valor en una que se queda sin caja.|Corteva: 29 % de las compras, 18,16 M de deuda, 2,28 M vencidos.|Cheques endosados con recurso: 42,30 M; si rebotan vuelven como deuda.">
+  <div class="eb"><span class="n">2.4 · 2.11</span><span>Solvencia, concentración y control interno</span></div>
+  <h2>Se sostiene en los proveedores, y concentrado en uno</h2>
+  <div class="g4 mt">
+    <div class="card kpi"><div class="eb">Capital financiado por proveedores</div><div class="v">81 %</div><div class="l">Con una tasa por debajo del mercado: subsidio de 2,27 M USD por año.</div></div>
+    <div class="card kpi"><div class="eb">Grupo Corteva</div><div class="v amb">29 %</div><div class="l">de las compras. Deuda de 18,16 M al 26/10, con 2,28 M vencidos.</div></div>
+    <div class="card kpi"><div class="eb">Deuda bancaria al 19/10</div><div class="v neg">5,16 M</div><div class="l">contra un techo de 3,2 M con el EBIT real. El 61 % la subsidian los proveedores.</div></div>
+    <div class="card kpi"><div class="eb">Cheques endosados con recurso</div><div class="v neg">42,30 M</div><div class="l">39 % de lo cobrado. Si rebotan, vuelven como deuda. No hay registro ni tope.</div></div>
+  </div>
+  <div class="card mt"><div class="eb" style="margin-bottom:6px">Si los proveedores acortan 30 días · probabilidad de crear valor y de default a cinco años</div><div class="chart" id="fr"></div></div>
+</section>
+
+<section class="sl" data-id="c2" data-e="2" data-t="Conclusión · ¿Por qué pasó?"
+  data-app='[["Causas y soluciones","causas"]]'
+  data-notas="Mostrar la cadena causal de izquierda a derecha: es la tesis del diagnóstico.|Insistir en que las causas están medidas y cada una tiene su cifra en la app.|Puente a la etapa 3: con estas causas, ¿qué es probable que pase?">
+  <div class="eb"><span class="n">Conclusión de la etapa 2</span><span>¿Por qué pasó?</span></div>
+  <h2>La causa raíz, en una cadena</h2>
+  <div class="flujo mt" style="grid-template-columns:1fr 34px 1fr 34px 1fr 34px 1fr 34px 1fr">
+    <div class="caja alr"><h4>Se terminan las rentas</h4><div class="f">69 % de la ganancia operativa era macro</div></div><div class="ar">→</div>
+    <div class="caja"><h4>Queda a la vista un margen fino</h4><div class="f">17,7 M de margen contra 17,2 M de estructura</div></div><div class="ar">→</div>
+    <div class="caja"><h4>El capital y el plazo lo multiplican</h4><div class="f">59,6 M de capital al 17,1 %; el plazo cobra 8,7 %</div></div><div class="ar">→</div>
+    <div class="caja"><h4>Los proveedores lo sostienen</h4><div class="f">81 % del capital; Corteva 29 % de las compras</div></div><div class="ar">→</div>
+    <div class="caja res"><h4>EVA −5,63 M y fragilidad</h4><div class="f">rinde 3,9 % y cuesta 17,1 %</div></div>
+  </div>
+  <div class="concl mt" style="grid-template-columns:1fr 1fr">
+    <blockquote style="font-size:34px">La caída reciente no es que el negocio empeoró: es que se terminaron las rentas que tapaban un margen que siempre fue fino.</blockquote>
+    <ol>
+      <li><span><b>Margen:</b> los tres márgenes apenas pagan la estructura, y la estructura sube con las ventas pero no baja.</span></li>
+      <li><span><b>Capital:</b> demasiados días de cobro y de stock, y un plazo que se regala.</span></li>
+      <li><span><b>Fragilidad:</b> si el proveedor principal acorta el plazo, la caja no tiene respaldo.</span></li>
+    </ol>
+  </div>
+</section>
+
+<!-- ======================================================= ETAPA 3 -->
+<section class="sl osc portal" data-id="e3" data-e="3" data-t="Etapa 3 · ¿Qué es probable que pase?" data-portal="3"
+  data-notas="Etapa 3: semanas 6 a 10. El futuro como un rango con probabilidades, no como un número.|Leer las promesas: P10/P50/P90, probabilidad de quedarse sin caja, curva de default, impuestos y simulador."></section>
+
+<section class="sl" data-id="modelos" data-e="3" data-t="Tres escalones de pronóstico"
+  data-app='[["Proyección de tesorería","teso-proyeccion"],["Cash flow directo","teso-directo"]]'
+  data-notas="El pronóstico se construyó en tres escalones, del más simple al más complejo, y se quedó el que mejor predice fuera de la muestra.|En la cobranza ganó el gradient boosting a una semana; a 13 semanas la red neuronal erra menos. Los dos se compararon contra la realidad.|Ese modelo ya está en la Tesorería: cada factura abierta tiene su fecha probable de cobro.">
+  <div class="eb"><span class="n">3.1 a 3.7</span><span>Ingeniería de datos y protocolo de pronóstico</span></div>
+  <h2>Del modelo simple al complejo, y se queda el que menos se equivoca</h2>
+  <div class="flujo mt" style="grid-template-columns:1fr 34px 1fr 34px 1fr 34px 1.1fr">
+    <div class="caja"><h4>Escalón 1 · lineal</h4><div class="f">la referencia: tendencia y estacionalidad</div></div><div class="ar">→</div>
+    <div class="caja"><h4>Escalón 2 · gradient boosting</h4><div class="f">árboles sobre 345 mil facturas</div></div><div class="ar">→</div>
+    <div class="caja"><h4>Escalón 3 · red neuronal</h4><div class="f">perceptrón multicapa, mismas variables</div></div><div class="ar">→</div>
+    <div class="caja res"><h4>A producción: Tesorería</h4><div class="f">11.250 facturas abiertas, 46,5 M USD</div></div>
+  </div>
+  <div class="g2 mt">
+    <div class="card"><div class="eb" style="margin-bottom:6px">Error de la cobranza pronosticada · prueba jul-25 a jun-26 (41 mil facturas)</div><div class="chart" id="ml"></div></div>
+    <div style="display:grid;gap:14px;align-content:start">
+      <div class="card kpi"><div class="eb">Cobranza de las próximas 13 semanas</div><div class="v">15,60 M</div><div class="l">con el modelo, contra 17,48 M si todos pagaran al vencimiento. Atraso medio ponderado: 4,9 días.</div></div>
+      <div class="nota">El modelo no reemplaza a Créditos y Cobranzas: les dice qué facturas tienen menos probabilidad de entrar a tiempo para llamar primero.</div>
+    </div>
+  </div>
+</section>
+
+<section class="sl" data-id="montecarlo" data-e="3" data-t="El futuro como un rango"
+  data-app='[["Riesgo del presupuesto","presupuesto/riesgo","5"],["Valor presente ajustado","valuacion-apv"]]'
+  data-notas="124.000 futuros simulados a cinco años con el motor.|Tocar cada escenario: hoy, Corteva acorta, todos acortan, con el plan.|Los límites del apetito son 50 % de crear valor y 10 % de default: hoy estamos fuera de los dos.">
+  <div class="eb"><span class="n">3.9 · 3.10 · 3.17</span><span>Monte Carlo, escenarios y estrés, Merton prospectivo</span></div>
+  <h2>124.000 futuros simulados: hoy, el riesgo está fuera del límite</h2>
+  <div class="g64 mt">
+    <div class="card">
+      <div class="seg" id="mc-seg" style="margin-bottom:12px"></div>
+      <div class="chart" id="mc"></div>
+    </div>
+    <div id="mc-det"></div>
+  </div>
+</section>
+
+<section class="sl" data-id="riesgopais" data-e="3" data-t="Riesgo país y valor"
+  data-app='[["Valor presente ajustado","valuacion-apv"],["Indicadores de la macro","mercado-indicadores"]]'
+  data-notas="El costo del capital está atado al riesgo país de cada año: cada 100 puntos básicos suben el WACC 1,26 puntos.|Mover la barra: aun con riesgo país mucho más bajo, el EVA sigue negativo. La macro no lo arregla.|Valor: el patrimonio económico es 4,40 M contra 13,71 M de libros (0,32 veces).">
+  <div class="eb"><span class="n">3.8 · 3.11 · 4.1</span><span>Costo de capital atado al EMBI y valor</span></div>
+  <h2>Ni con mucho menos riesgo país el negocio actual crea valor</h2>
+  <div class="g2 mt">
+    <div class="card">
+      <div class="eb">Variación del riesgo país</div>
+      <div class="rng" style="grid-template-columns:1fr 120px"><input type="range" id="rp" min="-400" max="400" step="25" value="0"><output id="rpo">0 pb</output></div>
+      <div class="g2 mt2">
+        <div><div class="eb" style="margin:0 0 6px">WACC</div><div class="big" style="font-size:52px" id="rpw">18,29 %</div></div>
+        <div><div class="eb" style="margin:0 0 6px">EVA EJ26</div><div class="big" style="font-size:52px" id="rpe">−1,81 M</div></div>
+      </div>
+      <div class="nota mt2" style="font-size:15px">Medida de la memoria: NOPAT 0,30 M y capital 11,55 M (proveedores sin costo). WACC = 18,29 % + 1,26 × Δ riesgo país / 100.</div>
+    </div>
+    <div style="display:grid;gap:14px;align-content:start">
+      <div class="card kpi"><div class="eb">Patrimonio económico hoy</div><div class="v">4,40 M</div><div class="l">contra 13,71 M de libros: 0,32 veces. Con el plan completo: 28,78 M.</div></div>
+      <div class="card kpi"><div class="eb">Techo de deuda bancaria con el EBIT real</div><div class="v amb">3,2 M</div><div class="l">La deuda bancaria ya estaba en 5,16 M al 19/10.</div></div>
+      <div class="card kpi"><div class="eb">Probabilidad de default a cinco años</div><div class="v neg">19,6 %</div><div class="l">Casi uno de cada cinco futuros simulados.</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="sl" data-id="inercia" data-e="3" data-t="Si nada cambia"
+  data-app='[["Presupuesto base (sin palancas)","presupuesto","1"],["Riesgo del presupuesto","presupuesto/riesgo","1"]]'
+  data-notas="La versión 1 del presupuesto es el ejercicio 2027 si nada cambia: mismos márgenes, misma estructura, mismos días.|Abrirla en la app (el botón ya elige la versión 1): EVA −0,30 M y la estructura fuera de su tope los 12 meses.|Puente a la etapa 4: esto es lo que hay que cambiar.">
+  <div class="eb"><span class="n">3.8 · 3.11</span><span>Estados proyectados · ejercicio 2027 sin palancas</span></div>
+  <h2>Si nada cambia, 2027 vuelve a destruir valor</h2>
+  <div class="g2 mt">
+    <div class="card"><div class="eb" style="margin-bottom:6px">Presupuesto EJ27 · versión 1, sin palancas · M USD</div><div class="chart" id="ine"></div></div>
+    <div style="display:grid;gap:14px;align-content:start">
+      <div class="card kpi"><div class="eb">EVA del ejercicio</div><div class="v neg">−0,30 M</div><div class="l">EBIT de 1,68 M sobre 145,6 M de venta: 1,2 %.</div></div>
+      <div class="card kpi"><div class="eb">Estructura sobre venta</div><div class="v neg">11,4 %</div><div class="l">16,57 M: por encima del tope los 12 meses del ejercicio.</div></div>
+      <div class="card kpi"><div class="eb">Apetito de riesgo</div><div class="v neg">4 de 7</div><div class="l">métricas fuera de su límite hoy.</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="sl" data-id="c3" data-e="3" data-t="Conclusión · ¿Qué es probable?"
+  data-app='[["Riesgo del presupuesto","presupuesto/riesgo","5"]]'
+  data-notas="La respuesta a la pregunta 3 tiene tres partes: valor, caja y riesgo.|Puente: el futuro probable no es el destino; la etapa 4 dice qué cambiar para moverlo.">
+  <div class="eb"><span class="n">Conclusión de la etapa 3</span><span>¿Qué es muy probable que pase?</span></div>
+  <div class="concl mt">
+    <blockquote>Con el negocio de hoy, sólo uno de cada tres futuros crea valor y uno de cada cinco termina en default. El riesgo más grande no está en el mercado: está en el plazo de un proveedor.</blockquote>
+    <ol>
+      <li><span><b>Valor:</b> P(EVA &gt; 0) de 35,6 %; el patrimonio económico es 4,40 M contra 13,71 M de libros.</span></li>
+      <li><span><b>Caja:</b> la deuda bancaria ya pasó el techo de 3,2 M que soporta el EBIT real.</span></li>
+      <li><span><b>Riesgo:</b> si todos los proveedores acortan 30 días, crear valor cae a 18 % y el default sube a 33 %.</span></li>
+      <li><span><b>Con el plan completo</b> crear valor sube a 70 % y el default baja a 3,1 %. Sólo con ejecución completa.</span></li>
+    </ol>
+  </div>
+</section>
+
+<!-- ======================================================= ETAPA 4 -->
+<section class="sl osc portal" data-id="e4" data-e="4" data-t="Etapa 4 · ¿Qué proponemos?" data-portal="4"
+  data-notas="Etapa 4: semanas 11 a 13. Decisiones, valor y traspaso.|Leer las promesas: valor, inversión, estructura de capital, dividendos, impuestos y cierre mensual."></section>
+
+<section class="sl" data-id="soluciones" data-e="4" data-t="Las soluciones y su efecto"
+  data-app='[["Causas y soluciones","causas"]]'
+  data-notas="Cada causa tiene su solución, con indicador, meta y efecto en el EVA.|Apagar y prender soluciones: la de capital (cobro a 70 días y stock a 30) es la más grande.|El EVA pasa de −5,63 a −0,45 M en el escenario central, con un rango de −1,92 a +0,74.">
+  <div class="eb"><span class="n">4.6 · 4.7</span><span>Decisiones operativas y palancas de valor</span><span class="vivo" id="vivo-sol">cifras del 31/10</span></div>
+  <h2>Cada causa tiene su solución, y cada solución su cifra</h2>
+  <div class="g64 mt">
+    <div class="card"><div class="chart" id="sol"></div></div>
+    <div><div class="eb">Tocá para prender o apagar</div><div id="sol-l" style="display:grid;gap:8px"></div><div class="nota mt2" id="sol-n"></div></div>
+  </div>
+</section>
+
+<section class="sl" data-id="valor" data-e="4" data-t="Cuánto vale el plan"
+  data-app='[["Valor por CFROI","valuacion-cfroi"],["Valor presente ajustado","valuacion-apv"]]'
+  data-notas="En valor, el plan lleva el patrimonio de 4,97 a 28,78 M en el escenario central.|Separar los tres tipos: mejora que se repite, caja que se libera una vez y una opción que paga sólo si las ventas caen.|Pasar a Esperado y a Piso: 13,8 y 6,9 M. Así se presenta sin prometer de más.">
+  <div class="eb"><span class="n">4.2 · 4.7</span><span>Valuación y puente de valor</span></div>
+  <h2>El plan vale entre 6,9 y 23,8 M USD, según cuánto se ejecute</h2>
+  <div class="g64 mt">
+    <div class="card"><div class="seg" id="vl-seg" style="margin-bottom:10px"><button data-i="0" class="on">Central</button><button data-i="1">Esperado</button><button data-i="2">Piso</button></div><div class="chart" id="vl"></div></div>
+    <div style="display:grid;gap:14px;align-content:start" id="vl-d"></div>
+  </div>
+</section>
+
+<section class="sl" data-id="decisiones" data-e="4" data-t="Cinco decisiones"
+  data-app='[["Reglas de decisión","presupuesto/reglas","5"],["Cotizador","cotizador"]]'
+  data-notas="Son defensivas: protegen la caja y el valor mientras las palancas maduran.|Abrir cada una y leer quién decide y en qué plazo.|La cuarta (lista por plazo) ya está en el cotizador.">
+  <div class="eb"><span class="n">4.3 · 4.4 · 4.5</span><span>Inversión, financiamiento y dividendos</span></div>
+  <h2>Cinco decisiones para los próximos treinta días</h2>
+  <div class="acc mt" id="dec"></div>
+</section>
+
+<section class="sl" data-id="ruta" data-e="4" data-t="Hoja de ruta y organización"
+  data-app='[["Mellizo digital","agentes"],["Presupuesto por responsable","org-presupuesto"],["Autorizaciones","org-autorizaciones"]]'
+  data-notas="La hoja de ruta ordena las palancas por tiempo.|La organización que la ejecuta: cada puesto con su manual, sus autorizaciones y un agente que le prepara los datos.|El agente propone; decide la persona.">
+  <div class="eb"><span class="n">4.7 · 4.8 · 4.12</span><span>Hoja de ruta 30-60-90 y organización</span></div>
+  <h2>Quién hace qué, y cuándo</h2>
+  <div class="g3 mt" id="rd"></div>
+  <div class="g3 mt2">
+    <div class="nota"><b>Manual y autorizaciones:</b> cada puesto sabe qué decide y hasta qué monto.</div>
+    <div class="nota"><b>Mellizo digital:</b> 15 agentes por puesto (Administración y Finanzas, Comercial, Granos) que buscan datos y proponen; decide la persona.</div>
+    <div class="nota"><b>Presupuesto por responsable:</b> cada uno carga lo suyo, en su semana, y lo aprueba su jefe.</div>
+  </div>
+</section>
+
+<section class="sl" data-id="presupuesto" data-e="4" data-t="Todo termina en el presupuesto"
+  data-app='[["Resumen del presupuesto","presupuesto","5"],["Supuestos","presupuesto/supuestos","5"],["Resultados por partida","presupuesto/pyg","5"]]'
+  data-notas="Esta es la lámina central de la exposición: cada causa se convirtió en un supuesto del presupuesto 2027.|Recorrer las cuatro filas de izquierda a derecha: causa, palanca, supuesto, objetivo.|Abrir la app en Supuestos (versión 5) y mostrar cada uno; después el resumen: EVA 3,11 M y 18 de 18 objetivos.">
+  <div class="eb"><span class="n">4.7 · 4.9</span><span>Del diagnóstico al presupuesto EJ27 · versión 5</span></div>
+  <h2>Todo el trabajo termina en el presupuesto: cada causa es un supuesto con dueño</h2>
+  <table class="tb mt" id="pp-t"></table>
+  <div class="g4 mt2" id="pp-k"></div>
+</section>
+
+<section class="sl" data-id="caja" data-e="4" data-t="Y baja a la caja"
+  data-app='[["Posición del día","teso-posicion"],["Cash flow directo","teso-directo"],["Posición de caja (CFO)","teso-cfo"],["Proyección","teso-proyeccion"]]'
+  data-notas="El presupuesto dice cuánto; la tesorería dice cuándo.|Posición del día: lo que hay, lo que hay en cheques y granos, y lo que ya está comprometido.|Cash flow directo por banco, caja y cartera; plan de caja a cuatro semanas del agente CFO; proyección con el modelo de cobranza.|Decir con honestidad: la proyección a seis meses está en revisión con Tesorería.">
+  <div class="eb"><span class="n">3.11 · 4.4 · 4.8</span><span>Tesorería: el presupuesto día por día</span><span class="vivo" id="vivo-caja">cifras del 26/10</span></div>
+  <h2>Y el presupuesto baja a la caja, banco por banco y día por día</h2>
+  <div class="g64 mt">
+    <div class="card"><div class="eb" style="margin-bottom:6px" id="cj-t">Posición neta al 26/10 · M USD</div><div class="chart" id="cj"></div></div>
+    <div style="display:grid;gap:12px;align-content:start">
+      <div class="card"><div class="eb">Cash flow directo</div><p>Lo real sale del mayor de cada banco, la caja y la cartera de valores, con el cliente o el proveedor de cada movimiento. Lo futuro se proyecta por medio de pago.</p></div>
+      <div class="card"><div class="eb">Plan de caja a cuatro semanas</div><p>El agente CFO propone qué pagar, con qué banco y cuándo; las áreas clasifican sus compromisos y Tesorería aprueba.</p></div>
+      <div class="nota">La proyección a seis meses está en revisión con Tesorería: proveedores vencidos, deudores, cheques y préstamos se validan antes de marcarla como oficial.</div>
+    </div>
+  </div>
+</section>
+
+<section class="sl" data-id="metas" data-e="4" data-t="Meta contra real"
+  data-app='[["Metas: plan contra real","metas","5"],["Plan de caja contra real","teso-metas","5"],["Control del presupuesto","control","5"]]'
+  data-notas="Lo nuevo y lo más importante del control: la meta queda congelada. Aunque el reforecast reemplace los meses por lo real, no se pierde a dónde había que llegar.|Leer la tabla: a septiembre se vendió más que la meta pero con menos margen; el EBIT y el EVA quedaron abajo.|La proyección vigente llega a 3,11 M de EVA contra 3,49 de la meta: faltan 0,38 M. Esa brecha es la tarea de los próximos meses.|En caja: lo cobrado supera la meta pero se pagó antes a proveedores y se tomó deuda bancaria.">
+  <div class="eb"><span class="n">4.8 · 4.12</span><span>Presupuesto y caja · meta, real y proyección</span><span class="vivo" id="vivo-metas">cifras del 31/10</span></div>
+  <h2>La meta queda congelada: así se sabe si se cumple</h2>
+  <div class="g64 mt">
+    <div class="card"><div class="eb" style="margin-bottom:8px" id="mt-tit">Meta congelada contra lo real · julio a septiembre de 2026</div><div id="mt-t"></div></div>
+    <div style="display:grid;gap:14px;align-content:start" id="mt-k"></div>
+  </div>
+</section>
+
+<section class="sl" data-id="ciclo" data-e="4" data-t="El control de cada mes"
+  data-app='[["Cierre del mes","reporting"],["Control del presupuesto","control","5"],["Metas: plan contra real","metas","5"]]'
+  data-notas="El trabajo no termina con este informe: se repite cada mes.|Recorrer el ciclo: cierre, control contra la meta, causa del desvío hasta el comprobante, nueva proyección, decisión.|Cada caja abre su pantalla.">
+  <div class="eb"><span class="n">4.8 · 4.12</span><span>Cierre mensual automatizado y sistema de control</span></div>
+  <h2>Cada mes, el mismo ciclo: cerrar, comparar, explicar, proyectar y decidir</h2>
+  <div class="ciclo mt" id="ciclo"></div>
+</section>
+
+<section class="sl" data-id="pendiente" data-e="4" data-t="Lo que falta cerrar"
+  data-app='[["Entregables por etapa","consultoria"]]'
+  data-notas="Mostrar lo que falta es parte de la calidad del trabajo.|Una revisión crítica externa encontró 13 observaciones: 5 incorporadas, 6 parciales, 2 abiertas.|Lo que necesitamos de DESAB: 19 respuestas, la validación de supuestos del CFO y las reuniones de cierre de etapa.">
+  <div class="eb"><span class="n">Revisión crítica</span><span>13 observaciones de una lectura externa · estado al 31/10</span></div>
+  <h2>Lo que todavía falta cerrar, dicho por nosotros</h2>
+  <div class="g64 mt">
+    <div class="card" style="padding:12px 16px"><table class="tb" id="hz" style="font-size:14px"></table></div>
+    <div style="display:grid;gap:12px;align-content:start">
+      <div class="card kpi"><div class="eb">Estado de las 13 observaciones</div><div class="v" id="hz-k">5 · 6 · 2</div><div class="l">incorporadas · parciales · abiertas</div></div>
+      <div class="nota">Pendientes de DESAB: 19 de 56 respuestas al pedido de información, la firma de los supuestos por el CFO y las cuatro reuniones de cierre de etapa.</div>
+      <div class="nota">Pendientes de la plataforma: medir lo real con costo kardex en el control, validar la proyección de caja a seis meses y registrar los cheques endosados.</div>
+    </div>
+  </div>
+</section>
+
+<section class="sl osc" data-id="cierre" data-e="5" data-t="Lo que pedimos hoy"
+  data-app='[["Metas: plan contra real","metas","5"],["Resumen del presupuesto","presupuesto","5"]]'
+  data-notas="Cerrar con lo que necesitamos del Directorio, en voz alta y en orden.|La sexta es la que convierte todo esto en gestión: aprobar el presupuesto y fijarlo como meta.">
+  <div class="eb"><span class="n">Cierre</span><span>Lo que pedimos hoy al Directorio</span></div>
+  <h2 style="color:#F1ECE1;font-size:50px">Seis decisiones para pasar del diagnóstico a la gestión</h2>
+  <div class="g3 mt" id="pedidos"></div>
+  <p class="baj mt" style="font-size:20px">Desde mañana, cada mes la plataforma dice si cumplimos la meta, por qué no, y qué cambia el cierre del ejercicio.</p>
+</section>
+
+</main>
+
+<footer class="pie">
+  <span class="lbl" id="pie-lbl">Ver en la app</span>
+  <div class="apps" id="apps"></div>
+  <div class="nav"><button id="ant" aria-label="Anterior">←</button><button id="sig" aria-label="Siguiente">→</button></div>
+  <div class="ayuda">N notas · I índice<br>T tema · F pantalla completa</div>
+</footer>
+</div></div>
+<div id="tip" role="tooltip"></div>
+<aside id="notas" aria-live="polite"></aside>
+<div id="indice" role="dialog" aria-label="Índice"></div>
+
+<script>
+"use strict";
+(function () {
+  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const NF = d => new Intl.NumberFormat("es-AR", { minimumFractionDigits: d, maximumFractionDigits: d });
+  const fmt = (x, d = 2) => x == null || isNaN(x) ? "–" : NF(d).format(x);
+  const sg = (x, d = 2) => x == null || isNaN(x) ? "–" : (x > 0 ? "+" : x < 0 ? "−" : "") + NF(d).format(Math.abs(x));
+  const neg = (x, d = 2) => x == null || isNaN(x) ? "–" : (x < 0 ? "−" : "") + NF(d).format(Math.abs(x));
+  const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+
+  // ---------------------------------------------------------------- escala del lienzo
+  const deck = $("#deck");
+  function escalar() { const s = Math.min(innerWidth / 1600, innerHeight / 900); deck.style.transform = `translate(-50%, -50%) scale(${s})`; }
+  addEventListener("resize", escalar); escalar();
+
+  // ---------------------------------------------------------------- tooltip pedagógico
+  const tip = $("#tip");
+  function mostrar(e, o) {
+    tip.innerHTML = `<div class="t">${esc(o.t)}</div>${o.v ? `<div class="v">${esc(o.v)}</div>` : ""}${o.c ? `<div>${esc(o.c)}</div>` : ""}${o.f ? `<div class="f">${esc(o.f)}</div>` : ""}${o.k ? `<div class="f">${esc(o.k)}</div>` : ""}${o.l ? `<div style="margin-top:4px;color:var(--txt2)">${esc(o.l)}</div>` : ""}${o.s ? `<div class="s">${esc(o.s)}</div>` : ""}`;
+    tip.style.display = "block";
+    const w = tip.offsetWidth, h = tip.offsetHeight;
+    tip.style.left = Math.min(innerWidth - w - 12, Math.max(12, e.clientX + 14)) + "px";
+    tip.style.top = (e.clientY + h + 24 > innerHeight ? e.clientY - h - 14 : e.clientY + 16) + "px";
+  }
+  const ocultar = () => tip.style.display = "none";
+  function atar(el, o) { el.classList.add("hit"); el.addEventListener("mousemove", e => mostrar(e, typeof o === "function" ? o() : o)); el.addEventListener("mouseleave", ocultar); }
+
+  // ---------------------------------------------------------------- SVG
+  const NS = "http://www.w3.org/2000/svg";
+  function mk(tag, at = {}, padre) { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); if (padre) padre.append(e); return e; }
+  function lienzo(host, w, h) { host.innerHTML = ""; return mk("svg", { viewBox: `0 0 ${w} ${h}`, role: "img" }, host); }
+  function txt(s, x, y, t, at = {}) { const e = mk("text", { x, y, ...at }, s); if (at.fill) e.style.fill = at.fill; e.textContent = t; return e; }
+
+  /* Barras verticales: {cats, series:[{n, d, c}], unidad, h, lo, hi, ref:{n, d, c}, tip(i, j)} */
+  function barras(host, o) {
+    const W = o.W || 900, H = o.h || 380, L = 54, R = 16, T = 22, B = o.leyenda === false ? 34 : 60;
+    const s = lienzo(host, W, H), vals = o.series.flatMap(x => x.d).concat(o.ref ? o.ref.d : []).filter(v => v != null);
+    let lo = o.lo ?? Math.min(0, ...vals), hi = o.hi ?? Math.max(0, ...vals); const pad = (hi - lo) * .08; if (o.lo == null && lo < 0) lo -= pad; if (o.hi == null) hi += pad;
+    const y = v => T + (hi - v) / (hi - lo) * (H - T - B), n = o.cats.length, bw = (W - L - R) / n, gw = bw * .72, sw = gw / o.series.length;
+    const paso = o.paso || niceStep(hi - lo);
+    for (let v = Math.ceil(lo / paso) * paso; v <= hi + 1e-9; v += paso) { mk("line", { x1: L, x2: W - R, y1: y(v), y2: y(v), stroke: css("--borde"), "stroke-width": 1 }, s); txt(s, L - 8, y(v) + 4, (o.fy || (z => fmt(z, paso < 1 ? 1 : 0)))(v), { "text-anchor": "end" }); }
+    if (lo < 0) mk("line", { x1: L, x2: W - R, y1: y(0), y2: y(0), stroke: css("--salvia2"), "stroke-width": 1 }, s);
+    o.cats.forEach((c, i) => { const x0 = L + i * bw + (bw - gw) / 2;
+      o.series.forEach((se, j) => { const v = se.d[i]; if (v == null) return; const col = typeof se.c === "function" ? se.c(v, i) : se.c;
+        const r = mk("rect", { x: x0 + j * sw + 1, y: Math.min(y(v), y(0)), width: Math.max(1, sw - 2), height: Math.max(1, Math.abs(y(v) - y(0))), fill: col, rx: 1.5 }, s);
+        if (o.tip) atar(r, () => o.tip(i, j)); if (o.etiq) txt(s, x0 + j * sw + sw / 2, v >= 0 ? y(v) - 6 : y(v) + 15, o.etiq(v), { "text-anchor": "middle", class: "vl" }); });
+      if (i % (o.cada || 1) === 0) txt(s, L + i * bw + bw / 2, H - B + 18, c, { "text-anchor": "middle", class: "lb" }); });
+    if (o.ref) { const p = o.ref.d.map((v, i) => v == null ? null : [L + i * bw + bw / 2, y(v)]); let d = ""; p.forEach((q, i) => { if (!q) return; d += (d && p[i - 1] ? "L" : "M") + q[0] + " " + q[1]; });
+      mk("path", { d, fill: "none", stroke: o.ref.c || css("--bronce"), "stroke-width": 2.2, "stroke-dasharray": o.ref.solida ? "" : "6 4" }, s);
+      p.forEach((q, i) => { if (!q) return; const c = mk("circle", { cx: q[0], cy: q[1], r: 4.5, fill: o.ref.c || css("--bronce") }, s); if (o.tip) atar(c, () => o.tip(i, -1)); }); }
+    if (o.leyenda !== false) { let x = L; o.series.concat(o.ref ? [{ n: o.ref.n, c: o.ref.c || css("--bronce"), linea: 1 }] : []).forEach(se => {
+      if (se.linea) mk("line", { x1: x, x2: x + 18, y1: H - 14, y2: H - 14, stroke: se.c, "stroke-width": 2.2, "stroke-dasharray": "6 4" }, s); else mk("rect", { x, y: H - 20, width: 12, height: 12, fill: typeof se.c === "function" ? css("--bosque") : se.c, rx: 1.5 }, s);
+      const t = txt(s, x + (se.linea ? 24 : 18), H - 10, se.n, { class: "lb" }); x += 40 + se.n.length * 7.6; }); }
+    return s;
+  }
+  function niceStep(r) { const p = Math.pow(10, Math.floor(Math.log10(r / 5))), m = r / 5 / p; return (m < 1.5 ? 1 : m < 3.5 ? 2 : m < 7.5 ? 5 : 10) * p; }
+
+  /* Barras horizontales: items [{l, v, c, tip, txt}], {max, lo, refs:[{v, t}], u} */
+  function hbarras(host, items, o = {}) {
+    const W = o.W || 900, fila = o.fila || 52, H = items.length * fila + 28, L = o.L || 250, R = o.R || 80;
+    const s = lienzo(host, W, H), lo = o.lo ?? 0, max = o.max ?? Math.max(...items.map(i => i.v)) * 1.1, x = v => L + (v - lo) / (max - lo) * (W - L - R);
+    (o.refs || []).forEach(r => { mk("line", { x1: x(r.v), x2: x(r.v), y1: 4, y2: H - 18, stroke: css("--bronce"), "stroke-width": 1.5, "stroke-dasharray": "5 4" }, s); txt(s, x(r.v), H - 4, r.t, { "text-anchor": "middle", fill: css("--bronce") }); });
+    if (lo < 0) mk("line", { x1: x(0), x2: x(0), y1: 4, y2: H - 18, stroke: css("--salvia2") }, s);
+    items.forEach((it, i) => { const yy = 8 + i * fila;
+      txt(s, L - 12, yy + fila * .42, it.l, { "text-anchor": "end", class: "lb", style: "font-family:var(--serif);font-size:15px" });
+      const b0 = lo > 0 ? lo : 0;   // con el eje cortado (lo > 0) la barra arranca en el corte
+      const r = mk("rect", { x: Math.min(x(b0), x(it.v)), y: yy + 6, width: Math.max(2, Math.abs(x(it.v) - x(b0))), height: fila - 22, fill: it.c || css("--bosque"), rx: 1.5 }, s);
+      if (it.tip) atar(r, it.tip);
+      txt(s, it.v >= 0 ? x(it.v) + 8 : x(it.v) - 8, yy + fila * .42, it.txt ?? fmt(it.v, o.d ?? 1) + (o.u || ""), { "text-anchor": it.v >= 0 ? "start" : "end", class: "vl" }); });
+    return s;
+  }
+
+  /* Cascada: pasos [{n, v, total, off, tip}] */
+  function cascada(host, pasos, o = {}) {
+    const W = 900, H = o.h || 400, L = 50, R = 12, T = 26, B = 74;
+    let acc = 0; const P = pasos.map(p => { let a, b; if (p.total) { a = 0; b = p.v; acc = p.v; } else { a = acc; b = acc + (p.off ? 0 : p.v); acc = b; } return { ...p, a, b, acc }; });
+    const vals = P.flatMap(p => [p.a, p.b]); let lo = Math.min(0, ...vals), hi = Math.max(0, ...vals); const pd = (hi - lo) * .1; lo -= lo < 0 ? pd : 0; hi += pd;
+    const s = lienzo(host, W, H), y = v => T + (hi - v) / (hi - lo) * (H - T - B), bw = (W - L - R) / P.length, w = Math.min(64, bw * .6), paso = niceStep(hi - lo);
+    for (let v = Math.ceil(lo / paso) * paso; v <= hi + 1e-9; v += paso) { mk("line", { x1: L, x2: W - R, y1: y(v), y2: y(v), stroke: css("--borde") }, s); txt(s, L - 8, y(v) + 4, fmt(v, paso < 1 ? 1 : 0), { "text-anchor": "end" }); }
+    mk("line", { x1: L, x2: W - R, y1: y(0), y2: y(0), stroke: css("--salvia2") }, s);
+    P.forEach((p, i) => { const cx = L + i * bw + bw / 2, col = p.total ? (p.v >= 0 ? css("--bosqueD") : css("--rojoD")) : p.off ? css("--linea") : p.v >= 0 ? css("--bosqueM") : css("--rojo");
+      const r = mk("rect", { x: cx - w / 2, y: Math.min(y(p.a), y(p.b)), width: w, height: Math.max(2, Math.abs(y(p.a) - y(p.b))), fill: col, rx: 1.5 }, s);
+      if (p.tip) atar(r, p.tip);
+      const et = p.total ? neg(p.v, o.d ?? 2) : p.off ? "apagada" : sg(p.v, o.d ?? 2);
+      txt(s, cx, Math.min(y(p.a), y(p.b)) - 7, et, { "text-anchor": "middle", class: "vl" });
+      if (i < P.length - 1) mk("line", { x1: cx + w / 2, x2: cx + bw - w / 2, y1: y(p.acc), y2: y(p.acc), stroke: css("--salvia2"), "stroke-dasharray": "3 3" }, s);
+      const pal = String(p.n).split(" "), lin = []; let ln = ""; pal.forEach(z => { if ((ln + " " + z).trim().length > (o.lim || 16) && ln) { lin.push(ln); ln = z; } else ln = (ln + " " + z).trim(); }); lin.push(ln);
+      lin.slice(0, 3).forEach((l, k) => txt(s, cx, H - B + 20 + k * 15, l, { "text-anchor": "middle", class: "lb" })); });
+    return s;
+  }
+
+  // ---------------------------------------------------------------- datos (verificados el 31/10; las láminas con «en vivo» se refrescan desde la app)
+  const H = [{"ej":2011,"v":75.0,"roic":null,"rep":null,"norep":null,"wacc":null,"eva":-1.12},{"ej":2012,"v":74.7,"roic":null,"rep":null,"norep":null,"wacc":null,"eva":-1.02},{"ej":2013,"v":80.0,"roic":11.4,"rep":-3.3,"norep":14.7,"wacc":21.5,"eva":-0.43},{"ej":2014,"v":87.0,"roic":6.0,"rep":3.4,"norep":2.6,"wacc":19.2,"eva":-1.28},{"ej":2015,"v":85.8,"roic":4.3,"rep":0.9,"norep":3.3,"wacc":16.5,"eva":-2.36},{"ej":2016,"v":91.3,"roic":26.8,"rep":9.3,"norep":17.5,"wacc":15.2,"eva":3.12},{"ej":2017,"v":84.6,"roic":0.9,"rep":4.6,"norep":-3.6,"wacc":13.8,"eva":-2.06},{"ej":2018,"v":90.7,"roic":8.7,"rep":12.7,"norep":-4.0,"wacc":13.4,"eva":-0.43},{"ej":2019,"v":94.8,"roic":6.9,"rep":0.6,"norep":6.3,"wacc":18.2,"eva":-2.28},{"ej":2020,"v":128.2,"roic":9.7,"rep":-4.7,"norep":14.4,"wacc":35.6,"eva":-3.91},{"ej":2021,"v":120.4,"roic":11.4,"rep":-7.0,"norep":18.4,"wacc":26.0,"eva":-1.55},{"ej":2022,"v":154.4,"roic":13.9,"rep":3.6,"norep":10.3,"wacc":28.5,"eva":-1.93},{"ej":2023,"v":133.5,"roic":11.0,"rep":8.9,"norep":2.1,"wacc":36.8,"eva":-4.85},{"ej":2024,"v":122.2,"roic":19.9,"rep":1.3,"norep":18.6,"wacc":31.6,"eva":-0.83},{"ej":2025,"v":127.4,"roic":6.0,"rep":5.4,"norep":0.6,"wacc":20.3,"eva":-6.0},{"ej":2026,"v":140.4,"roic":3.9,"rep":4.0,"norep":-0.1,"wacc":17.1,"eva":-5.63}];
+  let CZ = [
+    { id: "margen", titulo: "El margen no paga la estructura", tesis: "Los tres márgenes suman 17,7 M y la estructura cuesta 17,2 M: antes del crédito de proveedores el negocio queda en +0,5 M." },
+    { id: "capital", titulo: "Demasiado capital, y el plazo no se cobra", tesis: "Deudores por 40,5 M (105 días de venta) e inventario por 17,4 M: al 17,1 % ese capital cuesta 10,2 M por año. En la venta a cosecha y canje se cobró 5,2 M de recargo cuando correspondían 13,1 M." },
+    { id: "macro", titulo: "La macro lo tapaba", tesis: "Entre EJ13 y EJ26, 69 % de la ganancia operativa después de impuestos vino de la macro (licuación de la estructura, intereses en pesos, tenencia). Sin eso el EVA acumulado es −60,8 M. La caída reciente no es que el negocio empeoró: es el fin de las rentas." },
+    { id: "fragil", titulo: "Se sostiene con el crédito de proveedores, y concentrado", tesis: "Los proveedores financian el 81 % del capital y le dan a DESAB 2,3 M por año de tasa por debajo del mercado. El grupo Corteva es el 29 % de las compras: si acorta el plazo, la caja no tiene respaldo. No explica la pérdida; explica la fragilidad." }];
+  const CZX = { margen: ["Insumos, granos y servicios dejan 17,7 M; la estructura cuesta 17,2 M.", "La estructura sube con las ventas (elasticidad 0,95) y casi no baja (0,07).", "Granos usa estructura que no cobra: EVA de −1,6 a −3,8 M."],
+    capital: ["Capital de 59,6 M: deudores 40,5 M y stock 17,4 M.", "El precio cobra el plazo a 8,7 % anual; el capital cuesta 17,1 % a 18,8 %.", "Factura a 30 días: crea ≈10 % de valor; a 270 días, ≈0,4 %."],
+    macro: ["69 % de la ganancia operativa EJ13–EJ26 vino de la macro.", "EJ19–EJ26: 31,7 M mostrados contra −6,1 M repetibles.", "Sin la macro, el EVA acumulado es −60,8 M."],
+    fragil: ["Proveedores: 81 % del capital, subsidio de 2,27 M por año.", "Corteva: 29 % de las compras, 18,16 M de deuda, 2,28 M vencidos.", "Cheques endosados con recurso por 42,30 M fuera del modelo."] };
+  let CASC = [{ n: "EVA EJ26", v: -5.63, total: true }, { n: "Cobro a 70 días y stock a 30 días", v: 3.34, nota: "Libera 19,5 M de capital (13,6 de deudores y 5,9 de stock) al 17,1 %." }, { n: "Lista de precios por plazo", v: 1.03, nota: "Cobrar el plazo que se da: recargo por días con la tasa del capital." }, { n: "Pedido mínimo o cargo por pedido chico", v: 0.35, nota: "Los pedidos chicos cuestan más de lo que dejan." }, { n: "Convertir o cerrar tres plazas", v: 0.34, nota: "General Villegas, Teodelina y Marcos Juárez." }, { n: "Centralizar el back office", v: 0.12, nota: "Las tareas administrativas de las sucursales, en la casa central." }];
+  let CIERRE = { central: -0.45, min: -1.92, max: 0.74 };
+
+  // ---------------------------------------------------------------- etapas del plan (01_Gobierno/plan_y_registro)
+  const ET = {
+    1: { q: "¿Qué pasó?", n: "Análisis descriptivo", sem: [1, 2], dias: 10, horas: [115.5, 57], reunion: "Reunión de Dirección N.º 1 · «La foto confiable»",
+      bajada: "Conectarse al sistema, decidir si la información merece ser analizada y construir una foto única y confiable del desempeño histórico.",
+      tareas: [["1.1", "Kickoff y encuadre"], ["1.2", "Conexión técnica al sistema"], ["1.3", "Admisibilidad de la información"], ["1.4", "Batería descriptiva"], ["1.5", "Reporte descriptivo"], ["1.6", "Reunión N.º 1 · La foto confiable"], ["1.7", "Información de gestión fuera del ERP"], ["1.8", "Monitor de consistencia fiscal"], ["1.9", "Relevamiento de control interno"]],
+      prom: [["Sabe si sus números son confiables", "Admisibilidad de la información y costo reconstruido por kardex"], ["Tiene una sola versión de la verdad", "ERP y gestión conciliados en dólares, con el puente a la contabilidad"], ["Conoce cuánto rinde y cuánto inmoviliza su capital", "ROIC del ejercicio y ciclo de caja en días"], ["Sabe dónde se concentra el negocio", "Plazas, clientes, vendedores y pedidos"], ["Ve su empresa como la ve el fisco", "Consistencia fiscal, línea base"], ["Conoce sus controles", "Mapa de controles existentes y faltantes"]] },
+    2: { q: "¿Por qué pasó?", n: "Diagnóstico", sem: [3, 5], dias: 15, horas: [218, 46], reunion: "Reunión de Dirección N.º 2 · «Las causas»",
+      bajada: "Pasar de los síntomas a las causas: medir si DESAB crea o destruye valor, por qué gana lo que gana y qué la hace frágil.",
+      tareas: [["2.1", "Árbol de hipótesis"], ["2.2", "Descomposición de la rentabilidad"], ["2.3", "Creación o destrucción de valor"], ["2.4", "Riesgo estructural y solvencia"], ["2.5", "Paradoja del crecimiento"], ["2.6", "Diagnóstico organizacional"], ["2.7", "Mapa de interrelaciones"], ["2.8", "Reporte diagnóstico"], ["2.9", "Reunión N.º 2 · Las causas"], ["2.10", "Diagnóstico fiscal"], ["2.11", "Evaluación del control interno"]],
+      prom: [["Sabe si crea o destruye valor, y cuánto", "EVA del ejercicio y su puente por causa"], ["Sabe por qué gana lo que gana", "Márgenes por negocio, precio, plazo y mezcla"], ["Conoce su posición en el triángulo de valor", "Rentabilidad, liquidez y solvencia en un solo gráfico"], ["Sabe cuánto puede crecer sin pedir plata", "Crecimiento sostenible contra crecimiento real"], ["Tiene cuantificada su contingencia fiscal", "Brecha de consistencia por probabilidad de ajuste"], ["Sabe qué controles fallan", "Deficiencias priorizadas por impacto"]] },
+    3: { q: "¿Qué es muy probable que pase?", n: "Análisis predictivo", sem: [6, 10], dias: 25, horas: [317.75, 21], reunion: "Reunión de Dirección N.º 3 · «El futuro probable»",
+      bajada: "Ver el futuro como un rango con probabilidades: ventas, márgenes, caja, riesgo de default e impuestos.",
+      tareas: [["3.1", "Ingeniería de datos"], ["3.2", "Protocolo de pronóstico"], ["3.3", "Supuestos con el CFO"], ["3.4", "Escalón 1 · lineal"], ["3.5", "Escalón 2 · gradient boosting"], ["3.6", "Escalón 3 · red neuronal"], ["3.7", "Comparación e interpretabilidad"], ["3.8", "Estados proyectados"], ["3.9", "Monte Carlo"], ["3.10", "Escenarios y estrés"], ["3.11", "Proyección de los tres flujos"], ["3.12", "Reporte predictivo"], ["3.13", "Tablero con simulador"], ["3.14", "Auditoría del modelo"], ["3.15", "Reunión N.º 3 · El futuro probable"], ["3.16", "Proyección fiscal"], ["3.17", "Merton · curva de default"], ["3.18", "Insumos de opciones reales"]],
+      prom: [["Ve el futuro como un rango con probabilidad", "Ventas, márgenes y caja P10, P50 y P90"], ["Sabe la probabilidad de quedarse sin caja", "Probabilidad mensual de quiebre de caja"], ["Tiene su curva de riesgo de default", "Probabilidad de default año por año a cinco años"], ["Sabe cuánto impuesto va a pagar y cuándo", "Impuestos en caja proyectados"], ["Puede probar decisiones antes de tomarlas", "Presupuesto con simulador y versiones"]] },
+    4: { q: "¿Qué proponemos?", n: "Análisis prescriptivo", sem: [11, 13], dias: 15, horas: [315.75, 70], reunion: "Reunión de Dirección N.º 4 · «Qué proponemos y traspaso»",
+      bajada: "Convertir el diagnóstico en decisiones con valor, en un presupuesto con dueños y en un control que se repite cada mes.",
+      tareas: [["4.1", "Costo de capital definitivo"], ["4.2", "Valuación por cinco métodos"], ["4.3", "Decisiones de inversión"], ["4.4", "Decisiones de financiamiento"], ["4.5", "Política de dividendos"], ["4.6", "Decisiones operativas"], ["4.7", "Palancas de valor y hoja de ruta"], ["4.8", "Automatización del cierre mensual"], ["4.9", "Informe final integral"], ["4.10", "Reunión N.º 4 · Traspaso"], ["4.11", "Optimización impositiva"], ["4.12", "Control interno y consistencia"]],
+      prom: [["Sabe cuánto vale la empresa", "Valor por DCF, APV, EVA, CFROI y múltiplos"], ["Sabe en qué invertir y en qué no", "Proyectos con VAN, TIR y período de repago"], ["Conoce su estructura de capital", "Costo de capital y techo de deuda"], ["Sabe cuánto distribuir", "Dividendos según RONIC contra WACC"], ["Paga el impuesto justo con riesgo acotado", "Planificación impositiva con matriz de riesgo"], ["Repite todo esto cada mes", "Presupuesto, caja, metas contra real y cierre en la plataforma"]] } };
+
+  // ---------------------------------------------------------------- láminas, navegación e ida y vuelta con la app
+  const SL = $$(".sl"); let i = 0;
+  const idx = id => SL.findIndex(s => s.dataset.id === id);
+  function irApp(vista, version, titulo) {
+    const s = SL[i];
+    try { sessionStorage.setItem("desab_volver_presentacion", JSON.stringify({ url: location.pathname + "#" + s.dataset.id, titulo: `Lámina ${i + 1} · ${s.dataset.t}` })); } catch (e) { }
+    if (version) { try { const c = JSON.parse(localStorage.getItem("desab.ctx") || "{}"); c.version = +version; localStorage.setItem("desab.ctx", JSON.stringify(c)); } catch (e) { } }
+    location.href = "/#/" + vista;
+  }
+  function pintarPie(s) {
+    const a = $("#apps"); a.innerHTML = "";
+    let L = []; try { L = JSON.parse(s.dataset.app || "[]"); } catch (e) { }
+    $("#pie-lbl").style.visibility = L.length ? "visible" : "hidden";
+    L.forEach(([t, v, ver], k) => { const b = document.createElement("button"); b.className = "btn-app" + (k ? " sec" : ""); b.innerHTML = `<i>▸ APP</i>${esc(t)}`; b.title = `Abre «${t}» en la plataforma; el botón «Volver a la presentación» trae de vuelta a esta lámina`; b.onclick = () => irApp(v, ver, t); a.append(b); });
+  }
+  function ir(n, sinHash) {
+    i = Math.max(0, Math.min(SL.length - 1, n)); const s = SL[i];
+    SL.forEach((x, k) => x.classList.toggle("on", k === i));
+    deck.classList.toggle("dark", s.classList.contains("osc"));
+    const e = +s.dataset.e;
+    $$("#etapas button").forEach(b => { const k = +b.dataset.e; b.classList.toggle("on", k === e); b.classList.toggle("hecha", e > k && e < 5 || e === 5); });
+    $("#cont").textContent = `${i + 1} / ${SL.length}`; $("#prog").style.width = ((i + 1) / SL.length * 100) + "%";
+    pintarPie(s); ocultar();
+    if (!sinHash) history.replaceState(null, "", "#" + s.dataset.id);
+    if ($("#notas").style.display === "block") notas(true);
+    (DIBUJO[s.dataset.id] || (() => { }))();
+  }
+  $$("#etapas button").forEach(b => b.onclick = () => ir(idx("e" + b.dataset.e)));
+  $("#ant").onclick = () => ir(i - 1); $("#sig").onclick = () => ir(i + 1);
+  function notas(forzar) {
+    const n = $("#notas"), vis = forzar || n.style.display !== "block";
+    if (!vis) { n.style.display = "none"; return; }
+    const s = SL[i]; n.innerHTML = `<div class="t">Notas · lámina ${i + 1} · ${esc(s.dataset.t)}</div><ul>${(s.dataset.notas || "").split("|").filter(Boolean).map(x => `<li>${esc(x)}</li>`).join("")}</ul>`; n.style.display = "block";
+  }
+  function indice() {
+    const d = $("#indice"); if (d.style.display === "block") { d.style.display = "none"; return; }
+    const G = [["Apertura", 0], ["01 · ¿Qué pasó?", 1], ["02 · ¿Por qué pasó?", 2], ["03 · ¿Qué es probable?", 3], ["04 · ¿Qué proponemos?", 4]];
+    d.innerHTML = `<h2>Índice</h2><div class="col">${G.map(([t, e]) => `<div><h3>${t}</h3>${SL.map((s, k) => (+s.dataset.e === e || (e === 4 && +s.dataset.e === 5)) ? `<button data-k="${k}"><b>${k + 1}</b>${esc(s.dataset.t)}</button>` : "").join("")}</div>`).join("")}</div>`;
+    $$("button", d).forEach(b => b.onclick = () => { d.style.display = "none"; ir(+b.dataset.k); }); d.style.display = "block";
+  }
+  addEventListener("keydown", e => {
+    if (e.target.tagName === "INPUT") return;
+    const k = e.key;
+    if (k === "ArrowRight" || k === "PageDown" || k === " ") { e.preventDefault(); ir(i + 1); }
+    else if (k === "ArrowLeft" || k === "PageUp") { e.preventDefault(); ir(i - 1); }
+    else if (k === "Home") ir(0); else if (k === "End") ir(SL.length - 1);
+    else if ("1234".includes(k) && k.length === 1) ir(idx("e" + k));
+    else if (k === "n" || k === "N") notas();
+    else if (k === "i" || k === "I") indice();
+    else if (k === "Escape") { $("#indice").style.display = "none"; $("#notas").style.display = "none"; }
+    else if (k === "f" || k === "F") { if (!document.fullscreenElement) document.documentElement.requestFullscreen?.(); else document.exitFullscreen?.(); }
+    else if (k === "t" || k === "T") { const r = document.documentElement, a = r.dataset.theme; r.dataset.theme = a === "light" ? "dark" : "light"; ir(i, true); }
+  });
+  addEventListener("hashchange", () => { const k = idx(location.hash.slice(1)); if (k >= 0 && k !== i) ir(k, true); });
+
+  // ---------------------------------------------------------------- dibujo de cada lámina (se llama al mostrarla)
+  const DIBUJO = {};
+  // portada
+  $("#portada-etapas").innerHTML = [1, 2, 3, 4].map(e => `<button data-e="${e}" style="display:grid;grid-template-columns:70px 1fr;align-items:center;gap:16px;text-align:left;padding:16px 18px;border:1px solid rgba(241,236,225,.18);border-radius:3px;color:#F1ECE1"><span style="font:400 46px/1 var(--disp);color:var(--bronceL)">0${e}</span><span><span style="display:block;font:500 25px/1.15 var(--disp)">${ET[e].q}</span><span style="font:500 11.5px/1.6 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:rgba(241,236,225,.55)">${ET[e].n} · semanas ${ET[e].sem.join(" a ")}</span></span></button>`).join("");
+  $$("#portada-etapas button").forEach(b => b.onclick = () => ir(idx("e" + b.dataset.e)));
+
+  // escalera del encargo y cronograma
+  $("#escalera").innerHTML = [1, 2, 3, 4].map(e => `<div class="card" style="display:grid;grid-template-columns:56px 1fr;gap:14px;align-items:start;margin-left:${(e - 1) * 22}px"><span style="font:400 40px/1 var(--disp);color:var(--bronce)">0${e}</span><div><h3 style="font-size:22px">${ET[e].q}</h3><p style="font-size:15px;color:var(--mut);margin-top:4px">${ET[e].bajada}</p></div></div>`).join("");
+  let ganttSel = 1;
+  DIBUJO.encargo = function () {
+    const host = $("#gantt"), W = 900, Hh = 190, L = 10, cw = (W - L - 10) / 13, s = lienzo(host, W, Hh);
+    for (let w = 1; w <= 13; w++) { txt(s, L + (w - .5) * cw, 16, "S" + w, { "text-anchor": "middle" }); mk("line", { x1: L + (w - 1) * cw, x2: L + (w - 1) * cw, y1: 24, y2: Hh - 6, stroke: css("--borde") }, s); }
+    [1, 2, 3, 4].forEach((e, k) => { const [a, b] = ET[e].sem, y = 32 + k * 38;
+      const r = mk("rect", { x: L + (a - 1) * cw + 2, y, width: (b - a + 1) * cw - 4, height: 28, rx: 2, fill: e === ganttSel ? css("--bronce") : css("--bosque"), opacity: e === ganttSel ? 1 : .85 }, s);
+      r.style.cursor = "pointer"; r.addEventListener("click", () => { ganttSel = e; DIBUJO.encargo(); });
+      atar(r, { t: `Etapa ${e} · ${ET[e].n}`, v: ET[e].q, c: `Semanas ${a} a ${b} · ${ET[e].dias} días hábiles · ${ET[e].tareas.length} tareas.`, l: ET[e].reunion });
+      txt(s, L + (a - 1) * cw + 10, y + 19, `0${e} ${ET[e].q}`, { fill: "#FBF9F4", style: "font-family:var(--serif);font-size:14px", "pointer-events": "none" }); });
+    const E = ET[ganttSel];
+    $("#gantt-det").innerHTML = `<div class="g4" style="gap:12px"><div><div class="eb" style="margin:0 0 4px">Semanas</div><div class="mono" style="font-size:22px">${E.sem.join(" a ")}</div></div><div><div class="eb" style="margin:0 0 4px">Tareas</div><div class="mono" style="font-size:22px">${E.tareas.length}</div></div><div><div class="eb" style="margin:0 0 4px">Horas JPR · DESAB</div><div class="mono" style="font-size:22px">${fmt(E.horas[0], 0)} · ${E.horas[1]}</div></div><div><div class="eb" style="margin:0 0 4px">Cierre</div><div style="font-size:14px;line-height:1.3">${E.reunion.replace("Reunión de Dirección ", "")}</div></div></div><p class="mut mt2" style="font-size:14px">En total: 50 tareas, 4 reuniones de Dirección, 967 horas del equipo JPR y 194 horas de DESAB.</p>`;
+  };
+
+  // mapa de la herramienta
+  const MODS = { 1: [["Estados y tablero", "estados"], ["Costo por kardex", "costo-kardex"], ["Puente gestión–contabilidad", "cierre-puente"], ["Mapa por zona", "mercado-mapa"], ["Clientes", "clientes"], ["Vendedores", "vendedores"]],
+    2: [["ROIC repetible y no repetible", "rentabilidad"], ["ROIC por unidad", "rentabilidad-unidades"], ["Causas y soluciones", "causas"], ["Punto de equilibrio", "punto-equilibrio"], ["Equilibrio financiero", "equilibrio"], ["Organigrama", "org-mapa"]],
+    3: [["Riesgo del presupuesto", "presupuesto/riesgo"], ["Valor presente ajustado", "valuacion-apv"], ["Proyección de caja", "teso-proyeccion"], ["Mercado y entorno", "mercado-tablero"], ["Granos y cobertura", "granos"], ["Indicadores de la macro", "mercado-indicadores"]],
+    4: [["Presupuesto EJ27", "presupuesto"], ["Metas: plan contra real", "metas"], ["Cash flow directo", "teso-directo"], ["Plan de caja contra real", "teso-metas"], ["Cierre del mes", "reporting"], ["Mellizo digital", "agentes"]] };
+  $("#mods").innerHTML = [1, 2, 3, 4].map(e => `<div class="mod"><h3><b>0${e}</b>${ET[e].q}</h3>${MODS[e].map(([t, v]) => `<a data-v="${v}"><span>${t}</span><i>▸</i></a>`).join("")}</div>`).join("");
+  $$("#mods a").forEach(a => a.onclick = () => irApp(a.dataset.v, ["presupuesto", "metas", "teso-metas", "presupuesto/riesgo"].includes(a.dataset.v) ? 5 : null));
+
+  // portales de etapa
+  $$(".portal").forEach(s => { const e = +s.dataset.portal, E = ET[e];
+    s.innerHTML = `<div><div class="numeral">0${e}</div><div class="pq">Etapa ${e} · ${E.n}</div><div class="cifras"><div><b>${E.sem.join("–")}</b>semanas</div><div><b>${E.tareas.length}</b>tareas</div><div><b>${fmt(E.horas[0], 0)}</b>horas JPR</div></div></div>
+      <div><div class="eb"><span class="n">Etapa ${e}</span><span>${E.reunion}</span></div><h2>${E.q}</h2><p class="baj">${E.bajada}</p>
+      <div class="gantt">${Array.from({ length: 13 }, (_, w) => { const sem = w + 1, et = [1, 2, 3, 4].find(k => sem >= ET[k].sem[0] && sem <= ET[k].sem[1]); return `<div class="e ${et === e ? "act" : ""}" title="Semana ${sem}"></div>`; }).join("")}</div>
+      <div class="gantt-sem">${Array.from({ length: 13 }, (_, w) => `<span>S${w + 1}</span>`).join("")}</div>
+      <div class="tareas">${E.tareas.map(([n, t]) => `<div><b>${n}</b><span>${t}</span></div>`).join("")}</div>
+      <div class="prom"><div style="border:0;padding-top:14px"><span class="mono" style="font-size:11px;letter-spacing:.1em;color:var(--bronceL)">AL TERMINAR, LA EMPRESA…</span><span class="mono" style="font-size:11px;letter-spacing:.1em;color:var(--bronceL)">…Y LO DEMUESTRA CON</span></div>${E.prom.map(([a, b]) => `<div><span>${a}</span><span>${b}</span></div>`).join("")}</div></div>`; });
+
+  // historia
+  let histV = "v";
+  $$("#hist-seg button").forEach(b => b.onclick = () => { $$("#hist-seg button").forEach(x => x.classList.toggle("on", x === b)); histV = b.dataset.v; DIBUJO.historia(); });
+  DIBUJO.historia = function () {
+    const cats = H.map(r => "EJ" + String(r.ej).slice(2)), host = $("#hist");
+    if (histV === "v") { $("#hist-u").textContent = "M USD por ejercicio";
+      barras(host, { cats, h: 420, leyenda: false, series: [{ n: "Ventas", d: H.map(r => r.v), c: css("--bosque") }], etiq: v => fmt(v, 0),
+        tip: k => ({ t: "Ventas EJ" + H[k].ej, v: fmt(H[k].v, 1) + " M USD", c: "Lo facturado en el ejercicio, en dólares.", f: "Σ facturas del ejercicio ÷ dólar de cada mes", l: k ? `Contra el ejercicio anterior: ${sg((H[k].v / H[k - 1].v - 1) * 100, 1)} %.` : "", s: "Fuente: Rentabilidad, serie de la plataforma" }) }); }
+    else if (histV === "r") { $("#hist-u").textContent = "% anual en dólares"; const k0 = 2, C = cats.slice(k0), D = H.slice(k0);
+      barras(host, { cats: C, h: 420, series: [{ n: "ROIC", d: D.map(r => r.roic), c: v => v >= 0 ? css("--bosqueM") : css("--rojo") }], ref: { n: "WACC", d: D.map(r => r.wacc) }, fy: v => fmt(v, 0) + " %",
+        tip: (k, j) => j < 0 ? { t: "WACC EJ" + D[k].ej, v: fmt(D[k].wacc, 1) + " %", c: "Lo que cuesta cada dólar de capital, en dólares, con el riesgo país de ese año.", f: "Ke × E/V + Kd × (1 − t) × D/V", l: "La vara que el ROIC tiene que superar." }
+          : { t: "ROIC EJ" + D[k].ej, v: fmt(D[k].roic, 1) + " %", c: "Lo que rinde cada dólar de capital empleado en la operación.", f: "NOPAT ÷ capital empleado", k: `${fmt(D[k].roic, 1)} % contra un WACC de ${fmt(D[k].wacc, 1)} %`, l: D[k].roic >= D[k].wacc ? "Rinde más de lo que cuesta: crea valor." : "Rinde menos de lo que cuesta: destruye valor.", s: "Fuente: Rentabilidad" } }); }
+    else { $("#hist-u").textContent = "M USD por ejercicio";
+      barras(host, { cats, h: 420, leyenda: false, series: [{ n: "EVA", d: H.map(r => r.eva), c: v => v >= 0 ? css("--bosqueM") : css("--rojo") }], etiq: v => neg(v, 1),
+        tip: k => ({ t: "EVA EJ" + H[k].ej, v: neg(H[k].eva, 2) + " M USD", c: "Lo que queda después de pagar el costo de todo el capital.", f: "EVA = NOPAT − WACC × capital", l: H[k].eva >= 0 ? "Creó valor." : "Destruyó valor: no cubrió el costo del capital.", s: "Fuente: Rentabilidad (proveedores como deuda a tasa de mercado)" }) }); }
+    const u = H.at(-1); $("#k-ventas").textContent = `${fmt(H[0].v, 0)} → ${fmt(u.v, 0)} M`; $("#k-evapos").textContent = `${H.filter(r => r.eva > 0).length} de ${H.length}`;
+    $("#k-roic").textContent = fmt(u.roic, 1) + " %"; $("#k-wacc").textContent = fmt(u.wacc, 1) + " %";
+  };
+
+  // capital
+  DIBUJO.capital = function () {
+    const W = 900, Hh = 250, s = lienzo($("#cap"), W, Hh), L = 190, R = 20, tot = 59.6, x = v => L + v / tot * (W - L - R);
+    const filas = [["En qué está invertido", [["Deudores", 40.5, css("--bosque"), "105 días de venta en la calle."], ["Inventario", 17.4, css("--bosqueM"), "Mercadería en los depósitos."], ["Bienes de uso y otros, neto", 1.7, css("--bosqueL"), "Instalaciones y equipos, neto de créditos sin costo."]]],
+      ["Quién lo financia", [["Proveedores", 48.1, css("--bronce"), "81 % del capital, a una tasa por debajo del mercado."], ["Bancos", 5.6, css("--rojo"), "Préstamos y descubiertos."], ["Accionistas y otros", 5.9, css("--salvia2"), "Lo que ponen los dueños."]]]];
+    filas.forEach(([t, P], k) => { const y = 34 + k * 100; txt(s, L - 14, y + 30, t, { "text-anchor": "end", class: "lb", style: "font-family:var(--serif);font-size:16px" }); let a = 0;
+      P.forEach(([n, v, c, l]) => { const r = mk("rect", { x: x(a), y, width: x(v) - x(0) - 2, height: 52, fill: c, rx: 1.5 }, s);
+        atar(r, { t: n, v: fmt(v, 1) + " M USD · " + fmt(v / tot * 100, 0) + " %", c: l, f: "Capital empleado = deudores + inventario + bienes de uso − crédito sin costo", k: `${fmt(v, 1)} de ${fmt(tot, 1)} M`, s: "EJ26 · Rentabilidad" });
+        if (v > 9) { txt(s, x(a) + 10, y + 22, n, { fill: "#FBF9F4", style: "font-family:var(--serif);font-size:14px", "pointer-events": "none" }); txt(s, x(a) + 10, y + 42, fmt(v, 1) + " M", { fill: "#FBF9F4", "pointer-events": "none" }); }
+        a += v; }); });
+    txt(s, W - R, 20, "Capital empleado EJ26: 59,6 M USD", { "text-anchor": "end", class: "vl" });
+  };
+
+  // plazas
+  DIBUJO.mapa = function () {
+    hbarras($("#plazas"), [
+      { l: "Plazas, en conjunto", v: -4.77, c: css("--rojo"), txt: "−4,77", tip: { t: "EVA de las plazas · EJ26", v: "−4,77 M USD", c: "EBIT de cada plaza con la estructura central repartida, menos el costo del capital que usa.", f: "EVA plaza = EBIT × (1 − t) − WACC × capital de la plaza", s: "Rentabilidad › plazas" } },
+      { l: "Sin asignar a plazas", v: -0.86, c: css("--rojo"), txt: "−0,86", tip: { t: "Sin asignar", v: "−0,86 M USD", c: "Lo que no se puede atribuir a una plaza: estructura corporativa y capital común." } },
+      { l: "Granos (rango)", v: -3.8, c: css("--ambar"), txt: "−1,6 a −3,8", tip: { t: "Granos · EJ26", v: "−1,6 a −3,8 M USD", c: "Depende de cuánta estructura central se le cargue.", l: "Reducirlo a la mitad recortando 25 % de su estructura vale +0,47 M, con 53 % de probabilidad de VAN negativo." } },
+      { l: "Empresa", v: -5.63, c: css("--rojoD"), txt: "−5,63", tip: { t: "EVA de la empresa · EJ26", v: "−5,63 M USD", c: "Plazas más lo no asignado: cierra con el EVA de la empresa.", f: "−4,77 − 0,86 = −5,63" } }], { lo: -6.4, max: 0.6, L: 210, d: 2, W: 620, fila: 66, R: 90 });
+  };
+
+  // calculadora EVA
+  const cal = { N: 2.32, K: 59.6, W: 17.15, S: 2.27 };
+  function calc() {
+    const N = +$("#cN").value, K = +$("#cK").value, W = +$("#cW").value, S = +$("#cS").value, Q = W / 100 * K, E = N - Q + S;
+    $("#oN").textContent = fmt(N, 2) + " M"; $("#oK").textContent = fmt(K, 1) + " M"; $("#oW").textContent = fmt(W, 2) + " %"; $("#oS").textContent = fmt(S, 2) + " M";
+    const e = $("#oE"); e.textContent = neg(E, 2) + " M"; e.className = "big " + (E < -0.005 ? "neg" : E > 0.005 ? "pos" : "amb");
+    $("#oF").textContent = `= ${fmt(N, 2)} − ${fmt(W, 2)} % × ${fmt(K, 1)} + ${fmt(S, 2)}`;
+    $("#oR").textContent = fmt(N / K * 100, 1) + " %"; $("#oQ").textContent = fmt(Q, 2) + " M";
+    const Kq = (N + S) / (W / 100);
+    $("#oL").textContent = E < 0 ? `Para que el EVA sea cero, con este margen el capital tendría que bajar a ${fmt(Kq, 1)} M, o el NOPAT subir a ${fmt(Q - S, 2)} M.` : "Con estos valores, el negocio crea valor: rinde más de lo que cuesta su capital.";
+  }
+  ["cN", "cK", "cW", "cS"].forEach(k => $("#" + k).addEventListener("input", calc));
+  function preset(p) { const v = p === "mem" ? { N: 0.3027, K: 11.55, W: 18.29, S: 0 } : p === "eq" ? null : cal;
+    if (v) { $("#cN").value = v.N; $("#cK").value = Math.max(20, v.K); if (p === "mem") { $("#cK").min = 5; $("#cK").value = v.K; } else $("#cK").min = 20; $("#cW").value = v.W; $("#cS").value = v.S; }
+    else { const K = +$("#cK").value, W = +$("#cW").value, S = +$("#cS").value; $("#cN").value = Math.min(10, Math.max(0, W / 100 * K - S)); }
+    calc(); }
+  $$("#cP button").forEach(b => b.onclick = () => { $$("#cP button").forEach(x => x.classList.toggle("on", x === b)); preset(b.dataset.p); });
+  DIBUJO.ecuacion = () => { if (!DIBUJO.ecuacion.ok) { preset("app"); DIBUJO.ecuacion.ok = 1; } };
+
+  // causas
+  let czI = 0;
+  DIBUJO.causas = function () {
+    $("#cz-tabs").innerHTML = CZ.map((c, k) => `<button class="${k === czI ? "on" : ""}" data-k="${k}"><span class="k">CAUSA ${k + 1}</span><h3>${esc(c.titulo)}</h3></button>`).join("");
+    $$("#cz-tabs button").forEach(b => b.onclick = () => { czI = +b.dataset.k; DIBUJO.causas(); });
+    const c = CZ[czI], x = CZX[c.id] || [];
+    $("#cz-det").innerHTML = `<div class="g2"><div><div class="eb"><span class="n">Tesis</span></div><p style="font-size:20px;line-height:1.5">${esc(c.tesis)}</p></div><div><div class="eb"><span class="n">Evidencia</span></div>${x.map(z => `<p style="padding:8px 0;border-bottom:1px solid var(--borde);font-size:17px">${esc(z)}</p>`).join("")}</div></div>`;
+  };
+
+  // repetible / no repetible
+  DIBUJO.macro = function () {
+    const D = H.slice(2), cats = D.map(r => "EJ" + String(r.ej).slice(2)), W = 900, Hh = 420, L = 50, R = 12, T = 18, B = 60, s = lienzo($("#rep"), W, Hh);
+    const lo = -10, hi = 40, y = v => T + (hi - v) / (hi - lo) * (Hh - T - B), bw = (W - L - R) / D.length, w = bw * .58;
+    for (let v = lo; v <= hi; v += 10) { mk("line", { x1: L, x2: W - R, y1: y(v), y2: y(v), stroke: css("--borde") }, s); txt(s, L - 8, y(v) + 4, v + " %", { "text-anchor": "end" }); }
+    mk("line", { x1: L, x2: W - R, y1: y(0), y2: y(0), stroke: css("--salvia2") }, s);
+    D.forEach((r, k) => { const cx = L + k * bw + bw / 2; let pos = 0, ng = 0;
+      [["rep", css("--bosqueL"), "Repetible: lo que rinde el negocio sin la macro"], ["norep", css("--bosqueD"), "No repetible: licuación de la estructura, intereses en pesos y tenencia"]].forEach(([key, col, lbl]) => { const v = r[key]; if (v == null) return;
+        const a = v >= 0 ? pos : ng, b = a + v; if (v >= 0) pos = b; else ng = b;
+        const rr = mk("rect", { x: cx - w / 2, y: y(Math.max(a, b)), width: w, height: Math.max(1, Math.abs(y(a) - y(b))), fill: col, rx: 1 }, s);
+        atar(rr, { t: `EJ${r.ej} · ${key === "rep" ? "repetible" : "no repetible"}`, v: fmt(v, 1) + " puntos de ROIC", c: lbl, f: "ROIC = repetible + no repetible", k: `${fmt(r.rep, 1)} + ${fmt(r.norep, 1)} = ${fmt(r.roic, 1)} %`, l: `WACC del año: ${fmt(r.wacc, 1)} %`, s: "Rentabilidad › repetible y no repetible" }); });
+      txt(s, cx, Hh - B + 18, cats[k], { "text-anchor": "middle", class: "lb" }); });
+    let d = ""; D.forEach((r, k) => { const yy = y(Math.min(hi, r.wacc)); d += (k ? "L" : "M") + (L + k * bw + bw / 2) + " " + yy; });
+    mk("path", { d, fill: "none", stroke: css("--bronce"), "stroke-width": 2.2, "stroke-dasharray": "6 4" }, s);
+    [["Repetible", css("--bosqueL")], ["No repetible (macro)", css("--bosqueD")], ["WACC", css("--bronce")]].forEach(([n, c], k) => { mk("rect", { x: L + k * 220, y: Hh - 20, width: 12, height: 12, fill: c }, s); txt(s, L + k * 220 + 18, Hh - 10, n, { class: "lb" }); });
+  };
+
+  // plazo
+  DIBUJO.plazo = function () {
+    hbarras($("#pl1"), [{ l: "Cobra el precio", v: 8.7, c: css("--ambar"), tip: { t: "Tasa implícita del plazo", v: "8,7 % anual", c: "El recargo que se cobra por vender a plazo, llevado a tasa anual.", f: "recargo ÷ precio contado × 365 ÷ días" } }, { l: "Cuesta el capital", v: 18.8, c: css("--rojo"), tip: { t: "Costo del plazo", v: "18,8 % anual", c: "Lo que cuesta financiar a un cliente: el WACC del capital de trabajo.", l: "Cada día que se regala destruye valor." } }], { max: 22, u: " %", L: 150, fila: 64, W: 460, R: 70 });
+    hbarras($("#pl2"), [{ l: "Se cobró", v: 5.2, c: css("--ambar"), tip: { t: "Recargo cobrado · cosecha y canje", v: "5,2 M USD", c: "Lo que se cobró de recargo por vender a cosecha." } }, { l: "Correspondía", v: 13.1, c: css("--bosque"), tip: { t: "Recargo teórico", v: "13,1 M USD", c: "Lo que correspondía cobrar con la tasa del capital y los días reales.", f: "venta × WACC × días ÷ 365" } }], { max: 15, u: " M", L: 150, fila: 64, W: 460, R: 70 });
+    hbarras($("#pl3"), [{ l: "A 30 días", v: 10, c: css("--bosqueM"), txt: "≈ 10 %", tip: { t: "Factura a 30 días", v: "≈ 10 % de valor creado", c: "Con el plazo corto, el margen cubre el capital." } }, { l: "A 270 días", v: 0.4, c: css("--rojo"), txt: "≈ 0,4 %", tip: { t: "Factura a 270 días", v: "≈ 0,4 % de valor creado", c: "El margen es el mismo; el capital inmovilizado no." } }], { max: 12, L: 150, fila: 64, W: 460, R: 70 });
+  };
+
+  // estructura
+  DIBUJO.estructura = function () {
+    hbarras($("#pe"), [
+      { l: "Equilibrio económico", v: 125.2, c: css("--bosqueL"), tip: { t: "Punto de equilibrio económico", v: "125,2 M USD", c: "Venta en la que el EBIT es cero.", f: "estructura ÷ margen de contribución %" } },
+      { l: "Equilibrio de caja", v: 133.5, c: css("--bosqueM"), tip: { t: "Punto de equilibrio de caja", v: "133,5 M USD", c: "Venta que cubre la estructura y lo que se paga en efectivo." } },
+      { l: "Equilibrio financiero", v: 135.4, c: css("--bosque"), tip: { t: "Punto de equilibrio financiero", v: "135,4 M USD", c: "Venta que cubre además los intereses." } },
+      { l: "Venta EJ26", v: 140.4, c: css("--bronce"), tip: { t: "Venta EJ26", v: "140,4 M USD", c: "Apenas 3,7 % por encima del equilibrio financiero.", l: "Una caída de 4 % de la venta lleva a pérdida." } }], { lo: 100, max: 145, L: 200, d: 1, u: " M", W: 640, fila: 64, refs: [{ v: 100, t: "eje desde 100" }] });
+    hbarras($("#tri"), [{ l: "Cuando suben las ventas", v: 0.95, c: css("--bosqueM"), tip: { t: "Elasticidad al alza", v: "0,95", c: "Por cada 1 % que suben las ventas, la estructura sube 0,95 %.", f: "Δ % estructura ÷ Δ % ventas" } }, { l: "Cuando bajan", v: 0.07, c: css("--rojo"), tip: { t: "Elasticidad a la baja", v: "0,07", c: "Cuando las ventas caen, la estructura casi no baja.", l: "Trinquete: sube y se queda." } }], { max: 1.1, d: 2, L: 200, fila: 50, W: 640 });
+  };
+
+  // fragilidad
+  DIBUJO.fragil = function () {
+    barras($("#fr"), { cats: ["Hoy", "Corteva acorta 30 días", "Todos acortan 30 días"], h: 240, series: [{ n: "P(crear valor) %", d: [35.6, 31.5, 18], c: css("--bosqueM") }, { n: "P(default a 5 años) %", d: [19.6, 22, 33.2], c: css("--rojo") }], etiq: v => fmt(v, 1) + " %", hi: 45,
+      tip: (k, j) => ({ t: ["Hoy", "Corteva acorta 30 días", "Todos acortan 30 días"][k], v: j ? fmt([19.6, 22, 33.2][k], 1) + " % de default" : fmt([35.6, 31.5, 18][k], 1) + " % de crear valor", c: ["Con el negocio de hoy.", "Se pierden entre 1,3 y 2,9 M USD de valor. Rango 30–33 % y 21–23 %: se muestra el punto medio.", "Se pierden 10,0 M USD; la brecha de caja es 8,1 M contra 4,4 M disponibles."][k], s: "Monte Carlo · memoria razonada, corrida del 30/10" }) });
+  };
+
+  // modelos
+  DIBUJO.modelos = function () {
+    barras($("#ml"), { cats: ["Una semana", "Trece semanas"], h: 300, W: 640, series: [{ n: "Gradient boosting", d: [24.9, 6.9], c: css("--bosque") }, { n: "Red neuronal", d: [29, 5.5], c: css("--bosqueL") }], etiq: v => fmt(v, 1) + " %", fy: v => fmt(v, 0) + " %",
+      tip: (k, j) => ({ t: (j ? "Red neuronal" : "Gradient boosting") + " · " + (k ? "13 semanas" : "una semana"), v: fmt([[24.9, 6.9], [29, 5.5]][j][k], 1) + " % de error", c: "WAPE: error absoluto ponderado por el monto de cada semana.", f: "Σ |real − pronóstico| ÷ Σ real", l: k ? "A 13 semanas los errores se compensan: el total es confiable." : "Una semana puntual es más difícil de acertar.", s: "Backtest sobre 41 mil facturas (jul-25 a jun-26)" }) });
+  };
+
+  // Monte Carlo
+  const SC = [{ n: "Hoy", p: 35.6, d: 19.6, x: "Con el negocio de hoy, 36 de cada 100 futuros crean valor y casi 1 de cada 5 termina en default a cinco años." },
+    { n: "Corteva acorta 30 días", p: 31.5, d: 22, x: "Crear valor cae a 30–33 %, el default sube a 21–23 % y se pierden entre 1,3 y 2,9 M USD." },
+    { n: "Todos acortan 30 días", p: 18, d: 33.2, x: "Crear valor cae a 18 %, el default sube a 33,2 % y se pierden 10,0 M USD." },
+    { n: "Con el plan completo", p: 70.4, d: 3.1, x: "Con las palancas ejecutadas, crear valor sube a 70 % y el default baja a 3,1 %. Sólo con ejecución completa." }];
+  let scI = 0;
+  $("#mc-seg").innerHTML = SC.map((s, k) => `<button data-k="${k}" class="${k ? "" : "on"}">${s.n}</button>`).join("");
+  $$("#mc-seg button").forEach(b => b.onclick = () => { scI = +b.dataset.k; $$("#mc-seg button").forEach(x => x.classList.toggle("on", x === b)); DIBUJO.montecarlo(); });
+  DIBUJO.montecarlo = function () { const s = SC[scI];
+    hbarras($("#mc"), [{ l: "P(crear valor)", v: s.p, c: s.p >= 50 ? css("--bosqueM") : css("--rojo"), txt: fmt(s.p, 1) + " %", tip: { t: "Probabilidad de crear valor", v: fmt(s.p, 1) + " %", c: "Porción de los futuros simulados con EVA medio positivo a cinco años.", f: "P(EVA medio a 5 años > 0)", l: "Límite del apetito de riesgo: al menos 50 %." } },
+      { l: "P(default a 5 años)", v: s.d, c: s.d <= 10 ? css("--bosqueM") : css("--rojo"), txt: fmt(s.d, 1) + " %", tip: { t: "Probabilidad de default", v: fmt(s.d, 1) + " %", c: "Merton prospectivo: el valor de los activos cae por debajo de la deuda.", f: "PD acumulada a cinco años", l: "Límite del apetito de riesgo: hasta 10 %." } }],
+      { max: 100, refs: [{ v: 50, t: "50 %" }, { v: 10, t: "10 %" }], L: 190, fila: 100, W: 640, R: 70 });
+    $("#mc-det").innerHTML = `<div class="card" style="border-top-color:${s.p >= 50 ? css("--bosqueM") : css("--rojo")}"><div class="eb"><span class="n">${esc(s.n)}</span></div><div class="big ${s.p >= 50 ? "pos" : "neg"}">${fmt(s.p, 0)} %</div><p style="margin-top:10px">${esc(s.x)}</p></div><div class="nota mt2" style="font-size:15px">124.000 trayectorias a cinco años, con el WACC de cada año atado al riesgo país. En «Corteva acorta» se muestra el punto medio del rango informado.</div>`; };
+
+  // riesgo país
+  function rp() { const d = +$("#rp").value, W = 18.29 + 1.26 * d / 100, E = 0.3027 - W / 100 * 11.5503;
+    $("#rpo").textContent = (d > 0 ? "+" : d < 0 ? "−" : "") + Math.abs(d) + " pb"; $("#rpw").textContent = fmt(W, 2) + " %"; const e = $("#rpe"); e.textContent = neg(E, 2) + " M"; e.className = "big " + (E < 0 ? "neg" : "pos"); }
+  $("#rp").addEventListener("input", rp); DIBUJO.riesgopais = rp;
+
+  // inercia
+  DIBUJO.inercia = function () {
+    barras($("#ine"), { cats: ["EBIT", "EVA", "Estructura", "Deuda máxima"], h: 400, W: 640, series: [{ n: "Sin palancas (versión 1)", d: [1.68, -0.30, 16.57, 5.31], c: css("--salvia2") }, { n: "Con el plan (versión 5)", d: [6.58, 3.11, 14.50, 4.66], c: css("--bosque") }], etiq: v => neg(v, 2),
+      tip: (k, j) => ({ t: ["EBIT", "EVA", "Estructura total", "Deuda bancaria máxima"][k] + (j ? " · con el plan" : " · sin palancas"), v: neg([[1.68, -0.30, 16.57, 5.31], [6.58, 3.11, 14.50, 4.66]][j][k], 2) + " M USD", c: j ? "Presupuesto EJ27, versión 5: real a septiembre y plan de octubre a junio." : "Presupuesto EJ27, versión 1: mismos márgenes, estructura y días que hoy.", s: "Presupuesto › Resumen" }) });
+  };
+
+  // soluciones
+  const ON = {};
+  DIBUJO.soluciones = function () {
+    const pasos = [CASC[0]].concat(CASC.slice(1).map(p => ({ ...p, off: ON[p.n] === false }))); const fin = pasos.reduce((a, p) => p.total ? p.v : a + (p.off ? 0 : p.v), 0);
+    pasos.push({ n: "EVA con las soluciones", v: fin, total: true });
+    cascada($("#sol"), pasos.map(p => ({ ...p, tip: { t: p.n, v: (p.total ? neg(p.v, 2) : sg(p.v, 2)) + " M USD", c: p.nota || (p.total ? "EVA del ejercicio." : ""), f: p.total ? "EVA = NOPAT − costo neto × capital" : "efecto en el EVA, en secuencia", s: "Causas y soluciones" } })), { h: 440, lim: 15 });
+    $("#sol-l").innerHTML = CASC.slice(1).map(p => `<label style="display:grid;grid-template-columns:22px 1fr auto;gap:10px;align-items:center;padding:9px 12px;border:1px solid var(--borde);border-radius:3px;background:var(--sup);cursor:pointer"><input type="checkbox" data-n="${esc(p.n)}" ${ON[p.n] === false ? "" : "checked"} style="accent-color:var(--bosque)"><span style="font-size:15.5px">${esc(p.n)}</span><b class="mono" style="font-size:14px">${sg(p.v, 2)}</b></label>`).join("");
+    $$("#sol-l input").forEach(c => c.onchange = () => { ON[c.dataset.n] = c.checked; DIBUJO.soluciones(); });
+    $("#sol-n").innerHTML = `Con todas: EVA <b class="mono">${neg(CIERRE.central, 2)} M</b> en el escenario central; rango de <b class="mono">${neg(CIERRE.min, 2)}</b> a <b class="mono">${sg(CIERRE.max, 2)} M</b>. El EVA de la app trata el crédito de proveedores como deuda a tasa de mercado.`;
+  };
+
+  // valor
+  const TY = [["Mejora que se repite cada año", [8.0, 5.0, 2.7], "Cambia el EVA de forma permanente: precio por plazo, scoring, costeo por actividad, planificación impositiva."], ["Caja que se libera una vez", [12.3, 7.4, 3.7], "Menos días de cobro y de stock y menos capital no operativo: baja la necesidad de financiarse."], ["Opción: paga si las ventas caen", [3.4, 1.4, 0.5], "Volver variable parte de la estructura: protege en los años malos."]];
+  const TT = [23.8, 13.8, 6.9], TN = ["Central", "Esperado", "Piso"], TD = ["Cada palanca en su supuesto central, en secuencia y con los mismos escenarios aleatorios.", "Central por la probabilidad de ejecución de cada palanca (40 % a 80 %).", "Mínimo del rango por la probabilidad de ejecución."];
+  let tyS = 0;
+  $$("#vl-seg button").forEach(b => b.onclick = () => { tyS = +b.dataset.i; $$("#vl-seg button").forEach(x => x.classList.toggle("on", x === b)); DIBUJO.valor(); });
+  DIBUJO.valor = function () {
+    const pasos = [{ n: "Patrimonio hoy", v: 4.97, total: true, tip: { t: "Patrimonio económico hoy", v: "4,97 M USD", c: "Valor de la empresa por DCF ≡ EVA, base del plan.", l: "Contra 13,71 M de libros." } }].concat(TY.map(t => ({ n: t[0], v: t[1][tyS], tip: { t: t[0], v: sg(t[1][tyS], 1) + " M USD", c: t[2], s: TN[tyS] } })));
+    pasos.push({ n: "Patrimonio con el plan", v: 4.97 + TT[tyS], total: true, tip: { t: "Patrimonio con el plan", v: fmt(4.97 + TT[tyS], 2) + " M USD", c: TD[tyS] } });
+    cascada($("#vl"), pasos, { h: 420, d: 1, lim: 18 });
+    $("#vl-d").innerHTML = `<div class="card kpi"><div class="eb">Plan completo · ${TN[tyS]}</div><div class="v">${sg(TT[tyS], 1)} M</div><div class="l">${TD[tyS]}</div></div><div class="nota">Las palancas comparten clientes, capital y estructura: no se suman a mano. Cada cifra sale de correr el motor en secuencia.</div><div class="nota">EVA del primer año con el plan: <b class="mono">−1,12 M</b>. El plan reduce la destrucción el primer año y crea valor después.</div>`;
+  };
+
+  // decisiones
+  const DEC = [["Convenio de plazo con Corteva", "Dirección y Finanzas · firmado en 30 días", "Fijar por escrito el plazo, su vigencia (al menos dos campañas) y un preaviso mínimo. Evita perder entre 1,3 y 2,9 M USD de valor; 10,0 M si el recorte arrastra a todos los proveedores. Cada 30 días menos cuestan 1,48 M por año."],
+    ["Línea bancaria comprometida de 8,1 M USD", "Finanzas · ofertas en 30 días, firmada en 60", "De respaldo, no para usar: equivale a 30 días de compras. Con la línea y el plan, la cobertura de caja pasa de 0,55 a 1,35 veces. Comisión de referencia: 0,5 % a 1 % anual."],
+    ["Dividendos en cero hasta volver al apetito", "Directorio · en esta sesión", "La probabilidad de patrimonio negativo es 5,9 %, sobre el límite de 5 %. Los socios difieren el cobro; el valor de la empresa no cambia."],
+    ["Lista de precios por plazo", "Comercial y Finanzas · piloto en 30 días", "Precio a d días = contado × [1 + WACC × d/365 + mora × 23 %]. Primera lista: 362 productos, 93 % de la venta agro. Piloto en Teodelina. Ya está en el cotizador de la app."],
+    ["Límites del apetito de riesgo", "Directorio · en esta sesión", "Siete métricas con su límite escrito. Hoy DESAB está fuera de cuatro; con el plan, dentro de las cinco que se pueden medir. Sin límites firmados no se puede ordenar qué palanca va primero."]];
+  $("#dec").innerHTML = DEC.map((d, k) => `<div class="it ${k ? "" : "on"}"><button><b>0${k + 1}</b><strong>${d[0]}</strong><span>+</span></button><div class="b"><div class="eb" style="margin-bottom:6px">${d[1]}</div>${d[2]}</div></div>`).join("");
+  $$("#dec .it").forEach(it => $("button", it).onclick = () => { const on = it.classList.contains("on"); $$("#dec .it").forEach(x => x.classList.remove("on")); if (!on) it.classList.add("on"); });
+
+  // hoja de ruta
+  const RD = [["A los 30 días", [["Convenio de plazo con Corteva y línea de respaldo", "evita 1,3–2,9"], ["Lista de precios por plazo", "+5,65"], ["Crédito y cobranza con scoring", "+0,10"], ["Dividendos en cero", "riesgo"]]],
+    ["A los 60 días", [["Stock por ABC/XYZ", "+4,84"], ["Bajar días de cobro", "+3,29"], ["Planificación impositiva", "+1,00"], ["Costeo por actividad", "+1,45"]]],
+    ["A los 90 días", [["Reasignar capital no operativo", "+3,97"], ["Volver variable parte de la estructura", "+3,42"]]]];
+  $("#rd").innerHTML = RD.map(c => `<div class="card"><div class="eb"><span class="n">${c[0]}</span></div>${c[1].map(x => `<div style="display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--borde);font-size:16.5px"><span>${x[0]}</span><b class="mono" style="font-size:14px;color:var(--bosqueM);white-space:nowrap">${x[1]}</b></div>`).join("")}</div>`).join("") ;
+
+  // presupuesto
+  const PP = [["El margen no paga la estructura", "Recortar estructura y cobrar a Granos lo que usa", "Fijos y sueldos −15 %, variables −10 %; Granos a 6 USD por tonelada", "Estructura 14,50 M (9,9 % de la venta), con tope por entidad", "presupuesto/supuestos"],
+    ["Demasiado capital", "Bajar días de stock y de cobro", "Inventario −5 días desde noviembre y −5 más desde diciembre; cobro −6 días desde enero", "Capital medio 9,42 M; días de cobro y de stock por mes", "presupuesto/supuestos"],
+    ["El plazo no se cobra", "Lista de precios por plazo", "Margen kardex de EJ26 + 2,4 puntos, con 5 % de demanda perdida", "Margen bruto 10,9 %; margen necesario 6,4 % para EBIT 0 y 8,2 % para EVA 0", "presupuesto/pyg"],
+    ["Se sostiene en los proveedores", "Pronto pago a Corteva y deuda acotada", "+1 punto de nota de crédito de Corteva por pronto pago; proveedores −1 y −4 días en diciembre", "Deuda máxima 4,66 M (octubre), cancelada en enero; proveedores ≤ 75 % del financiamiento", "presupuesto/reglas"]];
+  $("#pp-t").innerHTML = `<tr><th>Causa (etapa 2)</th><th>Palanca (etapa 4)</th><th>Supuesto en el presupuesto EJ27</th><th>Objetivo que se controla</th><th></th></tr>` + PP.map(r => `<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td><button class="btn-app sec" data-v="${r[4]}" style="padding:6px 10px;font-size:13px"><i>▸</i>App</button></td></tr>`).join("");
+  $$("#pp-t button").forEach(b => b.onclick = () => irApp(b.dataset.v, 5));
+  $("#pp-k").innerHTML = [["Venta EJ27", "145,9 M", "real a septiembre y plan de octubre a junio"], ["EBIT", "6,58 M", "contra 1,68 M sin palancas"], ["EVA", "3,11 M", "contra −0,30 M sin palancas", "pos"], ["Objetivos", "18 de 18", "fondos a junio 19,05 M", "pos"]].map(k => `<div class="card kpi"><div class="eb">${k[0]}</div><div class="v ${k[3] || ""}">${k[1]}</div><div class="l">${k[2]}</div></div>`).join("");
+
+  // caja
+  let CJ = { fecha: "26/10/2026", P: [["Bancos y caja", 6.62], ["Cheques de terceros", 11.90], ["Inversiones", 3.19], ["Granos a cobrar", 6.69], ["Cheques propios a debitar", -6.54], ["Granos a pagar", -1.34]] };
+  DIBUJO.caja = function () { const P = CJ.P.slice(), tot = P.reduce((a, p) => a + p[1], 0);
+    $("#cj-t").textContent = `Posición neta al ${CJ.fecha} · M USD`;
+    cascada($("#cj"), P.map((p, k) => ({ n: p[0], v: p[1], total: false, tip: { t: p[0], v: sg(p[1], 2) + " M USD", c: { "Bancos y caja": "Saldos de bancos y caja del día.", "Cheques de terceros": "Valores en cartera recibidos de clientes.", "Inversiones": "Colocaciones y comitentes.", "Granos a cobrar": "Granos vendidos pendientes de liquidar.", "Cheques propios a debitar": "Cheques emitidos que todavía no se debitaron.", "Granos a pagar": "Liquidaciones pendientes a productores." }[p[0]] || "", s: "Tesorería › Posición del día" } })).concat([{ n: "Posición neta", v: tot, total: true, tip: { t: "Posición neta", v: fmt(tot, 2) + " M USD", c: "Lo que hay hoy, más lo que está por entrar, menos lo ya comprometido.", f: "bancos + cheques + inversiones + granos − compromisos" } }]), { h: 420, lim: 13 }); };
+
+  // metas
+  let MT = { meta: "Meta del plan EJ27 · versión 3 (27/10), congelada antes de incorporar lo real", per: "julio a septiembre de 2026", vig: "Presupuesto EJ27 · versión 5",
+    filas: [["Venta", 35.44, 38.66, "M", 1, 142.67, 145.89], ["Margen bruto sobre venta", 8.8, 7.1, "%", 1, 11.4, 10.9], ["EBIT", -0.40, -1.18, "M", 1, 6.73, 6.58], ["EVA", -0.51, -1.12, "M", 1, 3.49, 3.11], ["Cobranzas", 34.04, 38.65, "M", 1, 144.82, 148.16], ["Pagos a proveedores", 31.53, 38.29, "M", -1, 122.45, 126.06], ["Deuda bancaria a sep.", 0.26, 3.14, "M", -1, 0, 0], ["Días de cobro", 85, 74, "d", -1, 59, 52]],
+    cumple: [4, 14], llega: [6, 14] };
+  DIBUJO.metas = function () {
+    const f = (v, u) => v == null ? "–" : u === "%" ? fmt(v, 1) + " %" : u === "d" ? fmt(v, 0) + " d" : neg(v, 2) + " M";
+    $("#mt-tit").textContent = `${MT.meta} · real de ${MT.per}`;
+    $("#mt-t").innerHTML = `<table class="tb" style="font-size:15px"><tr><th>Indicador</th><th class="n">Meta a la fecha</th><th class="n">Real</th><th class="n">Desvío</th><th>¿Cumple?</th><th class="n">Meta del año</th><th class="n">Proyección</th><th>¿Llega?</th></tr>` +
+      MT.filas.map(([n, m, r, u, s, a, c]) => { const d = r - m, ok = s * d >= -Math.abs(m) * .005, ll = s * (c - a) >= -Math.abs(a) * .005;
+        return `<tr><td>${n}</td><td class="n">${f(m, u)}</td><td class="n">${f(r, u)}</td><td class="n ${ok ? "pos" : "neg"}">${u === "%" ? sg(d, 1) + " pp" : u === "d" ? sg(d, 0) + " d" : sg(d, 2)}</td><td><span class="chip ${ok ? "" : "r"}">${ok ? "✓ cumple" : "✗ no cumple"}</span></td><td class="n">${f(a, u)}</td><td class="n">${f(c, u)}</td><td><span class="chip ${ll ? "" : "r"}">${ll ? "✓ llega" : "✗ no llega"}</span></td></tr>`; }).join("") + `</table>`;
+    $("#mt-k").innerHTML = `<div class="card kpi"><div class="eb">Metas cumplidas a la fecha</div><div class="v ${MT.cumple[0] >= MT.cumple[1] * .7 ? "pos" : "neg"}">${MT.cumple[0]} de ${MT.cumple[1]}</div><div class="l">${MT.per}</div></div>
+      <div class="card kpi"><div class="eb">Metas que se alcanzan al cierre</div><div class="v ${MT.llega[0] >= MT.llega[1] * .7 ? "pos" : "neg"}">${MT.llega[0]} de ${MT.llega[1]}</div><div class="l">con la proyección vigente (${esc(MT.vig)})</div></div>
+      <div class="nota">Se vendió más que la meta, pero con menos margen: el EBIT y el EVA quedaron abajo. Se pagó antes a los proveedores y se tomó deuda bancaria. La brecha de EVA al cierre es la tarea de los próximos meses.</div>`;
+  };
+
+  // ciclo
+  const CI = [["1 · Cierre del mes", "reporting", "Lista de control del cierre y estados del mes, desde el ERP.", 40, 40], ["2 · Control contra la meta", "metas", "Meta congelada, real y proyección: ¿cumplimos?", 470, 40], ["3 · Por qué se desvió", "control", "Volumen, mezcla, margen, estructura y caja, hasta el comprobante.", 900, 40],
+    ["4 · Nueva proyección", "presupuesto/versiones", "Reforecast: lo real más lo que falta, sin tocar la meta.", 900, 300], ["5 · Decisión", "presupuesto/reglas", "Reglas de decisión y apetito de riesgo: qué cambiar.", 470, 300], ["6 · Caja de la semana", "teso-cfo", "Plan de caja a cuatro semanas y cobranza esperada.", 40, 300]];
+  $("#ciclo").innerHTML = CI.map(c => `<div class="caja clk" data-v="${c[1]}" style="left:${c[3]}px;top:${c[4]}px;width:340px;padding:18px 20px"><h4 style="font-size:22px">${c[0]}</h4><div class="f" style="font-size:14px;margin-top:6px">${c[2]}</div><div class="mono" style="font-size:11px;color:var(--acento);margin-top:10px;letter-spacing:.08em">▸ ABRIR EN LA APP</div></div>`).join("") +
+    `<div class="flecha" style="position:absolute;left:395px;top:90px">→</div><div class="flecha" style="position:absolute;left:825px;top:90px">→</div><div class="flecha" style="position:absolute;left:1060px;top:215px">↓</div><div class="flecha" style="position:absolute;left:825px;top:350px">←</div><div class="flecha" style="position:absolute;left:395px;top:350px">←</div><div class="flecha" style="position:absolute;left:200px;top:215px">↑</div>
+    <div class="nota" style="position:absolute;left:40px;right:30px;top:470px;font-size:16px">El pulso del equilibrio financiero (liquidez, rentabilidad, solvencia y riesgo contra su meta) acompaña cada pantalla de la app, arriba a la derecha.</div>`;
+  $$("#ciclo .caja").forEach(c => c.onclick = () => irApp(c.dataset.v, ["metas", "control", "presupuesto/versiones", "presupuesto/reglas"].includes(c.dataset.v) ? 5 : null));
+
+  // revisión crítica
+  const HZ = [["H-01", "Dos EBIT en el mismo capítulo", "Incorporada"], ["H-02", "Rentas con tres valores", "Incorporada"], ["H-03", "Puente de valor no trazable", "Incorporada"], ["H-04", "Multiplicadores de 0,85 a 10,9 veces", "Parcial"], ["H-05", "Palanca fiscal con tres cifras", "Parcial"], ["H-06", "Días de stock y de cobro sin conciliar", "Abierta"], ["H-07", "Capital no operativo al WACC", "Abierta"], ["H-08", "Estructura variable como valor central", "Incorporada"], ["H-09", "Capital distinto entre escenarios", "Incorporada"], ["H-10", "Predictivo sin validar con el CFO", "Parcial"], ["H-11", "Precio sobre libros: 0,43 contra 0,32 veces", "Parcial"], ["H-12", "Reuniones y validación de tareas pendientes", "Parcial"], ["H-13", "Cheques endosados fuera del modelo", "Parcial"]];
+  $("#hz").innerHTML = `<tr><th>#</th><th>Observación</th><th>Estado</th></tr>` + HZ.map(h => `<tr><td class="mono" style="font-size:13px">${h[0]}</td><td>${h[1]}</td><td><span class="chip ${h[2] === "Incorporada" ? "" : h[2] === "Parcial" ? "a" : "r"}">${h[2]}</span></td></tr>`).join("");
+
+  // pedidos al Directorio
+  const PE = [["Convenio de plazo con Corteva", "Firmado en 30 días."], ["Línea comprometida de 8,1 M USD", "Ofertas en 30 días, firmada en 60."], ["Dividendos en cero", "Hasta volver al apetito de riesgo."], ["Lista de precios por plazo", "Piloto en Teodelina en 30 días."], ["Límites del apetito de riesgo", "Siete métricas, firmadas hoy."], ["Aprobar el presupuesto EJ27 y fijarlo como meta", "Desde noviembre, cada cierre se mide contra esa meta."]];
+  $("#pedidos").innerHTML = PE.map((p, k) => `<div style="border:1px solid rgba(241,236,225,.2);border-radius:3px;padding:18px 20px;${k === 5 ? "border-color:var(--bronceL)" : ""}"><div style="font:400 34px/1 var(--disp);color:var(--bronceL)">0${k + 1}</div><h3 style="color:#F1ECE1;margin-top:10px;font-size:23px">${p[0]}</h3><p style="color:rgba(241,236,225,.7);font-size:16px;margin-top:6px">${p[1]}</p></div>`).join("");
+
+  // ---------------------------------------------------------------- datos en vivo desde la app (si la app responde; si no, quedan las cifras del 31/10)
+  const J = u => fetch(u, { credentials: "same-origin" }).then(r => r.ok ? r.json() : Promise.reject(r.status));
+  const vivo = (id, txt) => { const e = $("#" + id); if (e) { e.textContent = txt; e.classList.add("ok"); } };
+  const redibujar = id => { if (SL[i] && SL[i].dataset.id === id) DIBUJO[id](); };
+  J("/api/rentabilidad/serie").then(d => { if (!d.filas || !d.filas.length) return; const m = x => x == null ? null : Math.round(x * 1000) / 10;
+    d.filas.forEach(r => { const h = H.find(x => x.ej === r.ej); const o = { ej: r.ej, v: Math.round(r.ventas * 10) / 10, roic: m(r.roic), rep: m(r.roic_rep), norep: m(r.roic_norep), wacc: m(r.wacc), eva: Math.round(r.eva * 100) / 100 }; if (h) Object.assign(h, o); else H.push(o); });
+    vivo("vivo-hist", "en vivo desde la app"); redibujar("historia"); redibujar("macro"); }).catch(() => { });
+  J("/api/causas/arbol").then(d => { if (d.causas) CZ = d.causas.map(c => ({ id: c.id, titulo: c.titulo, tesis: c.tesis }));
+    if (d.cascada) CASC = d.cascada.slice(0, -1).map(c => ({ n: c.n.replace(": cobrar el plazo que se da", "").replace("Convertir o cerrar General Villegas, Teodelina y Marcos Juárez", "Convertir o cerrar tres plazas").replace("Centralizar el back office de las sucursales", "Centralizar el back office"), v: Math.round(c.v * 100) / 100, total: !!c.total, nota: c.nota }));
+    if (d.cierre) CIERRE = d.cierre; if (d.problema) $("#cz-eva").textContent = neg(d.problema.eva, 2) + " M USD";
+    vivo("vivo-causas", "en vivo desde la app"); vivo("vivo-sol", "en vivo desde la app"); redibujar("causas"); redibujar("soluciones"); }).catch(() => { });
+  J("/api/tesoreria/resumen").then(d => { if (d.disponible == null) return; const M = x => (x || 0) / 1e6;
+    CJ = { fecha: (d.fecha_foto || "").split("-").reverse().join("/"), P: [["Bancos y caja", M(d.bancos_y_caja)], ["Cheques de terceros", M(d.cheques_terceros)], ["Inversiones", M(d.inversiones)], ["Granos a cobrar", M(d.granos_a_cobrar)], ["Cheques propios a debitar", M(d.cheques_propios)], ["Granos a pagar", M(d.granos_a_pagar)]] };
+    vivo("vivo-caja", "en vivo · foto del " + CJ.fecha); redibujar("caja"); }).catch(() => { });
+  const MES = ["", "enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+  // metas: meta congelada de referencia, real de los meses cerrados y proyección de la versión 5
+  (async () => {
+    const L = (await J("/api/metas")).metas; const p = L.find(m => m.principal) || L[0]; if (!p) return;
+    const meta = (await J("/api/metas/" + p.id)).meta, [vig, ctrl] = await Promise.all([J("/api/calculo/5?escenario=central"), J("/api/control/5")]);
+    const col = df => { const o = {}; df.columns.forEach((c, j) => o[c] = df.data.map(r => r[j])); return o; }, sum = a => a.reduce((s, x) => s + (+x || 0), 0);
+    const cer = ctrl.cerrados, mm = meta.datos.meses, ix = cer.map(m => mm.indexOf(m)), me = meta.datos.er, vi = vig.er.index, ve = col(vig.er), vb = col(vig.balance), er = col(ctrl.er.real), ir = ctrl.er.real.index;
+    const iguales = cer.every(m => Math.abs((ve.Ventas[vi.indexOf(m)] || 0) - (er.Ventas[ir.indexOf(m)] || 0)) <= Math.abs(er.Ventas[ir.indexOf(m)] || 1) * .005);
+    const R = k => sum(cer.map(m => iguales ? ve[k][vi.indexOf(m)] : er[k][ir.indexOf(m)])), Mf = k => sum(ix.map(i2 => me[k][i2])), A = k => sum(me[k]), Mx = 1e6;
+    const fl = col(ctrl.flujo.real), ifl = ctrl.flujo.real.index, bal = col(ctrl.balance.real), ib = ctrl.balance.real.index, mb = meta.datos.balance, md = meta.datos.flujo_directo, vfd = col(vig.flujo_directo);
+    const cob = sum(cer.map(m => er.Ventas[ir.indexOf(m)] + fl["Créditos por ventas"][ifl.indexOf(m)])), pag = sum(cer.map(m => -er["Costo de ventas"][ir.indexOf(m)] - fl["Bienes de cambio"][ifl.indexOf(m)] - fl["Deudas comerciales"][ifl.indexOf(m)]));
+    const ult = cer.at(-1), iu = mm.indexOf(ult), du = bal["Deudas financieras"][ib.indexOf(ult)];
+    const tri = (o, k, i2) => sum([i2 - 2, i2 - 1, i2].filter(j => j >= 0).map(j => o[k][j])), dso = (s, v) => s / v * 91;
+    const evaR = iguales ? sum(cer.map(m => vig.eva.mensual[vi.indexOf(m)])) : ctrl.eva.eva_real;
+    MT = { meta: meta.nombre, per: `${MES[+cer[0].slice(5)]} a ${MES[+ult.slice(5)]} de ${ult.slice(0, 4)}`, vig: "versión 5", cumple: MT.cumple, llega: MT.llega,
+      filas: [["Venta", Mf("Ventas") / Mx, R("Ventas") / Mx, "M", 1, A("Ventas") / Mx, vig.resumen.ventas / Mx],
+        ["Margen bruto sobre venta", Mf("Margen bruto") / Mf("Ventas") * 100, R("Margen bruto") / R("Ventas") * 100, "%", 1, A("Margen bruto") / A("Ventas") * 100, vig.resumen.margen_bruto / vig.resumen.ventas * 100],
+        ["EBIT", Mf("EBIT") / Mx, R("EBIT") / Mx, "M", 1, A("EBIT") / Mx, vig.resumen.ebit / Mx],
+        ["EVA", sum(ix.map(i2 => meta.datos.eva.mensual[i2])) / Mx, evaR / Mx, "M", 1, meta.datos.eva.anual / Mx, vig.eva.anual / Mx],
+        ["Cobranzas", sum(ix.map(i2 => md.Cobranzas[i2])) / Mx, cob / Mx, "M", 1, sum(md.Cobranzas) / Mx, sum(vfd.Cobranzas) / Mx],
+        ["Pagos a proveedores", -sum(ix.map(i2 => md["Pagos a proveedores"][i2])) / Mx, pag / Mx, "M", -1, -sum(md["Pagos a proveedores"]) / Mx, -sum(vfd["Pagos a proveedores"]) / Mx],
+        [`Deuda bancaria a ${MES[+ult.slice(5)].slice(0, 3)}.`, mb["Deudas financieras"][iu] / Mx, du / Mx, "M", -1, mb["Deudas financieras"].at(-1) / Mx, vb["Deudas financieras"].at(-1) / Mx],
+        ["Días de cobro", dso(mb["Créditos por ventas"][iu], tri(me, "Ventas", iu)), dso(bal["Créditos por ventas"][ib.indexOf(ult)], sum(cer.slice(-3).map(m => (iguales ? ve.Ventas[vi.indexOf(m)] : er.Ventas[ir.indexOf(m)])))), "d", -1, dso(mb["Créditos por ventas"].at(-1), tri(me, "Ventas", mm.length - 1)), dso(vb["Créditos por ventas"].at(-1), tri(ve, "Ventas", vi.length - 1))]] };
+    vivo("vivo-metas", "en vivo desde la app"); redibujar("metas");
+  })().catch(() => { });
+
+  // ---------------------------------------------------------------- arranque: lámina del enlace o la primera
+  const k0 = idx(location.hash.slice(1)); ir(k0 >= 0 ? k0 : 0, k0 < 0);
+})();
+</script>
+</body>
+</html>

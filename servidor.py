@@ -286,6 +286,7 @@ async def api_excel(request):
 # ------------------------------------------------------------------ módulos de la plataforma
 MODULOS = ["acceso", "estados", "clientes", "consultoria", "analisis", "direccion", "reporting", "tesoreria", "bancos", "granos", "drill", "rentabilidad", "costo", "informes", "causas", "equilibrio", "punto_equilibrio", "agentes", "organizacion", "presupuesto_org", "valuacion", "cierre", "mercado"]
 MODULOS.append("comercial")   # vendedores, clientes nuevos y perdidos por zona (comercial/)
+MODULOS.append("metas")       # meta fijada contra lo real, en el presupuesto y en la caja (metas/)
 _rutas_mod, ESTADO_MODULOS = [], {}
 for _m in MODULOS:
     try:
