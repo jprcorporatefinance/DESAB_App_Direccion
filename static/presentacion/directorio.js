@@ -108,7 +108,7 @@
 
   // ======================================================================== drill down (ventana con migas)
   const pila = [];
-  function abrirDrill(nivel) { pila.length = 0; pila.push(nivel); pintarDrill(); $("#drill").classList.add("on"); }
+  function abrirDrill(nivel) { pila.length = 0; pila.push(nivel); $("#drill").classList.add("on"); pintarDrill(); }
   function bajar(nivel) { pila.push(nivel); pintarDrill(); }
   async function pintarDrill() {
     const n = pila[pila.length - 1], cu = $("#dcuerpo");
@@ -117,6 +117,7 @@
     vivosDrill.forEach(c => c.dispose()); vivosDrill.clear();
     cu.innerHTML = '<div class="cargando">Abriendo…</div>';
     try { cu.innerHTML = ""; await n.pintar(cu); } catch (e) { cu.innerHTML = `<div class="aviso">${esc(e.message)}</div>`; }
+    requestAnimationFrame(() => vivosDrill.forEach(c => c.resize()));     // que tome el ancho real de la ventana
   }
   const vivosDrill = new Set();
   const grafD = (div, opt) => { const ch = graf(div, opt); vivosDrill.add(ch); vivos.delete(ch); return ch; };
@@ -247,18 +248,62 @@
           { name: "Presupuesto", type: "line", data: v.ppto, lineStyle: { type: "dashed", color: c.s3, width: 2.5 }, itemStyle: { color: c.s3 }, symbol: "circle", symbolSize: 5 }] });
     }
   });
+  /* cascada horizontal: un renglón por concepto, con el nombre completo a la izquierda y el valor al final de la barra */
+  const RAYADO = { symbol: "rect", dashArrayX: [1, 0], dashArrayY: [3, 4], rotation: .7, color: "rgba(255,255,255,.35)" };
+  function cascadaH(div, pasos, { unidad = M } = {}) {
+    const c = C(), base = [], val = [];
+    let acc = 0;
+    pasos.forEach(p => {
+      if (p.total) { base.push(Math.min(0, p.v)); val.push(Math.abs(p.v)); acc = p.v; return; }
+      const a = acc, b = acc + p.v; acc = b;
+      base.push(Math.min(a, b)); val.push(Math.abs(p.v));
+    });
+    const lo = Math.min(0, ...base), hi = Math.max(0, ...base.map((b, i) => b + val[i])), r = (hi - lo) || 1;
+    const color = p => p.total ? (p.v >= 0 ? c.s1 : c.s8) : p.macro ? (p.v >= 0 ? c.s4 : c.s2) : (p.v >= 0 ? c.pos : c.neg);
+    return graf(div, {
+      tooltip: { trigger: "item", formatter: q => { const p = pasos[q.dataIndex]; return `<b>${esc(p.n)}</b><br>${p.total ? "Total" : (p.v >= 0 ? "Suma" : "Resta")}: <b>${unidad(p.v)}</b>${p.nota ? `<div style="margin-top:6px;color:${c.t2}">${esc(p.nota)}</div>` : ""}`; } },
+      legend: false, grid: { left: 12, right: 64, top: 8, bottom: 24, containLabel: true },
+      yAxis: { type: "category", inverse: true, data: pasos.map(p => p.n), axisTick: { show: false }, splitLine: { show: false },
+        axisLabel: { fontSize: 13, width: 280, overflow: "truncate", formatter: (v, i) => pasos[i].total ? `{t|${v}}` : pasos[i].macro ? `{m|${v}}` : v,
+          rich: { t: { fontWeight: 700, color: c.text, fontSize: 13.5 }, m: { color: c.s4, fontSize: 13 } } } },
+      xAxis: { type: "value", min: lo - r * .03, max: hi + r * .1, axisLabel: { formatter: v => nf(v, r < 10 ? 1 : 0) } },
+      series: [
+        { type: "bar", stack: "w", data: base, itemStyle: { color: "transparent" }, emphasis: { disabled: true }, tooltip: { show: false }, silent: true },
+        { type: "bar", stack: "w", barWidth: "62%", data: pasos.map((p, i) => ({ value: val[i], itemStyle: { color: color(p), borderRadius: 5, decal: p.macro ? RAYADO : undefined } })),
+          label: { show: true, position: "right", color: c.text, fontSize: 13, fontWeight: 650, formatter: q => { const p = pasos[q.dataIndex]; return p.total ? nf(p.v, 2) : sg(p.v, 2); } } },
+      ],
+    });
+  }
   function composicionEJ(f) {
-    return { titulo: "Composición del " + EJ(f.ej), pintar: async cu => {
+    return { titulo: "ROIC repetible y no repetible · " + EJ(f.ej), pintar: async cu => {
       const rm = f.rep_musd || {}, nm = f.norep_musd || {};
       if (!Object.keys(rm).length) { cu.append(el(`<div class="aviso">El ${EJ(f.ej)} no tiene la apertura del NOPAT.</div>`)); return; }
-      cu.append(el(`<p class="mut">De la venta al EVA del ${EJ(f.ej)}, en millones de USD. Las barras verdes suman y las rojas restan.</p>`));
-      const g = el(`<div class="graf alto"></div>`); cu.append(g);
-      const t = D.serie.t || 0.35, pre = sum(Object.values(rm)) + sum(Object.values(nm));
-      const pasos = [...Object.entries(rm).map(([n, v]) => ({ n, v })), ...Object.entries(nm).filter(([, v]) => Math.abs(v) > 0.005).map(([n, v]) => ({ n: n + " (macro)", v })),
-        { n: "Resultado operativo", v: pre, total: true }, { n: "Impuesto 35 %", v: -pre * t }, { n: "NOPAT", v: f.nopat, total: true },
+      const c = C(), t = D.serie.t || 0.35;
+      const rep = sum(Object.values(rm)), mac = sum(Object.values(nm)), pre = rep + mac;
+      const brecha = (f.roic_rep ?? 0) - (f.wacc ?? 0);
+      const tarjeta = (l, v, s_, col) => `<div style="flex:1;min-width:180px;border:1px solid var(--line);border-top:4px solid ${col};border-radius:12px;padding:10px 14px;background:var(--surface-2)">
+        <div style="font-size:12.5px;color:var(--text-2);font-weight:600">${l}</div><div style="font-size:28px;font-weight:750;letter-spacing:-.02em;color:${col}">${v}</div><div style="font-size:12px;color:var(--muted)">${s_}</div></div>`;
+      cu.append(el(`<div style="display:flex;gap:12px;flex-wrap:wrap;margin:8px 0 16px">
+        ${tarjeta("ROIC repetible", P(f.roic_rep), `NOPAT repetible ${M(rep * (1 - t), 2)}`, c.s3)}
+        ${tarjeta("ROIC no repetible (macro)", P(f.roic_norep), `rentas de la macro ${M(mac * (1 - t), 2)}`, c.s4)}
+        ${tarjeta("ROIC total", P(f.roic), `NOPAT ${M(f.nopat, 2)} ÷ capital ${M(f.K)}`, c.s1)}
+        ${tarjeta("WACC", P(f.wacc), `lo repetible queda ${brecha >= 0 ? "arriba" : "abajo"}: ${pp(brecha)}`, c.s8)}</div>`));
+      cu.append(el(`<h3 style="margin:4px 0 4px">Lo repetible, lo que puso la macro y lo que hay que cubrir</h3>`));
+      const g1 = el(`<div style="height:190px"></div>`); cu.append(g1);
+      const ch1 = graf(g1, { legend: false, tooltip: { trigger: "item", formatter: q => `<b>${esc(q.name)}</b><br>${P(q.value)}` }, grid: { left: 12, right: 80, top: 6, bottom: 22, containLabel: true },
+        yAxis: { type: "category", inverse: true, data: ["ROIC repetible", "ROIC no repetible (macro)", "WACC"], axisTick: { show: false }, splitLine: { show: false }, axisLabel: { fontSize: 13.5, fontWeight: 600 } },
+        xAxis: { type: "value", axisLabel: { formatter: v => nf(v * 100, 0) + " %" } },
+        series: [{ type: "bar", barWidth: "56%", data: [{ value: f.roic_rep, itemStyle: { color: c.s3, borderRadius: 5 } }, { value: f.roic_norep, itemStyle: { color: c.s4, borderRadius: 5, decal: RAYADO } }, { value: f.wacc, itemStyle: { color: c.s8, borderRadius: 5 } }],
+          label: { show: true, position: "right", fontSize: 15, fontWeight: 700, color: c.text, formatter: q => P(q.value) } }] });
+      vivosDrill.add(ch1); vivos.delete(ch1);
+      const pasos = [...Object.entries(rm).map(([n, v]) => ({ n, v })), { n: "Resultado repetible", v: rep, total: true },
+        ...Object.entries(nm).filter(([, v]) => Math.abs(v) > 0.005).map(([n, v]) => ({ n: n + " (macro)", v, macro: true })),
+        { n: "Resultado operativo", v: pre, total: true }, { n: "Impuesto " + nf(t * 100, 0) + " %", v: -pre * t }, { n: "NOPAT", v: f.nopat, total: true },
         { n: "Cargo por el capital", v: -f.cargo, nota: `WACC ${P(f.wacc)} × capital ${M(f.K)}` }, { n: "Subsidio de proveedores", v: f.subsidio, nota: "Lo que se ahorra por financiarse con proveedores más barato que el mercado" },
         { n: "EVA", v: f.eva, total: true }];
-      const ch = cascada(g, pasos); vivosDrill.add(ch); vivos.delete(ch);
+      cu.append(el(`<h3 style="margin:16px 0 2px">De lo repetible al EVA · millones de USD</h3><p class="mut" style="margin:0 0 6px">Verde suma y rojo resta en lo repetible; ámbar rayado es lo que puso la macro; azul, los subtotales. Pasá el mouse por una barra para ver el detalle.</p>`));
+      const g = el(`<div style="height:${pasos.length * 40 + 50}px"></div>`); cu.append(g);
+      const ch = cascadaH(g, pasos); vivosDrill.add(ch); vivos.delete(ch);
     } };
   }
 
@@ -442,12 +487,12 @@
   L(2, "historia", "La macro lo tapaba", r => {
     const H = D.H;
     r.append(el(`<div>${lam("2 · El diagnóstico", "Durante años la macro tapó un negocio que no rendía", "El resultado operativo de cada ejercicio separado en lo que se repite (margen, servicios, estructura) y lo que puso la macro (tenencia de stock con inflación, remedición de saldos en pesos, intereses en pesos, licuación de la estructura). Sin las rentas, el negocio repetible casi nunca cubrió el costo del capital.")}</div>`));
-    const w = el(`<div class="tj"><div class="graf alto"></div><div class="acc">${irApp("rentabilidad", "Rentabilidad: resultado repetible")}</div></div>`); r.append(w);
+    const w = el(`<div class="tj"><div class="t2">Tocá un ejercicio para abrir su ROIC repetible y no repetible y la cascada hasta el EVA.</div><div class="graf alto" style="cursor:pointer"></div><div class="acc">${irApp("rentabilidad", "Rentabilidad: resultado repetible")}</div></div>`); r.append(w);
     const c = C();
     const rep = H.map(f => (f.roic_rep ?? 0) * f.K), nrep = H.map(f => (f.roic_norep ?? 0) * f.K), carg = H.map(f => f.cargo - f.subsidio);
     graf(w.querySelector(".graf"), { tooltip: { valueFormatter: x => M(x, 2) },
       xAxis: { type: "category", data: ejsH() }, yAxis: { type: "value", name: "M USD (después de impuestos)" },
-      series: [{ name: "NOPAT repetible", type: "bar", stack: "n", data: rep, itemStyle: { color: c.s3 } },
+      series: [{ name: "NOPAT repetible", type: "bar", stack: "n", barMaxWidth: 46, data: rep, itemStyle: { color: c.s3, borderRadius: 3 } },
         { name: "Rentas de la macro", type: "bar", stack: "n", data: nrep, itemStyle: { color: c.s4, decal: { symbol: "rect", dashArrayX: [1, 0], dashArrayY: [2, 3], rotation: .7, color: "rgba(255,255,255,.35)" } } },
         { name: "Costo neto del capital (cargo − subsidio)", type: "line", data: carg, lineStyle: { width: 3, color: c.s8 }, itemStyle: { color: c.s8 } }] })
       .on("click", q => abrirDrill(composicionEJ(H[q.dataIndex])));

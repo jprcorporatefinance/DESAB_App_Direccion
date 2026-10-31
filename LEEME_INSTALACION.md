@@ -1,13 +1,19 @@
 # DESAB · Gestión integral — instalación, usuarios y versiones
 
-Guía para Sistemas de Desab. Preparada por JPR Consulting · Juan Pablo Rossi. Versión 1.3.0.
+Guía para Sistemas de Desab. Preparada por JPR Consulting · Juan Pablo Rossi. Versión 1.4.0 (30/10/2026).
 
 La plataforma reúne en una sola dirección web:
 
 - la Dirección y los estados financieros con el Tablero Dirección (mes a mes desde 2010);
 - **Comercial**: Clientes (cartera y Pareto por EVA, ficha integral, costos y precios, Nosis) y el **Cotizador**;
 - el presupuesto, el análisis por entidad, la tesorería, los bancos, los granos y el cierre mensual;
-- **Consultoría JPR**: todos los entregables del proyecto, por etapa y por tarea, con la conclusión de cada una.
+- **Consultoría JPR**: todos los entregables del proyecto, por etapa y por tarea, con la conclusión de cada una;
+- **Organización**: organigrama (también dibujado como esquema, con costo laboral por rama), manual de puestos, escala de
+  autorizaciones, remuneraciones (confidencial) y presupuesto por responsable;
+- **Mercado y entorno** (fuentes públicas: BCRA, INDEC, A3, Banco Mundial, clima, MAGyP) y **Comercial** (vendedores,
+  clientes ganados y perdidos por zona);
+- la **presentación a la Dirección** en vivo (`/static/presentacion/directorio.html`) y la **Guía de conceptos** en PDF
+  (`/static/presentacion/docs/Guia_conceptos_Direccion_DESAB.pdf`).
 
 Se entra **desde la red de Desab o conectado a la VPN**, o con un **link web con HTTPS** (punto 8) para quien no tiene VPN.
 En los dos casos cada persona entra con su usuario y su clave. Lee el ERP en modo de sólo lectura: no puede modificar nada
@@ -15,13 +21,33 @@ del sistema de gestión.
 
 Qué hace cada módulo y a quién conviene darlo: `GUIA_DE_ACCESOS.md` (para la Dirección), con la planilla de personas.
 
+## 0. El camino completo en 10 pasos (link web con HTTPS)
+
+Es el camino recomendado para que los interesados entren con un link desde cualquier navegador. Cada paso remite al punto
+de esta guía que lo explica.
+
+| # | Quién | Qué | Dónde |
+|---|---|---|---|
+| 1 | Sistemas / AWS | Crear la instancia Ubuntu 24.04 (t3.large, 40 GB) en la misma VPC que el ERP, con Elastic IP | 8.1 |
+| 2 | Sistemas / AWS | Grupos de seguridad: 80 y 443 abiertos; 22 sólo desde la VPN; 3306 del MySQL abierto a la instancia nueva | 8.1 |
+| 3 | Sistemas | Usuario de MySQL de sólo lectura (`scripts/crear_usuario_mysql.sql`) | 1 |
+| 4 | Sistemas / dominio | Registro DNS tipo A (por ejemplo `gestion.desab.com.ar` o `desab.jprconsulting.io`) → Elastic IP | 8.2 |
+| 5 | Sistemas | Instalar Docker: `curl -fsSL https://get.docker.com \| sh` | 8.1 |
+| 6 | Sistemas | Copiar y descomprimir `desab-gestion-1.4.0.zip` en `/opt/desab` y el zip de la consultoría en `entregables` | 2 |
+| 7 | Sistemas | `./instalar.sh` (crea `.env`), completar `.env` con la base, el administrador y el bloque del link público | 2 y 8.3 |
+| 8 | Sistemas | `./instalar.sh` otra vez: arranca, saca el certificado HTTPS y hace la primera lectura del ERP (10 a 20 min) | 2 |
+| 9 | Sistemas | Probar: `curl -I https://<dominio>/entrar` da 200 y `/api/plataforma` da 401 | 8.4 |
+| 10 | Dirección + Sistemas | Entra el administrador, cambia su clave y se cargan todos los usuarios con la planilla de accesos | 4.1 |
+
+Después: respaldo diario (punto 10) y actualización de versiones (punto 9).
+
 ## 1. Qué hace falta
 
 | Recurso | Mínimo |
 |---|---|
 | Servidor | Linux (Ubuntu 22.04 o 24.04, recomendado) o Windows Server con Docker. 2 núcleos, 6 GB de memoria, 30 GB de disco. El ERP de Desab corre en AWS: lo natural es una instancia nueva en la misma VPC (punto 8) |
 | Docker | Docker Engine 24 o más nuevo con el plugin `docker compose` |
-| Red | El servidor llega al MySQL del ERP (`mysql.desab.noc:3306`). Las PC de la oficina y la VPN llegan al servidor por el puerto 80 (o 443 con HTTPS). Salida a internet por 443 sólo para bajar versiones nuevas |
+| Red | El servidor llega al MySQL del ERP (`mysql.desab.noc:3306`). Las PC de la oficina y la VPN llegan al servidor por el puerto 80 (o 443 con HTTPS). Salida a internet por 443: para bajar versiones e imágenes (`get.docker.com`, `ghcr.io`, Docker Hub, PyPI) y para las fuentes públicas del módulo Mercado (`api.bcra.gob.ar`, `www.bcra.gob.ar`, `apis.datos.gob.ar`, `api.argentinadatos.com`, `apicem.matbarofex.com.ar`, `www.worldbank.org`, `api.open-meteo.com`, `archive-api.open-meteo.com`, `datos.magyp.gob.ar`, `wms.ign.gob.ar`). Opcionales: `api.anthropic.com` (IA), Interbanking y Primary/A3 cuando estén las credenciales |
 | Base | Un usuario de MySQL con permiso **sólo SELECT** (`scripts/crear_usuario_mysql.sql`) |
 | DNS | Un nombre interno fijo apuntando a la IP del servidor, por ejemplo `gestion.desab.local` (lo da de alta Sistemas en el DNS de la red o en el router) |
 
@@ -29,7 +55,7 @@ Qué hace cada módulo y a quién conviene darlo: `GUIA_DE_ACCESOS.md` (para la 
 
 ```bash
 # en el servidor, por ejemplo en /opt/desab
-unzip desab-gestion-1.2.0.zip && mv desab-gestion /opt/desab && cd /opt/desab
+unzip desab-gestion-1.4.0.zip && mv desab-gestion /opt/desab && cd /opt/desab
 ./instalar.sh            # la primera vez crea .env y lo abre para completar
 ./instalar.sh            # con .env completo: arranca y hace la primera lectura del ERP (10 a 20 minutos)
 unzip -o desab-consultoria-AAAAMMDD.zip -d entregables     # los entregables de la consultoría (zip aparte)
@@ -93,6 +119,49 @@ ve (–). Vienen cargados según la matriz de accesos propuesta; la Dirección l
 | SIS Sistemas | Usuarios, actualizar | — |
 | AUD Auditor externo | — | Dirección, estados, presupuesto, análisis, cierre, explorador |
 
+### 4.1 Cargar a todos los usuarios por niveles y autorizaciones (paso a paso)
+
+La plataforma ya trae cargadas las 119 personas del organigrama con su puesto, su nivel jerárquico (N1 Directorio a N6
+operativo) y el perfil que corresponde a su puesto. La carga se hace en cuatro pasos:
+
+1. **La Dirección decide quién entra.** JPR entrega `accesos_desab.xlsx` (hoja «Personas»: nombre, puesto, área, a quién
+   reporta, perfil sugerido y usuario sugerido). Para cada persona se completa:
+   - **¿Accede?**: Sí o No.
+   - **Perfil final**: sólo si cambia el sugerido (lista desplegable con los 16 perfiles del punto 4).
+   - **Excepciones**: secciones puntuales distintas del perfil, separadas por `;`, por ejemplo
+     `Tesorería: L; Explorador: –` (C = ve y edita, L = sólo ve, – = no ve). Los nombres de las secciones están en la
+     hoja «Perfiles».
+   - **Acceso hasta**: fecha de vencimiento (recomendado para la prueba y para externos), `31/12/2026` o fecha de Excel.
+   - **Observaciones**: para vendedores, `vendedor 89` (su número del ERP: sin él no se crea).
+2. **Sistemas prueba la planilla sin cambiar nada:**
+   ```bash
+   cp accesos_desab.xlsx /opt/desab/trabajo/ && sudo chown 1001:1001 /opt/desab/trabajo/accesos_desab.xlsx
+   docker compose exec desab-gestion python admin.py importar /trabajo/accesos_desab.xlsx
+   ```
+   Muestra fila por fila qué usuario crearía, con qué perfil, excepciones y vencimiento, y los errores (perfil
+   inexistente, vendedor sin número, sección mal escrita). Se corrige la planilla y se repite hasta que no haya errores.
+3. **Sistemas aplica:**
+   ```bash
+   docker compose exec desab-gestion python admin.py importar /trabajo/accesos_desab.xlsx --aplicar
+   ```
+   Crea los usuarios (o actualiza los que ya existían, sin tocar su clave), los vincula con su persona del organigrama
+   («Mi puesto», presupuesto por responsable) y deja las claves provisorias en
+   `/opt/desab/trabajo/claves_provisorias_AAAAMMDD_HHMM.csv`. Ese archivo se reparte **por un canal privado** (cada
+   persona la suya) y **se borra**. Cada uno cambia la clave al primer ingreso.
+4. **Se revisa en la pantalla:** Configuración → Usuarios y accesos (lista, perfil, «ajustado» si tiene excepciones,
+   vencimiento) y el historial de accesos.
+
+Otras formas de dar de alta: desde **Organización → Organigrama** se marcan varias personas y «Crear usuarios» (toma el
+perfil de su puesto y muestra cada clave una sola vez); de a uno, en Configuración → Usuarios y accesos; los vendedores,
+desde Cotizador → Accesos.
+
+**Niveles y autorizaciones.** Además de qué pantallas ve cada uno (el perfil), la plataforma tiene la **escala de
+autorizaciones** por nivel jerárquico (hasta qué monto aprueba cada nivel: descuentos, crédito, compras, pagos, altas de
+personal): está en **Organización → Autorizaciones y accesos**, la editan RRHH y la Dirección, y cada cambio queda
+registrado. En **Organización** cada persona ve según su nivel: el director toda su dirección, el gerente su gerencia, el
+operativo sólo su puesto. **Remuneraciones** (sueldos, costo laboral y monotributistas) es confidencial: sólo Dirección
+y RRHH, o un jefe con «sólo ve» para su equipo.
+
 **A una persona puntual** se le puede dar o sacar un módulo sin cambiar su perfil: en «Editar», cada módulo tiene «Como
 el perfil», «Ve y edita», «Sólo ve» o «No ve». Queda marcado como «ajustado».
 
@@ -128,6 +197,7 @@ docker compose exec desab-gestion python admin.py clave andres          # muestr
 docker compose exec desab-gestion python admin.py crear sistemas --perfil SIS --nombre "Sistemas"
 docker compose exec desab-gestion python admin.py crear v89 --perfil VEN --vendedor 89 --nombre "Juan Pérez"
 docker compose exec desab-gestion python admin.py listar
+docker compose exec desab-gestion python admin.py importar /trabajo/accesos_desab.xlsx --aplicar   # alta en tanda (4.1)
 ```
 
 ## 5. Actualizar los datos desde el ERP

@@ -1,6 +1,6 @@
 # DESAB · Gestión integral — guía de accesos para la Dirección
 
-Para Andrés. Preparada por JPR Consulting · Juan Pablo Rossi. Versión 1.3.0.
+Para Andrés. Preparada por JPR Consulting · Juan Pablo Rossi. Versión 1.4.0.
 
 Esta guía sirve para decidir **quién entra a qué**. Explica qué muestra cada parte de la plataforma, qué riesgo tiene darla
 y qué perfil conviene a cada puesto. Va acompañada de la planilla `accesos_desab.xlsx`: tiene las 119 personas del
@@ -10,7 +10,7 @@ organigrama, cada una con el perfil sugerido según su puesto, para que marques 
 
 - Cada persona entra con **su usuario y su clave**. Nadie comparte usuario. La primera vez, la plataforma le pide cambiar
   la clave provisoria.
-- Cada usuario tiene un **perfil**: el de su gerencia o su puesto. El perfil dice, para cada una de las 24 secciones, si la
+- Cada usuario tiene un **perfil**: el de su gerencia o su puesto. El perfil dice, para cada una de las 26 secciones, si la
   persona **ve y edita** (C), **sólo ve** (L) o **no ve** (–).
 - Si a alguien hay que darle o sacarle una sección puntual, se cambia sólo para esa persona, sin tocar su perfil. Queda
   marcado como «ajustado».
@@ -48,6 +48,8 @@ La columna «Cuidado» resume qué expone la sección si se da de más.
 | **Mellizo digital** | Agentes de IA por puesto que preparan análisis y decisiones para la bandeja | Quien edita puede poner agentes a trabajar, y eso consume la cuenta de IA | Dirección y AyF |
 | **Clientes** | Cartera, Pareto, ficha integral de cada cliente, costos y precios, Nosis | **Datos crediticios y personales de los clientes** | Créditos y Cobranzas y Gerencia comercial editan |
 | **Cotizador** | Arma presupuestos a clientes. **El vendedor ve sólo su cartera** | Precios y condiciones | Vendedores, Comercial, Energía |
+| **Comercial** | Ranking y eficiencia de vendedores, clientes ganados y perdidos por zona | Desempeño de cada vendedor | Gerencia comercial y Créditos editan; Dirección, AyF, Marketing, Compras, Energía y el vendedor (sólo lo suyo) leen |
+| **Mercado y entorno** | Macro, precios de granos e insumos, clima, competencia y mapa de venta y EVA por zona, con fuentes públicas | Estrategia comercial y EVA por zona | Dirección y AyF editan; Granos y Comercial leen |
 | **Consultoría JPR** | Los entregables de la consultoría, la presentación al Directorio y la memoria del proyecto | Diagnóstico completo de la empresa | De fábrica, **sólo Dirección**. Se puede abrir por carpeta (por ejemplo, la Etapa 4 al auditor) |
 | **Cierre contable (RT 54)** | El puente entre gestión y contabilidad, los estados contables reexpresados con comparativo, anexos, notas y los ajustes de cierre (se proponen y los aprueba otra persona) | Prepara el balance que firma el contador: quien edita propone ajustes que cambian el resultado | AyF y Contable editan; auditor lee |
 | **Botón «Actualizar»** | Vuelve a leer el ERP y recalcula todo (5 a 20 minutos) | No cambia datos del ERP, pero ocupa el servidor | AyF, Contable y Sistemas |
@@ -100,9 +102,10 @@ Explorador del perfil.
 
 - **Personas:** las 119 personas del organigrama, con su puesto, su área, el perfil sugerido y un usuario sugerido. Para
   cada una completás «¿Accede?» (Sí/No), y si querés otro perfil, «Perfil final», excepciones y fecha de «Acceso hasta».
-- **Perfiles:** la matriz de los 16 perfiles por las 24 secciones (C / L / –). Si cambiás algo, Sistemas lo carga en la
+- **Perfiles:** la matriz de los 16 perfiles por las 26 secciones (C / L / –). Si cambiás algo, Sistemas lo carga en la
   pestaña «Perfiles por gerencia».
 - **Secciones:** el resumen de la tabla del punto 2.
 
-Con la planilla completa, los usuarios se crean en una sola tanda desde el organigrama, y las excepciones se ajustan
-persona por persona.
+Con la planilla completa, Sistemas crea todos los usuarios en una sola tanda (`admin.py importar`, punto 4.1 de
+`LEEME_INSTALACION.md`), con el perfil final, las excepciones y la fecha de «Acceso hasta» que marcaste. Para un vendedor,
+escribí «vendedor 89» (su número del ERP) en Observaciones.

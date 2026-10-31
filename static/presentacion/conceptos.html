@@ -1,0 +1,572 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guía de conceptos · DESAB</title>
+<style>
+:root{--ink:#0f172a;--ink2:#475569;--mut:#7c899e;--line:#e2e8f0;--bg2:#f6f8fb;
+  --verde:#12785b;--verde-bg:#e8f5ef;--azul:#1e4e9c;--azul-bg:#eaf0fb;--ambar:#b7791f;--ambar-bg:#fdf3e1;--rojo:#c0392b;--rojo-bg:#fdecea;--violeta:#5b47b0;--violeta-bg:#efecfb;--gris-bg:#f1f4f8}
+*{box-sizing:border-box}
+html,body{margin:0;background:#e9edf2}
+body{counter-reset:pag;font:9.8pt/1.45 "Segoe UI","Inter",system-ui,sans-serif;color:var(--ink);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.hoja{counter-increment:pag;width:210mm;min-height:297mm;margin:12px auto;background:#fff;padding:16mm 16mm 18mm;position:relative;box-shadow:0 4px 18px rgba(0,0,0,.08);break-after:page;page-break-after:always}
+.hoja:last-child{break-after:auto}
+@page{size:A4;margin:0}
+@media print{html,body{background:#fff}.hoja{margin:0;box-shadow:none}}
+h1,h2,h3,h4{margin:0;line-height:1.2;letter-spacing:-.01em}
+p{margin:0 0 7px}
+.pie span:last-child::after{content:counter(pag)}
+.pie{position:absolute;left:16mm;right:16mm;bottom:8mm;display:flex;justify-content:space-between;font-size:8pt;color:var(--mut);border-top:1px solid var(--line);padding-top:4px}
+/* portada */
+.portada{padding:0;display:flex;flex-direction:column;background:linear-gradient(160deg,#0b3d2e 0%,#12785b 55%,#1e4e9c 100%);color:#fff}
+.portada .in{padding:28mm 20mm 0;flex:1}
+.portada .eti{font-size:10pt;letter-spacing:.18em;text-transform:uppercase;opacity:.8}
+.portada h1{font-size:34pt;margin:10mm 0 6mm;font-weight:800;line-height:1.08}
+.portada .sub{font-size:13.5pt;opacity:.92;max-width:150mm}
+.portada .cuadro{margin:16mm 20mm 0;display:grid;grid-template-columns:repeat(4,1fr);gap:5mm}
+.portada .cuadro div{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);border-radius:12px;padding:5mm 4mm;font-size:9.5pt}
+.portada .cuadro b{display:block;font-size:13pt;margin-bottom:2px}
+.portada .base{padding:10mm 20mm 14mm;font-size:9pt;opacity:.85;display:flex;justify-content:space-between}
+/* capítulos */
+.cap{display:flex;align-items:center;gap:5mm;margin:0 0 5mm;padding:0 0 3mm;border-bottom:3px solid var(--c)}
+.cap .n{width:15mm;height:15mm;border-radius:12px;background:var(--c);color:#fff;display:grid;place-items:center;font-size:20pt;font-weight:800;flex:none}
+.cap h2{font-size:19pt;color:var(--c)}.cap p{margin:2px 0 0;color:var(--ink2);font-size:10pt}
+.c-ideas{--c:#334155}.c-rent{--c:var(--verde)}.c-liq{--c:var(--azul)}.c-solv{--c:var(--violeta)}.c-granos{--c:var(--ambar)}.c-gob{--c:#0b3d2e}.c-mapa{--c:var(--rojo)}
+/* ficha de concepto */
+.ficha{border:1px solid var(--line);border-left:5px solid var(--c,#334155);border-radius:10px;padding:3mm 4.5mm;margin:0 0 3.5mm;break-inside:avoid;background:#fff}
+.ficha h3{font-size:13pt;margin-bottom:1.5mm;display:flex;gap:3mm;align-items:baseline}
+.ficha h3 small{font-size:8.5pt;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.06em}
+.ficha .que{font-size:9.9pt;margin-bottom:1mm}
+.form{font:9.2pt/1.5 "Cascadia Mono",Consolas,monospace;background:var(--gris-bg);border-radius:8px;padding:2mm 3.5mm;margin:1.5mm 0 2mm;color:#111827;white-space:pre-wrap}
+.form b{color:var(--c,#111)}
+.ej{background:var(--verde-bg);border-radius:8px;padding:2mm 3.5mm;margin:1.5mm 0;font-size:9.5pt}
+.ej::before{content:"Ejemplo DESAB · EJ26  ";font-weight:700;color:var(--verde);font-size:8.5pt;letter-spacing:.05em;text-transform:uppercase}
+.ej.ilus{background:var(--azul-bg)}.ej.ilus::before{content:"Ejemplo sencillo  ";color:var(--azul)}
+.vd{display:grid;grid-template-columns:1fr 1fr;gap:3mm;margin-top:1.5mm;font-size:9.1pt}
+.vd div{border-radius:8px;padding:2mm 3mm}
+.vd .v{background:#f0faf5}.vd .d{background:#fdf2f1}
+.vd b{display:block;font-size:8.5pt;text-transform:uppercase;letter-spacing:.05em;margin-bottom:1mm}
+.vd .v b{color:var(--verde)}.vd .d b{color:var(--rojo)}
+.vd ul,.ficha ul{margin:0;padding-left:4.5mm}
+.cuando{font-size:9.4pt;margin-top:1.5mm}.cuando b{color:var(--c,#334155)}
+.nc{font-size:9.1pt;margin-top:1.5mm;padding:2mm 3mm;border:1px dashed var(--line);border-radius:8px;background:#fff}
+.nc::before{content:"⚠ No confundir: ";font-weight:700;color:var(--rojo)}
+.c-rent .ficha{--c:var(--verde)}.c-liq .ficha{--c:var(--azul)}.c-solv .ficha{--c:var(--violeta)}.c-granos .ficha{--c:var(--ambar)}.c-gob .ficha{--c:#0b3d2e}.c-ideas .ficha{--c:#334155}
+/* varios */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:4mm}
+.caja{background:var(--bg2);border-radius:10px;padding:4mm 5mm;margin-bottom:4mm;break-inside:avoid}
+.caja h4{font-size:11pt;margin-bottom:2mm}
+.dest{border-radius:12px;padding:4mm 5mm;margin:0 0 4mm;background:linear-gradient(135deg,#fff7e6,#fff);border:1px solid #f3d9a6;break-inside:avoid}
+.dest b.t{display:block;font-size:11pt;color:var(--ambar);margin-bottom:1mm}
+table{border-collapse:collapse;width:100%;font-size:9pt;margin:1.5mm 0}
+th,td{border-bottom:1px solid var(--line);padding:1.2mm 2mm;text-align:left;vertical-align:top}
+th{background:var(--gris-bg);font-size:8.6pt;text-transform:uppercase;letter-spacing:.04em;color:var(--ink2)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pos{color:var(--verde);font-weight:650}.neg{color:var(--rojo);font-weight:650}
+.indice{columns:2;column-gap:10mm;font-size:10.5pt}
+.indice div{break-inside:avoid;margin-bottom:4mm}
+.indice b{display:block;color:var(--c);font-size:11.5pt;margin-bottom:1mm}
+.indice span{display:block;color:var(--ink2)}
+svg text{font-family:"Segoe UI",system-ui,sans-serif}
+.tag{display:inline-block;border-radius:20px;padding:0 2.5mm;font-size:8.5pt;font-weight:700}
+.tag.v{background:var(--verde-bg);color:var(--verde)}.tag.r{background:var(--rojo-bg);color:var(--rojo)}.tag.a{background:var(--ambar-bg);color:var(--ambar)}
+</style>
+</head>
+<body>
+
+<!-- ============================================================ PORTADA -->
+<section class="hoja portada">
+  <div class="in">
+    <div class="eti">DESAB · Dirección · Guía para seguir los tableros</div>
+    <h1>Cómo se crea valor en DESAB:<br>los conceptos, en criollo</h1>
+    <div class="sub">Rentabilidad, liquidez, solvencia y riesgo: qué mide cada indicador, de dónde sale su fórmula, cómo se relacionan entre sí, cuándo conviene mirar uno u otro y qué dicen hoy de la empresa.</div>
+  </div>
+  <div class="cuadro">
+    <div><b>Rentabilidad</b>ROIC contra WACC, EVA, ROE contra Ke</div>
+    <div><b>Liquidez</b>Capital de trabajo, FCFF, FCFE, FCFD</div>
+    <div><b>Solvencia</b>Altman Z″ y modelo de Merton</div>
+    <div><b>Riesgo</b>Granos, futuros, call y put, gobernanza</div>
+  </div>
+  <div class="base"><span>JPR Consulting · Material de apoyo a la presentación a la Dirección</span><span>Cifras del EJ26 (julio 2025 – junio 2026), en millones de USD, tomadas de la plataforma el 29/10/2026</span></div>
+</section>
+
+<!-- ============================================================ CÓMO LEER + ÍNDICE -->
+<section class="hoja c-ideas">
+  <div class="cap"><div class="n">0</div><div><h2>Cómo usar esta guía</h2><p>Una ficha por concepto, siempre con el mismo orden.</p></div></div>
+  <div class="g2">
+    <div class="caja"><h4>Cada ficha trae</h4><ul>
+      <li><b>Qué es</b>, en palabras simples.</li>
+      <li><b>La fórmula</b>, para ver de dónde sale el número.</li>
+      <li><b>Un ejemplo</b> con los números reales de DESAB en el EJ26 (recuadro verde) o un ejemplo sencillo con números redondos (recuadro azul).</li>
+      <li><b>Cuándo se usa</b>, sus <b>ventajas</b> y sus <b>desventajas</b>.</li>
+      <li><b>No confundir</b> con el concepto vecino que se le parece.</li></ul></div>
+    <div class="caja"><h4>Tres convenciones</h4><ul>
+      <li>Los montos están en <b>millones de dólares (M)</b>. Las tasas, en % por año.</li>
+      <li>El impuesto a las ganancias se toma en <b>35 %</b> (t = 0,35).</li>
+      <li>«EJ26» es el ejercicio que va de julio de 2025 a junio de 2026.</li></ul>
+      <p style="margin-top:3mm">Las fórmulas son las mismas que calcula la plataforma: si un número de la presentación no se entiende, se busca acá su ficha.</p></div>
+  </div>
+  <h3 style="margin:4mm 0 4mm;font-size:14pt">Índice</h3>
+  <div class="indice">
+    <div style="--c:#334155"><b>1 · Las ideas madre</b><span>Riesgo y rentabilidad · Crear valor · El equilibrio de los cuatro pilares</span></div>
+    <div style="--c:var(--verde)"><b>2 · Rentabilidad</b><span>Margen bruto · NOPAT · Capital invertido · ROIC (margen × rotación) · ROIC repetible y no repetible · Kd · Ku · Ke · WACC y subsidio de proveedores · EVA · Margen EVA · EVA momentum · ROE contra Ke · RONIC · Tasa de reinversión · Crecimiento</span></div>
+    <div style="--c:var(--azul)"><b>3 · Liquidez</b><span>Capital de trabajo · Días de cobro, stock y proveedores · Ciclo de caja · FCFF · FCFD · FCFE · Cómo se relacionan</span></div>
+    <div style="--c:var(--violeta)"><b>4 · Solvencia</b><span>Índice Z″ de Altman · Modelo de Merton: distancia al default y probabilidad de default</span></div>
+    <div style="--c:var(--ambar)"><b>5 · Granos y coberturas</b><span>Posición y exposición · Futuros · Opción call · Opción put · Carry y guardado · Canje · Las cinco reglas de DESAB</span></div>
+    <div style="--c:#0b3d2e"><b>6 · Riesgo y gobernanza</b><span>Administración del riesgo · Apetito y límites · Escala de autorizaciones · Política de dividendos</span></div>
+    <div style="--c:var(--rojo)"><b>7 · El mapa completo</b><span>Cómo se conectan los indicadores · Cuál mirar para cada pregunta · DESAB hoy en una página</span></div>
+  </div>
+  <div class="dest" style="margin-top:4mm"><b class="t">La idea en una línea</b>Una empresa crea valor cuando cada dólar que el negocio usa rinde <b>más</b> de lo que cuesta conseguirlo (ROIC &gt; WACC), sin quedarse sin caja (liquidez), sin poner en riesgo su continuidad (solvencia) y controlando lo que puede salir mal (riesgo y gobernanza).</div>
+  <div class="pie"><span>DESAB · Guía de conceptos para la Dirección</span><span></span></div>
+</section>
+
+<!-- ============================================================ 1 · IDEAS MADRE -->
+<section class="hoja c-ideas">
+  <div class="cap"><div class="n">1</div><div><h2>Las ideas madre</h2><p>Antes de cualquier fórmula: por qué se mide lo que se mide.</p></div></div>
+
+  <div class="ficha"><h3>Riesgo y rentabilidad <small>la regla de oro</small></h3>
+    <p class="que">Nadie pone plata en algo riesgoso si no espera ganar más que en algo seguro. Cuanto más incierto es el resultado, <b>más rendimiento exige</b> quien pone el dinero. Esa exigencia es el <b>costo del capital</b>: para la empresa es un costo, para el inversor es su rentabilidad esperada.</p>
+    <div class="form">Rentabilidad exigida = tasa sin riesgo + prima por el riesgo que se corre</div>
+    <div class="ej ilus">Un plazo fijo en dólares en un banco de EE. UU. rinde cerca de 4 % casi sin riesgo. Prestarle a una empresa argentina tiene que rendir más (riesgo país, riesgo de la empresa). Ser dueño de esa empresa tiene que rendir todavía más: el dueño cobra último, después de proveedores, bancos y el fisco.</div>
+    <p class="cuando"><b>Por eso, en DESAB:</b> los proveedores cobran 6,5 %, los bancos 13,7 % y al dueño, por el riesgo de tener una empresa con mucha deuda, le corresponde exigir más de 50 % (lo verán en Ke).</p>
+  </div>
+
+  <div class="ficha"><h3>Crear valor <small>no es lo mismo que ganar plata</small></h3>
+    <p class="que">Una empresa puede tener <b>ganancia contable y destruir valor</b>. La contabilidad resta los intereses de los bancos, pero no le cobra nada al capital del dueño ni al crédito de los proveedores. Crear valor es ganar <b>más que el costo de todo el capital</b> que se usa.</p>
+    <div class="form">Se crea valor si <b>ROIC &gt; WACC</b>     ⇔     <b>EVA &gt; 0</b></div>
+    <div class="ej">DESAB ganó 0,42 M de resultado neto (hay ganancia contable), pero el negocio rindió 3,9 % sobre un capital que cuesta 17,1 %: el EVA fue de <b>−5,63 M</b>. Ganó plata y destruyó valor.</div>
+  </div>
+
+  <div class="ficha"><h3>El equilibrio de los cuatro pilares <small>el tablero de equilibrio</small></h3>
+    <p class="que">Mirar un solo pilar engaña: se puede ganar mucho y quedarse sin caja, o tener mucha caja y no rendir nada. La gobernanza busca el <b>equilibrio</b>.</p>
+    <svg viewBox="0 0 640 210" width="100%" height="190">
+      <g font-size="13" font-weight="700" text-anchor="middle">
+        <rect x="10" y="20" width="145" height="120" rx="14" fill="#e8f5ef" stroke="#12785b"/><text x="82" y="50" fill="#12785b">Rentabilidad</text>
+        <rect x="170" y="20" width="145" height="120" rx="14" fill="#eaf0fb" stroke="#1e4e9c"/><text x="242" y="50" fill="#1e4e9c">Liquidez</text>
+        <rect x="330" y="20" width="145" height="120" rx="14" fill="#efecfb" stroke="#5b47b0"/><text x="402" y="50" fill="#5b47b0">Solvencia</text>
+        <rect x="490" y="20" width="145" height="120" rx="14" fill="#fdf3e1" stroke="#b7791f"/><text x="562" y="50" fill="#b7791f">Riesgo</text>
+      </g>
+      <g font-size="11" text-anchor="middle" fill="#334155">
+        <text x="82" y="75">¿Rinde más de</text><text x="82" y="90">lo que cuesta?</text><text x="82" y="115" font-weight="700">ROIC · WACC · EVA</text>
+        <text x="242" y="75">¿Alcanza la caja</text><text x="242" y="90">para operar y pagar?</text><text x="242" y="115" font-weight="700">FCFF · FCFE · días</text>
+        <text x="402" y="75">¿Puede seguir</text><text x="402" y="90">si las cosas salen mal?</text><text x="402" y="115" font-weight="700">Altman · Merton</text>
+        <text x="562" y="75">¿Qué puede salir mal</text><text x="562" y="90">y quién lo controla?</text><text x="562" y="115" font-weight="700">Coberturas · límites</text>
+      </g>
+      <rect x="10" y="155" width="625" height="44" rx="12" fill="#0b3d2e"/>
+      <text x="322" y="183" fill="#fff" font-size="13" text-anchor="middle" font-weight="700">Gobernanza corporativa: quién decide, con qué límites y con qué información → valor sostenible</text>
+    </svg>
+  </div>
+  <div class="pie"><span>DESAB · Guía de conceptos para la Dirección</span><span></span></div>
+</section>
+
+<!-- ============================================================ 2 · RENTABILIDAD (a) -->
+<section class="hoja c-rent">
+  <div class="cap"><div class="n">2</div><div><h2>Rentabilidad</h2><p>¿Cuánto rinde cada dólar que el negocio tiene puesto, y alcanza para pagar lo que cuesta?</p></div></div>
+
+  <div class="ficha"><h3>Margen bruto <small>lo que queda de cada venta</small></h3>
+    <p class="que">Lo que se vende menos lo que costó la mercadería vendida. Es la primera «materia prima» del resultado: con él se paga la estructura y el capital.</p>
+    <div class="form">Margen bruto = Venta − Costo de lo vendido          Margen bruto % = Margen bruto ÷ Venta</div>
+    <div class="ej">Insumos: venta 96,3 − costo 86,4 = <b>9,8 M (10,2 %)</b>. Granos: 44,1 − 43,8 = <b>0,34 M (0,8 %)</b>. La plataforma usa el margen <b>a reposición</b> (8,85 M en insumos): la diferencia de 0,97 M es la ganancia por tenencia de stock, que la puso la inflación y no el negocio.</div>
+    <div class="vd"><div class="v"><b>Ventajas</b><ul><li>Simple, se ve por producto, cliente y plaza.</li><li>Es lo primero que se puede gestionar: precio y mezcla.</li></ul></div>
+      <div class="d"><b>Desventajas</b><ul><li>No dice nada de la estructura ni del capital que hace falta.</li><li>Con inflación, a costo histórico se infla (tenencia).</li></ul></div></div>
+    <div class="nc">margen bruto (por venta) con rentabilidad (por capital). Granos deja 0,8 % de margen, pero si casi no usa capital podría rendir; hay que mirar el ROIC.</div>
+  </div>
+
+  <div class="ficha"><h3>NOPAT <small>el resultado del negocio, después de impuestos</small></h3>
+    <p class="que">El resultado operativo como si la empresa no tuviera deuda: lo que genera el negocio para pagarles a todos los que pusieron capital (bancos, proveedores con costo y dueño).</p>
+    <div class="form">NOPAT = Resultado operativo × (1 − t)</div>
+    <div class="ej">Resultado operativo 3,58 M × (1 − 0,35) = <b>NOPAT 2,32 M</b>.</div>
+    <div class="nc">resultado neto (0,42 M), que ya descontó los intereses. El NOPAT es «antes de pagarle al capital»; el resultado neto, «después de pagarle a la deuda».</div>
+  </div>
+
+  <div class="ficha"><h3>Capital invertido <small>la plata que el negocio tiene puesta</small></h3>
+    <p class="que">Todo lo que hace falta para operar: lo que nos deben los clientes, el stock y los bienes de uso, menos lo que los proveedores financian <b>gratis</b>. El crédito de proveedores que tiene costo (lista por plazo) se trata como deuda.</p>
+    <div class="form">Capital invertido (K) = Deudores + Stock + Bienes de uso − Proveedores sin costo</div>
+    <div class="ej">Deudores 40,5 + stock 17,4 + bienes de uso 3,8 − crédito de proveedores sin costo y otros netos 2,1 = <b>K 59,6 M</b>. Quién lo financia: proveedores con costo 48,1 M (81 %), bancos 5,6 M (9 %) y el dueño el resto (10 %).</div>
+  </div>
+  <div class="pie"><span>DESAB · Guía de conceptos para la Dirección</span><span></span></div>
+</section>
+
+<!-- ============================================================ 2 · RENTABILIDAD (b) ROIC -->
+<section class="hoja c-rent">
+  <div class="ficha"><h3>ROIC <small>retorno sobre el capital invertido</small></h3>
+    <p class="que">Cuántos centavos deja por año cada dólar puesto en el negocio. Es <b>el</b> indicador de rentabilidad del negocio, porque no depende de cómo se financia.</p>
+    <div class="form">ROIC = NOPAT ÷ Capital invertido = <b>(NOPAT ÷ Venta)</b> × <b>(Venta ÷ Capital)</b> = margen × rotación</div>
+    <svg viewBox="0 0 640 120" width="100%" height="112">
+      <g font-size="12" text-anchor="middle">
+        <rect x="5" y="25" width="150" height="70" rx="12" fill="#12785b"/><text x="80" y="55" fill="#fff" font-weight="700" font-size="15">ROIC 3,9 %</text><text x="80" y="76" fill="#d1fae5">2,32 ÷ 59,6</text>
+        <text x="185" y="66" font-size="22" fill="#475569">=</text>
+        <rect x="215" y="25" width="180" height="70" rx="12" fill="#e8f5ef" stroke="#12785b"/><text x="305" y="50" font-weight="700" fill="#12785b">Margen NOPAT 1,66 %</text><text x="305" y="70" fill="#334155">2,32 ÷ 140,4 de venta</text><text x="305" y="86" fill="#64748b" font-size="10.5">precio, mezcla, estructura</text>
+        <text x="420" y="66" font-size="22" fill="#475569">×</text>
+        <rect x="445" y="25" width="190" height="70" rx="12" fill="#eaf0fb" stroke="#1e4e9c"/><text x="540" y="50" font-weight="700" fill="#1e4e9c">Rotación 2,36 veces</text><text x="540" y="70" fill="#334155">140,4 ÷ 59,6 de capital</text><text x="540" y="86" fill="#64748b" font-size="10.5">días de cobro, de stock</text>
+      </g></svg>
+    <p class="cuando"><b>Lectura:</b> hay dos caminos para subir el ROIC: ganar más por cada venta (margen) o necesitar menos capital por cada venta (rotación: cobrar antes, tener menos stock). Un día menos de cobro libera 0,26 M de capital.</p>
+    <div class="vd"><div class="v"><b>Ventajas</b><ul><li>Compara negocios de distinto tamaño y financiación.</li><li>Se abre en palancas concretas (margen y rotación).</li><li>Se compara directo con el WACC.</li></ul></div>
+      <div class="d"><b>Desventajas</b><ul><li>Es una foto anual: un año malo o bueno lo mueve mucho.</li><li>Con inflación mezcla rentas de la macro (por eso se separa en repetible y no repetible).</li></ul></div></div>
+    <div class="nc">ROIC con ROE. El ROIC mide el negocio; el ROE, lo que le queda al dueño después de la deuda. El ROE puede subir sólo por endeudarse más, el ROIC no.</div>
+  </div>
+
+  <div class="pie"><span>DESAB · Guía de conceptos para la Dirección</span><span></span></div>
+</section>
+
+<section class="hoja c-rent">
+  <div class="ficha"><h3>ROIC repetible y ROIC no repetible <small>lo que hace el negocio y lo que puso la macro</small></h3>
+    <p class="que">En la Argentina, parte del resultado no viene de vender mejor sino de la inflación y el tipo de cambio. Esas «rentas de la macro» no se repiten solas. Separarlas responde la pregunta clave: <b>¿el negocio, por sí mismo, cubre su costo de capital?</b></p>
+    <div class="form">ROIC = <b>ROIC repetible</b> + <b>ROIC no repetible</b>
+Repetible = margen de insumos a reposición + margen de granos + servicios y bonificaciones − estructura + interés implícito de proveedores
+No repetible = tenencia de stock + remedición de saldos en pesos + intereses en pesos + licuación de la estructura</div>
+    <table><tr><th>EJ26, antes de impuestos</th><th class="n">M USD</th><th>Macro</th><th class="n">M USD</th></tr>
+      <tr><td>Margen de insumos a reposición</td><td class="n pos">+8,85</td><td>Tenencia de stock</td><td class="n pos">+0,97</td></tr>
+      <tr><td>Margen de granos</td><td class="n pos">+0,34</td><td>Remedición en pesos</td><td class="n neg">−2,50</td></tr>
+      <tr><td>Servicios y bonificaciones</td><td class="n pos">+8,53</td><td>Intereses en pesos</td><td class="n pos">+1,45</td></tr>
+      <tr><td>Estructura</td><td class="n neg">−17,19</td><td>Licuación de estructura</td><td class="n">0,00</td></tr>
+      <tr><td>Financiación de proveedores</td><td class="n pos">+3,11</td><td></td><td></td></tr>
+      <tr><th>Repetible → ROIC 4,0 %</th><th class="n">3,65</th><th>No repetible → ROIC −0,1 %</th><th class="n">−0,08</th></tr></table>
+    <div class="ej">En el EJ24 el ROIC fue de 19,9 %, ¡pero el repetible era sólo 1,3 %! El 18,6 % restante lo puso la macro. En el EJ26 la macro ya no aporta: queda a la vista que el negocio rinde 4 % contra un costo de 17 %.</div>
+    <div class="nc">«no repetible» con «extraordinario contable». No es un hecho raro: son ganancias reales que dependen de la inflación y el dólar y desaparecen cuando la macro se estabiliza.</div>
+  </div>
+  <div class="ficha"><h3>Seis ejercicios: lo repetible nunca cubrió el costo del capital <small>EJ21 – EJ26</small></h3>
+    <svg viewBox="0 -22 640 252" width="100%" height="250"><line x1="60" x2="630" y1="155.0" y2="155.0" stroke="#94a3b8"/><text x="54" y="159.0" font-size="10" text-anchor="end" fill="#64748b">0 %</text><line x1="60" x2="630" y1="155.0" y2="155.0" stroke="#eef2f6"/><text x="54" y="124.0" font-size="10" text-anchor="end" fill="#64748b">10 %</text><line x1="60" x2="630" y1="120.0" y2="120.0" stroke="#eef2f6"/><text x="54" y="89.0" font-size="10" text-anchor="end" fill="#64748b">20 %</text><line x1="60" x2="630" y1="85.0" y2="85.0" stroke="#eef2f6"/><text x="54" y="54.0" font-size="10" text-anchor="end" fill="#64748b">30 %</text><line x1="60" x2="630" y1="50.0" y2="50.0" stroke="#eef2f6"/><text x="54" y="19.0" font-size="10" text-anchor="end" fill="#64748b">40 %</text><line x1="60" x2="630" y1="15.0" y2="15.0" stroke="#eef2f6"/><text x="54" y="194.0" font-size="10" text-anchor="end" fill="#64748b">-10 %</text><line x1="60" x2="630" y1="190.0" y2="190.0" stroke="#eef2f6"/><rect x="90" y="155.0" width="60" height="24.5" fill="#12785b" rx="2"/><rect x="90" y="90.6" width="60" height="64.4" fill="#d49b24" rx="2"/><line x1="78" x2="162" y1="64.0" y2="64.0" stroke="#c0392b" stroke-width="3"/><text x="120.0" y="59.0" font-size="10.5" fill="#c0392b" text-anchor="middle" font-weight="700">26 %</text><text x="120.0" y="208" font-size="11.5" text-anchor="middle" fill="#334155" font-weight="700">EJ21</text><rect x="185" y="142.4" width="60" height="12.6" fill="#12785b" rx="2"/><rect x="185" y="106.4" width="60" height="36.0" fill="#d49b24" rx="2"/><line x1="173" x2="257" y1="55.2" y2="55.2" stroke="#c0392b" stroke-width="3"/><text x="215.0" y="50.2" font-size="10.5" fill="#c0392b" text-anchor="middle" font-weight="700">28 %</text><text x="215.0" y="208" font-size="11.5" text-anchor="middle" fill="#334155" font-weight="700">EJ22</text><rect x="280" y="123.8" width="60" height="31.2" fill="#12785b" rx="2"/><rect x="280" y="116.5" width="60" height="7.3" fill="#d49b24" rx="2"/><line x1="268" x2="352" y1="26.2" y2="26.2" stroke="#c0392b" stroke-width="3"/><text x="310.0" y="21.2" font-size="10.5" fill="#c0392b" text-anchor="middle" font-weight="700">37 %</text><text x="310.0" y="208" font-size="11.5" text-anchor="middle" fill="#334155" font-weight="700">EJ23</text><rect x="375" y="150.4" width="60" height="4.6" fill="#12785b" rx="2"/><rect x="375" y="85.3" width="60" height="65.1" fill="#d49b24" rx="2"/><line x1="363" x2="447" y1="44.4" y2="44.4" stroke="#c0392b" stroke-width="3"/><text x="405.0" y="39.4" font-size="10.5" fill="#c0392b" text-anchor="middle" font-weight="700">32 %</text><text x="405.0" y="208" font-size="11.5" text-anchor="middle" fill="#334155" font-weight="700">EJ24</text><rect x="470" y="136.1" width="60" height="18.9" fill="#12785b" rx="2"/><rect x="470" y="134.0" width="60" height="2.1" fill="#d49b24" rx="2"/><line x1="458" x2="542" y1="83.9" y2="83.9" stroke="#c0392b" stroke-width="3"/><text x="500.0" y="78.9" font-size="10.5" fill="#c0392b" text-anchor="middle" font-weight="700">20 %</text><text x="500.0" y="208" font-size="11.5" text-anchor="middle" fill="#334155" font-weight="700">EJ25</text><rect x="565" y="141.0" width="60" height="14.0" fill="#12785b" rx="2"/><rect x="565" y="155.0" width="60" height="0.8" fill="#d49b24" rx="2"/><line x1="553" x2="637" y1="95.1" y2="95.1" stroke="#c0392b" stroke-width="3"/><text x="595.0" y="90.1" font-size="10.5" fill="#c0392b" text-anchor="middle" font-weight="700">17 %</text><text x="595.0" y="208" font-size="11.5" text-anchor="middle" fill="#334155" font-weight="700">EJ26</text><g font-size="11" fill="#334155"><rect x="70" y="-18" width="12" height="12" fill="#12785b"/><text x="88" y="-8">ROIC repetible</text><rect x="200" y="-18" width="12" height="12" fill="#d49b24"/><text x="218" y="-8">Rentas de la macro</text><line x1="350" x2="372" y1="-12" y2="-12" stroke="#c0392b" stroke-width="3"/><text x="378" y="-8">WACC (lo que hay que cubrir)</text></g></svg>
+    <p class="cuando"><b>Lectura:</b> con la macro, el ROIC total parecía razonable (19,9 % en el EJ24). Sin ella, lo que el negocio hace por sí mismo quedó siempre muy por debajo del WACC. Esa es la brecha que el plan tiene que cerrar.</p>
+  </div>
+
+  <div class="pie"><span>DESAB · Guía de conceptos para la Dirección</span><span></span></div>
+</section>
+
+<!-- ============================================================ 2 · RENTABILIDAD (c) COSTO DEL CAPITAL -->
+<section class="hoja c-rent">
+  <h3 style="font-size:15pt;color:var(--verde);margin-bottom:3mm">El costo del capital: Kd, Ku, Ke y WACC</h3>
+  <div class="g2">
+    <div class="ficha"><h3>Kd <small>costo de la deuda</small></h3>
+      <p class="que">La tasa que cobra quien presta. Como los intereses se descuentan del impuesto, su costo real es menor.</p>
+      <div class="form">Costo efectivo = Kd × (1 − t)
+Kd (mercado) = Rf + riesgo país + 3 %</div>
+      <div class="ej">Bancos: Kd 13,7 % → 8,9 % después de impuestos. Proveedores: 6,5 % implícito en la lista por plazo.</div>
+    </div>
+    <div class="ficha"><h3>Ku <small>costo del capital sin deuda</small></h3>
+      <p class="que">Lo que exigiría el dueño si la empresa no debiera nada: sólo el riesgo del negocio.</p>
+      <div class="form">Ku = Rf + β × prima de mercado + riesgo país × λ + primas de tamaño e iliquidez</div>
+      <div class="ej">Ku = <b>21,5 %</b> (tasa sin riesgo 4,2 %, riesgo país 6,5 %, prima de tamaño e iliquidez 5 %).</div>
+    </div>
+  </div>
+  <div class="ficha"><h3>Ke <small>costo del capital propio (lo que exige el dueño)</small></h3>
+    <p class="que">Lo que el dueño debería exigir con la deuda que tiene la empresa. <b>Cuanta más deuda, más riesgo para el dueño</b>, porque cobra último: su exigencia sube.</p>
+    <div class="form">Ke = Ku + (Ku − Kd) × D ÷ E          (D = deuda con costo, E = patrimonio)</div>
+    <div class="ej">Deuda con costo 53,6 M, patrimonio 12,9 M → D ÷ E = 4,15. Ke = 21,5 % + (21,5 % − 13,7 %) × 4,15 = <b>53,6 %</b>. El ROE fue 3,3 %: el dueño gana 50 puntos menos de lo que debería exigir.</div>
+    <div class="nc">Ke con el dividendo que se cobra. El Ke es una exigencia (costo de oportunidad), no un pago: no aparece en ningún balance.</div>
+  </div>
+  <div class="pie"><span>DESAB · Guía de conceptos para la Dirección</span><span></span></div>
+</section>
+
+<section class="hoja c-rent">
+  <div class="ficha"><h3>WACC <small>costo promedio ponderado del capital</small></h3>
+    <p class="que">Lo que cuesta, en promedio, cada dólar del capital invertido, sumando a todos los que lo financian según su peso. Es la <b>vara</b> contra la que se mide el ROIC.</p>
+    <div class="form">WACC = (E ÷ K) × Ke + (D ÷ K) × Kd × (1 − t)        equivalente a        WACC = Ku − t × Kd × D ÷ K</div>
+    <div class="ej ilus">Una empresa con 100 de capital: 40 del dueño que pide 20 % y 60 de un banco al 10 %. WACC = 0,4 × 20 % + 0,6 × 10 % × 0,65 = 8 % + 3,9 % = <b>11,9 %</b>.</div>
+    <div class="ej">WACC de mercado = 21,5 % − 0,35 × 13,7 % × 0,90 = <b>17,1 %</b>. Cargo por el capital = 17,1 % × 59,6 = 10,22 M.</div>
+    <div class="caja" style="margin-top:2mm"><h4>El subsidio de proveedores</h4>
+      Los proveedores financian el 81 % del capital al 6,5 %, cuando un banco cobraría 13,7 %. Esa diferencia es una ventaja real de DESAB:
+      <div class="form">Subsidio = (Kd − tasa del proveedor) × (1 − t) × deuda con proveedores = (13,7 % − 6,5 %) × 0,65 × 48,1 = <b>2,27 M</b></div>
+      Por eso hay dos WACC: el <b>de mercado</b> (17,1 %, lo que costaría ese capital sin proveedores) y el <b>costo neto</b> que DESAB paga de verdad (13,3 %). La diferencia es el subsidio, y si un proveedor acorta el plazo, desaparece.</div>
+    <div class="vd"><div class="v"><b>Ventajas</b><ul><li>Una sola vara para todo el negocio.</li><li>Obliga a ponerle precio al capital del dueño.</li></ul></div>
+      <div class="d"><b>Desventajas</b><ul><li>Depende de supuestos (riesgo país, betas, primas).</li><li>Cambia con la macro aunque la empresa no cambie.</li></ul></div></div>
+  </div>
+  <div class="pie"><span>DESAB · Guía de conceptos para la Dirección</span><span></span></div>
+</section>
+
+<!-- ============================================================ 2 · RENTABILIDAD (d) EVA -->
+<section class="hoja c-rent">
+  <div class="ficha"><h3>EVA <small>valor económico agregado</small></h3>
+    <p class="que">La ganancia que queda <b>después de pagarles a todos</b>, incluido el dueño. Es el ROIC contra el WACC, pero en dólares.</p>
+    <div class="form">EVA = NOPAT − WACC × Capital + subsidio de proveedores = (ROIC − WACC) × Capital + subsidio</div>
+    <svg viewBox="0 0 640 150" width="100%" height="112">
+      <g font-size="11.5" text-anchor="middle">
+        <rect x="20" y="20" width="110" height="60" fill="#12785b" rx="6"/><text x="75" y="15" fill="#334155">NOPAT</text><text x="75" y="55" fill="#fff" font-weight="700">+2,32</text>
+        <rect x="150" y="20" width="110" height="105" fill="#c0392b" rx="6"/><text x="205" y="15" fill="#334155">Cargo por el capital</text><text x="205" y="75" fill="#fff" font-weight="700">−10,22</text>
+        <rect x="280" y="80" width="110" height="45" fill="#1e4e9c" rx="6"/><text x="335" y="75" fill="#334155">Subsidio proveedores</text><text x="335" y="108" fill="#fff" font-weight="700">+2,27</text>
+        <rect x="420" y="80" width="200" height="45" fill="#7f1d1d" rx="6"/><text x="520" y="75" fill="#334155" font-weight="700">EVA</text><text x="520" y="108" fill="#fff" font-weight="800" font-size="15">−5,63 M</text>
+      </g></svg>
+    <div class="ej">2,32 − 10,22 + 2,27 = <b>−5,63 M</b>: el negocio rindió 3,9 % sobre un capital que cuesta 17,1 %. El EVA fue negativo en todos los ejercicios del EJ21 al EJ26.</div>
+    <div class="vd"><div class="v"><b>Ventajas</b><ul><li>Un solo número, en dólares, que dice si se crea o destruye valor.</li><li>Se puede asignar a plazas, clientes y vendedores.</li></ul></div>
+      <div class="d"><b>Desventajas</b><ul><li>Hereda los supuestos del WACC.</li><li>Castiga inversiones que tardan en madurar.</li></ul></div></div>
+  </div>
+  <div class="g2">
+    <div class="ficha"><h3>Margen EVA <small>EVA margin</small></h3>
+      <p class="que">Cuántos centavos de valor crea (o destruye) cada dólar vendido. Permite comparar años o plazas de distinto tamaño.</p>
+      <div class="form">Margen EVA = EVA ÷ Venta</div>
+      <div class="ej">−5,63 ÷ 140,4 = <b>−4,0 %</b>: cada 100 USD vendidos se destruyen 4.</div>
+    </div>
+    <div class="ficha"><h3>EVA momentum <small>la dirección del cambio</small></h3>
+      <p class="que">Cuánto mejoró (o empeoró) el EVA de un año a otro, en proporción a la venta. Mide si la gestión está <b>yendo en la dirección correcta</b>, aunque todavía esté en rojo.</p>
+      <div class="form">EVA momentum = (EVA del año − EVA anterior) ÷ Venta anterior</div>
+      <div class="ej">(−5,63 − (−6,00)) ÷ 127,4 = <b>+0,3 %</b>: mejoró un poco.</div>
+    </div>
+  </div>
+  <div class="ficha"><h3>ROE contra Ke <small>la mirada del dueño</small></h3>
+    <p class="que">El ROE es lo que gana el dueño sobre su patrimonio. Se compara con el Ke, lo que debería exigir por el riesgo que corre.</p>
+    <div class="form">ROE = Resultado neto ÷ Patrimonio neto          Se crea valor para el dueño si ROE &gt; Ke</div>
+    <div class="ej">ROE = 0,42 ÷ 12,9 = <b>3,3 %</b>, contra un Ke de 53,6 %: brecha de −50 puntos.</div>
+    <div class="nc">ROE alto con negocio bueno. Con mucha deuda, un ROIC apenas por encima del costo de la deuda da un ROE alto, pero el Ke sube más rápido: el apalancamiento multiplica la ganancia y también el riesgo.</div>
+  </div>
+  <div class="pie"><span>DESAB · Guía de conceptos para la Dirección</span><span></span></div>
+</section>
+
+<!-- ============================================================ 2 · RENTABILIDAD (e) CRECIMIENTO -->
+<section class="hoja c-rent">
+  <h3 style="font-size:15pt;color:var(--verde);margin-bottom:3mm">Crecer: cuándo suma valor y cuándo lo resta</h3>
+  <div class="ficha"><h3>RONIC <small>retorno del capital nuevo</small></h3>
+    <p class="que">El ROIC mira todo el capital; el RONIC mira sólo <b>lo que se agregó</b>. Contesta: ¿la última plata que pusimos rindió? Se mide a 3 años porque un año suelto engaña.</p>
+    <div class="form">RONIC = Δ NOPAT ÷ Δ Capital invertido</div>
+    <div class="ej">En los últimos 3 años el capital creció 19,8 M y el NOPAT bajó: RONIC a 3 años = <b>−10,4 %</b>. El capital nuevo no rindió.</div>
+  </div>
+  <div class="g2">
+    <div class="ficha"><h3>Tasa de reinversión</h3>
+      <p class="que">Qué parte de lo ganado volvió al negocio como capital nuevo. Más de 100 % significa que se invirtió más de lo ganado, con deuda.</p>
+      <div class="form">Reinversión = Δ Capital (3 años) ÷ NOPAT (3 años)</div>
+      <div class="ej">Reinversión a 3 años = <b>141 %</b>.</div>
+    </div>
+    <div class="ficha"><h3>Tasa de crecimiento</h3>
+      <p class="que">Lo que puede crecer el resultado por lo que se reinvierte y lo que rinde esa reinversión.</p>
+      <div class="form">Crecimiento fundamental = Reinversión × ROIC</div>
+      <div class="ej">Fundamental 14 %; la venta creció 10,2 %, pero el NOPAT cayó 41 %.</div>
+    </div>
+  </div>
+  <div class="dest"><b class="t">La regla que une todo: crecer sólo crea valor si RONIC &gt; WACC</b>
+    <svg viewBox="0 0 640 150" width="100%" height="104">
+      <line x1="60" y1="120" x2="620" y2="120" stroke="#94a3b8"/><line x1="60" y1="120" x2="60" y2="10" stroke="#94a3b8"/>
+      <text x="340" y="143" font-size="11" text-anchor="middle" fill="#475569">Más crecimiento (más capital invertido) →</text>
+      <text x="20" y="65" font-size="11" fill="#475569" transform="rotate(-90 20 65)" text-anchor="middle">Valor</text>
+      <path d="M60 100 Q 330 70 610 20" fill="none" stroke="#12785b" stroke-width="3"/><text x="520" y="22" fill="#12785b" font-size="11.5" font-weight="700">RONIC &gt; WACC: crecer suma</text>
+      <path d="M60 100 L 610 100" fill="none" stroke="#64748b" stroke-width="2" stroke-dasharray="6 5"/><text x="520" y="94" fill="#64748b" font-size="11.5">RONIC = WACC: da igual</text>
+      <path d="M60 100 Q 330 110 610 130" fill="none" stroke="#c0392b" stroke-width="3"/><text x="430" y="135" fill="#c0392b" font-size="11.5" font-weight="700">RONIC &lt; WACC: crecer resta (DESAB hoy)</text>
+    </svg>
+    Con un RONIC de −10 % contra un WACC de 17 %, <b>cada dólar adicional de venta que pida capital destruye valor</b>. Primero hay que arreglar el rendimiento; después, crecer.</div>
+  <div class="ficha"><h3>Cuándo mirar cada indicador de rentabilidad</h3>
+    <table><tr><th>Pregunta</th><th>Indicador</th><th>Valor EJ26</th></tr>
+      <tr><td>¿El negocio rinde más de lo que cuesta?</td><td>ROIC contra WACC</td><td class="n">3,9 % vs 17,1 %</td></tr>
+      <tr><td>¿Cuánto valor se crea, en dólares?</td><td>EVA</td><td class="n neg">−5,63 M</td></tr>
+      <tr><td>¿Lo que rinde se va a repetir?</td><td>ROIC repetible</td><td class="n">4,0 %</td></tr>
+      <tr><td>¿Vamos mejorando?</td><td>EVA momentum</td><td class="n pos">+0,3 %</td></tr>
+      <tr><td>¿Comparar plazas de distinto tamaño?</td><td>Margen EVA</td><td class="n neg">−4,0 %</td></tr>
+      <tr><td>¿Le conviene al dueño?</td><td>ROE contra Ke</td><td class="n">3,3 % vs 53,6 %</td></tr>
+      <tr><td>¿Conviene crecer?</td><td>RONIC contra WACC</td><td class="n neg">−10,4 % vs 17,1 %</td></tr></table>
+  </div>
+  <div class="pie"><span>DESAB · Guía de conceptos para la Dirección</span><span></span></div>
+</section>
+
+<!-- ============================================================ 3 · LIQUIDEZ -->
+<section class="hoja c-liq">
+  <div class="cap"><div class="n">3</div><div><h2>Liquidez</h2><p>La rentabilidad se mide en el estado de resultados; la liquidez, en la caja. Se puede ganar y quebrar por falta de caja.</p></div></div>
+  <div class="ficha"><h3>Capital de trabajo y ciclo de caja</h3>
+    <p class="que">El capital de trabajo es la plata «atada» a la operación diaria: lo que se le fía al cliente y el stock, menos lo que fía el proveedor. El <b>ciclo de caja</b> dice cuántos días pasan entre que se paga al proveedor y se cobra al cliente.</p>
+    <div class="form">Capital de trabajo = Deudores + Stock − Proveedores
+Días de cobro = Deudores ÷ Venta × 365     Días de stock = Stock ÷ Costo × 365
+Ciclo de caja = Días de cobro + Días de stock − Días de proveedores</div>
+    <div class="ej">Cobro <b>105 días</b> y stock <b>45 días</b>: 150 días de capital atado, financiados casi enteros por proveedores. Cada día menos de cobro libera 0,26 M.</div>
+    <div class="nc">capital de trabajo con caja. Puede haber capital de trabajo positivo y no tener un peso: está en la calle o en el depósito.</div>
+  </div>
+  <h3 style="font-size:14pt;color:var(--azul);margin:2mm 0 3mm">Los tres flujos de fondos: para quién es la caja</h3>
+  <div class="ficha"><h3>FCFF <small>flujo de fondos libre de la empresa</small></h3>
+    <p class="que">La caja que genera el negocio <b>después de invertir lo necesario</b> y antes de pagarle a cualquier financista. Es para repartir entre todos.</p>
+    <div class="form">FCFF = NOPAT − Inversión neta = NOPAT − Δ Capital invertido</div>
+    <div class="ej">NOPAT 2,32 − Δ capital (−6,05: el capital bajó) = <b>FCFF 8,37 M</b>. El negocio generó caja, sobre todo por liberar capital de trabajo, no por ganar más.</div>
+  </div>
+  <div class="pie"><span>DESAB · Guía de conceptos para la Dirección</span><span></span></div>
+</section>
+
+<section class="hoja c-liq">
+  <div class="g2">
+    <div class="ficha"><h3>FCFD <small>flujo para los acreedores</small></h3>
+      <p class="que">Lo que cobran los que prestan: intereses (netos del ahorro de impuesto) más lo que se les devuelve del capital, menos la deuda nueva que dan.</p>
+      <div class="form">FCFD = Intereses × (1 − t) − Δ Deuda</div>
+    </div>
+    <div class="ficha"><h3>FCFE <small>flujo para el dueño</small></h3>
+      <p class="que">Lo que queda para el dueño después de pagarles a los acreedores: lo que podría retirar como dividendo sin desfinanciar la empresa.</p>
+      <div class="form">FCFE = FCFF − FCFD</div>
+    </div>
+  </div>
+  <svg viewBox="0 0 640 125" width="100%" height="118">
+    <g font-size="12" text-anchor="middle">
+      <rect x="10" y="30" width="180" height="60" rx="12" fill="#1e4e9c"/><text x="100" y="56" fill="#fff" font-weight="700">FCFF</text><text x="100" y="76" fill="#dbeafe">caja del negocio</text>
+      <path d="M190 60 L 260 30 M190 60 L 260 95" stroke="#64748b" stroke-width="2" fill="none"/>
+      <rect x="260" y="5" width="170" height="50" rx="10" fill="#eaf0fb" stroke="#1e4e9c"/><text x="345" y="27" font-weight="700" fill="#1e4e9c">FCFD</text><text x="345" y="44" fill="#334155">bancos y proveedores con costo</text>
+      <rect x="260" y="70" width="170" height="50" rx="10" fill="#e8f5ef" stroke="#12785b"/><text x="345" y="92" font-weight="700" fill="#12785b">FCFE</text><text x="345" y="109" fill="#334155">el dueño</text>
+      <text x="535" y="58" fill="#334155" font-size="11.5">FCFF = FCFD + FCFE</text><text x="535" y="78" fill="#64748b" font-size="10.5">lo mismo que el capital = deuda + patrimonio</text>
+    </g></svg>
+  <div class="ej ilus">FCFF 10. Se pagan intereses por 3 (2 netos de impuesto) y se cancelan 5 de deuda: FCFD = 2 + 5 = 7. Al dueño le quedan FCFE = 10 − 7 = 3 para dividendos.</div>
+  <div class="vd"><div class="v"><b>Cuándo usar cada uno</b><ul><li><b>FCFF</b>: valuar la empresa entera y descontar al WACC.</li><li><b>FCFE</b>: decidir dividendos y descontar al Ke.</li><li><b>FCFD</b>: ver si se puede pagar la deuda.</li></ul></div>
+    <div class="d"><b>Cuidados</b><ul><li>Un FCFF alto por bajar capital de trabajo no se repite todos los años.</li><li>FCFE positivo con más deuda no es caja «propia».</li></ul></div></div>
+  <div class="pie"><span>DESAB · Guía de conceptos para la Dirección</span><span></span></div>
+</section>
+
+<!-- ============================================================ 4 · SOLVENCIA -->
+<section class="hoja c-solv">
+  <div class="cap"><div class="n">4</div><div><h2>Solvencia</h2><p>¿Puede la empresa seguir si las cosas salen mal? Dos lentes complementarios.</p></div></div>
+  <div class="ficha"><h3>Índice Z″ de Altman <small>versión para empresas de mercados emergentes</small></h3>
+    <p class="que">Un puntaje que combina cuatro razones del balance que, en la experiencia de miles de empresas, distinguen a las que quiebran de las que no. Es como un «análisis de sangre» financiero.</p>
+    <div class="form">Z″ = 3,25 + 6,56·X1 + 3,26·X2 + 6,72·X3 + 1,05·X4</div>
+    <table><tr><th>Componente</th><th>Qué mide</th><th class="n">DESAB</th><th class="n">Aporte</th></tr>
+      <tr><td>X1 = capital de trabajo ÷ activo</td><td>colchón de corto plazo</td><td class="n">0,119</td><td class="n">0,78</td></tr>
+      <tr><td>X2 = patrimonio ÷ activo</td><td>cuánto pone el dueño</td><td class="n">0,187</td><td class="n">0,61</td></tr>
+      <tr><td>X3 = EBIT ÷ activo</td><td>cuánto rinden los activos</td><td class="n">0,022</td><td class="n">0,15</td></tr>
+      <tr><td>X4 = patrimonio ÷ pasivo</td><td>cuánto cubre el dueño la deuda</td><td class="n">0,230</td><td class="n">0,24</td></tr>
+      <tr><th colspan="3">Z″ = 3,25 + 0,78 + 0,61 + 0,15 + 0,24</th><th class="n">5,04</th></tr></table>
+    <svg viewBox="0 0 640 70" width="100%" height="64">
+      <rect x="20" y="20" width="200" height="22" fill="#fdecea"/><rect x="220" y="20" width="200" height="22" fill="#fdf3e1"/><rect x="420" y="20" width="200" height="22" fill="#e8f5ef"/>
+      <g font-size="11" text-anchor="middle"><text x="120" y="35" fill="#c0392b" font-weight="700">Crítica &lt; 4,35</text><text x="320" y="35" fill="#b7791f" font-weight="700">Gris 4,35 – 5,85</text><text x="520" y="35" fill="#12785b" font-weight="700">Segura ≥ 5,85</text>
+      <path d="M335 14 L329 4 L341 4 Z" fill="#0f172a"/><text x="335" y="62" font-weight="700" fill="#0f172a">DESAB 5,04</text></g></svg>
+    <div class="vd"><div class="v"><b>Ventajas</b><ul><li>Simple, comparable, conocido por bancos.</li><li>Muestra qué razón tira el puntaje para abajo.</li></ul></div>
+      <div class="d"><b>Desventajas</b><ul><li>Es una foto del balance contable al 30/6.</li><li>No usa la volatilidad ni el mercado.</li></ul></div></div>
+  </div>
+  <div class="ficha"><h3>Modelo de Merton <small>distancia al default y probabilidad de default</small></h3>
+    <p class="que">Mira a la empresa como un activo que sube y baja de valor. Si algún día el activo vale menos que la deuda, el dueño «entrega las llaves». La pregunta es: ¿<b>cuántos desvíos</b> tendría que caer el activo para llegar a la deuda, y qué probabilidad tiene eso?</p>
+    <div class="form">Distancia al default (DD) = [ ln(V ÷ D) + (μ − σ²/2) × T ] ÷ (σ × √T)
+Probabilidad de default = N(−DD)</div>
+    <div class="ej">Activo V = 67,2 M, pasivo D = 54,6 M (el activo supera a la deuda en 23 %), volatilidad σ = 24,5 %. DD = <b>0,90</b> desvíos: probabilidad de default a 1 año <b>18,5 %</b>; a 5 años <b>31,3 %</b>.</div>
+    <div class="nc">Altman con Merton. Altman puntúa razones del balance; Merton mide el colchón del activo sobre la deuda frente a su volatilidad. Se miran juntos: Altman dice «zona gris», Merton dice cuánto.</div>
+  </div>
+  <div class="pie"><span>DESAB · Guía de conceptos para la Dirección</span><span></span></div>
+</section>
+
+<!-- ============================================================ 5 · GRANOS -->
+<section class="hoja c-granos">
+  <div class="cap"><div class="n">5</div><div><h2>Granos y coberturas</h2><p>DESAB recibe granos (acopio y canje). Si el precio cae mientras los tiene, pierde. Las coberturas fijan o protegen ese precio.</p></div></div>
+  <div class="g2">
+    <div class="ficha"><h3>Posición y exposición</h3>
+      <p class="que">La <b>posición</b> es cuánto grano tiene DESAB o va a recibir con precio en riesgo. La <b>exposición abierta</b> es la parte que todavía no está cubierta.</p>
+      <div class="form">Exposición abierta = grano propio con precio + canje esperado − ventas con precio sin entregar + coberturas (venta = −)</div>
+    </div>
+    <div class="ficha"><h3>Futuro <small>vender hoy el precio de mañana</small></h3>
+      <p class="que">Un contrato en el mercado (A3) para vender (o comprar) a un precio fijado hoy, con entrega o liquidación en una fecha futura. Fija el precio: <b>elimina la pérdida y también la ganancia</b>.</p>
+      <div class="ej ilus">10.000 t de soja a 300 USD. Se vende el futuro a 300. Si el precio cae a 270, se pierden 300.000 en el grano y se ganan 300.000 en el futuro: queda en 300.</div>
+    </div>
+  </div>
+  <div class="g2">
+    <div class="ficha"><h3>Opción put <small>derecho a vender</small></h3>
+      <p class="que">Se paga una <b>prima</b> por el derecho (no la obligación) de vender a un precio piso. Es un seguro: si el precio cae, protege; si sube, se aprovecha la suba.</p>
+      <svg viewBox="0 0 300 150" width="100%" height="140"><line x1="25" y1="120" x2="290" y2="120" stroke="#94a3b8"/><line x1="25" y1="10" x2="25" y2="140" stroke="#94a3b8"/>
+        <path d="M30 40 L150 105 L285 105" fill="none" stroke="#b7791f" stroke-width="3"/><line x1="150" y1="10" x2="150" y2="140" stroke="#cbd5e1" stroke-dasharray="4 4"/>
+        <g font-size="10" fill="#475569"><text x="152" y="20">precio piso</text><text x="190" y="100">pierde sólo la prima</text><text x="35" y="35">gana si cae</text><text x="200" y="138">precio del grano →</text></g></svg>
+      <div class="ej ilus">Put a 300 con prima de 8: el precio mínimo queda en 292 y si la soja sube a 340, se vende a 340 (332 neto).</div>
+    </div>
+    <div class="ficha"><h3>Opción call <small>derecho a comprar</small></h3>
+      <p class="que">Se paga una prima por el derecho a <b>comprar</b> a un precio techo. Protege a quien tiene que comprar o entregar grano que todavía no tiene (posición corta), o permite vender el físico y quedarse con la suba.</p>
+      <svg viewBox="0 0 300 150" width="100%" height="140"><line x1="25" y1="120" x2="290" y2="120" stroke="#94a3b8"/><line x1="25" y1="10" x2="25" y2="140" stroke="#94a3b8"/>
+        <path d="M30 105 L150 105 L285 35" fill="none" stroke="#12785b" stroke-width="3"/><line x1="150" y1="10" x2="150" y2="140" stroke="#cbd5e1" stroke-dasharray="4 4"/>
+        <g font-size="10" fill="#475569"><text x="152" y="20">precio techo</text><text x="35" y="100">pierde sólo la prima</text><text x="215" y="45">gana si sube</text><text x="200" y="138">precio del grano →</text></g></svg>
+      <div class="ej ilus">DESAB vendió 5.000 t a un exportador sin tenerlas. Un call a 300 con prima de 7 le pone un techo de 307 a lo que tenga que pagar por ese grano.</div>
+    </div>
+  </div>
+  <div class="pie"><span>DESAB · Guía de conceptos para la Dirección</span><span></span></div>
+</section>
+
+<section class="hoja c-granos">
+  <h3 style="font-size:14pt;color:var(--ambar);margin:0 0 3mm">Futuro, put o call: cuál conviene</h3>
+  <table><tr><th></th><th>Futuro</th><th>Put</th><th>Call</th></tr>
+    <tr><td>Qué hace</td><td>Fija el precio</td><td>Pone un piso</td><td>Pone un techo</td></tr>
+    <tr><td>Costo</td><td>Garantía y ajustes diarios</td><td>Prima pagada al inicio</td><td>Prima pagada al inicio</td></tr>
+    <tr><td>Si el precio sube</td><td>No se aprovecha</td><td>Se aprovecha</td><td>Gana la opción</td></tr>
+    <tr><td>Se usa cuando</td><td>Se tiene grano y se quiere certeza</td><td>Se tiene grano y se quiere un seguro</td><td>Se debe grano o se vendió el físico</td></tr></table>
+  <div class="caja"><h4>Carry, canje y las cinco reglas de DESAB</h4>
+    <p><b>Carry</b> = futuro posterior − disponible. Guardar el grano sólo conviene si el carry paga el costo del capital y el almacenaje: <span style="font-family:Consolas,monospace">carry &gt; WACC × días ÷ 365 + almacenaje</span> (≈ 7,5 % en 4 meses).</p>
+    <p><b>Canje</b>: el productor paga insumos con grano a cosecha. Quintales = (contado + recargo) ÷ (futuro de cosecha − gastos).</p>
+    <ol style="margin:0;padding-left:5mm"><li>Al firmar un canje se vende el futuro de la posición de cosecha.</li><li>Los quintales se calculan con el futuro neto de flete, comisión y secada.</li><li>A la cosecha se vende el grano y se cancela deuda con proveedores.</li><li>Sólo se guarda si el carry supera el costo y con el futuro vendido.</li><li><b>Nunca grano sin cubrir.</b></li></ol></div>
+  <div class="pie"><span>DESAB · Guía de conceptos para la Dirección</span><span></span></div>
+</section>
+
+<!-- ============================================================ 6 · RIESGO Y GOBERNANZA -->
+<section class="hoja c-gob">
+  <div class="cap"><div class="n">6</div><div><h2>Riesgo y gobernanza</h2><p>Administrar el riesgo no es evitarlo: es elegir cuál correr, cuánto, y quién lo controla.</p></div></div>
+  <div class="ficha"><h3>Administración del riesgo</h3>
+    <p class="que">Un proceso continuo de cuatro pasos. El objetivo es que el resultado dependa de lo que la empresa decide, no del azar.</p>
+    <svg viewBox="0 0 640 90" width="100%" height="84"><g font-size="12" text-anchor="middle">
+      <rect x="5" y="15" width="145" height="60" rx="12" fill="#e8f5ef" stroke="#0b3d2e"/><text x="77" y="40" font-weight="700">1 · Identificar</text><text x="77" y="58" fill="#475569" font-size="10.5">qué puede salir mal</text>
+      <rect x="168" y="15" width="145" height="60" rx="12" fill="#e8f5ef" stroke="#0b3d2e"/><text x="240" y="40" font-weight="700">2 · Medir</text><text x="240" y="58" fill="#475569" font-size="10.5">cuánto y con qué probabilidad</text>
+      <rect x="331" y="15" width="145" height="60" rx="12" fill="#e8f5ef" stroke="#0b3d2e"/><text x="403" y="40" font-weight="700">3 · Decidir</text><text x="403" y="58" fill="#475569" font-size="10.5">aceptar, cubrir, transferir, evitar</text>
+      <rect x="494" y="15" width="145" height="60" rx="12" fill="#e8f5ef" stroke="#0b3d2e"/><text x="566" y="40" font-weight="700">4 · Controlar</text><text x="566" y="58" fill="#475569" font-size="10.5">límites, alertas, informes</text>
+      <g fill="#0b3d2e"><path d="M150 45 l14 0 -5 -5 m5 5 -5 5" stroke="#0b3d2e" fill="none" stroke-width="2"/><path d="M313 45 l14 0 -5 -5 m5 5 -5 5" stroke="#0b3d2e" fill="none" stroke-width="2"/><path d="M476 45 l14 0 -5 -5 m5 5 -5 5" stroke="#0b3d2e" fill="none" stroke-width="2"/></g></g></svg>
+    <table><tr><th>Riesgo de DESAB</th><th>Cómo se mide</th><th>Cómo se administra</th></tr>
+      <tr><td>Precio de granos</td><td>Exposición abierta en toneladas</td><td>Futuros y opciones; nunca grano sin cubrir</td></tr>
+      <tr><td>Crédito de clientes</td><td>Mora por categoría A–D, pérdida esperada</td><td>Límites por cliente, recargo por plazo y riesgo</td></tr>
+      <tr><td>Concentración en proveedores</td><td>% de compras y de financiación</td><td>Negociar plazos, diversificar, línea bancaria de respaldo</td></tr>
+      <tr><td>Tipo de cambio e inflación</td><td>Posición neta en pesos</td><td>Calzar monedas, dólar futuro</td></tr>
+      <tr><td>Liquidez</td><td>Caja proyectada contra mínimo</td><td>Colchón, líneas comprometidas</td></tr></table>
+  </div>
+  <div class="g2">
+    <div class="ficha"><h3>Apetito y límites</h3>
+      <p class="que">La Dirección define <b>cuánto riesgo acepta</b> (apetito) y lo traduce en <b>límites</b> concretos: toneladas sin cubrir, crédito por cliente, deuda máxima, caja mínima. Lo que pasa el límite se escala.</p></div>
+    <div class="ficha"><h3>Escala de autorizaciones</h3>
+      <p class="que">Quién puede aprobar qué y hasta cuánto, por nivel: el comercial dentro de la lista, el gerente hasta su límite, el director dentro de su presupuesto, el Directorio lo que excede. Ordena las decisiones y deja registro.</p></div>
+  </div>
+  <div class="ficha"><h3>Política de dividendos <small>qué hacer con la caja</small></h3>
+    <div class="form">Si RONIC ≥ WACC → retener y reinvertir
+Si RONIC &lt; WACC y Altman en zona segura → distribuir dividendos
+Si RONIC &lt; WACC y Altman no seguro → cancelar primero la deuda más cara</div>
+    <div class="ej">RONIC −10,4 % &lt; WACC 17,1 % y Altman en zona gris (5,04): la regla indica <b>desendeudar</b>.</div>
+  </div>
+  <div class="pie"><span>DESAB · Guía de conceptos para la Dirección</span><span></span></div>
+</section>
+
+<!-- ============================================================ 7 · MAPA -->
+<section class="hoja c-mapa">
+  <div class="cap"><div class="n">7</div><div><h2>El mapa completo</h2><p>Cómo se conectan los indicadores: el árbol de valor.</p></div></div>
+  <svg viewBox="0 0 660 330" width="100%" height="320">
+    <g font-size="11.5" text-anchor="middle">
+      <rect x="250" y="5" width="160" height="44" rx="10" fill="#7f1d1d"/><text x="330" y="25" fill="#fff" font-weight="700">VALOR (EVA)</text><text x="330" y="41" fill="#fecaca">−5,63 M</text>
+      <rect x="80" y="80" width="160" height="44" rx="10" fill="#12785b"/><text x="160" y="100" fill="#fff" font-weight="700">ROIC</text><text x="160" y="116" fill="#d1fae5">3,9 %</text>
+      <rect x="420" y="80" width="160" height="44" rx="10" fill="#c0392b"/><text x="500" y="100" fill="#fff" font-weight="700">WACC</text><text x="500" y="116" fill="#fde2e2">17,1 %</text>
+      <rect x="5" y="160" width="140" height="44" rx="10" fill="#e8f5ef" stroke="#12785b"/><text x="75" y="180" font-weight="700" fill="#12785b">Margen NOPAT</text><text x="75" y="196">1,66 %</text>
+      <rect x="170" y="160" width="140" height="44" rx="10" fill="#eaf0fb" stroke="#1e4e9c"/><text x="240" y="180" font-weight="700" fill="#1e4e9c">Rotación</text><text x="240" y="196">2,36 veces</text>
+      <rect x="350" y="160" width="140" height="44" rx="10" fill="#fdecea" stroke="#c0392b"/><text x="420" y="180" font-weight="700" fill="#c0392b">Ke · Ku</text><text x="420" y="196">53,6 % · 21,5 %</text>
+      <rect x="515" y="160" width="140" height="44" rx="10" fill="#fdecea" stroke="#c0392b"/><text x="585" y="180" font-weight="700" fill="#c0392b">Kd · proveedores</text><text x="585" y="196">13,7 % · 6,5 %</text>
+      <g font-size="10.5" fill="#334155">
+        <rect x="5" y="240" width="140" height="78" rx="8" fill="#f6f8fb"/><text x="75" y="258">Precio y mezcla</text><text x="75" y="274">Margen bruto</text><text x="75" y="290">Servicios</text><text x="75" y="306">Estructura</text>
+        <rect x="170" y="240" width="140" height="78" rx="8" fill="#f6f8fb"/><text x="240" y="258">Días de cobro</text><text x="240" y="274">Días de stock</text><text x="240" y="290">Capital de trabajo</text><text x="240" y="306">Bienes de uso</text>
+        <rect x="350" y="240" width="140" height="78" rx="8" fill="#f6f8fb"/><text x="420" y="258">Riesgo país</text><text x="420" y="274">Deuda ÷ patrimonio</text><text x="420" y="290">Tamaño e iliquidez</text><text x="420" y="306">Solvencia (Altman)</text>
+        <rect x="515" y="240" width="140" height="78" rx="8" fill="#f6f8fb"/><text x="585" y="258">Plazo de proveedores</text><text x="585" y="274">Subsidio 2,27 M</text><text x="585" y="290">Líneas bancarias</text><text x="585" y="306">Concentración</text>
+      </g>
+      <g stroke="#94a3b8" stroke-width="1.6" fill="none"><path d="M330 49 L160 80 M330 49 L500 80 M160 124 L75 160 M160 124 L240 160 M500 124 L420 160 M500 124 L585 160 M75 204 L75 240 M240 204 L240 240 M420 204 L420 240 M585 204 L585 240"/></g>
+    </g></svg>
+  <h3 style="font-size:13pt;margin:2mm 0 2mm">Cuál mirar para cada pregunta</h3>
+  <table><tr><th>Si la pregunta es…</th><th>Mirar</th><th>Y no confundir con</th></tr>
+    <tr><td>¿Ganamos plata?</td><td>Resultado neto</td><td>Crear valor (EVA)</td></tr>
+    <tr><td>¿El negocio vale la pena?</td><td>ROIC contra WACC, EVA</td><td>Margen bruto</td></tr>
+    <tr><td>¿Lo de este año se repite?</td><td>ROIC repetible</td><td>ROIC total</td></tr>
+    <tr><td>¿Hay caja para operar?</td><td>FCFF, días, caja proyectada</td><td>Ganancia contable</td></tr>
+    <tr><td>¿Podemos repartir dividendos?</td><td>FCFE, RONIC, Altman</td><td>Resultado neto</td></tr>
+    <tr><td>¿Podemos seguir si va mal?</td><td>Altman, Merton</td><td>Liquidez del mes</td></tr>
+    <tr><td>¿Conviene crecer?</td><td>RONIC contra WACC</td><td>Crecimiento de la venta</td></tr>
+    <tr><td>¿Cuánto arriesgamos en granos?</td><td>Exposición abierta</td><td>Stock físico</td></tr></table>
+  <div class="pie"><span>DESAB · Guía de conceptos para la Dirección</span><span></span></div>
+</section>
+
+<!-- ============================================================ DESAB HOY -->
+<section class="hoja c-mapa">
+  <div class="cap"><div class="n">✓</div><div><h2>DESAB hoy, en una página</h2><p>EJ26, con los conceptos de esta guía.</p></div></div>
+  <table><tr><th>Pilar</th><th>Indicador</th><th class="n">EJ26</th><th>Referencia</th><th>Lectura</th></tr>
+    <tr><td rowspan="5"><b style="color:var(--verde)">Rentabilidad</b></td><td>ROIC</td><td class="n">3,9 %</td><td>WACC 17,1 %</td><td><span class="tag r">destruye valor</span></td></tr>
+    <tr><td>ROIC repetible · no repetible</td><td class="n">4,0 % · −0,1 %</td><td>EJ24: 1,3 % · 18,6 %</td><td>la macro ya no tapa</td></tr>
+    <tr><td>EVA · margen EVA</td><td class="n">−5,63 M · −4,0 %</td><td>&gt; 0</td><td><span class="tag r">negativo</span></td></tr>
+    <tr><td>EVA momentum</td><td class="n">+0,3 %</td><td>&gt; 0</td><td><span class="tag v">mejora leve</span></td></tr>
+    <tr><td>ROE contra Ke</td><td class="n">3,3 % · 53,6 %</td><td>ROE &gt; Ke</td><td><span class="tag r">−50 pp</span></td></tr>
+    <tr><td rowspan="2"><b style="color:var(--azul)">Liquidez</b></td><td>Días de cobro · stock</td><td class="n">105 · 45</td><td>meta del plan</td><td>capital atado</td></tr>
+    <tr><td>FCFF</td><td class="n">8,37 M</td><td>&gt; 0</td><td><span class="tag a">por liberar capital</span></td></tr>
+    <tr><td rowspan="2"><b style="color:var(--violeta)">Solvencia</b></td><td>Altman Z″</td><td class="n">5,04</td><td>≥ 5,85 segura</td><td><span class="tag a">zona gris</span></td></tr>
+    <tr><td>Merton: probabilidad de default</td><td class="n">18,5 % · 31,3 %</td><td>a 1 y 5 años</td><td><span class="tag r">alta</span></td></tr>
+    <tr><td rowspan="2"><b style="color:var(--ambar)">Crecimiento</b></td><td>RONIC a 3 años</td><td class="n">−10,4 %</td><td>WACC 17,1 %</td><td><span class="tag r">crecer resta</span></td></tr>
+    <tr><td>Reinversión · crecimiento</td><td class="n">141 % · 14 %</td><td>venta +10,2 %</td><td>NOPAT −41 %</td></tr>
+    <tr><td><b style="color:#0b3d2e">Riesgo</b></td><td>Financiación de proveedores</td><td class="n">81 % del capital</td><td>subsidio 2,27 M</td><td><span class="tag a">concentrado</span></td></tr></table>
+  <div class="dest" style="margin-top:5mm"><b class="t">Las tres conclusiones</b>
+    <ol style="margin:0;padding-left:5mm">
+      <li><b>Durante años la macro tapó un negocio que no rendía.</b> Sin rentas, el ROIC repetible (4 %) no cubre el costo del capital (17 %).</li>
+      <li><b>Crecer hoy destruye valor</b> (RONIC &lt; WACC): primero hay que mejorar margen, estructura y rotación.</li>
+      <li><b>La empresa depende del crédito de proveedores</b> y está en zona gris de solvencia: la caja liberada va primero a bajar la deuda más cara.</li></ol></div>
+  <div class="caja"><h4>Glosario rápido</h4>
+    <p style="columns:2;column-gap:8mm;font-size:9.4pt;margin:0">
+    <b>A3:</b> mercado argentino de futuros y opciones. · <b>β (beta):</b> cuánto se mueve el negocio con el mercado. · <b>Carry:</b> diferencia entre precio futuro y disponible. · <b>EBIT:</b> resultado operativo antes de intereses e impuestos. · <b>ERP:</b> prima de riesgo del mercado accionario. · <b>Nocional:</b> valor total del grano que cubre un contrato. · <b>Prima:</b> lo que se paga por una opción. · <b>Rf:</b> tasa sin riesgo (bono de EE. UU.). · <b>Riesgo país (EMBI):</b> lo que paga de más la Argentina sobre EE. UU. · <b>Spread:</b> ROIC − WACC. · <b>t:</b> alícuota del impuesto a las ganancias (35 %). · <b>Volatilidad (σ):</b> cuánto oscila un valor en un año.</p></div>
+  <div class="pie"><span>DESAB · Guía de conceptos para la Dirección · Material didáctico; no reemplaza el dictamen de los asesores</span><span></span></div>
+</section>
+
+</body>
+</html>

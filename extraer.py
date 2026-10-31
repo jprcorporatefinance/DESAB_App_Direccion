@@ -103,14 +103,81 @@ Q = {
 }
 
 
+PARCIAL = DIR / "real_parcial.pkl"     # lo ya leído de una extracción cortada (la VPN se cae): se retoma desde ahí
+INTENTOS, ESPERA_S = 8, 20
+
+
+def _leer_consulta(k: str, sql: str, log) -> list:
+    """Cada consulta con su propia conexión y reintentos: un corte de la VPN no tira abajo toda la extracción."""
+    import time
+    for i in range(1, INTENTOS + 1):
+        try:
+            with Sesion() as s:
+                filas = s.filas(sql)
+            log(f"  {k}: {len(filas):,} filas en {s.ultimo_s} s")
+            return filas
+        except Exception as e:      # conexión caída o cortada a mitad de la consulta: esperar y volver a probar
+            if i == INTENTOS:
+                raise
+            log(f"  {k}: intento {i}/{INTENTOS} falló ({type(e).__name__}: {str(e)[:80]}); reintento en {ESPERA_S} s")
+            time.sleep(ESPERA_S)
+
+
+# Consultas que recorren toda la historia: se parten por fecha para que cada tramo entre en una ventana corta de la VPN
+# (cada tramo se guarda apenas llega). Los tramos son disjuntos en fecha: se concatenan y, si hace falta, se vuelven a sumar.
+def _tramos() -> list[tuple[str, str]]:
+    hoy = dt.date.today()
+    t = [("1990-01-01", "2015-01-01")] + [(f"{y}-01-01", f"{y + 1}-01-01") for y in range(2015, hoy.year + 1)]
+    return t
+
+
+TROZAR = {"patrimonial": None, "resultados_previos": ["cl"]}     # None: concatenar; lista: volver a sumar por esas columnas
+
+
+def _con_tramo(sql: str, d: str, h: str) -> str:
+    i = sql.rindex("GROUP BY")
+    return sql[:i] + f" AND i.Fecha>='{d}' AND i.Fecha<'{h}' " + sql[i:]
+
+
 def extraer(log=print) -> dict:
     t0 = dt.datetime.now()
     out = {}
-    with Sesion() as s:
-        for k, sql in Q.items():
-            filas = s.filas(sql)
-            out[k] = pd.DataFrame(filas)
-            log(f"  {k}: {len(filas):,} filas en {s.ultimo_s} s")
+    try:   # retomar una extracción cortada de las últimas 6 horas
+        with open(PARCIAL, "rb") as f:
+            prev = pickle.load(f)
+        if (dt.datetime.now() - dt.datetime.fromisoformat(prev["_inicio"])).total_seconds() < 6 * 3600:
+            out = {k: v for k, v in prev.items() if k in Q}
+            if out:
+                log(f"  retomo lo ya leído: {', '.join(out)}")
+    except Exception:
+        prev = None
+    inicio = (prev or {}).get("_inicio") if out else t0.isoformat(timespec="seconds")
+    trozos = {k: v for k, v in (prev or {}).items() if "#" in str(k)} if out else {}
+
+    def guardar():
+        DIR.mkdir(exist_ok=True)
+        with open(PARCIAL, "wb") as f:
+            pickle.dump({**out, **trozos, "_inicio": inicio}, f)
+
+    for k, sql in Q.items():
+        if k in out:
+            continue
+        if k in TROZAR:
+            for d, h in _tramos():
+                kk = f"{k}#{d}"
+                if kk in trozos:
+                    continue
+                trozos[kk] = pd.DataFrame(_leer_consulta(f"{k} {d[:4]}", _con_tramo(sql, d, h), log))
+                guardar()
+            df = pd.concat([trozos[f"{k}#{d}"] for d, _ in _tramos() if len(trozos[f"{k}#{d}"])], ignore_index=True)
+            if TROZAR[k] and len(df):
+                num = [c for c in df.columns if c not in TROZAR[k]]
+                df[num] = df[num].apply(pd.to_numeric, errors="coerce")
+                df = df.groupby(TROZAR[k], as_index=False)[num].sum()
+            out[k] = df
+        else:
+            out[k] = pd.DataFrame(_leer_consulta(k, sql, log))
+        guardar()
     for k in ("usd", "costo", "ars", "sub_total", "cot", "peso", "pl"):
         for df in out.values():
             if k in df.columns:
@@ -122,6 +189,7 @@ def extraer(log=print) -> dict:
     with open(tmp, "wb") as f:
         pickle.dump(out, f)
     tmp.replace(DIR / "real.pkl")
+    PARCIAL.unlink(missing_ok=True)
     log(f"  foto de lo real hasta {out['hasta']} en datos/real.pkl ({(dt.datetime.now() - t0).total_seconds():.0f} s)")
     return out
 
