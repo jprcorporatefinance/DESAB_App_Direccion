@@ -51,6 +51,104 @@ def tabla(cab, filas, clases=None):
     return h + "</tbody></table>"
 
 
+def _seccion_roic(so: dict, oo: dict, ob: dict, Eo, ro: dict, rb: dict) -> str:
+    """Del ROIC al presupuesto: la valla de margen del año, dónde se carga cada palanca del ROIC y del WACC, y el RONIC por plaza
+    (rentabilidad/ronic_abierto.json) que habilita o no el crecimiento. Todo sale del motor, de la serie oficial o del RONIC abierto."""
+    import json
+    PO = motor.oficial()
+    t = so["finanzas"]["tasa_impuesto"]
+
+    def med(o):
+        V, Nn, K = float(np.sum(o["ventas"])), float(np.sum(o["nopat"])), float(np.mean(o["capital"]))
+        cg, sb = float(np.sum(o["cargo"])), float(np.sum(o["subsidio"]))
+        dp = float(np.mean(np.asarray(o["capital"]) - np.asarray(o["capital_neto"])))
+        return {"V": V, "N": Nn, "K": K, "cargo": cg, "sub": sb, "eva": o["eva_anual"], "dprov": dp,
+                "ip": float(np.sum(o["interes_proveedores"])) / (1 - t),
+                "w": float(np.mean(o.get("wacc_mes", PO["w"]))), "tp": float(np.mean(o.get("ip_mes", PO["ip"])))}
+    mo, mb = med(oo), med(ob)
+    out = ["<section><h2>4. Del ROIC al presupuesto: dónde vive cada palanca</h2>"]
+    out.append(f"<p>El EVA del año es la venta por la diferencia entre el margen NOPAT y la <b>valla de margen</b> (cargo neto por capital ÷ venta): "
+               f"<b>EVA = Venta × (margen NOPAT − valla)</b>. En el presupuesto optimizado la valla es {p(mo['cargo'] / mo['V'], 2)} y el margen "
+               f"NOPAT {p(mo['N'] / mo['V'], 2)}: EVA {m(mo['eva'])} M. Sin palancas, {p(mb['N'] / mb['V'], 2)} contra {p(mb['cargo'] / mb['V'], 2)}: "
+               f"EVA {m(mb['eva'])} M. Vender más crea valor sólo si el margen de la venta nueva supera la valla; si no, la destruye.</p>")
+    filas = [["Venta", m(mb["V"]), m(mo["V"])], ["NOPAT (con el interés implícito de proveedores fuera del costo)", m(mb["N"]), m(mo["N"])],
+             ["Margen NOPAT", p(mb["N"] / mb["V"], 2), p(mo["N"] / mo["V"], 2)],
+             ["Capital invertido promedio (proveedores con costo como deuda)", m(mb["K"]), m(mo["K"])],
+             ["Capital ÷ venta", es(f"{mb['K'] / mb['V']:.2f}"), es(f"{mo['K'] / mo['V']:.2f}")],
+             ["ROIC = NOPAT ÷ capital", p(mb["N"] / mb["K"]), p(mo["N"] / mo["K"])],
+             ["WACC promedio del año (con la palanca de prima de iliquidez)", p(mb["w"], 2), p(mo["w"], 2)],
+             ["Cargo por capital (WACC × capital)", m(mb["cargo"] + mb["sub"]), m(mo["cargo"] + mo["sub"])],
+             ["Tasa implícita del proveedor, promedio del año", p(mb["tp"], 2), p(mo["tp"], 2)],
+             ["Subsidio del crédito de proveedores (kd − tasa del proveedor)", m(-mb["sub"]), m(-mo["sub"])],
+             ["Valla de margen = cargo neto ÷ venta", p(mb["cargo"] / mb["V"], 2), p(mo["cargo"] / mo["V"], 2)],
+             ["EVA", m(mb["eva"]), m(mo["eva"])]]
+    out.append(tabla(["Millones de USD", "Sin palancas", "Optimizado"], filas, {2: "tot", 10: "tot", 11: "tot"}))
+    # RONIC abierto (último ejercicio cerrado): plazas y saldos de clientes que no compran
+    R = None
+    pr = AQUI / "rentabilidad" / "ronic_abierto.json"
+    if pr.exists():
+        R = json.loads(pr.read_text(encoding="utf-8"))
+    sin_compras = None
+    if R:
+        ej_r = R["ejercicios"][-1]
+        ult = lambda mm: next((x for x in mm["serie"] if x["ej"] == ej_r), {})
+        sin_compras = next((ult(mm).get("capital") for mm in R["dimensiones"]["rubro"]["miembros"] if mm["nombre"].startswith("Saldos de clientes")), None)
+    gan_pp = 0.01 * mo["dprov"]
+    out.append("<h3>Dónde se carga cada conclusión</h3>")
+    filas = [
+        ["Cobrar el plazo (numerador)", "Ventas: margen comercial puro separado del recargo por plazo; precio = contado × (1 + tasa del grado × días ÷ 365)",
+         "Piso de precio por plazo y grado (sección 6); palanca «Lista de precios por plazo»", "Recargo cobrado ÷ teórico ≥ 60 % a 90 días"],
+        ["Costo efectivo de compra (numerador)", f"Costo de ventas: lista − bonificaciones devengadas − pronto pago + <b>interés implícito de proveedores</b> como línea aparte "
+         f"({m(mo['ip'])} M en el año, a {p(PO['ip'], 2)})", f"Palanca «Negociar la tasa del proveedor, no los días» (1 pp menos en 4 meses): cada punto sobre {m(mo['dprov'], 1)} M de crédito con costo "
+         f"vale {m(gan_pp)} M antes de impuestos ({m(gan_pp * (1 - t))} M de EVA) a año completo", "Tasa implícita por proveedor; precio contado + tasa explícita"],
+        ["Bonificaciones de proveedores (numerador)", f"Bonificaciones y recuperos ({m(Eo['Bonificaciones y recuperos'])} M): escalonadas por volumen, crecimiento y mezcla, "
+         "devengadas mes a mes en el costo", "Convenio anual por proveedor con escalas escritas", "Bonificación devengada ÷ compras"],
+        ["Plazo de proveedores (capital y subsidio)", "Deudas comerciales del balance mensual: no se acortan; convenio escrito con el proveedor principal",
+         f"No pagar antes salvo descuento > WACC mensual ({p(PO['w'] / 12, 2)})", "Días de proveedores ≥ los del presupuesto"],
+        ["Stock (capital)", "Bienes de cambio: días objetivo por mes; consignación en semillas y fitosanitarios de baja rotación; devolución del remanente de campaña",
+         "Palanca «Política de stock ABC/XYZ»", "Días de inventario contra el objetivo del mes"],
+        ["Cobranza (capital)", "Créditos por ventas: días objetivo por plaza y mes" + (f"; plan para los {m(sin_compras * 1e6)} M de saldos de clientes que no compraron en EJ{R['ejercicios'][-1] % 100}"
+                                                                                       if sin_compras else ""),
+         "Palanca «Bajar días de cobro»; scoring", "Días de cobro y saldo vencido sin gestión"],
+        ["Estructura (numerador y riesgo)", "Gastos fijo, semifijo y variable por entidad; tope y escalones con disparador", "Recorte por costeo por actividad; parte del sueldo comercial a comisión sobre margen cobrado",
+         "Estructura ÷ venta; β⁺ y β⁻ de la estructura"],
+        ["Costo de capital (WACC)", f"Hoja de costo de capital: primas de tamaño e iliquidez de 5 puntos dentro del ku de {p(PO['w'], 2)}",
+         f"Palanca «Bajar la prima de iliquidez» (1 de los 2 pp, en 12 meses): auditoría externa, pacto de socios con salida, controles que operen y "
+         f"cierre automatizado; cada punto ≈ {m(0.01 * mo['K'])} M de EVA por año. Mueve la medición, no la caja: la decide Finanzas",
+         "Primas revisadas al cierre del ejercicio"],
+        ["Crecimiento (RONIC)", "Presupuesto de cada entidad: el escalón o la expansión de una plaza se habilita sólo si su RONIC a 3 años supera el WACC",
+         "Tabla de RONIC por plaza (abajo) y apertura por cliente, rubro y zona en la plataforma", "RONIC a 3 años ≥ WACC; Δ EVA del capital nuevo > 0"],
+    ]
+    out.append(tabla(["Conclusión", "Línea del presupuesto donde se carga", "Palanca o regla", "Control mensual"], filas))
+    if R:
+        ej_r = R["ejercicios"][-1]
+        W = next(z["wacc"] for z in R["empresa"] if z["ej"] == ej_r)
+        filas = []
+        for mm in R["dimensiones"]["plaza"]["miembros"]:
+            x = next((s for s in mm["serie"] if s["ej"] == ej_r), {})
+            if x.get("capital") is None or abs(x.get("capital") or 0) < 0.05:
+                continue
+            r3 = x.get("ronic3")
+            filas.append([html.escape(mm["nombre"]), m(x["capital"] * 1e6), m(x["nopat"] * 1e6), p(x.get("roic")),
+                          m((x.get("dK3") or 0) * 1e6), m((x.get("dN3") or 0) * 1e6), p(r3) if r3 is not None else "–",
+                          f"<span class='{cl(x.get('deva3'))}'>{m((x.get('deva3') or 0) * 1e6)}</span>",
+                          "<span class='chip ok'>puede crecer</span>" if r3 is not None and r3 >= W and (x.get("dK3") or 0) > 0 else
+                          ("<span class='chip no'>sin crecer</span>" if (x.get("deva3") or 0) < 0 else "–")])
+        out.append(f"<h3>RONIC por plaza: qué rindió el capital agregado entre EJ{(ej_r - 3) % 100} y EJ{ej_r % 100}</h3>")
+        out.append(tabla(["Plaza (M USD)", f"Capital EJ{ej_r % 100}", "NOPAT", "ROIC", "Δ capital 3 años", "Δ NOPAT 3 años", "RONIC 3 años",
+                          "Δ EVA del capital nuevo", "Regla"], filas))
+        out.append(f"<p class='nota'>RONIC = Δ NOPAT ÷ Δ capital; Δ EVA del capital nuevo = Δ NOPAT − WACC ({p(W, 2)}) × Δ capital. Si el capital creció, "
+                   "crea valor con RONIC > WACC; si bajó, con RONIC < WACC. «Puede crecer» exige RONIC a 3 años ≥ WACC con capital creciente. "
+                   "Misma base que la serie de Rentabilidad (NOPAT y capital de cada plaza con sus gastos propios). La apertura por cliente, rubro, "
+                   "tipo de producto y zona, ejercicio por ejercicio desde EJ14, está en rentabilidad/ronic_abierto.json.</p>")
+    if abs(C.WACC - PO["w"]) > 0.001:
+        out.append(f"<div class='aviso'>El EVA del presupuesto usa el WACC oficial de {p(PO['w'], 2)} con el subsidio de proveedores aparte "
+                   f"(capital con el crédito de proveedores con costo como deuda). El piso de precio y el recargo por plazo usan todavía "
+                   f"{p(C.WACC, 2)} (config.WACC, base con proveedores restados). Una sola tasa para las dos cosas es una decisión de Finanzas.</div>")
+    out.append("</section>")
+    return "".join(out)
+
+
 def generar(vid_opt: int, vid_base: int) -> pathlib.Path:
     vo, vb = S._version(vid_opt), S._version(vid_base)
     so, sb = vo["supuestos"], vb["supuestos"]
@@ -86,6 +184,12 @@ dentro del apetito de riesgo; con las reglas que hay que decidir hoy y el contro
 <div class="kpi"><div class="l">Estructura total</div><div class="v">{p(ro['est'] / ro['ven'])}</div><div class="s">de la venta ({m(ro['est'], 1)} M)</div></div>
 <div class="kpi"><div class="l">Deuda bancaria máxima</div><div class="v">{m(ro['dmax'])} M</div><div class="s">P90 del año {m(mco['deuda_p90'], 1)} M · línea {m(so['finanzas']['linea'], 1)} M</div></div>
 <div class="kpi"><div class="l">Dotación autorizada</div><div class="v">{ro['dot']}</div><div class="s">hoy {rb['dot']} (estimada: validar con RR.HH.)</div></div></div>""")
+    if mco.get("eva_p50") is not None and abs(mco["eva_p50"] - ro["eva"]) > 1e6:
+        A(f"<div class='aviso'><b>Versión para re-optimizar.</b> El Monte Carlo guardado con la versión {vid_opt} ({html.escape(str(vo.get('creado', ''))[:10])}) "
+          f"da un EVA mediano de {m(mco['eva_p50'])} M, y el motor de hoy mide {m(ro['eva'])} M para los mismos supuestos: la medición del EVA cambió "
+          f"después de optimizar (WACC oficial {p(motor.oficial()['w'], 2)} sobre el capital con el crédito de proveedores con costo como deuda, y el "
+          "subsidio aparte). Las probabilidades, el apetito de riesgo y el valor de cada palanca de este informe son los de la medición anterior: "
+          "hay que volver a optimizar desde la app antes de aprobar.</div>")
     lim_o = {l["id"]: l for l in mco["limites"]}
     A("<p>El presupuesto parte de lo real de EJ{0} (cuenta por cuenta, plaza por plaza) y proyecta la venta con el crecimiento orgánico que "
       "la consultoría juzgó sostenible para el año 1 (+4,2 %), sin rentas de la macro. <b>Sin palancas</b>, EJ{1} cierra con EVA {2} M y "
@@ -137,8 +241,10 @@ dentro del apetito de riesgo; con las reglas que hay que decidir hoy y el contro
         A("<p class='nota'>Cada palanca se mide sola, desde el primer mes que se puede decidir hoy y con su plazo de implementación: por eso "
           "su efecto en EJ27 es menor que su valor anual pleno de la hoja de ruta. La automatización no crea valor dentro del año "
           "(la inversión llega antes que el ahorro).</p></section>")
+    # ---------------- del ROIC al presupuesto
+    A(_seccion_roic(so, oo, ob, Eo, ro, rb))
     # ---------------- entidades
-    A("<section><h2>4. El presupuesto de cada entidad</h2>")
+    A("<section><h2>5. El presupuesto de cada entidad</h2>")
     ent = oo["entidades"]; tp = {t["entidad"]: t for t in (opt.get("topes") or [])}
     neg = ent[ent.tipo != "area"]
     filas = [[e.entidad, k(e.ventas), k(e.margen_bruto), k(e.estructura_central), f"<span class='{cl(e.ebit)}'>{k(e.ebit)}</span>",
@@ -156,7 +262,7 @@ dentro del apetito de riesgo; con las reglas que hay que decidir hoy y el contro
       "La dotación es una estimación desde los sueldos (2.400 USD por mes por persona con cargas): la base no tiene legajos; RR.HH. carga "
       "la real en la app.</p></section>")
     # ---------------- reglas
-    A("<section><h2>5. Reglas de decisión</h2><div class='reglas'>")
+    A("<section><h2>6. Reglas de decisión</h2><div class='reglas'>")
     for x in reglas:
         A(f"<div class='regla'><div class='a'>{html.escape(x['ambito'])}</div><div class='r'>{html.escape(x['regla'])}</div>"
           f"<div class='v'>{html.escape(x['valor'])}</div><div class='p'>{html.escape(x['por_que'])}</div>"
@@ -169,7 +275,7 @@ dentro del apetito de riesgo; con las reglas que hay que decidir hoy y el contro
     A(f"<p class='nota'>Margen mínimo = gasto variable {p(pa['variable'])} + fijo {p(pa['fijo'])} − bonificaciones y recuperos {p(pa['bonif'])} "
       f"+ costo del stock {p(pa['stock'])} + WACC × días ÷ 365 + mora del grado × 23 %. Es la misma lógica del piso del cotizador.</p></section>")
     # ---------------- control
-    A(f"<section><h2>6. El control contra lo real: {ctrl['cerrados'][0] if ctrl['cerrados'] else ''} a {ctrl['cerrados'][-1] if ctrl['cerrados'] else ''}</h2>")
+    A(f"<section><h2>7. El control contra lo real: {ctrl['cerrados'][0] if ctrl['cerrados'] else ''} a {ctrl['cerrados'][-1] if ctrl['cerrados'] else ''}</h2>")
     for a in ctrl["calidad"]:
         A(f"<div class='aviso'>{html.escape(a)}</div>")
     A("<ul class='exp'>" + "".join(f"<li>{html.escape(x['texto'])}</li>" for x in ctrl["explicacion"][:16]) + "</ul>")
@@ -181,7 +287,7 @@ dentro del apetito de riesgo; con las reglas que hay que decidir hoy y el contro
       "control y cuenta; margen en volumen, mezcla y margen; estructura contra el presupuesto flexible; capital de trabajo en días y volumen; "
       "puente de caja y estimado de cierre. Los meses abiertos (antes del cierre del día 21) se muestran como provisorios.</p></section>")
     # ---------------- supuestos y pendientes
-    A("""<section><h2>7. Supuestos que hay que validar</h2><ul>
+    A("""<section><h2>8. Supuestos que hay que validar</h2><ul>
 <li><b>Dotación</b>: estimada desde los sueldos y cargas de EJ26 a 2.400 USD por mes por persona. RR.HH. tiene que cargar la real por entidad
 (la base no tiene legajos). En Rufino facturan 9 vendedores y el sueldo alcanza para unas 5 personas: parte de la fuerza de venta no es
 personal en relación de dependencia.</li>

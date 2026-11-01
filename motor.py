@@ -45,6 +45,11 @@ PALANCAS = {
     "no_operativo": ("Reasignar capital no operativo", 9, 717_000, "USD de caja una vez",
                      "vender o usar activos que rinden menos que el WACC (4.3)"),
     "automatizacion": ("Automatizar tareas administrativas", 6, 40_000, "USD/año", "inversión 0,20 M (4.8)"),
+    "tasa_proveedor": ("Negociar la tasa del proveedor, no los días", 4, 0.01, "tasa anual",
+                       "1 pp menos de tasa implícita (contado contra plazo de la lista del proveedor) sobre el crédito con costo: "
+                       "baja el costo de la mercadería y sube el subsidio (kd − tasa del proveedor)"),
+    "prima_iliquidez": ("Bajar la prima de iliquidez (estados auditados, pacto de socios con salida)", 12, 0.01, "WACC",
+                        "1 de los 2 pp de prima de iliquidez del WACC (4.1, decisión del Director): la fija Finanzas, no la operación"),
 }
 TRES_PLAZAS = ["General Villegas", "Teodelina", "Marcos Juárez"]
 ESCENARIO = {"central": 0.0, "p10": -1.2816, "p25": -0.6745, "p75": 0.6745, "p90": 1.2816}
@@ -421,6 +426,17 @@ def calcular(sup: dict, detalle: bool = True, choque: dict | None = None) -> dic
         for i in range(kr + 1):
             otras[i] = rb[M[i]]["Otras deudas"]
     compras = -CT + (inv - np.r_[ap["Bienes de cambio"], inv[:-1]])
+    # tasa del proveedor: lo que baja la tasa implícita sobre el crédito con costo del mes anterior sale del costo de la mercadería
+    PO = oficial()
+    d_ip = PALANCAS["tasa_proveedor"][2] * R["tasa_proveedor"]
+    ah_prov = d_ip / 12 * PO["phi"] * np.r_[ap["Deudas comerciales"], prov[:-1]]
+    if ah_prov.any():               # a cada negocio por su costo de insumos (granos y combustibles no tienen ese crédito)
+        CT = CT + ah_prov
+        ci_e = {e: -COS[e].sum() for e in COS if e not in ("Granos", "Combustibles")}
+        for e, x in ci_e.items():
+            a = ah_prov * x / (sum(ci_e.values()) or 1.0)
+            COS[e] = COS[e] + a
+            fila(e, "Costo de ventas", "Menor tasa implícita de proveedores", "", "", a)
 
     # ---------- resultado, impuestos, caja y deuda (mes a mes)
     MB = VT + CT
@@ -480,20 +496,21 @@ def calcular(sup: dict, detalle: bool = True, choque: dict | None = None) -> dic
     # ---------- EVA
     capf = lambda b: (b["Créditos por ventas"] + b["Bienes de cambio"] + b["Otros créditos"] + b["Bienes de uso netos"] + b["Inversiones"]
                       - b["Deudas comerciales"] - b["Deudas fiscales"] - b["Otras deudas"])
-    PO = oficial()
-    cap_n = capf(Bal).values                                   # capital neto de todo el crédito de proveedores
+    ip = PO["ip"] - d_ip                                       # tasa del proveedor y WACC de cada mes, con sus palancas
+    w = PO["w"] - PALANCAS["prima_iliquidez"][2] * R["prima_iliquidez"]
+    cap_n = capf(Bal).values                                  # capital neto de todo el crédito de proveedores
     dprov = PO["phi"] * Bal["Deudas comerciales"].values       # crédito de proveedores que paga interés implícito: es deuda
     cap = cap_n + dprov
     dprov_prev = np.r_[PO["phi"] * float(ap["Deudas comerciales"]), dprov[:-1]]
     cap_prev = np.r_[capf(ap), cap_n[:-1]] + dprov_prev
-    imp_prov = PO["ip"] / 12 * dprov_prev * (1 - t)            # el interés implícito sale del costo de la mercadería
-    subsidio = (PO["kd"] - PO["ip"]) * (1 - t) / 12 * dprov_prev
+    imp_prov = ip / 12 * dprov_prev * (1 - t)                  # el interés implícito sale del costo de la mercadería
+    subsidio = (PO["kd"] - ip) * (1 - t) / 12 * dprov_prev
     nopat = (EBIT + INT_CLI) * (1 - t) + imp_prov
-    cargo = PO["w"] / 12 * cap_prev - subsidio
+    cargo = w / 12 * cap_prev - subsidio
     eva = nopat - cargo
     out = {"meses": M, "ventas": VT, "eva": eva, "eva_anual": float(eva.sum()), "caja": caja, "deuda": deuda, "pn": pn,
            "ebit": EBIT, "rn": RN, "capital": cap, "capital_neto": cap_n, "estructura": EST, "dotacion": DOT, "int_cli": INT_CLI,
-           "subsidio": subsidio, "interes_proveedores": imp_prov,
+           "subsidio": subsidio, "interes_proveedores": imp_prov, "wacc_mes": w, "ip_mes": ip,
            "cargo_ebit": (cargo - imp_prov) / (1 - t)}           # EBIT + intereses de clientes que hace falta para EVA = 0
     if not detalle:
         return out
@@ -530,7 +547,8 @@ def indicadores(o: dict, sup: dict) -> pd.DataFrame:
 def eva_entidades(o: dict, sup: dict) -> pd.DataFrame:
     """EBIT y EVA del ejercicio por negocio con la estructura central repartida por su criterio, y la estructura de cada área."""
     df = o["resultados"]
-    t = sup["finanzas"]["tasa_impuesto"]; PO = oficial(); w = PO["w"]
+    t = sup["finanzas"]["tasa_impuesto"]; PO = oficial()
+    w, ip = float(np.mean(o.get("wacc_mes", PO["w"]))), float(np.mean(o.get("ip_mes", PO["ip"])))   # con las palancas de tasa
     neg = list(sup["negocios"])
     s_ = lambda d, e: float(np.sum(d.get(e, 0)))
     drv = {"ventas": {e: s_(o["ventas_ent"], e) for e in neg}, "costo": {e: -s_(o["costo_ent"], e) for e in neg},
@@ -576,9 +594,9 @@ def eva_entidades(o: dict, sup: dict) -> pd.DataFrame:
         dp_e = 0.0 if e in ("Granos", "Combustibles") else PO["phi"] * (Bm["Deudas comerciales"] - comb_dc) * ins[e] / s_ins
         cap_e = float(np.mean(o["deudores_ent"][e])) + ctr + resto * drv["ventas"][e] + dp_e
         icli = float(np.sum(o["int_cli"])) * drv["deuda"][e]        # intereses cobrados a clientes: según lo que financia cada negocio
-        iprov = PO["ip"] * dp_e * (1 - t)
+        iprov = ip * dp_e * (1 - t)
         nop = (ebit + icli) * (1 - t) + iprov
-        cargo_e = w * cap_e - (PO["kd"] - PO["ip"]) * (1 - t) * dp_e
+        cargo_e = w * cap_e - (PO["kd"] - ip) * (1 - t) * dp_e
         filas.append({"entidad": e, "tipo": sup["negocios"][e]["tipo"], "ventas": ven, "margen_bruto": mb, "contribucion": con,
                       "estructura_central": cargo_area[e], "ebit": ebit, "intereses_clientes": icli, "capital": cap_e, "roic": nop / cap_e if cap_e > 0 else None,
                       "interes_proveedores": iprov, "cargo": cargo_e, "cargo_ebit": (cargo_e - iprov) / (1 - t),
