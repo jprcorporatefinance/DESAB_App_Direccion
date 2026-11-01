@@ -13,6 +13,12 @@ GET  /api/cierre/mapeo?ej=                  cuentas con importe y el rubro o la 
 POST /api/cierre/mapeo                      reasignar una cuenta {cta, esp | er, sub} (vacío: vuelve a la regla)
 GET  /api/cierre/papeles?ej=&base=          notas (automáticas y editables), partes relacionadas e impuesto diferido
 POST /api/cierre/papeles                    guardar una nota o el papel del impuesto diferido {ej, clave, valor}
+GET  /api/cierre/cotejo?ej=                 app (reexpresión propia) · libros · contabilidad cerrada · balance firmado, y la composición
+GET  /api/cierre/cotejo/resumen             lo mismo resumido, para todos los ejercicios con balance firmado
+POST /api/cierre/cotejo/proponer            arma los ajustes que faltan para llegar al balance firmado {ej}
+POST /api/cierre/cotejo/aprobar             aprueba los ajustes propuestos desde el balance firmado {ej}
+GET  /api/cierre/firmado?ej=                el balance firmado cargado
+POST /api/cierre/firmado                    cargar o corregir el balance firmado {ej, er, esp, tot, fuente}
 """
 from __future__ import annotations
 
@@ -110,12 +116,34 @@ def _extraer_bg(quien: str):
             X.extraer(log=lambda m: _estado["log"].append(m))
             _puente.cache_clear(); _estados.cache_clear(); _historia.cache_clear()
             N.historial(quien, "cierre", "lectura de la contabilidad", "")
+            _proponer_cierres(quien, log=lambda m: _estado["log"].append(m))
         except Exception as e:
             _estado["error"] = str(e)
             traceback.print_exc()
         finally:
             _estado["corriendo"] = False
     threading.Thread(target=correr, daemon=True).start()
+
+
+def _proponer_cierres(quien: str, log=print):
+    """Después de leer el ERP: en cada ejercicio con balance firmado, propone los ajustes que falten para la contabilidad cerrada."""
+    from . import cotejo as K
+    for ej in K.firmados():
+        try:
+            n = len(K.proponer(ej, quien)["propuestos"])
+            if n:
+                log(f"EJ{str(ej)[2:]}: {n} ajustes propuestos para llegar al balance firmado")
+        except Exception as e:
+            log(f"EJ{str(ej)[2:]}: no se pudo cotejar con el balance firmado ({e})")
+
+
+def actualizar(usuario: str = "sistema", log=print):
+    """Para «Actualizar todo»: relee la contabilidad del ERP y deja propuestos los ajustes de cierre que falten."""
+    from . import extraer as X
+    X.extraer(log=log)
+    _puente.cache_clear(); _estados.cache_clear(); _historia.cache_clear()
+    N.historial(usuario, "cierre", "lectura de la contabilidad", "desde «Actualizar todo»")
+    _proponer_cierres(usuario, log=log)
 
 
 # ------------------------------------------------------------------ Excel para el contador
@@ -297,7 +325,7 @@ def rutas():
                 return N.ok({"ajustes": AJ.listar(_ej(r))})
             b = N.json_body((await r.body()).decode() or "{}")
             return N.ok(AJ.proponer(int(b.get("ej")), b.get("concepto") or "", b.get("debe"), b.get("haber"), float(b.get("importe") or 0),
-                                    b.get("nota") or "", N.usuario(r)))
+                                    b.get("nota") or "", N.usuario(r), base=b.get("base") or "todas"))
         except Exception as e:
             return N.err(e, 400 if isinstance(e, ValueError) else 500)
 
@@ -339,7 +367,47 @@ def rutas():
         except Exception as e:
             return N.err(e)
 
+    async def h_cotejo(r):
+        from . import cotejo as K
+        try:
+            return N.ok(await run_in_threadpool(lambda: K.cotejo(_ej(r))))
+        except Exception as e:
+            return N.err(e)
+
+    async def h_cotejo_resumen(r):
+        from . import cotejo as K
+        try:
+            return N.ok({"filas": await run_in_threadpool(lambda: K.resumen(K.firmados()))})
+        except Exception as e:
+            return N.err(e)
+
+    async def h_cotejo_accion(r):
+        from . import cotejo as K
+        try:
+            if not N.edita(r):
+                raise PermissionError("Sólo quien edita el cierre puede proponer o aprobar ajustes")
+            b = N.json_body((await r.body()).decode() or "{}")
+            fn = K.proponer if r.url.path.endswith("proponer") else K.aprobar_propuestos
+            return N.ok(await run_in_threadpool(lambda: fn(int(b.get("ej")), N.usuario(r))))
+        except Exception as e:
+            return N.err(e, 400 if isinstance(e, (ValueError, PermissionError)) else 500)
+
+    async def h_firmado(r):
+        from . import cotejo as K
+        try:
+            if r.method == "GET":
+                return N.ok({"firmado": K.firmado(_ej(r)), "ejercicios": K.firmados()})
+            if not N.edita(r):
+                raise PermissionError("Sólo quien edita el cierre puede cargar el balance firmado")
+            b = N.json_body((await r.body()).decode() or "{}")
+            return N.ok(K.guardar_firmado(int(b.get("ej")), b, b.get("fuente") or "", N.usuario(r)))
+        except Exception as e:
+            return N.err(e, 400 if isinstance(e, (ValueError, PermissionError)) else 500)
+
     return [Route("/api/cierre/ejercicios", h_ejercicios), Route("/api/cierre/historia", h_historia),
+            Route("/api/cierre/cotejo", h_cotejo), Route("/api/cierre/cotejo/resumen", h_cotejo_resumen),
+            Route("/api/cierre/cotejo/proponer", h_cotejo_accion, methods=["POST"]), Route("/api/cierre/cotejo/aprobar", h_cotejo_accion, methods=["POST"]),
+            Route("/api/cierre/firmado", h_firmado, methods=["GET", "POST"]),
             Route("/api/cierre/puente", h_puente), Route("/api/cierre/estados", h_estados), Route("/api/cierre/excel", h_excel),
             Route("/api/cierre/ajustes", h_ajustes, methods=["GET", "POST"]),
             Route("/api/cierre/ajustes/resolver", h_resolver, methods=["POST"]),

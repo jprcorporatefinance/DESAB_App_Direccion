@@ -59,10 +59,10 @@ def _medicion(ej: int, base: str) -> dict:
     return MO.contable(ej, False) if base == "libros" else MO.reexpresado(ej)
 
 
-def _con_ajustes(m: dict, ej: int) -> tuple[dict, dict, list]:
-    """Aplica los ajustes de cierre aprobados del ejercicio sobre rubros y líneas."""
+def _con_ajustes(m: dict, ej: int, base: str) -> tuple[dict, dict, list]:
+    """Aplica los ajustes de cierre aprobados del ejercicio que corresponden a la medición (base) sobre rubros y líneas."""
     esp, er = dict(m["esp"]), dict(m["er"]["lineas"])
-    aplicados = AJ.aprobados(ej)
+    aplicados = AJ.aprobados(ej, base)
     for a in aplicados:
         for lado, signo in (("debe", 1), ("haber", -1)):
             dest = RB.actual(a[lado])
@@ -79,11 +79,11 @@ def _con_ajustes(m: dict, ej: int) -> tuple[dict, dict, list]:
 
 def estados(ej: int, base: str = "reexpresado") -> dict:
     act = _medicion(ej, base)
-    esp, er, aplicados = _con_ajustes(act, ej)
+    esp, er, aplicados = _con_ajustes(act, ej, base)
     prev = None
     if (ej - 1) in MO.base()["ejs"] and ej - 1 > MO.base()["primero"]:
         p = _medicion(ej - 1, base)
-        pe, pr, _ = _con_ajustes(p, ej - 1)
+        pe, pr, _ = _con_ajustes(p, ej - 1, base)
         k = _k(ej - 1, ej)
         prev = {"esp": {a: v * k for a, v in pe.items()}, "er": {a: v * k for a, v in pr.items()}, "coef": k,
                 "financieros": {a: v * k for a, v in p["er"]["financieros"].items() if v is not None}}

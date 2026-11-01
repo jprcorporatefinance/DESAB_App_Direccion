@@ -389,4 +389,131 @@
       if (!r.ajustes.length) lista.append(aviso("Todavía no hay ajustes de cierre para este ejercicio."));
     });
   }
+
+  // ====================================================================== Etapa 3: cotejo con la contabilidad cerrada
+  const ar1 = x => x == null ? "–" : (x > 0 ? "+" : x < 0 ? "−" : "") + f.N(Math.abs(x) / 1e6, 1);   // diferencias en millones, con un decimal
+  const cuadra = x => x != null && Math.abs(x) < 1;
+  UI.vista({ id: "cierre-cotejo", grupo: "Cierre y reporting", modulo: "cierre", titulo: "Cotejo: app, libros y contabilidad cerrada",
+    sub: "Cada cierre medido por la app de forma independiente contra la contabilidad cerrada y el balance firmado: la diferencia, compuesta línea por línea", icono: "tabla", filtros: [],
+    render: async root => {
+      await ejercicios();
+      if (!EJS.ejercicios.length) return sinDatos(root);
+      const cab = el(`<div class="fila" style="align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px"><span class="mut">Ejercicio</span></div>`);
+      root.append(cab);
+      cab.append(selector(() => UI.rutear()));
+      const leerB = el(`<button class="btn">Actualizar: leer el ERP y proponer lo que falta</button>`); leerB.onclick = leer;
+      cab.append(leerB);
+      const cuerpo = el('<div class="cargando">Midiendo el ejercicio en la app, en libros y en la contabilidad cerrada… (10 a 30 segundos la primera vez)</div>');
+      root.append(cuerpo);
+      let K;
+      try { K = await api(`/api/cierre/cotejo?ej=${EJ}`); } catch (e) { cuerpo.className = ""; cuerpo.innerHTML = `<div class="aviso">${esc(e.message)}</div>`; return; }
+      cuerpo.className = ""; cuerpo.innerHTML = "";
+      const R = K.rai, inv = K.inventario || {}, cmp = K.compensacion, F = K.firmado;
+      const venta = Math.abs(K.er[0].cerrada) || 1;
+      cuerpo.append(el(`<div class="fila" style="gap:8px;flex-wrap:wrap;margin:6px 0 10px">
+        <span class="chip ${F ? "ok" : "av"}">${F ? "Balance firmado: " + esc(F.fuente || "") : "Falta cargar el balance firmado de este ejercicio"}</span>
+        ${F ? `<span class="chip ${K.er_cuadra ? "ok" : "av"}">${K.er_cuadra ? "El estado de resultados de la contabilidad cerrada es igual al firmado" : `Faltan ${K.faltan.length} ajustes para llegar al firmado`}</span>` : ""}
+        ${K.pendientes.length ? `<span class="chip av">${K.pendientes.length} ajustes propuestos esperan aprobación</span>` : ""}</div>`));
+      cuerpo.insertAdjacentHTML("beforeend", kpis([
+        { l: "Resultado antes de impuestos · app", v: ar(R.app), s: "reexpresión propia RT 54, sin ajustes" },
+        { l: "· contabilidad cerrada", v: ar(R.cerrada), s: `libros ${ar(R.libros)} + ajustes de cierre` },
+        { l: "· balance firmado", v: F ? ar(R.firmado) : "–", s: F ? (cuadra(R.cerrada - R.firmado) ? "igual a la contabilidad cerrada" : `diferencia ${ar1(R.cerrada - R.firmado)} M`) : "sin cargar" },
+        { l: "Diferencia app − cerrada", v: ar1(R.app - R.cerrada) + " M", s: `${f.P(Math.abs(R.app - R.cerrada) / venta, 2)} de la venta` },
+        { l: "Explicada por el stock", v: inv.efecto_rai == null ? "–" : ar1(-inv.efecto_rai) + " M", s: "valuación del inventario: temporaria" },
+        { l: "Resto: reexpresión contra RECPAM", v: inv.resto == null ? "–" : ar1(-inv.resto) + " M", s: `${inv.resto == null ? "" : f.P(Math.abs(inv.resto) / venta, 2) + " de la venta: "}se compensa` }]));
+
+      // de la app a la contabilidad cerrada
+      const pasos = [{ n: "Resultado de la app", v: R.app, total: true, nota: "Reexpresión propia: cada partida llevada a moneda de cierre con el índice y el RECPAM por la posición monetaria de cada mes." }];
+      if (inv.stock_inicio != null) pasos.push({ n: "Stock al inicio", v: inv.stock_inicio, nota: `La app valuó el stock del cierre anterior ${ar1(inv.stock_inicio)} M por encima de la contabilidad (en moneda de este cierre, coeficiente ${f.N(inv.coef, 4)}). Ese stock se vendió en este ejercicio: en la app entró con más costo.` });
+      pasos.push({ n: "Stock al cierre", v: -inv.stock_cierre, nota: `La app valúa el stock de este cierre ${ar1(inv.stock_cierre)} M por encima del inventario que fijó la Dirección: en la app el costo es menor. Vuelve a salir en el ejercicio siguiente.` });
+      if (inv.resto != null) pasos.push({ n: "Reexpresión contra RECPAM", v: inv.resto, nota: "Lo que queda: la inflación que la app carga en cada partida y la empresa registra en bloque como RECPAM. Se compensa casi entera." });
+      pasos.push({ n: "Contabilidad cerrada", v: R.cerrada, total: true, nota: "Libros del ERP más los ajustes de cierre aprobados." });
+      const g1 = grafDiv();
+      cuerpo.append(card("Del resultado de la app al de la contabilidad cerrada", "Lo que separa los dos resultados es la valuación del stock, que es temporaria: la diferencia de un cierre se revierte en el siguiente. La reexpresión de las demás partidas se compensa con el RECPAM.", g1));
+      G.cascada(g1, pasos, { unidad: "M" });
+
+      // composición línea por línea
+      const comp = [];
+      K.composicion.forEach(c => { comp.push({ n: c.n, med: c.medicion, aj: c.ajustes, v: c.v, tot: true });
+        if (c.partes.length > 1) c.partes.forEach(p => comp.push({ n: "   " + p.n, med: p.medicion, aj: p.ajustes, v: p.v })); });
+      comp.push({ n: "Resultado antes de impuestos", med: R.libros - R.app, aj: R.cerrada - R.libros, v: R.cerrada - R.app, tot: true, sec: true });
+      cuerpo.append(card("Dónde registra cada uno la inflación: la diferencia compuesta línea por línea",
+        `Contabilidad cerrada − app, abierta en <b>medición</b> (cómo registró la empresa el ajuste por inflación contra la reexpresión propia) y <b>ajustes del contador</b> (lo que agrega el cierre: inventario, aperturas por función, participaciones, exposición). Las líneas operativas suman ${ar1(cmp.lineas_operativas)} M y financieros y RECPAM ${ar1(cmp.financieros)} M: neto ${ar1(cmp.neto_rai)} M, que es la diferencia de stock.`,
+        tabla([{ t: "Línea", k: "n" }, { t: tip("Medición", "Libros − app: la inflación que la empresa registró en esta línea contra la que carga la reexpresión propia.", "libros − app"), k: "med", fmt: ar1, signo: 1 },
+          { t: tip("Ajustes del contador", "Ajustes de cierre aprobados: lo que el contador movió sobre los libros para llegar al balance firmado.", "cerrada − libros"), k: "aj", fmt: ar1, signo: 1 },
+          { t: tip("Total", "Contabilidad cerrada − app.", "cerrada − app"), k: "v", fmt: ar1, signo: 1 }], comp, { tot: r => r.tot, sec: r => r.sec })));
+
+      // el estado de resultados en las cuatro mediciones
+      const vsF = v => v == null ? "–" : cuadra(v) ? "0" : ar1(v);
+      cuerpo.append(card("Estado de resultados: app, libros, contabilidad cerrada y balance firmado", "Millones de pesos de la moneda del cierre.",
+        tabla([{ t: "Línea", k: "linea" }, { t: "App (RT 54 propia)", k: "app", fmt: ar }, { t: "Libros", k: "libros", fmt: ar }, { t: "Ajustes", k: "ajustes", fmt: ar1, signo: 1 },
+          { t: "Contabilidad cerrada", k: "cerrada", fmt: ar }, { t: "Balance firmado", k: "firmado", fmt: ar }, { t: "Cerrada − firmado", k: "vs_firmado", fmt: vsF, signo: 1 }],
+          K.er, { tot: r => r.subtotal })));
+      // situación patrimonial
+      const esp = K.esp.concat(K.tot.map(t => ({ ...t, tot: true })));
+      cuerpo.append(card("Situación patrimonial", "La app valúa el stock más alto: por eso su patrimonio es mayor. Lo que no cuadra con el firmado se explica en la última columna.",
+        tabla([{ t: "Rubro", k: "rubro" }, { t: "App (RT 54 propia)", k: "app", fmt: ar }, { t: "Contabilidad cerrada", k: "cerrada", fmt: ar }, { t: "Balance firmado", k: "firmado", fmt: ar },
+          { t: "Cerrada − firmado", k: "vs_firmado", fmt: vsF, signo: 1 }, { t: "Por qué", k: "nota", fmt: (v, r) => v ? `<span class="mut" title="${esc(r.hacer || "")}">${esc(v)}</span>` : "" }],
+          esp, { tot: r => r.tot })));
+
+      // ajustes
+      const BASE_AJ = b => b === "libros" ? "sólo libros" : "todas";
+      const aj = el("<div></div>");
+      const filasAj = K.ajustes.map(a => ({ c: a.concepto, d: a.debe, h: a.haber, i: a.importe, b: BASE_AJ(a.base), e: "aprobado" }))
+        .concat(K.pendientes.map(a => ({ c: a.concepto, d: a.debe, h: a.haber, i: a.importe, b: BASE_AJ(a.base), e: "propuesto" })));
+      if (filasAj.length) aj.append(tabla([{ t: "Ajuste", k: "c" }, { t: "Debe", k: "d" }, { t: "Haber", k: "h" }, { t: "Importe (M)", k: "i", fmt: ar1 }, { t: "Se aplica a", k: "b" }, { t: "Estado", k: "e" }], filasAj));
+      else aj.append(aviso("Todavía no hay ajustes de cierre para este ejercicio."));
+      const acc = el(`<div class="fila" style="gap:8px;margin-top:8px;flex-wrap:wrap"></div>`);
+      if (F && K.faltan.length) {
+        const bp = el(`<button class="btn">Proponer los ${K.faltan.length} ajustes que faltan</button>`);
+        bp.onclick = async () => { try { const r = await api("/api/cierre/cotejo/proponer", { method: "POST", body: { ej: EJ } }); toast(`${r.propuestos.length} ajustes propuestos`); UI.rutear(); } catch (e) { toast(e.message); } };
+        acc.append(bp);
+      }
+      if (K.pendientes.length) {
+        const ba = el(`<button class="btn pri">Aprobar los ${K.pendientes.length} propuestos</button>`);
+        ba.onclick = async () => { try { const r = await api("/api/cierre/cotejo/aprobar", { method: "POST", body: { ej: EJ } }); toast(`${r.aprobados.length} ajustes aprobados`); UI.rutear(); } catch (e) { toast(e.message); } };
+        acc.append(ba);
+      }
+      aj.append(acc);
+      cuerpo.append(card("Ajustes de cierre del ejercicio", "«Sólo libros»: reasignaciones entre líneas sobre el ajuste por inflación que registró la empresa. «Todas»: impuesto y exposición, que valen también para la reexpresión propia. Los aprueba otra persona, no quien los propone.", aj));
+
+      // todos los ejercicios
+      const hz = el(`<div><button class="btn">Comparar todos los ejercicios con balance firmado</button></div>`);
+      cuerpo.append(card("Todos los cierres", "Resultado antes de impuestos en las cuatro mediciones y si la contabilidad cerrada cuadra con el balance firmado.", hz));
+      hz.querySelector("button").onclick = async () => {
+        hz.innerHTML = '<div class="cargando">Midiendo cada ejercicio…</div>';
+        try {
+          const H = (await api("/api/cierre/cotejo/resumen")).filas.filter(h => !h.error);
+          hz.innerHTML = "";
+          hz.append(tabla([{ t: "Ejercicio", k: "n" }, { t: "App", k: "a", fmt: ar }, { t: "Libros", k: "l", fmt: ar }, { t: "Cerrada", k: "c", fmt: ar }, { t: "Firmado", k: "fi", fmt: ar },
+            { t: "App − cerrada", k: "d", fmt: ar1, signo: 1 }, { t: "Resultado cerrada − firmado", k: "rn", fmt: vsF, signo: 1 }, { t: "Patrimonio cerrada − firmado", k: "pn", fmt: ar1, signo: 1 },
+            { t: "Ajustes", k: "aj" }, { t: "Estado de resultados", k: "ok" }],
+            H.map(h => ({ n: "EJ" + String(h.ej).slice(2), a: h.rai.app, l: h.rai.libros, c: h.rai.cerrada, fi: h.rai.firmado, d: h.rai.app - h.rai.cerrada,
+              rn: h.rn.firmado == null ? null : h.rn.cerrada - h.rn.firmado, pn: h.pn.vs_firmado, aj: h.ajustes + (h.pendientes ? ` (+${h.pendientes} propuestos)` : ""), ok: h.er_cuadra ? "cuadra" : `faltan ${h.faltan}` }))));
+        } catch (e) { hz.innerHTML = `<div class="aviso">${esc(e.message)}</div>`; }
+      };
+
+      // cargar el balance firmado
+      const fz = el(`<div><button class="btn">${F ? "Ver o corregir" : "Cargar"} el balance firmado del EJ${String(EJ).slice(2)}</button></div>`);
+      cuerpo.append(card("Balance firmado", "Una vez por ejercicio, con las cifras en pesos del balance presentado ante el Consejo Profesional. Después, con «Actualizar», la app propone sola los ajustes que faltan.", fz));
+      fz.querySelector("button").onclick = async () => {
+        const d = (await api(`/api/cierre/firmado?ej=${EJ}`)).firmado || { er: {}, esp: {}, tot: {} };
+        const inp = (g, k) => `<tr><td>${esc(k)}</td><td><input class="in" data-g="${g}" data-k="${esc(k)}" value="${d[g] && d[g][k] != null ? d[g][k] : ""}" style="width:200px;text-align:right" inputmode="decimal"></td></tr>`;
+        fz.innerHTML = `<div class="fila f2"><div><b>Estado de resultados</b><table class="t">${ER.map(k => inp("er", k)).join("")}</table></div>
+          <div><b>Situación patrimonial</b><table class="t">${ESP.flatMap(([, , rs]) => rs).map(k => inp("esp", k)).join("")}${["Activo", "Pasivo", "Patrimonio neto"].map(k => inp("tot", k)).join("")}</table></div></div>
+          <div class="fila" style="gap:8px;margin-top:8px;align-items:center"><input class="in" id="fte" placeholder="Fuente (archivo y páginas)" value="${esc(d.fuente || "")}" style="flex:1">
+          <button class="btn pri" id="gfirm">Guardar</button></div><div class="mut">Pesos con punto decimal (174746753018.53). Los subtotales se cargan para controlar.</div>`;
+        fz.querySelector("#gfirm").onclick = async () => {
+          const b = { ej: EJ, er: {}, esp: {}, tot: {}, fuente: fz.querySelector("#fte").value };
+          fz.querySelectorAll("input[data-g]").forEach(i => { const v = i.value.trim(); if (v !== "") b[i.dataset.g][i.dataset.k] = +v; });
+          try { await api("/api/cierre/firmado", { method: "POST", body: b }); toast("Balance firmado guardado"); UI.rutear(); } catch (e) { toast(e.message); }
+        };
+      };
+
+      cuerpo.append(card("Cómo se lee", "", `<ul class="t2" style="line-height:1.6;margin:0">
+        <li><b>Cuatro mediciones.</b> <i>App</i>: la reexpresión propia RT 54, calculada desde los movimientos del ERP sin mirar el ajuste de la empresa. <i>Libros</i>: el ERP con el ajuste por inflación que asentó DESAB. <i>Contabilidad cerrada</i>: libros más los ajustes de cierre del contador. <i>Firmado</i>: el balance presentado.</li>
+        <li><b>La inflación no cambia el resultado antes de impuestos.</b> La app la carga partida por partida (ventas, costo, gastos); la empresa la registra en bloque como RECPAM. Es la misma inflación en distinta línea: por eso la diferencia de financieros compensa la de las demás líneas.</li>
+        <li><b>Lo que sí separa los resultados es el stock.</b> La app lo valúa por antigüedad; el balance, con el inventario que fija la Dirección. Es una diferencia temporaria: lo que un cierre deja de más vuelve como costo en el siguiente.</li>
+        <li><b>Con «Actualizar»</b> la app relee el ERP y, en cada ejercicio con balance firmado, propone los ajustes que faltan para que la contabilidad cerrada sea igual al firmado. Aprobados, «Libros» con sus ajustes es la contabilidad cerrada.</li></ul>`));
+    } });
 })();

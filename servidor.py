@@ -324,6 +324,9 @@ def _pasos_todo():
              ("Presupuesto, análisis, Dirección y cierre", lambda u: actualizar(u))]
     if ESTADO_MODULOS.get("tesoreria", {}).get("ok"):
         pasos.append(("Tesorería", lambda u: __import__("tesoreria").servicio.actualizar(u)))
+    if ESTADO_MODULOS.get("cierre", {}).get("ok"):
+        pasos.append(("Cierre contable: libros del ERP y ajustes que faltan para la contabilidad cerrada",
+                      lambda u: __import__("cierre").actualizar(u, log=lambda t: _todo.update(paso=t))))
     if ESTADO_MODULOS.get("clientes", {}).get("ok"):
         pasos.append(("Clientes, costos y cotizador", lambda u: __import__("clientes").actualizar(log=lambda t: _todo.update(paso=t))))
     return pasos

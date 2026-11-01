@@ -1,0 +1,214 @@
+{
+ "ejercicios": {
+  "2024": {
+   "er": {
+    "Ventas netas de bienes y servicios": 110825857265.89,
+    "Costo de bienes vendidos y servicios prestados": -108861113102.23,
+    "Comisiones por operaciones de cuenta y orden": 1000742267.19,
+    "Resultado bruto de ventas y servicios": 2965486430.85,
+    "Otros resultados por ventas de bienes y servicios": 5240577644.16,
+    "Ganancia bruta": 8206064075.01,
+    "Gastos de comercialización": -6752981004.41,
+    "Gastos de administración": -1576728876.27,
+    "Gastos de logística": -3218452656.2,
+    "Resultado por participaciones en subsidiarias, asociadas y negocios conjuntos": 595164272.86,
+    "Resultados financieros y por tenencia (incluido el RECPAM)": 2720704396.18,
+    "Otros ingresos y egresos": 58550606.42,
+    "Resultado antes de impuestos": 32320813.59,
+    "Impuesto a las ganancias": -10274059.31,
+    "Resultado del ejercicio": 22046754.28
+   },
+   "esp": {
+    "Caja y bancos": 3253021677.5,
+    "Inversiones financieras": 615818755.59,
+    "Cuentas por cobrar a clientes en moneda": 30751222289.87,
+    "Créditos impositivos": 2813146261.83,
+    "Otras cuentas por cobrar en moneda": 2619509673.04,
+    "Bienes de cambio": 27324573185.68,
+    "Otras cuentas por cobrar no corrientes": 0.0,
+    "Participaciones en subsidiarias, asociadas y negocios conjuntos": 10772508.91,
+    "Bienes de uso": 3864750988.22,
+    "Activos intangibles": 48567414.97,
+    "Proveedores de bienes y servicios": 52111877623.88,
+    "Préstamos y otros pasivos financieros": 8618504580.27,
+    "Deudas fiscales": 573435424.1,
+    "Deudas laborales y previsionales": 126116224.89,
+    "Otras deudas": 0.0,
+    "Préstamos y otros pasivos financieros no corrientes": 0.0,
+    "Deudas fiscales no corrientes": 10344521.21,
+    "Otras deudas no corrientes": 0.0,
+    "Capital suscripto": 397000.0,
+    "Ajuste de capital": 357160506.36,
+    "Reserva legal": 71511497.23,
+    "Reserva voluntaria": 9410008623.38,
+    "Resultados no asignados": 0.0,
+    "Resultado del ejercicio": 22046754.28,
+    "Patrimonio neto publicado": 9861124381.25
+   },
+   "tot": {
+    "Activo": 71301382755.61,
+    "Pasivo": 61440278374.35,
+    "Patrimonio neto": 9861124381.25
+   },
+   "fuente": "Desab S.A. EECC al 30-06-2024 Legalizados.pdf (cifras del cotejo Cotejo_cierre_RT54_EJ24-EJ26.xlsx)"
+  },
+  "2025": {
+   "er": {
+    "Ventas netas de bienes y servicios": 123718755166.28,
+    "Costo de bienes vendidos y servicios prestados": -120934000675.02,
+    "Comisiones por operaciones de cuenta y orden": 2034520833.3,
+    "Resultado bruto de ventas y servicios": 4819275324.56,
+    "Otros resultados por ventas de bienes y servicios": 9850625369.55,
+    "Ganancia bruta": 14669900694.11,
+    "Gastos de comercialización": -8463750079.59,
+    "Gastos de administración": -2540759759.52,
+    "Gastos de logística": -5466918829.95,
+    "Resultado por participaciones en subsidiarias, asociadas y negocios conjuntos": 486525210.13,
+    "Resultados financieros y por tenencia (incluido el RECPAM)": 1275888394.26,
+    "Otros ingresos y egresos": 213374192.74,
+    "Resultado antes de impuestos": 174259822.18,
+    "Impuesto a las ganancias": -72804593.14,
+    "Resultado del ejercicio": 101455229.04
+   },
+   "esp": {
+    "Caja y bancos": 5086539862.19,
+    "Inversiones financieras": 118316130.3,
+    "Cuentas por cobrar a clientes en moneda": 35258385119.92,
+    "Créditos impositivos": 1281649256.5,
+    "Otras cuentas por cobrar en moneda": 1982657337.57,
+    "Bienes de cambio": 20814081678.56,
+    "Otras cuentas por cobrar no corrientes": 0.0,
+    "Participaciones en subsidiarias, asociadas y negocios conjuntos": 78589946.67,
+    "Bienes de uso": 5226329292.28,
+    "Activos intangibles": 216154864.63,
+    "Proveedores de bienes y servicios": 47517063223.55,
+    "Préstamos y otros pasivos financieros": 7410558880.18,
+    "Deudas fiscales": 1034083617.29,
+    "Deudas laborales y previsionales": 210217361.63,
+    "Otras deudas": 0.0,
+    "Préstamos y otros pasivos financieros no corrientes": 0.0,
+    "Deudas fiscales no corrientes": 40933541.76,
+    "Otras deudas no corrientes": 0.0,
+    "Capital suscripto": 397000.0,
+    "Ajuste de capital": 498110111.31,
+    "Reserva legal": 99701416.63,
+    "Reserva voluntaria": 13150183107.23,
+    "Resultados no asignados": 0.0,
+    "Resultado del ejercicio": 101455229.04,
+    "Patrimonio neto publicado": 13849846864.21
+   },
+   "tot": {
+    "Activo": 70062703488.62,
+    "Pasivo": 56212856624.41,
+    "Patrimonio neto": 13849846864.21
+   },
+   "fuente": "Balance 2025 (3).pdf (cifras del cotejo Cotejo_cierre_RT54_EJ24-EJ26.xlsx)"
+  },
+  "2026": {
+   "er": {
+    "Ventas netas de bienes y servicios": 174746753018.53,
+    "Costo de bienes vendidos y servicios prestados": -160914666320.59,
+    "Comisiones por operaciones de cuenta y orden": 4845089405.61,
+    "Resultado bruto de ventas y servicios": 18677176103.55,
+    "Otros resultados por ventas de bienes y servicios": 7301981055.81,
+    "Ganancia bruta": 25979157159.36,
+    "Gastos de comercialización": -12055895510.88,
+    "Gastos de administración": -3566999754.01,
+    "Gastos de logística": -7346944627.79,
+    "Resultado por participaciones en subsidiarias, asociadas y negocios conjuntos": 350427015.25,
+    "Resultados financieros y por tenencia (incluido el RECPAM)": -2954610316.87,
+    "Otros ingresos y egresos": 73571814.25,
+    "Resultado antes de impuestos": 478705779.31,
+    "Impuesto a las ganancias": -374502361.84,
+    "Resultado del ejercicio": 104203417.47
+   },
+   "esp": {
+    "Caja y bancos": 10680361963.18,
+    "Inversiones financieras": 2066400000.0,
+    "Cuentas por cobrar a clientes en moneda": 47369471964.62,
+    "Créditos impositivos": 944821330.87,
+    "Otras cuentas por cobrar en moneda": 2514572379.16,
+    "Bienes de cambio": 26188228850.82,
+    "Otras cuentas por cobrar no corrientes": 0.0,
+    "Participaciones en subsidiarias, asociadas y negocios conjuntos": 175175156.35,
+    "Bienes de uso": 6049230500.27,
+    "Activos intangibles": 698283332.81,
+    "Proveedores de bienes y servicios": 68893041322.68,
+    "Préstamos y otros pasivos financieros": 7433229739.46,
+    "Deudas fiscales": 1388424585.12,
+    "Deudas laborales y previsionales": 249269104.17,
+    "Otras deudas": 0.0,
+    "Préstamos y otros pasivos financieros no corrientes": 0.0,
+    "Deudas fiscales no corrientes": 122221019.85,
+    "Otras deudas no corrientes": 0.0,
+    "Capital suscripto": 397000.0,
+    "Ajuste de capital": 665347938.01,
+    "Reserva legal": 133148980.08,
+    "Reserva voluntaria": 17697262371.24,
+    "Resultados no asignados": 0.0,
+    "Resultado del ejercicio": 104203417.47,
+    "Patrimonio neto publicado": 18600359706.8
+   },
+   "tot": {
+    "Activo": 96686545478.08,
+    "Pasivo": 78086185771.28,
+    "Patrimonio neto": 18600359706.8
+   },
+   "fuente": "Balance 2026.pdf: ESP p. 4, ER p. 5, EEPN p. 6 (al centavo)"
+  }
+ },
+ "notas_diferencias": {
+  "Cuentas por cobrar ↔ Proveedores (exposición)": {
+   "que": "El balance agranda en el mismo importe créditos y deudas comerciales (pasivo: −2.000,0 / −2.415,0 / −804,4). Es una reclasificación de saldos por cliente/proveedor (saldos acreedores de clientes y deudores de proveedores) que no se ve en los saldos de cuenta.",
+   "hacer": "Pedir al contador el papel de trabajo; cargarlo como ajuste de exposición o separar en el ERP las cuentas de anticipos."
+  },
+  "Caja y bancos": {
+   "que": "Diferencia fija en los tres cierres: cuentas sin movimiento (certificados, remesas de granos, fondos a rendir, bancos cerrados) que el balance no expone.",
+   "hacer": "Depurar en el ERP las cuentas inactivas con saldo."
+  },
+  "Créditos impositivos / Deudas fiscales": {
+   "que": "Fija: saldos viejos de IVA (reintegros, percepciones) y ganancia mínima presunta. En pasivo, Deudas fiscales +5,9 fija (IVA débito fiscal sin movimiento $9,9 M).",
+   "hacer": "Depurar cuentas inactivas."
+  },
+  "Otras cuentas por cobrar": {
+   "que": "Fija: diferencia en convenios / señas de arrastre.",
+   "hacer": "Confirmar con el contador."
+  },
+  "Bienes de cambio": {
+   "que": "Fija: existencias de granos, sementeras y semilleros sin movimiento desde antes de 2024.",
+   "hacer": "Depurar cuentas inactivas."
+  },
+  "Préstamos y otros pasivos financieros": {
+   "que": "Fija: préstamos, tarjetas y prefinanciaciones viejos sin movimiento.",
+   "hacer": "Depurar cuentas inactivas."
+  },
+  "Resultados no asignados (app)": {
+   "que": "Diferencia histórica de apertura del patrimonio (el balance tiene RNA = resultado del ejercicio).",
+   "hacer": "Ajuste único con el contador."
+  },
+  "Impuesto a las ganancias EJ26": {
+   "que": "El ER firmado tiene $12,84 M menos de impuesto (y menos impuesto a pagar) que el ERP. La Memoria usa la cifra del ERP.",
+   "hacer": "Registrar el ajuste en el ERP o cargarlo como ajuste de cierre aprobado; corregir la Memoria o el ER."
+  },
+  "Costo de ventas (valuación de inventario)": {
+   "que": "El costo del balance es mayor que el de libros: el anexo de costo trabaja con existencia final a reposición y un «ajuste RECPAM» propio. Contrapartida: resultados financieros y por tenencia.",
+   "hacer": "Pedir el papel del anexo de costo; cargar el ajuste de cierre (costo / RECPAM)."
+  },
+  "Ventas de combustibles": {
+   "que": "El balance expone las ventas de combustibles netas de un importe que también resta del costo (probable ITC/IDC).",
+   "hacer": "Confirmar el concepto con el contador; si es impuesto, separar la cuenta en el ERP."
+  },
+  "Comisiones por cuenta y orden": {
+   "que": "El balance tiene más margen CyO que ventas CyO − costo CyO de libros.",
+   "hacer": "Confirmar con el contador."
+  },
+  "Gastos por función (com./adm./log.)": {
+   "que": "Los gastos totales del balance difieren de libros (EJ25 −437; EJ26 +1.738) y la apertura por función sale del papel del contador.",
+   "hacer": "Validar con el contador la función de los centros 5.1.05 (servicios centralizados) y de los ingresos 4.1.05."
+  },
+  "Resultado por participaciones": {
+   "que": "El balance reconoce más resultado de la UTE (VPP sobre EECC de la UTE) que lo registrado.",
+   "hacer": "Cargar el ajuste de VPP como ajuste de cierre."
+  }
+ }
+}

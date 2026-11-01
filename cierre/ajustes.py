@@ -3,6 +3,10 @@
 Cada ajuste mueve un importe en moneda de cierre de un rubro o línea (debe) a otro (haber): por ejemplo, la previsión para
 deudores incobrables (debe «Gastos de comercialización», haber «Cuentas por cobrar a clientes en moneda») o el impuesto a las ganancias del
 ejercicio. Sólo los aprobados entran en los estados; los propuestos y los rechazados quedan en el historial.
+
+Cada ajuste dice a qué medición se aplica: «todas» (una medición de cierre: impuesto, previsiones, reclasificaciones) o sólo
+«libros» (las reasignaciones entre líneas que hace el contador sobre el ajuste por inflación que registró la empresa; sobre la
+reexpresión propia no tienen sentido). «origen» dice de dónde salió: a mano o «balance firmado» (cotejo.py).
 """
 from __future__ import annotations
 
@@ -19,6 +23,11 @@ def _con():
     CREATE TABLE IF NOT EXISTS ajustes(id INTEGER PRIMARY KEY AUTOINCREMENT, ej INTEGER, concepto TEXT, debe TEXT, haber TEXT,
         importe REAL, estado TEXT, nota TEXT, creado TEXT, creado_por TEXT, resuelto TEXT, resuelto_por TEXT);
     """)
+    cols = {r[1] for r in c.execute("PRAGMA table_info(ajustes)")}
+    if "base" not in cols:
+        c.execute("ALTER TABLE ajustes ADD COLUMN base TEXT DEFAULT 'todas'")
+    if "origen" not in cols:
+        c.execute("ALTER TABLE ajustes ADD COLUMN origen TEXT DEFAULT ''")
     return c
 
 
@@ -28,11 +37,12 @@ def listar(ej: int) -> list[dict]:
         return [dict(zip(cols, r)) for r in c.execute("SELECT * FROM ajustes WHERE ej=? ORDER BY id", (ej,))]
 
 
-def aprobados(ej: int) -> list[dict]:
-    return [a for a in listar(ej) if a["estado"] == "aprobado"]
+def aprobados(ej: int, base: str | None = None) -> list[dict]:
+    """Ajustes aprobados del ejercicio; con base, sólo los que se aplican a esa medición."""
+    return [a for a in listar(ej) if a["estado"] == "aprobado" and (base is None or (a.get("base") or "todas") in ("todas", base))]
 
 
-def proponer(ej: int, concepto: str, debe: str, haber: str, importe: float, nota: str, quien: str) -> dict:
+def proponer(ej: int, concepto: str, debe: str, haber: str, importe: float, nota: str, quien: str, base: str = "todas", origen: str = "") -> dict:
     from . import rubros as RB
     validos = {x[0] for x in RB.ESP} | (set(RB.ER) - set(RB.SUBTOTALES))
     debe, haber = RB.actual(debe), RB.actual(haber)
@@ -40,9 +50,12 @@ def proponer(ej: int, concepto: str, debe: str, haber: str, importe: float, nota
         raise ValueError("Elegí un rubro o línea del estado para el debe y otro para el haber")
     if not importe or importe <= 0:
         raise ValueError("El importe tiene que ser positivo (en moneda de cierre)")
+    if base not in ("todas", "libros", "reexpresado"):
+        raise ValueError("La base del ajuste es «todas», «libros» o «reexpresado»")
     with _con() as c:
-        cur = c.execute("INSERT INTO ajustes(ej,concepto,debe,haber,importe,estado,nota,creado,creado_por) VALUES(?,?,?,?,?,?,?,?,?)",
-                        (ej, concepto.strip(), debe, haber, float(importe), "propuesto", nota or "", dt.datetime.now().isoformat(timespec="seconds"), quien))
+        cur = c.execute("INSERT INTO ajustes(ej,concepto,debe,haber,importe,estado,nota,creado,creado_por,base,origen) VALUES(?,?,?,?,?,?,?,?,?,?,?)",
+                        (ej, concepto.strip(), debe, haber, float(importe), "propuesto", nota or "", dt.datetime.now().isoformat(timespec="seconds"), quien,
+                         base, origen or ""))
         i = cur.lastrowid
     N.historial(quien, "cierre", "ajuste propuesto", f"EJ{ej} #{i}: {concepto} · {debe} / {haber} · {importe:,.0f}")
     return {"id": i}
