@@ -1,6 +1,6 @@
 # DESAB · Gestión integral — guía de accesos para la Dirección
 
-Para Andrés. Preparada por JPR Consulting · Juan Pablo Rossi. Versión 1.5.0 (31/10/2026).
+Para Andrés. Preparada por JPR Consulting · Juan Pablo Rossi. Versión 1.6.0 (01/11/2026).
 
 Esta guía sirve para decidir **quién entra a qué**. Explica qué muestra cada parte de la plataforma, qué riesgo tiene darla
 y qué perfil conviene a cada puesto. Va acompañada de la planilla `accesos_desab.xlsx`: tiene las 119 personas del

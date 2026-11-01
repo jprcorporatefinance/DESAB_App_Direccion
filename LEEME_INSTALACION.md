@@ -1,6 +1,6 @@
 # DESAB · Gestión integral — instalación, usuarios y versiones
 
-Guía para Sistemas de Desab. Preparada por JPR Consulting · Juan Pablo Rossi. Versión 1.5.0 (31/10/2026).
+Guía para Sistemas de Desab. Preparada por JPR Consulting · Juan Pablo Rossi. Versión 1.6.0 (01/11/2026).
 
 La plataforma reúne en una sola dirección web:
 
@@ -33,7 +33,7 @@ de esta guía que lo explica.
 | 3 | Sistemas | Usuario de MySQL de sólo lectura (`scripts/crear_usuario_mysql.sql`) | 1 |
 | 4 | Sistemas / dominio | Registro DNS tipo A (por ejemplo `gestion.desab.com.ar` o `desab.jprconsulting.io`) → Elastic IP | 8.2 |
 | 5 | Sistemas | Instalar Docker: `curl -fsSL https://get.docker.com \| sh` | 8.1 |
-| 6 | Sistemas | Copiar y descomprimir `desab-gestion-1.5.0.zip` en `/opt/desab` y el zip de la consultoría en `entregables` | 2 |
+| 6 | Sistemas | Copiar y descomprimir `desab-gestion-1.6.0.zip` en `/opt/desab` y el zip de la consultoría en `entregables` | 2 |
 | 7 | Sistemas | `./instalar.sh` (crea `.env`), completar `.env` con la base, el administrador y el bloque del link público | 2 y 8.3 |
 | 8 | Sistemas | `./instalar.sh` otra vez: arranca, saca el certificado HTTPS y hace la primera lectura del ERP (10 a 20 min) | 2 |
 | 9 | Sistemas | Probar: `curl -I https://<dominio>/entrar` da 200 y `/api/plataforma` da 401 | 8.4 |
@@ -55,7 +55,7 @@ Después: respaldo diario (punto 10) y actualización de versiones (punto 9).
 
 ```bash
 # en el servidor, por ejemplo en /opt/desab
-unzip desab-gestion-1.5.0.zip && mv desab-gestion /opt/desab && cd /opt/desab
+unzip desab-gestion-1.6.0.zip && mv desab-gestion /opt/desab && cd /opt/desab
 ./instalar.sh            # la primera vez crea .env y lo abre para completar
 ./instalar.sh            # con .env completo: arranca y hace la primera lectura del ERP (10 a 20 minutos)
 unzip -o desab-consultoria-AAAAMMDD.zip -d entregables     # los entregables de la consultoría (zip aparte)

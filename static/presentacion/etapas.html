@@ -261,10 +261,24 @@ input[type=range]{width:100%;accent-color:var(--bosque)}
 <section class="sl" data-id="herramienta" data-e="0" data-t="La herramienta"
   data-app='[["Abrir la plataforma","direccion"]]'
   data-notas="Cada etapa dejó módulos en la app. No es un informe que se archiva: se actualiza desde el ERP.|Tocar dos o tres módulos para mostrar que la app está viva; volver con el botón «Volver a la presentación».">
-  <div class="eb"><span class="n">La herramienta</span><span>DESAB · Gestión integral 1.4 · lee el ERP en sólo lectura</span></div>
+  <div class="eb"><span class="n">La herramienta</span><span>DESAB · Gestión integral 1.5 · lee el ERP en sólo lectura</span></div>
   <h2>Cada pregunta dejó pantallas en la plataforma, y todas leen el mismo ERP</h2>
   <div class="g4 mt" id="mods"></div>
   <div class="nota mt2">Una sola fuente: la réplica del ERP, leída en sólo lectura. Lo que la gente carga (presupuestos, ajustes de caja, metas) queda en la plataforma con autor y fecha. Tocá cualquier pantalla: abre la app y el botón «Volver a la presentación» trae de vuelta a esta lámina.</div>
+</section>
+
+<section class="sl" data-id="entregables" data-e="0" data-t="Qué se entrega"
+  data-app='[["Entregables por etapa","consultoria"],["Abrir la plataforma","direccion"]]'
+  data-notas="Cuatro piezas, una sola historia: el documento para leer con calma, la herramienta para usar todos los meses, esta presentación para decidir y un archivo por cada tarea.|Decir qué se usa para qué: el Directorio decide con la presentación, el equipo trabaja con la plataforma, y la memoria queda como respaldo con la fórmula y la interpretación de cada número.|Mostrar en la app Entregables por etapa: las cincuenta tareas, con su informe y su estado.|Las cifras de las cuatro piezas son las mismas: se leen de la misma fuente, el ERP.">
+  <div class="eb"><span class="n">El trabajo completo</span><span>Cuatro piezas que cuentan la misma historia con distinto detalle</span></div>
+  <h2>Un documento, una herramienta, una presentación y un archivo por tarea</h2>
+  <div class="g4 mt">
+    <div class="card kpi"><div class="eb">Memoria razonada</div><div class="v">222 págs.</div><div class="l">Once capítulos, con la fórmula y la interpretación económica de cada número. Es el respaldo de todo lo que se dice hoy.</div></div>
+    <div class="card kpi"><div class="eb">Plataforma DESAB</div><div class="v">1.5</div><div class="l">Gestión integral: lee el ERP en sólo lectura y convierte cada análisis en presupuesto, caja y control mensual.</div></div>
+    <div class="card kpi"><div class="eb">Esta presentación</div><div class="v">37 láminas</div><div class="l">Cuatro etapas, en el orden en que se trabajó. Cada lámina abre su pantalla en la plataforma y vuelve.</div></div>
+    <div class="card kpi"><div class="eb">Entregables</div><div class="v">50 tareas</div><div class="l">Un informe por tarea, en cuatro etapas y trece semanas. Cada uno con su estado y su reunión de cierre.</div></div>
+  </div>
+  <div class="nota mt2">El cronograma de trece semanas está en la lámina 2. Si hay una diferencia entre una cifra de la memoria y una de la plataforma, vale la de la plataforma (se actualiza con el ERP) y la memoria la explica: por ejemplo, la memoria trata el crédito de proveedores sin costo explícito y la plataforma lo trata como deuda a tasa de mercado.</div>
 </section>
 
 <!-- ======================================================= ETAPA 1 -->
@@ -577,6 +591,26 @@ input[type=range]{width:100%;accent-color:var(--bosque)}
   </div>
 </section>
 
+<section class="sl" data-id="granos" data-e="4" data-t="Granos: servicio y escala"
+  data-app='[["Granos: cobertura y rentabilidad","informe-granos"],["Coberturas","granos/coberturas"],["Canje y cosecha","granos/canje"]]'
+  data-notas="Una conclusión que va contra una idea muy instalada: en Granos no hay un arbitraje de carry que dé más que el costo del capital.|Los números: el carry cubierto de 2020 a 2026 sólo fue positivo el 2,7 % de los días con la valla de la mesa, y los modelos (incluida una red neuronal) no le ganaron a la regla simple de trabar hoy.|Lo que sí funciona: originar con cobertura, cobrar el servicio y llegar a escala. Con las palancas y una estructura 25 % más chica, el EVA de Granos queda en −0,45 M con las 177 mil toneladas de hoy; con 260 mil toneladas llega a cero y con 300 mil rinde 15,9 %.|No sumar el recargo del canje a Granos: ese recargo paga el capital de los deudores.|Decir con honestidad qué falta: las ofertas diarias de los exportadores y los bienes de uso de Granos.">
+  <div class="eb"><span class="n">4.7</span><span>Granos · conclusión del 1/11 · fundamentada con la bibliografía de la consultoría</span></div>
+  <h2>Granos no es un arbitraje de carry: es un servicio que necesita escala</h2>
+  <div class="g64 mt">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px;align-content:start">
+      <div class="card kpi"><div class="eb">Peso en la venta · EJ26</div><div class="v">29,7 %</div><div class="l">Es casi un tercio de la venta, pero con EVA de −1,24 M y estructura atribuida de 1,96 M.</div></div>
+      <div class="card kpi"><div class="eb">Carry cubierto que paga</div><div class="v">2,7 %</div><div class="l">De los días entre 2020 y 2026, con la valla de la mesa cubierta (8,3 %). Con el WACC, 0,3 %. La curva estuvo invertida el 56 % de los días.</div></div>
+      <div class="card kpi"><div class="eb">Modelos contra «trabar hoy»</div><div class="v">5,60</div><div class="l">Error (RMSE, USD/t) de trabar hoy contra 6,6 a 6,95 de la red neuronal, el boosting y la regresión, fuera de muestra en 2025-26.</div></div>
+      <div class="card kpi"><div class="eb">Escala para crear valor</div><div class="v">260 mil t</div><div class="l">ROIC de 9,6 % y EVA de +0,03 M con las palancas; con 300 mil t rinde 15,9 %. Hoy son 177 mil t.</div></div>
+    </div>
+    <div style="display:grid;gap:14px;align-content:start">
+      <div class="card" style="border-top-color:var(--bronce)"><div class="eb" style="margin-bottom:6px">Qué sí</div><p><b>Originación cubierta</b>, cobro del <b>servicio</b> (comisión, almacenaje, financiación) y <b>escala</b>: es un negocio de volumen contra costo fijo.</p></div>
+      <div class="card"><div class="eb" style="margin-bottom:6px">Qué no</div><p>No vender «arbitraje de carry» ni redes que pronostiquen spreads: ni la mejor previsión posible agrega más de 0,13 USD/t sobre trabar hoy.</p></div>
+      <div class="nota">Sin sumar a Granos el recargo del canje: ese recargo remunera el capital de los deudores, no a la mesa.</div>
+    </div>
+  </div>
+</section>
+
 <section class="sl" data-id="valor" data-e="4" data-t="Cuánto vale el plan"
   data-app='[["Valor por CFROI","valuacion-cfroi"],["Valor presente ajustado","valuacion-apv"]]'
   data-notas="En valor, el plan lleva el patrimonio de 4,97 a 28,78 M en el escenario central.|Separar los tres tipos: mejora que se repite, caja que se libera una vez y una opción que paga sólo si las ventas caen.|Pasar a Esperado y a Piso: 13,8 y 6,9 M. Así se presenta sin prometer de más.">
@@ -609,9 +643,27 @@ input[type=range]{width:100%;accent-color:var(--bosque)}
   </div>
 </section>
 
+<section class="sl" data-id="automatizacion" data-e="4" data-t="Automatizar el cierre"
+  data-app='[["Personal y automatización","informe-personal"],["Mellizo digital","agentes"],["Cierre del mes","reporting"]]'
+  data-notas="Es la palanca de estructura con respaldo de horas medidas: el informe de personal midió qué hace cada área con las operaciones del ERP.|Hoy se dedican 24.055 horas al año; automatizar el registro, el cierre y el reporting libera 11.400 brutas y 10.135 netas, con un 10 % de control. Son unos seis puestos que se reasignan según el organigrama.|Ser claros con lo medido y lo supuesto: 10.485 horas son medidas y 915 son tareas del cierre que todavía no se cronometraron (ajuste por inflación, ganancias, centros de costo). Se miden en noviembre.|La palanca propuesta es de 247.800 USD y vale +0,12 M de EVA por año, la mitad en 2027. No se suma a la palanca de costeo por actividad de la versión 5 para no contar dos veces.">
+  <div class="eb"><span class="n">4.13</span><span>Automatización de registraciones, cierre y reporting</span></div>
+  <h2>Automatizar el cierre libera unos seis puestos y vale 0,12 M de EVA por año</h2>
+  <div class="g4 mt">
+    <div class="card kpi"><div class="eb">Horas al año hoy</div><div class="v">24.055</div><div class="l">Registración, cierre y reporting, medidas con las operaciones del ERP por área y proceso.</div></div>
+    <div class="card kpi"><div class="eb">Se liberan, netas</div><div class="v">10.135 h</div><div class="l">Son 11.400 brutas menos 10 % de control: unos seis puestos que se reasignan por organigrama.</div></div>
+    <div class="card kpi"><div class="eb">Palanca propuesta</div><div class="v">247.800 USD</div><div class="l">Centralizar el back office (237.300), cubrir la vacante de impuestos (33.900) y restar herramientas (−23.400).</div></div>
+    <div class="card kpi"><div class="eb">Efecto en el EVA</div><div class="v" style="color:var(--bosque)">+0,12 M</div><div class="l">Por año, la mitad en el ejercicio 2027. No se suma a la palanca de costeo por actividad: sería contarla dos veces.</div></div>
+  </div>
+  <div class="g3 mt2">
+    <div class="nota"><b>Medido:</b> 10.485 horas salen del informe de personal del 24/10.</div>
+    <div class="nota"><b>Supuesto a cronometrar en noviembre:</b> 915 horas de tareas del cierre (inflación, ganancias, centros de costo).</div>
+    <div class="nota"><b>Quién decide:</b> la Dirección, con el CFO. El agente de cada puesto prepara los datos; decide la persona.</div>
+  </div>
+</section>
+
 <section class="sl" data-id="presupuesto" data-e="4" data-t="Todo termina en el presupuesto"
   data-app='[["Resumen del presupuesto","presupuesto","5"],["Supuestos","presupuesto/supuestos","5"],["Resultados por partida","presupuesto/pyg","5"]]'
-  data-notas="Esta es la lámina central de la exposición: cada causa se convirtió en un supuesto del presupuesto 2027.|Recorrer las cuatro filas de izquierda a derecha: causa, palanca, supuesto, objetivo.|Abrir la app en Supuestos (versión 5) y mostrar cada uno; después el resumen: EVA 3,11 M y 18 de 18 objetivos.">
+  data-notas="Esta es la lámina central de la exposición: cada causa se convirtió en un supuesto del presupuesto 2027.|Recorrer las cuatro filas de izquierda a derecha: causa, palanca, supuesto, objetivo.|Abrir la app en Supuestos (versión 5) y mostrar cada uno; después el resumen, con la medición oficial de EVA (la de Rentabilidad): la versión 5 queda en −0,28 M con 15 de 18 objetivos. La versión 6, en borrador, suma la automatización del cierre y más días de cobro: llega a +0,04 M, por encima de la meta de +0,035 M, con 16 de 18 objetivos.">
   <div class="eb"><span class="n">4.7 · 4.9</span><span>Del diagnóstico al presupuesto EJ27 · versión 5</span></div>
   <h2>Todo el trabajo termina en el presupuesto: cada causa es un supuesto con dueño</h2>
   <table class="tb mt" id="pp-t"></table>
