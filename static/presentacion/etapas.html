@@ -302,7 +302,7 @@ input[type=range]{width:100%;accent-color:var(--bosque)}
       <div class="chart" id="hist"></div>
     </div>
     <div style="display:grid;gap:14px;align-content:start">
-      <div class="card kpi"><div class="eb">Ventas</div><div class="v" id="k-ventas">75 → 140 M</div><div class="l">EJ11 a EJ26, en dólares. Pico de 154 M en EJ22.</div></div>
+      <div class="card kpi"><div class="eb">Ventas</div><div class="v" id="k-ventas">75 → 137 M</div><div class="l">EJ11 a EJ26, venta neta en dólares. Pico de 153 M en EJ22.</div></div>
       <div class="card kpi"><div class="eb">Años con EVA positivo</div><div class="v neg" id="k-evapos">1 de 16</div><div class="l">Sólo EJ16 cubrió el costo de todo el capital.</div></div>
       <div class="card kpi"><div class="eb">EJ26 · rinde contra cuesta</div><div class="v"><span class="neg" id="k-roic">3,9 %</span> <span class="mut" style="font-size:24px">contra</span> <span id="k-wacc">17,1 %</span></div><div class="l">ROIC sobre el capital empleado contra el WACC del ejercicio.</div></div>
     </div>
@@ -423,7 +423,7 @@ input[type=range]{width:100%;accent-color:var(--bosque)}
 
 <section class="sl" data-id="estructura" data-e="2" data-t="Margen contra estructura"
   data-app='[["Punto de equilibrio","punto-equilibrio"],["Equilibrio financiero","equilibrio"],["Personal y automatización","informe-personal"]]'
-  data-notas="Los tres márgenes juntos apenas pagan la estructura: +0,5 M antes del crédito de proveedores.|La estructura sube con las ventas (0,95) pero casi no baja cuando caen (0,07): trinquete.|Puntos de equilibrio: la venta de EJ26 (140,4) está apenas arriba de los tres.">
+  data-notas="Los tres márgenes juntos apenas pagan la estructura: +0,5 M antes del crédito de proveedores.|La estructura sube con las ventas (0,95) pero casi no baja cuando caen (0,07): trinquete.|Puntos de equilibrio: la venta de EJ26 (136,7) está apenas arriba de los tres. Están llevados a la venta contable: el módulo mide 142,0 porque suma servicios y ajustes de precio de granos.">
   <div class="eb"><span class="n">2.4 · 2.6</span><span>Riesgo estructural y diagnóstico organizacional</span></div>
   <h2>El margen apenas paga la estructura, y la estructura no baja</h2>
   <div class="g2 mt">
@@ -782,7 +782,10 @@ input[type=range]{width:100%;accent-color:var(--bosque)}
   }
 
   // ---------------------------------------------------------------- datos (verificados el 31/10; las láminas con «en vivo» se refrescan desde la app)
-  const H = [{"ej":2011,"v":75.0,"roic":null,"rep":null,"norep":null,"wacc":null,"eva":-1.12},{"ej":2012,"v":74.7,"roic":null,"rep":null,"norep":null,"wacc":null,"eva":-1.02},{"ej":2013,"v":80.0,"roic":11.4,"rep":-3.3,"norep":14.7,"wacc":21.5,"eva":-0.43},{"ej":2014,"v":87.0,"roic":6.0,"rep":3.4,"norep":2.6,"wacc":19.2,"eva":-1.28},{"ej":2015,"v":85.8,"roic":4.3,"rep":0.9,"norep":3.3,"wacc":16.5,"eva":-2.36},{"ej":2016,"v":91.3,"roic":26.8,"rep":9.3,"norep":17.5,"wacc":15.2,"eva":3.12},{"ej":2017,"v":84.6,"roic":0.9,"rep":4.6,"norep":-3.6,"wacc":13.8,"eva":-2.06},{"ej":2018,"v":90.7,"roic":8.7,"rep":12.7,"norep":-4.0,"wacc":13.4,"eva":-0.43},{"ej":2019,"v":94.8,"roic":6.9,"rep":0.6,"norep":6.3,"wacc":18.2,"eva":-2.28},{"ej":2020,"v":128.2,"roic":9.7,"rep":-4.7,"norep":14.4,"wacc":35.6,"eva":-3.91},{"ej":2021,"v":120.4,"roic":11.4,"rep":-7.0,"norep":18.4,"wacc":26.0,"eva":-1.55},{"ej":2022,"v":154.4,"roic":13.9,"rep":3.6,"norep":10.3,"wacc":28.5,"eva":-1.93},{"ej":2023,"v":133.5,"roic":11.0,"rep":8.9,"norep":2.1,"wacc":36.8,"eva":-4.85},{"ej":2024,"v":122.2,"roic":19.9,"rep":1.3,"norep":18.6,"wacc":31.6,"eva":-0.83},{"ej":2025,"v":127.4,"roic":6.0,"rep":5.4,"norep":0.6,"wacc":20.3,"eva":-6.0},{"ej":2026,"v":140.4,"roic":3.9,"rep":4.0,"norep":-0.1,"wacc":17.1,"eva":-5.63}];
+  // venta neta contable (cuentas 4.1.01.01–03 y 4.1.02.01), la misma del reporte de Estados; la serie de rentabilidad
+  // suma además 4.1.02.02 (bonificaciones y ajustes de precio de granos, 3,4 M en EJ26), que Estados trata como otros ingresos
+  const VC = {2011:74.8,2012:74.7,2013:79.7,2014:85.4,2015:85.2,2016:87.6,2017:84.0,2018:88.9,2019:92.4,2020:124.4,2021:118.8,2022:152.7,2023:131.5,2024:122.3,2025:124.6,2026:136.7};
+  const H = [{"ej":2011,"v":74.8,"roic":null,"rep":null,"norep":null,"wacc":null,"eva":-1.12},{"ej":2012,"v":74.7,"roic":null,"rep":null,"norep":null,"wacc":null,"eva":-1.02},{"ej":2013,"v":79.7,"roic":11.4,"rep":-3.3,"norep":14.7,"wacc":21.5,"eva":-0.43},{"ej":2014,"v":85.4,"roic":6.0,"rep":3.4,"norep":2.6,"wacc":19.2,"eva":-1.28},{"ej":2015,"v":85.2,"roic":4.3,"rep":0.9,"norep":3.3,"wacc":16.5,"eva":-2.36},{"ej":2016,"v":87.6,"roic":26.8,"rep":9.3,"norep":17.5,"wacc":15.2,"eva":3.12},{"ej":2017,"v":84.0,"roic":0.9,"rep":4.6,"norep":-3.6,"wacc":13.8,"eva":-2.06},{"ej":2018,"v":88.9,"roic":8.7,"rep":12.7,"norep":-4.0,"wacc":13.4,"eva":-0.43},{"ej":2019,"v":92.4,"roic":6.9,"rep":0.6,"norep":6.3,"wacc":18.2,"eva":-2.28},{"ej":2020,"v":124.4,"roic":9.7,"rep":-4.7,"norep":14.4,"wacc":35.6,"eva":-3.91},{"ej":2021,"v":118.8,"roic":11.4,"rep":-7.0,"norep":18.4,"wacc":26.0,"eva":-1.55},{"ej":2022,"v":152.7,"roic":13.9,"rep":3.6,"norep":10.3,"wacc":28.5,"eva":-1.93},{"ej":2023,"v":131.5,"roic":11.0,"rep":8.9,"norep":2.1,"wacc":36.8,"eva":-4.85},{"ej":2024,"v":122.3,"roic":19.9,"rep":1.3,"norep":18.6,"wacc":31.6,"eva":-0.83},{"ej":2025,"v":124.6,"roic":6.0,"rep":5.4,"norep":0.6,"wacc":20.3,"eva":-6.0},{"ej":2026,"v":136.7,"roic":3.9,"rep":4.0,"norep":-0.1,"wacc":17.1,"eva":-5.63}];
   let CZ = [
     { id: "margen", titulo: "El margen no paga la estructura", tesis: "Los tres márgenes suman 17,7 M y la estructura cuesta 17,2 M: antes del crédito de proveedores el negocio queda en +0,5 M." },
     { id: "capital", titulo: "Demasiado capital, y el plazo no se cobra", tesis: "Deudores por 40,5 M (105 días de venta) e inventario por 17,4 M: al 17,1 % ese capital cuesta 10,2 M por año. En la venta a cosecha y canje se cobró 5,2 M de recargo cuando correspondían 13,1 M." },
@@ -1003,10 +1006,10 @@ input[type=range]{width:100%;accent-color:var(--bosque)}
   // estructura
   DIBUJO.estructura = function () {
     hbarras($("#pe"), [
-      { l: "Equilibrio económico", v: 125.2, c: css("--bosqueL"), tip: { t: "Punto de equilibrio económico", v: "125,2 M USD", c: "Venta en la que el EBIT es cero.", f: "estructura ÷ margen de contribución %" } },
-      { l: "Equilibrio de caja", v: 133.5, c: css("--bosqueM"), tip: { t: "Punto de equilibrio de caja", v: "133,5 M USD", c: "Venta que cubre la estructura y lo que se paga en efectivo." } },
-      { l: "Equilibrio financiero", v: 135.4, c: css("--bosque"), tip: { t: "Punto de equilibrio financiero", v: "135,4 M USD", c: "Venta que cubre además los intereses." } },
-      { l: "Venta EJ26", v: 140.4, c: css("--bronce"), tip: { t: "Venta EJ26", v: "140,4 M USD", c: "Apenas 3,7 % por encima del equilibrio financiero.", l: "Una caída de 4 % de la venta lleva a pérdida." } }], { lo: 100, max: 145, L: 200, d: 1, u: " M", W: 640, fila: 64, refs: [{ v: 100, t: "eje desde 100" }] });
+      { l: "Equilibrio económico", v: 120.5, c: css("--bosqueL"), tip: { t: "Punto de equilibrio económico", v: "120,5 M USD", c: "Venta en la que el EBIT es cero.", f: "estructura ÷ margen de contribución %" } },
+      { l: "Equilibrio de caja", v: 128.5, c: css("--bosqueM"), tip: { t: "Punto de equilibrio de caja", v: "128,5 M USD", c: "Venta que cubre la estructura y lo que se paga en efectivo." } },
+      { l: "Equilibrio financiero", v: 130.3, c: css("--bosque"), tip: { t: "Punto de equilibrio financiero", v: "130,3 M USD", c: "Venta que cubre además los intereses.", s: "Módulo de equilibrio: 135,4 sobre su venta de 142,0, que suma servicios y ajustes de granos; aquí, en la misma proporción sobre la venta contable." } },
+      { l: "Venta EJ26", v: 136.7, c: css("--bronce"), tip: { t: "Venta neta EJ26", v: "136,7 M USD", c: "Apenas 4,9 % por encima del equilibrio financiero.", l: "Una caída de 4,7 % de la venta lleva a pérdida.", s: "Venta neta contable, la misma del reporte de Estados." } }], { lo: 100, max: 142, L: 200, d: 1, u: " M", W: 640, fila: 64, refs: [{ v: 100, t: "eje desde 100" }] });
     hbarras($("#tri"), [{ l: "Cuando suben las ventas", v: 0.95, c: css("--bosqueM"), tip: { t: "Elasticidad al alza", v: "0,95", c: "Por cada 1 % que suben las ventas, la estructura sube 0,95 %.", f: "Δ % estructura ÷ Δ % ventas" } }, { l: "Cuando bajan", v: 0.07, c: css("--rojo"), tip: { t: "Elasticidad a la baja", v: "0,07", c: "Cuando las ventas caen, la estructura casi no baja.", l: "Trinquete: sube y se queda." } }], { max: 1.1, d: 2, L: 200, fila: 50, W: 640 });
   };
 
@@ -1136,7 +1139,7 @@ input[type=range]{width:100%;accent-color:var(--bosque)}
   const vivo = (id, txt) => { const e = $("#" + id); if (e) { e.textContent = txt; e.classList.add("ok"); } };
   const redibujar = id => { if (SL[i] && SL[i].dataset.id === id) DIBUJO[id](); };
   J("/api/rentabilidad/serie").then(d => { if (!d.filas || !d.filas.length) return; const m = x => x == null ? null : Math.round(x * 1000) / 10;
-    d.filas.forEach(r => { const h = H.find(x => x.ej === r.ej); const o = { ej: r.ej, v: Math.round(r.ventas * 10) / 10, roic: m(r.roic), rep: m(r.roic_rep), norep: m(r.roic_norep), wacc: m(r.wacc), eva: Math.round(r.eva * 100) / 100 }; if (h) Object.assign(h, o); else H.push(o); });
+    d.filas.forEach(r => { const h = H.find(x => x.ej === r.ej); const o = { ej: r.ej, v: VC[r.ej] ?? Math.round(r.ventas * 10) / 10, roic: m(r.roic), rep: m(r.roic_rep), norep: m(r.roic_norep), wacc: m(r.wacc), eva: Math.round(r.eva * 100) / 100 }; if (h) Object.assign(h, o); else H.push(o); });
     vivo("vivo-hist", "en vivo desde la app"); redibujar("historia"); redibujar("macro"); }).catch(() => { });
   J("/api/causas/arbol").then(d => { if (d.causas) CZ = d.causas.map(c => ({ id: c.id, titulo: c.titulo, tesis: c.tesis }));
     if (d.cascada) CASC = d.cascada.slice(0, -1).map(c => ({ n: c.n.replace(": cobrar el plazo que se da", "").replace("Convertir o cerrar General Villegas, Teodelina y Marcos Juárez", "Convertir o cerrar tres plazas").replace("Centralizar el back office de las sucursales", "Centralizar el back office"), v: Math.round(c.v * 100) / 100, total: !!c.total, nota: c.nota }));
