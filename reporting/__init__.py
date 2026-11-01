@@ -239,9 +239,12 @@ def sucursales(mes: str, vid=None) -> dict:
 def gestion(mes: str, vid=None) -> dict:
     X = PS.real(); E = X["er"]; B = X["balance"]; df = X["resultados"]
     meses13 = [_mes_ant(mes, i) for i in range(12, -1, -1)]
-    w, t = C.WACC, C.TASA_IMPUESTO
+    import motor
+    PO = motor.oficial()                 # medición oficial de EVA (la de Rentabilidad y del presupuesto)
+    w, t = PO["w"], C.TASA_IMPUESTO
     ind = {k: [] for k in ("dias_cobro", "dias_inventario", "dias_proveedores", "ciclo", "margen_pct", "estructura_venta", "ebit_12m", "roic_12m",
-                           "eva_12m", "liq_acida", "pct_proveedores", "apalancamiento", "deuda_neta", "patrimonio")}
+                           "eva_12m", "costo_capital_12m", "liq_acida", "pct_proveedores", "apalancamiento", "deuda_neta", "patrimonio")}
+    icli = df[(df.linea == "Resultados financieros") & df.cuenta.astype(str).str.startswith(("4.1.01.04", "4.1.01.10", "4.1.05.03"))].groupby("ym").usd.sum()
     ci = -df[(df.linea == "Costo de ventas") & (df.entidad != "Granos")].groupby("ym").usd.sum()
     ct = -df[df.linea == "Costo de ventas"].groupby("ym").usd.sum()
     for m in meses13:
@@ -260,7 +263,13 @@ def gestion(mes: str, vid=None) -> dict:
         ind["ciclo"].append(dc + (di or 0) - (dp or 0))
         ind["margen_pct"].append(float(E["Margen bruto"].reindex(u12).sum()) / v12)
         ind["estructura_venta"].append(-float(E["Estructura total"].reindex(u12).sum()) / v12)
-        ind["ebit_12m"].append(ebit); ind["roic_12m"].append(ebit * (1 - t) / cap if cap > 0 else None); ind["eva_12m"].append(ebit * (1 - t) - w * cap)
+        # el crédito de proveedores con costo es financiación: entra al capital, su interés sale del costo y su menor tasa es un subsidio
+        dprov = PO["phi"] * float(B["Deudas comerciales"].reindex(u12).mean())
+        nop = (ebit + float(icli.reindex(u12).fillna(0).sum()) + PO["ip"] * dprov) * (1 - t)
+        capo = cap + dprov
+        cargo = w * capo - (PO["kd"] - PO["ip"]) * (1 - t) * dprov
+        ind["ebit_12m"].append(ebit); ind["roic_12m"].append(nop / capo if capo > 0 else None); ind["eva_12m"].append(nop - cargo)
+        ind["costo_capital_12m"].append(cargo / capo if capo > 0 else None)
         ind["liq_acida"].append((b["Disponibilidades"] + b["Créditos por ventas"]) / (b["Deudas comerciales"] + b["Deudas financieras"]))
         ind["pct_proveedores"].append(b["Deudas comerciales"] / (b["Deudas comerciales"] + b["Deudas financieras"] + b["Patrimonio neto"]))
         ind["apalancamiento"].append((b["Deudas comerciales"] + b["Deudas financieras"]) / b["Patrimonio neto"])
@@ -268,8 +277,8 @@ def gestion(mes: str, vid=None) -> dict:
     meta = {"dias_cobro": ("Días de cobro", "d", None, "menor es mejor"), "dias_inventario": ("Días de inventario", "d", None, "menor es mejor"),
             "dias_proveedores": ("Días de proveedores", "d", None, "mayor libera caja"), "ciclo": ("Ciclo de conversión de caja (días)", "d", None, "menor es mejor"),
             "margen_pct": ("Margen bruto (12 meses)", "%", None, ""), "estructura_venta": ("Estructura / venta (12 meses)", "%", 0.11, "tope 11 %"),
-            "ebit_12m": ("EBIT de 12 meses", "M", None, ""), "roic_12m": ("ROIC de 12 meses", "%", C.WACC, "tiene que superar el WACC"),
-            "eva_12m": ("EVA de 12 meses", "M", 0, "positivo crea valor"), "liq_acida": ("Liquidez ácida", "x", 0.8, "mínimo 0,80"),
+            "ebit_12m": ("EBIT de 12 meses", "M", None, ""), "roic_12m": ("ROIC de 12 meses", "%", None, "tiene que superar el costo de capital neto"),
+            "eva_12m": ("EVA de 12 meses", "M", 0, "positivo crea valor"), "costo_capital_12m": ("Costo de capital neto (WACC − subsidio de proveedores)", "%", None, "la vara del ROIC"), "liq_acida": ("Liquidez ácida", "x", 0.8, "mínimo 0,80"),
             "pct_proveedores": ("Proveedores / financiamiento total", "%", 0.75, "máximo 75 %"), "apalancamiento": ("(Proveedores + bancos) / patrimonio", "x", 4.5, "máximo 4,5"),
             "deuda_neta": ("Deuda financiera neta de caja", "M", None, ""), "patrimonio": ("Patrimonio neto", "M", None, "")}
     return {"mes": mes, "meses": meses13, "indicadores": {k: {"titulo": meta[k][0], "unidad": meta[k][1], "limite": meta[k][2], "nota": meta[k][3],

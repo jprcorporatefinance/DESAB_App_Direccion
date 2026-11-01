@@ -93,14 +93,47 @@
         axisPointer: { lineStyle: { color: l2, width: 1 }, shadowStyle: { color: col("--surface-3"), opacity: .55 }, crossStyle: { color: l2 } },
         extraCssText: "box-shadow:0 12px 32px -8px rgba(16,24,40,.22),0 2px 6px rgba(16,24,40,.06);border-radius:10px;max-width:390px;white-space:normal" },
       legend: { bottom: 0, icon: "roundRect", itemWidth: 10, itemHeight: 10, itemGap: 18, inactiveColor: l2, textStyle: { color: t2, fontSize: 12 } },
-      xAxis: { axisLine: { lineStyle: { color: l2 } }, axisTick: { show: false }, axisLabel: { color: mu, fontSize: 11.5, margin: 10 }, splitLine: { show: false }, nameTextStyle: { color: t2 } },
+      // el eje de categorías se apoya en el cero: queda marcado y se ve qué está por debajo
+      xAxis: { axisLine: { onZero: true, lineStyle: { color: t2, width: 1.4 } }, axisTick: { show: false }, axisLabel: { color: mu, fontSize: 11.5, margin: 10, lineHeight: 14, formatter: ejCat }, splitLine: { show: false }, nameTextStyle: { color: t2 } },
       yAxis: { axisLine: { show: false }, axisTick: { show: false }, axisLabel: { color: mu, fontSize: 11.5, margin: 10 }, splitLine: { lineStyle: { color: ln, width: 1, type: "solid" } }, nameTextStyle: { color: t2 } },
     };
+  }
+  /* Ejercicios: «EJ26» se lee en el eje como «EJ26» y debajo la campaña «25/26» (julio a junio); en el tooltip, con los meses. */
+  function ejCat(v) {
+    const m = /^EJ(\d{2})(.*)$/.exec(String(v ?? ""));
+    if (!m) return v;
+    return `EJ${m[1]}${m[2]}\n${String((+m[1] + 99) % 100).padStart(2, "0")}/${m[1]}`;
+  }
+  function ejLargo(v) {
+    const m = /^EJ(\d{2})(.*)$/.exec(String(v ?? ""));
+    if (!m) return v;
+    const a = 2000 + +m[1];
+    return `EJ${m[1]}${m[2]} · julio ${a - 1} a junio ${a}`;
+  }
+  // pule cualquier opción antes de dibujarla (también los gráficos a medida de las vistas): etiquetas de ejercicio y el cero marcado
+  function pulir(o) {
+    const ejes = k => (Array.isArray(o[k]) ? o[k] : o[k] ? [o[k]] : []);
+    [...ejes("xAxis"), ...ejes("yAxis")].forEach(ax => {
+      if (ax.type === "category" && Array.isArray(ax.data) && ax.data.some(d => /^EJ\d{2}/.test(String(d && d.value != null ? d.value : d)))) {
+        ax.axisLabel = { ...(ax.axisLabel || {}), lineHeight: 14 };
+        if (!ax.axisLabel.formatter) ax.axisLabel.formatter = ejCat;
+      }
+      if (ax.type === "category") ax.axisLine = { show: true, onZero: true, ...(ax.axisLine || {}), lineStyle: { color: col("--text-2"), width: 1.4, ...((ax.axisLine || {}).lineStyle || {}) } };
+    });
+    (Array.isArray(o.series) ? o.series : []).forEach(s => {
+      if (s.type !== "line" || s.label || s.endLabel || !Array.isArray(s.data) || s.data.length > 16 || s.name === "_lo" || (s.lineStyle && s.lineStyle.opacity === 0)) return;
+      const nums = s.data.map(d => (d && typeof d === "object" ? d.value : d)).filter(v => typeof v === "number");
+      if (!nums.length) return;
+      const pct = nums.every(v => Math.abs(v) <= 3), c = (s.lineStyle && s.lineStyle.color) || (s.itemStyle && s.itemStyle.color) || col("--text-2");
+      s.label = { show: true, position: "top", distance: 6, fontSize: 10, color: c, backgroundColor: col("--surface"), padding: [1, 3], borderRadius: 3, formatter: q => { const v = Array.isArray(q.value) ? q.value[1] : q.value; return v == null || typeof v !== "number" ? "" : pct ? f.P(v, Math.abs(v) < 0.1 ? 1 : 0) : f.M(v, 1); } };
+      s.labelLayout = { moveOverlap: "shiftY" };
+    });
+    return o;
   }
   function montar(div, option) {
     if (!window.echarts) { div.innerHTML = '<div class="vacio">Falta echarts.min.js</div>'; return null; }
     const ch = echarts.getInstanceByDom(div) || echarts.init(div, null, { renderer: "canvas" });
-    ch.setOption(option, true); charts.add(ch);
+    ch.setOption(pulir(option), true); charts.add(ch);
     // si la tipografía todavía no terminó de cargar, se vuelve a pintar el texto con ella cuando llega (sólo estilo)
     if (document.fonts && document.fonts.status !== "loaded") document.fonts.ready.then(() => { try { if (!ch.isDisposed()) ch.setOption({ textStyle: { fontFamily: getComputedStyle(document.body).fontFamily } }); } catch (e) { } });
     if (!div._obs) { div._obs = new ResizeObserver(() => ch.resize()); div._obs.observe(div); }
@@ -131,7 +164,18 @@
     window.addEventListener("scroll", ocultar, true);
   })();
   const G = {};
-  G.montar = montar; G.base = base; G.merge = merge;   // para gráficos a medida en una vista
+  G.montar = montar; G.base = base; G.merge = merge; G.ejCat = ejCat; G.ejLargo = ejLargo;   // para gráficos a medida en una vista
+  // cifra corta sobre la barra o el punto: sin la unidad cuando el eje ya la dice (M), con % en porcentajes
+  const etqU = u => u === "%" ? (v => f.P(v, Math.abs(v) < 0.1 ? 1 : 0)) : u === "M" ? (v => f.M(v, Math.abs(v) < 1e7 ? 1 : 0)) : u === "K" ? (v => f.K(v)) : u === "d" ? (v => f.N(v)) : u === "x" ? (v => f.N(v, 1)) : (v => f.N(v, 1));
+  function etiquetaBarra(cfg, s, v) {
+    if (cfg.etiquetas === false || v == null || !isFinite(v) || v === 0) return {};
+    const et = etqU(cfg.unidad || "M"), n = cfg.cats.length * (cfg.apilado ? 1 : cfg.series.length);
+    if (cfg.apilado) return cfg.series.length > 1 && cfg.cats.length <= 6 ? { label: { show: true, position: "inside", formatter: () => et(v), fontSize: 10, color: "#fff" } } : {};
+    const vertical = !cfg.horizontal && n > 10;
+    return { label: { show: true, formatter: () => et(v), fontSize: 10, color: col("--text-2"), distance: 4,
+      position: cfg.horizontal ? (v < 0 ? "left" : "right") : (v < 0 ? "bottom" : "top"),
+      ...(vertical ? { rotate: 90, align: v < 0 ? "right" : "left", verticalAlign: "middle" } : {}) } };
+  }
   /* Cascada: pasos [{n, v, total?, partes?:[{n,v}], nota?}]. Total = barra desde 0; delta = sube (+) o baja (−) desde el acumulado.
      Tooltip: valor, acumulado y la composición del paso (sus partes ordenadas). */
   G.cascada = (div, pasos, op = {}) => {
@@ -151,12 +195,13 @@
         return h; } },
       xAxis: { type: "category", data: pasos.map(p => p.n), axisLabel: { interval: 0, rotate: pasos.length > 7 ? 30 : 0, fontSize: 11 } },
       yAxis: { type: "value", axisLabel: { formatter: eu }, ...(op.corte != null ? { max: op.corte * 1.12 } : {}) },
+      grid: { top: 30 },
       series: [{ type: "custom", data: d, encode: { x: 0, y: [1, 2] }, clip: true,
         renderItem: (params, a) => { const cte = op.corte ?? Infinity, i = a.value(0), lo = Math.min(a.value(1), cte), hi0 = a.value(2), hi = Math.min(hi0, cte), w = Math.min(46, a.size([1, 0])[0] * 0.62);
           const x = a.coord([i, 0])[0], y1 = a.coord([i, hi])[1], y0 = a.coord([i, lo])[1], it = d[params.dataIndex], p = it.p;
           const ch = [{ type: "rect", shape: { x: x - w / 2, y: y1, width: w, height: Math.max(1.5, y0 - y1), r: 4 }, style: { fill: it.color } }];
           if (hi0 > hi) ch.push({ type: "polyline", shape: { points: [[x - w / 2 - 3, y1 + 9], [x - w / 6, y1 + 4], [x + w / 6, y1 + 12], [x + w / 2 + 3, y1 + 7]] }, style: { stroke: col("--surface"), lineWidth: 4, fill: null } });
-          if (op.etiquetas !== false) ch.push({ type: "text", style: { text: op.etiqueta ? op.etiqueta(p) : (p.total ? "" : p.v >= 0 ? "+" : "−") + eu(p.total ? p.v : Math.abs(p.v)), x, y: (p.total ? p.v >= 0 : p.v >= 0) ? y1 - 4 : y0 + 4, align: "center", verticalAlign: (p.total ? p.v >= 0 : p.v >= 0) ? "bottom" : "top", fill: col("--text-2"), fontSize: 11 } });
+          if (op.etiquetas !== false) ch.push({ type: "text", style: { text: op.etiqueta ? op.etiqueta(p) : (p.total ? (p.v < 0 ? "−" : "") : p.v >= 0 ? "+" : "−") + eu(Math.abs(p.v)), x, y: (p.total ? p.v >= 0 : p.v >= 0) ? y1 - 4 : y0 + 4, align: "center", verticalAlign: (p.total ? p.v >= 0 : p.v >= 0) ? "bottom" : "top", fill: col("--text-2"), fontSize: 11 } });
           if (params.dataIndex + 1 < d.length) { const nx = a.coord([i + 1, 0])[0], ya = a.coord([i, p._acc])[1]; ch.push({ type: "line", shape: { x1: x + w / 2, y1: ya, x2: nx - w / 2, y2: ya }, style: { stroke: col("--line-2"), lineDash: [3, 3] } }); }
           return { type: "group", children: ch, cursor: op.alClic ? "pointer" : "default" }; } }],
     });
@@ -164,17 +209,27 @@
     if (chC) { chC.off("click"); if (op.alClic) chC.on("click", q => op.alClic(q.dataIndex, pasos[q.dataIndex])); }
     return chC;
   };
-  /* Barras: {cats, series:[{n, d, partes?:[[{n,v}]], color?}], apilado, horizontal, unidad, ref?:{n,d} (línea de referencia)} */
+  /* Barras: {cats, series:[{n, d, etiq?:[texto sobre cada barra], partes?:[[{n,v}]], color?}], apilado, horizontal, unidad, ref?:{n,d} (línea de referencia)} */
   G.barras = (div, cfg) => {
     const u = cfg.unidad || "M", fv = fmtU(u);
     const ser = cfg.series.map((s, i) => ({ name: s.n, type: "bar", stack: cfg.apilado ? "a" : undefined, barMaxWidth: 34, barGap: "12%", color: s.color || serie(s.slot ?? i),
-      data: s.d.map((v, j) => ({ value: v, itemStyle: { color: s.colores ? s.colores[j] : (s.color || serie(s.slot ?? i)), borderRadius: cfg.apilado ? 0 : (cfg.horizontal ? [0, 4, 4, 0] : [4, 4, 0, 0]) } })),
+      data: s.d.map((v, j) => ({ value: v, itemStyle: { color: s.colores ? s.colores[j] : (s.color || serie(s.slot ?? i)), borderRadius: cfg.apilado ? 0 : (cfg.horizontal ? [0, 4, 4, 0] : [4, 4, 0, 0]) },
+        ...(s.etiq && s.etiq[j] ? { label: { show: true, position: cfg.horizontal ? "right" : "top", formatter: s.etiq[j], fontSize: 10, color: col("--text-2"), ...(!cfg.horizontal && cfg.cats.length > 8 ? { rotate: 90, align: "left", verticalAlign: "middle", distance: 5 } : {}) } }
+          : etiquetaBarra(cfg, s, v)) })),
+      labelLayout: { hideOverlap: true },
       itemStyle: { borderColor: col("--surface"), borderWidth: cfg.apilado ? 1.5 : 0 }, emphasis: { focus: cfg.series.length > 1 ? "series" : "none" } }));
-    if (cfg.ref) ser.push({ name: cfg.ref.n, type: "line", data: cfg.ref.d, symbol: "circle", symbolSize: 7, lineStyle: { width: 2, type: "dashed", color: cfg.ref.color || col("--text-2") }, itemStyle: { color: cfg.ref.color || col("--text-2") } });
-    const ca = { type: "category", data: cfg.cats, axisLabel: { interval: 0, rotate: !cfg.horizontal && cfg.cats.length > 8 ? 35 : 0, fontSize: 11 } }, va = { type: "value", axisLabel: { formatter: ejeU(u) } };
+    if (cfg.ref) ser.push({ name: cfg.ref.n, type: "line", data: cfg.ref.d, symbol: "circle", symbolSize: 7, label: { show: false }, lineStyle: { width: 2, type: "dashed", color: cfg.ref.color || col("--text-2") }, itemStyle: { color: cfg.ref.color || col("--text-2") } });
+    if (cfg.apilado && cfg.etiquetas !== false && cfg.series.length > 1) {   // total de cada pila, arriba (o abajo si es negativo)
+      const tot = cfg.cats.map((_, j) => cfg.series.reduce((a, s) => a + (+s.d[j] || 0), 0)), et = etqU(u);
+      ser.push({ name: "_total", type: "scatter", data: tot.map((v, j) => ({ value: cfg.horizontal ? [v, j] : [j, v], label: { show: v != null && isFinite(v), formatter: () => et(v), position: cfg.horizontal ? (v < 0 ? "left" : "right") : (v < 0 ? "bottom" : "top"), distance: 4, fontSize: 10.5, fontWeight: 600, color: col("--text"),
+        ...(!cfg.horizontal && cfg.cats.length > 16 ? { rotate: 90, align: v < 0 ? "right" : "left", verticalAlign: "middle" } : {}) } })), symbolSize: 0, silent: true, tooltip: { show: false }, z: 5 });
+    }
+    const ejeEJ = !cfg.horizontal && cfg.cats.some(c => /^EJ\d{2}/.test(c));
+    const ca = { type: "category", data: cfg.cats, axisLabel: { interval: 0, rotate: !cfg.horizontal && cfg.cats.length > 8 && !ejeEJ ? 35 : 0, fontSize: 11 } }, va = { type: "value", axisLabel: { formatter: ejeU(u) } };
     const o = merge(base(), {
-      legend: { show: cfg.series.length + (cfg.ref ? 1 : 0) > 1 }, grid: { bottom: cfg.series.length > 1 || cfg.ref ? 34 : 8 },
-      tooltip: { trigger: "axis", axisPointer: { type: "shadow" }, formatter: ps => { const j = ps[0].dataIndex; let h = `<b>${esc(cfg.cats[j])}</b>`;
+      legend: { show: cfg.series.length + (cfg.ref ? 1 : 0) > 1, data: cfg.series.map(s => s.n).concat(cfg.ref ? [cfg.ref.n] : []) },
+      grid: { bottom: cfg.series.length > 1 || cfg.ref ? 34 : 8, top: cfg.series.some(q => q.etiq) || (!cfg.horizontal && cfg.cats.length > 10) ? 52 : 34, ...(cfg.horizontal ? { right: 56 } : {}) },
+      tooltip: { trigger: "axis", axisPointer: { type: "shadow" }, formatter: ps => { ps = ps.filter(p => p.seriesName !== "_total"); if (!ps.length) return ""; const j = ps[0].dataIndex; let h = `<b>${esc(ejLargo(cfg.cats[j]))}</b>`;
         // el total suma sólo las barras: la línea de referencia (p. ej. el WACC) es la vara, no un componente
         const pb = ps.filter(p => p.seriesType === "bar"), pr = ps.filter(p => p.seriesType !== "bar");
         let tot = 0; pb.forEach(p => { tot += +p.value || 0; h += filaTip(p.color, p.seriesName, fv(p.value)); });
@@ -199,18 +254,22 @@
       ser.push({ name: "_lo", type: "line", data: cfg.banda.lo, stack: "b", symbol: "none", lineStyle: { opacity: 0 }, tooltip: { show: false }, silent: true });
       ser.push({ name: cfg.banda.n || "Rango P10–P90", type: "line", data: cfg.banda.hi.map((h, i) => h - cfg.banda.lo[i]), stack: "b", symbol: "none", lineStyle: { opacity: 0 }, areaStyle: { color: col("--s1"), opacity: .14 }, silent: true });
     }
+    const etL = etqU(u), muchos = cfg.x.length > 16 || cfg.series.length > 4;
     cfg.series.forEach((s, i) => ser.push({ name: s.n, type: "line", data: s.d, smooth: false, symbol: "circle", symbolSize: s.d.length > 40 ? 0 : 7, showSymbol: s.d.length <= 40,
+      label: { show: cfg.etiquetas !== false && !muchos, position: "top", distance: 6, fontSize: 10, color: s.color || serie(s.slot ?? i), backgroundColor: col("--surface"), padding: [1, 3], borderRadius: 3, formatter: q => q.value == null ? "" : etL(q.value) },
+      endLabel: { show: cfg.etiquetas !== false && muchos, formatter: q => q.value == null ? "" : etL(q.value), fontSize: 10.5, fontWeight: 600, color: s.color || serie(s.slot ?? i), distance: 6 },
+      labelLayout: { moveOverlap: "shiftY" },
       lineStyle: { width: 2, type: s.punteada ? "dashed" : "solid", color: s.color || serie(s.slot ?? i), cap: "round", join: "round" }, itemStyle: { color: s.color || serie(s.slot ?? i), borderColor: col("--surface"), borderWidth: 1.5 },
       areaStyle: s.area ? { opacity: .10, color: s.color || serie(s.slot ?? i) } : undefined, connectNulls: false,
-      markLine: i === 0 && cfg.cero ? { silent: true, symbol: "none", lineStyle: { color: col("--muted"), type: "solid", width: 1 }, label: { show: false }, data: [{ yAxis: 0 }] } : undefined }));
+      markLine: i === 0 ? { silent: true, symbol: "none", lineStyle: { color: col("--text-2"), type: "solid", width: 1.4 }, label: { show: false }, data: [{ yAxis: 0 }] } : undefined }));
     if (cfg.hoy != null && ser.length) ser[ser.length - 1].markLine = { silent: true, symbol: "none", label: { formatter: cfg.hoyTxt || "hoy", color: col("--text-2") }, lineStyle: { color: col("--muted"), type: "dashed" }, data: [{ xAxis: cfg.hoy }] };
     if (cfg.limite) ser.push({ name: cfg.limite.n, type: "line", data: cfg.x.map(() => cfg.limite.v), symbol: "none", lineStyle: { width: 1.5, type: "dashed", color: col("--critical") }, itemStyle: { color: col("--critical") } });
     const o = merge(base(), {
-      legend: { show: cfg.series.length + (cfg.banda ? 1 : 0) + (cfg.limite ? 1 : 0) > 1, data: ser.filter(s => s.name !== "_lo").map(s => s.name) }, grid: { bottom: 34 },
-      tooltip: { trigger: "axis", formatter: ps => { const j = ps[0].dataIndex; let h = `<b>${esc(cfg.xTip ? cfg.xTip(cfg.x[j]) : cfg.x[j])}</b>`;
+      legend: { show: cfg.series.length + (cfg.banda ? 1 : 0) + (cfg.limite ? 1 : 0) > 1, data: ser.filter(s => s.name !== "_lo").map(s => s.name) }, grid: { bottom: 34, top: 30, right: muchos ? 58 : 22 },
+      tooltip: { trigger: "axis", formatter: ps => { const j = ps[0].dataIndex; let h = `<b>${esc(cfg.xTip ? cfg.xTip(cfg.x[j]) : ejLargo(cfg.x[j]))}</b>`;
         ps.forEach(p => { if (p.seriesName === "_lo") return; if (cfg.banda && p.seriesName === (cfg.banda.n || "Rango P10–P90")) h += filaTip(col("--line-2"), p.seriesName, `${fv(cfg.banda.lo[j])} a ${fv(cfg.banda.hi[j])}`); else if (p.value != null) h += filaTip(p.color, p.seriesName, fv(p.value)); });
         if (cfg.nota) h += `<div style="margin-top:6px;color:${col("--text-2")}">${esc(typeof cfg.nota === "function" ? cfg.nota(j) : cfg.nota)}</div>`; return h; } },
-      xAxis: { type: "category", data: cfg.x, boundaryGap: false, axisLabel: { formatter: cfg.xFmt || (v => v) } },
+      xAxis: { type: "category", data: cfg.x, boundaryGap: false, axisLabel: { formatter: cfg.xFmt || ejCat } },
       yAxis: { type: "value", scale: !!cfg.escala, axisLabel: { formatter: ejeU(u) } }, series: ser,
     });
     const chL = montar(div, merge(o, cfg.extra || {}));

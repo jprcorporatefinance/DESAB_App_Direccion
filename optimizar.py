@@ -72,7 +72,9 @@ def topes_estructura(sup: dict, o: dict | None = None) -> pd.DataFrame:
         fijo = r.fijo_propio; var = r.variable_propio
         # contribución antes del fijo propio = margen + bonificaciones/recuperos − variable propio − estructura central asignada
         antes_fijo = r.contribucion + fijo                 # contribucion ya restó fijo y variable propios
-        cargo_cap = w * r.capital / (1 - t)                # el capital se lleva su costo antes de impuestos
+        cargo_cap = getattr(r, "cargo_ebit", None)          # el capital se lleva su costo antes de impuestos (medición oficial)
+        if cargo_cap is None or cargo_cap != cargo_cap:
+            cargo_cap = w * r.capital / (1 - t)
         tope_central = antes_fijo + r.estructura_central - cargo_cap
         # escenario malo: margen, bonificaciones y variable caen con la venta; la estructura central y el fijo no
         antes_fijo_10 = (antes_fijo) * z10

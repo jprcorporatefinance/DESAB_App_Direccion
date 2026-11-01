@@ -279,7 +279,8 @@ table.st tr.grp td{font-weight:600;color:var(--tinta2);border-top:1px solid var(
 
   <section class="pane" id="p-rg" hidden>
     <div><div class="eyebrow">4 · Rentabilidad del capital y crecimiento</div><h2 id="rg-h"></h2><p class="lead" id="rg-lead"></p></div>
-    <div class="terow" style="margin:0 0 14px"><label class="ctl" for="wacc">WACC provisorio en dólares <input id="wacc" type="number" min="0" max="60" step="0.5" value="12">%</label><span class="mono" style="color:var(--salvia);font-size:12px">Sirve para medir el spread y el EVA. La tasa rigurosa (riesgo país, Pereiro, estructura) va en la valuación.</span></div>
+    <input id="wacc" type="hidden" value="12">
+    <div class="note" id="rg-of" style="margin:0 0 14px">NOPAT, capital, costo del capital y EVA son la <b>medición oficial de la plataforma</b>, la misma de «ROIC repetible y no repetible», del pulso y de la presentación a la Dirección. El crédito de proveedores tiene interés implícito: es financiación, no un pasivo gratis. Por eso el capital lo incluye y el interés sale del costo de la mercadería. El costo del capital es el WACC del año (riesgo país y tamaño) menos el subsidio de los proveedores, que financian más barato que el banco.</div>
     <div class="kpis" id="rg-k"></div>
     <div class="tblbox" style="padding:18px 20px"><div class="eyebrow">Factores del ROIC</div><h3 style="margin:4px 0 12px">Árbol del ROIC: impuestos, margen y capital</h3><div id="rg-tree"></div></div>
     <div class="tblbox" style="padding:18px 20px"><div class="eyebrow">Otros ingresos operativos</div><div id="rg-oi"></div></div>
@@ -293,9 +294,9 @@ table.st tr.grp td{font-weight:600;color:var(--tinta2);border-top:1px solid var(
       <div class="chart"><h3>Crecimiento de las ventas</h3><p class="hint">Barras: variación contra el ejercicio anterior. En curso: mismos meses del año anterior.</p><div id="c-rg-g"></div><div class="cap">Verde creció, rojo cayó. En pesos el crecimiento incluye la inflación: mirá la vista en dólares.</div></div>
       <div class="chart"><h3>Crecimiento de los últimos 12 meses, mes a mes</h3><p class="hint">Serie de tiempo: ventas de los 12 meses móviles contra los 12 anteriores.</p><div id="c-rg-ltm"></div><div class="cap">Saca la estacionalidad de la campaña: cada punto compara un año completo contra otro.</div></div>
       <div class="chart"><h3>De qué familias vino el crecimiento</h3><p class="hint">Barras apiladas: puntos de crecimiento que aportó cada familia.</p><div class="legend" id="l-rg-fam"></div><div id="c-rg-fam"></div><div class="cap">La suma de los aportes es el crecimiento total del ejercicio.</div></div>
-      <div class="chart"><h3>ROIC contra el costo del capital</h3><p class="hint">Serie de tiempo por ejercicio. Línea bronce: WACC provisorio.</p><div class="legend" id="l-rg-roic"></div><div id="c-rg-roic"></div><div class="cap">Arriba del WACC el capital crea valor; abajo lo destruye. Sin punto: capital invertido casi nulo o negativo, el ROIC no es significativo.</div></div>
+      <div class="chart"><h3>ROIC contra el costo del capital</h3><p class="hint">Serie de tiempo por ejercicio. Línea bronce: costo de capital neto del año (WACC menos el subsidio de proveedores).</p><div class="legend" id="l-rg-roic"></div><div id="c-rg-roic"></div><div class="cap">Arriba de la línea bronce el capital crea valor; abajo lo destruye. El ROIC repetible saca las rentas de la macro (tenencia de stock, remedición e intereses en pesos).</div></div>
       <div class="chart"><h3>Margen o rotación: de dónde sale el ROIC</h3><p class="hint">Dispersión: rotación del capital (x) contra margen NOPAT (y). Burbuja: capital invertido.</p><div id="c-rg-dp"></div><div class="cap">ROIC = margen NOPAT × rotación. Hacia arriba gana por margen; hacia la derecha, por usar menos capital.</div></div>
-      <div class="chart"><h3>Crecer creando o destruyendo valor</h3><p class="hint">Dispersión: crecimiento de ventas (x) contra spread ROIC − WACC (y). Burbuja: EVA.</p><div id="c-rg-mx"></div><div class="cap">Arriba a la derecha: crecer crea valor. Abajo a la derecha: cada peso de crecimiento destruye valor.</div></div>
+      <div class="chart"><h3>Crecer creando o destruyendo valor</h3><p class="hint">Dispersión: crecimiento de ventas (x) contra spread ROIC − costo de capital neto (y). Burbuja: EVA.</p><div id="c-rg-mx"></div><div class="cap">Arriba a la derecha: crecer crea valor. Abajo a la derecha: cada peso de crecimiento destruye valor.</div></div>
       <div class="chart"><h3>Cuánto puede crecer con lo que genera</h3><p class="hint">Barras: crecimiento real de ventas contra crecimiento sostenible (ROIC × tasa de reinversión).</p><div class="legend" id="l-rg-gs"></div><div id="c-rg-gs"></div><div class="cap">Si crece por encima del sostenible, el crecimiento se financia con deuda, proveedores o aportes.</div></div>
     </div>
     <div class="tblbox" style="padding:18px 20px"><div class="eyebrow">Factores del crecimiento</div><h3 id="rg-mh" style="margin:4px 0 6px"></h3><p class="lead" id="rg-ml" style="margin:0 0 6px"></p></div>
@@ -540,7 +541,8 @@ const U=()=>ST.cur==='usd'?'USD':'$';
 const fk=v=>{if(v==null||!isFinite(v))return '–';const x=Math.round(v/1000);if(x===0)return '–';return x<0?'('+NF0.format(-x)+')':NF0.format(x)};
 const fm=v=>{if(v==null||!isFinite(v))return '–';const a=Math.abs(v);let s;if(a>=1e9)s=NF1.format(v/1e9)+' mil M';else if(a>=1e6)s=NF1.format(v/1e6)+' M';else s=NF0.format(v/1e3)+' mil';return U()+' '+s};
 const fp=v=>(v==null||!isFinite(v))?'–':NF1.format(v*100)+' %';
-const fyl=y=>`${String(y-1).slice(2)}/${String(y).slice(2)}`+(isOpen(y)?'*':'');
+// el ejercicio se nombra igual en toda la plataforma: EJ26 y, entre paréntesis, la campaña de julio a junio (25/26)
+const fyl=y=>`EJ${String(y).slice(2)} (${String(y-1).slice(2)}/${String(y).slice(2)})`+(isOpen(y)?'*':'');
 const isOpen=y=>(S.abiertos||[]).includes(y);
 const col=n=>getComputedStyle(document.documentElement).getPropertyValue('--'+n).trim()||'#888';
 function tipH(o){return `<b>${esc(o.t)}</b>`+(o.v!=null?`<div class="tv">${esc(o.v)}</div>`:'')+(o.c?`<div class="tr">${esc(o.c)}</div>`:'')+(o.f?`<div class="tf">${esc(o.f)}</div>`:'')+(o.k?`<div class="tr">${esc(o.k)}</div>`:'')+(o.r?`<div class="tr"><i>${esc(o.r)}</i></div>`:'')+`<div class="ts">${esc(o.s||'Fuente: asientos del ERP, cuentas del plan.')}</div>`}
@@ -560,6 +562,11 @@ const lin=(d0,d1,r0,r1)=>v=>r0+(v-d0)*(r1-r0)/((d1-d0)||1);
 const axFont=`font-family="${'IBM Plex Mono'},monospace" font-size="11"`;
 function yAxis(tk,sy,x0,x1,fmt,right){return tk.map(v=>`<line x1="${x0}" x2="${x1}" y1="${sy(v)}" y2="${sy(v)}" stroke="${col('linea')}" stroke-width="1"/>`+(right?'':`<text x="${x0-6}" y="${sy(v)+4}" text-anchor="end" ${axFont} fill="${col('salvia')}">${esc(fmt(v))}</text>`)).join('')}
 const kfmt=v=>{const a=Math.abs(v);if(a>=1e6)return NF1.format(v/1e6)+'M';if(a>=1e3)return NF0.format(v/1e3)+'k';return NF0.format(v)};
+// rótulo del eje: «EJ26 (25/26)» en dos renglones, EJ26 arriba y la campaña abajo
+function axLab(x,cx,y){const m=/^(EJ\d{2})\s*\(([^)]*)\)(\*?)$/.exec(String(x));if(!m)return `<text x="${cx}" y="${y}" text-anchor="middle" ${axFont} fill="${col('salvia')}">${esc(x)}</text>`;
+  return `<text x="${cx}" y="${y}" text-anchor="middle" ${axFont} fill="${col('tinta2')}">${m[1]}${m[3]}<tspan x="${cx}" dy="12" fill="${col('salvia')}" font-size="9.5">${esc(m[2])}</tspan></text>`}
+// cifra sobre el dato con halo del color del fondo: se lee aunque cruce una línea o una barra
+const lblT=(x,y,s,c,anchor,extra)=>`<text x="${x}" y="${y}" text-anchor="${anchor||'middle'}" font-family="IBM Plex Mono,monospace" font-size="9.5" fill="${c||col('tinta2')}" stroke="${col('blanco')}" stroke-width="3" paint-order="stroke" ${extra||''}>${esc(s)}</text>`;
 function legend(id,items){const el=$('#'+id);if(el)el.innerHTML=items.map(i=>`<span><i style="background:${i.c}"></i>${esc(i.n)}</span>`).join('')}
 
 function waterfall(el,steps,tipBase,pct){const wf=pct?(v=>NF1.format(v*100)):kfmt;
@@ -572,36 +579,46 @@ function waterfall(el,steps,tipBase,pct){const wf=pct?(v=>NF1.format(v*100)):kfm
     g+=`<text x="${x+w/2}" y="${yt-(b.sub!=null?18:5)}" text-anchor="middle" ${axFont} fill="${col('tinta2')}">${esc((b.v<0&&!b.total&&(pct?Math.abs(b.v)>=0.0005:Math.abs(b.v)>=500)?'−':'')+wf(Math.abs(b.v)))}</text>`;
     if(i<bars.length-1){const yy=sy(b.y1);g+=`<line x1="${x+w}" x2="${x+bw}" y1="${yy}" y2="${yy}" stroke="${col('salvia2')}" stroke-dasharray="3 3"/>`}
     g+=`<text transform="translate(${x+w/2},${H-m.b+12}) rotate(-38)" text-anchor="end" ${axFont} fill="${col('tinta2')}">${esc(b.lab)}</text>`});
-  g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${sy(0)}" y2="${sy(0)}" stroke="${col('salvia')}"/>`;
+  g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${sy(0)}" y2="${sy(0)}" stroke="${col('tinta2')}" stroke-width="1.4"/>`;
   el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Cascada">${g}</svg>`;
   el.querySelectorAll('[data-wf]').forEach(r=>{const b=bars[+r.dataset.wf];r.onclick=()=>b.click();r.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();b.click()}}});
 }
 function lines(el,xs,series,tipf,opt){
-  opt=opt||{};const H=290,m={l:58,r:series.some(s=>s.axis==='r')?56:12,t:14,b:34};
+  opt=opt||{};const H=300,m={l:58,r:series.some(s=>s.axis==='r')?56:16,t:22,b:42};
   const L=series.filter(s=>s.axis!=='r'),R=series.filter(s=>s.axis==='r');
   const ext=a=>{const v=a.flatMap(s=>s.vals).filter(x=>x!=null&&isFinite(x));return v.length?[Math.min(0,...v),Math.max(0,...v)]:[0,1]};
   const tk=ticks(...ext(L),5),sy=lin(tk[0],tk[tk.length-1],H-m.b,m.t);let syR=null,tkR=null;if(R.length){tkR=ticks(...ext(R),5);syR=lin(tkR[0],tkR[tkR.length-1],H-m.b,m.t)}
-  const sx=lin(0,xs.length-1,m.l+6,W-m.r-6);const yf=opt.yf||(opt.pct?(v=>NF0.format(v*100)+'%'):kfmt);
+  const sx=lin(0,xs.length-1,m.l+6,W-m.r-6);const yf=opt.yf||(opt.pct?(v=>NF0.format(Math.round(v*100)||0)+'%'):kfmt);
   let g=yAxis(tk,sy,m.l,W-m.r,yf);if(R.length)g+=tkR.map(v=>`<text x="${W-m.r+6}" y="${syR(v)+4}" ${axFont} fill="${col('salvia')}">${esc((opt.yfR||kfmt)(v))}</text>`).join('');
-  const step=Math.ceil(xs.length/12);xs.forEach((x,i)=>{if(i%step===0||(i===xs.length-1&&i%step>step/2))g+=`<text x="${sx(i)}" y="${H-m.b+16}" text-anchor="middle" ${axFont} fill="${col('salvia')}">${esc(x)}</text>`});
+  const step=Math.ceil(xs.length/18);xs.forEach((x,i)=>{if(i%step===0||(i===xs.length-1&&i%step>step/2))g+=axLab(x,sx(i),H-m.b+16)});
+  g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${sy(0)}" y2="${sy(0)}" stroke="${col('tinta2')}" stroke-width="1.4"/>`;
   if(opt.ref!=null)g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${sy(opt.ref)}" y2="${sy(opt.ref)}" stroke="${col('bronce')}" stroke-dasharray="4 4"/>`;
   series.forEach((s,si)=>{const ys=s.axis==='r'?syR:sy;let d='';s.vals.forEach((v,i)=>{if(v==null||!isFinite(v))return;d+=(d?'L':'M')+sx(i).toFixed(1)+','+ys(v).toFixed(1)});
     g+=`<path d="${d}" fill="none" stroke="${s.c}" stroke-width="${s.w||2}" ${s.dash?'stroke-dasharray="4 3"':''} stroke-linejoin="round"/>`;
     if(!s.noPts)s.vals.forEach((v,i)=>{if(v==null||!isFinite(v))return;const last=i===s.vals.length-1;g+=`<circle cx="${sx(i)}" cy="${ys(v)}" r="${last?4.5:3.2}" fill="${last?col('blanco'):s.c}" stroke="${s.c}" stroke-width="1.6" ${da(tipf(si,i))}/>`});
     else s.vals.forEach((v,i)=>{if(v==null)return;g+=`<rect x="${sx(i)-((W-m.l-m.r)/xs.length)/2}" y="${m.t}" width="${(W-m.l-m.r)/xs.length}" height="${H-m.b-m.t}" fill="transparent" ${da(tipf(si,i))}/>`})});
+  // cifras: en cada punto si hay pocos (hasta 18 y tres series), si no sólo el último; corridas para que no se pisen
+  if(opt.etiquetas!==false){const lf=opt.lf||(opt.pct?(v=>NF1.format(v*100)+'%'):kfmt),con=series.filter(s=>!s.noPts),todos=xs.length<=18&&con.length<=3;
+    xs.forEach((x,i)=>{if(!todos&&i!==xs.length-1)return;const L_=[];con.forEach(s=>{const v=s.vals[i];if(v==null||!isFinite(v))return;const ys=s.axis==='r'?syR:sy;L_.push({y:ys(v)-8,s,v,f:s.axis==='r'?(opt.lfR||kfmt):lf})});
+      L_.sort((a,b)=>a.y-b.y);for(let k=1;k<L_.length;k++)if(L_[k].y-L_[k-1].y<11)L_[k].y=L_[k-1].y+11;
+      L_.forEach(l=>{g+=lblT(sx(i),Math.max(m.t+2,l.y),l.f(l.v),l.s.c)})})}
   el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Serie de tiempo">${g}</svg>`;
 }
 function bars(el,xs,groups,tipf,opt){
-  opt=opt||{};const H=290,m={l:58,r:10,t:14,b:34};
+  opt=opt||{};const H=300,m={l:58,r:10,t:24,b:42};
   const tot=[];groups.forEach((gr,gi)=>xs.forEach((x,i)=>{let p=0,n=0;gr.forEach(s=>{const v=s.vals[i]||0;if(v>=0)p+=v;else n+=v});tot.push(p,n)}));
   let mn=Math.min(0,...tot),mx=Math.max(0,...tot);if(opt.pct100){mn=0;mx=1}
   const tk=ticks(mn,mx,5),sy=lin(tk[0],tk[tk.length-1],H-m.b,m.t);const yf=(opt.pct||opt.pct100)?(v=>NF0.format(v*100)+'%'):kfmt;
   let g=yAxis(tk,sy,m.l,W-m.r,yf);const bw=(W-m.l-m.r)/xs.length,gw=bw*.78/groups.length;
-  const step=Math.ceil(xs.length/12);
+  const step=Math.ceil(xs.length/18);
   xs.forEach((x,i)=>{groups.forEach((gr,gi)=>{let p=0,n=0;const x0=m.l+i*bw+bw*.11+gi*gw;gr.forEach((s,si)=>{const v=s.vals[i];if(v==null||!isFinite(v)||v===0)return;let a,b;if(v>=0){a=p;b=p+v;p=b}else{a=n;b=n+v;n=b}
       const c=typeof s.c==='function'?s.c(v):s.c;g+=`<rect x="${x0}" y="${sy(Math.max(a,b))}" width="${Math.max(1,gw-1)}" height="${Math.max(.5,Math.abs(sy(a)-sy(b)))}" fill="${c}" ${da(tipf(gi,si,i))}/>`})});
-    if(i%step===0||i===xs.length-1)g+=`<text x="${m.l+i*bw+bw/2}" y="${H-m.b+16}" text-anchor="middle" ${axFont} fill="${col('salvia')}">${esc(x)}</text>`});
-  g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${sy(0)}" y2="${sy(0)}" stroke="${col('salvia')}"/>`;
+    if(i%step===0||i===xs.length-1)g+=axLab(x,m.l+i*bw+bw/2,H-m.b+16)});
+  g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${sy(0)}" y2="${sy(0)}" stroke="${col('tinta2')}" stroke-width="1.4"/>`;
+  if(opt.etiquetas!==false&&!opt.pct100){const lf=opt.lf||(opt.pct?(v=>NF1.format(v*100)+'%'):kfmt),rot=gw<24;
+    xs.forEach((x,i)=>groups.forEach((gr,gi)=>{let p=0,n=0,s_=0,hay=false;gr.forEach(s=>{const v=s.vals[i];if(v==null||!isFinite(v))return;hay=true;s_+=v;if(v>=0)p+=v;else n+=v});if(!hay||s_===0)return;
+      const cx=m.l+i*bw+bw*.11+gi*gw+gw/2,yy=s_>=0?sy(p)-4:sy(n)+11;
+      g+=rot?lblT(cx,s_>=0?sy(p)-4:sy(n)+4,lf(s_),null,s_>=0?'start':'end',`transform="rotate(-90 ${cx} ${s_>=0?sy(p)-4:sy(n)+4})" dominant-baseline="middle"`):lblT(cx,yy,lf(s_))}))}
   el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Barras">${g}</svg>`;
 }
 function scatter(el,pts,opt){
@@ -803,6 +820,13 @@ function renderFF(){
 // Todo sale de los mismos saldos que el estado de resultados, el balance y el flujo de fondos:
 // NOPAT = EBIT − impuesto operativo (el mismo del flujo), capital invertido = capital de trabajo operativo + bienes de uso + intangibles.
 const RG_MIN=0.02; // capital invertido mínimo para que el ROIC sea significativo: 2 % de las ventas (≈ 7 días)
+// Medición oficial (la de Rentabilidad: /api/rentabilidad/serie), en millones de USD por ejercicio cerrado. Si la página se abre
+// sin la plataforma, queda la medición contable con un aviso: no son comparables.
+let RO=null;const RG_T=0.35;
+fetch('/api/rentabilidad/serie',{credentials:'same-origin'}).then(r=>r.ok?r.json():null).then(d=>{if(d&&d.filas&&d.filas.length){RO={};d.filas.forEach(f=>RO[f.ej]=f);if(S&&M&&ST.tab==='rg')renderAll()}}).catch(()=>{});
+// pesos por dólar de cada ejercicio (ventas en pesos ÷ ventas en dólares): pasa la medición oficial a la moneda elegida
+let RG_TC=null;function rgTC(y){if(ST.cur==='usd')return 1;if(!RG_TC){const pa=buildPL(S,'ars'),pu=buildPL(S,'usd');RG_TC={};M.ys.forEach(z=>{const u=pu.lines.V.v[z]||0;RG_TC[z]=u?(pa.lines.V.v[z]||0)/u:null})}return RG_TC[y]}
+const rgOf=y=>RO&&RO[y]&&!isOpen(y)&&RO[y].roic!=null&&rgTC(y)?RO[y]:null;
 function rgCalc(){
   const ys=M.ys,D=FCF_DEF,cur=ST.cur,w=ST.wacc,o={};
   const g=(k,y)=>S.mov[y]?bsSum(S,cur,y,D[k].pre,D[k].sign):null;
@@ -819,11 +843,21 @@ function rgCalc(){
     put('rot',y,sig?ven/ICm:null);put('roic',y,sig?nopat/ICm:null);put('roicX',y,sig?(nopat+exp)/ICm:null);
     put('spread',y,sig?nopat/ICm-w:null);put('wacc',y,w);
     const cargo=ICm!=null?w*ICm:null;put('cargo',y,cargo);put('eva',y,cargo!=null?nopat-cargo:null);put('evaX',y,cargo!=null?nopat+exp-cargo:null);
-    const reinv=-(V('capex',y)+V('dCT',y));put('reinv',y,reinv);put('tr',y,nopat>0?reinv/nopat:null);
-    put('gs',y,sig&&nopat>0?(nopat/ICm)*(reinv/nopat):null);
+    put('nopatC',y,nopat);put('icmC',y,ICm);
+    const F=rgOf(y);
+    if(RO){ // medición oficial: sin dato oficial (ejercicio en curso o capital negativo) no hay ROIC ni EVA
+      for(const k of ['nopat','icm','rot','roic','roicX','spread','wacc','cargo','eva','evaX','nopatX','margen','sub','waccB'])put(k,y,null);
+      if(F){const k=rgTC(y)*1e6,nop=F.nopat*k,K=F.K*k,cn=F.costo_neto;
+        put('nopat',y,nop);put('nopatX',y,F.nopat_rep*k);put('icm',y,K);put('margen',y,ven?nop/ven:null);put('rot',y,K>0?ven/K:null);
+        put('roic',y,F.roic);put('roicX',y,F.roic_rep);put('wacc',y,cn);put('waccB',y,F.wacc);put('sub',y,F.subsidio*k);put('spread',y,F.roic-cn);
+        put('cargo',y,F.cargo*k-F.subsidio*k);put('eva',y,F.eva*k);put('evaX',y,F.eva_rep*k)}
+    }
+    const reinv=-(V('capex',y)+V('dCT',y)),nopU=o.nopat[y],icU=o.icm[y];put('reinv',y,reinv);put('tr',y,nopU>0?reinv/nopU:null);
+    put('gs',y,o.roic[y]!=null&&nopU>0?o.roic[y]*(reinv/nopU):null);
     put('icf',y,g('deuda',y)+(M.bs.roots['3'].v[y]||0)-g('caja',y)-g('inv',y));put('icdif',y,o.icf[y]-IC);
   }
   for(const y of ys){const p=M.pl.ys[M.pl.ys.indexOf(y)-1];put('evaM',y,p!=null&&o.eva[y]!=null&&o.eva[p]!=null&&o.ven[p]?(o.eva[y]-o.eva[p])/o.ven[p]:null)}
+  o.oficial=!!RO;
   return o;
 }
 // crecimiento comparable del ejercicio en curso: los meses completos contra los mismos meses del año anterior
@@ -849,16 +883,22 @@ function rgLTM(){
 // otros ingresos, gastos y amortizaciones; Desab no tiene llave de negocio ni intangibles adquiridos, así que EBITA = EBIT).
 // Tasa operativa = impuesto operativo ÷ EBITA. Rotación = ventas ÷ capital invertido promedio, la inversa de la intensidad
 // de capital: cuántos pesos de cada componente del capital hacen falta por peso vendido (o en días de venta).
-const RG_MAR=[['MB','Margen bruto'],['OI','Otros ingresos operativos'],['CI','Cargos internos netos'],['GV','Gastos variables'],['GF','Gastos fijos'],['GO','Semifijos y no recurrentes'],['AM','Amortizaciones'],['TAX','Impuesto operativo']];
+const RG_MAR=[['MB','Margen bruto'],['OI','Otros ingresos operativos'],['CI','Cargos internos netos'],['GV','Gastos variables'],['GF','Gastos fijos'],['GO','Semifijos y no recurrentes'],['AM','Amortizaciones'],['IP','Interés implícito de proveedores (sale del costo)'],['AJ','Otros ajustes de la medición oficial'],['TAX','Impuesto operativo']];
 const RG_CAP=[['CV','Créditos por ventas',['1.1.03.01'],1],['CF','Créditos fiscales',['1.1.03.02'],1],['OC','Otros créditos operativos',['1.1.03','1.1.05','1.1.06'],1],['BC','Bienes de cambio',['1.1.04'],1],['NC','Créditos no corrientes',['1.2.06'],1],
-  ['DC','Deudas comerciales',['2.1.01.01'],-1],['DF','Deudas fiscales',['2.1.01.02'],-1],['OD','Otras deudas operativas',['2.1.01.03','2.1.01.05','2.1.02','2.1.03'],-1],['BU','Bienes de uso netos',['1.2.01','1.2.02'],1],['IN','Intangibles netos',['1.2.03','1.2.04'],1]];
+  ['DC','Deudas comerciales',['2.1.01.01'],-1],['DF','Deudas fiscales',['2.1.01.02'],-1],['OD','Otras deudas operativas',['2.1.01.03','2.1.01.05','2.1.02','2.1.03'],-1],['BU','Bienes de uso netos',['1.2.01','1.2.02'],1],['IN','Intangibles netos',['1.2.03','1.2.04'],1],
+  ['PF','Crédito de proveedores con costo (es financiación)',[],1],['AK','Otras diferencias con el capital oficial',[],1]];
 function rgFactores(y){
   const p=M.pl.ys[M.pl.ys.indexOf(y)-1];if(p==null||!S.mov[p])return null;
   const ven=PLv('V',y);if(!(ven>0))return null;
-  const bal=(k,z)=>{const d=RG_CAP.find(x=>x[0]===k);let v=bsSum(S,ST.cur,z,d[2],1);if(k==='OC')v-=bsSum(S,ST.cur,z,['1.1.03.01','1.1.03.02'],1);return v};
-  const s={};for(const [k] of RG_MAR)s[k]=(k==='TAX'?V('taxT',y):PLv(k,y))/ven;
-  const m=Object.values(s).reduce((a,b)=>a+b,0),e=m-s.TAX,tau=e?1-m/e:null;
+  const bal=(k,z)=>{const d=RG_CAP.find(x=>x[0]===k);if(!d[2].length)return 0;let v=bsSum(S,ST.cur,z,d[2],1);if(k==='OC')v-=bsSum(S,ST.cur,z,['1.1.03.01','1.1.03.02'],1);return v};
+  const F=rgOf(y);if(RO&&!F)return null;   // con la medición oficial cargada, sólo se descomponen los ejercicios que la tienen
+  const s={};for(const [k] of RG_MAR)s[k]=k==='TAX'?V('taxT',y)/ven:(k==='IP'||k==='AJ')?0:PLv(k,y)/ven;
   const c={},bals={};for(const [k] of RG_CAP){const b=(bal(k,y)+bal(k,p))/2;bals[k]=b;c[k]=b/ven}  // pasivos quedan negativos: restan capital
+  if(F){ // la base oficial: margen antes de impuestos = NOPAT oficial ÷ (1 − 35 %); el interés implícito de proveedores sale del costo; el resto, ajuste
+    const k=rgTC(y)*1e6,eOf=F.nopat*k/(1-RG_T)/ven,ope=['MB','OI','CI','GV','GF','GO','AM'].reduce((a,q)=>a+s[q],0);
+    s.IP=((F.rep_musd||{})['Financiación de proveedores']||0)*k/ven;s.AJ=eOf-ope-s.IP;s.TAX=-RG_T*eOf;
+    const Cc=Object.keys(c).reduce((a,q)=>a+c[q],0);c.PF=(F.Dprov||0)*k/ven;c.AK=F.K*k/ven-Cc-c.PF;bals.PF=c.PF*ven;bals.AK=c.AK*ven}
+  const m=Object.values(s).reduce((a,b)=>a+b,0),e=m-s.TAX,tau=e?1-m/e:null;
   const C=Object.values(c).reduce((a,b)=>a+b,0);
   return {y,ven,s,m,e,tau,c,bals,C,r:C>=RG_MIN?1/C:null,roic:C>=RG_MIN?m/C:null,tasa:tau};
 }
@@ -876,7 +916,7 @@ function rgPuente(a,b){
 function rgArbol(F,Fp,y,p){
   const pc=v=>v==null||!isFinite(v)?'–':NF1.format(v*100)+' %',x2=v=>v==null||!isFinite(v)?'–':NF2.format(v)+'×';
   const sumC=(f,ks)=>ks.reduce((a,k)=>a+(f.c[k]||0),0);
-  const CT=['CV','CF','OC','BC','NC','DC','DF','OD'],AF=['BU','IN'];
+  const CT=['CV','CF','OC','BC','NC','DC','DF','OD','PF','AK'],AF=['BU','IN'];
   // nodo: l etiqueta, v(f) valor, fmt, g dirección buena (+1 más es mejor, −1 menos es mejor), f fórmula, ch hijos
   const n=(l,v,fmt,g,f,ch,d)=>({l,v,fmt,g,f,ch:ch||[],d});
   const cap=(l,ks,sg,f)=>n(l,F_=>sg*sumC(F_,ks),'pc',-1,f,null,F_=>sg*sumC(F_,ks)*365);
@@ -888,7 +928,7 @@ function rgArbol(F,Fp,y,p){
         cap('Capital de trabajo op. / ventas',CT,1,'(créditos + bienes de cambio − deudas operativas) promedio ÷ ventas',[]),
         cap('Activo fijo / ventas',AF,1,'(bienes de uso + intangibles) promedio ÷ ventas')])]),
     n('Tasa de impuesto operativa',F_=>F_.tau,'pc',-1,'impuesto operativo ÷ EBITA')]);
-  const ct=T.ch[0].ch[1].ch[0];ct.ch=[cap('Créditos por ventas',['CV'],1,'créditos por ventas promedio ÷ ventas'),cap('Bienes de cambio',['BC'],1,'inventario promedio ÷ ventas'),cap('Otros créditos',['CF','OC','NC'],1,'créditos fiscales, otros créditos operativos y no corrientes ÷ ventas'),cap('− Deudas comerciales',['DC'],-1,'deudas comerciales promedio ÷ ventas (financian el capital)'),cap('− Otras deudas operativas',['DF','OD'],-1,'deudas fiscales, sociales y otras operativas ÷ ventas')];
+  const ct=T.ch[0].ch[1].ch[0];ct.ch=[cap('Créditos por ventas',['CV'],1,'créditos por ventas promedio ÷ ventas'),cap('Bienes de cambio',['BC'],1,'inventario promedio ÷ ventas'),cap('Otros créditos',['CF','OC','NC'],1,'créditos fiscales, otros créditos operativos y no corrientes ÷ ventas'),cap('− Deudas comerciales',['DC'],-1,'deudas comerciales promedio ÷ ventas (financian el capital)'),cap('− Otras deudas operativas',['DF','OD'],-1,'deudas fiscales, sociales y otras operativas ÷ ventas'),cap('+ Crédito de proveedores con costo',['PF'],1,'deuda con proveedores que paga interés implícito: se trata como financiación, no resta capital'),cap('Otras diferencias con el capital oficial',['AK'],1,'conciliación con el capital de la medición oficial (Rentabilidad)')];
   ct.ch.forEach(c=>{c.g=c.l.startsWith('−')?1:-1});
   // diseño: hojas una debajo de otra, padres centrados en sus hijos
   const BW=196,BH=58,GX=34,GY=10,X0=4,Y0=6;let leaf=0,maxD=0;
@@ -921,7 +961,7 @@ function renderRGF(o){
   else{
     const opts=closed.filter(z=>cmpOk(z)).map(z=>`<option value="${z}"${z===p?' selected':''}>${fyl(z)}</option>`).join('');
     el.innerHTML=`${nota?`<div class="note">${esc(nota)}</div>`:''}<div class="rgcmp">Árbol del ROIC de <b>${fyl(y)}</b> comparado con <select id="rg-cmp">${opts}</select> <span class="mono">(el ejercicio se elige arriba)</span></div><div class="rgarb">${rgArbol(F,Fp,y,p)}</div>
-      <p class="cap">Como el árbol de McKinsey (Valuation, cap. 8): ROIC = ROIC antes de impuestos × (1 − tasa de impuesto operativa); ROIC antes de impuestos = margen EBITA × ventas ÷ capital invertido. Desab no tiene llave de negocio ni intangibles adquiridos, así que el ROIC con y sin llave es el mismo y EBITA = EBIT. El impuesto operativo es el ${ST.taxm==='teo'?'teórico sobre el EBIT':'devengado sin el efecto de intereses ni de la exposición'}. El capital se mide en promedio de apertura y cierre, en % de las ventas (en días al pasar el mouse); las deudas operativas restan. En rojo, lo que bajó el ROIC.</p>`;
+      <p class="cap">Como el árbol de McKinsey (Valuation, cap. 8): ROIC = ROIC antes de impuestos × (1 − tasa de impuesto operativa); ROIC antes de impuestos = margen EBITA × ventas ÷ capital invertido. Desab no tiene llave de negocio ni intangibles adquiridos, así que el ROIC con y sin llave es el mismo y EBITA = EBIT. ${RO?'Es la medición oficial: el interés implícito de proveedores sale del costo, el crédito de proveedores con costo es financiación (no resta capital) y el impuesto es el 35 % del resultado operativo; los renglones «otros ajustes» y «otras diferencias» concilian con la medición contable.':'El impuesto operativo es el '+(ST.taxm==='teo'?'teórico sobre el EBIT':'devengado sin el efecto de intereses ni de la exposición')+'.'} El capital se mide en promedio de apertura y cierre, en % de las ventas (en días al pasar el mouse); las deudas operativas restan. En rojo, lo que bajó el ROIC.</p>`;
     const sc=$('#rg-cmp');if(sc)sc.onchange=e=>{ST.rgCmp=+e.target.value;renderRGF(o)};
     if(B){
       let it=B.items.filter(x=>Math.abs(x.v)>=0.0005).sort((a,b)=>Math.abs(b.v)-Math.abs(a.v));
@@ -1091,23 +1131,25 @@ function renderRGB(){
 }
 
 function renderRG(){
-  const y=ST.fy,ys=M.ys,L=M.pl.lines,o=rgCalc(),w=ST.wacc,p=ys[ys.indexOf(y)-1];
-  const G=(k,z)=>o[k]?o[k][z]:null;const pc=v=>v==null?'–':fp(v);
+  const y=ST.fy,ys=M.ys,L=M.pl.lines,o=rgCalc(),p=ys[ys.indexOf(y)-1];
+  const G=(k,z)=>o[k]?o[k][z]:null;const pc=v=>v==null?'–':fp(v);const w=G('wacc',y)??(o.oficial?null:ST.wacc);
+  const of=$('#rg-of');if(of&&!o.oficial)of.innerHTML='<b>Medición contable, no la oficial.</b> La página está abierta sin la plataforma: ROIC y EVA salen del capital neto de todo el crédito de proveedores y de un costo de capital de '+fp(ST.wacc)+'. La medición oficial (la de la presentación a la Dirección) se ve abriendo esta pestaña desde la plataforma.';
   const closed=ys.filter(z=>!isOpen(z)),lc=closed[closed.length-1];
   const cagr=n=>{const a=closed[closed.length-1-n];return a&&PLv('V',a)>0&&PLv('V',lc)>0?Math.pow(PLv('V',lc)/PLv('V',a),1/n)-1:null};
   const ytd=isOpen(y)?RG_YTD(y):null;const gy=G('crec',y),roic=G('roic',y),eva=G('eva',y);
   const ml=k=>{const [a,m]=k.split('-');return ['jul','ago','sep','oct','nov','dic','ene','feb','mar','abr','may','jun'][(+m+5)%12]+' '+a.slice(2)};
   $('#rg-h').textContent=isOpen(y)?`En ${fyl(y)}, de ${ml(ytd.desde)} a ${ml(ytd.hasta)}, las ventas ${gy>=0?'crecieron':'cayeron'} ${pc(Math.abs(gy))} contra los mismos meses del año anterior`
-    :`En ${fyl(y)} las ventas ${gy>=0?'crecieron':'cayeron'} ${pc(Math.abs(gy))} y el capital invertido rindió ${roic==null?'un ROIC no significativo':pc(roic)} contra un costo de ${pc(w)}`;
+    :`En ${fyl(y)} las ventas ${gy>=0?'crecieron':'cayeron'} ${pc(Math.abs(gy))} y el capital invertido rindió ${roic==null?'un ROIC no significativo':pc(roic)} contra un costo de capital neto de ${pc(w)}`;
   const icm=G('icm',y);
-  $('#rg-lead').textContent=(roic==null?`El capital invertido promedio fue de ${fm(icm)}: es tan chico (o negativo) frente a las ventas que el ROIC no dice nada; en ese caso la medida que sirve es el EVA, ${fm(eva)}. `
-    :`El NOPAT fue de ${fm(G('nopat',y))} sobre un capital invertido promedio de ${fm(icm)}: margen ${pc(G('margen',y))} por rotación ${NF2.format(G('rot',y))} veces. Contra un WACC de ${pc(w)} eso ${eva>=0?'creó':'destruyó'} ${fm(Math.abs(eva))} de valor (EVA). `)
-    +(ST.cur==='usd'?`Si además se cuenta la pérdida en dólares de los saldos en pesos (resultado por exposición neto de impuesto, ${fm(G('exp',y))}), el ROIC pasa a ${pc(G('roicX',y))}.`:'En pesos el crecimiento y el ROIC están inflados por la inflación: la lectura económica es la vista en dólares.');
+  $('#rg-lead').textContent=(roic==null?(o.oficial?`La medición oficial de ROIC y EVA es por ejercicio cerrado${isOpen(y)?': este ejercicio todavía está en curso':''}. `:`El capital invertido promedio fue de ${fm(icm)}: es tan chico (o negativo) frente a las ventas que el ROIC no dice nada; en ese caso la medida que sirve es el EVA, ${fm(eva)}. `)
+    :`El NOPAT fue de ${fm(G('nopat',y))} sobre un capital invertido de ${fm(icm)}: margen ${pc(G('margen',y))} por rotación ${NF2.format(G('rot',y))} veces. Contra un costo de capital neto de ${pc(w)}${o.oficial?` (WACC ${pc(G('waccB',y))} menos el subsidio de proveedores, ${fm(G('sub',y))})`:''} eso ${eva>=0?'creó':'destruyó'} ${fm(Math.abs(eva))} de valor (EVA). `)
+    +(roic==null?'':o.oficial?`Sin las rentas de la macro (tenencia de stock, remedición e intereses en pesos), el ROIC repetible es ${pc(G('roicX',y))} y el EVA repetible ${fm(G('evaX',y))}.`:(ST.cur==='usd'?`Con el resultado por exposición, el ROIC pasa a ${pc(G('roicX',y))}.`:''))
+    +(ST.cur==='usd'?'':' En pesos el crecimiento está inflado por la inflación: la lectura económica es la vista en dólares.');
   const kp=(lab,val,read,neg)=>`<div class="card"><div class="k-lab">${esc(lab)}</div><div class="k-val ${neg?'neg':''}">${esc(val)}</div><p class="k-read">${esc(read)}</p></div>`;
   $('#rg-k').innerHTML=kp(isOpen(y)?'Crecimiento comparable':'Crecimiento de ventas',pc(gy),isOpen(y)?`${ytd.n} meses: ${fm(ytd.a)} contra ${fm(ytd.b)}`:`${fm(PLv('V',y))} contra ${fm(PLv('V',p))}`,gy<0)
     +kp('Crecimiento anual compuesto',pc(cagr(5)),`5 ejercicios a ${fyl(lc)} · 10 ejercicios: ${pc(cagr(10))}`,cagr(5)<0)
-    +kp('ROIC'+(isOpen(y)?' (parcial, sin anualizar)':''),pc(roic),roic==null?'Capital invertido casi nulo o negativo':`Spread contra WACC: ${pc(G('spread',y))} · con exposición ${pc(G('roicX',y))}`,roic!=null&&roic<w)
-    +kp('EVA · valor creado',fm(eva),`NOPAT ${fm(G('nopat',y))} − ${pc(w)} × capital ${fm(icm)}`,eva<0);
+    +kp('ROIC',pc(roic),roic==null?(o.oficial?'Sólo ejercicios cerrados':'Capital invertido casi nulo o negativo'):`Contra costo de capital neto ${pc(w)}: spread ${pc(G('spread',y))} · repetible ${pc(G('roicX',y))}`,roic!=null&&w!=null&&roic<w)
+    +kp('EVA · valor creado',fm(eva),eva==null?'Sólo ejercicios cerrados':`NOPAT ${fm(G('nopat',y))} − ${pc(w)} × capital ${fm(icm)}`,eva<0);
   // gráficos
   const xs=ys.map(fyl);
   bars($('#c-rg-v'),xs,[[{name:'Ventas',c:z=>col('bosqueM'),vals:ys.map(z=>PLv('V',z))}]],(gi,si,i)=>{const z=ys[i];return {t:'Ventas · '+fyl(z),v:fm(PLv('V',z)),c:isOpen(z)?'Ejercicio en curso: meses transcurridos.':'',k:G('crec',z)!=null?'Crecimiento: '+pc(G('crec',z))+(isOpen(z)?' (comparable)':''):''}});
@@ -1117,13 +1159,13 @@ function renderRG(){
   const ysF=closed.filter(z=>G('crec',z)!=null);const ctr=(c,z)=>{const q=M.pl.ys[M.pl.ys.indexOf(z)-1];return PLv('V',q)?((c.v[z]||0)-(c.v[q]||0))/PLv('V',q):0};
   legend('l-rg-fam',fams.map((c,i)=>({n:c.label,c:col(pal[i%pal.length])})));
   bars($('#c-rg-fam'),ysF.map(fyl),[fams.map((c,i)=>({name:c.label,c:col(pal[i%pal.length]),vals:ysF.map(z=>ctr(c,z))}))],(gi,si,i)=>{const z=ysF[i],c=fams[si];return {t:c.label+' · '+fyl(z),v:(ctr(c,z)>=0?'+':'')+NF1.format(ctr(c,z)*100)+' puntos',f:'(Ventas de la familia − las del año anterior) ÷ ventas totales del año anterior',k:`${fm(c.v[z])} contra ${fm(c.v[ys[ys.indexOf(z)-1]])} · crecimiento total ${pc(G('crec',z))}`}},{pct:1});
-  const rs=[{name:'ROIC',c:col('bosque'),w:2.4,vals:ys.map(z=>G('roic',z))},{name:'ROIC con resultado por exposición',c:col('azulIn'),w:1.6,dash:1,vals:ys.map(z=>G('roicX',z))}];
-  legend('l-rg-roic',[...rs.map(s=>({n:s.name,c:s.c})),{n:'WACC provisorio',c:col('bronce')}]);
-  lines($('#c-rg-roic'),xs,rs,(si,i)=>{const z=ys[i];return {t:rs[si].name+' · '+fyl(z),v:pc(rs[si].vals[i]),f:si?'(NOPAT + resultado por exposición) ÷ capital invertido promedio':'NOPAT ÷ capital invertido promedio',k:`NOPAT ${fm(G('nopat',z))}${si?' + exposición '+fm(G('exp',z)):''} ÷ capital ${fm(G('icm',z))} · spread ${pc((rs[si].vals[i]??NaN)-w)}`,r:isOpen(z)?'Ejercicio en curso: parcial, sin anualizar.':''}},{pct:1,ref:w});
+  const rs=[{name:'ROIC',c:col('bosque'),w:2.4,vals:ys.map(z=>G('roic',z))},{name:o.oficial?'ROIC repetible':'ROIC con resultado por exposición',c:col('azulIn'),w:1.6,dash:1,vals:ys.map(z=>G('roicX',z))},{name:'Costo de capital neto',c:col('bronce'),w:1.6,dash:1,vals:ys.map(z=>G('wacc',z))}];
+  legend('l-rg-roic',rs.map(s=>({n:s.name,c:s.c})));
+  lines($('#c-rg-roic'),xs,rs,(si,i)=>{const z=ys[i];return si===2?{t:'Costo de capital neto · '+fyl(z),v:pc(G('wacc',z)),f:'WACC − subsidio de proveedores ÷ capital',k:o.oficial?`WACC ${pc(G('waccB',z))} · subsidio ${fm(G('sub',z))}`:''}:{t:rs[si].name+' · '+fyl(z),v:pc(rs[si].vals[i]),f:si?(o.oficial?'NOPAT repetible ÷ capital (sin tenencia de stock, remedición ni intereses en pesos)':'(NOPAT + resultado por exposición) ÷ capital invertido promedio'):'NOPAT ÷ capital invertido',k:`NOPAT ${fm(si?G('nopatX',z):G('nopat',z))} ÷ capital ${fm(G('icm',z))} · spread ${pc((rs[si].vals[i]??NaN)-(G('wacc',z)??NaN))}`}},{pct:1});
   const sp=ys.filter(z=>G('roic',z)!=null&&!isOpen(z));
   scatter($('#c-rg-dp'),sp.map(z=>({x:G('rot',z),y:G('margen',z),r:G('icm',z),lab:fyl(z),tip:{t:'Ejercicio '+fyl(z),v:'ROIC '+pc(G('roic',z)),f:'Margen NOPAT × rotación',k:`${pc(G('margen',z))} × ${NF2.format(G('rot',z))} veces · capital ${fm(G('icm',z))}`}})),{xf:v=>NF1.format(v)+'×',yf:v=>NF1.format(v*100)+'%',xl:'Rotación (ventas ÷ capital)',yl:'Margen NOPAT'});
   const mx=ys.filter(z=>G('spread',z)!=null&&G('crec',z)!=null&&!isOpen(z));
-  scatter($('#c-rg-mx'),mx.map(z=>({x:G('crec',z),y:G('spread',z),r:G('eva',z),lab:fyl(z),tip:{t:'Ejercicio '+fyl(z),v:'EVA '+fm(G('eva',z)),k:`Crecimiento ${pc(G('crec',z))} · ROIC ${pc(G('roic',z))} − WACC ${pc(w)} = ${pc(G('spread',z))}`}})),{xf:v=>NF0.format(v*100)+'%',yf:v=>NF0.format(v*100)+'%',xl:'Crecimiento de ventas',yl:'ROIC − WACC',refX:0,refY:0});
+  scatter($('#c-rg-mx'),mx.map(z=>({x:G('crec',z),y:G('spread',z),r:G('eva',z),lab:fyl(z),tip:{t:'Ejercicio '+fyl(z),v:'EVA '+fm(G('eva',z)),k:`Crecimiento ${pc(G('crec',z))} · ROIC ${pc(G('roic',z))} − costo de capital neto ${pc(G('wacc',z))} = ${pc(G('spread',z))}`}})),{xf:v=>NF0.format(v*100)+'%',yf:v=>NF0.format(v*100)+'%',xl:'Crecimiento de ventas',yl:'ROIC − costo de capital neto',refX:0,refY:0});
   const gsY=closed.filter(z=>G('crec',z)!=null);legend('l-rg-gs',[{n:'Crecimiento real de ventas',c:col('bosqueM')},{n:'Crecimiento sostenible',c:col('bronce')}]);
   bars($('#c-rg-gs'),gsY.map(fyl),[[{name:'Real',c:col('bosqueM'),vals:gsY.map(z=>G('crec',z))}],[{name:'Sostenible',c:col('bronce'),vals:gsY.map(z=>G('gs',z))}]],(gi,si,i)=>{const z=gsY[i];return gi?{t:'Crecimiento sostenible · '+fyl(z),v:pc(G('gs',z)),f:'ROIC × tasa de reinversión',k:`${pc(G('roic',z))} × ${pc(G('tr',z))} (reinversión ${fm(G('reinv',z))} ÷ NOPAT ${fm(G('nopat',z))})`,r:G('gs',z)==null?'Sin dato: ROIC no significativo o NOPAT negativo.':''}:{t:'Crecimiento real · '+fyl(z),v:pc(G('crec',z))}},{pct:1});
   // tabla
@@ -1136,18 +1178,22 @@ function renderRG(){
   const rows=[
     Object.assign(N('ven','Ventas netas','ven',{tipf:tip('Ventas netas','Σ cuentas de ventas (4.1.01, 4.1.02)')}),{ch:famN}),
     Object.assign(N('crec','Crecimiento de ventas','crec',{fmt:'pct',kind:'sub',tipf:z=>{const t=isOpen(z)?RG_YTD(z):null;return {t:'Crecimiento · '+fyl(z),f:isOpen(z)?'Meses completos ÷ mismos meses del año anterior − 1':'Ventas ÷ ventas del ejercicio anterior − 1',k:t?`${ml(t.desde)} a ${ml(t.hasta)}: ${fm(t.a)} contra ${fm(t.b)}`:''}}}),{ch:famC}),
-    Object.assign(N('nopat','NOPAT · resultado operativo después de impuestos','nopat',{tipf:tip('NOPAT',ST.taxm==='teo'?'EBIT × (1 − t)':'EBIT − impuesto operativo (devengado sin el efecto de intereses ni de la exposición)')}),{ch:[L.EBIT,tax]}),
+    Object.assign(N('nopat','NOPAT · resultado operativo después de impuestos','nopat',{tipf:tip('NOPAT',o.oficial?'Medición oficial: resultado antes de impuestos × (1 − 35 %), con el interés implícito de proveedores fuera del costo de la mercadería':(ST.taxm==='teo'?'EBIT × (1 − t)':'EBIT − impuesto operativo (devengado sin el efecto de intereses ni de la exposición)'))}),{ch:o.oficial?[]:[L.EBIT,tax]}),
+    ...(o.oficial?[Object.assign(N('nopatC','Memo · NOPAT contable (EBIT − impuesto operativo)','nopatC',{dim:true,tipf:tip('NOPAT contable','EBIT − impuesto operativo: el interés implícito de proveedores queda dentro del costo')}),{ch:[L.EBIT,tax]})]:[]),
     N('margen','Margen NOPAT','margen',{fmt:'pct',tipf:tip('Margen NOPAT','NOPAT ÷ ventas')}),
     Object.assign(N('ic','Capital invertido al cierre','ic',{kind:'sub',tipf:tip('Capital invertido','Capital de trabajo operativo + bienes de uso netos + intangibles netos')}),{ch:[nwc,Object.assign(N('icbu','Bienes de uso netos','bu'),{ch:[bn('1.2.01'),bn('1.2.02')].filter(Boolean)}),Object.assign(N('icin','Intangibles netos','int'),{ch:[bn('1.2.03'),bn('1.2.04')].filter(Boolean)})]}),
-    N('icm','Capital invertido promedio','icm',{tipf:tip('Capital invertido promedio','(Capital al cierre + capital al cierre anterior) ÷ 2')}),
+    N('icm',o.oficial?'Capital invertido (medición oficial)':'Capital invertido promedio','icm',{tipf:tip('Capital invertido',o.oficial?'Deudores + inventario + bienes de uso − crédito sin costo de proveedores (el crédito con costo es deuda)':'(Capital al cierre + capital al cierre anterior) ÷ 2')}),
+    ...(o.oficial?[N('icmC','Memo · capital contable promedio (neto de todo el crédito de proveedores)','icmC',{dim:true})]:[]),
     N('rot','Rotación del capital','rot',{fmt:'x',tipf:tip('Rotación','Ventas ÷ capital invertido promedio')}),
     N('roic','ROIC','roic',{fmt:'pct',total:true,tipf:tip('ROIC','NOPAT ÷ capital invertido promedio = margen × rotación',z=>o.roic[z]==null?'No significativo: capital invertido promedio negativo o menor al 2 % de las ventas (unos 7 días).':`${pc(o.margen[z])} × ${NF2.format(o.rot[z])}`)}),
-    N('wacc','WACC provisorio','wacc',{fmt:'pct',dim:true}),
-    N('spread','Spread ROIC − WACC','spread',{fmt:'pct',tipf:tip('Spread','ROIC − WACC')}),
-    N('cargo','− Cargo por el capital (WACC × capital promedio)','cargo',{dim:true}),
-    N('eva','EVA · valor creado','eva',{kind:'sub',tipf:tip('EVA','NOPAT − WACC × capital invertido promedio = spread × capital')}),
+    ...(o.oficial?[N('waccB','WACC del año','waccB',{fmt:'pct',dim:true,tipf:tip('WACC','ku = Rf + beta × ERP + riesgo país + tamaño e iliquidez; WACC = ku − t × kd × D/K')}),N('sub','+ Subsidio de proveedores','sub',{dim:true,tipf:tip('Subsidio de proveedores','(kd − tasa implícita del proveedor) × (1 − t) × deuda con proveedores')})]:[]),
+    N('wacc',o.oficial?'Costo de capital neto (WACC − subsidio ÷ capital)':'WACC provisorio','wacc',{fmt:'pct',dim:true}),
+    N('spread','Spread ROIC − costo de capital','spread',{fmt:'pct',tipf:tip('Spread','ROIC − costo de capital neto')}),
+    N('cargo','− Cargo neto por el capital','cargo',{dim:true}),
+    N('eva','EVA · valor creado','eva',{kind:'sub',tipf:tip('EVA','NOPAT − WACC × capital + subsidio de proveedores = spread × capital')}),
     N('evaM','EVA Momentum','evaM',{fmt:'pct',tipf:tip('EVA Momentum','(EVA − EVA del año anterior) ÷ ventas del año anterior')}),
-    ...(ST.cur==='usd'?[N('exp','Memo · resultado por exposición de moneda, neto de impuesto','exp',{dim:true,tipf:tip('Resultado por exposición','Pérdida en dólares de los saldos en pesos (incluye la remedición de la caja) × (1 − t)')}),N('roicX','ROIC con resultado por exposición','roicX',{fmt:'pct',tipf:tip('ROIC con exposición','(NOPAT + resultado por exposición) ÷ capital invertido promedio')}),N('evaX','EVA con resultado por exposición','evaX',{dim:true})]:[]),
+    ...(o.oficial?[N('roicX','ROIC repetible','roicX',{fmt:'pct',tipf:tip('ROIC repetible','NOPAT sin las rentas de la macro (tenencia de stock, remedición e intereses en pesos) ÷ capital')}),N('evaX','EVA repetible','evaX',{dim:true})]
+      :(ST.cur==='usd'?[N('exp','Memo · resultado por exposición de moneda, neto de impuesto','exp',{dim:true,tipf:tip('Resultado por exposición','Pérdida en dólares de los saldos en pesos (incluye la remedición de la caja) × (1 − t)')}),N('roicX','ROIC con resultado por exposición','roicX',{fmt:'pct',tipf:tip('ROIC con exposición','(NOPAT + resultado por exposición) ÷ capital invertido promedio')}),N('evaX','EVA con resultado por exposición','evaX',{dim:true})]:[])),
     N('reinv','Reinversión neta (CapEx neto + Δ capital de trabajo)','reinv',{tipf:tip('Reinversión neta','− CapEx − Δ capital de trabajo del flujo de fondos')}),
     N('tr','Tasa de reinversión','tr',{fmt:'pct',tipf:tip('Tasa de reinversión','Reinversión neta ÷ NOPAT')}),
     N('gs','Crecimiento sostenible del NOPAT','gs',{fmt:'pct',tipf:tip('Crecimiento sostenible','ROIC × tasa de reinversión: lo que puede crecer reinvirtiendo lo que genera al mismo rendimiento')}),

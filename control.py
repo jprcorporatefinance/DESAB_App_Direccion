@@ -201,11 +201,16 @@ def _eva_real(o, X, mc, sup) -> dict:
     capf = lambda b: (b["Créditos por ventas"] + b["Bienes de cambio"] + b["Otros créditos"] + b["Bienes de uso netos"] + b["Inversiones"]
                       - b["Deudas comerciales"] - b["Deudas fiscales"] - b["Otras deudas"])
     prev = [Br.index[Br.index.get_loc(m) - 1] for m in mc]
-    cap_r = float(capf(Br.loc[prev]).sum())
-    nop_r = (float(Er.EBIT.sum()) + int_cli) * (1 - t)
+    # medición oficial (la misma del presupuesto y de Rentabilidad): el crédito de proveedores con costo es deuda
+    import motor
+    PO = motor.oficial()
+    dprov = PO["phi"] * float(Br.loc[prev]["Deudas comerciales"].sum())          # suma de los saldos del mes anterior
+    cap_r = float(capf(Br.loc[prev]).sum()) + dprov
+    nop_r = (float(Er.EBIT.sum()) + int_cli) * (1 - t) + PO["ip"] / 12 * dprov * (1 - t)
+    cargo_r = PO["w"] / 12 * cap_r - (PO["kd"] - PO["ip"]) * (1 - t) / 12 * dprov
     idx = [o["meses"].index(m) for m in mc]
     return {"nopat_ppto": float(np.sum(o["nopat"][idx])), "nopat_real": nop_r, "cargo_ppto": float(np.sum(o["cargo"][idx])),
-            "cargo_real": w / 12 * cap_r, "eva_ppto": float(np.sum(o["eva"][idx])), "eva_real": nop_r - w / 12 * cap_r}
+            "cargo_real": cargo_r, "eva_ppto": float(np.sum(o["eva"][idx])), "eva_real": nop_r - cargo_r}
 
 
 def _estimado_cierre(o, X, mc, sup) -> dict:

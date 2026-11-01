@@ -8,7 +8,9 @@ Cadena de cálculo (cada mes del ejercicio):
   capital de trabajo con los días de cada mes calendario del ejercicio base (respeta la estacionalidad):
       deudores = días de cobro del mes ÷ 365 × venta de 12 meses; inventario y proveedores igual sobre el costo
   caja = caja anterior + flujo; la deuda bancaria se toma o se cancela para sostener la caja mínima
-  EVA = (EBIT + intereses cobrados a clientes) × (1 − t) − WACC × capital operativo del mes anterior
+  EVA (medición oficial, la de Rentabilidad): NOPAT = (EBIT + intereses de clientes + interés implícito de proveedores) × (1 − t);
+  capital = capital operativo + crédito de proveedores con costo; EVA = NOPAT − WACC × capital del mes anterior + subsidio de
+  proveedores ((kd − tasa del proveedor) × (1 − t) × deuda con proveedores). Parámetros: oficial().
 
 El resultado detallado tiene el mismo formato que base.resultados(): el control compara lo mismo contra lo mismo.
 """
@@ -46,6 +48,22 @@ PALANCAS = {
 }
 TRES_PLAZAS = ["General Villegas", "Teodelina", "Marcos Juárez"]
 ESCENARIO = {"central": 0.0, "p10": -1.2816, "p25": -0.6745, "p75": 0.6745, "p90": 1.2816}
+
+
+_OFICIAL: dict = {}
+
+
+def oficial() -> dict:
+    """Parámetros de la medición oficial de EVA (Rentabilidad) del último ejercicio cerrado con capital positivo: WACC, kd,
+    tasa implícita del proveedor y parte del saldo de proveedores que paga interés (el resto es crédito sin costo)."""
+    if not _OFICIAL:
+        try:
+            import rentabilidad
+            f = [x for x in rentabilidad.serie()["filas"] if (x.get("K") or 0) > 0.5 and x.get("wacc") and x.get("proveedores")][-1]
+            _OFICIAL.update(w=float(f["wacc"]), kd=float(f["kd"]), ip=float(f["i_prov"]), phi=min(1.0, float(f["Dprov"]) / float(f["proveedores"])), ej=f["ej"])
+        except Exception:
+            _OFICIAL.update(w=0.17147, kd=0.13723, ip=0.06471, phi=0.957, ej=2026)      # EJ26, por si Rentabilidad no está
+    return _OFICIAL
 
 
 def _ramp(sup: dict, pid: str, meses: list[str]) -> np.ndarray:
@@ -462,13 +480,21 @@ def calcular(sup: dict, detalle: bool = True, choque: dict | None = None) -> dic
     # ---------- EVA
     capf = lambda b: (b["Créditos por ventas"] + b["Bienes de cambio"] + b["Otros créditos"] + b["Bienes de uso netos"] + b["Inversiones"]
                       - b["Deudas comerciales"] - b["Deudas fiscales"] - b["Otras deudas"])
-    cap = capf(Bal).values
-    cap_prev = np.r_[capf(ap), cap[:-1]]
-    nopat = (EBIT + INT_CLI) * (1 - t)
-    cargo = fin["wacc"] / 12 * cap_prev
+    PO = oficial()
+    cap_n = capf(Bal).values                                   # capital neto de todo el crédito de proveedores
+    dprov = PO["phi"] * Bal["Deudas comerciales"].values       # crédito de proveedores que paga interés implícito: es deuda
+    cap = cap_n + dprov
+    dprov_prev = np.r_[PO["phi"] * float(ap["Deudas comerciales"]), dprov[:-1]]
+    cap_prev = np.r_[capf(ap), cap_n[:-1]] + dprov_prev
+    imp_prov = PO["ip"] / 12 * dprov_prev * (1 - t)            # el interés implícito sale del costo de la mercadería
+    subsidio = (PO["kd"] - PO["ip"]) * (1 - t) / 12 * dprov_prev
+    nopat = (EBIT + INT_CLI) * (1 - t) + imp_prov
+    cargo = PO["w"] / 12 * cap_prev - subsidio
     eva = nopat - cargo
     out = {"meses": M, "ventas": VT, "eva": eva, "eva_anual": float(eva.sum()), "caja": caja, "deuda": deuda, "pn": pn,
-           "ebit": EBIT, "rn": RN, "capital": cap, "estructura": EST, "dotacion": DOT, "int_cli": INT_CLI}
+           "ebit": EBIT, "rn": RN, "capital": cap, "capital_neto": cap_n, "estructura": EST, "dotacion": DOT, "int_cli": INT_CLI,
+           "subsidio": subsidio, "interes_proveedores": imp_prov,
+           "cargo_ebit": (cargo - imp_prov) / (1 - t)}           # EBIT + intereses de clientes que hace falta para EVA = 0
     if not detalle:
         return out
     if kr >= 0:                      # meses reales: los renglones del ERP (con el ajuste a costo kardex) reemplazan a los del plan
@@ -477,7 +503,7 @@ def calcular(sup: dict, detalle: bool = True, choque: dict | None = None) -> dic
     df["ej"] = ej
     E = base.er_consolidado(df).reindex(M).fillna(0.0)
     F = base.flujo(E, pd.concat([pd.DataFrame([ap], index=[sup["apertura_mes"]]), Bal])).reindex(M)
-    out.update(resultados=df, er=E, balance=Bal, flujo=F, nopat=nopat, cargo=cargo, compras=compras,
+    out.update(resultados=df, er=E, balance=Bal, flujo=F, nopat=nopat, cargo=cargo, compras=compras, oficial=PO,
                cobranzas=VT - (deud - np.r_[ap["Créditos por ventas"], deud[:-1]]),
                pagos_proveedores=compras - (prov - np.r_[ap["Deudas comerciales"], prov[:-1]]),
                deudores_ent=DEU, ventas_ent=V, costo_ent=COS, gastos_ent=GAS, fijo_ent=FIJ, variable_ent=VAR,
@@ -504,7 +530,7 @@ def indicadores(o: dict, sup: dict) -> pd.DataFrame:
 def eva_entidades(o: dict, sup: dict) -> pd.DataFrame:
     """EBIT y EVA del ejercicio por negocio con la estructura central repartida por su criterio, y la estructura de cada área."""
     df = o["resultados"]
-    t = sup["finanzas"]["tasa_impuesto"]; w = sup["finanzas"]["wacc"]
+    t = sup["finanzas"]["tasa_impuesto"]; PO = oficial(); w = PO["w"]
     neg = list(sup["negocios"])
     s_ = lambda d, e: float(np.sum(d.get(e, 0)))
     drv = {"ventas": {e: s_(o["ventas_ent"], e) for e in neg}, "costo": {e: -s_(o["costo_ent"], e) for e in neg},
@@ -546,12 +572,17 @@ def eva_entidades(o: dict, sup: dict) -> pd.DataFrame:
             ctr = comb_bc - comb_dc
         else:
             ctr = (Bm["Bienes de cambio"] - comb_bc - (Bm["Deudas comerciales"] - comb_dc)) * ins[e] / s_ins
-        cap_e = float(np.mean(o["deudores_ent"][e])) + ctr + resto * drv["ventas"][e]
+        # el crédito de proveedores con costo es deuda del negocio que compra (Combustibles: la petrolera no financia con interés)
+        dp_e = 0.0 if e in ("Granos", "Combustibles") else PO["phi"] * (Bm["Deudas comerciales"] - comb_dc) * ins[e] / s_ins
+        cap_e = float(np.mean(o["deudores_ent"][e])) + ctr + resto * drv["ventas"][e] + dp_e
         icli = float(np.sum(o["int_cli"])) * drv["deuda"][e]        # intereses cobrados a clientes: según lo que financia cada negocio
-        nop = (ebit + icli) * (1 - t)
+        iprov = PO["ip"] * dp_e * (1 - t)
+        nop = (ebit + icli) * (1 - t) + iprov
+        cargo_e = w * cap_e - (PO["kd"] - PO["ip"]) * (1 - t) * dp_e
         filas.append({"entidad": e, "tipo": sup["negocios"][e]["tipo"], "ventas": ven, "margen_bruto": mb, "contribucion": con,
                       "estructura_central": cargo_area[e], "ebit": ebit, "intereses_clientes": icli, "capital": cap_e, "roic": nop / cap_e if cap_e > 0 else None,
-                      "eva": nop - w * cap_e, "dotacion": o["dotacion"].get(e, 0),
+                      "interes_proveedores": iprov, "cargo": cargo_e, "cargo_ebit": (cargo_e - iprov) / (1 - t),
+                      "eva": nop - cargo_e, "dotacion": o["dotacion"].get(e, 0),
                       "estructura_propia": -float(np.sum(o["gastos_ent"].get(e, 0))), "fijo_propio": -float(np.sum(o["fijo_ent"].get(e, 0))),
                       "variable_propio": -float(np.sum(o["variable_ent"].get(e, 0)))})
     return pd.DataFrame(filas)

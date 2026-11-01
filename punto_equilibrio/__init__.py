@@ -312,11 +312,21 @@ def _caja_real(X: dict, meses: list[str]) -> dict[str, dict]:
             "inversiones": max(0.0, -float(F.at[ym, "Inversiones en bienes de uso"])) if ym in F.index else 0.0,
             "dividendos": 0.0,
             "impuesto_pagado": max(0.0, -float(E.at[ym, "Impuesto a las ganancias"])),
-            "capital": cap(b0),
+            "capital": cap(b0), "proveedores": float(b0["Deudas comerciales"]),
             "caja_inicial": float(b0["Disponibilidades"]),
             "deuda_bancaria": float(b1["Deudas financieras"]),
         }
     return out
+
+
+def _cargo_ebit(c: dict, t: float) -> float:
+    """EBIT del mes que paga el capital con la medición oficial: WACC sobre el capital con el crédito de proveedores con costo,
+    menos su interés implícito (que ya no es costo) y su subsidio (financian más barato que el banco)."""
+    import motor
+    PO = motor.oficial()
+    dprov = PO["phi"] * float(c.get("proveedores", 0.0) or 0.0)
+    cargo = PO["w"] * (float(c.get("capital", 0.0) or 0.0) + dprov) - (PO["kd"] - PO["ip"]) * (1 - t) * dprov
+    return (cargo - PO["ip"] * (1 - t) * dprov) / (1 - t) / 12
 
 
 def _caja_ppto(o: dict, sup: dict, meses: list[str]) -> dict[str, dict]:
@@ -340,6 +350,7 @@ def _caja_ppto(o: dict, sup: dict, meses: list[str]) -> dict[str, dict]:
             "dividendos": float(div),
             "impuesto_pagado": max(0.0, float(o["impuesto_pagado"][i])),
             "capital": capf(Bal.iloc[i - 1]) if i > 0 else capf(pd.Series(ap)),
+            "proveedores": float(Bal.iloc[i - 1]["Deudas comerciales"]) if i > 0 else float(ap["Deudas comerciales"]),
             "caja_inicial": float(caja_prev[i]),
             "deuda_bancaria": float(o["deuda"][i]),
         }
@@ -390,7 +401,7 @@ def calcular(vid: int | None = None) -> dict:
         if k in _cache:
             return _cache[k]
     t = C.TASA_IMPUESTO
-    wacc = C.WACC
+    wacc = motor.oficial()["w"]          # medición oficial de EVA (la de Rentabilidad y del presupuesto)
     # ---- real
     dr = clasificar(X["resultados"])
     m_real = sorted(m for m in dr.ym.unique() if DESDE <= m <= cerrado)
@@ -414,7 +425,7 @@ def calcular(vid: int | None = None) -> dict:
         for m in m_pp:
             fuente[m] = "presupuesto"
             ebit_er[m] = float(o["er"].at[m, "EBIT"])
-        wacc = float(sup["finanzas"].get("wacc", wacc)); t = float(sup["finanzas"].get("tasa_impuesto", t))
+        t = float(sup["finanzas"].get("tasa_impuesto", t))
         meta = {"id": vid, "nombre": v["nombre"], "ej": v["ej"], "estado": v.get("estado")}
     todos = sorted(meses)
     precios = _precios(_unidades(), todos, cerrado)
@@ -439,7 +450,7 @@ def calcular(vid: int | None = None) -> dict:
         ebit = contrib - m["estructura"] - m["amort"] + m["ajuste_contable"] + bonif_dif
         filas.append({
             "ym": ym, "fuente": fuente[ym], "familias": fams, "venta": venta, "contrib": contrib,
-            "umbrales": U, "eva_cargo": wacc / 12 * c.get("capital", 0.0) / (1 - t),
+            "umbrales": U, "eva_cargo": _cargo_ebit(c, t),
             "capital": c.get("capital"),
             "conciliacion": {"contribucion": contrib, "estructura": -m["estructura"], "amortizaciones": -m["amort"],
                              "ajuste_costo_contable": m["ajuste_contable"], "bonificaciones_calendario": bonif_dif,

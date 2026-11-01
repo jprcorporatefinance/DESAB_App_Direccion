@@ -63,7 +63,7 @@ def _armar(vid=None) -> dict:
     # ---------------- números clave
     V, E = er["Ventas"], er["EBIT"]
     vpp, epp = V.get("acum_ppto"), E.get("acum_ppto")
-    est = ult("estructura_venta"); liq = ult("liq_acida"); eva12 = ult("eva_12m"); roic = ult("roic_12m")
+    est = ult("estructura_venta"); liq = ult("liq_acida"); eva12 = ult("eva_12m"); roic = ult("roic_12m"); ccap = ult("costo_capital_12m")
     caja = X["balance"].loc[mes, "Disponibilidades"]; deuda = X["balance"].loc[mes, "Deudas financieras"]
     kpis = [
         {"l": "Venta del ejercicio", "v": _m(V["acum"]), "s": f"presupuesto {_m(vpp)} · año anterior {_m(V['acum_ly'])}" if vpp else f"año anterior {_m(V['acum_ly'])}",
@@ -72,8 +72,8 @@ def _armar(vid=None) -> dict:
          "estado": "ok" if epp is None or E["acum"] >= epp else "no", "ayuda": "Resultado operativo antes de intereses e impuestos, acumulado."},
         {"l": "Estructura / venta", "v": _p(est, 1), "s": "tope 11 % (12 meses)", "estado": "ok" if est <= 0.11 else "av" if est <= 0.125 else "no",
          "ayuda": "Lo que cuesta la estructura (fijos, semifijos, variables y amortizaciones) por cada peso vendido."},
-        {"l": "EVA de 12 meses", "v": _m(eva12), "s": f"ROIC {_p(roic, 1)} contra WACC {_p(C.WACC, 1)}", "estado": "ok" if eva12 >= 0 else "no",
-         "ayuda": "Ganancia después de pagar el costo de todo el capital usado. Negativo = se destruye valor aunque haya ganancia contable."},
+        {"l": "EVA de 12 meses", "v": _m(eva12), "s": f"ROIC {_p(roic, 1)} contra costo de capital neto {_p(ccap, 1)}", "estado": "ok" if eva12 >= 0 else "no",
+         "ayuda": "Ganancia después de pagar el costo de todo el capital usado, con la medición oficial (la de Rentabilidad): el crédito de proveedores con costo es financiación. Negativo = se destruye valor aunque haya ganancia contable."},
         {"l": "Caja y deuda bancaria", "v": _m(caja), "s": f"deuda {_m(deuda)} · línea {_m(C.LINEA_COMPROMETIDA, 1)}", "estado": "ok" if caja >= C.CAJA_MINIMA * 0.9 else "av",
          "ayuda": f"Caja al cierre contra la reserva mínima de {_m(C.CAJA_MINIMA)}."},
         {"l": "Liquidez ácida", "v": es(f"{liq:.2f}"), "s": "mínimo 0,80", "estado": "ok" if liq >= 0.8 else "no",

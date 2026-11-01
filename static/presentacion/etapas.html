@@ -534,13 +534,13 @@ input[type=range]{width:100%;accent-color:var(--bosque)}
 
 <section class="sl" data-id="inercia" data-e="3" data-t="Si nada cambia"
   data-app='[["Presupuesto base (sin palancas)","presupuesto","1"],["Riesgo del presupuesto","presupuesto/riesgo","1"]]'
-  data-notas="La versión 1 del presupuesto es el ejercicio 2027 si nada cambia: mismos márgenes, misma estructura, mismos días.|Abrirla en la app (el botón ya elige la versión 1): EVA −0,30 M y la estructura fuera de su tope los 12 meses.|Puente a la etapa 4: esto es lo que hay que cambiar.">
+  data-notas="La versión 1 del presupuesto es el ejercicio 2027 si nada cambia: mismos márgenes, misma estructura, mismos días.|Abrirla en la app (el botón ya elige la versión 1): EVA −3,76 M con la medición oficial y la estructura fuera de su tope los 12 meses.|Puente a la etapa 4: esto es lo que hay que cambiar.">
   <div class="eb"><span class="n">3.8 · 3.11</span><span>Estados proyectados · ejercicio 2027 sin palancas</span></div>
   <h2>Si nada cambia, 2027 vuelve a destruir valor</h2>
   <div class="g2 mt">
     <div class="card"><div class="eb" style="margin-bottom:6px">Presupuesto EJ27 · versión 1, sin palancas · M USD</div><div class="chart" id="ine"></div></div>
     <div style="display:grid;gap:14px;align-content:start">
-      <div class="card kpi"><div class="eb">EVA del ejercicio</div><div class="v neg">−0,30 M</div><div class="l">EBIT de 1,68 M sobre 145,6 M de venta: 1,2 %.</div></div>
+      <div class="card kpi"><div class="eb">EVA del ejercicio</div><div class="v neg">−3,76 M</div><div class="l">EBIT de 1,68 M sobre 145,6 M de venta: 1,2 %.</div></div>
       <div class="card kpi"><div class="eb">Estructura sobre venta</div><div class="v neg">11,4 %</div><div class="l">16,57 M: por encima del tope los 12 meses del ejercicio.</div></div>
       <div class="card kpi"><div class="eb">Apetito de riesgo</div><div class="v neg">4 de 7</div><div class="l">métricas fuera de su límite hoy.</div></div>
     </div>
@@ -635,7 +635,7 @@ input[type=range]{width:100%;accent-color:var(--bosque)}
 
 <section class="sl" data-id="metas" data-e="4" data-t="Meta contra real"
   data-app='[["Metas: plan contra real","metas","5"],["Plan de caja contra real","teso-metas","5"],["Control del presupuesto","control","5"]]'
-  data-notas="Lo nuevo y lo más importante del control: la meta queda congelada. Aunque el reforecast reemplace los meses por lo real, no se pierde a dónde había que llegar.|Leer la tabla: a septiembre se vendió más que la meta pero con menos margen; el EBIT y el EVA quedaron abajo.|La proyección vigente llega a 3,11 M de EVA contra 3,49 de la meta: faltan 0,38 M. Esa brecha es la tarea de los próximos meses.|En caja: lo cobrado supera la meta pero se pagó antes a proveedores y se tomó deuda bancaria.">
+  data-notas="Lo nuevo y lo más importante del control: la meta queda congelada. Aunque el reforecast reemplace los meses por lo real, no se pierde a dónde había que llegar.|Leer la tabla: a septiembre se vendió más que la meta pero con menos margen; el EBIT y el EVA quedaron abajo.|Con la medición oficial de EVA (la de Rentabilidad), la proyección vigente llega a −0,28 M contra +0,03 de la meta: faltan 0,31 M. Esa brecha es la tarea de los próximos meses.|En caja: lo cobrado supera la meta pero se pagó antes a proveedores y se tomó deuda bancaria.">
   <div class="eb"><span class="n">4.8 · 4.12</span><span>Presupuesto y caja · meta, real y proyección</span><span class="vivo" id="vivo-metas">cifras del 31/10</span></div>
   <h2>La meta queda congelada: así se sabe si se cumple</h2>
   <div class="g64 mt">
@@ -1046,8 +1046,8 @@ input[type=range]{width:100%;accent-color:var(--bosque)}
 
   // inercia
   DIBUJO.inercia = function () {
-    barras($("#ine"), { cats: ["EBIT", "EVA", "Estructura", "Deuda máxima"], h: 400, W: 640, series: [{ n: "Sin palancas (versión 1)", d: [1.68, -0.30, 16.57, 5.31], c: css("--salvia2") }, { n: "Con el plan (versión 5)", d: [6.58, 3.11, 14.50, 4.66], c: css("--bosque") }], etiq: v => neg(v, 2),
-      tip: (k, j) => ({ t: ["EBIT", "EVA", "Estructura total", "Deuda bancaria máxima"][k] + (j ? " · con el plan" : " · sin palancas"), v: neg([[1.68, -0.30, 16.57, 5.31], [6.58, 3.11, 14.50, 4.66]][j][k], 2) + " M USD", c: j ? "Presupuesto EJ27, versión 5: real a septiembre y plan de octubre a junio." : "Presupuesto EJ27, versión 1: mismos márgenes, estructura y días que hoy.", s: "Presupuesto › Resumen" }) });
+    barras($("#ine"), { cats: ["EBIT", "EVA", "Estructura", "Deuda máxima"], h: 400, W: 640, series: [{ n: "Sin palancas (versión 1)", d: [1.68, -3.76, 16.57, 5.31], c: css("--salvia2") }, { n: "Con el plan (versión 5)", d: [6.58, -0.28, 14.50, 4.66], c: css("--bosque") }], etiq: v => neg(v, 2),
+      tip: (k, j) => ({ t: ["EBIT", "EVA", "Estructura total", "Deuda bancaria máxima"][k] + (j ? " · con el plan" : " · sin palancas"), v: neg([[1.68, -3.76, 16.57, 5.31], [6.58, -0.28, 14.50, 4.66]][j][k], 2) + " M USD", c: j ? "Presupuesto EJ27, versión 5: real a septiembre y plan de octubre a junio." : "Presupuesto EJ27, versión 1: mismos márgenes, estructura y días que hoy.", s: "Presupuesto › Resumen" }) });
   };
 
   // soluciones
@@ -1095,7 +1095,7 @@ input[type=range]{width:100%;accent-color:var(--bosque)}
     ["Se sostiene en los proveedores", "Pronto pago a Corteva y deuda acotada", "+1 punto de nota de crédito de Corteva por pronto pago; proveedores −1 y −4 días en diciembre", "Deuda máxima 4,66 M (octubre), cancelada en enero; proveedores ≤ 75 % del financiamiento", "presupuesto/reglas"]];
   $("#pp-t").innerHTML = `<tr><th>Causa (etapa 2)</th><th>Palanca (etapa 4)</th><th>Supuesto en el presupuesto EJ27</th><th>Objetivo que se controla</th><th></th></tr>` + PP.map(r => `<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td><button class="btn-app sec" data-v="${r[4]}" style="padding:6px 10px;font-size:13px"><i>▸</i>App</button></td></tr>`).join("");
   $$("#pp-t button").forEach(b => b.onclick = () => irApp(b.dataset.v, 5));
-  $("#pp-k").innerHTML = [["Venta EJ27", "145,9 M", "real a septiembre y plan de octubre a junio"], ["EBIT", "6,58 M", "contra 1,68 M sin palancas"], ["EVA", "3,11 M", "contra −0,30 M sin palancas", "pos"], ["Objetivos", "18 de 18", "fondos a junio 19,05 M", "pos"]].map(k => `<div class="card kpi"><div class="eb">${k[0]}</div><div class="v ${k[3] || ""}">${k[1]}</div><div class="l">${k[2]}</div></div>`).join("");
+  $("#pp-k").innerHTML = [["Venta EJ27", "145,9 M", "real a septiembre y plan de octubre a junio"], ["EBIT", "6,58 M", "contra 1,68 M sin palancas"], ["EVA", "−0,28 M", "contra −3,76 M sin palancas · medición oficial", "neg"], ["Objetivos", "15 de 18", "falta EVA ≥ 0 y los topes de las plazas", ""]].map(k => `<div class="card kpi"><div class="eb">${k[0]}</div><div class="v ${k[3] || ""}">${k[1]}</div><div class="l">${k[2]}</div></div>`).join("");
 
   // caja
   let CJ = { fecha: "26/10/2026", P: [["Bancos y caja", 6.62], ["Cheques de terceros", 11.90], ["Inversiones", 3.19], ["Granos a cobrar", 6.69], ["Cheques propios a debitar", -6.54], ["Granos a pagar", -1.34]] };
@@ -1105,7 +1105,7 @@ input[type=range]{width:100%;accent-color:var(--bosque)}
 
   // metas
   let MT = { meta: "Meta del plan EJ27 · versión 3 (27/10), congelada antes de incorporar lo real", per: "julio a septiembre de 2026", vig: "Presupuesto EJ27 · versión 5",
-    filas: [["Venta", 35.44, 38.66, "M", 1, 142.67, 145.89], ["Margen bruto sobre venta", 8.8, 7.1, "%", 1, 11.4, 10.9], ["EBIT", -0.40, -1.18, "M", 1, 6.73, 6.58], ["EVA", -0.51, -1.12, "M", 1, 3.49, 3.11], ["Cobranzas", 34.04, 38.65, "M", 1, 144.82, 148.16], ["Pagos a proveedores", 31.53, 38.29, "M", -1, 122.45, 126.06], ["Deuda bancaria a sep.", 0.26, 3.14, "M", -1, 0, 0], ["Días de cobro", 85, 74, "d", -1, 59, 52]],
+    filas: [["Venta", 35.44, 38.66, "M", 1, 142.67, 145.89], ["Margen bruto sobre venta", 8.8, 7.1, "%", 1, 11.4, 10.9], ["EBIT", -0.40, -1.18, "M", 1, 6.73, 6.58], ["EVA", -1.36, -2.03, "M", 1, 0.03, -0.28], ["Cobranzas", 34.04, 38.65, "M", 1, 144.82, 148.16], ["Pagos a proveedores", 31.53, 38.29, "M", -1, 122.45, 126.06], ["Deuda bancaria a sep.", 0.26, 3.14, "M", -1, 0, 0], ["Días de cobro", 85, 74, "d", -1, 59, 52]],
     cumple: [4, 14], llega: [6, 14] };
   DIBUJO.metas = function () {
     const f = (v, u) => v == null ? "–" : u === "%" ? fmt(v, 1) + " %" : u === "d" ? fmt(v, 0) + " d" : neg(v, 2) + " M";

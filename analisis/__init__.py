@@ -124,7 +124,8 @@ def calcular(vid: int, ent: str, escenario: str | None) -> dict:
                            {"n": "EBIT", "v": float(r.ebit), "total": True},
                            {"n": "Intereses de clientes", "v": float(r.intereses_clientes)},
                            {"n": "Impuesto", "v": -float(r.ebit + r.intereses_clientes) * sup["finanzas"]["tasa_impuesto"]},
-                           {"n": "Costo del capital", "v": -sup["finanzas"]["wacc"] * float(r.capital), "nota": f"WACC × capital de {r.capital / 1e6:,.2f} M"},
+                           {"n": "Interés implícito de proveedores", "v": float(r.get("interes_proveedores", 0) or 0), "nota": "Sale del costo de la mercadería: el crédito de proveedores con costo es financiación (medición oficial)"},
+                           {"n": "Costo del capital", "v": -float(r.get("cargo", sup["finanzas"]["wacc"] * float(r.capital))), "nota": f"WACC × capital de {r.capital / 1e6:,.2f} M menos el subsidio de proveedores"},
                            {"n": "EVA", "v": float(r.eva), "total": True}]
         out["entidad_fila"] = N.limpio(r.to_dict())
     elif ent == "Consolidado":
