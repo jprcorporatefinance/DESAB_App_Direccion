@@ -329,6 +329,9 @@ def _pasos_todo():
                       lambda u: __import__("cierre").actualizar(u, log=lambda t: _todo.update(paso=t))))
     if ESTADO_MODULOS.get("clientes", {}).get("ok"):
         pasos.append(("Clientes, costos y cotizador", lambda u: __import__("clientes").actualizar(log=lambda t: _todo.update(paso=t))))
+    if ESTADO_MODULOS.get("equilibrio", {}).get("ok"):
+        pasos.append(("Plan de equilibrio: kardex, cantidades y reforecast de EJ27 y EJ28",
+                      lambda u: __import__("equilibrio.servicio_plan", fromlist=["x"]).actualizar(u, leer_presupuesto=False)))
     return pasos
 
 

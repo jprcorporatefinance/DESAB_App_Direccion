@@ -439,7 +439,40 @@ def rutas():
         except Exception as e:
             return N.err(e)
 
+    from . import servicio_plan as SP
+
+    async def h_plan(r):
+        try:
+            return N.ok(await run_in_threadpool(SP.vista))
+        except Exception as e:
+            return N.err(e)
+
+    async def h_plan_estado(r):
+        return N.ok({"estado": SP._estado})
+
+    async def h_plan_optimizar(r):
+        if not N.edita(r):
+            return N.solo_lectura()
+        try:
+            b = await r.json()
+        except Exception:
+            b = {}
+        ok = SP.optimizar(N.usuario(r), b.get("version_base"), bool(b.get("rapido")))
+        return N.ok({"iniciado": ok, "estado": SP._estado})
+
+    async def h_plan_actualizar(r):
+        if not N.edita(r):
+            return N.solo_lectura()
+        try:
+            return N.ok(await run_in_threadpool(SP.actualizar, N.usuario(r)))
+        except Exception as e:
+            return N.err(e)
+
     return [
         Route("/api/equilibrio/tablero", h_tablero),
         Route("/api/equilibrio/pulso", h_pulso),
+        Route("/api/equilibrio/plan", h_plan),
+        Route("/api/equilibrio/plan/estado", h_plan_estado),
+        Route("/api/equilibrio/plan/optimizar", h_plan_optimizar, methods=["POST"]),
+        Route("/api/equilibrio/plan/actualizar", h_plan_actualizar, methods=["POST"]),
     ]

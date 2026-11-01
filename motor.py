@@ -71,16 +71,25 @@ def oficial() -> dict:
     return _OFICIAL
 
 
+def _idx(mes: str, meses: list[str]) -> int:
+    """Posición de un mes «AAAA-MM» respecto del primer mes del período (negativa si es anterior: la rampa sigue de un ejercicio al otro)."""
+    y, m = map(int, mes.split("-")); y0, m0 = map(int, meses[0].split("-"))
+    return (y - y0) * 12 + (m - m0)
+
+
 def _ramp(sup: dict, pid: str, meses: list[str]) -> np.ndarray:
-    """Intensidad de la palanca en cada mes: arranca en «desde» y llega a su intensidad en su plazo de implementación."""
+    """Intensidad de la palanca en cada mes: arranca en «desde» y llega a su intensidad en su plazo de implementación.
+    Con «etapas» ([{desde, intensidad}, …], plan por etapas) cada escalón sube desde el nivel anterior con el mismo plazo."""
     p = sup.get("palancas", {}).get(pid) or {}
-    k = float(p.get("intensidad", 0) or 0)
-    if k <= 0:
-        return np.zeros(len(meses))
-    desde = p.get("desde") or meses[0]
-    i0 = meses.index(desde) if desde in meses else (0 if desde < meses[0] else len(meses))
-    t = np.arange(len(meses)) - i0 + 1
-    return k * np.clip(t / max(1, PALANCAS[pid][1]), 0, 1)
+    pasos = p.get("etapas") or [{"desde": p.get("desde"), "intensidad": p.get("intensidad", 0)}]
+    r, prev = np.zeros(len(meses)), 0.0
+    for e in sorted(pasos, key=lambda x: x.get("desde") or ""):
+        k = float(e.get("intensidad", 0) or 0)
+        i0 = _idx(e.get("desde") or meses[0], meses)
+        t = np.arange(len(meses)) - i0 + 1
+        r += (k - prev) * np.clip(t / max(1, PALANCAS[pid][1]), 0, 1)
+        prev = k
+    return np.clip(r, 0, None)
 
 
 def _doce(hist: np.ndarray, per: np.ndarray) -> np.ndarray:
@@ -295,6 +304,8 @@ def calcular(sup: dict, detalle: bool = True, choque: dict | None = None) -> dic
                 m = _mes(np.full(n, m), [None if x is None else x + ch.get("margen", 0.0) for x in rr["margen_mensual"]])
             if ne["tipo"] == "plaza":
                 m = m + up_pp * R["precio_plazo"] + pm_pp * R["pedido_minimo"]
+                # acortar el crédito cuesta venta: parte de la demanda compra por el plazo (supuesto del plan, 0 si no se cargó)
+                v = v * (1 - sup.get("elasticidad_cobro", 0.0) * R["dias_cobro"])
             c = -v * (1 - m)
             V[e] += v; COS[e] += c
             if r in ("Fitosanitarios", "Semillas"):
@@ -374,13 +385,13 @@ def calcular(sup: dict, detalle: bool = True, choque: dict | None = None) -> dic
         monto = float(aj.get("monto_anual", 0) or 0)
         if not monto or e not in GAS:
             continue
-        i0 = M.index(aj["desde"]) if aj.get("desde") in M else 0
+        i0 = _idx(aj["desde"], M) if aj.get("desde") else 0
         rampa = np.clip((np.arange(n) - i0 + 1) / max(1, int(aj.get("plazo", 3))), 0, 1)
         a = monto / 12 * rampa
         GAS[e] += a; FIJ[e] += a
         fila(e, "Gastos", "Ajuste al tope de estructura", "", "GF", a)
         salida = -float(aj.get("costo_salida", 0) or 0)
-        if salida:
+        if salida and 0 <= i0 < n:  # la indemnización se paga en el mes del ajuste (si cae en otro ejercicio, ya se pagó)
             x = np.zeros(n); x[i0] = salida
             GAS[e] += x
             fila(e, "Gastos", "Indemnizaciones del ajuste (una vez)", "", "GO", x)
@@ -430,13 +441,21 @@ def calcular(sup: dict, detalle: bool = True, choque: dict | None = None) -> dic
     PO = oficial()
     d_ip = PALANCAS["tasa_proveedor"][2] * R["tasa_proveedor"]
     ah_prov = d_ip / 12 * PO["phi"] * np.r_[ap["Deudas comerciales"], prov[:-1]]
-    if ah_prov.any():               # a cada negocio por su costo de insumos (granos y combustibles no tienen ese crédito)
-        CT = CT + ah_prov
-        ci_e = {e: -COS[e].sum() for e in COS if e not in ("Granos", "Combustibles")}
+    # pagar antes que el perfil base es comprar a precio de contado: se ahorra la tasa implícita sobre el crédito que se deja de usar
+    # (pagar después la cuesta). Sólo si el plan cargó el perfil base de días de proveedores.
+    pp_prov = np.zeros(n)
+    if ct.get("dias_proveedores_base"):
+        dif = (np.array(ct["dias_proveedores_base"], float) * ch.get("prov", 1.0) / 365 * ct12) - prov
+        pp_prov = (PO["ip"] - d_ip) / 12 * PO["phi"] * np.r_[0.0, dif[:-1]]
+    ci_e = {e: -COS[e].sum() for e in COS if e not in ("Granos", "Combustibles")}
+    for x_, nom in ((ah_prov, "Menor tasa implícita de proveedores"), (pp_prov, "Pago anticipado a proveedores (precio de contado)")):
+        if not x_.any():
+            continue
+        CT = CT + x_             # a cada negocio por su costo de insumos (granos y combustibles no tienen ese crédito)
         for e, x in ci_e.items():
-            a = ah_prov * x / (sum(ci_e.values()) or 1.0)
+            a = x_ * x / (sum(ci_e.values()) or 1.0)
             COS[e] = COS[e] + a
-            fila(e, "Costo de ventas", "Menor tasa implícita de proveedores", "", "", a)
+            fila(e, "Costo de ventas", nom, "", "", a)
 
     # ---------- resultado, impuestos, caja y deuda (mes a mes)
     MB = VT + CT
@@ -463,7 +482,8 @@ def calcular(sup: dict, detalle: bool = True, choque: dict | None = None) -> dic
         imp_pag[i] = fin.get("impuesto_a_pagar", 0.0) if M[i] == fin.get("impuesto_pago_mes") else 0.0
         f1 = f0 - imp[i] - imp_pag[i]
         rn = rai + imp[i]
-        div[i] = fin.get("dividendos", 0.0) / 12
+        dm = fin.get("dividendos_mensual")       # el plan puede fijar el dividendo de cada mes (None = el anual ÷ 12)
+        div[i] = dm[i] if dm and dm[i] is not None else fin.get("dividendos", 0.0) / 12
         b1 = b0 + capex[i] + AM[i]
         i1 = max(i0 - desinv[i], 0.0)
         o1 = o0 - caja_una_vez[i]

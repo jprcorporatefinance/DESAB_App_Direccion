@@ -306,3 +306,211 @@
   });
   UI.onCtx(() => { A = null; });
 })();
+
+/* Plan de equilibrio en tres etapas (nov-26 → jun-27 → ene-28 → jun-28): el óptimo entre liquidez, rentabilidad y solvencia cargado
+   en el presupuesto (versiones EJ27 y EJ28), el cash flow directo de 24 meses, las cantidades (unidades por rubro y medida, stock y
+   compras), la dotación y el control de lo real contra el plan aprobado. «Actualizar» trae lo real; «Re-optimizar» vuelve a buscar el óptimo. */
+(function () {
+  const { api, el, card, grafDiv, kpis, tabla, pestanas, f, esc, toast } = UI;
+  let P = null, tab = "resumen", filRub = "Todos";
+  const NOM = { liq: "Liquidez corriente", acida: "Prueba ácida", caja_dias: "Caja en días de egresos", pn_activo: "Patrimonio / activo",
+    prov_activo: "Proveedores / activo", deuda_ebitda: "Deuda financiera / EBITDA", z2: "Altman Z″", ebit_pct: "EBIT / ventas", dso: "Días de cobro", spread: "ROIC − WACC (12 meses)", eva12: "EVA de 12 meses" };
+  const U = { liq: "x", acida: "x", caja_dias: "d", pn_activo: "%", prov_activo: "%", deuda_ebitda: "x", z2: "x", ebit_pct: "%", dso: "d", spread: "%", eva12: "M" };
+  const fx = (v, u) => v == null ? "–" : u === "%" ? f.P(v, 1) : u === "d" ? f.N(v, 0) + " d" : u === "M" ? f.M(v, 2) + " M" : f.N(v, 2);
+  const MED = { "Lts.": "litros", "Kgs.": "kilos", "Tn.": "toneladas", "Bls.": "bolsas", "BBAG": "big bags", "Unid.": "unidades", "Pack": "packs", "KIT": "kits", "Caja": "cajas", "Sobre": "sobres", "VEJIG": "vejigas", "Grs.": "gramos" };
+  const porMes = reg => { const o = {}; (reg || []).forEach(r => o[r.index || r.ym] = r); return o; };
+  const sumaEn = (ms, e, fn) => ms.filter(m => m >= e.desde && m <= e.hasta).reduce((a, m) => a + (fn(m) || 0), 0);
+
+  async function cargar(forzar) { if (!P || forzar) P = await api("/api/equilibrio/plan"); return P; }
+  function vigilar(msg) {
+    const t = setInterval(async () => { const e = (await api("/api/equilibrio/plan/estado")).estado; toast(e.paso || msg, 4500);
+      if (!e.corriendo) { clearInterval(t); if (e.error) toast("Error: " + e.error, 8000); else { P = null; UI.rutear(); toast("Plan recalculado."); } } }, 6000);
+  }
+  function botones() {
+    const w = el('<div style="display:flex;gap:8px;flex-wrap:wrap"></div>');
+    const b1 = el('<button class="btn pri" title="Lee el ERP (sólo lectura): balance, resultados y kardex; rehace lo real de las versiones EJ27 y EJ28 y compara con el plan">Actualizar con lo real</button>');
+    const b2 = el('<button class="btn" title="Vuelve a buscar el óptimo con lo real de hoy (5 a 10 minutos)">Re-optimizar</button>');
+    b1.onclick = async () => { b1.disabled = true; toast("Leyendo el ERP y el kardex: unos minutos…", 8000);
+      try { const r = await api("/api/equilibrio/plan/actualizar", { method: "POST" }); toast(r.pasos.map(p => (p.ok ? "✓ " : "✕ ") + p.paso + ": " + p.detalle).join(" · "), 9000); P = null; UI.rutear(); } catch (e) { toast(e.message); }
+      b1.disabled = false; };
+    b2.onclick = async () => { try { await api("/api/equilibrio/plan/optimizar", { method: "POST", body: {} }); toast("Buscando el óptimo…"); vigilar("Optimizando…"); } catch (e) { toast(e.message); } };
+    w.append(b1, b2); return w;
+  }
+
+  // ---------------------------------------------------------------- Resumen
+  function resumen(root) {
+    const pl = P.plan, T = P.T, Tm = porMes(T), fin = P.meses[P.meses.length - 1], d = pl.decision;
+    const ev = (m, k) => (Tm[m] || {})[k];
+    const divTot = d.div[0] * P.meses.filter(m => m >= P.etapas[0].desde && m <= P.etapas[0].hasta).length / 12 + d.div[1] * 7 / 12 + d.div[2] * 5 / 12;
+    root.innerHTML = kpis([
+      { l: "EVA nov-26 → jun-28", v: f.M(pl.eva) + " M", s: "sin el plan " + f.M(pl.eva_sin_plan) + " M", vc: pl.eva >= 0 ? "pos" : "neg" },
+      { l: "EVA de 12 meses a jun-28", v: f.M(ev(fin, "eva12")) + " M", s: "ROIC − WACC " + f.PP(ev(fin, "spread")) },
+      { l: "Prueba ácida jun-28", v: f.N(ev(fin, "acida"), 2), s: "hoy " + f.N(pl.objetivos.acida.actual, 2) + " · meta ≥ 0,95" },
+      { l: "Proveedores / activo jun-28", v: f.P(ev(fin, "prov_activo")), s: "hoy " + f.P(pl.objetivos.prov_activo.actual) + " · meta ≤ 55 %" },
+      { l: "Patrimonio / activo jun-28", v: f.P(ev(fin, "pn_activo")), s: "hoy " + f.P(pl.objetivos.pn_activo.actual) + " · meta ≥ 28 %" },
+      { l: "Deuda bancaria máxima", v: f.M(Math.max(...T.map(r => r["Deudas financieras"]))) + " M", s: "línea 8,10 M" },
+      { l: "Dividendos del plan", v: f.M(divTot) + " M", s: "etapas 2 y 3" },
+      { l: "Real hasta", v: f.mes(P.real_hasta), s: "base: " + esc(pl.base_nombre || "").slice(0, 40) }]);
+    const f1 = el('<div class="fila f3"></div>');
+    P.etapas.forEach((e, k) => {
+      const pe = P.por_etapa[k];
+      const dec = [`Días de cobro: −${f.N(d.cobro[k] * 10)} días sobre el perfil (acumulado)`, `Días de inventario: −${f.N(d.inventario[k] * 15)} días (acumulado)`,
+        `Días de proveedores: ${d.prov[k] > 0 ? "+" : ""}${f.N(d.prov[k])} días (${d.prov[k] < 0 ? "pagar antes, a precio de contado" : d.prov[k] > 0 ? "más plazo" : "sin cambio"})`,
+        `Dividendos: ${f.M(d.div[k])} M por año`,
+        k === 0 ? "Palancas que no cuestan liquidez: precio por plazo, pedido mínimo, tasa del proveedor, tres plazas, estructura, mora, fiscal, capital no operativo, automatización y flexibilidad"
+          : k === 1 ? "Prima de iliquidez: estados auditados y pacto de socios (−1 pp de WACC en 12 meses)" : `Crecimiento de la venta de EJ28: ${f.P(d.crec28, 1)}`];
+      const ind = ["acida", "caja_dias", "prov_activo", "pn_activo", "deuda_ebitda", "z2"].map(i => {
+        const o = pl.objetivos[i], v = ev(e.hasta, i), ok = o ? (o.sentido === ">=" ? v >= o.etapas[k] - 1e-9 : v <= o.etapas[k] + 1e-9) : true;
+        return `<tr><td>${NOM[i]}</td><td class="${ok ? "pos" : "neg"}">${fx(v, U[i])}</td><td class="mut">${o ? (o.sentido === ">=" ? "≥ " : "≤ ") + fx(o.etapas[k], U[i]) : ""}</td></tr>`; }).join("");
+      f1.append(card(esc(e.nombre), `${f.mes(e.desde)} → ${f.mes(e.hasta)} · ${esc(e.foco)}`,
+        `<ul class="t2" style="margin:0 0 8px 16px;padding:0;font-size:12.5px">${dec.map(x => `<li>${esc(x)}</li>`).join("")}</ul>
+         <table class="t"><thead><tr><th>Al cierre de ${f.mes(e.hasta)}</th><th>Plan</th><th>Objetivo</th></tr></thead><tbody>${ind}
+         <tr><td>EVA de la etapa</td><td class="${pe.eva >= 0 ? "pos" : "neg"}">${f.M(pe.eva)} M</td><td></td></tr></tbody></table>`));
+    });
+    root.append(f1);
+    const g = grafDiv("alto"), ms = P.meses;
+    root.append(card("El triángulo mes a mes", "Cada vértice dividido por su meta: 1 = en la meta, arriba de 1 = mejor. Liquidez: prueba ácida ÷ 0,95; solvencia: 55 % ÷ proveedores/activo; rentabilidad: ROIC ÷ WACC de 12 meses.", g));
+    setTimeout(() => G.lineas(g, { x: ms.map(f.mes), unidad: "x", etiquetas: false, hoy: P.real_hasta ? ms.indexOf(P.real_hasta) : null, hoyTxt: "último real",
+      series: [{ n: "Liquidez", d: T.map(r => r.acida / 0.95), slot: 0 }, { n: "Solvencia", d: T.map(r => 0.55 / r.prov_activo), slot: 2 },
+        { n: "Rentabilidad", d: T.map(r => r.spread == null ? null : (r.spread + r.wacc) / r.wacc), slot: 4 }], limite: { n: "Meta", v: 1 } }), 0);
+    root.append(el(`<p class="mut" style="font-size:12px">Optimizado el ${String(pl.generado).replace("T", " ").slice(0, 16)} por ${esc(pl.usuario)} sobre «${esc(pl.base_nombre)}» (${pl.evaluaciones} evaluaciones del presupuesto de dos años). Versiones en Presupuesto: EJ27 n.º ${pl.versiones["2027"]} y EJ28 n.º ${pl.versiones["2028"]}. Supuesto de elasticidad: ${f.P(pl.elasticidad, 1)} de la venta de insumos por cada 10 días menos de plazo (a validar con Comercial).</p>`));
+  }
+
+  // ---------------------------------------------------------------- Triángulo
+  function triangulo(root) {
+    const T = P.T, ms = P.meses, pl = P.plan, sp = porMes(P.sin_plan_T);
+    const fila = el('<div class="fila f2"></div>');
+    ["acida", "liq", "caja_dias", "prov_activo", "pn_activo", "deuda_ebitda", "z2", "spread", "ebit_pct", "dso"].forEach(i => {
+      const o = pl.objetivos[i], g = grafDiv();
+      const fam = ["acida", "liq", "caja_dias"].includes(i) ? "Liquidez" : ["prov_activo", "pn_activo", "deuda_ebitda", "z2"].includes(i) ? "Solvencia" : i === "dso" ? "Riesgo" : "Rentabilidad";
+      fila.append(card(`${fam} · ${NOM[i]}`, o ? `Objetivo por etapa: ${o.etapas.map((v, j) => "E" + (j + 1) + " " + (o.sentido === ">=" ? "≥ " : "≤ ") + fx(v, U[i])).join(" · ")} · meta ${fx(o.meta, U[i])}` : "Se informa: no es restricción del plan", g));
+      setTimeout(() => G.lineas(g, { x: ms.map(f.mes), unidad: U[i] === "%" ? "%" : U[i] === "d" ? "d" : "x", etiquetas: false, hoy: P.real_hasta ? ms.indexOf(P.real_hasta) : null, hoyTxt: "último real",
+        series: [{ n: "Con el plan", d: T.map(r => r[i]), slot: 0 }, { n: "Sin el plan", d: ms.map(m => (sp[m] || {})[i] ?? null), slot: 6, punteada: true }],
+        limite: o ? { n: "Meta", v: o.meta } : null }), 0);
+    });
+    root.append(fila);
+  }
+
+  // ---------------------------------------------------------------- Presupuesto
+  const ERL = ["Ventas", "Costo de ventas", "Margen bruto", "Bonificaciones y recuperos", "Estructura", "EBITDA", "Amortizaciones", "EBIT", "Resultados financieros", "Impuesto a las ganancias", "Resultado neto"];
+  function presupuesto(root) {
+    const pe = P.por_etapa, E = porMes(P.estados.er), T = porMes(P.T), ms = P.meses;
+    root.append(card("Estado de resultados por etapa", "Millones de USD. La etapa 1 arranca en el primer mes que se puede decidir; jul–oct 26 son reales o están en curso.",
+      tabla([{ t: "", k: "n" }, ...pe.map((e, j) => ({ t: esc(e.nombre) + `<br><span class="mut">${f.mes(e.desde)}–${f.mes(e.hasta)}</span>`, k: "e" + j, fmt: v => f.M(v), signo: true }))],
+        [...ERL.map(k => ({ n: k, ...Object.fromEntries(pe.map((e, j) => ["e" + j, e.er[k]])) })), { n: "EVA", ...Object.fromEntries(pe.map((e, j) => ["e" + j, e.eva])) }],
+        { tot: r => ["Margen bruto", "EBIT", "Resultado neto", "EVA"].includes(r.n) })));
+    const cols = [{ t: "Millones de USD", k: "n" }, ...ms.map(m => ({ t: f.mes(m) + (P.real_hasta && m <= P.real_hasta ? " ✓" : ""), k: m, fmt: v => f.M(v, 1), signo: true }))];
+    const filas = ERL.map(k => ({ n: k, ...Object.fromEntries(ms.map(m => [m, (E[m] || {})[k]])) }));
+    filas.push({ n: "EVA", ...Object.fromEntries(ms.map(m => [m, (T[m] || {}).eva])) });
+    root.append(card("Estado de resultados mes a mes (24 meses)", "✓ = mes real cerrado (costo de ventas por kardex). Son las versiones EJ27 y EJ28 del presupuesto.", tabla(cols, filas, { tot: r => ["Margen bruto", "EBIT", "Resultado neto", "EVA"].includes(r.n) })));
+    const B = porMes(P.estados.balance), D = porMes(P.estados.dias);
+    const BL = ["Disponibilidades", "Créditos por ventas", "Otros créditos", "Bienes de cambio", "Bienes de uso netos", "Inversiones", "Activo", "Deudas comerciales", "Deudas financieras", "Deudas fiscales", "Otras deudas", "Pasivo", "Patrimonio neto"];
+    const cd = [{ t: "Días", k: "n" }, ...ms.map(m => ({ t: f.mes(m), k: m, fmt: v => f.N(v) }))];
+    root.append(card("Situación patrimonial al cierre de cada mes", "Millones de USD.", tabla(cols, BL.map(k => ({ n: k, ...Object.fromEntries(ms.map(m => [m, (B[m] || {})[k]])) })), { tot: r => ["Activo", "Pasivo", "Patrimonio neto"].includes(r.n) })));
+    root.append(card("Días de capital de trabajo", "Saldo ÷ 12 meses de venta (cobro) o de costo (inventario y proveedores) × 365.", tabla(cd, ["cobro", "inventario", "proveedores"].map(k => ({ n: "Días de " + k, ...Object.fromEntries(ms.map(m => [m, (D[m] || {})[k]])) })))));
+  }
+
+  // ---------------------------------------------------------------- Cash flow
+  function flujo(root) {
+    const F = P.flujo, ms = P.meses, Fm = porMes(F), g = grafDiv("alto");
+    root.append(card("Cash flow directo: de dónde viene y a dónde va cada dólar", "Millones de USD por mes. Las barras son los movimientos; la línea, la caja al cierre. La deuda bancaria se toma sólo para sostener la caja mínima de 2,95 M.", g));
+    const L = ["Cobranzas de clientes", "Pagos a proveedores", "Bonificaciones y otros ingresos cobrados", "Sueldos y gastos de estructura", "Impuestos pagados", "Inversiones en bienes de uso", "Intereses bancarios", "Otros (fiscales, otros créditos y deudas)", "Dividendos a los socios", "Toma (+) o cancelación (−) de deuda bancaria"];
+    setTimeout(() => G.barras(g, { cats: ms.map(f.mes), apilado: true, etiquetas: false, series: L.map((k, i) => ({ n: k, d: ms.map(m => (Fm[m] || {})[k]), slot: i })), ref: { n: "Caja al cierre", d: ms.map(m => (Fm[m] || {})["Caja al cierre"]) } }), 0);
+    const nombres = Object.keys(F[0] || {}).filter(k => k !== "index" && k !== "ym");
+    const cols = [{ t: "Millones de USD", k: "n" }, ...P.etapas.map((e, j) => ({ t: esc(e.nombre), k: "e" + j, fmt: v => f.M(v), signo: true })), ...ms.map(m => ({ t: f.mes(m) + (P.real_hasta && m <= P.real_hasta ? " ✓" : ""), k: m, fmt: v => f.M(v, 1), signo: true }))];
+    const filas = nombres.map(k => { const r = { n: k }; ms.forEach(m => r[m] = (Fm[m] || {})[k]);
+      P.etapas.forEach((e, j) => r["e" + j] = k === "Caja al cierre" ? (Fm[e.hasta] || {})[k] : sumaEn(ms, e, m => (Fm[m] || {})[k])); return r; });
+    root.append(card("Cash flow mes a mes y por etapa", "Directo: cobranzas y pagos salen de la venta y las compras del mes y de la variación de deudores y proveedores del presupuesto.", tabla(cols, filas, { tot: r => ["Flujo antes de financiamiento", "Variación de caja", "Caja al cierre"].includes(r.n) })));
+  }
+
+  // ---------------------------------------------------------------- Cantidades
+  function cantidades(root) {
+    const R = P.cantidades.rubro, rubs = ["Todos", ...new Set(R.map(r => r.rub))], ms = P.meses;
+    root.append(pestanas(rubs.map(r => [r, r]), filRub, v => { filRub = v; UI.rutear(); }));
+    const sel = R.filter(r => filRub === "Todos" || r.rub === filRub);
+    const claves = [...new Set(sel.map(r => r.rub + "|" + r.medida))], filas = [];
+    claves.forEach(c => { const [rub, med] = c.split("|"), by = {}; sel.filter(r => r.rub === rub && r.medida === med).forEach(r => by[r.ym] = r);
+      [["vendidas", "Unidades a vender"], ["compras_u", "Unidades a comprar"], ["stock_u", "Stock al cierre"]].forEach(([k, q]) => {
+        const o = { n: `${rub} · ${MED[med] || med}`, q };
+        P.etapas.forEach((e, j) => o["e" + j] = k === "stock_u" ? (by[e.hasta] || {})[k] : sumaEn(ms, e, m => (by[m] || {})[k]));
+        ms.forEach(m => o[m] = (by[m] || {})[k]); filas.push(o); }); });
+    const cols = [{ t: "Rubro · medida", k: "n" }, { t: "", k: "q" }, ...P.etapas.map((e, j) => ({ t: esc(e.nombre), k: "e" + j, fmt: v => f.N(v) })), ...ms.map(m => ({ t: f.mes(m), k: m, fmt: v => f.N(v) }))];
+    root.append(card("Plan de cantidades: vender, comprar y tener en stock", "Unidades físicas por rubro y unidad de medida. Venta del plan ÷ precio por unidad de cada plaza (kardex, 12 meses); stock = bienes de cambio del plan con la mezcla real del último cierre; compras = venta + variación del stock.", tabla(cols, filas, { alto: 560 })));
+    const UN = P.cantidades.unitarios.filter(r => filRub === "Todos" || r.rub === filRub);
+    root.append(card("Precios, costos y mezcla por unidad (últimos 12 meses del kardex)", "Lo que convierte dólares en unidades. Si cambian los precios en dólares, cambian las unidades, no el presupuesto en USD.",
+      tabla([{ t: "Rubro", k: "rub" }, { t: "Medida", k: "medida", fmt: v => MED[v] || v }, { t: "Unidades 12 m", k: "cant", fmt: v => f.N(v) }, { t: "Venta 12 m (M)", k: "venta", fmt: v => f.M(v) },
+        { t: "Precio USD/unidad", k: "precio", fmt: v => f.N(v, 2) }, { t: "Costo USD/unidad", k: "costo_u", fmt: v => f.N(v, 2) }, { t: "Margen", k: "precio", fmt: (v, r) => f.P(1 - r.costo_u / r.precio) }, { t: "Parte de la venta del rubro", k: "part", fmt: v => f.P(v) }], UN)));
+    const V = P.cantidades.ventas.filter(r => filRub === "Todos" || r.rub === filRub), ents = [...new Set(V.map(r => r.ent))];
+    const fp = ents.map(e => { const o = { ent: e }; P.etapas.forEach((et, j) => { const x = V.filter(r => r.ent === e && r.ym >= et.desde && r.ym <= et.hasta); o["e" + j] = x.reduce((a, r) => a + r.venta, 0); o["u" + j] = x.reduce((a, r) => a + r.unidades, 0); }); return o; });
+    root.append(card("Venta por plaza y etapa", "M USD y unidades (todas las medidas del filtro sumadas: usar con un rubro elegido).",
+      tabla([{ t: "Plaza o negocio", k: "ent" }, ...P.etapas.map((e, j) => ({ t: e.id + " M USD", k: "e" + j, fmt: v => f.M(v) })), ...P.etapas.map((e, j) => ({ t: e.id + " unidades", k: "u" + j, fmt: v => f.N(v) }))], fp)));
+  }
+
+  // ---------------------------------------------------------------- Estructura
+  function estructura(root) {
+    const D = P.dotacion, ms = P.meses, ents = [...new Set(D.map(r => r.ent))];
+    const DR = P.dotacion_real || {}, ultR = Object.keys(DR).sort().pop(), real = ultR ? DR[ultR] : {};
+    const filas = ents.map(e => { const by = {}; D.filter(r => r.ent === e).forEach(r => by[r.ym] = r); const o = { ent: e, tipo: (by[ms[0]] || {}).tipo || "", hoy: (by[ms[0]] || {}).personas, real: real[e] };
+      P.etapas.forEach((et, j) => { o["p" + j] = (by[et.hasta] || {}).personas; o["c" + j] = sumaEn(ms, et, m => (by[m] || {}).costo_mes); o["v" + j] = sumaEn(ms, et, m => (by[m] || {}).venta); }); return o; });
+    const tot = { ent: "Total", tipo: "" }; ["hoy", "real", "p0", "p1", "p2", "c0", "c1", "c2", "v0", "v1", "v2"].forEach(k => tot[k] = filas.reduce((a, r) => a + (r[k] || 0), 0)); filas.push(tot);
+    root.append(card("Recursos de estructura: personas y costo por entidad", `Dotación del presupuesto (estimada desde sueldos ÷ costo por persona) menos las bajas de los ajustes al tope de estructura, contra la dotación real cargada${ultR ? " a " + f.mes(ultR) : ""} (Organización). Donde difieren, manda la real: corregir la versión del presupuesto. Costo en M USD por etapa, con aguinaldo.`,
+      tabla([{ t: "Entidad", k: "ent" }, { t: "Tipo", k: "tipo" }, { t: "Personas reales" + (ultR ? " " + f.mes(ultR) : ""), k: "real", fmt: v => f.N(v) }, { t: "Personas del presupuesto jul-26", k: "hoy", fmt: v => f.N(v) }, ...P.etapas.map((e, j) => ({ t: "Personas a " + f.mes(e.hasta), k: "p" + j, fmt: v => f.N(v) })),
+        ...P.etapas.map((e, j) => ({ t: "Costo " + e.id + " (M)", k: "c" + j, fmt: v => f.M(v) })), ...P.etapas.map((e, j) => ({ t: "Venta por persona " + e.id + " (mil)", k: "v" + j, fmt: (v, r) => r["p" + j] ? f.K(v / r["p" + j]) : "–" }))], filas, { tot: r => r.ent === "Total" })));
+  }
+
+  // ---------------------------------------------------------------- Real contra plan
+  function control(root) {
+    const C = P.real_vs_plan;
+    if (!C.length) root.append(card("Real contra plan", "", `<p class="t2">Todavía no cerró ningún mes desde que se aprobó el plan. Cuando cierre uno, «Actualizar con lo real» lo trae y lo compara acá: ventas, EBIT, EVA, saldos, indicadores del triángulo y unidades.</p>`));
+    else {
+      const ks = [["ventas", "Ventas", "M"], ["ebit", "EBIT", "M"], ["eva", "EVA", "M"], ["Disponibilidades", "Caja", "M"], ["Créditos por ventas", "Deudores", "M"], ["Bienes de cambio", "Stock", "M"], ["Deudas comerciales", "Proveedores", "M"], ["Deudas financieras", "Bancos", "M"], ["acida", "Prueba ácida", "x"], ["prov_activo", "Proveedores/activo", "%"]];
+      const filas = []; C.forEach(r => ks.forEach(([k, n, u]) => filas.push({ ym: r.ym, n, plan: r[k + "_plan"], real: r[k + "_real"], u })));
+      root.append(card("Real contra plan, mes a mes", "Plan = foto congelada al optimizar. Real = ERP con el costo de ventas por kardex.",
+        tabla([{ t: "Mes", k: "ym", fmt: v => f.mes(v) }, { t: "Concepto", k: "n" }, { t: "Plan", k: "plan", fmt: (v, r) => r.u === "M" ? f.M(v) : fx(v, r.u) }, { t: "Real", k: "real", fmt: (v, r) => r.u === "M" ? f.M(v) : fx(v, r.u) },
+          { t: "Desvío", k: "real", fmt: (v, r) => v == null || r.plan == null ? "–" : r.u === "M" ? f.S(v - r.plan) : fx(v - r.plan, r.u), signo: true }], filas)));
+    }
+    const Q = (P.cantidades_real_vs_plan || []).filter(r => !r.error);
+    if (Q.length) root.append(card("Unidades: real contra plan", "Vendidas, compradas y en stock por rubro y medida (kardex).",
+      tabla([{ t: "Mes", k: "ym", fmt: v => f.mes(v) }, { t: "Rubro", k: "rub" }, { t: "Medida", k: "medida", fmt: v => MED[v] || v }, { t: "Vendidas plan", k: "vendidas_plan", fmt: v => f.N(v) }, { t: "Vendidas real", k: "vendidas_real", fmt: v => f.N(v) },
+        { t: "Compradas plan", k: "compras_plan", fmt: v => f.N(v) }, { t: "Compradas real", k: "compras_real", fmt: v => f.N(v) }, { t: "Stock plan", k: "stock_plan", fmt: v => f.N(v) }, { t: "Stock real", k: "stock_real", fmt: v => f.N(v) }], Q, { alto: 520 })));
+  }
+
+  // ---------------------------------------------------------------- Por qué es un equilibrio
+  function porque(root) {
+    const pl = P.plan, s = pl.sombra || {}, fr = pl.frontera || [], Tf = P.T[P.T.length - 1];
+    root.append(card("Por qué es un equilibrio y no un máximo", "",
+      `<div class="t2" style="font-size:13px;line-height:1.55">
+       <p><b>El objetivo es el valor; la liquidez y la solvencia son restricciones.</b> El plan maximiza el EVA de nov-26 a jun-28, menos el costo de la caja ociosa, sujeto a pisos de liquidez y de solvencia que suben etapa a etapa. Es la regla de Donaldson que recoge Van Horne: tomar riesgo de liquidez hasta que la probabilidad de quedarse sin caja iguala la tolerancia de la dirección.</p>
+       <p><b>Maximizar uno solo destruye los otros.</b> Si se maximiza la liquidez, la caja ociosa rinde 3 % contra un costo de capital de 17 %. Si se maximiza la rentabilidad con crédito de proveedores, el 81 % del capital queda en manos de un acreedor que lo retira primero. Si se maximiza la solvencia, no se reparte ni se crece aunque el capital ya rinda más que su costo.</p>
+       <p><b>Lo que mejora los tres a la vez se hace primero</b> (etapa 1): cobrar antes, tener menos stock, cobrar el plazo y negociar la tasa. <b>Lo que obliga a elegir se dosifica</b> (etapas 2 y 3): la caja liberada paga proveedores a precio de contado, que suma solvencia y resta liquidez, o vuelve a los socios, que suma valor y resta patrimonio.</p></div>`));
+    const fs = [["liquidez", "Sin las restricciones de liquidez"], ["solvencia", "Sin las restricciones de solvencia"], ["ambas", "Sin ninguna restricción (sólo rentabilidad)"]].filter(([k]) => s[k])
+      .map(([k, n]) => ({ n, eva: s[k].eva, costo: s[k].costo, acida: s[k].T_fin.acida, prov: s[k].T_fin.prov_activo, caja: s[k].T_fin.caja_dias }));
+    if (fs.length) root.append(card("Precio sombra de cada restricción", "Cuánto EVA (nov-26 → jun-28) se resigna por exigir cada familia de restricciones: el multiplicador de Lagrange de Hirschey, medido re-optimizando sin esa familia.",
+      tabla([{ t: "Problema", k: "n" }, { t: "EVA", k: "eva", fmt: v => f.M(v) + " M" }, { t: "EVA que se gana sin la restricción", k: "costo", fmt: v => f.S(v) + " M", signo: true }, { t: "Ácida jun-28", k: "acida", fmt: v => f.N(v, 2) }, { t: "Proveedores/activo jun-28", k: "prov", fmt: v => f.P(v) }, { t: "Caja (días) jun-28", k: "caja", fmt: v => f.N(v) }],
+        [{ n: "Plan (todas las restricciones)", eva: pl.eva, costo: 0, acida: Tf.acida, prov: Tf.prov_activo, caja: Tf.caja_dias }, ...fs])));
+    if (fr.length) { const g = grafDiv(); root.append(card("Frontera: cuánto valor cuesta cada nivel de exigencia", "Objetivos de liquidez y solvencia al 0 %, 33 %, 67 % y 100 % del camino entre hoy y la meta. Cada punto es un óptimo.", g));
+      setTimeout(() => G.lineas(g, { x: fr.map(r => f.P(r.escala, 0)), unidad: "M", series: [{ n: "EVA nov-26 → jun-28", d: fr.map(r => r.eva), slot: 0 }], xFmt: v => v, xTip: v => "Exigencia " + v,
+        nota: j => `Prueba ácida jun-28 ${f.N(fr[j].acida, 2)} · proveedores/activo ${f.P(fr[j].prov_activo)} · patrimonio/activo ${f.P(fr[j].pn_activo)} · ${fr[j].brechas} objetivos sin cumplir` }), 0); }
+    const B = pl.brechas || [];
+    root.append(card("Objetivos que el óptimo no alcanza", "", B.length ? tabla([{ t: "Etapa", k: "etapa" }, { t: "Indicador", k: "id", fmt: v => NOM[v] || (v === "uso_linea" ? "Uso de la línea bancaria (máximo de la etapa)" : v === "linea_p10" ? "Deuda máxima en el escenario malo contra la línea" : v) },
+      { t: "Plan", k: "valor", fmt: v => f.N(v, 3) }, { t: "Objetivo", k: "objetivo", fmt: v => f.N(v, 3) }], B) : "<p class='t2'>Ninguno: el plan cumple todos los objetivos de cada etapa.</p>"));
+    const mc = pl.montecarlo || {};
+    if (mc.s27) root.append(card("Riesgo de cada año del plan (Monte Carlo, 300 futuros)", "Venta ±14,6 %, margen ±0,6 pp, días de cobro ±10 % y de proveedores ±8 %.",
+      tabla([{ t: "", k: "n" }, { t: "EJ27", k: "a" }, { t: "EJ28", k: "b" }], [["EVA P10", "eva_p10", "M"], ["EVA mediana", "eva_p50", "M"], ["Probabilidad de EVA > 0", "p_eva_pos", "%"], ["Deuda bancaria P90", "deuda_p90", "M"], ["Patrimonio mínimo P10", "pn_min_p10", "M"], ["Probabilidad de pasar la línea", "p_caja_min", "%"]]
+        .map(([n, k, u]) => ({ n, a: u === "%" ? f.P(mc.s27[k]) : f.M(mc.s27[k]) + " M", b: u === "%" ? f.P(mc.s28[k]) : f.M(mc.s28[k]) + " M" })))));
+  }
+
+  UI.vista({
+    id: "equilibrio/plan", grupo: "Dirección", modulo: "equilibrio", titulo: "Plan de equilibrio en tres etapas", icono: "calendario", filtros: [], despues: "equilibrio",
+    sub: "El óptimo entre liquidez, rentabilidad y solvencia a jun-27, ene-28 y jun-28, cargado en el presupuesto y el cash flow con cantidades",
+    render: async root => {
+      await cargar();
+      const cab = el('<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px"></div>');
+      cab.append(pestanas([["resumen", "Resumen"], ["triangulo", "Triángulo"], ["presupuesto", "Presupuesto"], ["flujo", "Cash flow"], ["cantidades", "Cantidades"], ["estructura", "Estructura"], ["control", "Real vs plan"], ["porque", "Por qué es un equilibrio"]], tab, v => { tab = v; UI.rutear(); }), botones());
+      root.append(cab);
+      if (!P.plan) { root.append(card("Todavía no hay plan", "", "<p class='t2'>Tocá «Re-optimizar» para buscar el óptimo con lo real de hoy.</p>")); if (P.estado && P.estado.corriendo) vigilar("Optimizando…"); return; }
+      const body = el("<div></div>"); root.append(body);
+      ({ resumen, triangulo, presupuesto, flujo, cantidades, estructura, control, porque })[tab](body);
+    }
+  });
+})();
