@@ -1006,7 +1006,7 @@
           <li><b>Recién entonces crecer crea valor:</b> ${M(S_[3].ventas, 0)} de venta con la estructura en dólares del EJ${String(Z.ej).slice(2)} da ${M(S_[3].eva, 2)}.</li></ul></div></div>`); r.append(w2);
       graf(w2.querySelector(".graf"), { legend: false, grid: { left: 60, right: 30, bottom: 46 }, tooltip: { trigger: "item", formatter: q => { const s = S_[q.dataIndex]; return `<b>${esc(s.t)}</b>${fila("Venta total", c.t2, M(s.ventas, 1))}${fila("EVA", s.eva >= 0 ? c.pos : c.neg, M(s.eva, 2))}${s.roic != null ? fila("ROIC", c.t2, P(s.roic)) : ""}`; } },
         xAxis: { type: "value", name: "venta total (M USD)", nameLocation: "middle", nameGap: 28, min: v => Math.floor(v.min / 10) * 10 - 5, max: v => Math.ceil(v.max / 10) * 10 + 5 }, yAxis: { type: "value", name: "EVA" },
-        series: [{ type: "scatter", symbolSize: 26, data: S_.map(s => [s.ventas, s.eva]), itemStyle: { color: q => S_[q.dataIndex].eva >= 0 ? c.pos : c.neg, borderColor: c.sur, borderWidth: 2 },
+        series: [{ type: "scatter", symbolSize: 26, data: S_.map(s => ({ value: [s.ventas, s.eva], label: { position: s.ventas > (Math.max(...S_.map(z => z.ventas)) + Math.min(...S_.map(z => z.ventas))) / 2 ? "left" : "right" } })), itemStyle: { color: q => S_[q.dataIndex].eva >= 0 ? c.pos : c.neg, borderColor: c.sur, borderWidth: 2 },
           label: { show: true, position: "right", formatter: q => S_[q.dataIndex].t, fontSize: 11.5, color: c.text, width: 170, overflow: "break" }, markLine: { silent: true, symbol: "none", data: [{ yAxis: 0 }], lineStyle: { color: c.mut, type: "dashed" }, label: { show: false } } }] });
     }).catch(err => { h.remove(); r.append(el(`<div class="aviso">El camino no respondió (${esc(err.message)}).</div>`)); });
   });
