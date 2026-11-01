@@ -31,6 +31,7 @@ D = N.TRABAJO / "costo"
 RAW = D / "raw"
 CTA_COSTO = ("510101", "510102", "510103", "510104", "510112", "510910")       # costo de insumos en la contabilidad
 CTA_VENTA = ("410101", "410102", "410103")
+CTA_GRANOS = ("410201", "410202", "510201", "510202")        # granos: no tienen kardex, entran por la contabilidad
 NIVELES = ["rubro", "tipo", "subtipo", "producto", "articulo"]
 _cache: dict = {}
 _estado = {"corriendo": False, "paso": "", "error": None, "fin": None}
@@ -66,7 +67,7 @@ CONSULTAS = {
     "contable": f"""SELECT DATE_FORMAT(i.Fecha,'%Y-%m') mes, LEFT(CAST(i.IdCuenta AS CHAR),6) cta6, SUM(i.ImporteM2DB - i.ImporteM2CR) usd, SUM(i.Debe - i.Haber) ars
         FROM asientos_items i JOIN asientos a ON a.Id=i.IdAsiento
         WHERE a.IdStatus<>0 AND i.Fecha>='2012-07-01' AND ({CLASE_ASIENTO}) NOT IN ('CIERRE','APERTURA','AXI')
-          AND (LEFT(CAST(i.IdCuenta AS CHAR),6) IN {CTA_COSTO + CTA_VENTA} OR LEFT(CAST(i.IdCuenta AS CHAR),4)='1104')
+          AND (LEFT(CAST(i.IdCuenta AS CHAR),6) IN {CTA_COSTO + CTA_VENTA + CTA_GRANOS} OR LEFT(CAST(i.IdCuenta AS CHAR),4)='1104')
         GROUP BY 1,2""",
 }
 
@@ -171,10 +172,21 @@ def resumen() -> dict:
         cerp = float(v.costo_erp.fillna(0).sum()) / 1e6
         cc = float(c[c.cta6.isin(CTA_COSTO)].usd.sum()) / 1e6
         vc = -float(c[c.cta6.isin(CTA_VENTA)].usd.sum()) / 1e6
+        g = c.groupby("cta6").usd.sum() / 1e6
+        gr = None       # granos: venta (410201) contra su costo (510201); el ajuste de precio (410202 / 510202) va aparte y no entra en la venta neta
+        if abs(g.get("410201", 0)) > 0:
+            gr = {"venta": -float(g.get("410201", 0)), "costo": float(g.get("510201", 0)), "ajuste_precio": -float(g.get("410202", 0)) - float(g.get("510202", 0))}
+        rub = []
+        for nom, r in v.groupby("rubro"):
+            tip = [{"n": t, "ventas": float(q.valor.sum()) / 1e6, "costo": float(q.costo.sum()) / 1e6, "costo_erp": float(q.costo_erp.fillna(0).sum()) / 1e6}
+                   for t, q in r.groupby("tipo")] if len(r.tipo.unique()) > 1 else []
+            rub.append({"n": nom, "ventas": float(r.valor.sum()) / 1e6, "costo": float(r.costo.sum()) / 1e6, "costo_erp": float(r.costo_erp.fillna(0).sum()) / 1e6,
+                        "tipos": sorted(tip, key=lambda z: -z["ventas"])})
+        rub.sort(key=lambda z: -z["ventas"])
         hasta = pd.Timestamp(f"{e}-06-30")
         st = L[L.fecha <= hasta].groupby("clave").tail(1)
         inv = float(C[(C.cta6.str[:4] == "1104") & (C.ej <= e)].usd.sum()) / 1e6 if len(C) else None
-        filas.append({"ej": int(e), "ventas_kardex": ventas, "costo_kardex": ck, "lineas": lin, "costo_sistema": cerp, "ventas_contables": vc, "costo_contable": cc,
+        filas.append({"ej": int(e), "ventas_kardex": ventas, "costo_kardex": ck, "lineas": lin, "costo_sistema": cerp, "ventas_contables": vc, "rubros": rub, "granos": gr, "costo_contable": cc,
                       "margen_kardex": 1 - ck / ventas if ventas else None, "margen_sistema": 1 - cerp / ventas if ventas else None,
                       "margen_contable": 1 - cc / vc if vc else None, "diferencia": ck - cc,
                       "stock_kardex": float(st.valor_stock.sum()) / 1e6, "stock_kardex_positivo": float(st.valor_stock.clip(lower=0).sum()) / 1e6,

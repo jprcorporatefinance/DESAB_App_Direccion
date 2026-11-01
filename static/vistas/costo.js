@@ -143,7 +143,8 @@
       EJ = EJ || ult.ej;
       const sel = R.filas.find(x => x.ej === EJ) || ult;
       root.insertAdjacentHTML("beforeend", kpis([
-        { l: `Venta de insumos EJ${String(sel.ej).slice(2)}`, v: usd(M(sel.ventas_kardex)), s: `contable ${usd(M(sel.ventas_contables))}` },
+        { l: `Venta neta contable EJ${String(sel.ej).slice(2)}`, v: usd(M(sel.ventas_contables + (sel.granos ? sel.granos.venta : 0))), s: sel.granos ? `insumos ${usd(M(sel.ventas_contables))} + granos ${usd(M(sel.granos.venta))}` : "sólo insumos (granos: recalcular)" },
+        { l: "Venta de insumos con kardex", v: usd(M(sel.ventas_kardex)), s: `contable ${usd(M(sel.ventas_contables))}` },
         { l: "Costo por kardex", v: usd(M(sel.costo_kardex)), s: `margen ${pct(sel.margen_kardex)}` },
         { l: "Costo contable", v: usd(M(sel.costo_contable)), s: `margen ${pct(sel.margen_contable)}` },
         { l: "Diferencia kardex − contable", v: usd(M(sel.diferencia)), s: sel.diferencia > 0 ? "el kardex da más costo" : "el kardex da menos costo", tono: Math.abs(sel.diferencia) > 2 ? "neg" : "" },
@@ -155,15 +156,37 @@
         const esp = async () => { const e = (await api("/api/costo/estado")).estado; if (e.corriendo) return setTimeout(esp, 3000); RES = null; toast(e.error ? "Error: " + e.error : "Kardex recalculado"); UI.rutear(); }; setTimeout(esp, 3000); } catch (e) { toast(e.message); btn.disabled = false; } };
       bot.append(btn); root.append(bot);
 
+      // venta y costo por rubro; combustibles abierto en sus familias; granos por el costo contable (no tienen kardex)
+      {
+        const mg = (v, c) => v ? 1 - c / v : null, vt = sel.ventas_kardex, G_ = sel.granos;
+        const fr = (n, v, ck, cs, o = {}) => ({ n, v: M(v), pv: null, ck: M(ck), mk: mg(v, ck), cs: M(cs), ms: mg(v, cs), ...o });
+        const filas = [];
+        sel.rubros.forEach(r => { filas.push(fr(r.n, r.ventas, r.costo, r.costo_erp));
+          if (r.n === "COMBUSTIBLES") r.tipos.forEach(t => filas.push(fr("↳ " + t.n, t.ventas, t.costo, t.costo_erp, { sub: 1 }))); });
+        const resto = sel.costo_kardex - sel.rubros.reduce((a, r) => a + r.costo, 0);
+        filas.push({ n: "Ajustes de compras, mermas y diferencias", v: null, ck: M(resto), cs: null });
+        filas.push(fr("Insumos (con kardex)", vt, sel.costo_kardex, sel.costo_sistema, { cc: M(sel.costo_contable), mc: sel.margen_contable, tot: 1 }));
+        let vtot = sel.ventas_contables, ctot = sel.costo_kardex, cctot = sel.costo_contable;
+        if (G_) { filas.push({ n: "Granos (costo contable, sin kardex)", v: M(G_.venta), ck: null, cc: M(G_.costo), mc: mg(G_.venta, G_.costo), cs: null }); vtot += G_.venta; ctot += G_.costo; cctot += G_.costo; }
+        filas.push({ n: G_ ? "Total de la venta" : "Total insumos", v: M(vtot), ck: M(ctot), mk: mg(vtot, ctot), cc: M(cctot), mc: mg(vtot, cctot), cs: null, tot: 1 });
+        filas.forEach(x => { if (x.v) x.pv = x.v / M(vtot); });
+        const caja = card(`EJ${String(sel.ej).slice(2)}: de dónde sale la venta y cuánto cuesta cada rubro`,
+          `Venta ${G_ ? "neta" : "de insumos"}, costo por kardex, costo contable y costo que graba el sistema. Los márgenes son sobre la venta de cada fila (1 − costo ÷ venta). ${G_ ? "Los granos no tienen kardex: van por el costo contable (cuenta 510201)." : "Los granos aparecen después de recalcular desde el ERP."}`,
+          tabla([{ t: "Rubro / familia", k: "n", x: 1 }, { t: "Venta", k: "v", fmt: usd }, { t: "% de la venta", k: "pv", fmt: pct }, { t: "Costo kardex", k: "ck", fmt: usd }, { t: "Margen kardex", k: "mk", fmt: pct },
+            { t: "Costo contable", k: "cc", fmt: usd }, { t: "Margen contable", k: "mc", fmt: pct }, { t: "Costo del sistema", k: "cs", fmt: usd }, { t: "Margen del sistema", k: "ms", fmt: pct }], filas, { tot: x => !!x.tot }));
+        root.append(caja);
+      }
+
       // historia
       const g1 = grafDiv(), g2 = grafDiv();
       const cats = R.filas.map(x => "EJ" + String(x.ej).slice(2) + (x.abierto ? "*" : ""));
       root.append(fila(card("Margen de insumos: tres maneras de medir el costo", "Kardex (promedio ponderado de lo comprado), contable (asientos) y el costo de lista que graba el sistema en cada factura. Tocá un año para verlo abajo.", g1),
-        card("Costo de ventas: kardex contra contable", "M USD por ejercicio. La diferencia entre las barras es lo que cambia el resultado si el costo se determina por las operaciones.", g2)));
+        card("Costo de ventas: kardex contra contable", "M USD por ejercicio. El % sobre cada barra es el margen sobre ventas que deja ese costo (1 − costo ÷ venta). La diferencia entre las barras es lo que cambia el resultado si el costo se determina por las operaciones.", g2)));
       G.lineas(g1, { x: cats, unidad: "%", series: [{ n: "Kardex", d: R.filas.map(x => x.margen_kardex) }, { n: "Contable", d: R.filas.map(x => x.margen_contable) }, { n: "Costo del sistema", d: R.filas.map(x => x.margen_sistema), punteada: true }],
         alClic: i => { EJ = R.filas[i].ej; UI.rutear(); } });
-      G.barras(g2, { cats, unidad: "M", series: [{ n: "Costo kardex", d: R.filas.map(x => M(x.costo_kardex)) }, { n: "Costo contable", d: R.filas.map(x => M(x.costo_contable)) }],
-        nota: j => `Diferencia ${usd(M(R.filas[j].diferencia))}`, alClic: i => { EJ = R.filas[i].ej; UI.rutear(); } });
+      G.barras(g2, { cats, unidad: "M", series: [{ n: "Costo kardex (% = margen sobre ventas)", d: R.filas.map(x => M(x.costo_kardex)), etiq: R.filas.map(x => x.margen_kardex == null ? "" : pct(x.margen_kardex)) },
+          { n: "Costo contable (% = margen sobre ventas)", d: R.filas.map(x => M(x.costo_contable)), etiq: R.filas.map(x => x.margen_contable == null ? "" : pct(x.margen_contable)) }],
+        nota: j => `Margen kardex ${pct(R.filas[j].margen_kardex)} · margen contable ${pct(R.filas[j].margen_contable)} · diferencia de costo ${usd(M(R.filas[j].diferencia))}`, alClic: i => { EJ = R.filas[i].ej; UI.rutear(); } });
 
       // tabla histórica
       const filasT = R.filas.map(x => ({ ...x, n: "EJ" + String(x.ej).slice(2) + (x.abierto ? " (abierto)" : ""), v: M(x.ventas_kardex), cc: M(x.costo_contable), ck: M(x.costo_kardex), d: M(x.diferencia),
