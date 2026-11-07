@@ -117,7 +117,22 @@ def guardar(tabla, clave, data, usuario, tipo, motivo="", col="id"):
 
 def parametros():
     P = {k: json.loads(v) for k, v in q("SELECT k, v FROM parametros")}
-    return {**calculo.PARAMETROS_BASE, **PARAMETROS_EXTRA, **P}
+    out = {**calculo.PARAMETROS_BASE, **PARAMETROS_EXTRA, **P}
+    # Tasas del BCRA (bcra.py) cuando no hay una propia cargada en Parámetros: financiarse = adelantos en cuenta
+    # corriente a empresas (o documentos a sola firma); colocar = plazo fijo en pesos de personas jurídicas.
+    if out.get("tasas_bcra", True) and not N.CFG.get("demo"):
+        try:
+            from . import bcra
+            t = bcra.tasas(dt.date.today().isoformat())
+            fin = t["adelantos"]["tna"] or t["documentos"]["tna"]
+            if fin and "tna_financiamiento" not in P:
+                out["tna_financiamiento"] = fin
+            if t["plazo_fijo_pj"]["tna"] and "tna_inversion" not in P:
+                out["tna_inversion"] = t["plazo_fijo_pj"]["tna"]
+            out["_tasas_fuente"] = t
+        except Exception:
+            pass
+    return out
 
 
 def guardar_parametros(b: dict, usuario: str):
@@ -270,6 +285,14 @@ def actualizar(usuario="sistema"):
                 q("INSERT INTO parametros(k,v,t,usuario) VALUES(?,?,?,?)", ("linea_credito", json.dumps(250_000_000.0), _ahora(), "demo"))
         else:
             foto = fuentes.foto_del_dia(parametros())
+        if not N.CFG["demo"]:
+            try:   # BCRA: series (TC de referencia y tasas) y Central de Deudores de quien entregó cada cheque
+                from . import bcra
+                b = bcra.actualizar([p.get("nid") for p in foto.get("partidas", []) if p.get("concepto") == "cheques_cartera"])
+                foto["bcra"] = {"series": b["series"], "deudores": b["deudores"]}
+                foto.setdefault("avisos", []).extend(b["avisos"][:5])
+            except Exception as e:
+                foto.setdefault("avisos", []).append(f"BCRA: {type(e).__name__}: {e}"[:200])
         foto["usuario"] = usuario
         foto["segundos"] = round(time.time() - t0, 1)
         q("INSERT OR REPLACE INTO fotos(fecha,data,t,usuario) VALUES(?,?,?,?)",
@@ -327,7 +350,67 @@ def _parametros_calculo(foto):
         P["_colchon_fuente"] = f"caja mínima de la plataforma ({float(P.get('colchon_minimo_usd') or 0) / 1e6:.2f} M USD × TC)"
     else:
         P["_colchon_fuente"] = "parámetro propio del módulo (pesos)"
+    try:   # historia de pagos por proveedor, para el calendario de proveedores (calculo.PARAMETROS_BASE)
+        from . import historia_pagos
+        P["_historia_proveedores"] = historia_pagos.leer() or {}
+    except Exception:
+        P["_historia_proveedores"] = {}
+    try:
+        P["_ritmo_proveedores"] = _ritmo_proveedores(foto["fecha"])
+    except Exception:
+        P["_ritmo_proveedores"] = {}
     return P
+
+
+def _con_bcra(foto: dict) -> dict:
+    """TC de la foto = mayorista de referencia del BCRA (A3500) de ese día; las cuentas en dólares del disponible se
+    revalúan con ese TC. Cada cheque en cartera toma la probabilidad según la Central de Deudores de quien lo entregó
+    (bcra.prob_cheque; sólo lo guardado, sin llamar a internet). Parámetros tc_fuente ('bcra' | 'erp') y cheques_bcra."""
+    P = parametros()
+    try:
+        from . import bcra
+    except Exception:
+        return foto
+    foto = dict(foto)
+    if P.get("tc_fuente", "bcra") == "bcra":
+        v, f = bcra.valor("tc_referencia", foto["fecha"])
+        viejo = float(foto.get("tc") or 0)
+        if v and viejo:
+            foto["tc_erp"], foto["tc"], foto["tc_fuente"] = viejo, float(v), f"BCRA A3500 del {f}"
+            foto["disponible"] = [dict(d, saldo=d["saldo"] * v / viejo) if d.get("moneda") == "USD" else d
+                                  for d in foto.get("disponible", [])]
+    if P.get("cheques_bcra", True):
+        base = float(P.get("prob_cheques", 0.98))
+        parts, n = [], 0
+        for p in foto.get("partidas", []):
+            if p.get("concepto") == "cheques_cartera" and p.get("nid"):
+                info, _ = bcra._leer(f"deudor:{p['nid']}")
+                pr, mot = bcra.prob_cheque(base, info)
+                if pr != p.get("prob"):
+                    p = dict(p, prob=pr, nota_bcra=mot)
+                    n += pr < base
+            parts.append(p)
+        foto["partidas"] = parts
+        foto["cheques_bcra_ajustados"] = n
+    return foto
+
+
+def _ritmo_proveedores(hasta: str) -> dict:
+    """Máximo pagado en un mes a cada proveedor en los 12 meses cerrados antes de `hasta` (USD): banco y cheques propios
+    (directo_real3, familias PRO y CPR, sub P<proveedor>) más cheques de terceros endosados (directo_valores ev='end')."""
+    import collections
+    d = dt.date.fromisoformat(hasta[:10]).replace(day=1)
+    a, m = d.year - 1, d.month
+    desde = f"{a}-{m:02d}-01"
+    pm = collections.defaultdict(collections.Counter)
+    for f, sub, u in q("SELECT substr(fecha,1,7), sub, SUM(usd) FROM directo_real3 WHERE fam IN ('PRO','CPR') AND fecha>=? "
+                       "AND fecha<? GROUP BY 1,2", (desde, d.isoformat())):
+        if sub and sub[0] == "P":
+            pm[sub[1:]][f] += -(u or 0.0)
+    for f, prv, u in q("SELECT substr(fecha,1,7), prv, SUM(usd) FROM directo_valores WHERE ev='end' AND fecha>=? AND fecha<? "
+                       "GROUP BY 1,2", (desde, d.isoformat())):
+        pm[str(prv)][f] += u or 0.0
+    return {k: max(v.values()) for k, v in pm.items() if v and max(v.values()) > 0}
 
 
 def proyeccion(foto=None, usar_cache=True):
@@ -342,8 +425,27 @@ def proyeccion(foto=None, usar_cache=True):
     reglas = list(_cargar("reglas").values())
     manuales = list(_cargar("manuales").values())
     ajustes = _cargar("ajustes", "key")
+    if not foto.get("demo"):
+        foto = _con_bcra(foto)
     P = _parametros_calculo(foto)
+    # IVA (07/11/2026): la regla de la cuenta 2.1.01.02.001.001 es el débito fiscal BRUTO (2,3 M USD/mes); lo que se paga es
+    # débito − crédito − retenciones y percepciones sufridas. La caja pagó por impuestos 0,64 M/mes (prom. 12 m) contra
+    # 0,73 de las demás reglas. Mientras no haya posición de IVA del ERP, esa regla queda fuera (parámetro iva_debito_bruto).
+    if not P.get("iva_debito_bruto", False):
+        reglas = [r for r in reglas if r.get("cuenta") != "2.1.01.02.001.001"]
     res = calculo.proyectar(foto, reglas, manuales, ajustes, P)
+    vid = int(P.get("presupuesto_version", 5) or 0)
+    if vid:   # operación nueva del presupuesto (presupuesto_nuevo.py): segunda pasada con la venta y la compra que faltan
+        try:
+            from . import presupuesto_nuevo
+            extra, info = presupuesto_nuevo.partidas(res, vid, calculo.Calendario(P.get("feriados")))
+            if extra:
+                res = calculo.proyectar(dict(foto, partidas=list(foto.get("partidas", [])) + extra), reglas, manuales, ajustes, P)
+            res["presupuesto_nuevo"] = info
+        except Exception as e:
+            res["presupuesto_nuevo"] = {"aplicado": False, "motivo": f"{type(e).__name__}: {e}"[:300]}
+    else:
+        res["presupuesto_nuevo"] = {"aplicado": False, "motivo": "apagada (presupuesto_version = 0)"}
     res["parametros"]["colchon_fuente"] = P["_colchon_fuente"]
     res["parametros"]["colchon_minimo_usd"] = P["colchon_minimo"] / (res["tc"] or 1)
     res["demo"] = bool(foto.get("demo"))

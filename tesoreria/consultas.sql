@@ -10,10 +10,14 @@
 
 -- name: saldos
 -- Saldo del mayor por cuenta a hoy, para la posición y para conciliar. usd = columnas M2.
+-- Toda la historia SIN cierre (Tipo '0') NI apertura (1/7, «APERTURA…»; desde 2017 es Tipo 'O'): con la apertura
+-- adentro, cada ejercicio volvía a sumar el saldo del anterior (07/11/2026: préstamos −28.000 M$ ≈ 18,3 M USD contra
+-- ≈ 3,6 M de préstamos vivos). Misma regla que extraer.SIN_CIERRE_NI_APERTURA y bancos/erp.py.
 SELECT p.CodCuenta cod, MAX(p.Descripcion) des, ROUND(SUM(i.Debe-i.Haber),2) ars,
        ROUND(SUM(i.ImporteM2DB-i.ImporteM2CR),2) usd
 FROM asientos a JOIN asientos_items i ON i.IdAsiento=a.Id JOIN plan_cuentas p ON p.IdCuenta=i.IdCuenta
 WHERE a.IdStatus IN (2,4) AND a.Tipo<>'0' AND i.Fecha>='1990-01-01' AND i.Fecha<=CURDATE()
+  AND NOT (DATE_FORMAT(a.Fecha,'%m-%d')='07-01' AND (a.Concepto LIKE 'APERTURA%' OR a.Concepto LIKE '--0000-00008563%'))
   AND (p.CodCuenta LIKE '1.1.01%' OR p.CodCuenta LIKE '1.1.02%' OR p.CodCuenta LIKE '1.1.03.01%'
        OR p.CodCuenta LIKE '1.1.03.03.008%' OR p.CodCuenta LIKE '2.1.01.01%' OR p.CodCuenta LIKE '2.1.01.02%'
        OR p.CodCuenta LIKE '2.1.01.03%' OR p.CodCuenta LIKE '2.1.01.04%' OR p.CodCuenta LIKE '2.2.01%')
@@ -28,6 +32,14 @@ WHERE IdMoneda=2 AND Cotizacion>0 AND Fecha_Cotiza<=CURDATE() ORDER BY Fecha_Cot
 SELECT v.IdTransaccion id, v.IdItem it, v.NroValor nro, DATE_FORMAT(v.Fecha_Vence,'%Y-%m-%d') f,
        DATE_FORMAT(v.Fecha_Alta,'%Y-%m-%d') alta, v.IdMoneda m, ROUND(v.Importe,2) imp, v.IdCliente cli,
        c.Razon_Social nom, v.IdBanco banco, v.Echeq echeq, v.IdSucursal suc
+FROM valores v LEFT JOIN clientes c ON c.IdCliente=v.IdCliente
+WHERE v.IdFormaDePago='CH3' AND v.IdStatus=1
+  AND v.Fecha_Vence BETWEEN DATE_SUB(CURDATE(),INTERVAL 60 DAY) AND DATE_ADD(CURDATE(),INTERVAL 730 DAY)
+
+-- name: cheques_cuit
+-- Opcional (si falla, la foto sigue): CUIT del cliente que entregó cada cheque en cartera, para la Central de Deudores
+-- del BCRA (bcra.py). Alias neutro «nid»: el conector enmascara columnas con «cuit» en el nombre.
+SELECT v.IdTransaccion id, v.IdItem it, c.Nro_CUIT nid
 FROM valores v LEFT JOIN clientes c ON c.IdCliente=v.IdCliente
 WHERE v.IdFormaDePago='CH3' AND v.IdStatus=1
   AND v.Fecha_Vence BETWEEN DATE_SUB(CURDATE(),INTERVAL 60 DAY) AND DATE_ADD(CURDATE(),INTERVAL 730 DAY)

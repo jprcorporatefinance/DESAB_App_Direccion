@@ -106,6 +106,18 @@ PARAMETROS_BASE = {
     "fuente_clientes": "ctacte",         # ctacte | aplicaciones (FC/ND menos cbtes_aplica_val)
     "proveedores_por_aplicaciones": [1, 37, 7678],  # su Importe_saldo no sirve: partidas abiertas = FC/LI/ND − aplicado (grupo Corteva)
     "proveedores_pago_banco": [1, 37, 7678],         # se les paga todo por banco en la proyección (prudente), no con su mezcla de medios
+    # Calendario de proveedores (07/11/2026): con la historia de pagos de cada proveedor (historia_pagos.py)
+    # * una vencida de la cuenta de granos (2.1.01.01.001.003) no sale por caja: se cancela con granos o liquidaciones;
+    # * una vencida más vieja que el atraso habitual del proveedor (p75 + margen, mínimo `vencida_min_dias`) a un proveedor
+    #   que se paga a término o por adelantado es, casi seguro, un pago no aplicado en ctacte_prov: queda «a revisar»,
+    #   fuera de la caja, hasta validarla contra el ERP;
+    # * una por vencer de un proveedor que «tolera» atraso se corre sus `dias_tolerados`.
+    "calendario_proveedores": True,
+    "vencida_margen_dias": 15,
+    "vencida_min_dias": 30,
+    "ritmo_proveedores": True,            # tope mensual por proveedor = máximo pagado en un mes de los últimos 12
+    "ritmo_factor": 1.0,
+    "deuda_pbi_escala": 1000,             # pbi_deuda_financiera está en miles (fotos anteriores al 07/11/2026 sin escalar)
     "incluir_inversiones": True,         # FCI, comitentes y plazos fijos dentro del disponible
     "dias_clearing": 1,                  # días de acreditación de un cheque después de su vencimiento
     "prob_cheques": 0.98,                # 1 − tasa de rechazo
@@ -252,7 +264,9 @@ def proyectar(foto, reglas=(), manuales=(), ajustes=None, parametros=None, horiz
         if m.get("activo", True):
             crudas.append(dict(m, key=f"manual:{m['id']}", origen="manual"))
 
-    partidas, fuera, anuladas = [], [], []
+    partidas, fuera, anuladas, revisar = [], [], [], []
+    cal_prov = bool(P.get("calendario_proveedores", True))
+    hist_prov = P.get("_historia_proveedores") or {}
     cuotas_cache = {}
     for p in crudas:
         p = dict(p)
@@ -270,6 +284,12 @@ def proyectar(foto, reglas=(), manuales=(), ajustes=None, parametros=None, horiz
                     p[k] = aj[k]
             p["ajustado"] = True
             p["ajuste"] = aj
+        if p.get("tabla") == "pbi_deuda_financiera" and "escala" not in p:   # foto vieja: la tabla está en miles
+            esc = float(P.get("deuda_pbi_escala") or 1000)
+            p["escala"] = esc
+            for k in ("importe", "importe_usd"):
+                if p.get(k) is not None:
+                    p[k] = float(p[k]) * esc
         imp = float(p.get("importe") or 0)  # el signo viene de la fuente: una nota de crédito resta
         if p.get("moneda") == "USD" and p.get("importe_usd") is not None and not (aj and aj.get("importe") not in (None, "")):
             imp = float(p["importe_usd"]) * tc
@@ -287,6 +307,24 @@ def proyectar(foto, reglas=(), manuales=(), ajustes=None, parametros=None, horiz
                 uso_modelo[m[2]][1] += imp
                 continue
             f = f + dt.timedelta(days=atraso)
+        if (p["concepto"] == "proveedores" and cal_prov and p.get("origen") == "sistema" and not p.get("ajustado")):
+            if f < hoy:
+                h = hist_prov.get(str(p.get("tercero") or ""))
+                lim = max(int(P.get("vencida_min_dias", 30)), (h or {}).get("atraso_p75", 0) + int(P.get("vencida_margen_dias", 15)))
+                motivo = None
+                if str(p.get("cuenta", "")).startswith("2.1.01.01.001.003"):
+                    motivo = "cuenta de granos: se cancela con granos o liquidaciones, no por caja"
+                elif h and h.get("clase") != "sin historia" and (hoy - f).days > lim:
+                    motivo = (f"vencida hace {(hoy - f).days} días; al proveedor se le paga con atraso p75 de "
+                              f"{h.get('atraso_p75', 0)} días ({h.get('clase')}): probable pago no aplicado")
+                if motivo:
+                    revisar.append(dict(p, vencida=True, motivo=motivo, dias_vencida=(hoy - f).days))
+                    continue
+            else:
+                h = hist_prov.get(str(p.get("tercero") or ""))
+                if h and h.get("dias_tolerados"):
+                    f = f + dt.timedelta(days=int(h["dias_tolerados"]))
+                    p["corrida_dias"] = int(h["dias_tolerados"])
         p["vencida"] = f < hoy
         if f < hoy:
             pct, dias = recupero.get(p["concepto"], [1.0, 1])
@@ -301,6 +339,85 @@ def proyectar(foto, reglas=(), manuales=(), ajustes=None, parametros=None, horiz
         f = cal.proximo_habil(f)
         p["fecha"] = f.isoformat()
         (partidas if f <= fin else fuera).append(p)
+
+    # 1b. Ritmo observado de pago por proveedor (07/11/2026): a ningún proveedor se le paga en un mes más que el máximo
+    #     mensual que se le pagó en los últimos 12 meses (banco + cheques propios + endosos; servicio._ritmo_proveedores).
+    #     Lo que excede pasa al mes siguiente (sigue siendo deuda). El mes de la foto se prorratea por los días hábiles que
+    #     quedan. Proveedores sin historia: sin tope. Motivo: la cuenta corriente vence en bloque (campaña, saldos no
+    #     aplicados) y la proyección pagaba en 5 semanas 3,7 veces lo que se paga por mes.
+    ritmo = P.get("_ritmo_proveedores") or {}
+    ritmo_info = {"aplicado": bool(ritmo) and bool(P.get("ritmo_proveedores", True)), "diferido_usd": {}}
+    if ritmo_info["aplicado"]:
+        fac = float(P.get("ritmo_factor", 1.0))
+        flujo = defaultdict(lambda: defaultdict(float))   # tercero -> fecha -> importe (ARS, negativo)
+        modelo = {}
+        resto = []
+        for p in partidas:
+            t = str(p.get("tercero") or "")
+            if p["concepto"] == "proveedores" and p.get("origen") == "sistema" and not p.get("ajustado") and t in ritmo:
+                for f in p.get("cuotas") or (p["fecha"],):
+                    flujo[t][f] += p["importe"] * p["prob"]
+                if t not in modelo or abs(p["importe"]) > abs(modelo[t]["importe"]):
+                    modelo[t] = p
+            else:
+                resto.append(p)
+        habiles_mes = {}
+
+        def hab(ym):
+            if ym not in habiles_mes:
+                a, m = int(ym[:4]), int(ym[5:7])
+                d0 = dt.date(a, m, 1)
+                d1 = dt.date(a + (m == 12), m % 12 + 1, 1)
+                habiles_mes[ym] = [d0 + dt.timedelta(days=i) for i in range((d1 - d0).days) if cal.habil(d0 + dt.timedelta(days=i))]
+            return habiles_mes[ym]
+        ym0 = hoy.isoformat()[:7]
+        frac0 = len([d for d in hab(ym0) if d >= hoy]) / max(1, len(hab(ym0)))
+        for t, serie in flujo.items():
+            tope = float(ritmo[t]) * fac * tc
+            por_mes = defaultdict(dict)
+            for f, v in serie.items():
+                por_mes[f[:7]][f] = v
+            meses = sorted(por_mes)
+            carry, ym, nuevo, dif = 0.0, meses[0], defaultdict(float), {}
+            while ym <= fin.isoformat()[:7] and (ym <= meses[-1] or carry < -1):
+                t_mes = tope * (frac0 if ym == ym0 else 1.0)
+                propio = por_mes.get(ym, {})
+                total = sum(propio.values()) + carry
+                if total >= -t_mes - 1:          # entra en el tope: se paga lo propio y lo arrastrado
+                    for f, v in propio.items():
+                        nuevo[f] += v
+                    if carry:
+                        ds = [d.isoformat() for d in hab(ym) if hoy <= d <= fin] or [max(propio) if propio else None]
+                        for f in ds:
+                            if f:
+                                nuevo[f] += carry / len(ds)
+                    carry = 0.0
+                else:                            # se paga hasta el tope, en proporción a lo que vence cada día
+                    k = -t_mes / total
+                    for f, v in propio.items():
+                        nuevo[f] += v * k
+                    if carry:
+                        ds = [d.isoformat() for d in hab(ym) if hoy <= d <= fin]
+                        for f in ds:
+                            nuevo[f] += carry * k / len(ds)
+                    carry = total * (1 - k)
+                    dif[ym] = carry
+                a, m = int(ym[:4]), int(ym[5:7])
+                ym = f"{a + (m == 12)}-{m % 12 + 1:02d}"
+            if dif:
+                ritmo_info["diferido_usd"][t] = {"nombre": modelo[t].get("contraparte"), "tope_mes_usd": float(ritmo[t]) * fac,
+                                                 "diferido_por_mes_usd": {k: v / tc for k, v in dif.items()},
+                                                 "fuera_horizonte_usd": carry / tc}
+            if carry < -1:
+                fuera.append(dict(modelo[t], key=f"ritmo:{t}:resto", fecha=fin.isoformat(), importe=carry, prob=1.0, cuotas=None))
+            base_p = modelo[t]
+            for f, v in nuevo.items():
+                if abs(v) > 0.5 and f <= fin.isoformat():
+                    resto.append(dict(base_p, key=f"ritmo:{t}:{f}", fecha=f, importe=v, prob=1.0, cuotas=None, cuotas_de=None,
+                                      vencida=False, detalle=f"Pagos a {base_p.get('contraparte')} al ritmo observado "
+                                                             f"(tope {float(ritmo[t]) * fac / 1e6:.2f} M USD/mes)",
+                                      reparto="ritmo observado"))
+        partidas = resto
 
     # 2. Serie diaria
     saldo0 = sum(float(x.get("saldo") or 0) for x in foto.get("disponible", []))
@@ -391,6 +508,10 @@ def proyectar(foto, reglas=(), manuales=(), ajustes=None, parametros=None, horiz
         "necesidad_maxima": max((x["necesidad"] for x in dias), default=0.0),
         "partidas": sorted(partidas, key=lambda p: (p["fecha"], p["concepto"])),
         "fuera_horizonte": len(fuera), "anuladas": anuladas,
+        "ritmo_proveedores": dict(ritmo_info, fuera_horizonte_usd=sum(x["fuera_horizonte_usd"] for x in ritmo_info["diferido_usd"].values())),
+        "proveedores_revisar": {"aplicado": cal_prov and bool(hist_prov), "n": len(revisar),
+                                "importe": sum(x["importe"] for x in revisar),
+                                "partidas": sorted(revisar, key=lambda x: x["importe"])},
         "granos": granos, "posicion": posicion,
         "modelo_cobranza": dict(cobranza_modelo.info() or {}, aplicado=usar_modelo,
                                 uso={k: {"n": v[0], "importe": v[1]} for k, v in uso_modelo.items()}) if usar_modelo else None,

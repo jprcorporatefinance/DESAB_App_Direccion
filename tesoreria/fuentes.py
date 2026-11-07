@@ -123,6 +123,11 @@ def foto_del_dia(P, hoy=None):
                                         "contratos", "cereales", "pizarra", "deuda_financiera", "historico",
                                         "sucursales", "plan")}
         filas["clientes"] = correr("clientes_aplicaciones" if fuente_cli == "aplicaciones" else "clientes_ctacte")
+        try:   # CUIT de quien entregó cada cheque (para el BCRA); opcional
+            filas["cheques_cuit"] = s.filas(Q["cheques_cuit"])
+        except Exception as e:
+            filas["cheques_cuit"] = []
+            avisos.append(f"No se pudo leer «cheques_cuit» (sin ajuste por BCRA): {str(e)[:150]}")
         prv_ap = [int(x) for x in P.get("proveedores_por_aplicaciones") or []]
         filas["proveedores_aplicaciones"] = None
         if prv_ap:
@@ -183,8 +188,11 @@ def foto_del_dia(P, hoy=None):
     # ---------------- cheques de terceros en cartera (se acreditan al vencimiento más el clearing)
     clearing = int(P.get("dias_clearing", 1))
     prob_ch = float(P.get("prob_cheques", 0.98))
+    nid = {(str(x["id"]), str(x["it"])): "".join(ch for ch in str(x.get("nid") or "") if ch.isdigit())
+           for x in (filas.get("cheques_cuit") or [])}
     for r in filas["cheques_cartera"] or []:
-        add(_f(r["imp"]), _es_usd(r.get("m")), key=f"valor:CH3:{r['id']}:{r['it']}", concepto="cheques_cartera",
+        add(_f(r["imp"]), _es_usd(r.get("m")), nid=nid.get((str(r["id"]), str(r["it"]))) or None,
+            key=f"valor:CH3:{r['id']}:{r['it']}", concepto="cheques_cartera",
             fecha=_mas(r["f"], clearing), prob=prob_ch, contraparte=r.get("nom") or f"Cliente {r.get('cli')}",
             detalle=f"{'E-cheq' if str(r.get('echeq')) == '1' else 'Cheque'} N° {r.get('nro')} (vence {r['f']})",
             cuenta="1.1.01.01.002.002" if _es_usd(r.get("m")) else "1.1.01.01.002.001", origen="sistema", tabla="valores",
@@ -256,9 +264,12 @@ def foto_del_dia(P, hoy=None):
             tabla="ctacte_corredor", sucursal="0")
 
     # ---------------- deuda financiera
+    # pbi_deuda_financiera viene en MILES (07/11/2026: «PRESTAMO 500 · tasa 7,75» es el Nación de 1,5 M en tres cuotas
+    # de 500 mil; el total, 3,24 M USD, cierra con los préstamos vivos del mayor). Parámetro deuda_pbi_escala.
+    esc = float(P.get("deuda_pbi_escala") or 1000)
     for i, r in enumerate(filas["deuda_financiera"] or []):
         usd = _es_usd(r.get("m")) or "U" in str(r.get("mon") or "").upper()
-        add(-abs(_f(r["imp"])), usd, key=f"deuda:{r.get('banco')}:{r.get('ins')}:{r['f']}:{i}", concepto="deuda_financiera",
+        add(-abs(_f(r["imp"])) * esc, usd, escala=esc, key=f"deuda:{r.get('banco')}:{r.get('ins')}:{r['f']}:{i}", concepto="deuda_financiera",
             fecha=r["f"], prob=1.0, contraparte=f"Banco {r.get('banco')}", detalle=f"{r.get('ins') or 'Deuda'} · tasa {r.get('tasa')}",
             cuenta="2.1.01.04.001", origen="sistema", tabla="pbi_deuda_financiera", sucursal="0")
     if filas["deuda_financiera"] == []:
