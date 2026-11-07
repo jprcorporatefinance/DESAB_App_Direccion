@@ -58,7 +58,29 @@ y se versiona con el código.
 
 ### Resultado del contraste
 
-_(pendiente: se completa cuando haya VPN y foto nueva. Correr el contraste para las dos versiones)_
+**Contraste del 07/11/2026** (foto nueva con VPN; real del 26/10 al 06/11, 9 días hábiles; M USD):
+
+| Concepto | v1 | v2 | Real | Lectura |
+|---|---|---|---|---|
+| Cobranza + cheques de terceros | 2,66 | 2,66 | 3,09 | Bien en el total (+16 %). La partición falla: los clientes pagan con cheques (CLI 0,20 · cheques 2,89) |
+| Proveedores (banco + endosos) | −19,02 | −10,55 | **−2,82** | **El error principal**: 6,7 veces lo real en la v1 y 3,7 en la v2 |
+| Cheques propios | −0,66 | −0,66 | −0,06 | Cheques ya debitados con el estado sin actualizar |
+| Impuestos | 0,00 | 0,00 | −0,04 | Bien |
+| Sueldos | −0,24 | −0,24 | −0,25 | Bien |
+| Gastos | −0,28 | −0,28 | −0,03 | Doble conteo con proveedores (H8) |
+| **Neto** | **−17,06** | **−8,59** | **−0,04** | La caja real quedó plana |
+| **Saldo inicial al 26/10** | 9,81 | 9,81 | **2,17** | Aperturas duplicadas (H3) |
+
+**Hipótesis:**
+- **H1 confirmada.** A los proveedores «a revisar» se les pagó a su ritmo habitual, no el vencido: Pan American 0,89 contra 7,44 vencidos; Cargill, Bunge y COFCO, 0.
+- **H2 refutada.** Las vencidas «razonables» no se pagaron en 10 días.
+- **H3 confirmada, y más grande de lo estimado.** El saldo inicial real era 2,17, no 9,81 (+7,6, no +5). El método de Bancos (apertura del ejercicio + ejercicio) tampoco sirve hoy: la apertura de EJ2027 y el cierre de EJ2026 están con IdStatus 0.
+- **H4 refutada.** No hubo pico de pagos el 2/11.
+- **H5 bien en el total**, mal en la partición clientes / cheques.
+- **H6, H7 y H9 bien.**
+- **H8 confirmada.**
+- **H11 confirmada.** Hace falta un tope agregado.
+- **Préstamos:** en el mayor anclado dan 5,3–5,5 M, no 3,24 como en `pbi_deuda_financiera`. La tabla de vencimientos está incompleta o vieja (sigue abierta).
 
 ---
 
