@@ -5,7 +5,7 @@
 Lee `datos/tesoreria_estimaciones/<id>.json` y la historia real de caja del SQLite del módulo (caja_hist_fam, que se
 recarga con cada foto, y directo_valores para los endosos). Muestra por semana y por concepto: estimado, real y error.
 Además, por proveedor: lo proyectado para el período contra lo pagado (banco + endosos), lo que pone a prueba H1, H2 y H4
-del registro (APRENDIZAJE.md).
+del registro (tesoreria/APRENDIZAJE.md).
 
 Antes de correrlo hay que sacar una foto nueva con VPN (Tesorería › Actualizar). Si no, la historia termina el día de la
 foto vieja.
