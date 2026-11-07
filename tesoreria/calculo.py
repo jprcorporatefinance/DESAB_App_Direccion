@@ -117,6 +117,9 @@ PARAMETROS_BASE = {
     "vencida_min_dias": 30,
     "ritmo_proveedores": True,            # tope mensual por proveedor = máximo pagado en un mes de los últimos 12
     "ritmo_factor": 1.0,
+    "ritmo_total": True,                  # tope del total mensual pagado a proveedores (promedio de 12 meses)
+    "ritmo_total_factor": 1.0,
+    "cheques_propios_vencidos_dias": 3,   # cheque propio vencido hace más días hábiles: ya debitado (el estado no se actualiza)
     "deuda_pbi_escala": 1000,             # pbi_deuda_financiera está en miles (fotos anteriores al 07/11/2026 sin escalar)
     "incluir_inversiones": True,         # FCI, comitentes y plazos fijos dentro del disponible
     "dias_clearing": 1,                  # días de acreditación de un cheque después de su vencimiento
@@ -325,6 +328,11 @@ def proyectar(foto, reglas=(), manuales=(), ajustes=None, parametros=None, horiz
                 if h and h.get("dias_tolerados"):
                     f = f + dt.timedelta(days=int(h["dias_tolerados"]))
                     p["corrida_dias"] = int(h["dias_tolerados"])
+        if (p["concepto"] == "cheques_propios" and p.get("origen") == "sistema" and not p.get("ajustado") and f < hoy
+                and len([x for x in cal.habiles_desde(f, 40) if x < hoy]) > int(P.get("cheques_propios_vencidos_dias", 3))):
+            revisar.append(dict(p, vencida=True, dias_vencida=(hoy - f).days,
+                                motivo="cheque propio vencido: ya debitado (el ERP no actualizó el estado)"))
+            continue
         p["vencida"] = f < hoy
         if f < hoy:
             pct, dias = recupero.get(p["concepto"], [1.0, 1])
@@ -417,6 +425,80 @@ def proyectar(foto, reglas=(), manuales=(), ajustes=None, parametros=None, horiz
                                       vencida=False, detalle=f"Pagos a {base_p.get('contraparte')} al ritmo observado "
                                                              f"(tope {float(ritmo[t]) * fac / 1e6:.2f} M USD/mes)",
                                       reparto="ritmo observado"))
+        partidas = resto
+
+    # 1c. Ritmo TOTAL de pago a proveedores (07/11/2026, contraste de est_20261107_nov): entre el 26/10 y el 6/11 se pagaron
+    #     2,82 M USD y la v2 estimaba 10,55 aun con el tope por proveedor (los máximos de cada uno no coinciden en el mismo
+    #     mes). El total mensual (banco + endosos) no supera `_ritmo_total_usd_mes` (promedio de 12 meses,
+    #     servicio._ritmo_total); el exceso pasa al mes siguiente, a prorrata de cada proveedor, y se vuelve a topear.
+    tot_mes = float(P.get("_ritmo_total_usd_mes") or 0) * float(P.get("ritmo_total_factor", 1.0))
+    ritmo_info["total"] = {"aplicado": bool(tot_mes) and bool(P.get("ritmo_total", True)), "tope_usd_mes": tot_mes,
+                           "diferido_usd": {}}
+    if ritmo_info["total"]["aplicado"]:
+        atom = defaultdict(lambda: defaultdict(float))     # tercero -> fecha -> importe
+        modelo2, resto = {}, []
+        for p in partidas:
+            if p["concepto"] == "proveedores" and p.get("origen") == "sistema" and not p.get("ajustado"):
+                t = str(p.get("tercero") or p.get("contraparte") or "")
+                for f in p.get("cuotas") or (p["fecha"],):
+                    atom[t][f] += p["importe"] * p["prob"]
+                if t not in modelo2 or abs(p["importe"]) > abs(modelo2[t]["importe"]):
+                    modelo2[t] = p
+            else:
+                resto.append(p)
+        hab_m = {}
+
+        def habm(ym):
+            if ym not in hab_m:
+                a, m = int(ym[:4]), int(ym[5:7])
+                d0 = dt.date(a, m, 1)
+                d1 = dt.date(a + (m == 12), m % 12 + 1, 1)
+                hab_m[ym] = [x.isoformat() for x in (d0 + dt.timedelta(days=i) for i in range((d1 - d0).days))
+                             if cal.habil(x) and hoy <= x <= fin]
+            return hab_m[ym]
+        ym0 = hoy.isoformat()[:7]
+        a0, m0 = int(ym0[:4]), int(ym0[5:7])
+        d0_ = dt.date(a0, m0, 1)
+        d1_ = dt.date(a0 + (m0 == 12), m0 % 12 + 1, 1)
+        todos0 = [d0_ + dt.timedelta(days=i) for i in range((d1_ - d0_).days) if cal.habil(d0_ + dt.timedelta(days=i))]
+        frac0 = len(habm(ym0)) / max(1, len(todos0))
+        meses = sorted({f[:7] for s_ in atom.values() for f in s_})
+        nuevo = defaultdict(lambda: defaultdict(float))
+        carry = defaultdict(float)                        # tercero -> deuda que pasa al mes siguiente
+        ym = meses[0] if meses else ym0
+        ult = fin.isoformat()[:7]
+        while ym <= ult:
+            ds = habm(ym)
+            propio = {t: {f: v for f, v in s_.items() if f[:7] == ym} for t, s_ in atom.items()}
+            total = sum(sum(x.values()) for x in propio.values()) + sum(carry.values())
+            tope = tot_mes * tc * (frac0 if ym == ym0 else 1.0)
+            k = 1.0 if total >= -tope - 1 else -tope / total
+            nuevo_carry = defaultdict(float)
+            for t in set(propio) | set(carry):
+                for f, v in propio.get(t, {}).items():
+                    nuevo[t][f] += v * k
+                c = carry.get(t, 0.0)
+                if c and ds:
+                    for f in ds:
+                        nuevo[t][f] += c * k / len(ds)
+                resto_t = (sum(propio.get(t, {}).values()) + c) * (1 - k)
+                if resto_t < -0.5:
+                    nuevo_carry[t] = resto_t
+            if k < 1:
+                ritmo_info["total"]["diferido_usd"][ym] = sum(nuevo_carry.values()) / tc
+            carry = nuevo_carry
+            a, m = int(ym[:4]), int(ym[5:7])
+            ym = f"{a + (m == 12)}-{m % 12 + 1:02d}"
+        ritmo_info["total"]["fuera_horizonte_usd"] = sum(carry.values()) / tc
+        for t, c in carry.items():
+            fuera.append(dict(modelo2[t], key=f"ritmo_total:{t}:resto", fecha=fin.isoformat(), importe=c, prob=1.0, cuotas=None))
+        for t, serie in nuevo.items():
+            b = modelo2[t]
+            for f, v in serie.items():
+                if abs(v) > 0.5 and f <= fin.isoformat():
+                    resto.append(dict(b, key=f"pago:{t}:{f}", fecha=f, importe=v, prob=1.0, cuotas=None, cuotas_de=None,
+                                      vencida=False, reparto="ritmo observado",
+                                      detalle=f"Pagos a {b.get('contraparte')} al ritmo observado (por proveedor y total)"))
         partidas = resto
 
     # 2. Serie diaria

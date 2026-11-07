@@ -10,14 +10,22 @@
 
 -- name: saldos
 -- Saldo del mayor por cuenta a hoy, para la posición y para conciliar. usd = columnas M2.
--- Toda la historia SIN cierre (Tipo '0') NI apertura (1/7, «APERTURA…»; desde 2017 es Tipo 'O'): con la apertura
--- adentro, cada ejercicio volvía a sumar el saldo del anterior (07/11/2026: préstamos −28.000 M$ ≈ 18,3 M USD contra
--- ≈ 3,6 M de préstamos vivos). Misma regla que extraer.SIN_CIERRE_NI_APERTURA y bancos/erp.py.
+-- Anclado en la ÚLTIMA APERTURA REGISTRADA (IdStatus 2/4) más todos los movimientos posteriores, sin cierres (Tipo '0')
+-- ni otras aperturas. Historia (07/11/2026):
+--   * sumar toda la historia con aperturas duplicaba cada 1/7 (préstamos 18,3 M USD contra ≈ 5,4; disponible 9,81 contra 2,17);
+--   * sumar toda la historia sin aperturas tampoco cierra: el sistema arrancó en 2010 sin apertura (EFECTIVO U$S negativo);
+--   * «apertura del ejercicio + ejercicio» (bancos/erp.py) falla mientras la apertura del ejercicio en curso esté sin
+--     registrar: la de EJ2027 (1/7/2026) y el cierre de EJ2026 están con IdStatus 0.
+-- Tipo 'O' NO identifica aperturas: también lo llevan asientos comunes (p. ej. cobranzas del 1/7).
 SELECT p.CodCuenta cod, MAX(p.Descripcion) des, ROUND(SUM(i.Debe-i.Haber),2) ars,
        ROUND(SUM(i.ImporteM2DB-i.ImporteM2CR),2) usd
 FROM asientos a JOIN asientos_items i ON i.IdAsiento=a.Id JOIN plan_cuentas p ON p.IdCuenta=i.IdCuenta
-WHERE a.IdStatus IN (2,4) AND a.Tipo<>'0' AND i.Fecha>='1990-01-01' AND i.Fecha<=CURDATE()
-  AND NOT (DATE_FORMAT(a.Fecha,'%m-%d')='07-01' AND (a.Concepto LIKE 'APERTURA%' OR a.Concepto LIKE '--0000-00008563%'))
+JOIN (SELECT MAX(Fecha) fa FROM asientos WHERE Concepto LIKE 'APERTURA EJERCICIO%' AND IdStatus IN (2,4)
+        AND DATE_FORMAT(Fecha,'%m-%d')='07-01') ap
+WHERE a.IdStatus IN (2,4) AND i.Fecha<=CURDATE()
+  AND ((a.Concepto LIKE 'APERTURA EJERCICIO%' AND a.Fecha=ap.fa)
+       OR (i.Fecha>=ap.fa AND a.Tipo<>'0'
+           AND NOT (DATE_FORMAT(a.Fecha,'%m-%d')='07-01' AND (a.Concepto LIKE 'APERTURA%' OR a.Concepto LIKE '--0000-00008563%'))))
   AND (p.CodCuenta LIKE '1.1.01%' OR p.CodCuenta LIKE '1.1.02%' OR p.CodCuenta LIKE '1.1.03.01%'
        OR p.CodCuenta LIKE '1.1.03.03.008%' OR p.CodCuenta LIKE '2.1.01.01%' OR p.CodCuenta LIKE '2.1.01.02%'
        OR p.CodCuenta LIKE '2.1.01.03%' OR p.CodCuenta LIKE '2.1.01.04%' OR p.CodCuenta LIKE '2.2.01%')

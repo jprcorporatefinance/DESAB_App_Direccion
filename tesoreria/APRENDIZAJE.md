@@ -123,3 +123,61 @@ de tener lo real, así que la v2 se mide aparte. Si la v2 no le gana a la v1, la
   `nid`).
 - **Error de método aprendido (6).** Los parámetros fijos de mercado (tasas, TC) envejecen solos. Siempre que exista
   una fuente oficial, el parámetro sale de ella, con su fecha, y lo fijo queda sólo como respaldo.
+
+---
+
+## 07/11/2026 · la grilla no mostraba la estimación (error de presentación, no de cálculo)
+
+- **Síntoma.** La grilla dinámica daba ≈ 37 M USD al 30/11; el cálculo (y la v2) daba +0,31.
+- **Causa.** `api._liviana` mandaba al navegador las cuotas como cantidad («los primeros N hábiles desde la foto») salvo
+  en el modelo de cobranza. Las partidas de la operación nueva del presupuesto v5 (cobranza dic–abr 38,6 M; pagos 1,8 M)
+  tienen su propio calendario, y la grilla las ponía a partir del 26/10.
+- **Corrección.** Toda partida cuyo calendario no sea exactamente los primeros N hábiles viaja con sus fechas
+  (`cuotas_f`). Verificado: grilla y cálculo coinciden concepto por concepto al 30/11 (`trabajo_dev/diag_grilla.py`).
+- **Error de método aprendido (7).** Lo que ve el usuario se coteja contra el cálculo del servidor con el mismo corte.
+  Un resumen que coincide no prueba que la grilla coincida.
+
+---
+
+## est_20261107_nov_v3 · foto del 07/11 con VPN (TC 1.545,40, BCRA)
+
+**Cambios de método que salen del contraste:**
+- **Consulta `saldos`** anclada en la última apertura registrada (1/7/2025) más los movimientos posteriores, sin cierres
+  ni otras aperturas. Tipo 'O' no sirve para reconocer aperturas: lo llevan también asientos comunes.
+- **Tope total de pagos a proveedores:** 6,55 M USD/mes (promedio de 12 meses de transferencias + endosos). El exceso pasa
+  al mes siguiente, a prorrata de cada proveedor.
+- **Cheques propios vencidos hace más de 3 días hábiles:** fuera de la caja (ya debitados).
+
+**Prueba sobre la foto del 26/10** (no es una prueba limpia: el método se ajustó mirando este período). Neto del 26/10
+al 6/11: −1,90 contra −0,04 real. Proveedores −4,48 contra −2,82.
+
+**Resultado:**
+- Saldo inicial **2,01**; ya está por debajo de la caja mínima (2,95).
+- 30/11: **3,50**.
+- Diciembre cierra en 10,4, si se cumple la cobranza nueva del presupuesto v5 (42,2 M en el horizonte).
+
+| Semana | Cobranza | Cheques de terceros | Granos | Proveedores | Cheques propios | Impuestos | Gastos | Neto | Saldo |
+|---|---|---|---|---|---|---|---|---|---|
+| 09/11 – 15/11 | 4,49 | 0,48 | 0,50 | −2,12 | −0,05 | −0,12 | −0,14 | +3,05 | 5,06 |
+| 16/11 – 22/11 | 1,05 | 0,21 | — | −2,30 | −0,11 | −0,60 | −0,14 | −1,89 | 3,17 |
+| 23/11 – 29/11 | 0,32 | 0,17 | — | −0,42 | — | — | −0,11 | −0,02 | 3,15 |
+| 30/11 | 0,41 | 0,05 | — | −0,08 | — | — | −0,03 | +0,35 | 3,50 |
+
+**Hipótesis abiertas:**
+- **H15.** Al ritmo histórico, la deuda con proveedores que se va difiriendo crece hasta unos 23 M en enero. O vencen
+  cosas que no se pagan por caja (canje, notas de crédito, pagos sin aplicar más allá de los «a revisar»), o DESAB está
+  estirando proveedores. Validar la cuenta corriente por aplicaciones (FC/LI/ND − cbtes_aplica_val) para todos los
+  proveedores, no sólo Corteva.
+- **H16.** El salto de caja de dic–abr depende de la cobranza nueva del presupuesto v5. Si la venta o el cobro se atrasan,
+  desaparece. Contrastar en diciembre.
+- **H8 sigue sin corregir:** gastos 0,41 en lo que queda de noviembre; la caja real paga cerca de 0,08/mes como gasto
+  directo.
+
+**Errores de método aprendidos:**
+
+7. **El total importa más que las partes.** Topear cada proveedor no alcanza: hay que topear el total contra el ritmo
+   histórico de la empresa.
+8. **El estado de un registro en el ERP no prueba que esté pendiente** (cheques propios «abiertos» ya debitados).
+   Cotejar con el movimiento de banco.
+9. **El saldo inicial se valida antes de proyectar.** Se compara contra al menos dos métodos. Una caja negativa o un
+   salto sin flujos que lo expliquen es un error de método, no un dato.

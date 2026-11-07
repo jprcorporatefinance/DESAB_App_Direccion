@@ -359,6 +359,10 @@ def _parametros_calculo(foto):
         P["_ritmo_proveedores"] = _ritmo_proveedores(foto["fecha"])
     except Exception:
         P["_ritmo_proveedores"] = {}
+    try:
+        P["_ritmo_total_usd_mes"] = _ritmo_total(foto["fecha"])
+    except Exception:
+        P["_ritmo_total_usd_mes"] = 0.0
     return P
 
 
@@ -393,6 +397,18 @@ def _con_bcra(foto: dict) -> dict:
         foto["partidas"] = parts
         foto["cheques_bcra_ajustados"] = n
     return foto
+
+
+def _ritmo_total(hasta: str) -> float:
+    """Promedio mensual pagado a proveedores en los 12 meses cerrados antes de `hasta` (USD): transferencias (familia PRO
+    de caja_hist_fam) más cheques de terceros endosados. Los cheques propios van aparte (concepto cheques_propios)."""
+    d = dt.date.fromisoformat(hasta[:10]).replace(day=1)
+    desde = f"{d.year - 1}-{d.month:02d}-01"
+    pro = q("SELECT COALESCE(SUM(neto_usd),0) FROM caja_hist_fam WHERE fam='PRO' AND fecha>=? AND fecha<?",
+            (desde, d.isoformat()), uno=True)[0]
+    end = q("SELECT COALESCE(SUM(usd),0) FROM directo_valores WHERE ev='end' AND fecha>=? AND fecha<?",
+            (desde, d.isoformat()), uno=True)[0]
+    return (-(pro or 0.0) + (end or 0.0)) / 12.0
 
 
 def _ritmo_proveedores(hasta: str) -> dict:
