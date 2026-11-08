@@ -196,4 +196,5 @@ async def api_direccion(r):
 
 
 def rutas():
-    return [Route("/api/direccion", api_direccion)]
+    from . import margen
+    return [Route("/api/direccion", api_direccion), *margen.rutas()]

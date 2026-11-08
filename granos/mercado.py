@@ -356,6 +356,18 @@ def dolar(fecha: str | None = None) -> dict:
         return {"fecha": None, "curva": []}
     filas = _filas("SELECT simbolo, ajuste, tasa_implicita, interes_abierto, volumen FROM ajustes WHERE fecha=? AND segmento='Monedas' "
                    "AND tipo='FUT' AND simbolo GLOB 'DLR[0-9]*' AND ajuste>0", (fecha,))
+    tasa_fecha = fecha
+    if filas and all(f.get("tasa_implicita") is None for f in filas):
+        # A3 a veces publica el ajuste del día sin la tasa implícita: se toma la de la última rueda que la trae
+        with _con() as c:
+            r = c.execute("SELECT MAX(fecha) FROM ajustes WHERE fecha<? AND segmento='Monedas' AND tipo='FUT' AND simbolo GLOB 'DLR[0-9]*' "
+                          "AND tasa_implicita IS NOT NULL", (fecha,)).fetchone()
+        if r and r[0]:
+            tasa_fecha = r[0]
+            prev = {x["simbolo"]: x["tasa_implicita"] for x in _filas(
+                "SELECT simbolo, tasa_implicita FROM ajustes WHERE fecha=? AND segmento='Monedas' AND tipo='FUT' AND simbolo GLOB 'DLR[0-9]*'", (tasa_fecha,))}
+            for f in filas:
+                f["tasa_implicita"] = prev.get(f["simbolo"])
     for f in filas:
         f["vence"] = vencimiento(f["simbolo"])
         f["ym"] = f["vence"].strftime("%Y-%m") if f["vence"] else None
@@ -376,7 +388,7 @@ def dolar(fecha: str | None = None) -> dict:
         f["tea"] = ((1 + f["deval_acum"]) ** (365 / f["dias"]) - 1) if spot and f["dias"] > 0 else None
         ant = f["ajuste"]
         f["vence"] = f["vence"].isoformat()
-    return {"fecha": fecha, "contado_implicito": spot, "curva": filas}
+    return {"fecha": fecha, "tasa_fecha": tasa_fecha, "contado_implicito": spot, "curva": filas}
 
 
 def historia_dolar(simbolo: str | None = None) -> list[dict]:

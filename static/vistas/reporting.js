@@ -107,7 +107,15 @@
       f1.append(card("Venta por rubro · 13 meses", "Barras apiladas en millones de USD (facturas; granos va aparte)", g1), card("Actividad comercial", "Facturas y clientes por mes", g2)); root.append(f1);
       G.barras(g1, { alClic: j => UI.drill.abrir({ grupos: ["Ventas"], fuente: "real", desde: o.meses13[j], hasta: o.meses13[j], titulo: "Venta de " + f.mes(o.meses13[j]) }), cats: ms, apilado: true, series: Object.entries(o.rubros13).map(([n, d], i) => ({ n, d, slot: i })) });
       G.lineas(g2, { x: ms, unidad: "n", series: [{ n: "Facturas", d: o.facturas13, slot: 0 }, { n: "Clientes", d: o.clientes13, slot: 1 }], nota: j => `Ticket medio ${f.N(o.ticket13[j])} USD · ${f.N(o.vendedores13[j])} vendedores` });
-      root.append(card(`Rubros · ${f.mes(o.mes)}`, "Miles de USD", tabla([{ t: "Rubro", k: "rubro" }, { t: "Mes", k: "mes", fmt: f.K }, { t: "Acumulado", k: "acum", fmt: f.K }, { t: "Acum. año ant.", k: "acum_ly", fmt: f.K }, { t: "Var.", k: "v", fmt: v => v == null ? "–" : f.P(v), signo: 1 }], o.rubros.map(x => ({ ...x, v: x.acum_ly ? x.acum / x.acum_ly - 1 : null })))));
+      {
+        const P = v => v == null ? "–" : f.P(v), filas = o.rubros.map(x => ({ ...x, v: x.acum_ly ? x.acum / x.acum_ly - 1 : null }));
+        const box = document.createElement("div");
+        box.append(tabla([{ t: "Rubro", k: "rubro" }, { t: "Mes", k: "mes", fmt: f.K }, { t: "Acumulado", k: "acum", fmt: f.K }, { t: "Acum. año ant.", k: "acum_ly", fmt: f.K },
+          { t: "Var. USD corrientes", k: "v", fmt: P, signo: 1 }, { t: "Var. USD constantes", k: "v_real", fmt: P, signo: 1 },
+          { t: "Var. cantidad", k: "v_cant", fmt: P, signo: 1 }, { t: "Var. precio", k: "v_precio", fmt: P, signo: 1 }, { t: "Cobertura", k: "cobertura", fmt: v => v == null ? "–" : f.P(v) }], filas));
+        box.insertAdjacentHTML("beforeend", `<p class="nota" style="margin-top:8px">USD corrientes: dólares de cada factura. USD constantes: descuenta la inflación del dólar entre los dos acumulados (CPI-U de EE. UU., BLS${o.inflacion_usd != null ? `: ${f.P(o.inflacion_usd)}` : ""}). Cantidad y precio: índices sobre los artículos vendidos en ambos períodos (cantidad = Σq₁·p₀ / Σq₀·p₀ − 1; precio = Σq₁·p₁ / Σq₁·p₀ − 1); cobertura = peso de esos artículos en la venta actual, el resto son artículos nuevos o discontinuados (efecto mezcla).</p>`);
+        root.append(card(`Rubros · ${f.mes(o.mes)}`, "Miles de USD · mismo período del año anterior", box));
+      }
       if (o.granos && !o.granos.error) root.append(card("Granos y cobertura", '<a href="#/granos">Abrir el módulo →</a>', tabla([{ t: "Dato", k: "k" }, { t: "Valor", k: "v", x: 1 }], Object.entries(o.granos).filter(([, v]) => typeof v !== "object").map(([k, v]) => ({ k: k.replaceAll("_", " "), v: typeof v === "number" ? f.N(v, 2) : esc(v) })))));
     } });
 })();

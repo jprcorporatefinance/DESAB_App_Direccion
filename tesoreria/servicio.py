@@ -576,7 +576,12 @@ def _sello():
     """Identifica el estado: última foto (fecha y hora de grabación) + último cambio registrado en el historial."""
     f = fecha_ultima_foto()
     h = q("SELECT MAX(id) FROM historial", uno=True)
-    return json.dumps([list(f) if f else None, h[0] if h else None, cobranza_modelo.version()])
+    try:
+        from . import caja_causal as K
+        cc = [(K.comportamiento() or {}).get("calculado"), K.parametros_guardados(), K.endosos()]
+    except Exception:
+        cc = None
+    return json.dumps([list(f) if f else None, h[0] if h else None, cobranza_modelo.version(), cc], default=str)
 
 
 def resumen() -> dict:
@@ -588,9 +593,31 @@ def resumen() -> dict:
         return json.loads(r[0])
     out = _resumen()
     if out.get("ok"):
+        _con_causal(out)
         q("DELETE FROM resumen")
         q("INSERT OR REPLACE INTO resumen VALUES(?,?,?)", (sello, _ahora(), json.dumps(N.limpio(out), ensure_ascii=False)))
     return out
+
+
+def _con_causal(out: dict):
+    """07/11/2026: un solo número de caja. La proyección del resumen (Dirección, cierre) sale de «caja por causa»
+    (caja_causal.py: saldo de bancos desde comprobantes y comportamiento real), no de la proyección v3."""
+    try:
+        from . import caja_causal as K
+        r = K.calcular_memo()
+        if r.get("vacio"):
+            return
+        fm = [d for d in r["dias"] if d[:7] == r["fecha"][:7]]
+        out.update({
+            "proyeccion_metodo": "caja por causa", "bancos": r["saldo_inicial"]["usado"],
+            "saldo_minimo": r["minimo"]["usd"], "fecha_saldo_minimo": r["minimo"]["fecha"], "caja_minima": r["caja_minima"],
+            "necesidad_financiamiento": r["faltante_max"], "dias_bajo_caja_minima": r["dias_bajo_minimo"],
+            "saldo_final_horizonte": r["saldo"][r["dias"][-1]], "hasta": r["hasta"],
+            "saldo_fin_de_mes": r["saldo"][fm[-1]] if fm else None,
+            "notas": out.get("notas", "") + " Proyección: caja por causa (saldo de bancos; inversiones aparte).",
+        })
+    except Exception:
+        traceback.print_exc()
 
 
 def _resumen() -> dict:

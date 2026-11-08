@@ -71,7 +71,10 @@ MODULOS = {
     "remuneraciones": "Remuneraciones, neto y costo laboral por persona (confidencial)",
     "cierre": "Cierre contable anual (RT 54): puente gestión–contabilidad, estados reexpresados, ajustes y anexos",
     "mercado": "Mercado y entorno: macro, granos, insumos, clima, competencia y mapa de venta y EVA por zona (fuentes públicas)",
+    "impuestos": "Impuestos y cierre mensual: Convenio Multilateral, tasas, IVA, asientos propuestos, conciliación y optimizador impositivo",
+    "valor": "Palancas de valor: historia del margen, precio y elasticidades, cobranza real, bonificaciones, proveedores, stock y verificación del plan",
 }
+MODULOS["campanas"] = "Ventas por campaña: cosecha contra cosecha, precio, cantidad, productos y clientes nuevos, clima, suelo, granos, macro, Central de Deudores y agente"
 MODULOS["comercial"] = "Comercial: ranking y eficiencia de vendedores, clientes nuevos y perdidos por zona (el vendedor ve sólo lo suyo)"
 NIVELES = {"C": "Ve y edita", "L": "Sólo ve", "-": "No ve"}
 
@@ -81,16 +84,16 @@ PERFILES_BASE = {
     "DIR": ("Dirección", {}),
     "AYF": ("Administración y Finanzas", {"direccion": "L", "estados": "C", "presupuesto": "C", "analisis": "C", "tesoreria": "C",
                                           "bancos": "C", "granos": "L", "reporting": "C", "explorador": "C", "actualizar": "C", "rentabilidad": "C", "cierre": "C", "valuacion": "L", "costo": "C", "informes": "L", "causas": "L", "equilibrio": "L", "punto_equilibrio": "L", "agentes": "C",
-                                          "clientes": "L", "cotizador": "L", "mercado": "C"}),
+                                          "clientes": "L", "cotizador": "L", "mercado": "C", "impuestos": "C", "valor": "C", "campanas": "C"}),
     "CON": ("Contable / Impuestos", {"direccion": "L", "estados": "C", "presupuesto": "L", "analisis": "L", "tesoreria": "L",
-                                     "bancos": "L", "reporting": "C", "explorador": "C", "actualizar": "C", "cierre": "C"}),
-    "CYC": ("Créditos y Cobranzas", {"tesoreria": "L", "granos": "L", "clientes": "C", "cotizador": "L"}),
-    "GRA": ("Granos", {"tesoreria": "L", "granos": "C", "mercado": "L"}),
-    "COM": ("Gerencia comercial", {"clientes": "C", "cotizador": "C", "mercado": "L"}),
+                                     "bancos": "L", "reporting": "C", "explorador": "C", "actualizar": "C", "cierre": "C", "impuestos": "C", "valor": "C", "campanas": "L"}),
+    "CYC": ("Créditos y Cobranzas", {"tesoreria": "L", "granos": "L", "clientes": "C", "cotizador": "L", "valor": "C", "campanas": "L"}),
+    "GRA": ("Granos", {"tesoreria": "L", "granos": "C", "mercado": "L", "valor": "C", "campanas": "L"}),
+    "COM": ("Gerencia comercial", {"clientes": "C", "cotizador": "C", "mercado": "L", "campanas": "C"}),
     "VEN": ("Vendedor (sólo su cartera)", {"cotizador": "C"}),
     "SIS": ("Sistemas", {"actualizar": "C", "usuarios": "C"}),
     "AUD": ("Auditor / asesor externo", {"direccion": "L", "estados": "L", "presupuesto": "L", "analisis": "L", "reporting": "L",
-                                         "explorador": "L", "cierre": "L"}),
+                                         "explorador": "L", "cierre": "L", "impuestos": "L"}),
 }
 # 1.4: perfiles por puesto del organigrama (organizacion/catalogo.py) y «organizacion» en sólo lectura para todos
 try:
@@ -347,13 +350,13 @@ _PPTO = ("/api/estado", "/api/nuevo", "/api/version", "/api/calculo", "/api/prev
          "/api/dotacion", "/api/historial", "/api/excel", "/api/pyg")
 _PREFIJOS = [("/api/actualizar-todo", "actualizar"), ("/api/actualizar", "actualizar"), ("/api/direccion", "direccion"),
              ("/api/analisis", "analisis"), ("/api/reporting", "reporting"), ("/reporting", "reporting"),
-             ("/api/tesoreria", "tesoreria"), ("/api/bancos/credenciales", "usuarios"), ("/api/bancos", "bancos"), ("/api/granos", "granos"), ("/api/drill", "explorador"), ("/api/rentabilidad", "rentabilidad"), ("/api/valuacion", "valuacion"), ("/api/costo", "costo"), ("/api/informes", "informes"), ("/api/causas", "causas"), ("/api/equilibrio", "equilibrio"), ("/api/punto_equilibrio", "punto_equilibrio"), ("/api/agentes", "agentes"), ("/api/organizacion", "organizacion"), ("/api/remuneraciones", "remuneraciones"), ("/api/cierre", "cierre"), ("/api/mercado", "mercado"), ("/api/comercial", "comercial"), ("/api/metas", "presupuesto"),
+             ("/api/tesoreria", "tesoreria"), ("/api/bancos/credenciales", "usuarios"), ("/api/bancos", "bancos"), ("/api/granos", "granos"), ("/api/drill", "explorador"), ("/api/rentabilidad", "rentabilidad"), ("/api/valuacion", "valuacion"), ("/api/costo", "costo"), ("/api/informes", "informes"), ("/api/causas", "causas"), ("/api/equilibrio", "equilibrio"), ("/api/punto_equilibrio", "punto_equilibrio"), ("/api/campanas/credencial", "usuarios"), ("/api/campanas", "campanas"), ("/api/valor", "valor"), ("/api/agentes", "agentes"), ("/api/organizacion", "organizacion"), ("/api/remuneraciones", "remuneraciones"), ("/api/cierre", "cierre"), ("/api/mercado", "mercado"), ("/api/comercial", "comercial"), ("/api/metas", "presupuesto"), ("/api/impuestos", "impuestos"),
              ("/estados", "estados"), ("/clientes", "clientes"), ("/cotizador", "cotizador"), ("/consultoria", "consultoria"),
              ("/api/usuarios", "usuarios"), ("/api/perfiles", "usuarios"), ("/api/accesos", "usuarios")]
 LIBRES = {"/salud", "/entrar", "/api/sesion", "/favicon.ico"}
 COMUNES = {"/", "/api/plataforma", "/api/mi-clave"}
 # POST que sólo leen (una vista previa o una consulta de lectura): se permiten con acceso de consulta
-POST_DE_LECTURA = {"/api/organizacion/paquete", "/api/previa", "/estados/api/consultar", "/clientes/api/consultar", "/clientes/api/ia", "/cotizador/api/ia"}
+POST_DE_LECTURA = {"/api/impuestos/exportables/validar", "/api/impuestos/exportables/libro-iva/control", "/api/impuestos/exportables/libro-iva/corregido", "/api/impuestos/exportables/ret79", "/api/impuestos/controles/libro", "/api/impuestos/optimizador/simular", "/api/impuestos/conciliacion", "/api/organizacion/paquete", "/api/previa", "/estados/api/consultar", "/clientes/api/consultar", "/clientes/api/ia", "/cotizador/api/ia"}
 _API = ("/api/", "/estados/api/", "/clientes/api/", "/cotizador/api/", "/consultoria/api/")
 
 

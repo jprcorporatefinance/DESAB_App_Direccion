@@ -229,4 +229,56 @@
         cq.append(tabla([{ t: "Clave", k: "clave" }, { t: "Producto", k: "producto", x: 1 }, { t: "Rubro", k: "rubro" }, { t: "Unidades", k: "stock", fmt: n0 }, { t: "Valor", k: "valor", fmt: usd }], c.negativos, { alto: 300, clic: x => { const v = ventana(); kardex(v, x.clave, null, x.producto); } }));
       } catch (e) { cq.innerHTML = `<div class="aviso err">${esc(e.message)}</div>`; }
     } });
+  // ---------------------------------------------------------------- control cruzado
+  const SEM = { verde: "#2E7D32", amarillo: "#EF6C00", rojo: "#C62828", gris: "#9AA0A6" };
+  const punto = c => `<span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${SEM[c] || SEM.gris};margin-right:6px;vertical-align:middle"></span>${c === "gris" ? "abierto" : c}`;
+  UI.vista({ id: "costo-control", grupo: "Análisis", modulo: "costo", titulo: "Control cruzado del costo", sub: "Kardex corregido frente al contable y al sistema: brecha explicada, correcciones aplicadas y lo que falta verificar", icono: "tabla", filtros: [],
+    render: async root => {
+      const r = await api("/api/costo/control");
+      const ce = r.ejercicios.filter(x => !x.abierto), u = ce[ce.length - 1], tol = r.tolerancias;
+      const enVerde = ce.filter(x => x.ej >= 2017 && x.semaforo === "verde").length, desde = ce.filter(x => x.ej >= 2017).length;
+      root.insertAdjacentHTML("beforeend", kpis([
+        { l: `Brecha de costo EJ${String(u.ej).slice(2)}`, v: pct(u.brecha_pct), s: `kardex ${usd(M(u.costo_kardex))} − contable ${usd(M(u.costo_contable))} = ${usd(M(u.brecha))}`, tono: u.semaforo === "rojo" ? "neg" : "" },
+        { l: "Ejercicios dentro de ±2 %", v: `${enVerde} de ${desde}`, s: `EJ17 en adelante · amarillo hasta ±${pct(tol.amarillo)}` },
+        { l: `Costo del sistema EJ${String(u.ej).slice(2)}`, v: pct(u.brecha_sistema_pct), s: `${usd(M(u.costo_sistema))}: el costo de lista que graba el ERP, sobre el kardex` },
+        { l: `Stock kardex al 30/6/${u.ej}`, v: usd(M(u.stock_kardex)), s: `con salida en el último año ${usd(M(u.stock_con_salida))} · sin salida ${usd(M(u.stock_sin_salida))}` },
+        { l: "Inventario contable", v: usd(M(u.inventario_contable)), s: `físico del sistema al promedio del kardex ${usd(M(u.fisico_sistema_valuado))}` },
+        { l: "Claves que coinciden en cantidad", v: pct(u.claves_que_coinciden), s: "kardex contra el físico propio del sistema (±2 %)" }]));
+      root.append(aviso(`<b>Cómo leerlo.</b> El costo contable sale por diferencia de inventario (existencia inicial + compras − existencia final) y se pasa a dólares al oficial de cada asiento; el kardex valúa cada venta al promedio ponderado de lo comprado, en dólares de cada operación. Como en los dos <i>costo = compras − variación de stock</i>, la brecha se abre en dos: <b>por compras</b> (reexpresión por inflación pasada al oficial, diferencias de cambio, compras que una base registra y la otra no) y <b>por stock</b> (diferencias físicas que el recuento contable absorbe, stock que el kardex no ve salir, valuación del inventario). Semáforo: verde hasta ±${pct(tol.verde)} del costo contable, amarillo hasta ±${pct(tol.amarillo)}.`));
+
+      const cats = r.ejercicios.map(x => "EJ" + String(x.ej).slice(2) + (x.abierto ? "*" : ""));
+      const g1 = grafDiv(), g2 = grafDiv();
+      root.append(fila(card("Costo de ventas de insumos: tres bases", "M USD por ejercicio. Kardex corregido, contable (asientos de costo) y costo de lista que graba el sistema en cada factura.", g1),
+        card("Brecha kardex − contable, abierta", "M USD. Barras: parte explicada por compras y por variación de stock; la suma es la brecha del año.", g2)));
+      G.lineas(g1, { x: cats, unidad: "M", series: [{ n: "Kardex corregido", d: r.ejercicios.map(x => M(x.costo_kardex)) }, { n: "Contable", d: r.ejercicios.map(x => M(x.costo_contable)) }, { n: "Sistema (costo de lista)", d: r.ejercicios.map(x => M(x.costo_sistema)), punteada: true }] });
+      G.barras(g2, { cats, apilado: true, unidad: "M", series: [{ n: "Por compras", d: r.ejercicios.map(x => x.brecha_compras == null ? null : M(x.brecha_compras)) }, { n: "Por variación de stock", d: r.ejercicios.map(x => x.brecha_stock == null ? null : M(x.brecha_stock)) }] });
+
+      root.append(card("Conciliación por ejercicio", "Compras de cada base = costo + stock final − stock inicial (en el kardex, sin lo regularizado). Brecha = diferencia de compras − diferencia de variación de stock.", tabla([
+        { t: "Ejercicio", k: "n" }, { t: "Semáforo", k: "sem", html: 1 }, { t: "Costo kardex", k: "ck", fmt: usd }, { t: "Costo contable", k: "cc", fmt: usd }, { t: "Brecha", k: "b", fmt: usd, signo: 1 }, { t: "% del contable", k: "brecha_pct", fmt: pct },
+        { t: "por compras", k: "bc", fmt: usd, signo: 1 }, { t: "por stock", k: "bs", fmt: usd, signo: 1 }, { t: "Costo del sistema", k: "cs", fmt: usd },
+        { t: "Stock kardex", k: "sk", fmt: usd }, { t: "sin salida 12 meses", k: "ss", fmt: usd }, { t: "Inventario contable", k: "ic", fmt: usd }, { t: "Físico del sistema (valuado)", k: "fs", fmt: usd }, { t: "Claves que coinciden", k: "claves_que_coinciden", fmt: pct }],
+        r.ejercicios.map(x => ({ ...x, n: "EJ" + String(x.ej).slice(2) + (x.abierto ? " (abierto)" : ""), sem: punto(x.semaforo), ck: M(x.costo_kardex), cc: M(x.costo_contable), b: M(x.brecha), bc: x.brecha_compras == null ? null : M(x.brecha_compras),
+          bs: x.brecha_stock == null ? null : M(x.brecha_stock), cs: M(x.costo_sistema), sk: M(x.stock_kardex), ss: M(x.stock_sin_salida), ic: M(x.inventario_contable), fs: x.fisico_sistema_valuado == null ? null : M(x.fisico_sistema_valuado) })))));
+
+      const g3 = grafDiv();
+      root.append(card("Stock al cierre: kardex, contable y sistema", "M USD al 30/6 de cada ejercicio. El kardex se abre en lo que tuvo salida en el último año y lo que no (a verificar con un recuento).", g3));
+      G.barras(g3, { cats, unidad: "M", series: [{ n: "Kardex con salida en 12 meses", d: r.ejercicios.map(x => M(x.stock_con_salida)) }, { n: "Kardex sin salida", d: r.ejercicios.map(x => M(x.stock_sin_salida)) }], apilado: true,
+        ref: { n: "Inventario contable", d: r.ejercicios.map(x => M(x.inventario_contable)) } });
+
+      if (r.antes_despues) {
+        const ad = r.antes_despues.map(x => ({ n: "EJ" + String(x.ej).slice(2), ca: M(x.costo_antes), cd: M(x.costo_despues), dc: M(x.costo_despues - x.costo_antes), sa: M(x.stock_antes), sd: M(x.stock_despues), ds: M(x.stock_despues - x.stock_antes) }));
+        root.append(card("Qué cambiaron las correcciones", "Kardex antes (v1) y después (v2) de corregir los datos, en M USD.", tabla([{ t: "Ejercicio", k: "n" }, { t: "Costo antes", k: "ca", fmt: usd }, { t: "Costo después", k: "cd", fmt: usd }, { t: "Cambio", k: "dc", fmt: usd, signo: 1 },
+          { t: "Stock antes", k: "sa", fmt: usd }, { t: "Stock después", k: "sd", fmt: usd }, { t: "Cambio", k: "ds", fmt: usd, signo: 1 }], ad)));
+      }
+      root.append(card("Correcciones aplicadas a los datos del ERP", "Cada corrección queda marcada en el libro del kardex y se puede auditar operación por operación.", tabla([
+        { t: "Corrección", k: "n", x: 1 }, { t: "Casos", k: "casos", fmt: n0 }, { t: "Renglones", k: "renglones", fmt: n0 }, { t: "Valor", k: "v", fmt: usd }, { t: "Qué hace", k: "que", x: 1 }],
+        r.correcciones.map(x => ({ ...x, v: M(x.valor) })).concat((r.reglas_claves || []).map(x => ({ n: x.regla.replace("v2: ", "Agrupación: "), casos: x.claves, renglones: x.articulos, v: null, que: "artículos llevados a un mismo kardex (casos = kardex, renglones = artículos)" }))))));
+
+      const abrirK = x => { const v = ventana(); kardex(v, x.clave, null, x.producto); };
+      root.append(card(`Stock sin salida en el último año al 30/6/${r.ultimo_cierre}`, `${n0(r.nunca_salio.n)} claves nunca tuvieron salida (${usd(M(r.nunca_salio.valor))}). Es lo primero que hay que contar. Tocá una fila para ver su kardex.`,
+        tabla([{ t: "Clave", k: "clave" }, { t: "Producto", k: "producto", x: 1 }, { t: "Rubro", k: "rubro" }, { t: "Unidades", k: "stock", fmt: n0 }, { t: "Valor", k: "valor", fmt: usd }, { t: "Última salida", k: "ult_salida", fmt: f.fecha }, { t: "Última entrada", k: "ult_entrada", fmt: f.fecha }], r.sin_salida, { alto: 340, clic: abrirK })));
+      root.append(card("Stock con más de un año de cobertura", "Tiene salida, pero el stock alcanza para más de 365 días del costo vendido en los últimos 12 meses.",
+        tabla([{ t: "Clave", k: "clave" }, { t: "Producto", k: "producto", x: 1 }, { t: "Rubro", k: "rubro" }, { t: "Valor", k: "valor", fmt: usd }, { t: "Días de cobertura", k: "dias", fmt: n0 }, { t: "Última salida", k: "ult_salida", fmt: f.fecha }], r.cobertura_larga, { alto: 300, clic: abrirK })));
+      root.append(card("Lo que el kardex no puede resolver solo", "Necesita un dato que hoy no está en el ERP.", el(`<ul class="t2" style="line-height:1.6;margin:0">${r.pendientes.map(t => `<li>${esc(t)}</li>`).join("")}</ul>`)));
+    } });
 })();

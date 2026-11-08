@@ -376,10 +376,39 @@
   /* Permisos del usuario (los manda el servidor en /api/plataforma). Una pantalla sin permiso no se registra:
      no aparece en el menú. El servidor igual rechaza su API, así que esto es sólo para no mostrar lo que no corresponde. */
   const MODULO_DE_GRUPO = { "Dirección": "direccion", "Estados financieros": "estados", "Presupuesto": "presupuesto", "Análisis": "analisis", "Tesorería": "tesoreria",
-    "Bancos": "bancos", "Granos y cobertura": "granos", "Mercado y entorno": "mercado", "Cierre y reporting": "reporting", "Configuración": "usuarios" };   // Comercial y Consultoría declaran su módulo en cada vista
+    "Bancos": "bancos", "Granos y cobertura": "granos", "Mercado y entorno": "mercado", "Cierre y reporting": "reporting", "Impuestos y cierre mensual": "impuestos", "Configuración": "usuarios" };   // Comercial y Consultoría declaran su módulo en cada vista
   const yo = { permisos: null, usuario: "", nombre: "", perfil: "", sin_login: false, version_app: "" };
   const puede = (modulo, nivel = "L") => !yo.permisos || (nivel === "C" ? yo.permisos[modulo] === "C" : (yo.permisos[modulo] || "-") !== "-");
-  function vista(v) { const m = v.modulo || MODULO_DE_GRUPO[v.grupo]; if (m && !puede(m)) return; const i = v.despues ? vistas.findIndex(x => x.id === v.despues) : -1; if (i >= 0) vistas.splice(i + 1, 0, v); else vistas.push(v); }
+  /* 1.8: el menú se ordena por el objetivo del plan (rentabilidad, liquidez, solvencia y gobierno), no por módulo técnico.
+     Cada vista conserva su módulo (y su permiso); acá sólo se cambia el grupo, el título si se repetía, o se oculta del menú
+     lo reemplazado (sigue abriendo por su dirección). */
+  const REUBICAR = {
+    "direccion": ["Dirección y gobierno"], "equilibrio": ["Dirección y gobierno"], "equilibrio/plan": ["Dirección y gobierno"],
+    "presupuesto/reglas": ["Dirección y gobierno", "Reglas de decisión"], "agentes": ["Dirección y gobierno"], "consultoria": ["Dirección y gobierno", "Entregables de la consultoría"],
+    "rentabilidad": ["Rentabilidad y valor"], "rentabilidad-unidades": ["Rentabilidad y valor"], "camino-wacc": ["Rentabilidad y valor"], "causas": ["Rentabilidad y valor"],
+    "analisis": ["Rentabilidad y valor"], "punto-equilibrio": ["Rentabilidad y valor"], "valuacion-apv": ["Rentabilidad y valor"], "valuacion-cfroi": ["Rentabilidad y valor"],
+    "costo-kardex": ["Rentabilidad y valor"], "costo-control": ["Rentabilidad y valor"], "informe-personal": ["Rentabilidad y valor", "Estructura: personal y automatización"],
+    "teso-posicion": ["Liquidez y caja"], "teso-proyeccion": ["Liquidez y caja"], "teso-planificador": ["Liquidez y caja"], "teso-real": ["Liquidez y caja"],
+    "teso-directo": ["Liquidez y caja"], "teso-cfo": ["Liquidez y caja"], "teso-metas": ["Liquidez y caja"], "teso-sucursales": ["Liquidez y caja", "Caja por sucursal"],
+    "teso-planificacion": ["Liquidez y caja", "Planificación de pagos"], "teso-conciliacion": ["Liquidez y caja", "Conciliación de la proyección"],
+    "teso-proyeccion-v3": ["Liquidez y caja", null, true],
+    "informe-granos": ["Granos y cobertura", "Informe: cobertura y rentabilidad"],
+    "clientes": ["Clientes y comercial"], "cotizador": ["Clientes y comercial"], "vendedores": ["Clientes y comercial"], "vendedor-ficha": ["Clientes y comercial"],
+    "clientes-flujo": ["Clientes y comercial"], "zonas-comerciales": ["Clientes y comercial"],
+    "metas": ["Presupuesto"], "control": ["Presupuesto"],
+    "imp-calendario": ["Cierre contable y reporting"], "imp-asientos": ["Cierre contable y reporting"], "imp-cierres": ["Cierre contable y reporting"],
+    "imp-controles": ["Cierre contable y reporting"], "imp-matriz": ["Cierre contable y reporting"], "estados": ["Cierre contable y reporting", "Estados financieros de gestión"],
+    "reporting": ["Cierre contable y reporting"], "reporting/caja": ["Cierre contable y reporting", "Reporte: caja y bancos"], "reporting/contabilidad": ["Cierre contable y reporting", "Reporte: contabilidad"],
+    "reporting/gestion": ["Cierre contable y reporting", "Reporte: indicadores de gestión"], "reporting/operaciones": ["Cierre contable y reporting", "Reporte: operaciones"],
+    "reporting/sucursales": ["Cierre contable y reporting", "Reporte: sucursales y negocios"],
+    "cierre-cotejo": ["Cierre contable y reporting"], "cierre-estados": ["Cierre contable y reporting"], "cierre-puente": ["Cierre contable y reporting"],
+    "imp-tablero": ["Impuestos"], "imp-iibb": ["Impuestos"], "imp-conciliacion": ["Impuestos"], "imp-optimizador": ["Impuestos"], "imp-impuestos": ["Impuestos"], "imp-agenda": ["Impuestos"], "imp-reglas": ["Impuestos"],
+  };
+  function vista(v) { const m = v.modulo || MODULO_DE_GRUPO[v.grupo]; if (m && !puede(m)) return;
+    if (!v.modulo && m) v.modulo = m;
+    const r = REUBICAR[v.id]; if (r) { v.grupo = r[0]; if (r[1]) v.titulo = r[1]; if (r[2]) v.oculta = true; }
+    if (!v.grupo && /^granos/.test(v.id)) v.grupo = "Granos y cobertura";
+    const i = v.despues ? vistas.findIndex(x => x.id === v.despues) : -1; if (i >= 0) vistas.splice(i + 1, 0, v); else vistas.push(v); }
   function setCtx(k, v) { ctx[k] = v; guardarCtx(); oyentes.forEach(fn => fn(k, v)); rutear(); }
   const ICON = {
     casa: '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>', grafico: '<path d="M4 19V5M4 19h16M8 15v-4m4 4V8m4 7v-6"/>',
@@ -393,7 +422,9 @@
     lupa: '<circle cx="11" cy="11" r="6"/><path d="M20 20l-4-4"/>', flecha: '<path d="M4 12h16M14 6l6 6-6 6"/>', mundo: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
   };
   const icono = n => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICON[n] || ICON.grafico}</svg>`;
-  const GRUPOS = ["Dirección", "Organización", "Estados financieros", "Comercial", "Presupuesto", "Análisis", "Tesorería", "Bancos", "Granos y cobertura", "Mercado y entorno", "Cierre y reporting", "Consultoría", "Configuración"];
+  const GRUPOS = ["Dirección y gobierno", "Rentabilidad y valor", "Liquidez y caja", "Bancos", "Clientes y comercial", "Compras, stock y proveedores", "Granos y cobertura", "Mercado y entorno", "Presupuesto", "Cierre contable y reporting", "Impuestos", "Organización", "Configuración",
+    // grupos viejos: sólo aparecen si una vista nueva todavía no fue reubicada
+    "Dirección", "Estados financieros", "Comercial", "Análisis", "Tesorería", "Impuestos y cierre mensual", "Cierre y reporting", "Consultoría"];
   let navCerrados = {};
   try { navCerrados = JSON.parse(localStorage.getItem("desab.navCerrados") || "{}"); } catch (e) { }
   let filtroNavTxt = "";
@@ -404,7 +435,7 @@
     let h = `<div class="marca"><div class="logo">D</div><div><b>DESAB</b><span>Gobernanza y Valor</span></div></div>`;
     h += `<div class="nav-buscar-wrap"><input type="search" class="nav-buscar" id="nav-buscar-inp" placeholder="Filtrar pantallas… (/)" value="${esc(filtroNavTxt)}"></div>`;
     GRUPOS.forEach(g => {
-      const vs = vistas.filter(v => v.grupo === g && (!q || v.titulo.toLowerCase().includes(q) || g.toLowerCase().includes(q) || (v.sub || "").toLowerCase().includes(q)));
+      const vs = vistas.filter(v => v.grupo === g && !v.oculta && (!q || v.titulo.toLowerCase().includes(q) || g.toLowerCase().includes(q) || (v.sub || "").toLowerCase().includes(q)));
       if (!vs.length) return;
       const tieneActual = vs.some(v => v.id === actual);
       const abierto = q || tieneActual || !navCerrados[g];

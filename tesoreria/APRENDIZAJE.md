@@ -203,3 +203,64 @@ al 6/11: −1,90 contra −0,04 real. Proveedores −4,48 contra −2,82.
    Cotejar con el movimiento de banco.
 9. **El saldo inicial se valida antes de proyectar.** Se compara contra al menos dos métodos. Una caja negativa o un
    salto sin flujos que lo expliquen es un error de método, no un dato.
+
+## 07/11/2026 (noche) · Caja por causa (`caja_causal.py`, vista «Caja por causa»)
+
+Cambio de enfoque pedido por JPR: proyectar el **saldo de bancos** desde los comprobantes de cada módulo y el
+comportamiento real de cada contraparte, no desde saldos contables, ritmos promedio ni presupuesto lineal.
+
+Hallazgos del ERP que explican los errores de v1–v3:
+- **H15 resuelta en parte:** de lo facturado por proveedores (vencido entre 18 y 30 meses atrás), sólo el 53 % se canceló
+  con órdenes de pago; el resto con NC, anticipos aplicados y ajustes (aplicaciones sin OP: 46 M). Dentro de las OP:
+  endosos 41 %, sin caja 35 %, transferencia 21 %, cheque propio 3 %.
+- Cheques de clientes: se endosa el 86 % y se deposita el 14 %; cupones: 92 % y 8 % (directo_valores, 12 meses).
+  **La cartera es un medio de pago, no un ingreso del banco.**
+- Clientes: se cobra el 97 % de lo facturado; 34 % más de 30 días antes del vencimiento; después de 30 días de atraso
+  casi nada (3 %). Proveedores: después de 30 días de atraso casi nada se paga por OP.
+- **Error de método 10:** la foto trae 148 M de facturas de clientes abiertas y −103 M de créditos sin aplicar (neto 44,9).
+  Sin imputar los créditos (FIFO por contraparte) se proyectaba cobrar plata que ya entró.
+- Saldo de bancos hoy (contable, 1.1.01.02.001/002): 0,91 M; los 2,01 M incluían inversiones (0,97) y caja (0,14).
+- Órdenes de compra (`ordencompra`) no sirven como fuente: todas abiertas, repetidas. Notas de pedido casi vacías.
+
+**H17 (confirmada en prueba):** para lo que no tiene comprobante, el mejor pronóstico mensual de la caja real es
+½ (mismo mes del año anterior × tendencia de 12 meses) + ½ (promedio de 3 meses). Error del acumulado de 6 meses
+2,15 M contra 4,77 (año anterior × tendencia de 3 meses), 2,32 (año anterior) y 2,17 (promedio de 3 meses).
+Prueba: ene-25..oct-26, 1 a 6 meses adelante, CLI+VAL, PRO+CPR, FIS, SUE.
+
+**H18 (a probar):** la cobranza de ventas nuevas arranca en 0 el día de la foto y llega a su ritmo en 30 días.
+
+Prueba contra lo real hasta el 06/11, neto de bancos: desde la foto del 22/10 −0,17 estimado contra −0,11 real;
+desde la del 26/10 +0,45 contra +0,03 (v1: −17,1; v2: −8,6). **No es fuera de muestra:** la cuota de depósito y la
+rampa se fijaron mirando este período. La prueba válida es congelar hoy y contrastar en 2 a 4 semanas.
+
+Proyección del 07/11 (realidad, sin saldo de homebanking): bancos 0,91 → −0,16 al 30/11 → −1,3 en diciembre →
+mínimo −5,7 el 30/04/2027. Coincide con lo que se ve desde septiembre: la caja de bancos pierde 1,3 a 1,8 M por mes
+porque los pagos a proveedores por banco se duplicaron contra el año anterior y la cobranza creció 4 %.
+
+## 08/11/2026 · Pagos puntuales a proveedores fuera del promedio de 3 meses (H19, confirmada)
+
+- Hallazgo: las transferencias a proveedores de ago–oct 26 duplicaron las de 2025 (8,77 contra 4,13 M en órdenes de pago), pero +5,3 M fueron dos proveedores: Pan American (el combustible siempre va por transferencia; ago–oct 25 fue la excepción, con endosos) y Corteva (una transferencia grande por campaña: oct-24 2,62, jul-25 2,46, oct-26 2,14; el resto del año, endosos y canje). En 12 meses la transferencia pasó solo de 18 % a 21 % de lo pagado; lo que creció es el volumen (+14 % en órdenes de pago, +19 % en compras contra +12 % cobrado por banco).
+- Error de método 11: el promedio de 3 meses del pronóstico reparte un pago puntual en todos los meses proyectados (Corteva oct-26 sumaba unos 0,35 M por mes).
+- Corrección: `cc_pago_banco_mes` + `_puntuales()`. Un pago es puntual si un proveedor, en un mes, paga por banco ≥ 0,5 M y ≥ 4 × su mediana mensual de 26 meses. Su exceso sale **solo del promedio de 3 meses**; el mismo mes del año anterior queda con la serie completa, porque ahí un pago estacional se repite en su mes (semillas en abril).
+- Prueba ene-25..oct-26: error del acumulado de 6 meses del neto 2,15 → 1,75 M; sesgo −0,78 → +0,29. El error mensual de proveedores queda casi igual (0,96 → 0,99).
+- Efecto al 30/06/27: compras nuevas −23,58 → −20,81; saldo de bancos −7,33 → −4,67. Congelada como `causal_20261108_a_jun27_v2` (la v1 queda para comparar).
+
+## 08/11/2026 · Proyección sin netear, endosos a mano y estimado contra real
+
+- La vista por defecto de Proyección es «Todos los conceptos»: bancos (ingresos y egresos por tipo), cartera de cheques de terceros con su saldo (entran cheques, entran cupones, endosos a facturas, endosos a compras sin factura, endosos a mano, depósitos), pagos a proveedores por medio (transferencia, cheque propio, endoso, sin caja) y cobranzas por medio. «Banco por capas» es la vista anterior.
+- Lo estimado de ventas y compras nuevas se parte por medio. Clientes: con el mayor de bancos de 12 meses, cheques (VALC) y cupones (VALR) suman el 22 % y las transferencias (CLI directas + VALT por recibo) el 78 %. Ojo: la familia VAL de `caja_hist_fam` junta cheques con transferencias por recibo, así que no sirve para partir. Proveedores: transferencias (PRO) contra débito de cheques propios (CPR) de la caja real de 12 meses.
+- Endosos a mano (`causal_endosos`). Regla: vencimiento del cheque + 1 día ≤ vencimiento de la factura. El cheque sale de la cartera en la corrida previa al vencimiento de la factura, y la factura baja en lo aplicado. Cuando el ERP registra la orden de pago, la aplicación queda «cumplida o vencida». Efecto medido: el banco casi no cambia, porque el modelo ya supone que la cartera se endosa entera (en el horizonte queda en cero). Endosar a mano asegura a quién va cada cheque y cuándo; no crea caja.
+- El endoso automático del modelo todavía usa la regla vieja: el cheque tiene que no estar vencido el día de la corrida. No aplica la de vencimiento + 1 ≤ factura.
+- Estimado contra real (`contrastar`): estimación congelada contra el mayor de bancos (`directo_real3`), por familia de la contrapartida (VALT → transferencias, VALC/VALR → cheques y cupones, GC → clientes, GP → proveedores). Los sábados y feriados van al día hábil anterior. Fila de control: saldo contable de cada foto posterior y diferencia sin explicar.
+- Hallazgo: las fotos del 22/10 y 26/10 tienen saldos de bancos incompatibles con el mayor (26/10: 5,31 M; 07/11: 0,91 M; mayor del período: +0,29 M; por ejemplo Galicia 303-0 6.385 → 255 M ARS con +228 M de movimientos). Los saldos del 07/11 están anclados; los contrastes valen desde esa foto.
+
+## H20 · Reparto por día hábil perdía el fin de mes (08/11/2026)
+
+El perfil de 6 meses reparte el monto del mes por índice de día hábil (0..22). En meses con menos días hábiles que el
+índice, ese peso se perdía: sueldos (≈ 36 % el día hábil 21) caían a casi cero en febrero; compras y ventas nuevas también
+quedaban cortas. `_pesos_mes` manda lo que excede al último día hábil del mes. Efecto a jun-27: bancos −4,67 → −6,36 M
+(sueldos +0,84, compras nuevas +1,31, ventas nuevas +0,53). La estimación congelada v2 tiene el error.
+
+Puente del saldo (tarjeta en Proyección): saldo inicial + cobros − proveedores − estructura − deuda = saldo final; el margen es
+subtotal. Contra los mismos meses del año anterior (caja_hist_fam): margen 7,99 → 3,62 M; el año anterior el resultado sin
+inversiones fue −1,51 M y se cubrió con 4,09 M de rescates de inversiones.

@@ -203,6 +203,8 @@ INDEC = {
     "143.3_NO_PR_2004_A_31": "indec_emae", "11.3_ISOM_2004_M_39": "indec_emae_agro",
     "448.1_NIVEL_GENERAL_0_0_13_46": "indec_ipim", "149.1_TL_INDIIOS_OCTU_0_21": "indec_salarios",
     "453.2_AGROQUIMICCOS_0_0_12_6": "indec_ipi_agroquimicos", "74.3_IET_0_M_16": "indec_expo_total",
+    "151.1_AARIADOTAC_2012_M_26": "indec_empleo_privado", "42.3_EPH_PUNTUATAL_0_M_30": "indec_desocupacion",
+    "153.1_RNERACIDIO_2009_M_21": "indec_remuneracion_privada",
     "74.3_IEPP_0_M_35": "indec_expo_primarios", "74.3_IEMOA_0_M_48": "indec_expo_moa",
 }
 
@@ -276,6 +278,50 @@ def bajar_clima() -> tuple[dict, str]:
     return out, f"{len(PLAZAS_GEO)} plazas"
 
 
+def bajar_suelo() -> tuple[dict, str]:
+    """Humedad del suelo por plaza (ERA5 vía Open-Meteo): promedio diario de la capa 0–28 cm (0–7 y 7–28 cm ponderadas por
+    espesor) y de la capa 28–100 cm, en m³/m³. Es la reserva que determina si se puede sembrar y cómo arranca el cultivo.
+    Desde 2010 para tener una normal; después baja sólo lo nuevo."""
+    out = {}
+    hoy = dt.date.today()
+    for p, g in PLAZAS_GEO.items():
+        u = ultima(f"suelo_0_28:{p}")
+        ini = (dt.date.fromisoformat(u) - dt.timedelta(days=10)) if u else dt.date(2010, 1, 1)
+        while ini < hoy:
+            fin = min(dt.date(ini.year + 4, 12, 31), hoy - dt.timedelta(days=1))
+            j = http_json(f"https://archive-api.open-meteo.com/v1/archive?latitude={g['lat']}&longitude={g['lon']}&start_date={ini}&end_date={fin}"
+                          "&hourly=soil_moisture_0_to_7cm,soil_moisture_7_to_28cm,soil_moisture_28_to_100cm&timezone=America%2FArgentina%2FBuenos_Aires",
+                          timeout=240)
+            h = j.get("hourly") or {}
+            dia = {}
+            for t, a, b, c in zip(h.get("time", []), h.get("soil_moisture_0_to_7cm", []), h.get("soil_moisture_7_to_28cm", []),
+                                  h.get("soil_moisture_28_to_100cm", [])):
+                if a is None or b is None:
+                    continue
+                d = dia.setdefault(t[:10], [0.0, 0.0, 0])
+                d[0] += (a * 7 + b * 21) / 28; d[1] += c if c is not None else 0; d[2] += 1
+            out.setdefault(f"suelo_0_28:{p}", []).extend((k, round(v[0] / v[2], 4)) for k, v in dia.items() if v[2] >= 12)
+            out.setdefault(f"suelo_28_100:{p}", []).extend((k, round(v[1] / v[2], 4)) for k, v in dia.items() if v[2] >= 12)
+            ini = fin + dt.timedelta(days=1)
+    return out, f"{len(PLAZAS_GEO)} plazas · humedad de suelo 0–28 y 28–100 cm"
+
+
+def bajar_cpi_usa() -> tuple[dict, str]:
+    """Inflación del dólar: CPI-U de EE. UU. (BLS, serie CUUR0000SA0, sin desestacionalizar). Sirve para comparar ventas
+    en dólares constantes. La API pública sin clave da hasta 10 años por pedido: se piden de a tramos."""
+    hoy = dt.date.today().year
+    pts = []
+    for a in range(2012, hoy + 1, 10):
+        j = http_json(f"https://api.bls.gov/publicAPI/v1/timeseries/data/CUUR0000SA0?startyear={a}&endyear={min(a + 9, hoy)}", timeout=60)
+        if j.get("status") != "REQUEST_SUCCEEDED":
+            raise RuntimeError("BLS: " + "; ".join(j.get("message") or ["respuesta sin datos"]))
+        for s in j["Results"]["series"]:
+            for d in s["data"]:
+                if d["period"].startswith("M") and d["period"] != "M13" and d["value"] not in ("-", ""):
+                    pts.append((f"{d['year']}-{d['period'][1:]}-01", float(d["value"])))
+    return {"cpi_usa": pts}, f"{len(pts)} meses · BLS CPI-U (CUUR0000SA0)"
+
+
 PROVINCIAS_ZONA = {"Buenos Aires", "Córdoba", "Santa Fe", "La Pampa", "San Luis"}
 CULTIVOS_ZONA = {"soja 1ra", "soja 2da", "soja total", "maíz", "trigo total", "girasol", "sorgo", "cebada total"}
 
@@ -326,10 +372,13 @@ FUENTES = {
     "a3": (bajar_a3, 6, "diaria", "A3 Mercados (ex ROFEX/MATba) · futuros de granos, réplicas de Chicago y dólar futuro (módulo Granos)",
            "https://apicem.matbarofex.com.ar/api/v2/closing-prices"),
     "clima": (bajar_clima, 12, "diaria", "Lluvia por plaza · Open-Meteo (reanálisis ERA5 y pronóstico)", "https://open-meteo.com"),
+    "suelo": (bajar_suelo, 24, "diaria", "Humedad del suelo por plaza · Open-Meteo (reanálisis ERA5, 0–28 y 28–100 cm)", "https://open-meteo.com"),
     "indec": (bajar_indec, 24, "mensual", "INDEC y otros organismos · API de series de tiempo (datos.gob.ar)",
               "https://apis.datos.gob.ar/series/api/series"),
     "worldbank": (bajar_worldbank, 72, "mensual", "Banco Mundial · Pink Sheet (granos, urea, DAP, petróleo)",
                   "https://www.worldbank.org/en/research/commodity-markets"),
+    "cpi_usa": (bajar_cpi_usa, 24 * 7, "mensual", "BLS · Índice de precios al consumidor de EE. UU. (CPI-U): inflación del dólar",
+                "https://api.bls.gov/publicAPI/v1/timeseries/data/CUUR0000SA0"),
     "magyp": (bajar_magyp, 24 * 7, "por campaña", "MAGyP · Estimaciones agrícolas por departamento",
               "https://datos.magyp.gob.ar/dataset/estimaciones-agricolas"),
 }

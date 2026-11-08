@@ -35,7 +35,31 @@ FAMILIA_DE = {"cobranza_clientes": "CLI", "ventas_contado": "CLI", "venta_granos
               "gastos_operativos": "GAS", "prestamos_ingreso": "FIN", "deuda_financiera": "FIN",
               "otros_ingresos": "OTR", "inversiones": "OTR", "retiros": "OTR"}
 FIRMES = ("CPR", "FIN", "SUE", "FIS", "GAS")        # fechas y montos ciertos: salen de la proyección
-MODOS = ("mixto", "historia", "partidas")
+MODOS = ("causal", "mixto", "historia", "partidas")
+# 07/11/2026: el centro por defecto es «causal» = la Proyección de Tesorería (caja_causal.py): saldo de BANCOS desde los
+# comprobantes y el comportamiento real de cada contraparte. Un solo número de caja en toda la plataforma.
+FAMILIA_CAUSAL = {"cob_banco": "CLI", "vta_nueva": "CLI", "granos": "CLI", "cob_cheque_dep": "VAL", "cartera_dep": "VAL", "vta_nueva_chq": "VAL", "cpra_nueva_chp": "CPR",
+                  "prov_transf": "PRO", "prov_cheque": "PRO", "cpra_nueva": "PRO", "chp": "CPR", "deuda": "FIN",
+                  "sue": "SUE", "fis": "FIS", "gas": "GAS", "otr": "OTR"}
+
+
+def _causal_por_familia(fechas):
+    """({familia: np.array por día}, saldo inicial de bancos, bancos) desde caja_causal (USD)."""
+    from . import caja_causal as K
+    r = K.calcular_memo()
+    if r.get("vacio"):
+        return None
+    idx = {f: i for i, f in enumerate(fechas)}
+    out = {}
+    for fila in r["filas"]:
+        if not fila["banco"]:
+            continue
+        fam = FAMILIA_CAUSAL.get(fila["id"], "OTR")
+        a = out.setdefault(fam, np.zeros(len(fechas)))
+        for d, v in fila["dias"].items():
+            if d in idx:
+                a[idx[d]] += v
+    return out, float(r["saldo_inicial"]["usado"]), float(r["saldo_inicial"]["total_bancos"]), r
 
 
 def _calibracion(neto, feriados):
@@ -81,12 +105,12 @@ def _centro(modo, saldo0, D, tc, esp, firme):
     return fam, saldo0 + np.cumsum(flujo)
 
 
-def calcular(dias=28, criterio="prudente", caja_min=None, tna_inv=None, tna_fin=None, eventos=None, anticipacion=None, centro="mixto"):
+def calcular(dias=28, criterio="prudente", caja_min=None, tna_inv=None, tna_fin=None, eventos=None, anticipacion=None, centro="causal"):
     res = S.proyeccion()
     if res is None:
         return {"vacio": True, "mensaje": "Todavía no hay foto del día: tocá Actualizar."}
     P = S.parametros()
-    modo = centro if centro in MODOS else "mixto"
+    modo = centro if centro in MODOS else "causal"
     tc = float(res["tc"] or 1)
     dias = max(7, min(int(dias), 90))
     fer = list(P.get("feriados") or calculo.FERIADOS_BASE)
@@ -108,7 +132,16 @@ def calcular(dias=28, criterio="prudente", caja_min=None, tna_inv=None, tna_fin=
     firme = _firme_por_familia(D, tc)
     if modo != "partidas" and not riesgo_ok:
         modo = "partidas"          # sin historia no hay con qué armar el centro histórico
-    fam_dia, centro_ = _centro(modo, saldo0, D, tc, esp, firme)
+    causal = _causal_por_familia([d["fecha"] for d in D]) if modo == "causal" else None
+    if modo == "causal" and causal is None:
+        modo = "mixto"
+    if causal:
+        fam_dia, saldo0, en_bancos, rc = causal[0], causal[1], causal[2], causal[3]
+        if caja_min in (None, ""):
+            caja_min = float(rc["caja_minima"])
+        centro_ = saldo0 + np.cumsum(sum(fam_dia.values()) if fam_dia else np.zeros(len(D)))
+    else:
+        fam_dia, centro_ = _centro(modo, saldo0, D, tc, esp, firme)
     _, historico = _centro("historia", saldo0, D, tc, esp, firme) if esp else (None, np.full(len(D), saldo0))
 
     # --- movimientos que el usuario quiere probar (entran al saldo desde su fecha)
@@ -136,6 +169,8 @@ def calcular(dias=28, criterio="prudente", caja_min=None, tna_inv=None, tna_fin=
     for c in res.get("capas") or []:
         capas[c["capa"]] = capas.get(c["capa"], 0.0) + float(c["saldo"]) / tc
     en_cb, en_inv = capas.get("CB"), capas.get("IN", 0.0)
+    if causal:
+        en_cb = en_bancos      # sólo bancos (caja e inversiones aparte, como en la Proyección)
     dec = PR.decidir([d["fecha"] for d in D], centro_, p10, p90, saldo0, caja_min, tna_inv, tna_fin, linea=linea,
                      criterio=criterio, anticipacion=ant, feriados=fer, tope=en_cb)
     flujo_dia = np.diff(np.concatenate([[saldo0], centro_]))

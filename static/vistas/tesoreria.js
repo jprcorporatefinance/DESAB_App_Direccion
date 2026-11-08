@@ -386,7 +386,9 @@
   }
 
   // ================================================================ (b) PROYECCIÓN
-  UI.vista({ id: "teso-proyeccion", grupo: "Tesorería", titulo: "Proyección", icono: "grafico", filtros: FILTROS,
+  // 07/11/2026: la «Proyección» pasó a ser la de caja por causa (vistas/caja.js, tesoreria/caja_causal.py): un solo
+  // número de caja. Esta proyección anterior (v3, saldos contables + ritmos) queda sólo con window.DESAB_PROYECCION_V3.
+  if (window.DESAB_PROYECCION_V3) UI.vista({ id: "teso-proyeccion-v3", grupo: "Tesorería", titulo: "Proyección anterior (v3)", icono: "grafico", filtros: FILTROS,
     sub: "Saldo diario a 6 meses contra la caja mínima y grilla plegable del flujo de fondos",
     render: async (root) => {
       const D = await datos(); infoFoto(); if (D.vacio) { root.innerHTML = vacio(); return; } avisoRevision(root, D);
@@ -647,7 +649,7 @@
       } else if (fl.t === "op") {
         const p = fl.p;
         t += `<b>${esc(p.contraparte || "")}</b><div>${esc(p.detalle || "")}</div><div class="tt-v">${fm(v, 2)}</div>`;
-        if (p._n > 1) t += `<div class="tt-m">En este período; la partida ${p.cuotas_f ? "(modelo de cobranza)" : "vencida"} suma ${fm(p._tot, 2)} repartida en ${p._n} ${p.cuotas_f ? "fechas" : "cuotas"} de ${fm(p._v)}:</div>` + p._fechas.slice(0, 6).map(x => `<div class="tt-r"><span>${fd(x)}</span><b>${fm(p._v)}</b></div>`).join("") + (p._n > 6 ? `<div class="tt-m">… ${p._n - 6} cuotas más</div>` : "");
+        if (p._n > 1) t += `<div class="tt-m">En este período; la partida ${p.modelo ? "(modelo de cobranza)" : /vencida/.test(p.reparto || "") ? "vencida" : "(" + esc(p.reparto || "calendario propio") + ")"} suma ${fm(p._tot, 2)} repartida en ${p._n} ${p.cuotas_f ? "fechas" : "cuotas"} de ${fm(p._v)}:</div>` + p._fechas.slice(0, 6).map(x => `<div class="tt-r"><span>${fd(x)}</span><b>${fm(p._v)}</b></div>`).join("") + (p._n > 6 ? `<div class="tt-m">… ${p._n - 6} cuotas más</div>` : "");
         t += `<div class="tt-r"><span>Importe${p._n > 1 ? " de cada cuota" : ""}</span><b>${fm(p.importe, 2)}</b></div><div class="tt-r"><span>× probabilidad</span><b>${Math.round(p.prob * 100)}%</b></div>`;
         if (p.moneda === "USD" && p.importe_usd != null) t += `<div class="tt-r"><span>Original</span><b>USD ${Math.round(Math.abs(p.importe_usd)).toLocaleString("es-AR")} × TC ${D.tc}</b></div>`;
         t += `<div class="tt-m">${esc(CONC[p.concepto].n)} · cuenta ${esc(nomCta(p.cuenta))} · ${esc(nomSuc(p.sucursal))}<br>Fecha prevista ${fd(p.fecha)}${p.fecha_sistema ? ` (en el sistema: ${fd(p.fecha_sistema)})` : ""}${p.reparto ? " · " + esc(p.reparto) : ""}${p.parte ? " · " + esc(p.parte) : ""}<br>Origen: ${esc(p.origen)}${p.tabla ? " (" + esc(p.tabla) + ")" : ""}${p.ajustado ? `<br>✎ Ajustada por ${esc(p.ajuste?.usuario || "")}: ${esc(p.ajuste?.motivo || "")}` : ""}</div><div class="tt-c">Clic: editar</div>`;
@@ -840,7 +842,7 @@
     const np = $("[data-np]", c); if (np) np.onclick = () => nuevaManual();
     function listar() {
       const t = F.t.toLowerCase();
-      const ps = D.partidas.filter(p => (!F.c || p.concepto === F.c) && (!F.s || p.sucursal === F.s) && (!F.o || (F.o === "ajustado" ? p.ajustado : F.o === "vencida" ? p._n > 1 && !p.cuotas_f : p.origen === F.o)) &&
+      const ps = D.partidas.filter(p => (!F.c || p.concepto === F.c) && (!F.s || p.sucursal === F.s) && (!F.o || (F.o === "ajustado" ? p.ajustado : F.o === "vencida" ? p._n > 1 && !p.modelo && /vencida/.test(p.reparto || "") : p.origen === F.o)) &&
         (!F.d || p._fechas[p._fechas.length - 1] >= F.d) && (!F.h || p.fecha <= F.h) && (!t || (String(p.contraparte || "") + " " + String(p.detalle || "") + " " + p.key).toLowerCase().includes(t)));
       const tot = ps.reduce((s, p) => s + p._tot, 0);
       res.textContent = `${ps.length.toLocaleString("es-AR")} partidas · neto ponderado ${fm(tot)} · ${D.anuladas.length} anuladas · ${D.fuera_horizonte.toLocaleString("es-AR")} fuera del horizonte`;

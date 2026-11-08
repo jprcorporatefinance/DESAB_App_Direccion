@@ -61,22 +61,27 @@ async def api_flujo(request):
     out["edita"] = N.edita(request)
     out["usuario"] = N.usuario(request)
     out = N.limpio(out)
-    out["partidas"] = [_liviana(p) for p in res["partidas"]]
-    out["anuladas"] = [_liviana(p) for p in res["anuladas"]]
+    hab = res.get("habiles") or []
+    out["partidas"] = [_liviana(p, hab) for p in res["partidas"]]
+    out["anuladas"] = [_liviana(p, hab) for p in res["anuladas"]]
     return Response(json.dumps(out, ensure_ascii=False, separators=(",", ":"), default=str), media_type="application/json")
 
 
 _FUERA = {"cuotas", "importe_sistema", "fecha_sistema", "vencida"}
 
 
-def _liviana(p):
-    """Partida para el navegador: sin campos vacíos; las cuotas de una vencida van como cantidad (son los primeros
-    `cuotas_n` días hábiles de D.habiles) y no como lista de fechas."""
+def _liviana(p, habiles=None):
+    """Partida para el navegador: sin campos vacíos. Las cuotas que son exactamente los primeros `cuotas_n` días hábiles
+    del horizonte (vencidas repartidas desde la foto) van como cantidad; cualquier otro calendario (modelo de cobranza,
+    operación nueva del presupuesto, etc.) va como lista de fechas `cuotas_f`.
+    07/11/2026: antes sólo el modelo de cobranza mandaba las fechas, y la grilla ponía la cobranza del presupuesto
+    dic–abr (38,6 M USD) en los primeros hábiles desde la foto: el saldo al 30/11 daba ≈37 M en vez de +0,3."""
     d = {k: v for k, v in p.items() if v not in (None, "") and k not in _FUERA}
-    if p.get("cuotas"):
-        d["cuotas_n"] = len(p["cuotas"])
-        if p.get("modelo"):     # fechas del modelo de cobranza: no son los primeros hábiles, van como lista
-            d["cuotas_f"] = p["cuotas"]
+    cs = p.get("cuotas")
+    if cs:
+        d["cuotas_n"] = len(cs)
+        if p.get("modelo") or habiles is None or list(cs) != list(habiles[:len(cs)]):
+            d["cuotas_f"] = list(cs)
     if p.get("importe_sistema") is not None and p.get("importe_sistema") != p.get("importe"):
         d["importe_sistema"] = p["importe_sistema"]
     if p.get("fecha_sistema") and str(p["fecha_sistema"])[:10] != p.get("fecha"):
@@ -238,7 +243,7 @@ async def api_planificador(request):
         out = await run_in_threadpool(
             planificador.calcular, int(q_.get("dias", "28")), q_.get("criterio", "prudente") if q_.get("criterio") in ("prudente", "esperado") else "prudente",
             num("caja_min"), num("tna_inv"), num("tna_fin"), ev if isinstance(ev, list) else [],
-            int(q_["anticipacion"]) if q_.get("anticipacion") else None, q_.get("centro", "mixto"))
+            int(q_["anticipacion"]) if q_.get("anticipacion") else None, q_.get("centro", "causal"))
     except Exception as e:
         return N.err(e)
     out["edita"] = N.edita(request)

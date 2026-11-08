@@ -256,11 +256,11 @@ lam(n=14, id="plazo", etapa="Etapa 2 · ¿Por qué pasó?", titulo="El plazo no 
 lam(n=15, id="estructura", etapa="Etapa 2 · ¿Por qué pasó?", titulo="Margen contra estructura", dur="2 min",
     objetivo="El margen apenas paga la estructura, y la estructura sube con las ventas pero no baja.",
     decir=[
-        "Los puntos de equilibrio del ejercicio 26, medidos sobre la venta neta del estado de resultados: el económico, donde el EBIT es cero, en 120,5 millones; el de caja en 128,5; el financiero, que cubre también los intereses, en 130,3. La venta neta fue 136,7. Está apenas un 5 % arriba: una caída de 4,7 % de la venta lleva a pérdida.",
+        "Los puntos de equilibrio del ejercicio 26, medidos sobre la venta neta del estado de resultados: el económico, donde el EBIT es cero, en 119,6 millones; el de caja en 128,1; el financiero, que cubre también los intereses, en 130,0. Ya usan la clasificación de fijos y variables que nos dio DESAB: comisiones, combustibles, viáticos, impuestos e ingresos brutos son variables. La venta neta fue 136,7. Está apenas un 5 % arriba: una caída de 4,9 % de la venta lleva a pérdida.",
         "A la derecha, el trinquete: cuando las ventas suben, la estructura sube casi uno a uno, 0,95. Cuando bajan, la estructura casi no baja: 0,07. Sube y se queda.",
     ],
     mostrar=["Pasar el mouse por cada punto de equilibrio."],
-    app=["Botón «▸ APP Punto de equilibrio»: económico, financiero y de caja, por mes y por familia de negocio. [Ojo: la pantalla muestra 125,2 · 133,5 · 135,4 sobre una venta de 142,0, porque suma servicios y ajustes de precio de granos. El margen de seguridad es el mismo: 12 %, 6 % y 5 %.]", "Volver."],
+    app=["Botón «▸ APP Punto de equilibrio»: económico, financiero y de caja, por mes y por familia de negocio. [Ojo: la pantalla muestra 124,3 · 133,1 · 135,1 sobre una venta de 142,0, porque suma servicios y ajustes de precio de granos. El margen de seguridad es el mismo: 12 %, 6 % y 5 %.]", "Volver."],
     puente="«Y la cuarta causa: la fragilidad.»",
     preguntas=[("¿Qué es la elasticidad de 0,07?", "Que si las ventas caen 10 %, la estructura baja sólo 0,7 %. Por eso proponemos volver variable una parte de la estructura.")])
 
@@ -268,14 +268,14 @@ lam(n=16, id="fragil", etapa="Etapa 2 · ¿Por qué pasó?", titulo="La fragilid
     objetivo="Que el Directorio vea el riesgo concreto: proveedores, Corteva, deuda bancaria sobre el techo y cheques endosados.",
     decir=[
         "Esta causa no explica la pérdida; explica por qué un cambio externo puede convertir una empresa que pierde valor en una que se queda sin caja.",
-        "Cuatro cifras. Los proveedores financian el 81 % del capital. El grupo Corteva es el 29 % de las compras, con 18,16 millones de deuda al 26 de octubre y 2,28 vencidos. La deuda bancaria estaba en 5,16 millones al 19 de octubre, cuando el techo que soporta el EBIT real es 3,2. Y hay 42,3 millones de cheques endosados con recurso: si rebotan, vuelven como deuda, y hoy no hay registro ni tope.",
+        "Cuatro cifras. Los proveedores financian el 81 % del capital. El grupo Corteva es el 29 % de las compras, con 18,16 millones de deuda al 26 de octubre y 2,28 vencidos. La deuda bancaria estaba en 5,16 millones al 19 de octubre, cuando el techo que soporta el EBIT real es 3,2. Y hay 42,3 millones de cheques endosados con recurso: si rebotan, vuelven como deuda. Y rebotan cada vez más: 129 en lo que va de 2026, por 918 millones de pesos, y no tienen tope.",
         "El gráfico de abajo es la simulación: hoy, 36 de cada 100 futuros crean valor y casi 20 terminan en default. Si sólo Corteva acorta 30 días, crear valor baja a 31 % y el default sube a 22 %. Si acortan todos, crear valor cae a 18 % y el default sube a 33 %.",
     ],
     mostrar=["Pasar el mouse por las barras del escenario «Todos acortan»: muestra la brecha de caja de 8,1 M."],
     app=["Botón «▸ APP Posición de caja (CFO)»: la deuda y los vencimientos con Corteva, y el plan de caja por banco.", "Volver."],
     puente="«Con las cuatro causas, la respuesta a la segunda pregunta cabe en una cadena.»",
     preguntas=[("¿Corteva va a acortar?", "No lo sabemos; por eso la primera decisión que pedimos es un convenio escrito de plazo. Lo que sí sabemos es cuánto cuesta si lo hace: entre 1,3 y 2,9 M de valor; 10 M si arrastra a todos."),
-               ("¿Qué son los cheques endosados con recurso?", "Cheques de clientes que DESAB usó para pagar a proveedores. Si el cliente no paga, el proveedor se los devuelve a DESAB. Son 39 % de lo cobrado.")])
+               ("¿Qué son los cheques endosados con recurso?", "Cheques de clientes que DESAB usó para pagar a proveedores. Si el cliente no paga, el proveedor se los devuelve a DESAB. Son 39 % de lo cobrado. Los rechazos crecen: 104 en 2025 (333 M ARS) y 129 en 2026 hasta octubre (918 M ARS); dos de cada tres vuelven de un proveedor.")])
 
 lam(n=17, id="c2", etapa="Etapa 2 · ¿Por qué pasó?", titulo="Conclusión: ¿por qué pasó?", dur="2 min",
     objetivo="La causa raíz en una cadena.",
@@ -495,7 +495,7 @@ GLOSARIO = [
     ("WACC", "Lo que cuesta cada dólar de capital, en dólares, con riesgo país.", "Ke × E/V + Kd × (1 − t) × D/V", "EJ26: 17,1 % (plataforma) · 18,29 % (memoria)"),
     ("Repetible / no repetible", "Lo que rinde el negocio sin la macro / lo que vino de la inflación, los intereses en pesos y la tenencia.", "ROIC = repetible + no repetible", "69 % de la ganancia EJ13–EJ26 fue no repetible"),
     ("Días de cobro", "Cuántos días de venta están sin cobrar.", "Deudores ÷ venta × días", "105 días (EJ26)"),
-    ("Punto de equilibrio", "Venta en la que el resultado es cero.", "Estructura ÷ margen de contribución %", "Sobre la venta neta: económico 120,5 · caja 128,5 · financiero 130,3 (venta 136,7). En la app: 125,2 · 133,5 · 135,4 sobre 142,0"),
+    ("Punto de equilibrio", "Venta en la que el resultado es cero.", "Estructura ÷ margen de contribución %", "Sobre la venta neta: económico 119,6 · caja 128,1 · financiero 130,0 (venta 136,7). En la app: 124,3 · 133,1 · 135,1 sobre 142,0"),
     ("P(EVA > 0)", "Porción de futuros simulados que crean valor.", "Monte Carlo, 124.000 trayectorias a 5 años", "Hoy 35,6 % · con el plan 70,4 %"),
     ("PD a 5 años", "Probabilidad de que la deuda supere al valor de la empresa.", "Merton prospectivo", "Hoy 19,6 % · con el plan 3,1 %"),
     ("Meta congelada", "Una versión del presupuesto fijada con nombre, fecha y autor que nunca se recalcula.", "Meta contra real contra proyección de cierre", "Meta de referencia: versión 3 (27/10)"),
@@ -508,7 +508,7 @@ CIFRAS = [
     ("Corteva", "29 % de las compras · 18,16 M de deuda · 2,28 M vencidos (26/10)"), ("Deuda bancaria 19/10", "5,16 M (techo 3,2 M)"),
     ("Cheques endosados con recurso", "42,30 M (39 % de lo cobrado)"), ("Macro en la ganancia EJ13–EJ26", "69 % · EVA sin macro −60,8 M"),
     ("Mostrado vs repetible EJ19–EJ26", "31,7 vs −6,1 M"), ("Plazo: cobra vs cuesta", "8,7 % vs 18,8 % anual"), ("Recargo cosecha y canje", "5,2 cobrado vs 13,1 M"),
-    ("Márgenes vs estructura EJ26", "17,7 vs 17,2 M"), ("Puntos de equilibrio EJ26", "120,5 · 128,5 · 130,3 sobre la venta neta de 136,7"),
+    ("Márgenes vs estructura EJ26", "17,7 vs 17,2 M"), ("Puntos de equilibrio EJ26", "119,6 · 128,1 · 130,0 sobre la venta neta de 136,7"),
     ("Monte Carlo", "124.000 trayectorias · P(EVA>0) 35,6 % · PD 19,6 %"), ("Con el plan", "P(EVA>0) 70,4 % · PD 3,1 %"),
     ("Patrimonio económico", "4,40 M vs 13,71 M de libros (0,32×)"), ("Plan de valor", "central 23,8 · esperado 13,8 · piso 6,9 M"),
     ("Soluciones (EVA plataforma)", "−5,63 → −0,45 M (rango −1,92 a +0,74)"), ("Presupuesto EJ27 v5", "venta 145,9 · EBIT 6,58 · EVA −0,28 · 15/18 · fondos jun 19,05"),

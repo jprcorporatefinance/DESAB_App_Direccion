@@ -42,6 +42,7 @@
 
   const S = { dias: 28, criterio: "prudente", centro: "mixto", caja: null, inv: null, fin: null, eventos: [], D: null };
   try { Object.assign(S, JSON.parse(localStorage.getItem("desab.plan") || "{}"), { D: null, eventos: [] }); } catch (e) { }
+  S.centro = "causal";   // 07/11/2026: un solo número de caja, el de Tesorería › Proyección (caja por causa)
   const guardarLocal = () => { try { localStorage.setItem("desab.plan", JSON.stringify({ dias: S.dias, criterio: S.criterio, centro: S.centro, caja: S.caja, inv: S.inv, fin: S.fin })); } catch (e) { } };
 
   async function traer() {
@@ -81,9 +82,7 @@
     const num = (t, id, val, tit) => el(`<label title="${esc(tit)}">${t}<input id="${id}" type="number" step="any" value="${val}"></label>`);
     c.append(seg([["28", "4 semanas"], ["42", "6 semanas"], ["56", "8 semanas"]], String(S.dias), v => { S.dias = +v; guardarLocal(); repintar(); }));
     c.append(seg([["prudente", "Prudente"], ["esperado", "Esperado"]], S.criterio, v => { S.criterio = v; guardarLocal(); repintar(); }));
-    const sc = seg([["mixto", "Mixto"], ["historia", "Sólo historia"], ["partidas", "Sólo compromisos"]], S.centro, v => { S.centro = v; guardarLocal(); repintar(); });
-    sc.title = "Cómo se arma la línea esperada. Mixto: lo firme (cheques propios, deuda, sueldos, impuestos, gastos) de Tesorería y lo variable (cobranzas, proveedores) del ritmo histórico. Sólo historia: todo del ritmo histórico. Sólo compromisos: la proyección de Tesorería, que hoy está en revisión.";
-    c.append(sc);
+    c.append(el(`<span style="font-size:12px;color:var(--text-2);align-self:center" title="La línea esperada es el saldo de bancos de Tesorería › Proyección: comprobantes y comportamiento real de cada cliente y proveedor. La franja sale de cuánto se aparta la caja real día a día.">Línea esperada: <b>Proyección de Tesorería</b> (saldo de bancos)</span>`));
     const ci = num("Caja mínima (M USD)", "pl-caja", (pr.caja_min / 1e6).toFixed(2), "Piso de caja que no se quiere perforar. Por defecto es la caja mínima de la plataforma.");
     const ii = num("Rinde inversión (% anual)", "pl-inv", (pr.tna_inversion * 100).toFixed(1), "Tasa nominal anual a la que se colocaría el excedente (plazo fijo o fondo). Supuesto: cargá la vigente.");
     const fi = num("Cuesta financiarse (% anual)", "pl-fin", (pr.tna_financiamiento * 100).toFixed(1), "Tasa nominal anual de la financiación que se buscaría. Supuesto: cargá la vigente.");
@@ -175,7 +174,7 @@
   }
 
   const ayuda = () => card("Cómo leerlo", "", `<div class="pl-ayuda"><b>Prudente</b> usa el borde bajo de la franja (P10: un día de cada diez la caja es peor que eso) para decidir. Es lo recomendable para buscar fondos con tiempo y para invertir sólo lo que sobra aun en un mal momento. <b>Esperado</b> usa la línea central.<br>
-    <b>Mixto, Sólo historia, Sólo compromisos</b> cambian cómo se arma la línea esperada (ver «Qué tan confiable es»). Mixto es el recomendado.<br>
+    La <b>línea esperada</b> es la misma que Tesorería › Proyección (saldo de bancos desde los comprobantes y el comportamiento real); acá se le suma el rango de riesgo y las decisiones de inversión y financiamiento.<br>
     <b>Probar un movimiento</b> suma un ingreso o egreso puntual (un cobro grande, un pago adelantado) y muestra al instante cómo cambian las ventanas y el excedente. No se guarda.<br>
     Las tasas son supuestos: cargá las vigentes y tocá «Guardar como estándar» para que las use todo el equipo.</div>`);
 

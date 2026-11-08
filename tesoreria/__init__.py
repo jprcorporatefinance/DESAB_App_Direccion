@@ -32,4 +32,5 @@ def rutas():
         hora = os.environ.get("DESAB_ACTUALIZAR_HORA")
         if hora:
             threading.Thread(target=servicio.programador, args=(hora,), daemon=True).start()
-    return R.lista()
+    from . import caja_causal_api as CA
+    return R.lista() + CA.lista()

@@ -13,6 +13,8 @@ GET  /api/costo/linea?ej&linea                operaciones de una línea de ajust
 GET  /api/costo/contable?ej&cuenta            cuentas contables del costo y sus asientos
 GET  /api/costo/compra?id                     ficha de una compra (cabecera y renglones)
 GET  /api/costo/calidad                       excepciones de datos: stock negativo, ventas sin compra, rendimientos, agrupaciones
+GET  /api/costo/control                       control cruzado: kardex corregido frente a contable y sistema, brecha explicada,
+                                              correcciones aplicadas y excepciones a verificar
 POST /api/costo/recalcular                    vuelve a leer el ERP y recalcula el kardex (en segundo plano)
 """
 from __future__ import annotations
@@ -68,6 +70,13 @@ CONSULTAS = {
         FROM asientos_items i JOIN asientos a ON a.Id=i.IdAsiento
         WHERE a.IdStatus<>0 AND i.Fecha>='2012-07-01' AND ({CLASE_ASIENTO}) NOT IN ('CIERRE','APERTURA','AXI')
           AND (LEFT(CAST(i.IdCuenta AS CHAR),6) IN {CTA_COSTO + CTA_VENTA + CTA_GRANOS} OR LEFT(CAST(i.IdCuenta AS CHAR),4)='1104')
+        GROUP BY 1,2""",
+    # venta y costo contable por rubro (dígitos 7 a 9 de la cuenta: 001 fito, 002 semillas, 003 fertilizantes, 004 varios, 005 combustibles):
+    # es el control cruzado del margen kardex por tipo de bien en el tablero de Dirección
+    "contable_rubro": f"""SELECT DATE_FORMAT(i.Fecha,'%Y-%m') mes, LEFT(CAST(i.IdCuenta AS CHAR),9) cta9, SUM(i.ImporteM2DB - i.ImporteM2CR) usd
+        FROM asientos_items i JOIN asientos a ON a.Id=i.IdAsiento
+        WHERE a.IdStatus<>0 AND i.Fecha>='2012-07-01' AND ({CLASE_ASIENTO}) NOT IN ('CIERRE','APERTURA','AXI')
+          AND LEFT(CAST(i.IdCuenta AS CHAR),6) IN {CTA_COSTO + CTA_VENTA}
         GROUP BY 1,2""",
 }
 
@@ -347,6 +356,141 @@ def calidad() -> dict:
         "agrupaciones": {k: int(v) for k, v in pools.items()}, "cyo_share": {int(k): v for k, v in cyo.items()}})
 
 
+# ---------------------------------------------------------------- control cruzado
+TOL_VERDE, TOL_AMARILLO = 0.02, 0.05            # brecha de costo tolerada contra el contable (sobre el costo contable)
+
+
+def _semaforo(x):
+    if x is None or x != x:
+        return "gris"
+    x = abs(x)
+    return "verde" if x <= TOL_VERDE else ("amarillo" if x <= TOL_AMARILLO else "rojo")
+
+
+def _stock_al(L: pd.DataFrame, hasta: pd.Timestamp) -> pd.DataFrame:
+    """Última posición de cada clave a una fecha, con la fecha de la última salida (venta, consumo o traspaso)."""
+    x = L[L.fecha <= hasta]
+    ult = x.groupby("clave").tail(1).set_index("clave")[["art", "stock", "valor_stock", "promedio", "producto", "rubro"]]
+    sal = x[x.clase.isin(["venta", "consumo"]) | ((x.clase == "traspaso") & (x.cant < 0))].groupby("clave").fecha.max()
+    ent = x[x.clase.isin(["compra", "produccion", "inicial"])].groupby("clave").fecha.max()
+    return ult.join(sal.rename("ult_salida")).join(ent.rename("ult_entrada"))
+
+
+def control() -> dict:
+    """Control cruzado del costo de ventas y del stock, por ejercicio cerrado.
+
+    Brecha de costo = costo kardex − costo contable. Como en los dos costo = compras − variación de stock,
+    brecha = (compras kardex − compras contables) − (variación de stock kardex − variación del inventario contable).
+      · por compras: reexpresión por inflación pasada a dólares al oficial, diferencias de cambio y compras que una base registra
+        y la otra no;
+      · por stock: diferencias físicas que el recuento contable absorbe en el costo, stock que el kardex no puede ver salir y
+        diferencias de valuación del inventario.
+    Las compras de cada base se deducen de su propio costo y su propio stock (compras = costo + stock final − stock inicial)."""
+    ck_ = ("CTRL", (D / "libro.pkl").stat().st_mtime)
+    if ck_ in _cache:
+        return _cache[ck_]
+    L = _cargar(); R = resumen(); F = [f for f in R["filas"]]
+    cierre = pd.read_pickle(RAW / "cierre.pkl") if (RAW / "cierre.pkl").exists() else None
+    from . import motor as K
+    hoy = L.fecha.max()
+    ejs = []
+    prev = None
+    for f in F:
+        e = f["ej"]; h = pd.Timestamp(f"{e}-06-30")
+        st = _stock_al(L, h)
+        pos = st[st.valor_stock > 0]
+        viva = pos[pos.ult_salida >= h - pd.Timedelta(days=365)]
+        reg = float(L[L.ej == e].regulariza_v.sum()) / 1e6
+        neto = float(st.valor_stock.sum()) / 1e6
+        fila = {"ej": e, "abierto": f["abierto"], "costo_kardex": f["costo_kardex"], "costo_contable": f["costo_contable"], "costo_sistema": f["costo_sistema"],
+                "ventas": f["ventas_kardex"], "brecha": f["costo_kardex"] - f["costo_contable"],
+                "brecha_pct": (f["costo_kardex"] - f["costo_contable"]) / f["costo_contable"] if f["costo_contable"] else None,
+                "brecha_sistema_pct": (f["costo_sistema"] - f["costo_kardex"]) / f["costo_kardex"] if f["costo_kardex"] else None,
+                "stock_kardex": float(pos.valor_stock.sum()) / 1e6, "stock_kardex_neto": neto, "stock_con_salida": float(viva.valor_stock.sum()) / 1e6,
+                "stock_sin_salida": float(pos.valor_stock.sum() - viva.valor_stock.sum()) / 1e6,
+                "inventario_contable": f["inventario_contable_usd"], "stock_sistema": f["stock_sistema"], "regularizado": reg}
+        if cierre is not None and not f["abierto"]:
+            s = cierre[cierre.anio == e]
+            if len(s):
+                kk = K.claves()
+                fq = s.assign(clave=s.art.map(kk)).groupby("clave").fis_p.sum().astype(float)
+                t = st[["stock", "promedio"]].join(fq.rename("fis"), how="outer").fillna({"stock": 0.0, "fis": 0.0})
+                p = t.promedio.where(t.promedio > 0).fillna(0.0)
+                d = t.stock - t.fis
+                ok = d.abs() <= np.maximum(1.0, 0.02 * t.fis.abs())
+                fila["fisico_sistema_valuado"] = float((t.fis.clip(lower=0) * p).sum()) / 1e6
+                fila["claves_que_coinciden"] = float(ok.mean()) if len(t) else None
+                fila["dif_cantidades_valuada"] = float((d * p).abs().sum()) / 1e6
+        if prev is not None:
+            dk = neto - prev["stock_kardex_neto"]
+            dc = (f["inventario_contable_usd"] or 0) - (prev["inventario_contable"] or 0)
+            ck = f["costo_kardex"] + dk - reg          # compras implícitas del kardex (lo regularizado entra sin costo)
+            cc = f["costo_contable"] + dc
+            fila.update(compras_kardex=ck, compras_contables=cc, brecha_compras=ck - cc, brecha_stock=-(dk - dc), var_stock_kardex=dk, var_inventario_contable=dc)
+        fila["semaforo"] = _semaforo(fila["brecha_pct"]) if not f["abierto"] else "gris"
+        ejs.append(fila); prev = fila
+
+    # correcciones aplicadas por el motor v2
+    tr = L[L.clase == "traspaso"]
+    ent = tr[tr.cant > 0]
+    tipo = ent.grupo.fillna("").str[0].map({"C": "Cambio de código con observación", "P": "Cambio de código en par AS+/AS− sin observación", "D": "Desarme de pack al cierre"})
+    corr = []
+    for nom, g in ent.groupby(tipo):
+        por = g.groupby("ej").valor.sum() / 1e6
+        corr.append({"n": nom, "casos": int(g.grupo.nunique()), "renglones": int(len(g)), "valor": float(g.valor.sum()) / 1e6, "por_ej": {int(k): float(v) for k, v in por.items()},
+                     "que": "lo que entra lleva el costo de lo que sale (antes entraba al promedio del destino)" if nom.startswith("Cambio") else "el pack sale a su promedio y los componentes entran con ese costo"})
+    if "corr_tc" in L:
+        c = L[L.corr_tc.fillna(0) != 0]
+        corr.append({"n": "Compra en pesos con cotización fuera de rango (±20 % de la del día)", "casos": int(c.idtr.nunique()), "renglones": int(len(c)), "valor": float(c.corr_tc.sum()) / 1e6,
+                     "por_ej": {int(k): float(v) for k, v in (c.groupby("ej").corr_tc.sum() / 1e6).items()}, "que": "se reconvierte a la cotización de referencia del día (o del mes)"})
+    if "corr_unidad" in L:
+        c = L[L.corr_unidad.astype("boolean").fillna(False).astype(bool)]
+        for cl, g in c.groupby("clase"):
+            corr.append({"n": f"{'Compra' if cl == 'compra' else 'Venta'} cargada en envases y no en la unidad base", "casos": int(g.idtr.nunique()), "renglones": int(len(g)), "valor": float(g.valor.abs().sum()) / 1e6,
+                         "por_ej": {int(k): float(v) for k, v in (g.groupby("ej").valor.apply(lambda v: v.abs().sum()) / 1e6).items()},
+                         "que": "la cantidad se multiplica por la relación del envase (el importe no cambia; «valor» es el importe de los renglones corregidos)"})
+    cl = K.claves(True)
+    reglas = cl[cl.regla.str.startswith("v2")].groupby("regla").agg(articulos=("art", "size"), claves=("clave", "nunique")).reset_index()
+
+    # antes y después (si se guardó la foto del kardex anterior a las correcciones)
+    antes = None
+    p1 = D / "libro_v1.pkl"
+    if p1.exists():
+        k = ("V1", p1.stat().st_mtime)
+        if k not in _cache:
+            A = pd.read_pickle(p1); A["ct"] = A.costo + A.ajuste
+            ca = A[A.linea.isin(LINEAS)].groupby("ej").ct.sum().add(A[~A.linea.isin(LINEAS)].groupby("ej").ajuste.sum(), fill_value=0) / 1e6
+            sa = {e: float(A[A.fecha <= pd.Timestamp(f"{e}-06-30")].groupby("clave").tail(1).valor_stock.clip(lower=0).sum()) / 1e6 for e in ca.index}
+            _cache[k] = (ca, sa)
+        ca, sa = _cache[k]
+        antes = [{"ej": int(x["ej"]), "costo_antes": float(ca.get(x["ej"], np.nan)), "costo_despues": x["costo_kardex"], "stock_antes": sa.get(x["ej"]), "stock_despues": x["stock_kardex"]} for x in ejs]
+
+    # excepciones a verificar al último cierre
+    ult = [x for x in ejs if not x["abierto"]][-1]["ej"]
+    h = pd.Timestamp(f"{ult}-06-30"); st = _stock_al(L, h)
+    pos = st[st.valor_stock > 1000].copy()
+    sin = pos[(pos.ult_salida.isna()) | (pos.ult_salida < h - pd.Timedelta(days=365))].sort_values("valor_stock", ascending=False)
+    nunca = sin[sin.ult_salida.isna()]
+    cmv = L[(L.fecha > h - pd.Timedelta(days=365)) & (L.fecha <= h) & L.clase.isin(["venta", "consumo"])].groupby("clave").costo.sum()
+    viva = pos.join(cmv.rename("cmv12")); viva = viva[viva.cmv12 > 0]; viva["dias"] = viva.valor_stock / viva.cmv12 * 365
+    larga = viva[viva.dias > 365].sort_values("valor_stock", ascending=False)
+    def lista(df, n=40):
+        return [{"clave": c, "producto": r.producto, "rubro": r.rubro, "stock": float(r.stock), "valor": float(r.valor_stock),
+                 "ult_salida": None if pd.isna(r.ult_salida) else str(r.ult_salida.date()), "ult_entrada": None if pd.isna(r.ult_entrada) else str(r.ult_entrada.date()),
+                 "dias": float(getattr(r, "dias", np.nan)) if hasattr(r, "dias") else None} for c, r in df.head(n).iterrows()]
+    sb = L[(L.sin_base) & (L.clase == "venta")].groupby("ej").costo.sum() / 1e6
+    _cache[ck_] = out = N.limpio({"ejercicios": ejs, "tolerancias": {"verde": TOL_VERDE, "amarillo": TOL_AMARILLO}, "correcciones": corr,
+                     "reglas_claves": reglas, "antes_despues": antes, "ultimo_cierre": ult, "hasta": str(hoy.date()),
+                     "sin_salida": lista(sin), "nunca_salio": {"n": int(len(nunca)), "valor": float(nunca.valor_stock.sum()) / 1e6},
+                     "cobertura_larga": lista(larga), "sin_base": {int(k): float(v) for k, v in sb.items()},
+                     "pendientes": [
+                         "Semilla de producción propia (MAÍZ FLINT MILL 522): el ERP no registra el costo de la multiplicación; sale a la última compra conocida y queda como «vendido sin compra». Cargar el costo de producción por campaña.",
+                         "Urea y fosfato importados 2019–2021 (UREA GRANULADA IMPORTADA, FOSFATO MONOAMONICO IMPORTADO): compras sin ninguna venta ni consumo. Confirmar con logística si pasaron por la planta o se vendieron con otro código.",
+                         "Recuento físico: el stock sin salida en el último año no se puede validar con el sistema; contarlo y dar de baja lo que no exista (remito AJ− con motivo).",
+                         "Materias primas de la planta (MP 1, MP 3, MP 8): el kardex conserva stock porque hay mezclas vendidas sin orden de producción que las consuma; cargar las órdenes faltantes o confirmar el físico."]})
+    return out
+
+
 # ---------------------------------------------------------------- rutas
 def rutas():
     from starlette.concurrency import run_in_threadpool
@@ -383,6 +527,7 @@ def rutas():
         Route("/api/costo/contable", envolver(lambda r: contable(ej(r), q(r, "cuenta")), 503)),
         Route("/api/costo/compra", envolver(lambda r: compra(int(q(r, "id"))), 503)),
         Route("/api/costo/calidad", envolver(lambda r: calidad())),
+        Route("/api/costo/control", envolver(lambda r: control())),
         Route("/api/costo/estado", envolver(lambda r: {"estado": _estado})),
         Route("/api/costo/recalcular", api_recalcular, methods=["POST"]),
     ]

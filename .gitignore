@@ -19,3 +19,8 @@ certs/
 
 trabajo_dev/
 datos/cierre/
+
+# basura de montajes y archivos temporales
+datos/.fuse_hidden*
+_tmp_*
+.claude/hillclimb/

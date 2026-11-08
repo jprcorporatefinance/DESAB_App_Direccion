@@ -1,0 +1,203 @@
+/* Palancas de valor y verificación del plan (módulo valor/).
+   Dirección y gobierno: plan y verificaciones independientes, palancas de valor con simulador.
+   Rentabilidad y valor: historia del margen (precio, costo, volumen, mezcla), precio y elasticidades.
+   Liquidez y caja: cobranza real contra condición de venta.
+   Compras, stock y proveedores: bonificaciones devengadas (cuenta 4.1.06.01), proveedores, stock y rotación. */
+"use strict";
+(function () {
+  const { api, el, card, grafDiv, kpis, tabla, f, esc } = UI;
+  const M = x => x == null || x !== x ? "–" : f.N(x / 1e6, 2) + " M";
+  const N0 = x => x == null || x !== x ? "–" : f.N(x, 0), N1 = x => x == null || x !== x ? "–" : f.N(x, 1), N2 = x => x == null || x !== x ? "–" : f.N(x, 2);
+  const P1 = x => x == null || x !== x ? "–" : f.N(x * 100, 1) + " %";
+  const EJN = e => "EJ" + String(e).slice(2);
+  const C = k => UI.col(k);
+  let cache = null;
+  const datos = async () => cache || (cache = await api("/api/valor/datos"));
+  const fila = (...c) => { const d = el(`<div class="fila f${c.length}"></div>`); c.forEach(x => d.append(x)); return d; };
+  const graf = (op, alto = 340) => { const d = grafDiv(); d.style.height = alto + "px"; setTimeout(() => UI.montar(d, op), 0); return d; };
+  const nota = t => el(`<p class="t2" style="max-width:1000px;line-height:1.5">${t}</p>`);
+  const OBJ = "Objetivo general: que DESAB sea rentable —ganar más que lo que cuesta su capital—, optimizando la liquidez y la solvencia, con un gobierno corporativo que administre eficientemente el riesgo, para que el valor creado sea sustentable y de largo plazo.";
+  const MANUALES = [["Antonella", "MI-1 Impuestos", "https://claude.ai/artifact/TBmaDB3x86T1AEf3ykkSWS"], ["Antonella", "MC-1 Cierre mensual", "https://claude.ai/artifact/HxxvvMkFJd4zgT71DvuVgs"],
+    ["Antonella", "PV-1 Validación", "https://claude.ai/artifact/BjNfcq5LdaPNgQ4NUXSydU"], ["Ramiro", "MR-1 Arquitectura", "https://claude.ai/artifact/CEAaPYNjsPksMEbYgbggSs"],
+    ["Leandro", "ML-1 ROIC contra WACC", "https://claude.ai/artifact/STf5yct5QuvtnvhPeUShpc"], ["Leandro", "MT-1 Caja diaria", "https://claude.ai/artifact/3hMJAi3AFZNtvf6y3W4QPA"],
+    ["Marcos", "MM-1 Cliente y EVA", "https://claude.ai/artifact/MGgUWunWjQXeBFmDzLoaWz"], ["Patricio", "MP-1 Sistemas y APIs", "https://claude.ai/artifact/CYHgFUqYvv2W2WeCRyvtFo"],
+    ["Joaquín", "MG-1 Granos", "https://claude.ai/artifact/Sdf8WvB9oZHxvAKWguDAtq"], ["Andrés", "D-1 Lectura de Dirección", "https://claude.ai/artifact/DmDVJqALSvYv1ZNhAxXXzr"],
+    ["Todos", "Gantt del plan", "https://claude.ai/artifact/YJ8YFuEp8Lg3tXxdzvmaz4"], ["Todos", "Paradigma de creación de valor", "https://claude.ai/artifact/LTpdh9QEknzHo32ZJtKqJi"]];
+
+  // ================================================================ PLAN Y VERIFICACIONES
+  UI.vista({ id: "valor-plan", grupo: "Dirección y gobierno", modulo: "valor", titulo: "Plan y verificaciones", sub: "Cada cifra que se presenta a la Dirección, recalculada por su responsable por otro camino", icono: "check", filtros: [],
+    render: async root => {
+      let r = await api("/api/valor/verificaciones");
+      root.append(nota(`<b>${OBJ}</b> Ninguna cifra se da por buena porque la calculó la plataforma: el responsable la recalcula con otra fuente, otro método, una muestra a mano o la fórmula en su planilla, y anota si corrobora.`));
+      const caja = el("<div></div>"); root.append(caja);
+      const editable = UI.puede("valor", "C");
+      const pintar = () => {
+        const fs = r.filas, n = k => fs.filter(x => x.corrobora === k).length;
+        caja.innerHTML = kpis([{ l: "Verificaciones", v: fs.length, s: "del plan de la semana 1" }, { l: "Corroboradas", v: n("si"), tono: "pos" },
+          { l: "No corroboradas", v: n("no"), tono: n("no") ? "neg" : "" }, { l: "Pendientes", v: n("pendiente"), s: "a completar antes del sábado" }]);
+        const t = tabla([{ t: "Código", k: "codigo" }, { t: "Responsable", k: "responsable" }, { t: "Cifra", k: "cifra", x: 1 }, { t: "Método independiente", k: "metodo", x: 1 },
+          { t: "Tolerancia", k: "tolerancia" }, { t: "Valor obtenido", k: "valor", x: 1 }, { t: "¿Corrobora?", k: "corrobora", fmt: v => v === "si" ? "✔ sí" : v === "no" ? "✖ no" : "pendiente" },
+          { t: "Quién y cuándo", k: "usuario", fmt: (v, x) => v ? `${esc(v)} · ${esc((x.momento || "").replace("T", " ").slice(0, 16))}` : "" }], fs,
+          { alto: 640, clic: editable ? x => editar(x) : null });
+        caja.append(card("Verificaciones independientes", editable ? "Tocá una fila para registrar el resultado. Queda guardado con tu usuario y la hora." : "Sólo lectura.", t));
+      };
+      const editar = x => {
+        const velo = el(`<div class="dr-velo"><div class="dr-ventana"><button class="dr-cerrar">✕</button><div class="dr-cuerpo">
+          <h3 style="margin:0 40px 8px 0">${esc(x.codigo)} · ${esc(x.cifra)}</h3><p class="t2">${esc(x.metodo)} · tolerancia ${esc(x.tolerancia)}</p>
+          <label>Valor obtenido<br><input id="vv" style="width:100%" value="${esc(x.valor || "")}"></label><br><br>
+          <label>¿Corrobora? <select id="vc"><option value="pendiente">pendiente</option><option value="si">sí</option><option value="no">no</option></select></label><br><br>
+          <label>Explicación de la diferencia o nota<br><textarea id="vn" rows="4" style="width:100%">${esc(x.nota || "")}</textarea></label><br><br>
+          <button class="btn" id="vg">Guardar</button></div></div></div>`);
+        document.body.append(velo); velo.querySelector("#vc").value = x.corrobora || "pendiente";
+        const cerrar = () => velo.remove(); velo.querySelector(".dr-cerrar").onclick = cerrar;
+        velo.querySelector("#vg").onclick = async () => {
+          try { r = await api("/api/valor/verificaciones", { method: "POST", body: JSON.stringify({ codigo: x.codigo, valor: velo.querySelector("#vv").value, corrobora: velo.querySelector("#vc").value, nota: velo.querySelector("#vn").value }) });
+            UI.toast("Verificación guardada"); cerrar(); pintar(); } catch (e) { UI.toast(e.message); } };
+      };
+      pintar();
+      root.append(card("Manuales y material de la semana", "Versión interactiva de cada manual, con el objetivo de cada persona y su tabla de verificaciones.",
+        el(`<div class="tw"><table class="t"><thead><tr><th>Para</th><th>Material</th></tr></thead><tbody>${MANUALES.map(m => `<tr><td>${m[0]}</td><td><a class="lnk" target="_blank" rel="noopener" href="${m[2]}">${m[1]}</a></td></tr>`).join("")}</tbody></table></div>`)));
+    } });
+
+  // ================================================================ PALANCAS DE VALOR
+  const R = [{ k: "COMB", n: "Combustibles", S: 12.91, m: .119, b: -.32 }, { k: "FERT", n: "Fertilizantes", S: 16.03, m: .105, b: -1.41 }, { k: "FITO", n: "Fitosanitarios", S: 44.42, m: .084, b: -2.84 }, { k: "SEMI", n: "Semillas", S: 20.67, m: .141, b: -2.13 }];
+  UI.vista({ id: "valor-palancas", grupo: "Dirección y gobierno", modulo: "valor", titulo: "Palancas de valor", sub: "Del EVA a cada operación: qué palanca mueve cuánto, con elasticidades, días reales y WACC", icono: "grafico", filtros: [],
+    render: async root => {
+      const d = await datos(), b = d.base || {};
+      const eva = b.eva ?? -5.63, w = b.wacc ?? .1715, K = b.K ?? 59.6, nop = b.nopat_aj ?? 2.32, sub = b.subsidio ?? 2.27;
+      root.insertAdjacentHTML("beforeend", kpis([{ l: "EVA " + EJN(b.ej || 2026), v: N2(eva) + " M", tono: eva < 0 ? "neg" : "pos", s: `NOPAT ${N2(nop)} − WACC × capital ${N2(w * K)} + subsidio ${N2(sub)}` },
+        { l: "ROIC contra WACC", v: P1(b.roic ?? .039) + " / " + P1(w), s: "ku − 35 % × kd × D/K" }, { l: "Capital", v: N2(K) + " M", s: `cobro ${N0((b.dias || {}).cobro)} d · stock ${N0((b.dias || {}).stock)} d` },
+        { l: "Subsidio de proveedores", v: N2(sub) + " M", s: "(kd − tasa del proveedor) × (1 − t) × deuda" }]));
+      root.append(nota("DESAB no es un negocio de volumen: es un negocio de diferencial (precio contra costo de reposición) y de días (cobrar antes de lo que se paga). Mové las palancas: el resultado es el EVA del año después de impuestos (35 %)."));
+      const P = { COMB: 0, FERT: 0, FITO: 0, SEMI: 0, lp: 1, ctdo: 33.7, p30: 31.3, stk: 0, bon: 3.97, wacc: +(w * 100).toFixed(1) };
+      const wacc0 = P.wacc;
+      const CT = [["COMB", "Precio combustibles (%)", -5, 5, .5], ["FERT", "Precio fertilizantes (%)", -5, 5, .5], ["FITO", "Precio fitosanitarios (%)", -5, 5, .5], ["SEMI", "Precio semillas (%)", -5, 5, .5],
+        ["lp", "Factor de largo plazo sobre la elasticidad", 1, 4, .5], ["ctdo", "Días reales de cobro del contado (hoy 33,7)", 3, 60, 1], ["p30", "Días reales de cobro a 30 días (hoy 31,3)", 24, 60, 1],
+        ["stk", "Días de stock de fitosanitarios que se bajan", 0, 90, 5], ["bon", "Bonificaciones de proveedores, M USD (EJ26 3,97; promedio 6,5)", 2, 9, .1], ["wacc", "WACC (%)", 10, 25, .5]];
+      const ctl = el(`<div></div>`), sal = el(`<div></div>`), g = grafDiv(); g.style.height = "320px";
+      CT.forEach(([k, l, a, z, s]) => { const x = el(`<label style="display:block;margin:8px 0">${l}: <b data-o="${k}">${P[k]}</b><input type="range" min="${a}" max="${z}" step="${s}" value="${P[k]}" style="width:100%"></label>`);
+        x.querySelector("input").oninput = e => { P[k] = +e.target.value; x.querySelector("b").textContent = P[k]; calc(); }; ctl.append(x); });
+      root.append(fila(card("Palancas", "", ctl), card("Efecto en el EVA", "", el("<div></div>"))));
+      const der = root.querySelectorAll(".card .cuerpo")[1]; der.append(g, sal);
+      const calc = () => {
+        const t = .35, W = P.wacc / 100; let dm = 0;
+        R.forEach(r => { const x = P[r.k] / 100; dm += r.S * ((1 + r.b * P.lp * x) * (1 + x - (1 - r.m)) - r.m); });
+        const e1 = dm * (1 - t), e2 = (P.bon - 3.97) * (1 - t), e3 = -W * (55.4 * (P.ctdo - 33.7) + 50.1 * (P.p30 - 31.3)) / 365, e4 = W * 40.69 * P.stk / 365, e5 = -(P.wacc - wacc0) / 100 * K;
+        const ev = eva + e1 + e2 + e3 + e4 + e5;
+        const it = [["EVA base", eva, 1], ["Precio y volumen", e1], ["Bonificaciones", e2], ["Días de cobro", e3], ["Stock", e4], ["WACC", e5], ["EVA simulado", ev, 1]];
+        const cum = []; let run = 0;
+        it.forEach(([n, v, tot]) => { if (tot) { cum.push([Math.min(0, v), Math.max(0, v)]); run = v; } else { cum.push([Math.min(run, run + v), Math.max(run, run + v)]); run += v; } });
+        const off = Math.min(...cum.map(c => c[0])) - 0.5;
+        const base = cum.map(c => +(c[0] - off).toFixed(3)), val = cum.map((c, i) => ({ value: +(c[1] - c[0]).toFixed(3), itemStyle: { color: it[i][2] ? C("--s1") : (it[i][1] >= 0 ? C("--s3") : C("--s8")) } }));
+        UI.montar(g, { tooltip: { trigger: "axis", formatter: p => `${p[1].name}: ${N2(it[p[1].dataIndex][1])} M USD` }, grid: { left: 50, right: 16, top: 24, bottom: 30 },
+          xAxis: { type: "category", data: it.map(x => x[0]) }, yAxis: { type: "value", axisLabel: { formatter: v => N1(v + off) } },
+          series: [{ type: "bar", stack: "a", data: base, itemStyle: { color: "transparent" } }, { type: "bar", stack: "a", data: val, label: { show: true, position: "top", formatter: p => N2(it[p.dataIndex][1]) } }] });
+        sal.innerHTML = `<p><b>EVA simulado: ${N2(ev)} M USD</b> (${ev - eva >= 0 ? "+" : ""}${N2(ev - eva)} contra la base).</p><p class="t2">Elasticidades estimadas de corto plazo (panel mensual por artículo desde 2013). Cobranza: FIFO por cliente sobre la cuenta corriente. Bonificaciones: cuenta 4.1.06.01.</p>`;
+      };
+      calc();
+    } });
+
+  // ================================================================ HISTORIA DEL MARGEN
+  const EF = [["precio", "Precio", "--s8"], ["costo", "Costo de reposición", "--s3"], ["volumen", "Volumen", "--s2"], ["mix", "Mezcla", "--s4"], ["nuevos", "Nuevos", "--s1"], ["discont", "Discontinuados", "--s6"]];
+  UI.vista({ id: "valor-historia", grupo: "Rentabilidad y valor", modulo: "valor", titulo: "Historia del margen: precio, costo y volumen", sub: "Variación del margen bruto de insumos de cada ejercicio, abierta artículo por artículo", icono: "grafico", filtros: [],
+    render: async root => {
+      const d = await datos(), T = (d.pvm || {}).total || [];
+      const suma = k => T.reduce((s, r) => s + (r[k] || 0), 0);
+      root.insertAdjacentHTML("beforeend", kpis(EF.map(([k, n]) => ({ l: n + " (acumulado)", v: M(suma(k)), tono: suma(k) < 0 ? "neg" : "pos" }))));
+      root.append(nota("En trece ejercicios precio y costo movieron 126 M USD de margen; volumen y mezcla, 19 M. El margen se decide en el diferencial entre el precio de venta y el costo de reposición, no en la cantidad. Margen a costo kardex; los nuevos y discontinuados se separan de los artículos comunes."));
+      root.append(card("Efectos por ejercicio", "Barras: efecto de cada causa; línea: variación neta del margen (M USD).", graf({
+        tooltip: { trigger: "axis" }, legend: { top: 0 }, grid: { left: 50, right: 16, top: 36, bottom: 30 }, xAxis: { type: "category", data: T.map(r => EJN(r.ej)) }, yAxis: { type: "value" },
+        series: EF.map(([k, n, c]) => ({ name: n, type: "bar", stack: "e", data: T.map(r => +(r[k] / 1e6).toFixed(2)), itemStyle: { color: C(c) } }))
+          .concat([{ name: "Variación neta", type: "line", data: T.map(r => +((r.M - r.M_prev) / 1e6).toFixed(2)), itemStyle: { color: C("--s5") } }]) }, 380)));
+      root.append(card("Detalle", "", tabla([{ t: "Ejercicio", k: "ej", fmt: EJN }, { t: "Margen previo", k: "M_prev", fmt: M }].concat(EF.map(([k, n]) => ({ t: n, k, fmt: M, signo: 1 }))).concat([{ t: "Margen", k: "M", fmt: M }, { t: "Ventas", k: "S", fmt: M }]), T)));
+    } });
+
+  // ================================================================ PRECIO Y ELASTICIDADES
+  UI.vista({ id: "valor-precio", grupo: "Rentabilidad y valor", modulo: "valor", titulo: "Precio y elasticidades", sub: "Dónde subir precio crea margen y dónde conviene bajarlo", icono: "etiqueta", filtros: [],
+    render: async root => {
+      const d = await datos(), e = d.elast || {}, ru = e.rubro || {};
+      root.append(nota("ΔMargen ≈ Venta × Δp × (1 + β × m). Subir precio crea margen mientras la elasticidad β sea mayor que −1/m. Son elasticidades de corto plazo (variación dentro de cada año): no miden la reacción de la competencia a una suba pareja de la lista. Toda suba se prueba primero en una sucursal."));
+      root.insertAdjacentHTML("beforeend", kpis(Object.entries(ru).map(([k, v]) => ({ l: k.charAt(0) + k.slice(1).toLowerCase(), v: "β " + N2(v.beta), s: `error ${N2(v.se)} · ${N0(v.arts)} artículos` }))));
+      const P = (e.productos || []).map(p => Object.assign({}, p, { umbral: p.margen ? -1 / p.margen : null, uno: p.ventas * .01 * (1 + p.beta * p.margen),
+        lect: (p.beta > 0 || p.se > Math.abs(p.beta)) ? "ruido" : p.beta > -1 ? "subir" : (p.margen && p.beta < -1 / p.margen) ? "bajar" : "probar suba" }));
+      root.append(card("Por producto (ventas desde 2024)", "Lectura: subir = demanda poco sensible; bajar = margen alto y demanda sensible; ruido = no se decide sin prueba.", tabla([{ t: "Producto", k: "producto", x: 1 }, { t: "Rubro", k: "rubro" },
+        { t: "Venta", k: "ventas", fmt: M }, { t: "Margen", k: "margen", fmt: P1 }, { t: "β", k: "beta", fmt: N2 }, { t: "Error", k: "se", fmt: N2 }, { t: "Umbral −1/m", k: "umbral", fmt: N1 },
+        { t: "+1 % de precio → margen", k: "uno", fmt: N0, signo: 1 }, { t: "Lectura", k: "lect" }], P, { alto: 620 })));
+    } });
+
+  // ================================================================ COBRANZA
+  UI.vista({ id: "valor-cobranza", grupo: "Liquidez y caja", modulo: "valor", titulo: "Cobranza real contra condición", sub: "Cuántos días tarda de verdad cada condición de venta (FIFO por cliente sobre la cuenta corriente)", icono: "calendario", filtros: [],
+    render: async root => {
+      const d = await datos(), B = (d.cobro || {}).bucket || [], T = (d.cobro || {}).total || [];
+      const u = Math.max(...B.map(x => x.ej)), ct = B.find(x => x.ej === u && x.bb === "ctdo") || {}, W = (d.base || {}).wacc || .1715;
+      const costo = ct.imp * 1e6 * (ct.dias_real - ct.dias_pact) / 365 * W;
+      root.insertAdjacentHTML("beforeend", kpis([{ l: "Contado " + EJN(u), v: N0(ct.dias_real) + " días", s: `pactado ${N0(ct.dias_pact)} días`, tono: "neg" },
+        { l: "Contado cobrado tarde", v: P1(ct.tarde), s: `a ${N0(ct.dias_tarde)} días promedio` }, { l: "Costo del atraso del contado", v: M(costo), s: "de EVA por año: venta × días de más ÷ 365 × WACC", tono: "neg" },
+        { l: "Venta de contado", v: N1(ct.imp) + " M", s: "USD del ejercicio" }]));
+      root.append(nota("El precio de contado vale sólo si se cobra en 7 días; desde el día 8, recargo automático. Herramientas: cobro al despachar, mora automática, límite de crédito por EVA del cliente, canje y descuento de cheques cuando la tasa sea menor que el WACC."));
+      const bk = [["ctdo", "Contado"], ["p30", "30 días"], ["p90", "60 a 90 días"], ["cos", "A cosecha"]], ejs = [...new Set(B.map(x => x.ej))].sort();
+      root.append(fila(card("Días reales por condición", "Línea llena: real; punteada: pactado.", graf({ tooltip: { trigger: "axis" }, legend: { top: 0 }, grid: { left: 44, right: 12, top: 36, bottom: 28 },
+        xAxis: { type: "category", data: ejs.map(EJN) }, yAxis: { type: "value", name: "días" },
+        series: bk.flatMap(([k, n], i) => [{ name: n, type: "line", data: ejs.map(e => (B.find(x => x.ej === e && x.bb === k) || {}).dias_real), itemStyle: { color: C("--s" + (i + 1)) } },
+          { name: n + " pactado", type: "line", lineStyle: { type: "dashed" }, data: ejs.map(e => (B.find(x => x.ej === e && x.bb === k) || {}).dias_pact), itemStyle: { color: C("--s" + (i + 1)) }, showSymbol: false }]) })),
+        card("Contado: parte cobrada tarde", "Porcentaje del contado cobrado más de 7 días después y días de esa parte.", graf({ tooltip: { trigger: "axis" }, grid: { left: 44, right: 44, top: 20, bottom: 28 },
+          xAxis: { type: "category", data: ejs.map(EJN) }, yAxis: [{ type: "value", axisLabel: { formatter: v => v + " %" } }, { type: "value", name: "días" }],
+          series: [{ type: "bar", name: "% tarde", data: ejs.map(e => +(((B.find(x => x.ej === e && x.bb === "ctdo") || {}).tarde || 0) * 100).toFixed(1)), itemStyle: { color: C("--s8") } },
+            { type: "line", name: "días de la parte tarde", yAxisIndex: 1, data: ejs.map(e => +(((B.find(x => x.ej === e && x.bb === "ctdo") || {}).dias_tarde || 0)).toFixed(0)), itemStyle: { color: C("--s2") } }] }))));
+      const cl = (d.cobro_clientes || []).slice(0, 150).map(x => Object.assign({}, x, { exceso: x.real - x.pact, cargo: x.imp * Math.max(0, x.real - x.pact) / 365 * W }));
+      cl.sort((a, b) => b.cargo - a.cargo);
+      root.append(card("Clientes: cargo por capital del atraso (EJ25–EJ26)", "Venta, días reales y pactados ponderados; cargo = venta × días de más ÷ 365 × WACC.", tabla([{ t: "Cliente", k: "cli" }, { t: "Venta", k: "imp", fmt: M },
+        { t: "Días reales", k: "real", fmt: N0 }, { t: "Días pactados", k: "pact", fmt: N0 }, { t: "Exceso", k: "exceso", fmt: N0 }, { t: "Cargo por año (USD)", k: "cargo", fmt: N0 }], cl, { alto: 520, clic: x => UI.drill && UI.drill.ficha && UI.drill.ficha("cliente", x.cli) })));
+    } });
+
+  // ================================================================ BONIFICACIONES
+  UI.vista({ id: "valor-bonificaciones", grupo: "Compras, stock y proveedores", modulo: "valor", titulo: "Bonificaciones de proveedores", sub: "Devengado contra liquidado: cuenta 4.1.06.01 (notas de crédito sin artículo + provisiones de rebate, DOA y planes)", icono: "check", filtros: [],
+    render: async root => {
+      const d = await datos(), F = ((d.bonif || {}).filas || []).map(x => Object.assign({}, x, { ej: +x.m.slice(0, 4) + (+x.m.slice(5, 7) >= 7 ? 1 : 0), mes: +x.m.slice(5, 7) }));
+      const ejs = [...new Set(F.map(x => x.ej))].sort(), s = (ff, k) => ff.reduce((a, x) => a + (+x[k] || 0), 0);
+      const porEj = ejs.map(e => { const ff = F.filter(x => x.ej === e), sig = F.filter(x => x.ej === e + 1 && x.mes >= 7 && x.mes <= 10);
+        return { ej: e, ncc: s(ff, "ncc"), prov: s(ff, "prov"), total: s(ff, "ncc") + s(ff, "prov"), llegadas: s(sig, "ncc") }; });
+      const cerr = porEj.filter(x => x.ej <= 2026), prom = cerr.slice(0, -1).reduce((a, x) => a + x.total, 0) / Math.max(1, cerr.length - 1), ult = cerr[cerr.length - 1] || {};
+      root.insertAdjacentHTML("beforeend", kpis([{ l: "Bonificaciones " + EJN(ult.ej || 2026), v: M(ult.total), tono: "neg", s: `notas de crédito ${M(ult.ncc)} · provisiones ${M(ult.prov)}` },
+        { l: "Promedio de los ejercicios anteriores", v: M(prom) }, { l: "Faltante contra el promedio", v: M(prom - ult.total), tono: "neg", s: "de margen antes de impuestos" },
+        { l: "Llegadas jul–oct del ejercicio siguiente", v: M((porEj.find(x => x.ej === (ult.ej || 2026)) || {}).llegadas), s: "en años anteriores, 1,0 a 1,7 M" }]));
+      root.append(nota(((d.bonif || {}).metodo || "") + ` Leído de Clarion: ${esc(((d.bonif || {}).leido || "").replace("T", " "))}.`));
+      if (UI.puede("valor", "C")) { const b = el(`<button class="btn chico">Volver a leer de Clarion</button>`); b.onclick = async () => { b.disabled = true; b.textContent = "Leyendo…"; try { await api("/api/valor/bonificaciones", { method: "POST" }); cache = null; UI.rutear(); } catch (e) { UI.toast(e.message); b.disabled = false; } }; root.append(b); }
+      root.append(card("Devengado por ejercicio", "Barras: notas de crédito y provisiones; línea: lo que llegó de julio a octubre después del cierre.", graf({ tooltip: { trigger: "axis" }, legend: { top: 0 }, grid: { left: 50, right: 16, top: 36, bottom: 28 },
+        xAxis: { type: "category", data: porEj.map(x => EJN(x.ej)) }, yAxis: { type: "value" },
+        series: [{ name: "Notas de crédito", type: "bar", stack: "b", data: porEj.map(x => +(x.ncc / 1e6).toFixed(2)), itemStyle: { color: C("--s1") } },
+          { name: "Provisiones netas", type: "bar", stack: "b", data: porEj.map(x => +(x.prov / 1e6).toFixed(2)), itemStyle: { color: C("--s4") } },
+          { name: "Llegadas jul–oct siguientes", type: "line", data: porEj.map(x => +(x.llegadas / 1e6).toFixed(2)), itemStyle: { color: C("--s8") } }] })));
+      const pp = {}; F.forEach(x => { const k = x.prov_nombre || ("Proveedor " + x.idp); pp[k] = pp[k] || { prov: k }; pp[k]["e" + x.ej] = (pp[k]["e" + x.ej] || 0) + (+x.ncc || 0); });
+      const L = Object.values(pp).sort((a, b) => ((b.e2025 || 0) + (b.e2026 || 0)) - ((a.e2025 || 0) + (a.e2026 || 0)));
+      root.append(card("Notas de crédito de bonificación por proveedor", "Las provisiones no se registran por proveedor. Control mensual: devengado según el plan comercial contra lo liquidado.",
+        tabla([{ t: "Proveedor", k: "prov", x: 1 }].concat(ejs.map(e => ({ t: EJN(e), k: "e" + e, fmt: N0 }))), L, { alto: 480 })));
+    } });
+
+  // ================================================================ PROVEEDORES
+  UI.vista({ id: "valor-proveedores", grupo: "Compras, stock y proveedores", modulo: "valor", titulo: "Proveedores: concentración y margen", sub: "Compras, concentración, devoluciones y margen de reventa de los productos de cada proveedor", icono: "tabla", filtros: [],
+    render: async root => {
+      const d = await datos(), p = d.prov || {}, S = p.serie || [];
+      root.append(nota("Los proveedores financian el 81 % del capital y dan un subsidio implícito de 2,3 M por año; la dependencia de un grupo es el riesgo número uno. Las notas de crédito con artículo son devoluciones (no bonificaciones: ver Bonificaciones de proveedores)."));
+      root.append(card("Compras y concentración", "Barras: compras de mercadería (M USD); línea: participación de los 5 principales.", graf({ tooltip: { trigger: "axis" }, grid: { left: 50, right: 50, top: 20, bottom: 28 },
+        xAxis: { type: "category", data: S.map(x => EJN(x.ej)) }, yAxis: [{ type: "value" }, { type: "value", max: 1, axisLabel: { formatter: v => Math.round(v * 100) + " %" } }],
+        series: [{ type: "bar", name: "Compras", data: S.map(x => +(x.compras / 1e6).toFixed(1)), itemStyle: { color: C("--s1") } }, { type: "line", name: "Top 5", yAxisIndex: 1, data: S.map(x => +x.top5.toFixed(3)), itemStyle: { color: C("--s8") } }] })));
+      root.append(card("Por proveedor principal (EJ24–EJ26)", "Margen de reventa de los artículos que más se le compran a cada uno.", tabla([{ t: "Proveedor", k: "prov", x: 1 }, { t: "Venta de sus productos", k: "ventas", fmt: M },
+        { t: "Margen", k: "mg_pct", fmt: P1, signo: 1 }, { t: "Compras", k: "compras", fmt: M }, { t: "Devoluciones / compras", k: "nc_pct", fmt: P1 }], p.prov || [], { alto: 520 })));
+    } });
+
+  // ================================================================ STOCK
+  UI.vista({ id: "valor-stock", grupo: "Compras, stock y proveedores", modulo: "valor", titulo: "Stock y rotación", sub: "Días de stock propio al cierre de junio y GMROI (margen del año ÷ stock), por ejercicio y rubro", icono: "caja", filtros: [],
+    render: async root => {
+      const d = await datos(), s = d.stock || {}, T = (s.total || []).filter(x => x.stock > 0), Rb = (s.rubro || []).filter(x => x.stock > 0);
+      const u = T[T.length - 1] || {};
+      root.insertAdjacentHTML("beforeend", kpis([{ l: "Stock propio a junio " + EJN(u.ej || 2026), v: M(u.stock), s: "sin la mercadería facturada pendiente de entrega" }, { l: "Días de stock", v: N0(u.dio) },
+        { l: "GMROI", v: N2(u.gmroi), s: "margen bruto ÷ stock" }, { l: "Facturado sin entregar", v: M(u.cyo), s: "anticipo de clientes: no es capital de DESAB" }]));
+      root.append(nota("Junio es el pico previo a la campaña gruesa: los días de junio exageran el promedio del año. El stock es también una posición sobre el costo de reposición: comprar es una decisión de precio, no de logística."));
+      root.append(card("Días de stock y GMROI", "", graf({ tooltip: { trigger: "axis" }, grid: { left: 50, right: 50, top: 20, bottom: 28 }, xAxis: { type: "category", data: T.map(x => EJN(x.ej)) },
+        yAxis: [{ type: "value", name: "días" }, { type: "value", name: "GMROI" }],
+        series: [{ type: "bar", name: "Días", data: T.map(x => Math.round(x.dio)), itemStyle: { color: C("--s1") } }, { type: "line", name: "GMROI", yAxisIndex: 1, data: T.map(x => +x.gmroi.toFixed(2)), itemStyle: { color: C("--s2") } }] })));
+      root.append(card("Por rubro", "", tabla([{ t: "Ejercicio", k: "ej", fmt: EJN }, { t: "Rubro", k: "rubro" }, { t: "Stock", k: "stock", fmt: M }, { t: "Costo de ventas", k: "cogs", fmt: M },
+        { t: "Días", k: "dio", fmt: N0 }, { t: "GMROI", k: "gmroi", fmt: N2 }], Rb.slice().reverse(), { alto: 480 })));
+    } });
+})();

@@ -285,6 +285,59 @@ def gestion(mes: str, vid=None) -> dict:
                                                                 "valores": N.num(np.array(v, dtype=float))} for k, v in ind.items()}}
 
 
+# ---------------------------------------------------------------- precio, cantidad e inflación del dólar
+def _ventas_art() -> pd.DataFrame | None:
+    """Ventas por artículo y mes (datos/costo/raw, las que lee el recálculo). Cacheado por fecha de archivo."""
+    raiz = N.TRABAJO / "costo" / "raw"
+    fv, fa = raiz / "ventas.pkl", raiz / "articulos.pkl"
+    if not (fv.exists() and fa.exists()):
+        return None
+    clave = (fv.stat().st_mtime, fa.stat().st_mtime)
+    if _cache.get("vart_k") != clave:
+        v = pd.read_pickle(fv)[["fecha", "art", "cant", "usd"]]
+        a = pd.read_pickle(fa)[["art", "idrubro"]].drop_duplicates("art")
+        v["ym"] = v.fecha.astype(str).str[:7]
+        v = v.merge(a, on="art", how="left")
+        _cache["vart"] = v.groupby(["idrubro", "art", "ym"], as_index=False)[["cant", "usd"]].sum()
+        _cache["vart_k"] = clave
+    return _cache["vart"]
+
+
+def _cpi_medio(meses: list[str]) -> float | None:
+    """CPI-U promedio de los meses; si falta un mes reciente usa el último publicado."""
+    try:
+        import mercado.fuentes as F
+        s = dict((str(f)[:7], float(v)) for f, v in F.serie("cpi_usa", "2010-01-01"))
+    except Exception:  # noqa: BLE001
+        return None
+    if not s:
+        return None
+    ult = max(s)
+    vals = [s.get(m, s[ult] if m > ult else None) for m in meses]
+    vals = [x for x in vals if x]
+    return float(np.mean(vals)) if vals else None
+
+
+def _precio_cantidad(rub: int, meses1: list[str], meses0: list[str]) -> dict:
+    """Índices sobre los artículos vendidos en ambos períodos (cantidad neta > 0):
+    cantidad (Laspeyres) = Σq1·p0 / Σq0·p0 − 1 ; precio (Paasche) = Σq1·p1 / Σq1·p0 − 1.
+    (1+cantidad)·(1+precio) = venta1/venta0 de esos artículos. cobertura = peso de esos artículos en la venta actual."""
+    va = _ventas_art()
+    if va is None:
+        return {}
+    d = va[va.idrubro == rub]
+    g1 = d[d.ym.isin(meses1)].groupby("art")[["cant", "usd"]].sum()
+    g0 = d[d.ym.isin(meses0)].groupby("art")[["cant", "usd"]].sum()
+    j = g1.join(g0, lsuffix="1", rsuffix="0", how="inner")
+    j = j[(j.cant1 > 0) & (j.cant0 > 0) & (j.usd1 > 0) & (j.usd0 > 0)]
+    if j.empty or g1.usd.sum() <= 0:
+        return {}
+    p0 = j.usd0 / j.cant0
+    q1p0 = float((j.cant1 * p0).sum())
+    return {"v_cant": q1p0 / float(j.usd0.sum()) - 1, "v_precio": float(j.usd1.sum()) / q1p0 - 1,
+            "cobertura": float(j.usd1.sum()) / float(g1.usd.sum())}
+
+
 # ---------------------------------------------------------------- operaciones
 def operaciones(mes: str, vid=None) -> dict:
     X = PS.real(); R = _crudo(); df = X["resultados"]
@@ -298,14 +351,29 @@ def operaciones(mes: str, vid=None) -> dict:
     vend = X["vendedores"].reindex(meses13).sum(axis=1) if len(X["vendedores"]) else pd.Series(0, index=meses13)
     gran = df[df.entidad == "Granos"]
     comp = []
+    c1, c0 = _cpi_medio(ac), _cpi_medio(acly)
+    infl = c1 / c0 - 1 if c1 and c0 else None          # inflación del dólar entre los dos acumulados
+
+    def real(x):
+        if infl is None or not x.get("acum_ly"):
+            return None
+        return (x["acum"] / x["acum_ly"]) / (1 + infl) - 1
     for r_, nom in C.RUBROS.items():
         if r_ == 9:
             continue
         s = lambda meses: float(V[(V.rub == r_) & V.ym.isin(meses)].usd.sum())
-        comp.append({"rubro": nom, "mes": s([mes]), "acum": s(ac), "acum_ly": s(acly)})
-    comp.append({"rubro": "Granos (contable)", "mes": float(gran[(gran.linea == "Ventas") & (gran.ym == mes)].usd.sum()),
-                 "acum": float(gran[(gran.linea == "Ventas") & gran.ym.isin(ac)].usd.sum()), "acum_ly": float(gran[(gran.linea == "Ventas") & gran.ym.isin(acly)].usd.sum())})
-    out = {"mes": mes, "meses13": meses13, "rubros13": rubros13, "rubros": comp,
+        x = {"rubro": nom, "mes": s([mes]), "acum": s(ac), "acum_ly": s(acly)}
+        try:
+            x.update(_precio_cantidad(r_, ac, acly))
+        except Exception:  # noqa: BLE001
+            pass
+        x["v_real"] = real(x)
+        comp.append(x)
+    x = {"rubro": "Granos (contable)", "mes": float(gran[(gran.linea == "Ventas") & (gran.ym == mes)].usd.sum()),
+         "acum": float(gran[(gran.linea == "Ventas") & gran.ym.isin(ac)].usd.sum()), "acum_ly": float(gran[(gran.linea == "Ventas") & gran.ym.isin(acly)].usd.sum())}
+    x["v_real"] = real(x)
+    comp.append(x)
+    out = {"mes": mes, "meses13": meses13, "rubros13": rubros13, "rubros": comp, "inflacion_usd": infl,
            "facturas13": N.num(fac.fac.values), "clientes13": N.num(fac.cli.values), "ticket13": N.num((fac.usd / fac.fac.replace(0, np.nan)).values),
            "vendedores13": N.num(vend.values)}
     try:

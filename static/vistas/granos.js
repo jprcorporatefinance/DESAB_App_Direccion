@@ -68,7 +68,7 @@
         limite: par.devaluacion_esperada != null ? { n: "Devaluación esperada (parámetro)", v: par.devaluacion_esperada } : null,
         nota: "Si la devaluación esperada queda por encima de la tasa implícita, cubrir los pesos con DLR es barato; si queda por debajo, se paga más de lo que se espera perder." });
       root.append(fila(card("Dólar futuro", `Curva de DLR del ${f.fecha(m.dolar.fecha)}; contado implícito ${u2(m.dolar.contado_implicito)}`, gD),
-        card("Tasa implícita en pesos", par.devaluacion_esperada == null ? "Cargá la devaluación esperada en Coberturas › Parámetros para compararla" : `Devaluación esperada: ${f.P(par.devaluacion_esperada)} anual`, gT)));
+        card("Tasa implícita en pesos", (m.dolar.tasa_fecha && m.dolar.tasa_fecha !== m.dolar.fecha ? `Tasa de A3 del ${f.fecha(m.dolar.tasa_fecha)} (la última rueda no la publicó) · ` : "") + (par.devaluacion_esperada == null ? "Cargá la devaluación esperada en Coberturas › Parámetros para compararla" : `Devaluación esperada: ${f.P(par.devaluacion_esperada)} anual`), gT)));
 
       // carry
       const cy = m.carry || [];

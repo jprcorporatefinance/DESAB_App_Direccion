@@ -1,0 +1,247 @@
+[
+ {
+  "codigo": "V-A1",
+  "responsable": "Antonella",
+  "cifra": "IIBB de septiembre 2026 por jurisdicción",
+  "metodo": "Contra la DDJJ presentada en SIFERE",
+  "tolerancia": "Al peso"
+ },
+ {
+  "codigo": "V-A2",
+  "responsable": "Antonella",
+  "cifra": "Saldo a favor de IIBB al 30/09 y su costo mensual",
+  "metodo": "Saldos a favor de las DDJJ; costo = saldo × 30% ÷ 12",
+  "tolerancia": "Al peso"
+ },
+ {
+  "codigo": "V-A3",
+  "responsable": "Antonella",
+  "cifra": "Bonificaciones EJ2026: 3,97 M USD (NCC 4,85; provisión 30/06 0,49)",
+  "metodo": "Mayor 4.1.06.01 jul-25 a jun-26 sin costo propio, cierre ni AXI, en USD",
+  "tolerancia": "±2%"
+ },
+ {
+  "codigo": "V-A4",
+  "responsable": "Antonella",
+  "cifra": "Tres asientos propuestos de septiembre",
+  "metodo": "Contra lo cargado en Clarion",
+  "tolerancia": "Al peso"
+ },
+ {
+  "codigo": "V-A5",
+  "responsable": "Antonella",
+  "cifra": "Siete indicadores de equilibrio",
+  "metodo": "Desde el balance de septiembre",
+  "tolerancia": "±2%"
+ },
+ {
+  "codigo": "V-A6",
+  "responsable": "Antonella",
+  "cifra": "Ventas EJ2026: 140,39 M USD",
+  "metodo": "Contra el balance cerrado RT 54 de EJ2026",
+  "tolerancia": "±2%"
+ },
+ {
+  "codigo": "V-R1",
+  "responsable": "Ramiro",
+  "cifra": "33 liquidaciones de IIBB reproducidas al peso",
+  "metodo": "Prueba de calibración desde cero",
+  "tolerancia": "Al peso"
+ },
+ {
+  "codigo": "V-R2",
+  "responsable": "Ramiro",
+  "cifra": "WACC 17,15% y EVA −5,63",
+  "metodo": "Prueba unitaria ku − 35% × kd × D/K",
+  "tolerancia": "±0,0001"
+ },
+ {
+  "codigo": "V-R3",
+  "responsable": "Ramiro",
+  "cifra": "Días reales de cobro (FIFO)",
+  "metodo": "Cinco clientes a mano contra el script",
+  "tolerancia": "Exacto"
+ },
+ {
+  "codigo": "V-R4",
+  "responsable": "Ramiro",
+  "cifra": "Reglas versionadas",
+  "metodo": "Reglas con autor, fecha y motivo",
+  "tolerancia": "100%"
+ },
+ {
+  "codigo": "V-L1",
+  "responsable": "Leandro",
+  "cifra": "WACC 17,15%",
+  "metodo": "Fórmula a mano",
+  "tolerancia": "±0,05 punto"
+ },
+ {
+  "codigo": "V-L2",
+  "responsable": "Leandro",
+  "cifra": "Capital 59,61 M y 105 días de cobro",
+  "metodo": "Balance RT 54: deudores promedio ÷ ventas × 365",
+  "tolerancia": "±2% / ±5 días"
+ },
+ {
+  "codigo": "V-L3",
+  "responsable": "Leandro",
+  "cifra": "ROIC 3,90% y EVA −5,63 M",
+  "metodo": "NOPAT desde el estado de resultados RT 54",
+  "tolerancia": "±0,1 punto"
+ },
+ {
+  "codigo": "V-L4",
+  "responsable": "Leandro",
+  "cifra": "Saldo inicial de bancos al 26/10 (H3)",
+  "metodo": "Extractos bancarios",
+  "tolerancia": "Al peso"
+ },
+ {
+  "codigo": "V-L5",
+  "responsable": "Leandro",
+  "cifra": "Hipótesis H1 y H2 de proveedores",
+  "metodo": "Pagos reales de noviembre",
+  "tolerancia": "Se informa el error"
+ },
+ {
+  "codigo": "V-L6",
+  "responsable": "Leandro",
+  "cifra": "Ventas EJ2026 en tres bases: 140,39 / 111,75 / 95,74",
+  "metodo": "Conciliación escrita con Antonella",
+  "tolerancia": "Explicadas"
+ },
+ {
+  "codigo": "V-L7",
+  "responsable": "Leandro",
+  "cifra": "Subsidio de proveedores 2,27 M",
+  "metodo": "(13,72% − 6,47%) × 0,65 × 48,06",
+  "tolerancia": "±2%"
+ },
+ {
+  "codigo": "V-M1",
+  "responsable": "Marcos",
+  "cifra": "Contado: 34 días, un tercio a 89",
+  "metodo": "Muestra de 30 facturas de contado con su recibo",
+  "tolerancia": "±10 días"
+ },
+ {
+  "codigo": "V-M2",
+  "responsable": "Marcos",
+  "cifra": "EVA de tres clientes",
+  "metodo": "A mano con margen, costo de servir y días",
+  "tolerancia": "±10%"
+ },
+ {
+  "codigo": "V-M3",
+  "responsable": "Marcos",
+  "cifra": "Días que paga el margen: 106 y 43",
+  "metodo": "(margen ÷ 0,1715) × 365",
+  "tolerancia": "Exacto"
+ },
+ {
+  "codigo": "V-M4",
+  "responsable": "Marcos",
+  "cifra": "Costo del contado tarde: 0,79 M",
+  "metodo": "Con la muestra de V-M1",
+  "tolerancia": "±20%"
+ },
+ {
+  "codigo": "V-P1",
+  "responsable": "Patricio",
+  "cifra": "Foto de Clarion completa",
+  "metodo": "Conteo de filas de octubre: Clarion contra plataforma",
+  "tolerancia": "Exacto"
+ },
+ {
+  "codigo": "V-P2",
+  "responsable": "Patricio",
+  "cifra": "Usuario de solo lectura",
+  "metodo": "SHOW GRANTS",
+  "tolerancia": "Solo SELECT"
+ },
+ {
+  "codigo": "V-P3",
+  "responsable": "Patricio",
+  "cifra": "Respaldo",
+  "metodo": "Restaurar en otra carpeta",
+  "tolerancia": "Funciona"
+ },
+ {
+  "codigo": "V-P4",
+  "responsable": "Patricio",
+  "cifra": "Salidas a Internet",
+  "metodo": "Dominios permitidos contra conectores",
+  "tolerancia": "Coinciden"
+ },
+ {
+  "codigo": "V-J1",
+  "responsable": "Joaquín",
+  "cifra": "Margen de granos EJ2026 (0,37 puntos de ROIC)",
+  "metodo": "Liquidaciones AVT contra CVT por cereal",
+  "tolerancia": "±10%"
+ },
+ {
+  "codigo": "V-J2",
+  "responsable": "Joaquín",
+  "cifra": "Posición abierta al 6/11",
+  "metodo": "Contratos y fijaciones contra la plataforma",
+  "tolerancia": "Exacto"
+ },
+ {
+  "codigo": "V-J3",
+  "responsable": "Joaquín",
+  "cifra": "Prima de un put de soja mayo",
+  "metodo": "Cotización de A3",
+  "tolerancia": "Exacto"
+ },
+ {
+  "codigo": "V-J4",
+  "responsable": "Joaquín",
+  "cifra": "Cosecha cobrada a 142 días",
+  "metodo": "Muestra de 20 canjes",
+  "tolerancia": "±15 días"
+ },
+ {
+  "codigo": "V-D1",
+  "responsable": "Leandro",
+  "cifra": "EVA −5,63 y ROIC 3,90% para la Dirección",
+  "metodo": "Balance RT 54 en USD",
+  "tolerancia": "±0,1 punto"
+ },
+ {
+  "codigo": "V-D2",
+  "responsable": "Leandro",
+  "cifra": "WACC 17,15% para la Dirección",
+  "metodo": "Fórmula a mano",
+  "tolerancia": "±0,05 punto"
+ },
+ {
+  "codigo": "V-D3",
+  "responsable": "Antonella",
+  "cifra": "Siete indicadores de equilibrio para la Dirección",
+  "metodo": "Balance de septiembre",
+  "tolerancia": "±2%"
+ },
+ {
+  "codigo": "V-D4",
+  "responsable": "Antonella",
+  "cifra": "Bonificaciones y rebates 25/26 para la Dirección",
+  "metodo": "Mayor 4.1.06.01 y estado de cuenta de Corteva",
+  "tolerancia": "Al peso"
+ },
+ {
+  "codigo": "V-D5",
+  "responsable": "Marcos",
+  "cifra": "Contado a 34 días para la Dirección",
+  "metodo": "Muestra de 30 facturas",
+  "tolerancia": "±10 días"
+ },
+ {
+  "codigo": "V-D6",
+  "responsable": "Leandro",
+  "cifra": "Caja al 30/11 para la Dirección",
+  "metodo": "Saldo inicial contra extractos",
+  "tolerancia": "Al peso"
+ }
+]
