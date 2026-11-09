@@ -136,14 +136,21 @@
         { l: "Venta de contado", v: N1(ct.imp) + " M", s: "USD del ejercicio" }]));
       root.append(nota("El precio de contado vale sólo si se cobra en 7 días; desde el día 8, recargo automático. Herramientas: cobro al despachar, mora automática, límite de crédito por EVA del cliente, canje y descuento de cheques cuando la tasa sea menor que el WACC."));
       const bk = [["ctdo", "Contado"], ["p30", "30 días"], ["p90", "60 a 90 días"], ["cos", "A cosecha"]], ejs = [...new Set(B.map(x => x.ej))].sort();
-      root.append(fila(card("Días reales por condición", "Línea llena: real; punteada: pactado.", graf({ tooltip: { trigger: "axis" }, legend: { top: 0 }, grid: { left: 44, right: 12, top: 36, bottom: 28 },
-        xAxis: { type: "category", data: ejs.map(EJN) }, yAxis: { type: "value", name: "días" },
-        series: bk.flatMap(([k, n], i) => [{ name: n, type: "line", data: ejs.map(e => (B.find(x => x.ej === e && x.bb === k) || {}).dias_real), itemStyle: { color: C("--s" + (i + 1)) } },
-          { name: n + " pactado", type: "line", lineStyle: { type: "dashed" }, data: ejs.map(e => (B.find(x => x.ej === e && x.bb === k) || {}).dias_pact), itemStyle: { color: C("--s" + (i + 1)) }, showSymbol: false }]) })),
-        card("Contado: parte cobrada tarde", "Porcentaje del contado cobrado más de 7 días después y días de esa parte.", graf({ tooltip: { trigger: "axis" }, grid: { left: 44, right: 44, top: 20, bottom: 28 },
-          xAxis: { type: "category", data: ejs.map(EJN) }, yAxis: [{ type: "value", axisLabel: { formatter: v => v + " %" } }, { type: "value", name: "días" }],
-          series: [{ type: "bar", name: "% tarde", data: ejs.map(e => +(((B.find(x => x.ej === e && x.bb === "ctdo") || {}).tarde || 0) * 100).toFixed(1)), itemStyle: { color: C("--s8") } },
-            { type: "line", name: "días de la parte tarde", yAxisIndex: 1, data: ejs.map(e => +(((B.find(x => x.ej === e && x.bb === "ctdo") || {}).dias_tarde || 0)).toFixed(0)), itemStyle: { color: C("--s2") } }] }))));
+      root.append(fila(card("Días reales por condición", "Línea llena: real; punteada: pactado.", graf({ tooltip: { trigger: "axis", valueFormatter: v => v == null ? "–" : N0(v) + " días" }, legend: { top: 0, left: 0, right: 0, itemGap: 12, itemWidth: 18, textStyle: { fontSize: 11 } },
+        grid: { left: 8, right: 16, top: 70, bottom: 8, containLabel: true },
+        xAxis: { type: "category", data: ejs.map(EJN), axisLabel: { interval: 0, hideOverlap: true } }, yAxis: { type: "value", axisLabel: { formatter: v => v + " d" } },
+        series: bk.flatMap(([k, n], i) => [{ name: n, type: "line", data: ejs.map(e => (B.find(x => x.ej === e && x.bb === k) || {}).dias_real), itemStyle: { color: C("--s" + (i + 1)) },
+            // contado y 30 días van pegados abajo: su etiqueta va debajo del punto; 60-90 y cosecha, arriba; las que chocan se ocultan
+            label: { show: true, position: i < 2 ? "bottom" : "top", distance: 5, fontSize: 10, color: C("--s" + (i + 1)), backgroundColor: C("--surface"), padding: [1, 3], borderRadius: 3,
+              formatter: q => q.value == null ? "" : N0(q.value) }, labelLayout: { hideOverlap: true } },
+          { name: n + " pactado", type: "line", lineStyle: { type: "dashed" }, data: ejs.map(e => (B.find(x => x.ej === e && x.bb === k) || {}).dias_pact), itemStyle: { color: C("--s" + (i + 1)) }, showSymbol: false, label: { show: false } }]) })),
+        card("Contado: parte cobrada tarde", "Porcentaje del contado cobrado más de 7 días después y días de esa parte.", graf({ tooltip: { trigger: "axis" }, legend: { top: 0 }, grid: { left: 8, right: 8, top: 44, bottom: 8, containLabel: true },
+          xAxis: { type: "category", data: ejs.map(EJN), axisLabel: { interval: 0, hideOverlap: true } },
+          yAxis: [{ type: "value", axisLabel: { formatter: v => v + " %" } }, { type: "value", axisLabel: { formatter: v => v + " d" }, splitLine: { show: false } }],
+          series: [{ type: "bar", name: "% del contado cobrado tarde", data: ejs.map(e => +(((B.find(x => x.ej === e && x.bb === "ctdo") || {}).tarde || 0) * 100).toFixed(1)), itemStyle: { color: C("--s8") },
+              label: { show: true, position: "insideTop", distance: 4, fontSize: 10, color: "#fff", formatter: q => f.N(q.value, 0) + " %" }, tooltip: { valueFormatter: v => f.N(v, 1) + " %" } },
+            { type: "line", name: "días de la parte cobrada tarde", yAxisIndex: 1, data: ejs.map(e => +(((B.find(x => x.ej === e && x.bb === "ctdo") || {}).dias_tarde || 0)).toFixed(0)), itemStyle: { color: C("--s2") },
+              label: { show: true, position: "top", distance: 6, fontSize: 10, color: C("--s2"), backgroundColor: C("--surface"), padding: [1, 3], borderRadius: 3, formatter: q => f.N(q.value, 0) + " d" }, labelLayout: { hideOverlap: true }, tooltip: { valueFormatter: v => f.N(v, 0) + " días" } }] }))));
       const cl = (d.cobro_clientes || []).slice(0, 150).map(x => Object.assign({}, x, { exceso: x.real - x.pact, cargo: x.imp * Math.max(0, x.real - x.pact) / 365 * W }));
       cl.sort((a, b) => b.cargo - a.cargo);
       root.append(card("Clientes: cargo por capital del atraso (EJ25–EJ26)", "Venta, días reales y pactados ponderados; cargo = venta × días de más ÷ 365 × WACC.", tabla([{ t: "Cliente", k: "cli" }, { t: "Venta", k: "imp", fmt: M },

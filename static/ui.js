@@ -124,9 +124,11 @@
       if (s.type !== "line" || s.label || s.endLabel || !Array.isArray(s.data) || s.data.length > 16 || s.name === "_lo" || (s.lineStyle && s.lineStyle.opacity === 0)) return;
       const nums = s.data.map(d => (d && typeof d === "object" ? d.value : d)).filter(v => typeof v === "number");
       if (!nums.length) return;
-      const pct = nums.every(v => Math.abs(v) <= 3), c = (s.lineStyle && s.lineStyle.color) || (s.itemStyle && s.itemStyle.color) || col("--text-2");
-      s.label = { show: true, position: "top", distance: 6, fontSize: 10, color: c, backgroundColor: col("--surface"), padding: [1, 3], borderRadius: 3, formatter: q => { const v = Array.isArray(q.value) ? q.value[1] : q.value; return v == null || typeof v !== "number" ? "" : pct ? f.P(v, Math.abs(v) < 0.1 ? 1 : 0) : f.M(v, 1); } };
-      s.labelLayout = { moveOverlap: "shiftY" };
+      // el formato sale de la magnitud de la serie: proporciones (≤ 3) en %, montos grandes (≥ 100 mil) en millones y el resto
+      // (días, índices, tasas en puntos) tal cual; antes todo lo que no era % se mostraba en millones y los días daban «0,0»
+      const mx = Math.max(...nums.map(Math.abs)), pct = mx <= 3, mill = mx >= 1e5, c = (s.lineStyle && s.lineStyle.color) || (s.itemStyle && s.itemStyle.color) || col("--text-2");
+      s.label = { show: true, position: "top", distance: 6, fontSize: 10, color: c, backgroundColor: col("--surface"), padding: [1, 3], borderRadius: 3, formatter: q => { const v = Array.isArray(q.value) ? q.value[1] : q.value; return v == null || typeof v !== "number" ? "" : pct ? f.P(v, Math.abs(v) < 0.1 ? 1 : 0) : mill ? f.M(v, 1) : f.N(v, Math.abs(v) < 10 ? 1 : 0); } };
+      s.labelLayout = { moveOverlap: "shiftY", hideOverlap: true };
     });
     return o;
   }
