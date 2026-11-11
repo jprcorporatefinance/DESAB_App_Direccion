@@ -424,7 +424,7 @@
     lupa: '<circle cx="11" cy="11" r="6"/><path d="M20 20l-4-4"/>', flecha: '<path d="M4 12h16M14 6l6 6-6 6"/>', mundo: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
   };
   const icono = n => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICON[n] || ICON.grafico}</svg>`;
-  const GRUPOS = ["Dirección y gobierno", "Rentabilidad y valor", "Liquidez y caja", "Bancos", "Clientes y comercial", "Compras, stock y proveedores", "Granos y cobertura", "Mercado y entorno", "Presupuesto", "Cierre contable y reporting", "Impuestos", "Organización", "Configuración",
+  const GRUPOS = ["Dirección y gobierno", "Rentabilidad y valor", "Excelencia y reconversión", "Liquidez y caja", "Bancos", "Clientes y comercial", "Compras, stock y proveedores", "Granos y cobertura", "Mercado y entorno", "Presupuesto", "Cierre contable y reporting", "Impuestos", "Organización", "Configuración",
     // grupos viejos: sólo aparecen si una vista nueva todavía no fue reubicada
     "Dirección", "Estados financieros", "Comercial", "Análisis", "Tesorería", "Impuestos y cierre mensual", "Cierre y reporting", "Consultoría"];
   let navCerrados = {};

@@ -1,0 +1,273 @@
+[
+ {
+  "anio": 1980,
+  "id": "c1980",
+  "titulo": "Managing Our Way to Economic Decline",
+  "titulo_es": "Gestionar hacia la decadencia económica",
+  "autores": "Hayes y Abernathy",
+  "corto": "Corto plazo",
+  "estado": "hecho",
+  "palancas": [
+   "c1-auto",
+   "m2-tecno",
+   "c1-integ"
+  ],
+  "tesis": "Las empresas no pierden competitividad por la macro sino por gestionar con números de corto plazo: control financiero a distancia, cartera de negocios en vez de oficio, producto imitativo y nada de inversión en tecnología de proceso propia.",
+  "ideas": [
+   {
+    "t": "La excusa externa",
+    "d": "Los directivos culpaban a la OPEP, la inflación y la regulación; Alemania y Francia tenían los mismos problemas y crecían en productividad tres a cuatro veces más."
+   },
+   {
+    "t": "Control financiero a distancia",
+    "d": "Medir a cada gerente por el ROI del año premia lo seguro y castiga cualquier caída transitoria: nadie invierte en lo que rinde en tres años."
+   },
+   {
+    "t": "Cartera en vez de oficio",
+    "d": "Agregar negocios para diluir el riesgo no protege contra competidores que concentran todo en un solo frente."
+   },
+   {
+    "t": "Producto imitativo",
+    "d": "Seguir al mercado lleva a copiar: el que sigue al líder termina siguiendo a todos."
+   },
+   {
+    "t": "Integración hacia atrás por el ROI de corto plazo",
+    "d": "Fabricar lo que se compraba sube el ROI del año siguiente pero ata a la empresa a una tecnología que puede quedar vieja."
+   },
+   {
+    "t": "Tecnología de proceso propia",
+    "d": "Comprar el mismo equipo que todos no da ventaja: los procesos propios son tan defendibles como un producto propio."
+   },
+   {
+    "t": "El seudoprofesional",
+    "d": "Directivos que gestionan cualquier empresa con planillas, sin conocer el campo, simplifican lo que no es simple."
+   }
+  ],
+  "inconvenientes": [
+   {
+    "t": "La ganancia la puso la macro, no el negocio",
+    "cifra": "66 %",
+    "d": "De los 26,8 M USD de NOPAT de EJ21 a EJ26, 17,8 M vinieron de tenencia de stock, remedición e intereses en pesos. El EVA repetible fue negativo los últimos ocho ejercicios (EJ19 a EJ26), de −4,37 M a −0,17 M.",
+    "vista": "rentabilidad"
+   },
+   {
+    "t": "Se gestiona la venta, no el capital",
+    "cifra": "2,2×",
+    "d": "El capital invertido pasó de 29,3 M (EJ21) a 63,2 M (EJ26) con una venta que creció 17 % (120,4 a 140,4 M). Los días de cobro pasaron de 51 a 105.",
+    "vista": "causas"
+   },
+   {
+    "t": "No hay tecnología de proceso propia",
+    "cifra": "13,5 puestos",
+    "d": "La administración consume 22.956 horas por año; el 97 % de los asientos manuales se modifica después de cargado; el cierre corre sobre 25 planillas por mes; tanques y silos no tienen datos en Clarion.",
+    "vista": "costo"
+   },
+   {
+    "t": "Oferta imitativa",
+    "cifra": "29 %",
+    "d": "Casi un tercio de las compras es de un solo grupo proveedor (Corteva), con los mismos productos que vende la competencia. El margen de insumos aporta 9,1 puntos de ROIC y la estructura se lleva 17,7.",
+    "vista": "valor-palancas"
+   },
+   {
+    "t": "Integraciones hacia atrás sin EVA propio",
+    "cifra": "477 subcentros",
+    "d": "Producción de semillas, alfalfas importadas, siembras asociadas (US$ 1,15 M movidos) y fertilizantes propios (RPI y RPE) no tienen capital ni resultado propio medido: nadie sabe cuáles crean valor.",
+    "vista": "rentabilidad"
+   }
+  ],
+  "soluciones": [
+   {
+    "t": "La Dirección decide con el EVA repetible",
+    "d": "Cada reunión de Dirección abre con el EVA sin macro y su tendencia de doce meses, no con el resultado contable. Meta: EVA repetible ≥ 0 en EJ28 y menos de 20 % del NOPAT originado en la macro.",
+    "vista": "rentabilidad",
+    "palanca": null
+   },
+   {
+    "t": "Invertir en tecnología de proceso propia",
+    "d": "La plataforma con kardex, carga automática de comprobantes, telemetría de tanques y planta de granos. Libera 5,4 puestos de administración que pasan a vender y cobrar.",
+    "vista": "costo",
+    "palanca": "c1-auto"
+   },
+   {
+    "t": "Competir con oferta técnica, no con el mismo producto",
+    "d": "Tecnología y asesoramiento al productor como producto propio de DESAB (medida 2), medido por su margen y su capital.",
+    "vista": "camino-wacc",
+    "palanca": "m2-tecno"
+   },
+   {
+    "t": "Cada integración hacia atrás rinde su capital o se revisa",
+    "d": "Un subcentro por campaña con capital y resultado. Las que no cubren el costo del capital en dos campañas se cierran o se tercerizan con contratos largos, como sugieren los autores.",
+    "vista": "rentabilidad",
+    "palanca": "c1-integ"
+   },
+   {
+    "t": "Directivos con oficio",
+    "d": "Cada gerente pasa una semana por campaña en una sucursal y en la planta. Las decisiones técnicas se discuten con el agrónomo y el jefe de planta, no sólo con la planilla.",
+    "vista": "organigrama",
+    "palanca": null
+   }
+  ],
+  "indicadores": [
+   {
+    "n": "EVA repetible (sin macro)",
+    "hoy": "−1,36 M",
+    "meta": "≥ 0 en EJ28"
+   },
+   {
+    "n": "NOPAT originado en la macro",
+    "hoy": "66 % (EJ21–26)",
+    "meta": "< 20 %"
+   },
+   {
+    "n": "Horas de administración por año",
+    "hoy": "22.956",
+    "meta": "−40 % (13.700)"
+   },
+   {
+    "n": "Integraciones con EVA medido",
+    "hoy": "0 de 5",
+    "meta": "5 de 5 al cierre de la campaña 26/27"
+   }
+  ]
+ },
+ {
+  "anio": 1981,
+  "id": "c1981",
+  "titulo": "The New Industrial Competition",
+  "titulo_es": "La nueva competencia industrial",
+  "autores": "Abernathy, Clark y Kantrow",
+  "corto": "Competencia",
+  "estado": "pendiente",
+  "palancas": []
+ },
+ {
+  "anio": 1982,
+  "id": "c1982",
+  "titulo": "Managing As If Tomorrow Mattered",
+  "titulo_es": "Gestionar como si el mañana importara",
+  "autores": "Hayes y Garvin",
+  "corto": "Inversión",
+  "estado": "pendiente",
+  "palancas": []
+ },
+ {
+  "anio": 1983,
+  "id": "c1983",
+  "titulo": "Quality on the Line",
+  "titulo_es": "La calidad en la línea",
+  "autores": "Garvin",
+  "corto": "Calidad",
+  "estado": "pendiente",
+  "palancas": []
+ },
+ {
+  "anio": 1984,
+  "id": "c1984",
+  "titulo": "Wrestling with Jellyfish",
+  "titulo_es": "Luchando con medusas",
+  "autores": "Boyle",
+  "corto": "Cultura",
+  "estado": "pendiente",
+  "palancas": []
+ },
+ {
+  "anio": 1985,
+  "id": "c1985",
+  "titulo": "Managing Innovation: Controlled Chaos",
+  "titulo_es": "Gestionar la innovación: caos controlado",
+  "autores": "Quinn",
+  "corto": "Innovación",
+  "estado": "pendiente",
+  "palancas": []
+ },
+ {
+  "anio": 1986,
+  "id": "c1986",
+  "titulo": "The Productivity Paradox",
+  "titulo_es": "La paradoja de la productividad",
+  "autores": "Skinner",
+  "corto": "Productividad",
+  "estado": "pendiente",
+  "palancas": []
+ },
+ {
+  "anio": 1987,
+  "id": "c1987",
+  "titulo": "From Competitive Advantage to Corporate Strategy",
+  "titulo_es": "De la ventaja competitiva a la estrategia corporativa",
+  "autores": "Porter",
+  "corto": "Cartera",
+  "estado": "pendiente",
+  "palancas": []
+ },
+ {
+  "anio": 1988,
+  "id": "c1988",
+  "titulo": "Time — The Next Source of Competitive Advantage",
+  "titulo_es": "El tiempo, la próxima ventaja competitiva",
+  "autores": "Stalk",
+  "corto": "Tiempo",
+  "estado": "pendiente",
+  "palancas": []
+ },
+ {
+  "anio": 1989,
+  "id": "c1989",
+  "titulo": "Strategic Intent",
+  "titulo_es": "Intención estratégica",
+  "autores": "Hamel y Prahalad",
+  "corto": "Intención",
+  "estado": "pendiente",
+  "palancas": []
+ },
+ {
+  "anio": 1990,
+  "id": "c1990",
+  "titulo": "Motorola U: When Training Becomes an Education",
+  "titulo_es": "Motorola U: cuando la capacitación se vuelve educación",
+  "autores": "Wiggenhorn",
+  "corto": "Educación",
+  "estado": "pendiente",
+  "palancas": []
+ },
+ {
+  "anio": 1991,
+  "id": "c1991",
+  "titulo": "The Computerless Computer Company",
+  "titulo_es": "La empresa de computación sin computadoras",
+  "autores": "Rappaport y Halevi",
+  "corto": "Sin activos",
+  "estado": "pendiente",
+  "palancas": []
+ },
+ {
+  "anio": 1992,
+  "id": "c1992",
+  "titulo": "Balancing Corporate Power: A New Federalist Paper",
+  "titulo_es": "Equilibrar el poder corporativo: federalismo",
+  "autores": "Handy",
+  "corto": "Federalismo",
+  "estado": "pendiente",
+  "palancas": []
+ },
+ {
+  "anio": 1993,
+  "id": "c1993",
+  "titulo": "Predators and Prey: A New Ecology of Competition",
+  "titulo_es": "Predadores y presas: ecología de la competencia",
+  "autores": "Moore",
+  "corto": "Ecosistema",
+  "estado": "pendiente",
+  "palancas": []
+ },
+ {
+  "anio": 1994,
+  "id": "c1994",
+  "titulo": "Good Communication That Blocks Learning",
+  "titulo_es": "La buena comunicación que bloquea el aprendizaje",
+  "autores": "Argyris",
+  "corto": "Aprendizaje",
+  "estado": "pendiente",
+  "palancas": []
+ }
+]

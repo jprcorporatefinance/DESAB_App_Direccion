@@ -1,0 +1,14 @@
+[
+ {"id": "c1-auto", "n": "Tecnología de proceso propia: administración automatizada en la plataforma",
+  "dnopat": 0.1197, "dk": 0, "caja": 0.12, "estado": "medida",
+  "calculo": "13,50 puestos de administración hoy contra 8,07 con la automatización (informe de personal, 24/10/2026): 5,43 puestos × 33.900 USD × (1 − 35 %) = 0,12 M USD por año. Se reasignan a vender y cobrar, no se despide: el EVA aparece si esos puestos dejan de crecer cuando crece la venta.",
+  "fuente": "informes/datos/personal.json", "presupuesto": "Estructura: sueldos de administración sin aumento de dotación en EJ27 y EJ28", "responsable": "Marcos Miretti y Patricio Balaudo", "vista": "costo"},
+ {"id": "m2-tecno", "n": "Oferta técnica propia al productor (medida 2 de «Cinco medidas»)",
+  "eva": 0.38, "caja": -0.65, "estado": "estimada",
+  "calculo": "Tecnología para el productor con la línea de 10 M: +0,38 M de EVA por año y −0,65 M de caja (Cinco medidas para crear valor, 9/11/2026). Supuestos de tarifas y márgenes a validar con una prueba.",
+  "fuente": "Cinco medidas para crear valor, lámina 4", "presupuesto": "Ventas de servicios y margen de tecnología; inversión de la línea", "responsable": "Dirección y Compras", "vista": "camino-wacc"},
+ {"id": "c1-integ", "n": "Cada integración hacia atrás con su EVA propio (semillas, alfalfas, siembras asociadas, fertilizantes)",
+  "estado": "a medir",
+  "calculo": "No suma al total hasta medirla: hace falta el capital y el resultado de cada subcentro de negocios especiales (477 subcentros abiertos) y de la producción RPI/RPE. Con los centros de costo de la propuesta del 11/11 sale sola.",
+  "fuente": "Clarion: nescentrocosto, nemov, oproduccion", "presupuesto": "Negocios especiales: un renglón por campaña con su capital", "responsable": "Antonela Tomera y Joaquín Elissamburu", "vista": "rentabilidad"}
+]
