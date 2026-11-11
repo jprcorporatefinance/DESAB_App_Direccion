@@ -77,5 +77,37 @@
   "presupuesto": "Bonificaciones obtenidas por proveedor y plan",
   "responsable": "Marcos Miretti y Antonela Tomera",
   "vista": "valor-palancas"
+ },
+ {
+  "id": "m1-asesor",
+  "n": "Reinvertir en el capital intangible: asesoramiento financiero bonificado al productor (medida 1 de «Cinco medidas»)",
+  "eva": 0.2,
+  "caja": 1.95,
+  "estado": "estimada",
+  "calculo": "Medida 1 de «Cinco medidas para crear valor» (9/11/2026), calculada con los 80 clientes que califican: +0,20 M de EVA por año y 1,95 M de caja. Se reinvierte en la relación con el cliente en lugar de financiarlo con plazo comercial.",
+  "fuente": "Cinco medidas para crear valor, lámina 4",
+  "presupuesto": "Servicios al productor; días de cobro de los clientes asesorados",
+  "responsable": "Marcos Miretti y JPR",
+  "vista": "clientes"
+ },
+ {
+  "id": "c3-ocaso",
+  "n": "Regla de reemplazo («ley de ocaso») para flota y equipos, con el campo de ciclo de vida que Clarion ya tiene",
+  "estado": "a medir",
+  "calculo": "La tabla bien tiene campos de modelo, periodicidad e inicio del ciclo de vida, vacíos en los 67 bienes activos. Suma cuando se cargue el gasto completo por vehículo (combustible, seguro, patente y taller) y se compare el costo por kilómetro de los viejos con el de los nuevos.",
+  "fuente": "Clarion: bien (IdModeloCL, PeriodicidadCL, FechaInicioCL), bienes_compras",
+  "presupuesto": "Inversiones en bienes de uso por año",
+  "responsable": "Leandro Tudanca y Patricio Balaudo",
+  "vista": "tableros"
+ },
+ {
+  "id": "c3-paquete",
+  "n": "Evaluar en conjunto la inversión en la plataforma, la telemetría y los centros de costo",
+  "estado": "a medir",
+  "calculo": "Los autores advierten que las inversiones que sólo rinden juntas se rechazan si se evalúan una por una. Sus beneficios ya están en otras palancas (automatización, justo a tiempo); falta restar su costo: sondas de tanques, conexión de balanza, servidor y horas de desarrollo. Resta al EVA cuando esté el presupuesto de Patricio.",
+  "fuente": "Presupuesto de sistemas (pendiente)",
+  "presupuesto": "Inversión en tecnología de proceso, como un solo proyecto",
+  "responsable": "Patricio Balaudo",
+  "vista": "excelencia"
  }
 ]

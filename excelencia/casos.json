@@ -414,8 +414,214 @@
   "titulo_es": "Gestionar como si el mañana importara",
   "autores": "Hayes y Garvin",
   "corto": "Inversión",
-  "estado": "pendiente",
-  "palancas": []
+  "estado": "hecho",
+  "palancas": [
+   "m1-asesor",
+   "c3-ocaso",
+   "c3-paquete"
+  ],
+  "tesis": "El descuento de flujos, aplicado con tasas de corte arbitrarias y sin mirar el deterioro del capital (también el intangible: gente, clientes, sistemas), justifica una desinversión progresiva: sacarle huevos de oro a la gallina más rápido de lo que se repone. Esa espiral no es reversible; para salir hay que reinvertir justo cuando parece menos atractivo y evaluar juntas las inversiones que sólo rinden juntas.",
+  "ideas": [
+   {
+    "t": "La gallina de los huevos de oro",
+    "d": "Una empresa con 100 M de capital que genera 12 M y se deteriora 5 % por año tiene que reinvertir 5 M sólo para quedarse igual. Si saca 8,4 M en vez de 7 M, el valor presente sube un poco y la empresa se achica para siempre."
+   },
+   {
+    "t": "El capital incluye lo que no está en el balance",
+    "d": "Habilidades de la gente, relación con los clientes, investigación y marca también se deterioran, y se desinvierte en ellas sin que nadie lo decida."
+   },
+   {
+    "t": "Tasas de corte de 25 % a 40 %",
+    "d": "Empresas que rendían menos de 20 % antes de impuestos exigían 30 % a cada proyecto; eso empuja la plata hacia negocios que no se conocen."
+   },
+   {
+    "t": "La inflación engaña",
+    "d": "Los directivos corregían por inflación los activos y no las deudas, y veían una caída de rentabilidad que no era tal."
+   },
+   {
+    "t": "Ampliar lo viejo en vez de construir lo nuevo",
+    "d": "Cada ampliación tiene su lógica impecable, y la suma termina en un dinosaurio. Algunas empresas fijaron una «ley de ocaso»: el equipo se reemplaza a cierta edad salvo que una revisión diga lo contrario."
+   },
+   {
+    "t": "La espiral no tiene vuelta atrás",
+    "d": "Postergar la inversión baja la rentabilidad, eso baja el incentivo a invertir, y la gente buena se va. No se recupera con la misma lógica financiera que llevó ahí."
+   },
+   {
+    "t": "Inversiones indivisibles",
+    "d": "Para salir de la espiral hay que hacer varios proyectos a la vez; evaluados uno por uno, alguno siempre se rechaza."
+   }
+  ],
+  "inconvenientes": [
+   {
+    "t": "La inflación hizo ver años excelentes que no lo eran",
+    "cifra": "19,1 % · 1,1 %",
+    "d": "En EJ24 el ROIC contable fue 19,1 % y el repetible 1,1 %; en EJ16, 25,5 % contra 8,8 %. La lectura del resultado contable lleva a decidir con la rentabilidad equivocada, como advierten los autores, pero al revés: aquí la inflación infló la ganancia.",
+    "vista": "rentabilidad"
+   },
+   {
+    "t": "El capital de DESAB es casi todo intangible y de trabajo",
+    "cifra": "6 %",
+    "d": "Los bienes de uso son 6.049 M de pesos sobre un activo de 96.687 M (6 %). Lo que genera la ganancia es la cartera de clientes, la relación con los proveedores, la gente y los sistemas: lo que no aparece en el balance y se deteriora sin que nadie lo decida.",
+    "vista": "cierre-estados"
+   },
+   {
+    "t": "Se deteriora la cartera de clientes",
+    "cifra": "540",
+    "d": "En la campaña 26/27 se perdieron 540 clientes y 610 compran menos. Los 663 clientes de más de 25.000 USD compraron 71,9 M con 7,1 % de margen y 133 días de plazo: se les financia en vez de asesorarlos.",
+    "vista": "clientes"
+   },
+   {
+    "t": "Se deterioran los sistemas",
+    "cifra": "25 planillas",
+    "d": "El cierre corre sobre 25 planillas por mes y el 97 % de los asientos manuales se corrige; tanques y silos no tienen datos. Es capital que se gastó sin reponerse.",
+    "vista": "imp-controles"
+   },
+   {
+    "t": "No hay regla de reemplazo",
+    "cifra": "0 de 67",
+    "d": "Clarion tiene el campo de ciclo de vida para cada bien y ninguno lo tiene cargado. De 61 vehículos con patente, 7 tienen más de 10 años y 17 entre 5 y 10; los tres IVECO de Combustibles Rufino gastan 137,6 M de pesos de combustible en 2026.",
+    "vista": "tableros"
+   },
+   {
+    "t": "La tentación de achicar Granos",
+    "cifra": "53 %",
+    "d": "Reducir Granos a la mitad con 25 % menos de estructura tiene 53 % de probabilidad de destruir valor (revisión de la memoria, sección 5). Granos y el canje de insumos son indivisibles: achicar uno deteriora el otro.",
+    "vista": "informe-granos"
+   }
+  ],
+  "soluciones": [
+   {
+    "t": "Decidir con el ROIC repetible y un solo costo de capital",
+    "d": "Todo proyecto se evalúa contra el WACC de mercado más el riesgo propio del proyecto, no contra tasas de corte inventadas, y sobre el ROIC sin efectos de inflación.",
+    "vista": "rentabilidad",
+    "palanca": null
+   },
+   {
+    "t": "Reinvertir en el capital intangible: el cliente",
+    "d": "Asesoramiento financiero bonificado a los clientes que califican, en lugar de financiarlos con plazo: la relación se fortalece y el capital se libera.",
+    "vista": "clientes",
+    "palanca": "m1-asesor"
+   },
+   {
+    "t": "Ley de ocaso para la flota",
+    "d": "Cargar en Clarion el ciclo de vida de cada bien; reemplazo automático a la edad o los kilómetros fijados salvo revisión, con el costo total por vehículo en la plataforma.",
+    "vista": "tableros",
+    "palanca": "c3-ocaso"
+   },
+   {
+    "t": "Un solo proyecto de tecnología de proceso",
+    "d": "Plataforma, telemetría de tanques, balanza de planta y centros de costo se aprueban juntos, porque sólo rinden juntos.",
+    "vista": "excelencia",
+    "palanca": "c3-paquete"
+   },
+   {
+    "t": "No achicar lo indivisible",
+    "d": "Antes de reducir Granos se mide el efecto en el canje y en la venta de insumos de los mismos clientes; la decisión se toma sobre el EVA del cliente completo.",
+    "vista": "informe-granos",
+    "palanca": null
+   }
+  ],
+  "graficos": [
+   {
+    "titulo": "ROIC contable, ROIC repetible y costo del capital",
+    "nota": "En %, de EJ14 a EJ26. La distancia entre las dos primeras líneas es lo que puso la macro (inflación, tenencia y tipo de cambio).",
+    "tipo": "lineas",
+    "unidad": "%",
+    "x": [
+     "EJ14",
+     "EJ15",
+     "EJ16",
+     "EJ17",
+     "EJ18",
+     "EJ19",
+     "EJ20",
+     "EJ21",
+     "EJ22",
+     "EJ23",
+     "EJ24",
+     "EJ25",
+     "EJ26"
+    ],
+    "series": [
+     {
+      "n": "ROIC contable",
+      "d": [
+       5.5,
+       4.0,
+       25.5,
+       0.8,
+       8.0,
+       6.6,
+       9.2,
+       10.8,
+       13.3,
+       10.5,
+       19.1,
+       5.5,
+       3.6
+      ]
+     },
+     {
+      "n": "ROIC repetible",
+      "d": [
+       3.0,
+       0.8,
+       8.8,
+       4.2,
+       11.8,
+       0.5,
+       -4.7,
+       -6.8,
+       3.3,
+       8.5,
+       1.1,
+       4.9,
+       3.7
+      ]
+     },
+     {
+      "n": "WACC",
+      "d": [
+       3.9,
+       3.9,
+       6.0,
+       3.8,
+       5.1,
+       5.8,
+       8.0,
+       6.6,
+       7.7,
+       8.9,
+       9.6,
+       6.1,
+       5.8
+      ]
+     }
+    ]
+   }
+  ],
+  "indicadores": [
+   {
+    "n": "ROIC repetible contra WACC",
+    "hoy": "3,7 % contra 5,8 %",
+    "meta": "≥ WACC en EJ28"
+   },
+   {
+    "n": "Bienes con ciclo de vida cargado",
+    "hoy": "0 de 67",
+    "meta": "67 de 67"
+   },
+   {
+    "n": "Clientes asesorados (de los 80 que califican)",
+    "hoy": "0",
+    "meta": "80"
+   },
+   {
+    "n": "Proyectos evaluados con tasa propia arbitraria",
+    "hoy": "sin registro",
+    "meta": "0: todos contra WACC más riesgo"
+   }
+  ]
  },
  {
   "anio": 1983,

@@ -50,8 +50,8 @@
       root.append(card("El inconveniente en DESAB", "Cada punto con la cifra de Clarion o de la plataforma que lo prueba.",
         `<ol class="ca-lista">${c.inconvenientes.map(x => `<li><b>${esc(x.t)}.</b> ${esc(x.d)}${lnk(x.vista)}</li>`).join("")}</ol>`));
       (c.graficos || []).forEach(gf => { const g = grafDiv(); root.append(card(esc(gf.titulo), esc(gf.nota || ""), g));
-        setTimeout(() => (gf.tipo === "barras" ? G.barras : G.lineas)(g, gf.tipo === "barras" ? { cats: gf.x, unidad: gf.unidad, series: gf.series.map((s, j) => ({ n: s.n, d: s.d.map(v => gf.unidad === "M" ? v * 1e6 : v), color: col(j ? "--s8" : "--s1") })) }
-          : { x: gf.x, unidad: gf.unidad, series: gf.series.map((s, j) => ({ n: s.n, d: s.d.map(v => gf.unidad === "M" ? v * 1e6 : v), color: col(j ? "--s8" : "--s1") })) })); });
+        setTimeout(() => (gf.tipo === "barras" ? G.barras : G.lineas)(g, gf.tipo === "barras" ? { cats: gf.x, unidad: gf.unidad, series: gf.series.map((s, j) => ({ n: s.n, d: s.d.map(v => gf.unidad === "M" ? v * 1e6 : gf.unidad === "%" ? v / 100 : v), color: col(["--s1", "--s8", "--muted", "--s3"][j] || "--s1"), punteada: j === 2 })) }
+          : { x: gf.x, unidad: gf.unidad, series: gf.series.map((s, j) => ({ n: s.n, d: s.d.map(v => gf.unidad === "M" ? v * 1e6 : gf.unidad === "%" ? v / 100 : v), color: col(["--s1", "--s8", "--muted", "--s3"][j] || "--s1"), punteada: j === 2 })) })); });
       root.append(card("La solución sobre la que avanzar", `Efecto del caso en el EVA: ${M(c.eva_caso)} por año (sin contar palancas ya usadas por otro caso).`,
         `<ol class="ca-lista">${c.soluciones.map(x => { const p = x.palanca && P[x.palanca];
           return `<li><b>${esc(x.t)}.</b> ${esc(x.d)}${p ? `<div class="t2" style="margin-top:4px">Palanca: ${esc(p.n)} · <b>${p.estado === "a medir" ? "a medir" : M(p.eva) + " de EVA por año"}</b>. ${esc(p.calculo)} <i>Presupuesto:</i> ${esc(p.presupuesto)}. <i>Responsable:</i> ${esc(p.responsable)}.</div>` : ""}${lnk(x.vista)}</li>`; }).join("")}</ol>`));
