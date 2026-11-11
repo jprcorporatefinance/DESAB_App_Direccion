@@ -137,8 +137,275 @@
   "titulo_es": "La nueva competencia industrial",
   "autores": "Abernathy, Clark y Kantrow",
   "corto": "Competencia",
-  "estado": "pendiente",
-  "palancas": []
+  "estado": "hecho",
+  "palancas": [
+   "m4-capital",
+   "m3-estructura",
+   "c2-confed",
+   "c2-lealtad"
+  ],
+  "tesis": "La ventaja de los nuevos competidores no venía de la macro, del gobierno ni de las máquinas, sino del cuadrante 4: la forma de gestionar la operación de punta a punta, incluidos los proveedores. Se mide con el rendimiento del proceso (velocidad × disponibilidad × piezas sin defecto) y se sostiene con justo a tiempo, puestos amplios y calidad en el origen.",
+  "ideas": [
+   {
+    "t": "La matriz de dos por dos",
+    "d": "Macro o micro, máquinas o gestión. Los problemas de la industria se discutían como si fueran macro (impuestos, tipo de cambio, regulación); la diferencia real estaba en el cuadrante micro y de gestión."
+   },
+   {
+    "t": "El sistema, no la empresa sola",
+    "d": "La comparación útil es entre confederaciones: la terminal más sus proveedores. Toyota compraba el 80 % de lo que vendía; su competitividad era la de toda la cadena."
+   },
+   {
+    "t": "Rendimiento del proceso, 40 % de la ventaja",
+    "d": "Velocidad nominal × horas disponibles × (1 − tasa de defectos). Lo explicaba el control de materiales, el mantenimiento y la participación de la gente, no la automatización (10 %)."
+   },
+   {
+    "t": "Justo a tiempo y parar la línea",
+    "d": "Poco inventario hace visibles los problemas; cualquier operario puede parar la línea cuando ve un defecto. La calidad se asegura en el origen, no inspeccionando al final."
+   },
+   {
+    "t": "Puestos amplios, 18 %",
+    "d": "Más tareas y más participación en planificar y controlar por puesto, menos categorías y menos niveles de mando."
+   },
+   {
+    "t": "La lealtad como prueba",
+    "d": "El 91 % de los compradores de autos importados volvería a comprar la misma marca contra mucho menos de los nacionales: el valor percibido por dólar gastado."
+   },
+   {
+    "t": "Dos diagnósticos equivocados",
+    "d": "«Es la madurez natural del sector» y «es un infortunio pasajero». Los dos suponen que la tecnología no cambia y llevan a no hacer nada."
+   }
+  ],
+  "inconvenientes": [
+   {
+    "t": "Se explica por la macro lo que es gestión",
+    "cifra": "8 de 8",
+    "d": "El EVA sin macro fue negativo en los ocho ejercicios de EJ19 a EJ26, con campañas buenas y malas: no es un infortunio pasajero. Con ventas de 85 a 91 M (EJ16–EJ18) el EVA repetible fue positivo: no es la madurez del sector, es la gestión.",
+    "vista": "rentabilidad"
+   },
+   {
+    "t": "El rendimiento del proceso es bajo",
+    "cifra": "45 + 105 días",
+    "d": "El stock pasó de 29 días (EJ21–EJ23) a 45 (EJ26) y la cobranza de 51 a 105. Hay 595 renglones de mercadería vendida con entrega diferida, 73 días en promedio y 234 de más de 30 días. El 97 % de los asientos manuales se corrige después de cargado.",
+    "vista": "camino-wacc"
+   },
+   {
+    "t": "Puestos angostos",
+    "cifra": "44 → 13,5",
+    "d": "En administración, logística y combustibles trabajan 44 personas y el trabajo que deja rastro en Clarion equivale a 13,5 puestos. Logística: 14 personas para 3,2 puestos medidos; administración de sucursales: 10 para 3,0.",
+    "vista": "organigrama"
+   },
+   {
+    "t": "La confederación con proveedores no se gestiona",
+    "cifra": "73 %",
+    "d": "Los proveedores financian el 73 % del capital y aportan 8,5 M en bonificaciones y servicios más 3,0 M de financiación; el margen de insumos es 8,9 M. Más de la mitad de la renta viene del proveedor y se controla a mano.",
+    "vista": "valor-palancas"
+   },
+   {
+    "t": "La lealtad se pierde",
+    "cifra": "540 · 498",
+    "d": "En la campaña 26/27 a la fecha se fueron 540 clientes, llegaron 498 y 610 compran menos. Gana casi lo mismo que pierde.",
+    "vista": "zonas-comerciales"
+   },
+   {
+    "t": "La estructura se come el margen",
+    "cifra": "17,2 M",
+    "d": "La estructura cuesta 17,2 M USD por año (12,2 % de la venta), casi lo mismo que el margen de insumos más bonificaciones y servicios (17,4 M). En EJ18 era 12,1 M con 90,7 M de venta.",
+    "vista": "causas"
+   }
+  ],
+  "soluciones": [
+   {
+    "t": "Justo a tiempo en DESAB",
+    "d": "Stock a 30 días con el kardex y la reposición por punto de pedido; nota de venta con fecha de entrega y cierre obligatorio (lo que pidió Andrés el 10/11); cobranza a 70 días. El inventario bajo hace visibles los faltantes y los errores.",
+    "vista": "camino-wacc",
+    "palanca": "m4-capital"
+   },
+   {
+    "t": "Calidad en el origen: parar la línea",
+    "d": "Los controles cruzados de la bandeja de comprobantes frenan la carga con error de moneda, sin artículo o sin centro de costo antes de que llegue a la contabilidad. Meta: menos de 10 % de asientos corregidos.",
+    "vista": "imp-controles",
+    "palanca": null
+   },
+   {
+    "t": "Puestos amplios",
+    "d": "El administrativo de sucursal factura, cobra, imputa y atiende al cliente con la plataforma; menos categorías y un nivel menos de mando. Las horas liberadas van a vender y fidelizar.",
+    "vista": "organigrama",
+    "palanca": "m3-estructura"
+   },
+   {
+    "t": "Gestionar la confederación",
+    "d": "Plan anual con cada proveedor clave: bonificaciones estimadas al comprar, plazos, logística y datos compartidos. Revisión trimestral con Corteva, que es el 29 % de las compras.",
+    "vista": "valor-palancas",
+    "palanca": "c2-confed"
+   },
+   {
+    "t": "Medir la lealtad como los autores",
+    "d": "Tasa de recompra por cliente y campaña en el tablero comercial, con alerta cuando un cliente compra menos que en la campaña anterior.",
+    "vista": "zonas-comerciales",
+    "palanca": "c2-lealtad"
+   }
+  ],
+  "tablas": [
+   {
+    "titulo": "Los siete factores de productividad, llevados a DESAB",
+    "nota": "Peso de cada factor según los autores y dónde se ve en DESAB.",
+    "cols": [
+     [
+      "Factor",
+      "f"
+     ],
+     [
+      "Peso",
+      "p"
+     ],
+     [
+      "En DESAB hoy",
+      "d"
+     ],
+     [
+      "Dónde se opera",
+      "v"
+     ]
+    ],
+    "filas": [
+     {
+      "f": "Rendimiento del proceso",
+      "p": "40 %",
+      "d": "45 días de stock, 105 de cobro, entregas diferidas de 73 días, 97 % de asientos corregidos",
+      "v": "Costo y kardex · Camino al costo del capital"
+     },
+     {
+      "f": "Estructura de los puestos",
+      "p": "18 %",
+      "d": "44 personas, 13,5 puestos medidos en Clarion",
+      "v": "Organización"
+     },
+     {
+      "f": "Ausentismo",
+      "p": "12 %",
+      "d": "Sin dato: se mide con las novedades de la app de RRHH",
+      "v": "RRHH"
+     },
+     {
+      "f": "Automatización",
+      "p": "10 %",
+      "d": "Tanques y silos sin datos; 25 planillas por mes",
+      "v": "Combustibles · Granos · Bandeja de comprobantes"
+     },
+     {
+      "f": "Sistemas de calidad",
+      "p": "9 %",
+      "d": "Errores de moneda (P24, P25, P40); 1.440 de 1.709 notas de proveedor sin artículo",
+      "v": "Controles cruzados"
+     },
+     {
+      "f": "Diseño del producto",
+      "p": "7 %",
+      "d": "Se vende el mismo producto que la competencia",
+      "v": "Caso 1980 · oferta técnica"
+     },
+     {
+      "f": "Ritmo de trabajo",
+      "p": "4 %",
+      "d": "221.375 operaciones por año en administración de sucursales",
+      "v": "Organización"
+     }
+    ]
+   }
+  ],
+  "graficos": [
+   {
+    "titulo": "La estructura contra lo que deja el negocio",
+    "nota": "M USD por año antes de impuestos, a dólar real de EJ26. Margen de insumos más bonificaciones y servicios contra la estructura.",
+    "tipo": "lineas",
+    "unidad": "M",
+    "x": [
+     "EJ14",
+     "EJ15",
+     "EJ16",
+     "EJ17",
+     "EJ18",
+     "EJ19",
+     "EJ20",
+     "EJ21",
+     "EJ22",
+     "EJ23",
+     "EJ24",
+     "EJ25",
+     "EJ26"
+    ],
+    "series": [
+     {
+      "n": "Margen de insumos + bonificaciones y servicios",
+      "d": [
+       11.6,
+       12.3,
+       12.8,
+       12.4,
+       14.5,
+       14.5,
+       17.6,
+       19.0,
+       21.7,
+       22.0,
+       17.4,
+       19.6,
+       17.4
+      ]
+     },
+     {
+      "n": "Estructura",
+      "d": [
+       11.6,
+       14.0,
+       13.2,
+       12.1,
+       12.1,
+       16.1,
+       22.1,
+       23.6,
+       21.9,
+       19.3,
+       18.4,
+       17.7,
+       17.2
+      ]
+     }
+    ]
+   }
+  ],
+  "indicadores": [
+   {
+    "n": "Rendimiento del proceso (pedidos completos, a término y sin corrección)",
+    "hoy": "sin medir",
+    "meta": "≥ 90 %"
+   },
+   {
+    "n": "Días de stock",
+    "hoy": "45",
+    "meta": "30"
+   },
+   {
+    "n": "Días de cobro",
+    "hoy": "105",
+    "meta": "70"
+   },
+   {
+    "n": "Asientos manuales corregidos",
+    "hoy": "97 %",
+    "meta": "< 10 %"
+   },
+   {
+    "n": "Clientes perdidos contra nuevos",
+    "hoy": "540 · 498",
+    "meta": "perdidos < 60 % de los nuevos"
+   },
+   {
+    "n": "Estructura sobre la venta",
+    "hoy": "12,2 %",
+    "meta": "≤ 11 %"
+   }
+  ]
  },
  {
   "anio": 1982,

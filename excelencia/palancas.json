@@ -1,14 +1,81 @@
 [
- {"id": "c1-auto", "n": "Tecnología de proceso propia: administración automatizada en la plataforma",
-  "dnopat": 0.1197, "dk": 0, "caja": 0.12, "estado": "medida",
+ {
+  "id": "c1-auto",
+  "n": "Tecnología de proceso propia: administración automatizada en la plataforma",
+  "dnopat": 0.1197,
+  "dk": 0,
+  "caja": 0.12,
+  "estado": "medida",
   "calculo": "13,50 puestos de administración hoy contra 8,07 con la automatización (informe de personal, 24/10/2026): 5,43 puestos × 33.900 USD × (1 − 35 %) = 0,12 M USD por año. Se reasignan a vender y cobrar, no se despide: el EVA aparece si esos puestos dejan de crecer cuando crece la venta.",
-  "fuente": "informes/datos/personal.json", "presupuesto": "Estructura: sueldos de administración sin aumento de dotación en EJ27 y EJ28", "responsable": "Marcos Miretti y Patricio Balaudo", "vista": "costo"},
- {"id": "m2-tecno", "n": "Oferta técnica propia al productor (medida 2 de «Cinco medidas»)",
-  "eva": 0.38, "caja": -0.65, "estado": "estimada",
+  "fuente": "informes/datos/personal.json",
+  "presupuesto": "Estructura: sueldos de administración sin aumento de dotación en EJ27 y EJ28",
+  "responsable": "Marcos Miretti y Patricio Balaudo",
+  "vista": "costo"
+ },
+ {
+  "id": "m2-tecno",
+  "n": "Oferta técnica propia al productor (medida 2 de «Cinco medidas»)",
+  "eva": 0.38,
+  "caja": -0.65,
+  "estado": "estimada",
   "calculo": "Tecnología para el productor con la línea de 10 M: +0,38 M de EVA por año y −0,65 M de caja (Cinco medidas para crear valor, 9/11/2026). Supuestos de tarifas y márgenes a validar con una prueba.",
-  "fuente": "Cinco medidas para crear valor, lámina 4", "presupuesto": "Ventas de servicios y margen de tecnología; inversión de la línea", "responsable": "Dirección y Compras", "vista": "camino-wacc"},
- {"id": "c1-integ", "n": "Cada integración hacia atrás con su EVA propio (semillas, alfalfas, siembras asociadas, fertilizantes)",
+  "fuente": "Cinco medidas para crear valor, lámina 4",
+  "presupuesto": "Ventas de servicios y margen de tecnología; inversión de la línea",
+  "responsable": "Dirección y Compras",
+  "vista": "camino-wacc"
+ },
+ {
+  "id": "c1-integ",
+  "n": "Cada integración hacia atrás con su EVA propio (semillas, alfalfas, siembras asociadas, fertilizantes)",
   "estado": "a medir",
   "calculo": "No suma al total hasta medirla: hace falta el capital y el resultado de cada subcentro de negocios especiales (477 subcentros abiertos) y de la producción RPI/RPE. Con los centros de costo de la propuesta del 11/11 sale sola.",
-  "fuente": "Clarion: nescentrocosto, nemov, oproduccion", "presupuesto": "Negocios especiales: un renglón por campaña con su capital", "responsable": "Antonela Tomera y Joaquín Elissamburu", "vista": "rentabilidad"}
+  "fuente": "Clarion: nescentrocosto, nemov, oproduccion",
+  "presupuesto": "Negocios especiales: un renglón por campaña con su capital",
+  "responsable": "Antonela Tomera y Joaquín Elissamburu",
+  "vista": "rentabilidad"
+ },
+ {
+  "id": "m4-capital",
+  "n": "Justo a tiempo: liberar el capital atrapado en stock y cobranza (medida 4 de «Cinco medidas»)",
+  "eva": 0.67,
+  "caja": 7.69,
+  "estado": "medida",
+  "calculo": "Medida 4 de «Cinco medidas para crear valor» (9/11/2026): +0,67 M de EVA por año y 7,69 M de caja liberada. El stock pasó de 29 días (EJ21–EJ23) a 45 días (EJ26) y la cobranza de 51 a 105 días; volver a 30 días de stock es el nivel que DESAB ya tuvo.",
+  "fuente": "Cinco medidas para crear valor, lámina 4; rentabilidad/roic_descompuesto.json",
+  "presupuesto": "Capital de trabajo: días de stock y de cobro por mes",
+  "responsable": "Compras y Tesorería",
+  "vista": "camino-wacc"
+ },
+ {
+  "id": "m3-estructura",
+  "n": "Puestos más amplios: estructura reasignada a vender y fidelizar (medida 3)",
+  "eva": 0.04,
+  "caja": 0,
+  "estado": "medida",
+  "calculo": "Medida 3 de «Cinco medidas para crear valor»: +0,04 M de EVA propio. Su valor está en que sostiene la venta y la fidelización que necesitan las otras medidas.",
+  "fuente": "Cinco medidas para crear valor, lámina 4",
+  "presupuesto": "Estructura por área del organigrama",
+  "responsable": "Norberto Sahores y Alejandro González",
+  "vista": "ppto-org"
+ },
+ {
+  "id": "c2-lealtad",
+  "n": "Lealtad del cliente: recuperar a los que se van y a los que compran menos",
+  "estado": "a medir",
+  "calculo": "Campaña 26/27 a la fecha: 540 clientes perdidos, 498 nuevos y 610 que siguen pero compran menos. Suma cuando se mida el margen y el capital de cada grupo con el análisis de clientes de la plataforma.",
+  "fuente": "Cinco medidas para crear valor, lámina 2; módulo comercial",
+  "presupuesto": "Ventas por cliente y zona",
+  "responsable": "Gerencia comercial",
+  "vista": "zonas-comerciales"
+ },
+ {
+  "id": "c2-confed",
+  "n": "Confederación con los proveedores: capturar al comprar cada bonificación del plan",
+  "estado": "a medir",
+  "calculo": "Las bonificaciones y servicios aportan 8,5 M USD por año y la financiación de proveedores 3,0 M; el 73 % del capital lo financian proveedores. Hoy las bonificaciones se siguen a mano. Suma cuando la tabla de planes (propuesta del costo) mida lo que se pierde por no reclamar a tiempo.",
+  "fuente": "rentabilidad/roic_descompuesto.json; Propuesta de automatización del costo",
+  "presupuesto": "Bonificaciones obtenidas por proveedor y plan",
+  "responsable": "Marcos Miretti y Antonela Tomera",
+  "vista": "valor-palancas"
+ }
 ]

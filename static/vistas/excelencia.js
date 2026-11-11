@@ -49,9 +49,13 @@
       root.append(el(`<div>${kpis(c.inconvenientes.map(x => ({ l: esc(x.t), v: esc(x.cifra), tono: "neg" })))}</div>`));
       root.append(card("El inconveniente en DESAB", "Cada punto con la cifra de Clarion o de la plataforma que lo prueba.",
         `<ol class="ca-lista">${c.inconvenientes.map(x => `<li><b>${esc(x.t)}.</b> ${esc(x.d)}${lnk(x.vista)}</li>`).join("")}</ol>`));
+      (c.graficos || []).forEach(gf => { const g = grafDiv(); root.append(card(esc(gf.titulo), esc(gf.nota || ""), g));
+        setTimeout(() => (gf.tipo === "barras" ? G.barras : G.lineas)(g, gf.tipo === "barras" ? { cats: gf.x, unidad: gf.unidad, series: gf.series.map((s, j) => ({ n: s.n, d: s.d.map(v => gf.unidad === "M" ? v * 1e6 : v), color: col(j ? "--s8" : "--s1") })) }
+          : { x: gf.x, unidad: gf.unidad, series: gf.series.map((s, j) => ({ n: s.n, d: s.d.map(v => gf.unidad === "M" ? v * 1e6 : v), color: col(j ? "--s8" : "--s1") })) })); });
       root.append(card("La solución sobre la que avanzar", `Efecto del caso en el EVA: ${M(c.eva_caso)} por año (sin contar palancas ya usadas por otro caso).`,
         `<ol class="ca-lista">${c.soluciones.map(x => { const p = x.palanca && P[x.palanca];
           return `<li><b>${esc(x.t)}.</b> ${esc(x.d)}${p ? `<div class="t2" style="margin-top:4px">Palanca: ${esc(p.n)} · <b>${p.estado === "a medir" ? "a medir" : M(p.eva) + " de EVA por año"}</b>. ${esc(p.calculo)} <i>Presupuesto:</i> ${esc(p.presupuesto)}. <i>Responsable:</i> ${esc(p.responsable)}.</div>` : ""}${lnk(x.vista)}</li>`; }).join("")}</ol>`));
+      (c.tablas || []).forEach(tb => root.append(card(esc(tb.titulo), esc(tb.nota || ""), tabla(tb.cols.map(([tt, k]) => ({ t: esc(tt), k, x: 1 })), tb.filas))));
       root.append(card("Indicadores y metas", "Se siguen en el tablero de metas.", tabla([{ t: "Indicador", k: "n", x: 1 }, { t: "Hoy", k: "hoy" }, { t: "Meta", k: "meta", x: 1 }], c.indicadores)));
     } }));
 })();
