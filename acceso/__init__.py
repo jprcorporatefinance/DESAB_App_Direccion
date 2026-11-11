@@ -89,9 +89,9 @@ PERFILES_BASE = {
                                      "bancos": "L", "reporting": "C", "explorador": "C", "actualizar": "C", "cierre": "C", "impuestos": "C", "valor": "C", "campanas": "L"}),
     "CYC": ("Créditos y Cobranzas", {"tesoreria": "L", "granos": "L", "clientes": "C", "cotizador": "L", "valor": "C", "campanas": "L"}),
     "GRA": ("Granos", {"tesoreria": "L", "granos": "C", "mercado": "L", "valor": "C", "campanas": "L"}),
-    "COM": ("Gerencia comercial", {"clientes": "C", "cotizador": "C", "mercado": "L", "campanas": "C"}),
+    "COM": ("Gerencia comercial", {"clientes": "C", "cotizador": "C", "mercado": "L", "campanas": "C", "valor": "L"}),
     "VEN": ("Vendedor (sólo su cartera)", {"cotizador": "C"}),
-    "SIS": ("Sistemas", {"actualizar": "C", "usuarios": "C"}),
+    "SIS": ("Sistemas", {"actualizar": "C", "usuarios": "C", "valor": "L"}),
     "AUD": ("Auditor / asesor externo", {"direccion": "L", "estados": "L", "presupuesto": "L", "analisis": "L", "reporting": "L",
                                          "explorador": "L", "cierre": "L", "impuestos": "L"}),
 }
