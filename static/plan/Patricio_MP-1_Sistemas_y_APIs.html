@@ -1,0 +1,219 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Sistemas y APIs DESAB</title><style>:root{box-sizing:border-box}body{margin:0;padding:0}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: manual de lectura previa JPR; columna de lectura de 65 caracteres con módulos interactivos a todo el ancho (1240 px) */
+:root{
+  --bosqueD:#0D3229;--bosque:#14463A;--bosqueM:#1F6A54;--bosqueL:#4E9B81;--bosqueP:#D9E5DE;
+  --papel:#FBF9F4;--arena:#F1ECE1;--blanco:#FFFFFF;--linea:#E0D9C9;
+  --tinta:#14201B;--tinta2:#3C4741;--salvia:#6E7A73;--salvia2:#97A19A;
+  --broncD:#7C5729;--bronce:#9A6E3A;--bronceL:#C79A5E;--rojo:#A63A2B;--ambar:#B07C2A;
+  --head:#14463A;--headTxt:#FBF9F4;--headSub:#D9E5DE;--input:#1F4E9A;
+  --f-disp:"Newsreader",Georgia,serif;--f-text:"Source Serif 4",Georgia,serif;--f-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;--r:3px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--papel:#0D3229;--arena:#0F2E26;--blanco:#12372D;--linea:#24564A;--tinta:#F1ECE1;--tinta2:#D9E5DE;--salvia:#97A19A;--salvia2:#7d8a83;--bosque:#4E9B81;--bosqueM:#3f8a72;--bosqueL:#2f6f5c;--bosqueP:#1B4B3E;--bosqueD:#9fcdbb;--bronce:#C79A5E;--broncD:#C79A5E;--rojo:#D4675A;--ambar:#D9A552;--head:#0F2E26;--headTxt:#F1ECE1;--input:#9CC4F0;color-scheme:dark}}
+:root[data-theme="dark"]{--papel:#0D3229;--arena:#0F2E26;--blanco:#12372D;--linea:#24564A;--tinta:#F1ECE1;--tinta2:#D9E5DE;--salvia:#97A19A;--salvia2:#7d8a83;--bosque:#4E9B81;--bosqueM:#3f8a72;--bosqueL:#2f6f5c;--bosqueP:#1B4B3E;--bosqueD:#9fcdbb;--bronce:#C79A5E;--broncD:#C79A5E;--rojo:#D4675A;--ambar:#D9A552;--head:#0F2E26;--headTxt:#F1ECE1;--input:#9CC4F0;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--papel);color:var(--tinta);font-family:var(--f-text);font-size:15.5px;line-height:1.55}
+.wrap{max-width:1240px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.lect{max-width:68ch}
+header.cab{background:var(--head);color:var(--headTxt)}
+header.cab .wrap{padding-block:30px 26px}
+.marca{font-family:var(--f-mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--bronceL)}
+h1{font-family:var(--f-disp);font-weight:500;font-size:clamp(26px,3.6vw,34px);line-height:1.1;margin:8px 0;text-wrap:balance}
+.sub{color:var(--headSub);max-width:72ch;margin:0}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.meta span{font-family:var(--f-mono);font-size:11.5px;border:1px solid rgba(217,229,222,.4);border-radius:999px;padding:2px 10px;color:var(--headSub)}
+.eyebrow{font-family:var(--f-mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--salvia)}
+.eyebrow.b{color:var(--bronce)}
+h2{font-family:var(--f-disp);font-weight:500;font-size:24px;line-height:1.15;margin:4px 0 10px;text-wrap:balance}
+h3{font-family:var(--f-disp);font-weight:600;font-size:17px;margin:18px 0 6px}
+section.bloque{padding-block:34px 6px;border-top:1px solid var(--linea)}
+section.bloque:first-of-type{border-top:0}
+p{margin:0 0 12px}
+.formula{font-family:var(--f-mono);font-size:14px;background:var(--arena);border:1px solid var(--linea);border-radius:var(--r);padding:10px 14px;margin:10px 0 14px;overflow-x:auto;white-space:nowrap;font-variant-numeric:tabular-nums}
+.formula b{color:var(--bosque);font-weight:500}
+.nota{background:var(--arena);border-left:3px solid var(--bronce);border-radius:var(--r);padding:12px 14px;margin:14px 0}
+.nota.roja{border-left-color:var(--rojo)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;align-items:start}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:12px 0}
+.kpi{background:var(--blanco);border:1px solid var(--linea);border-top:2px solid var(--bosque);border-radius:var(--r);padding:12px 14px;transition:border-color .2s}
+.kpi:hover{border-top-color:var(--bronce)}
+.kpi .e{font-family:var(--f-mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--salvia)}
+.kpi b{display:block;font-family:var(--f-mono);font-size:24px;font-weight:500;font-variant-numeric:tabular-nums}
+.kpi b.neg{color:var(--rojo)} .kpi b.pos{color:var(--bosqueM)}
+.kpi span{display:block;font-size:12.5px;color:var(--salvia);line-height:1.35}
+.panel{background:var(--blanco);border:1px solid var(--linea);border-radius:4px;padding:16px;min-width:0}
+.ctrls{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:end;margin-bottom:12px}
+.ctrls label{font-family:var(--f-mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--salvia);display:flex;flex-direction:column;gap:4px}
+select,input[type=number]{font-family:var(--f-mono);font-size:13.5px;background:var(--arena);color:var(--input);border:1px solid var(--linea);border-radius:var(--r);padding:5px 8px;max-width:100%}
+input[type=range]{width:100%;accent-color:var(--bosque)}
+select:focus-visible,input:focus-visible,button:focus-visible{outline:2px solid var(--bronce);outline-offset:2px}
+.btn{font-family:var(--f-text);font-size:14px;background:var(--bosque);color:var(--papel);border:0;border-radius:var(--r);padding:7px 12px;cursor:pointer}
+.btn.sec{background:transparent;color:var(--bosque);border:1px solid var(--bosque)}
+.scroll{overflow-x:auto}
+svg text{font-family:var(--f-mono)}
+/* flujograma */
+.flujo{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:0;align-items:center;min-width:900px}
+.caja{background:var(--blanco);border:1px solid var(--linea);border-radius:var(--r);padding:10px 10px;min-height:96px}
+.caja .t{font-family:var(--f-disp);font-weight:600;font-size:15px;line-height:1.15}
+.caja .f{font-family:var(--f-mono);font-size:11px;color:var(--salvia)}
+.caja .v{font-family:var(--f-mono);font-size:20px;font-variant-numeric:tabular-nums;margin-top:4px}
+.caja.res{border-color:var(--bosque);background:var(--bosqueP)}
+.caja.alerta{border-color:var(--rojo)}
+.op{font-family:var(--f-mono);font-size:20px;color:var(--bronce);text-align:center}
+.flujo .col{display:flex;flex-direction:column;gap:10px}
+.lectura{font-size:14.5px;color:var(--tinta2);margin-top:10px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{font-family:var(--f-mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--salvia);background:var(--arena);text-align:left;padding:7px 8px;border-bottom:1px solid var(--linea)}
+td{padding:7px 8px;border-bottom:1px solid var(--linea);vertical-align:top}
+td.n{text-align:right;font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.tip{position:fixed;z-index:30;pointer-events:none;background:var(--blanco);border:1px solid var(--linea);border-left:3px solid var(--bronce);border-radius:var(--r);padding:10px 12px;max-width:330px;font-size:13px;line-height:1.4;color:var(--tinta)}
+.tip .t{font-family:var(--f-disp);font-size:15px;font-weight:600}
+.tip .m{font-family:var(--f-mono);font-size:11.5px;color:var(--salvia)}
+.tip .c{font-family:var(--f-mono);font-size:12px;margin:4px 0}
+ol.agenda{padding-left:0;list-style:none;margin:0}
+ol.agenda li{display:grid;grid-template-columns:110px minmax(0,1fr);gap:12px;padding:8px 0;border-bottom:1px solid var(--linea)}
+ol.agenda .h{font-family:var(--f-mono);font-size:13px;color:var(--tinta2);font-variant-numeric:tabular-nums}
+.preg li{margin-bottom:8px}
+.biblio li{margin-bottom:6px}
+footer{padding-block:28px 40px;color:var(--salvia);font-size:13px}
+@media (max-width:600px){ol.agenda li{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+<style>
+.mapa{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;min-width:860px}
+.mapa .nivel{display:flex;flex-direction:column;gap:8px}
+.mapa .nivel>.eyebrow{margin-bottom:2px}
+.ficha{background:var(--blanco);border:1px solid var(--linea);border-top:2px solid var(--bosque);border-radius:var(--r);padding:8px 10px;cursor:pointer;text-align:left;font:inherit;color:inherit;transition:border-color .2s}
+.ficha:hover,.ficha[aria-pressed="true"]{border-top-color:var(--bronce);background:var(--bosqueP)}
+.ficha .t{font-family:var(--f-disp);font-weight:600;font-size:14.5px;line-height:1.2}
+.ficha .f{font-family:var(--f-mono);font-size:11px;color:var(--salvia)}
+.estado{display:inline-block;font-family:var(--f-mono);font-size:10.5px;padding:1px 7px;border-radius:999px;margin-top:4px}
+.estado.ok{background:var(--bosqueP);color:var(--bosque)}
+.estado.par{background:var(--arena);color:var(--ambar)}
+.estado.no{background:var(--arena);color:var(--rojo)}
+.buscar{font-family:var(--f-text);font-size:14px;background:var(--arena);color:var(--tinta);border:1px solid var(--linea);border-radius:var(--r);padding:6px 9px;min-width:0;width:min(360px,100%)}
+.tbl{overflow-x:auto}
+.pasos{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;counter-reset:p}
+.paso{background:var(--blanco);border:1px solid var(--linea);border-radius:var(--r);padding:10px 12px;position:relative}
+.paso .n{font-family:var(--f-mono);font-size:11px;color:var(--bronce)}
+.paso .t{font-family:var(--f-disp);font-weight:600;font-size:15px}
+</style>
+<style>
+.despl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px;align-items:stretch;min-width:900px}
+.despl .col{display:flex;flex-direction:column;gap:10px}
+.despl .ttl{font-family:var(--f-mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--salvia);text-align:center}
+.nodo{background:var(--blanco);border:1px solid var(--linea);border-radius:var(--r);padding:9px 10px;cursor:pointer;text-align:left;font:inherit;color:inherit;transition:border-color .2s}
+.nodo:hover,.nodo[aria-pressed="true"]{border-color:var(--bronce);background:var(--bosqueP)}
+.nodo .t{font-family:var(--f-disp);font-weight:600;font-size:14.5px}
+.nodo .d{font-family:var(--f-mono);font-size:11px;color:var(--salvia)}
+.nodo.ro{border-left:3px solid var(--bosque)}
+.nodo.alerta{border-left:3px solid var(--rojo)}
+.sep{position:relative}
+.sep::after{content:"→";position:absolute;right:-18px;font-size:16px;top:50%;color:var(--bronce);font-family:var(--f-mono)}
+</style>
+<header class="cab"><div class="wrap">
+  <div class="marca">JPR Consulting · DESAB · Manual MP-1</div>
+  <h1>Sistemas, accesos y APIs: dónde estamos y qué hace falta esta semana</h1>
+  <p class="sub">Nota técnica para la primera reunión con Patricio. Resume cómo está armada la plataforma, el estado de cada conexión al 7/11, las credenciales que hay que gestionar y el calendario de sistemas de las nueve semanas.</p>
+  <div class="meta"><span>Para Patricio</span><span>Miércoles 11/11 · 16:45 a 17:45</span><span>Lectura: 20 minutos</span><span>Base: plataforma 1.7.0 y diagnóstico del 7/11</span></div>
+</div></header>
+
+<main class="wrap">
+<style>.objg .og{background:var(--head);color:var(--headTxt);padding:16px 18px;border-radius:var(--r);margin-bottom:14px}.objg .og .k{font-family:var(--f-mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--bronceL)}.objg .og p{margin:6px 0 0;font-family:var(--f-disp);font-size:19px;line-height:1.3}.objg .g2{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:760px){.objg .g2{grid-template-columns:1fr}}.objg .cj{border:1px solid var(--linea);background:var(--blanco);padding:14px 16px;border-radius:var(--r)}.objg .cj h3{margin:0 0 6px;font-family:var(--f-disp);font-size:17px;color:var(--bosque)}.objg .chip{display:inline-block;font-family:var(--f-mono);font-size:11px;padding:2px 8px;border:1px solid var(--bronce);color:var(--broncD);border-radius:99px;margin:6px 6px 0 0}.objg table.vf{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:8px}.objg table.vf th{font-family:var(--f-mono);font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--salvia);text-align:left;border-bottom:1px solid var(--linea);padding:6px}.objg table.vf td{border-bottom:1px solid var(--linea);padding:7px 6px;vertical-align:top}.objg table.vf td.fill{min-width:70px;background:var(--arena)}.objg .tw{overflow-x:auto}.objg .regla{font-size:13.5px;color:var(--tinta2);margin-top:8px}</style><section class="bloque objg" id="objetivos">
+<div class="og"><div class="k">Objetivo general del plan</div><p>Que DESAB sea rentable —ganar más que lo que cuesta su capital—, optimizando la liquidez y la solvencia, con un gobierno corporativo que administre eficientemente el riesgo, para que el valor creado sea sustentable y de largo plazo.</p></div>
+<div class="g2"><div class="cj"><h3>Tu objetivo, Patricio: Que la información llegue completa, segura y a tiempo</h3><p>Clave de la plataforma en Clarion el 11/11; Interbanking y ARCA en producción; plataforma en el servidor de DESAB el 6/1 con respaldo y monitoreo.</p><span class="chip">Gobierno</span><span class="chip">Riesgo</span></div>
+<div class="cj"><h3>A dónde apunta esta lectura</h3><p>La seguridad y la continuidad de los datos son parte del gobierno del riesgo; sin la clave de Clarion no hay caja ni contraste semanal.</p><p class="regla">Idea fuerza: DESAB no es un negocio de volumen, es un negocio de diferencial y de días. Gana cuando vende por encima de lo que le cuesta reponer y cuando cobra antes de lo que paga.</p></div></div>
+<div class="cj" style="margin-top:14px"><h3>Lo que tenés que verificar por tu cuenta antes de la reunión</h3><p>Ninguna cifra se da por buena porque la calculó la plataforma. Recalculala por otro camino (otra fuente, otro método, una muestra a mano o la fórmula en tu planilla), anotá el valor y si corrobora o no. Si no corrobora y nada lo explica, la cifra no se presenta.</p>
+<div class="tw"><table class="vf"><thead><tr><th>Código</th><th>Cifra</th><th>Método independiente</th><th>Tolerancia</th><th>Valor obtenido</th><th>¿Corrobora?</th><th>Firma y fecha</th></tr></thead><tbody><tr><td><b>V-P1</b></td><td>Foto de Clarion completa</td><td>Conteo de filas de octubre 2026 (cuenta corriente, comprobantes, asientos) en Clarion contra la plataforma</td><td>Exacto</td><td class='fill'></td><td class='fill'></td><td class='fill'></td></tr><tr><td><b>V-P2</b></td><td>Usuario de la plataforma de solo lectura</td><td>SHOW GRANTS del usuario en MySQL</td><td>Solo SELECT</td><td class='fill'></td><td class='fill'></td><td class='fill'></td></tr><tr><td><b>V-P3</b></td><td>Respaldo de la plataforma</td><td>Restaurar un respaldo en otra carpeta y abrirla</td><td>Funciona</td><td class='fill'></td><td class='fill'></td><td class='fill'></td></tr><tr><td><b>V-P4</b></td><td>Salidas a Internet</td><td>Dominios permitidos contra los que usa cada conector</td><td>Coinciden</td><td class='fill'></td><td class='fill'></td><td class='fill'></td></tr></tbody></table></div></div>
+</section>
+<section class="bloque">
+  <div class="eyebrow b">Lo urgente</div>
+  <h2>La conexión de lectura a Clarion anda; la de la plataforma, no</h2>
+  <div class="tbl panel"><table>
+    <tr><th>Conexión</th><th>Estado al 7/11</th><th>Detalle</th><th>Qué hace falta</th></tr>
+    <tr><td>Claude a Clarion (conector de sólo lectura)</td><td><span class="estado ok">funciona</span></td><td class="mono" style="font-size:12px">mysql.desab.noc · MySQL 8.0.43 · sólo SELECT · réplica sin atraso</td><td>Nada.</td></tr>
+    <tr><td>Plataforma a Clarion («Actualizar»)</td><td><span class="estado no">rechazada</span></td><td class="mono" style="font-size:12px">«Access denied» para el usuario de la base de la plataforma, con la VPN conectada</td><td>Revisar la credencial que tiene configurada la plataforma. Sin esto no hay foto nueva de caja ni contraste contra lo real.</td></tr>
+    <tr><td>BCRA</td><td><span class="estado ok">funciona</span></td><td class="mono" style="font-size:12px">api.bcra.gob.ar, sin clave</td><td>Permitir la salida a ese dominio desde el servidor.</td></tr>
+    <tr><td>A3 Mercados</td><td><span class="estado ok">funciona</span></td><td class="mono" style="font-size:12px">ajustes diarios después de las 17:30</td><td>Ídem.</td></tr>
+    <tr><td>Interbanking</td><td><span class="estado par">listo, sin credenciales</span></td><td class="mono" style="font-size:12px">lectura cada 30 min en horario bancario</td><td>Usuario de servicio con permiso sólo de consulta.</td></tr>
+    <tr><td>ARCA (servicios web)</td><td><span class="estado no">pendiente</span></td><td class="mono" style="font-size:12px">padrón, constancia, comprobantes</td><td>Certificado digital y delegación de servicios, con Antonella.</td></tr>
+  </table></div>
+</section>
+
+<section class="bloque">
+  <div class="eyebrow">Despliegue interactivo</div>
+  <h2>De la PC de desarrollo al servidor de DESAB</h2>
+  <p class="lect">Hoy la plataforma corre en la PC de JPR, sin ingreso, sólo para desarrollo. El destino es el servidor de DESAB con Docker, HTTPS y perfiles por gerencia. Tocá cada caja.</p>
+  <div class="scroll panel"><div class="despl" id="despl"></div></div>
+  <div class="nota" id="det">Tocá una caja del diagrama.</div>
+</section>
+
+<section class="bloque">
+  <div class="eyebrow">Integraciones</div>
+  <h2>Qué pide cada API a sistemas</h2>
+  <div class="tbl panel"><table id="t-api"></table></div>
+</section>
+
+<section class="bloque">
+  <div class="eyebrow">Seguridad</div>
+  <h2>Cinco reglas para el servidor</h2>
+  <div class="pasos">
+    <div class="paso"><div class="n">1</div><div class="t">Mínimo privilegio</div><div>El usuario de la base sólo puede leer. Lo mismo para Interbanking y cada servicio.</div></div>
+    <div class="paso"><div class="n">2</div><div class="t">Secretos fuera del código</div><div>Claves y certificados en el servidor, en un archivo o almacén que no viaja con las versiones.</div></div>
+    <div class="paso"><div class="n">3</div><div class="t">HTTPS siempre</div><div>Caddy con autoridad interna o con el certificado de la empresa; HSTS y cabeceras seguras ya configuradas.</div></div>
+    <div class="paso"><div class="n">4</div><div class="t">Perfiles por gerencia</div><div>Cada usuario ve sólo su módulo; el servidor rechaza el resto. Los vendedores, sólo el cotizador.</div></div>
+    <div class="paso"><div class="n">5</div><div class="t">Respaldo y salud</div><div>Respaldo del volumen de trabajo (respaldo.sh), con frecuencia a definir, y chequeo de salud cada 60 segundos.</div></div>
+  </div>
+</section>
+
+<section class="bloque">
+  <div class="eyebrow">Calendario</div>
+  <h2>Lo de sistemas, semana por semana</h2>
+  <div class="tbl panel"><table>
+    <tr><th>Fechas</th><th>Tarea</th><th>Con quién</th></tr>
+    <tr><td class="mono">9 a 11/11</td><td>Credencial de la plataforma en Clarion</td><td>Patricio</td></tr>
+    <tr><td class="mono">11 a 20/11</td><td>Certificado y delegación de servicios de ARCA</td><td>Patricio y Antonella</td></tr>
+    <tr><td class="mono">16/11 a 4/12</td><td>Interbanking en producción</td><td>Patricio</td></tr>
+    <tr><td class="mono">24 a 27/11</td><td>Decisión: ruta segura para cargar asientos en Clarion (25/11)</td><td>Patricio y JPR</td></tr>
+    <tr><td class="mono">30/11 a 11/12</td><td>Red, HTTPS, respaldos y monitoreo</td><td>Patricio</td></tr>
+    <tr><td class="mono">30/11 a 18/12</td><td>Claves de SMN, satélite y Google Maps</td><td>Patricio y Ramiro</td></tr>
+    <tr><td class="mono">14 a 23/12</td><td>Seguridad: perfiles, doble factor y auditoría</td><td>Patricio</td></tr>
+    <tr><td class="mono">28/12 a 6/1</td><td>Pasaje al servidor de DESAB</td><td>Patricio y JPR</td></tr>
+    <tr><td class="mono">4 a 8/1</td><td>Manual de soporte y tablero de salud de integraciones</td><td>Patricio</td></tr>
+  </table></div>
+</section>
+
+<section class="bloque">
+  <div class="eyebrow">Para la reunión</div>
+  <h2>Temario del miércoles 11/11</h2>
+  <ol class="agenda">
+    <li><span class="h">16:45 · 15 min</span><span>La credencial de la plataforma en Clarion: probar juntos con la VPN.</span></li>
+    <li><span class="h">17:00 · 15 min</span><span>Despliegue: servidor, Docker, HTTPS, nombre interno y respaldo.</span></li>
+    <li><span class="h">17:15 · 20 min</span><span>Credenciales a gestionar: ARCA, Interbanking, Google Maps; quién las pide y dónde se guardan.</span></li>
+    <li><span class="h">17:35 · 10 min</span><span>Acuerdos y lo del MP-2 (certificado de ARCA e Interbanking).</span></li>
+  </ol>
+  <h3>Para traer pensado</h3>
+  <ol class="preg lect">
+    <li>¿Qué servidor se usa para la plataforma, con qué recursos, y quién más lo administra?</li>
+    <li>¿Qué política de salida a internet tiene ese servidor? ¿Hay que pedir permisos por dominio?</li>
+    <li>¿Cómo se respaldan hoy los servidores de DESAB y cada cuánto se prueba restaurar?</li>
+  </ol>
+</section>
+</main>
+<footer class="wrap">Estado de conexiones según el diagnóstico del 7/11/2026. Configuración de despliegue según Dockerfile, Caddyfile y LEEME_INSTALACION.md de la plataforma.</footer>
+<script>
+const $ = s => document.querySelector(s);
+const NODOS = [
+ ["Desarrollo", [["PC de JPR", "iniciar.bat · sin ingreso", "Modo desarrollo: sin usuario y con la VPN. Nunca se publica con un enlace.", ""], ["Versión", "publicar_version.ps1", "Cada versión se publica como imagen en GitHub y como zip, con su número.", ""]]],
+ ["Servidor DESAB", [["desab-gestion", "Docker · Python 3.12 · puerto 8790", "La plataforma en un contenedor con usuario sin privilegios y volumen /trabajo para los datos.", ""], ["Caddy (HTTPS)", "reverse proxy · TLS", "Certificado interno o de la empresa; HSTS, nosniff y SAMEORIGIN.", ""], ["Respaldo", "respaldo.sh · volumen /trabajo", "Respaldo de los SQLite de cada módulo y la configuración.", ""]]],
+ ["Datos", [["Clarion (réplica)", "mysql.desab.noc · sólo lectura", "La única fuente contable. La plataforma lee; nunca escribe. Hoy la credencial de la plataforma está rechazada.", "alerta"], ["SQLite por módulo", "tesorería, impuestos, granos…", "Fotos del día, reglas, estimaciones, propuestas y bitácora.", "ro"]]],
+ ["Externos", [["BCRA y A3", "conectados", "Tipo de cambio, tasas, Central de Deudores; futuros y opciones.", "ro"], ["Interbanking", "falta credencial", "Saldos y movimientos para la conciliación bancaria.", ""], ["ARCA y provincias", "falta certificado", "Padrón, comprobantes, retenciones, padrones de IIBB.", ""], ["SMN, Maps, Nosis", "claves a gestionar", "Clima, zonas de influencia y riesgo de clientes.", ""]]]
+];
+$("#despl").innerHTML = NODOS.map(([t, ns], i) => `<div class="col ${i < 3 ? "sep" : ""}"><div class="ttl">${t}</div>${ns.map((n, j) => `<button class="nodo ${n[3]}" type="button" aria-pressed="false" data-i="${i}" data-j="${j}"><div class="t">${n[0]}</div><div class="d">${n[1]}</div></button>`).join("")}</div>`).join("");
+document.querySelectorAll(".nodo").forEach(b => b.onclick = () => { document.querySelectorAll(".nodo").forEach(x => x.setAttribute("aria-pressed", "false")); b.setAttribute("aria-pressed", "true"); const n = NODOS[+b.dataset.i][1][+b.dataset.j]; $("#det").innerHTML = `<h3 style="margin-top:0">${n[0]}</h3><div class="mono">${n[1]}</div><p style="margin:6px 0 0">${n[2]}</p>`; });
+const API = [["Clarion", "Fuente de todo", "Credencial correcta en la plataforma; VPN o red interna", "1"], ["ARCA", "IVA, padrón, comprobantes", "Certificado digital y delegación de servicios", "2 a 4"], ["Mis Retenciones y padrones de IIBB", "Retenciones y alícuotas", "Clave fiscal delegada; salida a los dominios de cada fisco", "3 a 5"], ["Interbanking", "Bancos y conciliación", "Usuario de servicio sólo de consulta", "2 a 4"], ["BCRA", "Tasas, tipo de cambio, deudores", "Salida a api.bcra.gob.ar", "conectada"], ["INDEC y FACPCE", "Índices de inflación", "Salida a los dominios oficiales", "2 a 3"], ["A3 Mercados", "Futuros y opciones", "Salida al dominio de A3", "conectada"], ["Nosis", "Riesgo de clientes", "Usuario de la API ya contratada", "4 a 5"], ["SMN", "Clima por zona", "Salida al dominio del SMN", "4 a 6"], ["Google Maps", "Zonas de influencia", "Clave de API con límite de uso y facturación", "3 a 5"], ["Proveedores", "Cuentas corrientes y precios", "Usuarios en portales o APIs de cada proveedor", "4 a 8"]];
+$("#t-api").innerHTML = `<tr><th>API</th><th>Para qué</th><th>Qué hace falta de sistemas</th><th>Semanas</th></tr>` + API.map(a => `<tr><td>${a[0]}</td><td>${a[1]}</td><td>${a[2]}</td><td class="mono">${a[3]}</td></tr>`).join("");
+</script>
+
+</body></html>

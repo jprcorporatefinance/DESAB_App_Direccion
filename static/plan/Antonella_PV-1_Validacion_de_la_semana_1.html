@@ -1,0 +1,255 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Validación semana 1 DESAB</title><style>:root{box-sizing:border-box}body{margin:0;padding:0}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<script>
+/* Versión para abrir desde la computadora: sin la base compartida de la página publicada, las decisiones se guardan
+   en este navegador (localStorage). Para compartirlas con el equipo, usá la versión publicada o copiá el acta. */
+(function(){ if (window.claude) return; const K = "pv1-desab-local";
+  const leer = () => { try { return JSON.parse(localStorage.getItem(K) || "{}"); } catch (e) { return {}; } };
+  const oyentes = [];
+  const snap = () => { const d = leer(); const docs = Object.keys(d).map(id => ({ id, data: () => d[id] })); return { docs, empty: !docs.length, metadata: { fromCache: false } }; };
+  const db = { collection: () => ({ doc: id => ({ set: async v => { const d = leer(); d[id] = v; try { localStorage.setItem(K, JSON.stringify(d)); } catch (e) {} oyentes.forEach(f => f(snap())); } }),
+                                   onSnapshot: (ok) => { oyentes.push(ok); setTimeout(() => ok(snap()), 0); return () => {}; } }) };
+  window.claude = { use: async n => n === "db" ? db : null };
+})();
+</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: manual de lectura previa JPR; columna de lectura de 65 caracteres con módulos interactivos a todo el ancho (1240 px) */
+:root{
+  --bosqueD:#0D3229;--bosque:#14463A;--bosqueM:#1F6A54;--bosqueL:#4E9B81;--bosqueP:#D9E5DE;
+  --papel:#FBF9F4;--arena:#F1ECE1;--blanco:#FFFFFF;--linea:#E0D9C9;
+  --tinta:#14201B;--tinta2:#3C4741;--salvia:#6E7A73;--salvia2:#97A19A;
+  --broncD:#7C5729;--bronce:#9A6E3A;--bronceL:#C79A5E;--rojo:#A63A2B;--ambar:#B07C2A;
+  --head:#14463A;--headTxt:#FBF9F4;--headSub:#D9E5DE;--input:#1F4E9A;
+  --f-disp:"Newsreader",Georgia,serif;--f-text:"Source Serif 4",Georgia,serif;--f-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;--r:3px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--papel:#0D3229;--arena:#0F2E26;--blanco:#12372D;--linea:#24564A;--tinta:#F1ECE1;--tinta2:#D9E5DE;--salvia:#97A19A;--salvia2:#7d8a83;--bosque:#4E9B81;--bosqueM:#3f8a72;--bosqueL:#2f6f5c;--bosqueP:#1B4B3E;--bosqueD:#9fcdbb;--bronce:#C79A5E;--broncD:#C79A5E;--rojo:#D4675A;--ambar:#D9A552;--head:#0F2E26;--headTxt:#F1ECE1;--input:#9CC4F0;color-scheme:dark}}
+:root[data-theme="dark"]{--papel:#0D3229;--arena:#0F2E26;--blanco:#12372D;--linea:#24564A;--tinta:#F1ECE1;--tinta2:#D9E5DE;--salvia:#97A19A;--salvia2:#7d8a83;--bosque:#4E9B81;--bosqueM:#3f8a72;--bosqueL:#2f6f5c;--bosqueP:#1B4B3E;--bosqueD:#9fcdbb;--bronce:#C79A5E;--broncD:#C79A5E;--rojo:#D4675A;--ambar:#D9A552;--head:#0F2E26;--headTxt:#F1ECE1;--input:#9CC4F0;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--papel);color:var(--tinta);font-family:var(--f-text);font-size:15.5px;line-height:1.55}
+.wrap{max-width:1240px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.lect{max-width:68ch}
+header.cab{background:var(--head);color:var(--headTxt)}
+header.cab .wrap{padding-block:30px 26px}
+.marca{font-family:var(--f-mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--bronceL)}
+h1{font-family:var(--f-disp);font-weight:500;font-size:clamp(26px,3.6vw,34px);line-height:1.1;margin:8px 0;text-wrap:balance}
+.sub{color:var(--headSub);max-width:72ch;margin:0}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.meta span{font-family:var(--f-mono);font-size:11.5px;border:1px solid rgba(217,229,222,.4);border-radius:999px;padding:2px 10px;color:var(--headSub)}
+.eyebrow{font-family:var(--f-mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--salvia)}
+.eyebrow.b{color:var(--bronce)}
+h2{font-family:var(--f-disp);font-weight:500;font-size:24px;line-height:1.15;margin:4px 0 10px;text-wrap:balance}
+h3{font-family:var(--f-disp);font-weight:600;font-size:17px;margin:18px 0 6px}
+section.bloque{padding-block:34px 6px;border-top:1px solid var(--linea)}
+section.bloque:first-of-type{border-top:0}
+p{margin:0 0 12px}
+.formula{font-family:var(--f-mono);font-size:14px;background:var(--arena);border:1px solid var(--linea);border-radius:var(--r);padding:10px 14px;margin:10px 0 14px;overflow-x:auto;white-space:nowrap;font-variant-numeric:tabular-nums}
+.formula b{color:var(--bosque);font-weight:500}
+.nota{background:var(--arena);border-left:3px solid var(--bronce);border-radius:var(--r);padding:12px 14px;margin:14px 0}
+.nota.roja{border-left-color:var(--rojo)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;align-items:start}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:12px 0}
+.kpi{background:var(--blanco);border:1px solid var(--linea);border-top:2px solid var(--bosque);border-radius:var(--r);padding:12px 14px;transition:border-color .2s}
+.kpi:hover{border-top-color:var(--bronce)}
+.kpi .e{font-family:var(--f-mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--salvia)}
+.kpi b{display:block;font-family:var(--f-mono);font-size:24px;font-weight:500;font-variant-numeric:tabular-nums}
+.kpi b.neg{color:var(--rojo)} .kpi b.pos{color:var(--bosqueM)}
+.kpi span{display:block;font-size:12.5px;color:var(--salvia);line-height:1.35}
+.panel{background:var(--blanco);border:1px solid var(--linea);border-radius:4px;padding:16px;min-width:0}
+.ctrls{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:end;margin-bottom:12px}
+.ctrls label{font-family:var(--f-mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--salvia);display:flex;flex-direction:column;gap:4px}
+select,input[type=number]{font-family:var(--f-mono);font-size:13.5px;background:var(--arena);color:var(--input);border:1px solid var(--linea);border-radius:var(--r);padding:5px 8px;max-width:100%}
+input[type=range]{width:100%;accent-color:var(--bosque)}
+select:focus-visible,input:focus-visible,button:focus-visible{outline:2px solid var(--bronce);outline-offset:2px}
+.btn{font-family:var(--f-text);font-size:14px;background:var(--bosque);color:var(--papel);border:0;border-radius:var(--r);padding:7px 12px;cursor:pointer}
+.btn.sec{background:transparent;color:var(--bosque);border:1px solid var(--bosque)}
+.scroll{overflow-x:auto}
+svg text{font-family:var(--f-mono)}
+/* flujograma */
+.flujo{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:0;align-items:center;min-width:900px}
+.caja{background:var(--blanco);border:1px solid var(--linea);border-radius:var(--r);padding:10px 10px;min-height:96px}
+.caja .t{font-family:var(--f-disp);font-weight:600;font-size:15px;line-height:1.15}
+.caja .f{font-family:var(--f-mono);font-size:11px;color:var(--salvia)}
+.caja .v{font-family:var(--f-mono);font-size:20px;font-variant-numeric:tabular-nums;margin-top:4px}
+.caja.res{border-color:var(--bosque);background:var(--bosqueP)}
+.caja.alerta{border-color:var(--rojo)}
+.op{font-family:var(--f-mono);font-size:20px;color:var(--bronce);text-align:center}
+.flujo .col{display:flex;flex-direction:column;gap:10px}
+.lectura{font-size:14.5px;color:var(--tinta2);margin-top:10px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{font-family:var(--f-mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--salvia);background:var(--arena);text-align:left;padding:7px 8px;border-bottom:1px solid var(--linea)}
+td{padding:7px 8px;border-bottom:1px solid var(--linea);vertical-align:top}
+td.n{text-align:right;font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.tip{position:fixed;z-index:30;pointer-events:none;background:var(--blanco);border:1px solid var(--linea);border-left:3px solid var(--bronce);border-radius:var(--r);padding:10px 12px;max-width:330px;font-size:13px;line-height:1.4;color:var(--tinta)}
+.tip .t{font-family:var(--f-disp);font-size:15px;font-weight:600}
+.tip .m{font-family:var(--f-mono);font-size:11.5px;color:var(--salvia)}
+.tip .c{font-family:var(--f-mono);font-size:12px;margin:4px 0}
+ol.agenda{padding-left:0;list-style:none;margin:0}
+ol.agenda li{display:grid;grid-template-columns:110px minmax(0,1fr);gap:12px;padding:8px 0;border-bottom:1px solid var(--linea)}
+ol.agenda .h{font-family:var(--f-mono);font-size:13px;color:var(--tinta2);font-variant-numeric:tabular-nums}
+.preg li{margin-bottom:8px}
+.biblio li{margin-bottom:6px}
+footer{padding-block:28px 40px;color:var(--salvia);font-size:13px}
+@media (max-width:600px){ol.agenda li{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+<style>
+.mapa{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;min-width:860px}
+.mapa .nivel{display:flex;flex-direction:column;gap:8px}
+.mapa .nivel>.eyebrow{margin-bottom:2px}
+.ficha{background:var(--blanco);border:1px solid var(--linea);border-top:2px solid var(--bosque);border-radius:var(--r);padding:8px 10px;cursor:pointer;text-align:left;font:inherit;color:inherit;transition:border-color .2s}
+.ficha:hover,.ficha[aria-pressed="true"]{border-top-color:var(--bronce);background:var(--bosqueP)}
+.ficha .t{font-family:var(--f-disp);font-weight:600;font-size:14.5px;line-height:1.2}
+.ficha .f{font-family:var(--f-mono);font-size:11px;color:var(--salvia)}
+.estado{display:inline-block;font-family:var(--f-mono);font-size:10.5px;padding:1px 7px;border-radius:999px;margin-top:4px}
+.estado.ok{background:var(--bosqueP);color:var(--bosque)}
+.estado.par{background:var(--arena);color:var(--ambar)}
+.estado.no{background:var(--arena);color:var(--rojo)}
+.buscar{font-family:var(--f-text);font-size:14px;background:var(--arena);color:var(--tinta);border:1px solid var(--linea);border-radius:var(--r);padding:6px 9px;min-width:0;width:min(360px,100%)}
+.tbl{overflow-x:auto}
+.pasos{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;counter-reset:p}
+.paso{background:var(--blanco);border:1px solid var(--linea);border-radius:var(--r);padding:10px 12px;position:relative}
+.paso .n{font-family:var(--f-mono);font-size:11px;color:var(--bronce)}
+.paso .t{font-family:var(--f-disp);font-weight:600;font-size:15px}
+</style>
+<style>
+.grupo{margin-top:18px}
+.item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 16px;background:var(--blanco);border:1px solid var(--linea);border-left:3px solid var(--salvia2);border-radius:var(--r);padding:12px 14px;margin-bottom:10px}
+.item.aprobado{border-left-color:var(--bosqueM)} .item.corregir{border-left-color:var(--ambar)}
+.item .t{font-family:var(--f-disp);font-weight:600;font-size:16px;line-height:1.2}
+.item .d{font-size:14px;color:var(--tinta2);margin-top:2px}
+.item .ev{font-family:var(--f-mono);font-size:11.5px;color:var(--salvia);margin-top:4px}
+.ev a{color:var(--bosque)}
+.botones{display:flex;gap:6px;align-items:flex-start;flex-wrap:wrap}
+.botones button{font-family:var(--f-text);font-size:13.5px;border:1px solid var(--linea);background:var(--papel);color:var(--tinta);padding:5px 10px;border-radius:var(--r);cursor:pointer}
+.botones button[aria-pressed="true"].ap{background:var(--bosqueM);border-color:var(--bosqueM);color:#FBF9F4}
+.botones button[aria-pressed="true"].co{background:var(--ambar);border-color:var(--ambar);color:#FBF9F4}
+.botones button[aria-pressed="true"].pe{background:var(--salvia);border-color:var(--salvia);color:#FBF9F4}
+.botones button:disabled{opacity:.5;cursor:not-allowed}
+.nota-in{grid-column:1 / -1;display:flex;gap:8px;align-items:flex-start}
+.nota-in textarea{flex:1;min-width:0;font-family:var(--f-text);font-size:14px;background:var(--arena);color:var(--tinta);border:1px solid var(--linea);border-radius:var(--r);padding:6px 8px;min-height:38px;resize:vertical}
+.quien{grid-column:1 / -1;font-family:var(--f-mono);font-size:11px;color:var(--salvia)}
+.estado-db{font-family:var(--f-mono);font-size:12px;color:var(--salvia)}
+.acta{white-space:pre-wrap;font-family:var(--f-mono);font-size:12.5px;background:var(--arena);border:1px solid var(--linea);border-radius:var(--r);padding:12px 14px;max-height:340px;overflow:auto}
+.barra-prog{height:10px;background:var(--arena);border-radius:999px;overflow:hidden;display:flex;margin:8px 0}
+.barra-prog span{display:block;height:100%}
+</style>
+<header class="cab"><div class="wrap">
+  <div class="marca">JPR Consulting · DESAB · Paquete de validación PV-1</div>
+  <h1>Validación de la semana 1: qué se aprueba y qué se corrige</h1>
+  <p class="sub">Todo lo que se construyó y se acordó en la primera semana del Frente 1, para aprobar en la reunión del viernes. Lo que marques acá queda guardado y lo ve el equipo; al final se arma el acta.</p>
+  <div class="meta"><span>Para Antonella</span><span>Viernes 13/11 · 15:00 a 16:30</span><span>Con Ramiro y Patricio en los puntos de sistemas</span></div>
+</div></header>
+
+<main class="wrap">
+<style>.objg .og{background:var(--head);color:var(--headTxt);padding:16px 18px;border-radius:var(--r);margin-bottom:14px}.objg .og .k{font-family:var(--f-mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--bronceL)}.objg .og p{margin:6px 0 0;font-family:var(--f-disp);font-size:19px;line-height:1.3}.objg .g2{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:760px){.objg .g2{grid-template-columns:1fr}}.objg .cj{border:1px solid var(--linea);background:var(--blanco);padding:14px 16px;border-radius:var(--r)}.objg .cj h3{margin:0 0 6px;font-family:var(--f-disp);font-size:17px;color:var(--bosque)}.objg .chip{display:inline-block;font-family:var(--f-mono);font-size:11px;padding:2px 8px;border:1px solid var(--bronce);color:var(--broncD);border-radius:99px;margin:6px 6px 0 0}.objg table.vf{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:8px}.objg table.vf th{font-family:var(--f-mono);font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--salvia);text-align:left;border-bottom:1px solid var(--linea);padding:6px}.objg table.vf td{border-bottom:1px solid var(--linea);padding:7px 6px;vertical-align:top}.objg table.vf td.fill{min-width:70px;background:var(--arena)}.objg .tw{overflow-x:auto}.objg .regla{font-size:13.5px;color:var(--tinta2);margin-top:8px}</style><section class="bloque objg" id="objetivos">
+<div class="og"><div class="k">Objetivo general del plan</div><p>Que DESAB sea rentable —ganar más que lo que cuesta su capital—, optimizando la liquidez y la solvencia, con un gobierno corporativo que administre eficientemente el riesgo, para que el valor creado sea sustentable y de largo plazo.</p></div>
+<div class="g2"><div class="cj"><h3>Tu objetivo, Antonella: Que los números sean verdaderos y lleguen a tiempo</h3><p>Cierre de noviembre en producción el 23/12; IVA e IIBB de noviembre liquidados con la app y conciliados al peso; bonificaciones de proveedores devengadas contra liquidadas todos los meses.</p><span class="chip">Gobierno</span><span class="chip">Rentabilidad</span><span class="chip">Liquidez</span></div>
+<div class="cj"><h3>A dónde apunta esta lectura</h3><p>La validación de los viernes es el control de cuatro ojos del frente 1: nada pasa a producción ni se presenta a Andrés sin una verificación independiente.</p><p class="regla">Idea fuerza: DESAB no es un negocio de volumen, es un negocio de diferencial y de días. Gana cuando vende por encima de lo que le cuesta reponer y cuando cobra antes de lo que paga.</p></div></div>
+<div class="cj" style="margin-top:14px"><h3>Lo que tenés que verificar por tu cuenta antes de la reunión</h3><p>Ninguna cifra se da por buena porque la calculó la plataforma. Recalculala por otro camino (otra fuente, otro método, una muestra a mano o la fórmula en tu planilla), anotá el valor y si corrobora o no. Si no corrobora y nada lo explica, la cifra no se presenta.</p>
+<div class="tw"><table class="vf"><thead><tr><th>Código</th><th>Cifra</th><th>Método independiente</th><th>Tolerancia</th><th>Valor obtenido</th><th>¿Corrobora?</th><th>Firma y fecha</th></tr></thead><tbody><tr><td><b>V-A1</b></td><td>IIBB de septiembre 2026 por jurisdicción</td><td>Contra la DDJJ presentada en SIFERE</td><td>Al peso</td><td class='fill'></td><td class='fill'></td><td class='fill'></td></tr><tr><td><b>V-A3</b></td><td>Bonificaciones EJ2026: 3,97 M USD (NCC 4,85; provisión 30/06 0,49)</td><td>Mayor de la cuenta 4.1.06.01 jul-25 a jun-26, sin «costo propio», cierre ni ajuste por inflación, en USD al TC de cada asiento</td><td>±2%</td><td class='fill'></td><td class='fill'></td><td class='fill'></td></tr><tr><td><b>V-R1</b></td><td>33 liquidaciones de IIBB reproducidas al peso</td><td>Correr la prueba de calibración desde cero en tu máquina</td><td>Al peso</td><td class='fill'></td><td class='fill'></td><td class='fill'></td></tr><tr><td><b>V-R2</b></td><td>WACC 17,15% y EVA −5,63</td><td>Prueba unitaria: ku − 35% × kd × D/K desde los insumos guardados</td><td>±0,0001</td><td class='fill'></td><td class='fill'></td><td class='fill'></td></tr><tr><td><b>V-P1</b></td><td>Foto de Clarion completa</td><td>Conteo de filas de octubre 2026 (cuenta corriente, comprobantes, asientos) en Clarion contra la plataforma</td><td>Exacto</td><td class='fill'></td><td class='fill'></td><td class='fill'></td></tr><tr><td><b>V-P2</b></td><td>Usuario de la plataforma de solo lectura</td><td>SHOW GRANTS del usuario en MySQL</td><td>Solo SELECT</td><td class='fill'></td><td class='fill'></td><td class='fill'></td></tr></tbody></table></div></div>
+</section>
+<section class="bloque">
+  <div class="eyebrow b">Estado</div>
+  <h2 id="resumen">Cargando las decisiones guardadas…</h2>
+  <div class="barra-prog" id="prog" aria-hidden="true"></div>
+  <div class="estado-db" id="estado-db"></div>
+  <p class="lect">Para cada punto: <b>Aprobar</b> si está bien como está, <b>Corregir</b> si hay que cambiar algo (escribí qué en la nota) o dejarlo <b>Pendiente</b> para la semana que viene. Cada cambio se guarda con quién lo hizo y cuándo.</p>
+</section>
+<section class="bloque" id="lista"></section>
+<section class="bloque">
+  <div class="eyebrow">Acta</div>
+  <h2>Acta de la validación</h2>
+  <p class="lect">Se arma sola con lo marcado. Copiala para el documento del plan o para el mail a Andrés.</p>
+  <div class="acta" id="acta"></div>
+  <p><button class="btn" type="button" id="copiar">Copiar el acta</button> <span class="estado-db" id="copiado"></span></p>
+</section>
+<section class="bloque">
+  <div class="eyebrow">Para la reunión</div>
+  <h2>Temario del viernes 13/11</h2>
+  <ol class="agenda">
+    <li><span class="h">15:00 · 30 min</span><span>Impuestos: mapa, responsables, IIBB de septiembre y orden de automatización.</span></li>
+    <li><span class="h">15:30 · 30 min</span><span>Contable: los once procesos y los tres asientos propuestos de septiembre.</span></li>
+    <li><span class="h">16:00 · 20 min</span><span>Sistemas y apps: arquitectura, prioridades, clave de Clarion y ARCA.</span></li>
+    <li><span class="h">16:20 · 10 min</span><span>Acta y lo que se valida el viernes 20/11 (IVA de octubre en paralelo).</span></li>
+  </ol>
+</section>
+</main>
+<footer class="wrap">Las decisiones se guardan en la base de esta página y las ve cualquiera con acceso a ella. Sin conexión o sin permiso de escritura la página se puede leer, pero no guarda.</footer>
+<script>
+const $ = s => document.querySelector(s);
+const GRUPOS = [
+ ["Impuestos · reunión del lunes 9/11", "MI-1", "https://claude.ai/artifact/TBmaDB3x86T1AEf3ykkSWS", [
+  ["i1", "Mapa de obligaciones completo", "Las fichas del mapa por nivel (nación, provincias, municipios y otros organismos) cubren todo lo que DESAB presenta o paga."],
+  ["i2", "Responsable de cada tarea de la agenda", "Las 40 tareas de la planilla de Errepar tienen quién las hace hoy."],
+  ["i3", "IIBB de septiembre reproducido", "La plataforma da lo mismo que la liquidación presentada en las cinco jurisdicciones: a pagar 52,8 M ARS en Santa Fe y 56,8 M ARS de saldo a favor."],
+  ["i4", "Orden de automatización", "IVA (semana 2), IIBB y SIFERE (3), retenciones (4), Ganancias (5), tasas y calendario (6)."],
+  ["i5", "Pedido de certificado y delegación de ARCA", "Iniciado con Patricio, con la clave fiscal de DESAB."]]],
+ ["Contable · reunión del miércoles 11/11", "MC-1", "https://claude.ai/artifact/HxxvvMkFJd4zgT71DvuVgs", [
+  ["c1", "Los once procesos del cierre están completos", "Ningún proceso del cierre mensual falta en el mapa."],
+  ["c2", "Responsable y tiempo de cada proceso", "Quién lo hace hoy y cuántas horas lleva por mes."],
+  ["c3", "Asiento propuesto de IIBB 09/2026", "37 renglones, comparado con lo cargado en Clarion."],
+  ["c4", "Asiento propuesto de tasas 09/2026", "32 renglones por municipio y sucursal."],
+  ["c5", "Asiento propuesto de IVA 09/2026", "4 renglones, débito y crédito del período."],
+  ["c6", "Datos para sueldos, SAC y vacaciones", "Fuente identificada para devengarlos y revertirlos la semana que viene."]]],
+ ["Sistemas y apps · Ramiro y Patricio", "MR-1 y MP-1", "https://claude.ai/artifact/CEAaPYNjsPksMEbYgbggSs", [
+  ["s1", "Arquitectura en ocho capas y principios", "Toda app del Frente 1 sigue el recorrido de fuentes a salida, con cuatro ojos."],
+  ["s2", "Lista priorizada de las nueve semanas", "Orden y criterio de terminado de cada pieza."],
+  ["s3", "Clave de la plataforma en Clarion", "La plataforma vuelve a leer la base: «Actualizar» de Tesorería sin error."]]]
+];
+const ITEMS = GRUPOS.flatMap(g => g[3].map(i => ({ id: i[0], t: i[1], g: g[0] })));
+const EST = { aprobado: "Aprobado", corregir: "Corregir", pendiente: "Pendiente" };
+let estado = {}, db = null, user = null, yo = null, puedeEscribir = true, nombres = {};
+const fh = iso => { try { const d = new Date(iso); return d.toLocaleDateString("es-AR", { day: "numeric", month: "numeric" }) + " " + d.toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit" }); } catch (e) { return ""; } };
+
+function pintar() {
+  $("#lista").innerHTML = GRUPOS.map(([tit, cod, url, its]) => `<div class="grupo"><div class="eyebrow">${tit}</div><h2>${tit.split(" · ")[0]}</h2><div class="ev" style="font-family:var(--f-mono);font-size:12px;margin-bottom:10px">Lectura previa: <a href="${url}" target="_blank" rel="noopener">${cod}</a></div>` + its.map(([id, t, d]) => {
+    const e = estado[id] || {}, s = e.estado || "pendiente";
+    const quien = e.por ? (nombres[e.por] || "alguien del equipo") : "";
+    return `<div class="item ${s}" id="it-${id}"><div><div class="t">${t}</div><div class="d">${d}</div></div><div class="botones" role="group" aria-label="Estado de ${t}">${Object.entries(EST).map(([k, n]) => `<button type="button" class="${k.slice(0, 2)}" data-id="${id}" data-e="${k}" aria-pressed="${s === k}" ${puedeEscribir ? "" : "disabled"}>${n}</button>`).join("")}</div><div class="nota-in"><textarea id="n-${id}" data-id="${id}" placeholder="Nota: qué se corrige o qué falta" ${puedeEscribir ? "" : "disabled"}>${(e.nota || "").replace(/</g, "&lt;")}</textarea></div>${e.cuando ? `<div class="quien">${EST[s]} · ${quien} · ${fh(e.cuando)}</div>` : ""}</div>`;
+  }).join("")).join("");
+  document.querySelectorAll(".botones button").forEach(b => b.onclick = () => guardar(b.dataset.id, { estado: b.dataset.e }));
+  document.querySelectorAll(".nota-in textarea").forEach(t => { let to; t.oninput = () => { clearTimeout(to); to = setTimeout(() => guardar(t.dataset.id, { nota: t.value }), 900); }; });
+  resumen();
+}
+function resumen() {
+  const c = { aprobado: 0, corregir: 0, pendiente: 0 }; ITEMS.forEach(i => c[(estado[i.id] || {}).estado || "pendiente"]++);
+  $("#resumen").textContent = `${c.aprobado} aprobados, ${c.corregir} a corregir y ${c.pendiente} pendientes, de ${ITEMS.length} puntos`;
+  const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+  $("#prog").innerHTML = `<span style="width:${c.aprobado / ITEMS.length * 100}%;background:${css("--bosqueM")}"></span><span style="width:${c.corregir / ITEMS.length * 100}%;background:${css("--ambar")}"></span>`;
+  const hoy = new Date().toLocaleDateString("es-AR");
+  let a = `ACTA DE VALIDACIÓN · SEMANA 1 · Frente 1 (automatización impositiva y contable)\nFecha: ${hoy}\nResultado: ${c.aprobado} aprobados · ${c.corregir} a corregir · ${c.pendiente} pendientes\n`;
+  GRUPOS.forEach(([tit, , , its]) => { a += `\n${tit.toUpperCase()}\n`; its.forEach(([id, t]) => { const e = estado[id] || {}; a += `- [${EST[e.estado || "pendiente"]}] ${t}${e.nota ? `\n    Nota: ${e.nota}` : ""}\n`; }); });
+  $("#acta").textContent = a;
+}
+async function guardar(id, cambio) {
+  const prev = estado[id] || {};
+  const nuevo = { ...prev, ...cambio, cuando: new Date().toISOString() };
+  if (yo) nuevo.por = yo;
+  if (cambio.estado === prev.estado && cambio.nota === undefined) return;
+  estado[id] = nuevo;
+  if (cambio.estado) pintar(); else resumen();
+  if (!db) { $("#estado-db").textContent = "Sin conexión a la base: el cambio se ve en esta pantalla pero no se guarda."; return; }
+  try { await db.collection("semana1").doc(id).set(nuevo); $("#estado-db").textContent = "Guardado " + fh(nuevo.cuando) + "."; }
+  catch (e) { $("#estado-db").textContent = (e && (e.code === "permission_denied" || e.code === "not_granted")) ? "No tenés permiso para guardar en esta página: podés leerla, pero los cambios no se guardan." : "No se pudo guardar: " + ((e && e.message) || "error") + ". Probá de nuevo en un momento."; }
+}
+async function iniciar() {
+  pintar();
+  const C = window.claude; db = C && C.use ? await C.use("db") : null; user = C && C.use ? await C.use("user") : null;
+  if (!db) { $("#resumen").textContent = "Vista de sólo lectura"; $("#estado-db").textContent = "No hay conexión con la base de esta página: se puede leer el paquete, pero las decisiones no se guardan."; return; }
+  try { yo = user ? await user.id() : null; const p = user ? await user.can("data.write") : null; if (p === false) { puedeEscribir = false; $("#estado-db").textContent = "Tenés acceso de lectura: ves las decisiones pero no podés cambiarlas."; } } catch (e) {}
+  let listo = false; const timer = setTimeout(() => { if (!listo) $("#estado-db").textContent = "La base todavía no responde; lo que ves puede no estar al día."; }, 10000);
+  db.collection("semana1").onSnapshot(async snap => {
+    const nuevo = {}; snap.docs.forEach(d => { nuevo[d.id] = d.data() || {}; });
+    estado = nuevo;
+    if (!snap.metadata.fromCache) { listo = true; clearTimeout(timer); if (!$("#estado-db").textContent.startsWith("Guardado")) $("#estado-db").textContent = snap.empty ? "Todavía no hay decisiones guardadas." : "Al día con lo que marcó el equipo."; }
+    const ids = [...new Set(Object.values(estado).map(e => e.por).filter(Boolean))];
+    if (user && ids.length) { try { const ps = await user.profiles(ids); ids.forEach(i => nombres[i] = (ps[i] && ps[i].name) || "alguien del equipo"); } catch (e) {} }
+    const foco = document.activeElement && document.activeElement.tagName === "TEXTAREA" ? document.activeElement.id : null;
+    pintar(); if (foco && document.getElementById(foco)) { const t = document.getElementById(foco); t.focus(); t.setSelectionRange(t.value.length, t.value.length); }
+  }, e => { listo = true; clearTimeout(timer); $("#estado-db").textContent = "Se perdió la conexión con la base: recargá la página más tarde."; });
+}
+$("#copiar").onclick = async () => { const txt = $("#acta").textContent; try { await navigator.clipboard.writeText(txt); $("#copiado").textContent = "Acta copiada."; } catch (e) { const r = document.createRange(); r.selectNodeContents($("#acta")); const s = getSelection(); s.removeAllRanges(); s.addRange(r); $("#copiado").textContent = "Seleccioné el acta: copiala con Ctrl+C."; } };
+iniciar();
+</script>
+
+</body></html>

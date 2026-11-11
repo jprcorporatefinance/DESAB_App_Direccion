@@ -1,0 +1,2090 @@
+{
+"agenda": [
+{
+"fecha": "2026-11-09",
+"sem": 1,
+"ini": "15:00",
+"fin": "16:30",
+"id": "A1",
+"persona": "Antonella",
+"tema": "Impuestos",
+"mov": false,
+"mat": "MI-1",
+"envio": "2026-11-08",
+"app": "2026-11-08"
+},
+{
+"fecha": "2026-11-09",
+"sem": 1,
+"ini": "16:45",
+"fin": "17:45",
+"id": "R",
+"persona": "Ramiro",
+"tema": "Diseño de apps",
+"mov": false,
+"mat": "MR-1",
+"envio": "2026-11-08",
+"app": "2026-11-08"
+},
+{
+"fecha": "2026-11-10",
+"sem": 1,
+"ini": "15:00",
+"fin": "16:30",
+"id": "L1",
+"persona": "Leandro",
+"tema": "Finanzas corporativas",
+"mov": false,
+"mat": "ML-1",
+"envio": "2026-11-08",
+"app": "2026-11-09"
+},
+{
+"fecha": "2026-11-10",
+"sem": 1,
+"ini": "16:45",
+"fin": "18:15",
+"id": "M",
+"persona": "Marcos",
+"tema": "Cliente y EVA",
+"mov": false,
+"mat": "MM-1",
+"envio": "2026-11-08",
+"app": "2026-11-09"
+},
+{
+"fecha": "2026-11-11",
+"sem": 1,
+"ini": "15:00",
+"fin": "16:30",
+"id": "A2",
+"persona": "Antonella",
+"tema": "Contable",
+"mov": false,
+"mat": "MC-1",
+"envio": "2026-11-09",
+"app": "2026-11-10"
+},
+{
+"fecha": "2026-11-11",
+"sem": 1,
+"ini": "16:45",
+"fin": "17:45",
+"id": "P",
+"persona": "Patricio",
+"tema": "Sistemas y APIs",
+"mov": false,
+"mat": "MP-1",
+"envio": "2026-11-09",
+"app": "2026-11-10"
+},
+{
+"fecha": "2026-11-12",
+"sem": 1,
+"ini": "15:00",
+"fin": "16:30",
+"id": "L2",
+"persona": "Leandro",
+"tema": "Caja y tesorería",
+"mov": false,
+"mat": "MT-1",
+"envio": "2026-11-10",
+"app": "2026-11-11"
+},
+{
+"fecha": "2026-11-12",
+"sem": 1,
+"ini": "16:45",
+"fin": "18:15",
+"id": "J",
+"persona": "Joaquín",
+"tema": "Granos",
+"mov": false,
+"mat": "MG-1",
+"envio": "2026-11-10",
+"app": "2026-11-11"
+},
+{
+"fecha": "2026-11-13",
+"sem": 1,
+"ini": "15:00",
+"fin": "16:30",
+"id": "A3",
+"persona": "Antonella",
+"tema": "Validación semanal",
+"mov": false,
+"mat": "PV-1",
+"envio": "2026-11-11",
+"app": "2026-11-12"
+},
+{
+"fecha": "2026-11-14",
+"sem": 1,
+"ini": "15:00",
+"fin": "17:00",
+"id": "S",
+"persona": "Andrés",
+"tema": "Avance semanal",
+"mov": false,
+"mat": "D-1",
+"envio": "2026-11-12",
+"app": "2026-11-13"
+},
+{
+"fecha": "2026-11-16",
+"sem": 2,
+"ini": "15:00",
+"fin": "16:30",
+"id": "A1",
+"persona": "Antonella",
+"tema": "Impuestos",
+"mov": false,
+"mat": "MI-2",
+"envio": "2026-11-12",
+"app": "2026-11-13"
+},
+{
+"fecha": "2026-11-16",
+"sem": 2,
+"ini": "16:45",
+"fin": "17:45",
+"id": "R",
+"persona": "Ramiro",
+"tema": "Diseño de apps",
+"mov": false,
+"mat": "MR-2",
+"envio": "2026-11-12",
+"app": "2026-11-13"
+},
+{
+"fecha": "2026-11-17",
+"sem": 2,
+"ini": "15:00",
+"fin": "16:30",
+"id": "L1",
+"persona": "Leandro",
+"tema": "Finanzas corporativas",
+"mov": false,
+"mat": "ML-2",
+"envio": "2026-11-13",
+"app": "2026-11-16"
+},
+{
+"fecha": "2026-11-17",
+"sem": 2,
+"ini": "16:45",
+"fin": "18:15",
+"id": "M",
+"persona": "Marcos",
+"tema": "Cliente y EVA",
+"mov": false,
+"mat": "MM-2",
+"envio": "2026-11-13",
+"app": "2026-11-16"
+},
+{
+"fecha": "2026-11-18",
+"sem": 2,
+"ini": "15:00",
+"fin": "16:30",
+"id": "A2",
+"persona": "Antonella",
+"tema": "Contable",
+"mov": false,
+"mat": "MC-2",
+"envio": "2026-11-16",
+"app": "2026-11-17"
+},
+{
+"fecha": "2026-11-18",
+"sem": 2,
+"ini": "16:45",
+"fin": "17:45",
+"id": "P",
+"persona": "Patricio",
+"tema": "Sistemas y APIs",
+"mov": false,
+"mat": "MP-2",
+"envio": "2026-11-16",
+"app": "2026-11-17"
+},
+{
+"fecha": "2026-11-19",
+"sem": 2,
+"ini": "15:00",
+"fin": "16:30",
+"id": "L2",
+"persona": "Leandro",
+"tema": "Caja y tesorería",
+"mov": false,
+"mat": "MT-2",
+"envio": "2026-11-17",
+"app": "2026-11-18"
+},
+{
+"fecha": "2026-11-19",
+"sem": 2,
+"ini": "16:45",
+"fin": "18:15",
+"id": "J",
+"persona": "Joaquín",
+"tema": "Granos",
+"mov": false,
+"mat": "MG-2",
+"envio": "2026-11-17",
+"app": "2026-11-18"
+},
+{
+"fecha": "2026-11-20",
+"sem": 2,
+"ini": "15:00",
+"fin": "16:30",
+"id": "A3",
+"persona": "Antonella",
+"tema": "Validación semanal",
+"mov": false,
+"mat": "PV-2",
+"envio": "2026-11-18",
+"app": "2026-11-19"
+},
+{
+"fecha": "2026-11-20",
+"sem": 2,
+"ini": "17:00",
+"fin": "18:30",
+"id": "E",
+"persona": "Andrés",
+"tema": "Estrategia (quincenal)",
+"mov": false,
+"mat": "E-1",
+"envio": "2026-11-18",
+"app": "2026-11-19"
+},
+{
+"fecha": "2026-11-21",
+"sem": 2,
+"ini": "15:00",
+"fin": "17:00",
+"id": "S",
+"persona": "Andrés",
+"tema": "Avance semanal",
+"mov": false,
+"mat": "D-2",
+"envio": "2026-11-19",
+"app": "2026-11-20"
+},
+{
+"fecha": "2026-11-24",
+"sem": 3,
+"ini": "15:00",
+"fin": "16:30",
+"id": "L1",
+"persona": "Leandro",
+"tema": "Finanzas corporativas",
+"mov": false,
+"mat": "ML-3",
+"envio": "2026-11-19",
+"app": "2026-11-20"
+},
+{
+"fecha": "2026-11-24",
+"sem": 3,
+"ini": "16:45",
+"fin": "18:15",
+"id": "M",
+"persona": "Marcos",
+"tema": "Cliente y EVA",
+"mov": false,
+"mat": "MM-3",
+"envio": "2026-11-19",
+"app": "2026-11-20"
+},
+{
+"fecha": "2026-11-25",
+"sem": 3,
+"ini": "15:00",
+"fin": "16:30",
+"id": "A2",
+"persona": "Antonella",
+"tema": "Contable",
+"mov": false,
+"mat": "MC-3",
+"envio": "2026-11-20",
+"app": "2026-11-24"
+},
+{
+"fecha": "2026-11-25",
+"sem": 3,
+"ini": "16:45",
+"fin": "17:45",
+"id": "P",
+"persona": "Patricio",
+"tema": "Sistemas y APIs",
+"mov": false,
+"mat": "MP-3",
+"envio": "2026-11-20",
+"app": "2026-11-24"
+},
+{
+"fecha": "2026-11-25",
+"sem": 3,
+"ini": "18:00",
+"fin": "19:00",
+"id": "R",
+"persona": "Ramiro",
+"tema": "Diseño de apps",
+"mov": true,
+"mat": "MR-3",
+"envio": "2026-11-20",
+"app": "2026-11-24"
+},
+{
+"fecha": "2026-11-26",
+"sem": 3,
+"ini": "15:00",
+"fin": "16:30",
+"id": "L2",
+"persona": "Leandro",
+"tema": "Caja y tesorería",
+"mov": false,
+"mat": "MT-3",
+"envio": "2026-11-24",
+"app": "2026-11-25"
+},
+{
+"fecha": "2026-11-26",
+"sem": 3,
+"ini": "16:45",
+"fin": "18:15",
+"id": "J",
+"persona": "Joaquín",
+"tema": "Granos",
+"mov": false,
+"mat": "MG-3",
+"envio": "2026-11-24",
+"app": "2026-11-25"
+},
+{
+"fecha": "2026-11-27",
+"sem": 3,
+"ini": "15:00",
+"fin": "16:30",
+"id": "A3",
+"persona": "Antonella",
+"tema": "Validación semanal",
+"mov": false,
+"mat": "PV-3",
+"envio": "2026-11-25",
+"app": "2026-11-26"
+},
+{
+"fecha": "2026-11-27",
+"sem": 3,
+"ini": "16:45",
+"fin": "18:15",
+"id": "A1",
+"persona": "Antonella",
+"tema": "Impuestos",
+"mov": true,
+"mat": "MI-3",
+"envio": "2026-11-25",
+"app": "2026-11-26"
+},
+{
+"fecha": "2026-11-28",
+"sem": 3,
+"ini": "15:00",
+"fin": "17:00",
+"id": "S",
+"persona": "Andrés",
+"tema": "Avance semanal",
+"mov": false,
+"mat": "D-3",
+"envio": "2026-11-26",
+"app": "2026-11-27"
+},
+{
+"fecha": "2026-11-30",
+"sem": 4,
+"ini": "15:00",
+"fin": "16:30",
+"id": "A1",
+"persona": "Antonella",
+"tema": "Impuestos",
+"mov": false,
+"mat": "MI-4",
+"envio": "2026-11-26",
+"app": "2026-11-27"
+},
+{
+"fecha": "2026-11-30",
+"sem": 4,
+"ini": "16:45",
+"fin": "17:45",
+"id": "R",
+"persona": "Ramiro",
+"tema": "Diseño de apps",
+"mov": false,
+"mat": "MR-4",
+"envio": "2026-11-26",
+"app": "2026-11-27"
+},
+{
+"fecha": "2026-12-01",
+"sem": 4,
+"ini": "15:00",
+"fin": "16:30",
+"id": "L1",
+"persona": "Leandro",
+"tema": "Finanzas corporativas",
+"mov": false,
+"mat": "ML-4",
+"envio": "2026-11-27",
+"app": "2026-11-30"
+},
+{
+"fecha": "2026-12-01",
+"sem": 4,
+"ini": "16:45",
+"fin": "18:15",
+"id": "M",
+"persona": "Marcos",
+"tema": "Cliente y EVA",
+"mov": false,
+"mat": "MM-4",
+"envio": "2026-11-27",
+"app": "2026-11-30"
+},
+{
+"fecha": "2026-12-02",
+"sem": 4,
+"ini": "15:00",
+"fin": "16:30",
+"id": "A2",
+"persona": "Antonella",
+"tema": "Contable",
+"mov": false,
+"mat": "MC-4",
+"envio": "2026-11-30",
+"app": "2026-12-01"
+},
+{
+"fecha": "2026-12-02",
+"sem": 4,
+"ini": "16:45",
+"fin": "17:45",
+"id": "P",
+"persona": "Patricio",
+"tema": "Sistemas y APIs",
+"mov": false,
+"mat": "MP-4",
+"envio": "2026-11-30",
+"app": "2026-12-01"
+},
+{
+"fecha": "2026-12-03",
+"sem": 4,
+"ini": "15:00",
+"fin": "16:30",
+"id": "L2",
+"persona": "Leandro",
+"tema": "Caja y tesorería",
+"mov": false,
+"mat": "MT-4",
+"envio": "2026-12-01",
+"app": "2026-12-02"
+},
+{
+"fecha": "2026-12-03",
+"sem": 4,
+"ini": "16:45",
+"fin": "18:15",
+"id": "J",
+"persona": "Joaquín",
+"tema": "Granos",
+"mov": false,
+"mat": "MG-4",
+"envio": "2026-12-01",
+"app": "2026-12-02"
+},
+{
+"fecha": "2026-12-04",
+"sem": 4,
+"ini": "15:00",
+"fin": "16:30",
+"id": "A3",
+"persona": "Antonella",
+"tema": "Validación semanal",
+"mov": false,
+"mat": "PV-4",
+"envio": "2026-12-02",
+"app": "2026-12-03"
+},
+{
+"fecha": "2026-12-04",
+"sem": 4,
+"ini": "17:00",
+"fin": "18:30",
+"id": "E",
+"persona": "Andrés",
+"tema": "Estrategia (quincenal)",
+"mov": false,
+"mat": "E-2",
+"envio": "2026-12-02",
+"app": "2026-12-03"
+},
+{
+"fecha": "2026-12-05",
+"sem": 4,
+"ini": "15:00",
+"fin": "17:00",
+"id": "S",
+"persona": "Andrés",
+"tema": "Avance semanal",
+"mov": false,
+"mat": "D-4",
+"envio": "2026-12-03",
+"app": "2026-12-04"
+},
+{
+"fecha": "2026-12-09",
+"sem": 5,
+"ini": "15:00",
+"fin": "16:30",
+"id": "A2",
+"persona": "Antonella",
+"tema": "Contable",
+"mov": false,
+"mat": "MC-5",
+"envio": "2026-12-03",
+"app": "2026-12-04"
+},
+{
+"fecha": "2026-12-09",
+"sem": 5,
+"ini": "16:45",
+"fin": "17:45",
+"id": "P",
+"persona": "Patricio",
+"tema": "Sistemas y APIs",
+"mov": false,
+"mat": "MP-5",
+"envio": "2026-12-03",
+"app": "2026-12-04"
+},
+{
+"fecha": "2026-12-09",
+"sem": 5,
+"ini": "18:00",
+"fin": "19:00",
+"id": "R",
+"persona": "Ramiro",
+"tema": "Diseño de apps",
+"mov": true,
+"mat": "MR-5",
+"envio": "2026-12-03",
+"app": "2026-12-04"
+},
+{
+"fecha": "2026-12-10",
+"sem": 5,
+"ini": "15:00",
+"fin": "16:30",
+"id": "L2",
+"persona": "Leandro",
+"tema": "Caja y tesorería",
+"mov": false,
+"mat": "MT-5",
+"envio": "2026-12-04",
+"app": "2026-12-09"
+},
+{
+"fecha": "2026-12-10",
+"sem": 5,
+"ini": "16:45",
+"fin": "18:15",
+"id": "J",
+"persona": "Joaquín",
+"tema": "Granos",
+"mov": false,
+"mat": "MG-5",
+"envio": "2026-12-04",
+"app": "2026-12-09"
+},
+{
+"fecha": "2026-12-10",
+"sem": 5,
+"ini": "18:30",
+"fin": "19:30",
+"id": "M",
+"persona": "Marcos",
+"tema": "Cliente y EVA",
+"mov": true,
+"mat": "MM-5",
+"envio": "2026-12-04",
+"app": "2026-12-09"
+},
+{
+"fecha": "2026-12-11",
+"sem": 5,
+"ini": "15:00",
+"fin": "16:30",
+"id": "A3",
+"persona": "Antonella",
+"tema": "Validación semanal",
+"mov": false,
+"mat": "PV-5",
+"envio": "2026-12-09",
+"app": "2026-12-10"
+},
+{
+"fecha": "2026-12-11",
+"sem": 5,
+"ini": "16:45",
+"fin": "18:15",
+"id": "A1",
+"persona": "Antonella",
+"tema": "Impuestos",
+"mov": true,
+"mat": "MI-5",
+"envio": "2026-12-09",
+"app": "2026-12-10"
+},
+{
+"fecha": "2026-12-11",
+"sem": 5,
+"ini": "18:30",
+"fin": "19:30",
+"id": "L1",
+"persona": "Leandro",
+"tema": "Finanzas corporativas",
+"mov": true,
+"mat": "ML-5",
+"envio": "2026-12-09",
+"app": "2026-12-10"
+},
+{
+"fecha": "2026-12-12",
+"sem": 5,
+"ini": "15:00",
+"fin": "17:00",
+"id": "S",
+"persona": "Andrés",
+"tema": "Avance semanal",
+"mov": false,
+"mat": "D-5",
+"envio": "2026-12-10",
+"app": "2026-12-11"
+},
+{
+"fecha": "2026-12-14",
+"sem": 6,
+"ini": "15:00",
+"fin": "16:30",
+"id": "A1",
+"persona": "Antonella",
+"tema": "Impuestos",
+"mov": false,
+"mat": "MI-6",
+"envio": "2026-12-10",
+"app": "2026-12-11"
+},
+{
+"fecha": "2026-12-14",
+"sem": 6,
+"ini": "16:45",
+"fin": "17:45",
+"id": "R",
+"persona": "Ramiro",
+"tema": "Diseño de apps",
+"mov": false,
+"mat": "MR-6",
+"envio": "2026-12-10",
+"app": "2026-12-11"
+},
+{
+"fecha": "2026-12-15",
+"sem": 6,
+"ini": "15:00",
+"fin": "16:30",
+"id": "L1",
+"persona": "Leandro",
+"tema": "Finanzas corporativas",
+"mov": false,
+"mat": "ML-6",
+"envio": "2026-12-11",
+"app": "2026-12-14"
+},
+{
+"fecha": "2026-12-15",
+"sem": 6,
+"ini": "16:45",
+"fin": "18:15",
+"id": "M",
+"persona": "Marcos",
+"tema": "Cliente y EVA",
+"mov": false,
+"mat": "MM-6",
+"envio": "2026-12-11",
+"app": "2026-12-14"
+},
+{
+"fecha": "2026-12-16",
+"sem": 6,
+"ini": "15:00",
+"fin": "16:30",
+"id": "A2",
+"persona": "Antonella",
+"tema": "Contable",
+"mov": false,
+"mat": "MC-6",
+"envio": "2026-12-14",
+"app": "2026-12-15"
+},
+{
+"fecha": "2026-12-16",
+"sem": 6,
+"ini": "16:45",
+"fin": "17:45",
+"id": "P",
+"persona": "Patricio",
+"tema": "Sistemas y APIs",
+"mov": false,
+"mat": "MP-6",
+"envio": "2026-12-14",
+"app": "2026-12-15"
+},
+{
+"fecha": "2026-12-17",
+"sem": 6,
+"ini": "15:00",
+"fin": "16:30",
+"id": "L2",
+"persona": "Leandro",
+"tema": "Caja y tesorería",
+"mov": false,
+"mat": "MT-6",
+"envio": "2026-12-15",
+"app": "2026-12-16"
+},
+{
+"fecha": "2026-12-17",
+"sem": 6,
+"ini": "16:45",
+"fin": "18:15",
+"id": "J",
+"persona": "Joaquín",
+"tema": "Granos",
+"mov": false,
+"mat": "MG-6",
+"envio": "2026-12-15",
+"app": "2026-12-16"
+},
+{
+"fecha": "2026-12-18",
+"sem": 6,
+"ini": "15:00",
+"fin": "16:30",
+"id": "A3",
+"persona": "Antonella",
+"tema": "Validación semanal",
+"mov": false,
+"mat": "PV-6",
+"envio": "2026-12-16",
+"app": "2026-12-17"
+},
+{
+"fecha": "2026-12-18",
+"sem": 6,
+"ini": "17:00",
+"fin": "18:30",
+"id": "E",
+"persona": "Andrés",
+"tema": "Estrategia (quincenal)",
+"mov": false,
+"mat": "E-3",
+"envio": "2026-12-16",
+"app": "2026-12-17"
+},
+{
+"fecha": "2026-12-19",
+"sem": 6,
+"ini": "15:00",
+"fin": "17:00",
+"id": "S",
+"persona": "Andrés",
+"tema": "Avance semanal",
+"mov": false,
+"mat": "D-6",
+"envio": "2026-12-17",
+"app": "2026-12-18"
+},
+{
+"fecha": "2026-12-21",
+"sem": 7,
+"ini": "15:00",
+"fin": "16:30",
+"id": "A1",
+"persona": "Antonella",
+"tema": "Impuestos",
+"mov": false,
+"mat": "MI-7",
+"envio": "2026-12-17",
+"app": "2026-12-18"
+},
+{
+"fecha": "2026-12-21",
+"sem": 7,
+"ini": "16:45",
+"fin": "17:45",
+"id": "R",
+"persona": "Ramiro",
+"tema": "Diseño de apps",
+"mov": false,
+"mat": "MR-7",
+"envio": "2026-12-17",
+"app": "2026-12-18"
+},
+{
+"fecha": "2026-12-22",
+"sem": 7,
+"ini": "15:00",
+"fin": "16:30",
+"id": "L1",
+"persona": "Leandro",
+"tema": "Finanzas corporativas",
+"mov": false,
+"mat": "ML-7",
+"envio": "2026-12-18",
+"app": "2026-12-21"
+},
+{
+"fecha": "2026-12-22",
+"sem": 7,
+"ini": "16:45",
+"fin": "18:15",
+"id": "M",
+"persona": "Marcos",
+"tema": "Cliente y EVA",
+"mov": false,
+"mat": "MM-7",
+"envio": "2026-12-18",
+"app": "2026-12-21"
+},
+{
+"fecha": "2026-12-23",
+"sem": 7,
+"ini": "15:00",
+"fin": "16:30",
+"id": "A2",
+"persona": "Antonella",
+"tema": "Contable",
+"mov": false,
+"mat": "MC-7",
+"envio": "2026-12-21",
+"app": "2026-12-22"
+},
+{
+"fecha": "2026-12-23",
+"sem": 7,
+"ini": "16:45",
+"fin": "17:45",
+"id": "P",
+"persona": "Patricio",
+"tema": "Sistemas y APIs",
+"mov": false,
+"mat": "MP-7",
+"envio": "2026-12-21",
+"app": "2026-12-22"
+},
+{
+"fecha": "2026-12-23",
+"sem": 7,
+"ini": "18:00",
+"fin": "19:30",
+"id": "A3",
+"persona": "Antonella",
+"tema": "Validación semanal",
+"mov": true,
+"mat": "PV-7",
+"envio": "2026-12-21",
+"app": "2026-12-22"
+},
+{
+"fecha": "2026-12-24",
+"sem": 7,
+"ini": "15:00",
+"fin": "16:30",
+"id": "L2",
+"persona": "Leandro",
+"tema": "Caja y tesorería",
+"mov": false,
+"mat": "MT-7",
+"envio": "2026-12-22",
+"app": "2026-12-23"
+},
+{
+"fecha": "2026-12-24",
+"sem": 7,
+"ini": "16:45",
+"fin": "18:15",
+"id": "J",
+"persona": "Joaquín",
+"tema": "Granos",
+"mov": false,
+"mat": "MG-7",
+"envio": "2026-12-22",
+"app": "2026-12-23"
+},
+{
+"fecha": "2026-12-26",
+"sem": 7,
+"ini": "15:00",
+"fin": "17:00",
+"id": "S",
+"persona": "Andrés",
+"tema": "Avance semanal",
+"mov": false,
+"mat": "D-7",
+"envio": "2026-12-23",
+"app": "2026-12-24"
+},
+{
+"fecha": "2026-12-28",
+"sem": 8,
+"ini": "15:00",
+"fin": "16:30",
+"id": "A1",
+"persona": "Antonella",
+"tema": "Impuestos",
+"mov": false,
+"mat": "MI-8",
+"envio": "2026-12-23",
+"app": "2026-12-24"
+},
+{
+"fecha": "2026-12-28",
+"sem": 8,
+"ini": "16:45",
+"fin": "17:45",
+"id": "R",
+"persona": "Ramiro",
+"tema": "Diseño de apps",
+"mov": false,
+"mat": "MR-8",
+"envio": "2026-12-23",
+"app": "2026-12-24"
+},
+{
+"fecha": "2026-12-29",
+"sem": 8,
+"ini": "15:00",
+"fin": "16:30",
+"id": "L1",
+"persona": "Leandro",
+"tema": "Finanzas corporativas",
+"mov": false,
+"mat": "ML-8",
+"envio": "2026-12-24",
+"app": "2026-12-28"
+},
+{
+"fecha": "2026-12-29",
+"sem": 8,
+"ini": "16:45",
+"fin": "18:15",
+"id": "M",
+"persona": "Marcos",
+"tema": "Cliente y EVA",
+"mov": false,
+"mat": "MM-8",
+"envio": "2026-12-24",
+"app": "2026-12-28"
+},
+{
+"fecha": "2026-12-30",
+"sem": 8,
+"ini": "15:00",
+"fin": "16:30",
+"id": "A2",
+"persona": "Antonella",
+"tema": "Contable",
+"mov": false,
+"mat": "MC-8",
+"envio": "2026-12-28",
+"app": "2026-12-29"
+},
+{
+"fecha": "2026-12-30",
+"sem": 8,
+"ini": "16:45",
+"fin": "17:45",
+"id": "P",
+"persona": "Patricio",
+"tema": "Sistemas y APIs",
+"mov": false,
+"mat": "MP-8",
+"envio": "2026-12-28",
+"app": "2026-12-29"
+},
+{
+"fecha": "2026-12-30",
+"sem": 8,
+"ini": "18:00",
+"fin": "19:30",
+"id": "A3",
+"persona": "Antonella",
+"tema": "Validación semanal",
+"mov": true,
+"mat": "PV-8",
+"envio": "2026-12-28",
+"app": "2026-12-29"
+},
+{
+"fecha": "2026-12-31",
+"sem": 8,
+"ini": "15:00",
+"fin": "16:30",
+"id": "L2",
+"persona": "Leandro",
+"tema": "Caja y tesorería",
+"mov": false,
+"mat": "MT-8",
+"envio": "2026-12-29",
+"app": "2026-12-30"
+},
+{
+"fecha": "2026-12-31",
+"sem": 8,
+"ini": "16:45",
+"fin": "18:15",
+"id": "J",
+"persona": "Joaquín",
+"tema": "Granos",
+"mov": false,
+"mat": "MG-8",
+"envio": "2026-12-29",
+"app": "2026-12-30"
+},
+{
+"fecha": "2027-01-02",
+"sem": 8,
+"ini": "15:00",
+"fin": "17:00",
+"id": "S",
+"persona": "Andrés",
+"tema": "Avance semanal",
+"mov": false,
+"mat": "D-8",
+"envio": "2026-12-30",
+"app": "2026-12-31"
+},
+{
+"fecha": "2027-01-04",
+"sem": 9,
+"ini": "15:00",
+"fin": "16:30",
+"id": "A1",
+"persona": "Antonella",
+"tema": "Impuestos",
+"mov": false,
+"mat": "MI-9",
+"envio": "2026-12-30",
+"app": "2026-12-31"
+},
+{
+"fecha": "2027-01-04",
+"sem": 9,
+"ini": "16:45",
+"fin": "17:45",
+"id": "R",
+"persona": "Ramiro",
+"tema": "Diseño de apps",
+"mov": false,
+"mat": "MR-9",
+"envio": "2026-12-30",
+"app": "2026-12-31"
+},
+{
+"fecha": "2027-01-05",
+"sem": 9,
+"ini": "15:00",
+"fin": "16:30",
+"id": "L1",
+"persona": "Leandro",
+"tema": "Finanzas corporativas",
+"mov": false,
+"mat": "ML-9",
+"envio": "2026-12-31",
+"app": "2027-01-04"
+},
+{
+"fecha": "2027-01-05",
+"sem": 9,
+"ini": "16:45",
+"fin": "18:15",
+"id": "M",
+"persona": "Marcos",
+"tema": "Cliente y EVA",
+"mov": false,
+"mat": "MM-9",
+"envio": "2026-12-31",
+"app": "2027-01-04"
+},
+{
+"fecha": "2027-01-06",
+"sem": 9,
+"ini": "15:00",
+"fin": "16:30",
+"id": "A2",
+"persona": "Antonella",
+"tema": "Contable",
+"mov": false,
+"mat": "MC-9",
+"envio": "2027-01-04",
+"app": "2027-01-05"
+},
+{
+"fecha": "2027-01-06",
+"sem": 9,
+"ini": "16:45",
+"fin": "17:45",
+"id": "P",
+"persona": "Patricio",
+"tema": "Sistemas y APIs",
+"mov": false,
+"mat": "MP-9",
+"envio": "2027-01-04",
+"app": "2027-01-05"
+},
+{
+"fecha": "2027-01-07",
+"sem": 9,
+"ini": "15:00",
+"fin": "16:30",
+"id": "L2",
+"persona": "Leandro",
+"tema": "Caja y tesorería",
+"mov": false,
+"mat": "MT-9",
+"envio": "2027-01-05",
+"app": "2027-01-06"
+},
+{
+"fecha": "2027-01-07",
+"sem": 9,
+"ini": "16:45",
+"fin": "18:15",
+"id": "J",
+"persona": "Joaquín",
+"tema": "Granos",
+"mov": false,
+"mat": "MG-9",
+"envio": "2027-01-05",
+"app": "2027-01-06"
+},
+{
+"fecha": "2027-01-08",
+"sem": 9,
+"ini": "15:00",
+"fin": "16:30",
+"id": "A3",
+"persona": "Antonella",
+"tema": "Validación semanal",
+"mov": false,
+"mat": "PV-9",
+"envio": "2027-01-06",
+"app": "2027-01-07"
+},
+{
+"fecha": "2027-01-08",
+"sem": 9,
+"ini": "17:00",
+"fin": "18:30",
+"id": "E",
+"persona": "Andrés",
+"tema": "Estrategia (quincenal)",
+"mov": false,
+"mat": "E-4",
+"envio": "2027-01-06",
+"app": "2027-01-07"
+},
+{
+"fecha": "2027-01-09",
+"sem": 9,
+"ini": "15:00",
+"fin": "17:00",
+"id": "S",
+"persona": "Andrés",
+"tema": "Avance semanal",
+"mov": false,
+"mat": "D-9",
+"envio": "2027-01-07",
+"app": "2027-01-08"
+}
+],
+"tareas": [
+{
+"id": "T101",
+"f": "F1I",
+"n": "Relevamiento de procesos impositivos",
+"r": "Antonella, JPR",
+"i": "2026-11-09",
+"fin": "2026-11-13",
+"dep": [],
+"app": "plan-relevamiento",
+"app_que": "Relevamiento: cada proceso impositivo con cómo se hace hoy y si el flujo de la plataforma coincide"
+},
+{
+"id": "T102",
+"f": "F1I",
+"n": "IVA: libros y posición desde Clarion",
+"r": "Ramiro, JPR",
+"i": "2026-11-12",
+"fin": "2026-11-20",
+"dep": [
+"T101"
+],
+"app": "imp-impuestos",
+"app_que": "Cierres impositivos y exportables (IVA desde Clarion)"
+},
+{
+"id": "T103",
+"f": "F1I",
+"n": "IVA: cruce con comprobantes de ARCA",
+"r": "Ramiro, Patricio",
+"i": "2026-11-24",
+"fin": "2026-12-04",
+"dep": [
+"T133"
+]
+},
+{
+"id": "T104",
+"f": "F1I",
+"n": "IIBB Convenio Multilateral: coeficientes, prorrateo y SIFERE",
+"r": "Ramiro, Antonella",
+"i": "2026-11-19",
+"fin": "2026-12-04",
+"dep": [
+"T102"
+],
+"app": "imp-iibb",
+"app_que": "Ingresos Brutos y tasas del mes"
+},
+{
+"id": "T105",
+"f": "F1I",
+"n": "Retenciones y percepciones sufridas y practicadas",
+"r": "Ramiro, Antonella",
+"i": "2026-11-26",
+"fin": "2026-12-11",
+"dep": [
+"T134"
+],
+"app": "imp-conciliacion",
+"app_que": "Conciliación de retenciones y percepciones"
+},
+{
+"id": "T106",
+"f": "F1I",
+"n": "Ganancias: anticipos, provisión y ajuste por inflación",
+"r": "JPR, Antonella",
+"i": "2026-12-02",
+"fin": "2026-12-18",
+"dep": []
+},
+{
+"id": "T107",
+"f": "F1I",
+"n": "Tasas municipales y calendario de vencimientos",
+"r": "Ramiro",
+"i": "2026-12-10",
+"fin": "2026-12-18",
+"dep": [],
+"app": "imp-agenda",
+"app_que": "Agenda de vencimientos"
+},
+{
+"id": "T108",
+"f": "F1I",
+"n": "Optimizador impositivo con normativa",
+"r": "JPR, Ramiro",
+"i": "2026-12-14",
+"fin": "2026-12-31",
+"dep": [
+"T106"
+],
+"app": "imp-optimizador",
+"app_que": "Optimizador impositivo"
+},
+{
+"id": "T109",
+"f": "F1I",
+"n": "Liquidación de noviembre de IVA e IIBB con la app",
+"r": "Antonella",
+"i": "2026-12-14",
+"fin": "2026-12-23",
+"dep": [
+"T103",
+"T104"
+],
+"app": "imp-tablero",
+"app_que": "Tablero fiscal"
+},
+{
+"id": "T111",
+"f": "F1C",
+"n": "Relevamiento del cierre mensual",
+"r": "Antonella, JPR",
+"i": "2026-11-09",
+"fin": "2026-11-13",
+"dep": [],
+"app": "plan-relevamiento",
+"app_que": "Relevamiento: cada proceso del cierre con cómo se hace hoy y si el flujo de la plataforma coincide"
+},
+{
+"id": "T112",
+"f": "F1C",
+"n": "Sueldos, SAC y vacaciones con reversión",
+"r": "Ramiro, Antonella",
+"i": "2026-11-16",
+"fin": "2026-11-27",
+"dep": [
+"T111"
+],
+"app": "imp-cierres",
+"app_que": "Cierres contables: flujos y pendientes"
+},
+{
+"id": "T113",
+"f": "F1C",
+"n": "Servicios, honorarios e intereses",
+"r": "Ramiro",
+"i": "2026-11-24",
+"fin": "2026-12-04",
+"dep": [],
+"app": "imp-cierres",
+"app_que": "Cierres contables: flujos y pendientes"
+},
+{
+"id": "T114",
+"f": "F1C",
+"n": "Previsión de incobrables y corte de remitos",
+"r": "JPR, Ramiro",
+"i": "2026-11-30",
+"fin": "2026-12-11",
+"dep": [],
+"app": "imp-cierres",
+"app_que": "Cierres contables: flujos y pendientes"
+},
+{
+"id": "T115",
+"f": "F1C",
+"n": "Diferencia de cambio y ajuste por inflación contable",
+"r": "JPR",
+"i": "2026-12-09",
+"fin": "2026-12-18",
+"dep": [
+"T136"
+],
+"app": "imp-cierres",
+"app_que": "Cierres contables: flujos y pendientes"
+},
+{
+"id": "T116",
+"f": "F1C",
+"n": "Bonificaciones, comisiones y rappels",
+"r": "Ramiro",
+"i": "2026-12-14",
+"fin": "2026-12-23",
+"dep": [],
+"app": "valor-bonificaciones",
+"app_que": "Bonificaciones de proveedores (4.1.06.01)"
+},
+{
+"id": "T117",
+"f": "F1C",
+"n": "Conciliaciones bancarias y de proveedores",
+"r": "Ramiro, Patricio",
+"i": "2026-12-14",
+"fin": "2026-12-30",
+"dep": [
+"T135"
+],
+"app": "teso-conciliacion",
+"app_que": "Conciliación"
+},
+{
+"id": "T118",
+"f": "F1C",
+"n": "Controles transversales",
+"r": "Ramiro",
+"i": "2026-11-30",
+"fin": "2026-12-18",
+"dep": [],
+"app": "imp-controles",
+"app_que": "Controles de consistencia"
+},
+{
+"id": "T119",
+"f": "F1C",
+"n": "Cierre de octubre en paralelo",
+"r": "Antonella, JPR",
+"i": "2026-11-16",
+"fin": "2026-11-27",
+"dep": [],
+"app": "cierre-cotejo",
+"app_que": "Cotejo: app, libros y contabilidad cerrada"
+},
+{
+"id": "T120",
+"f": "F1C",
+"n": "Cierre de noviembre en producción",
+"r": "Antonella",
+"i": "2026-12-14",
+"fin": "2026-12-23",
+"dep": [
+"T137",
+"T119"
+],
+"app": "reporting",
+"app_que": "Cierre del mes"
+},
+{
+"id": "T121",
+"f": "F1C",
+"n": "Manual de cierre y procedimientos",
+"r": "Antonella, Leandro, JPR",
+"i": "2026-12-28",
+"fin": "2027-01-08",
+"dep": [
+"T120"
+]
+},
+{
+"id": "T131",
+"f": "F1A",
+"n": "Clave del usuario de la plataforma en Clarion",
+"r": "Patricio",
+"i": "2026-11-09",
+"fin": "2026-11-11",
+"dep": [],
+"app": "plan-semana",
+"app_que": "Estado de la conexión con Clarion (abajo, en esta pantalla)"
+},
+{
+"id": "T132",
+"f": "F1A",
+"n": "Certificado y delegación de servicios de ARCA",
+"r": "Patricio, Antonella",
+"i": "2026-11-11",
+"fin": "2026-11-20",
+"dep": []
+},
+{
+"id": "T133",
+"f": "F1A",
+"n": "Conector ARCA: padrón y comprobantes",
+"r": "Ramiro",
+"i": "2026-11-18",
+"fin": "2026-12-04",
+"dep": [
+"T132"
+]
+},
+{
+"id": "T134",
+"f": "F1A",
+"n": "Conector Mis Retenciones y padrones de IIBB",
+"r": "Ramiro",
+"i": "2026-11-24",
+"fin": "2026-12-11",
+"dep": [
+"T132"
+]
+},
+{
+"id": "T135",
+"f": "F1A",
+"n": "Interbanking en producción",
+"r": "Patricio",
+"i": "2026-11-16",
+"fin": "2026-12-04",
+"dep": [],
+"app": "bancos",
+"app_que": "Bancos"
+},
+{
+"id": "T136",
+"f": "F1A",
+"n": "Índices de INDEC y FACPCE",
+"r": "Ramiro",
+"i": "2026-11-16",
+"fin": "2026-11-27",
+"dep": [],
+"app": "cierre-estados",
+"app_que": "Estados contables (RT 54)"
+},
+{
+"id": "T137",
+"f": "F1A",
+"n": "Ruta segura de escritura en Clarion (decisión)",
+"r": "Patricio, JPR",
+"i": "2026-11-24",
+"fin": "2026-11-27",
+"dep": [
+"T131"
+]
+},
+{
+"id": "T138",
+"f": "F1A",
+"n": "Red, HTTPS, respaldos y monitoreo",
+"r": "Patricio",
+"i": "2026-11-30",
+"fin": "2026-12-11",
+"dep": []
+},
+{
+"id": "T139",
+"f": "F1A",
+"n": "Seguridad: perfiles, doble factor y auditoría",
+"r": "Patricio",
+"i": "2026-12-14",
+"fin": "2026-12-23",
+"dep": []
+},
+{
+"id": "T140",
+"f": "F1A",
+"n": "Pasaje al servidor de DESAB",
+"r": "Patricio, JPR",
+"i": "2026-12-28",
+"fin": "2027-01-06",
+"dep": [
+"T138",
+"T139"
+]
+},
+{
+"id": "T141",
+"f": "F1A",
+"n": "Manual de soporte y salud de integraciones",
+"r": "Patricio",
+"i": "2027-01-04",
+"fin": "2027-01-08",
+"dep": [
+"T140"
+]
+},
+{
+"id": "T151",
+"f": "F1P",
+"n": "Arquitectura y lista priorizada",
+"r": "Ramiro, JPR",
+"i": "2026-11-09",
+"fin": "2026-11-13",
+"dep": [],
+"app": "plan-semana",
+"app_que": "Lista priorizada: todas las tareas del plan con estado y prioridad (abajo, en esta pantalla)"
+},
+{
+"id": "T152",
+"f": "F1P",
+"n": "App de IVA e IIBB",
+"r": "Ramiro",
+"i": "2026-11-16",
+"fin": "2026-12-04",
+"dep": [
+"T151"
+],
+"app": "imp-tablero",
+"app_que": "Tablero fiscal"
+},
+{
+"id": "T153",
+"f": "F1P",
+"n": "App de devengamientos y reversiones",
+"r": "Ramiro",
+"i": "2026-11-30",
+"fin": "2026-12-18",
+"dep": [
+"T151"
+],
+"app": "imp-asientos",
+"app_que": "Asientos del cierre (propuestos)"
+},
+{
+"id": "T154",
+"f": "F1P",
+"n": "App de controles y excepciones",
+"r": "Ramiro",
+"i": "2026-12-09",
+"fin": "2026-12-23",
+"dep": [],
+"app": "imp-matriz",
+"app_que": "Matriz de controles"
+},
+{
+"id": "T155",
+"f": "F1P",
+"n": "Agentes de IA: normativa y explicación de asientos",
+"r": "Ramiro, JPR",
+"i": "2026-12-21",
+"fin": "2027-01-06",
+"dep": [],
+"app": "agentes",
+"app_que": "Agentes por puesto"
+},
+{
+"id": "T156",
+"f": "F1P",
+"n": "Pruebas de regresión con casos reales",
+"r": "Ramiro, Antonella",
+"i": "2026-12-28",
+"fin": "2027-01-06",
+"dep": [
+"T153",
+"T154"
+]
+},
+{
+"id": "T201",
+"f": "F2",
+"n": "Curso de finanzas corporativas: 9 sesiones",
+"r": "Leandro, JPR",
+"i": "2026-11-10",
+"fin": "2027-01-05",
+"dep": [],
+"app": "plan-manuales",
+"app_que": "Manuales: ML-1 y los que siguen"
+},
+{
+"id": "T202",
+"f": "F2",
+"n": "Redacción de los 6 procedimientos contables",
+"r": "Leandro, Antonella",
+"i": "2026-12-14",
+"fin": "2027-01-06",
+"dep": []
+},
+{
+"id": "T203",
+"f": "F2",
+"n": "Caso DESAB integrado presentado por Leandro",
+"r": "Leandro",
+"i": "2026-12-29",
+"fin": "2027-01-05",
+"dep": [],
+"app": "valor-palancas",
+"app_que": "Palancas de valor"
+},
+{
+"id": "T301",
+"f": "F3",
+"n": "Tablero de rentabilidad por cereal",
+"r": "JPR",
+"i": "2026-11-12",
+"fin": "2026-11-19",
+"dep": [],
+"app": "granos",
+"app_que": "Granos y cobertura"
+},
+{
+"id": "T302",
+"f": "F3",
+"n": "API de A3 ampliada a opciones y curvas",
+"r": "Ramiro, JPR",
+"i": "2026-11-16",
+"fin": "2026-12-04",
+"dep": []
+},
+{
+"id": "T303",
+"f": "F3",
+"n": "Material técnico de rindes, secado y derivados",
+"r": "Joaquín, JPR",
+"i": "2026-11-16",
+"fin": "2026-11-27",
+"dep": []
+},
+{
+"id": "T304",
+"f": "F3",
+"n": "APIs del SMN, satélite y Google Maps",
+"r": "Ramiro, Patricio",
+"i": "2026-11-30",
+"fin": "2026-12-18",
+"dep": []
+},
+{
+"id": "T305",
+"f": "F3",
+"n": "Simulador de cobertura y arbitraje",
+"r": "JPR",
+"i": "2026-12-09",
+"fin": "2026-12-17",
+"dep": [
+"T302"
+],
+"app": "granos",
+"app_que": "Granos y cobertura"
+},
+{
+"id": "T306",
+"f": "F3",
+"n": "Vínculo de la posición de granos con la caja",
+"r": "JPR, Leandro",
+"i": "2026-12-21",
+"fin": "2026-12-31",
+"dep": [
+"T301"
+],
+"app": "teso-proyeccion",
+"app_que": "Proyección de caja"
+},
+{
+"id": "T307",
+"f": "F3",
+"n": "App de posiciones en uso y manual operativo",
+"r": "Joaquín",
+"i": "2027-01-04",
+"fin": "2027-01-08",
+"dep": [
+"T305",
+"T306"
+]
+},
+{
+"id": "T351",
+"f": "F3b",
+"n": "Rutina diaria de caja de Leandro",
+"r": "Leandro",
+"i": "2026-11-16",
+"fin": "2027-01-08",
+"dep": [],
+"app": "teso-posicion",
+"app_que": "Posición del día"
+},
+{
+"id": "T352",
+"f": "F3b",
+"n": "Contraste semanal estimado contra real",
+"r": "Leandro, JPR",
+"i": "2026-11-13",
+"fin": "2027-01-08",
+"dep": [],
+"app": "teso-real",
+"app_que": "Proyectado vs real"
+},
+{
+"id": "T353",
+"f": "F3b",
+"n": "Escenarios y estrés propios de Leandro",
+"r": "Leandro",
+"i": "2026-12-14",
+"fin": "2026-12-23",
+"dep": [],
+"app": "teso-planificador",
+"app_que": "Planificador de caja"
+},
+{
+"id": "T354",
+"f": "F3b",
+"n": "APIs de proveedores: cuenta corriente, acciones y precios",
+"r": "Leandro, Patricio",
+"i": "2026-11-30",
+"fin": "2026-12-31",
+"dep": []
+},
+{
+"id": "T401",
+"f": "F4",
+"n": "Pareto por EVA y fichas de clientes",
+"r": "JPR",
+"i": "2026-11-09",
+"fin": "2026-11-17",
+"dep": [],
+"app": "clientes",
+"app_que": "Clientes: cartera y Pareto por EVA, ficha integral"
+},
+{
+"id": "T402",
+"f": "F4",
+"n": "Precio del plazo por grado en el cotizador",
+"r": "JPR, Ramiro",
+"i": "2026-11-18",
+"fin": "2026-12-01",
+"dep": [
+"T401"
+],
+"app": "cotizador",
+"app_que": "Cotizador"
+},
+{
+"id": "T403",
+"f": "F4",
+"n": "Guión de visita y ficha imprimible",
+"r": "JPR, Marcos",
+"i": "2026-11-25",
+"fin": "2026-12-04",
+"dep": []
+},
+{
+"id": "T404",
+"f": "F4",
+"n": "Catálogo de fidelización con su costo en EVA",
+"r": "Marcos, JPR",
+"i": "2026-12-02",
+"fin": "2026-12-15",
+"dep": []
+},
+{
+"id": "T405",
+"f": "F4",
+"n": "Mapa de zonas y potencial de clientes nuevos",
+"r": "Ramiro",
+"i": "2026-12-14",
+"fin": "2026-12-22",
+"dep": [
+"T304"
+],
+"app": "mercado-mapa",
+"app_que": "Mapa por zona: venta, EVA y participación"
+},
+{
+"id": "T406",
+"f": "F4",
+"n": "Tablero de EVA por cliente y vendedor",
+"r": "JPR",
+"i": "2026-12-21",
+"fin": "2027-01-05",
+"dep": [],
+"app": "zonas-comerciales",
+"app_que": "Zonas: venta, EVA y vendedores"
+},
+{
+"id": "T501",
+"f": "F5",
+"n": "Dashboard de Dirección: definición de métricas",
+"r": "JPR, Andrés",
+"i": "2026-11-16",
+"fin": "2026-11-20",
+"dep": [],
+"app": "direccion",
+"app_que": "Tablero de Dirección"
+},
+{
+"id": "T502",
+"f": "F5",
+"n": "Dashboard de Dirección: construcción",
+"r": "JPR, Ramiro",
+"i": "2026-11-23",
+"fin": "2026-12-11",
+"dep": [
+"T501"
+],
+"app": "direccion",
+"app_que": "Tablero de Dirección"
+},
+{
+"id": "T503",
+"f": "F5",
+"n": "Dashboard de Dirección: prueba con el cierre de noviembre",
+"r": "JPR, Andrés",
+"i": "2026-12-14",
+"fin": "2026-12-18",
+"dep": [
+"T502"
+],
+"app": "direccion",
+"app_que": "Tablero de Dirección"
+},
+{
+"id": "T504",
+"f": "F5",
+"n": "Dashboard de Dirección en uso",
+"r": "Andrés",
+"i": "2026-12-21",
+"fin": "2027-01-08",
+"dep": [
+"T503",
+"T120"
+],
+"app": "direccion",
+"app_que": "Tablero de Dirección"
+},
+{
+"id": "T505",
+"f": "F5",
+"n": "Presupuesto contra real de octubre",
+"r": "JPR",
+"i": "2026-11-23",
+"fin": "2026-11-28",
+"dep": [
+"T119"
+],
+"app": "presupuesto",
+"app_que": "Presupuesto contra real"
+},
+{
+"id": "T506",
+"f": "F5",
+"n": "Presupuesto contra real de noviembre",
+"r": "JPR",
+"i": "2026-12-21",
+"fin": "2026-12-26",
+"dep": [
+"T120"
+],
+"app": "presupuesto",
+"app_que": "Presupuesto contra real"
+},
+{
+"id": "T507",
+"f": "F5",
+"n": "Plan estratégico a 24 meses",
+"r": "JPR, Andrés",
+"i": "2026-11-20",
+"fin": "2027-01-08",
+"dep": [],
+"app": "valor-palancas",
+"app_que": "Palancas de valor"
+}
+],
+"hitos": [
+{
+"id": "H1",
+"f": "F1A",
+"n": "Clave de la plataforma resuelta",
+"d": "2026-11-11"
+},
+{
+"id": "H2",
+"f": "F1A",
+"n": "Decisión: escritura en Clarion",
+"d": "2026-11-25"
+},
+{
+"id": "H3",
+"f": "F1C",
+"n": "Cierre de octubre validado en paralelo",
+"d": "2026-11-27"
+},
+{
+"id": "H4",
+"f": "F1C",
+"n": "Cierre de noviembre en producción",
+"d": "2026-12-23"
+},
+{
+"id": "H5",
+"f": "F1A",
+"n": "Plataforma en el servidor de DESAB",
+"d": "2027-01-06"
+},
+{
+"id": "H6",
+"f": "F5",
+"n": "Plan 2027 aprobado",
+"d": "2027-01-08"
+},
+{
+"id": "H7",
+"f": "F3",
+"n": "App de granos en uso",
+"d": "2027-01-08"
+}
+],
+"frentes": {
+"F1I": "1 · Impuestos",
+"F1C": "1 · Contabilidad",
+"F1A": "1 · APIs y sistemas",
+"F1P": "1 · Apps de automatización",
+"F2": "2 · Finanzas corporativas (Leandro)",
+"F3": "3 · Granos (Joaquín)",
+"F3b": "3b · Caja diaria (Leandro)",
+"F4": "4 · Cliente y EVA (Marcos)",
+"F5": "5 · Dirección (Andrés)"
+},
+"feriados": {
+"2026-11-23": "Feriado trasladado (Soberanía Nacional)",
+"2026-12-07": "Día no laborable con fines turísticos",
+"2026-12-08": "Inmaculada Concepción",
+"2026-12-25": "Navidad",
+"2027-01-01": "Año Nuevo"
+},
+"manuales": [
+{
+"cod": "MI-1",
+"titulo": "Mapa de impuestos",
+"persona": "Antonella",
+"archivo": "Antonella_MI-1_Mapa_de_impuestos.html"
+},
+{
+"cod": "MC-1",
+"titulo": "El cierre mensual",
+"persona": "Antonella",
+"archivo": "Antonella_MC-1_El_cierre_mensual.html"
+},
+{
+"cod": "PV-1",
+"titulo": "Validación de la semana 1",
+"persona": "Antonella",
+"archivo": "Antonella_PV-1_Validacion_de_la_semana_1.html"
+},
+{
+"cod": "MR-1",
+"titulo": "Arquitectura de la automatización",
+"persona": "Ramiro",
+"archivo": "Ramiro_MR-1_Arquitectura_de_la_automatizacion.html"
+},
+{
+"cod": "MP-1",
+"titulo": "Sistemas y APIs",
+"persona": "Patricio",
+"archivo": "Patricio_MP-1_Sistemas_y_APIs.html"
+},
+{
+"cod": "ML-1",
+"titulo": "Cómo crea valor DESAB (ROIC contra WACC)",
+"persona": "Leandro",
+"archivo": "Leandro_ML-1_Como_crea_valor_DESAB_ROIC_contra_WACC.html"
+},
+{
+"cod": "MT-1",
+"titulo": "La caja diaria",
+"persona": "Leandro",
+"archivo": "Leandro_MT-1_La_caja_diaria.html"
+},
+{
+"cod": "MG-1",
+"titulo": "Cómo gana DESAB en granos",
+"persona": "Joaquín",
+"archivo": "Joaquin_MG-1_Como_gana_DESAB_en_granos.html"
+},
+{
+"cod": "MM-1",
+"titulo": "El cliente y su EVA",
+"persona": "Marcos",
+"archivo": "Marcos_MM-1_El_cliente_y_su_EVA.html"
+},
+{
+"cod": "D-1",
+"titulo": "Lectura de Dirección",
+"persona": "Andrés",
+"archivo": "Andres_D-1_Lectura_de_Direccion.html"
+}
+],
+"objetivos": {
+"Andrés": "Decidir con números verificados: aprobar el plan, las seis decisiones de la semana y la vara de rentabilidad (ROIC contra el costo de capital).",
+"Antonella": "Que los números sean verdaderos y lleguen a tiempo: cierre de noviembre en producción el 23/12, IVA e IIBB con la app y conciliados al peso.",
+"Ramiro": "Una arquitectura única para todas las automatizaciones: cada app con su fuente, su control y su prueba de regresión.",
+"Patricio": "Conexiones seguras y estables: clave de la plataforma en Clarion, ARCA, Interbanking y el pase al servidor de DESAB.",
+"Leandro": "Entender y defender el ROIC contra el WACC y llevar la caja diaria con contraste semanal contra lo real.",
+"Joaquín": "Que la posición de granos gane por diferencial y no por especulación: cobertura, carry y vínculo con la caja.",
+"Marcos": "Que cada cliente cree valor: Pareto por EVA, precio del plazo y fidelización con su costo."
+},
+"general": "Que DESAB sea rentable —ganar más que lo que cuesta su capital—, optimizando la liquidez y la solvencia, con un gobierno corporativo que administre eficientemente el riesgo, para que el valor creado sea sustentable y de largo plazo."
+}

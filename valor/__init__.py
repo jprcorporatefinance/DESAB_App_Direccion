@@ -121,5 +121,39 @@ def rutas():
         except Exception as e:
             traceback.print_exc(); return N.err(e)
 
+    from . import plan as PL
+
+    async def h_plan(r):
+        try:
+            if r.method == "POST":
+                if not N.edita(r):
+                    return N.err(PermissionError("sólo lectura"), 403)
+                await run_in_threadpool(PL.guardar_tarea, await r.json(), N.usuario(r))
+            return N.ok(await run_in_threadpool(PL.estado))
+        except ValueError as e:
+            return N.err(e, 400)
+        except Exception as e:
+            traceback.print_exc(); return N.err(e)
+
+    async def h_hist(r):
+        try:
+            return N.ok(filas=await run_in_threadpool(PL.historial_tarea, r.path_params["t"]))
+        except Exception as e:
+            return N.err(e)
+
+    async def h_relev(r):
+        try:
+            if r.method == "POST":
+                if not N.edita(r):
+                    return N.err(PermissionError("sólo lectura"), 403)
+                await run_in_threadpool(PL.guardar_relevamiento, await r.json(), N.usuario(r))
+            return N.ok(await run_in_threadpool(PL.relevamiento))
+        except ValueError as e:
+            return N.err(e, 400)
+        except Exception as e:
+            traceback.print_exc(); return N.err(e)
+
     return [Route("/api/valor/datos", h_datos), Route("/api/valor/bonificaciones", h_bonif, methods=["POST"]),
-            Route("/api/valor/verificaciones", h_verif, methods=["GET", "POST"])]
+            Route("/api/valor/verificaciones", h_verif, methods=["GET", "POST"]),
+            Route("/api/valor/plan", h_plan, methods=["GET", "POST"]), Route("/api/valor/plan/historial/{t}", h_hist),
+            Route("/api/valor/relevamiento", h_relev, methods=["GET", "POST"])]

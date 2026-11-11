@@ -1,0 +1,307 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Arquitectura de la automatización DESAB</title><style>:root{box-sizing:border-box}body{margin:0;padding:0}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: manual de lectura previa JPR; columna de lectura de 65 caracteres con módulos interactivos a todo el ancho (1240 px) */
+:root{
+  --bosqueD:#0D3229;--bosque:#14463A;--bosqueM:#1F6A54;--bosqueL:#4E9B81;--bosqueP:#D9E5DE;
+  --papel:#FBF9F4;--arena:#F1ECE1;--blanco:#FFFFFF;--linea:#E0D9C9;
+  --tinta:#14201B;--tinta2:#3C4741;--salvia:#6E7A73;--salvia2:#97A19A;
+  --broncD:#7C5729;--bronce:#9A6E3A;--bronceL:#C79A5E;--rojo:#A63A2B;--ambar:#B07C2A;
+  --head:#14463A;--headTxt:#FBF9F4;--headSub:#D9E5DE;--input:#1F4E9A;
+  --f-disp:"Newsreader",Georgia,serif;--f-text:"Source Serif 4",Georgia,serif;--f-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;--r:3px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--papel:#0D3229;--arena:#0F2E26;--blanco:#12372D;--linea:#24564A;--tinta:#F1ECE1;--tinta2:#D9E5DE;--salvia:#97A19A;--salvia2:#7d8a83;--bosque:#4E9B81;--bosqueM:#3f8a72;--bosqueL:#2f6f5c;--bosqueP:#1B4B3E;--bosqueD:#9fcdbb;--bronce:#C79A5E;--broncD:#C79A5E;--rojo:#D4675A;--ambar:#D9A552;--head:#0F2E26;--headTxt:#F1ECE1;--input:#9CC4F0;color-scheme:dark}}
+:root[data-theme="dark"]{--papel:#0D3229;--arena:#0F2E26;--blanco:#12372D;--linea:#24564A;--tinta:#F1ECE1;--tinta2:#D9E5DE;--salvia:#97A19A;--salvia2:#7d8a83;--bosque:#4E9B81;--bosqueM:#3f8a72;--bosqueL:#2f6f5c;--bosqueP:#1B4B3E;--bosqueD:#9fcdbb;--bronce:#C79A5E;--broncD:#C79A5E;--rojo:#D4675A;--ambar:#D9A552;--head:#0F2E26;--headTxt:#F1ECE1;--input:#9CC4F0;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--papel);color:var(--tinta);font-family:var(--f-text);font-size:15.5px;line-height:1.55}
+.wrap{max-width:1240px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.lect{max-width:68ch}
+header.cab{background:var(--head);color:var(--headTxt)}
+header.cab .wrap{padding-block:30px 26px}
+.marca{font-family:var(--f-mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--bronceL)}
+h1{font-family:var(--f-disp);font-weight:500;font-size:clamp(26px,3.6vw,34px);line-height:1.1;margin:8px 0;text-wrap:balance}
+.sub{color:var(--headSub);max-width:72ch;margin:0}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.meta span{font-family:var(--f-mono);font-size:11.5px;border:1px solid rgba(217,229,222,.4);border-radius:999px;padding:2px 10px;color:var(--headSub)}
+.eyebrow{font-family:var(--f-mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--salvia)}
+.eyebrow.b{color:var(--bronce)}
+h2{font-family:var(--f-disp);font-weight:500;font-size:24px;line-height:1.15;margin:4px 0 10px;text-wrap:balance}
+h3{font-family:var(--f-disp);font-weight:600;font-size:17px;margin:18px 0 6px}
+section.bloque{padding-block:34px 6px;border-top:1px solid var(--linea)}
+section.bloque:first-of-type{border-top:0}
+p{margin:0 0 12px}
+.formula{font-family:var(--f-mono);font-size:14px;background:var(--arena);border:1px solid var(--linea);border-radius:var(--r);padding:10px 14px;margin:10px 0 14px;overflow-x:auto;white-space:nowrap;font-variant-numeric:tabular-nums}
+.formula b{color:var(--bosque);font-weight:500}
+.nota{background:var(--arena);border-left:3px solid var(--bronce);border-radius:var(--r);padding:12px 14px;margin:14px 0}
+.nota.roja{border-left-color:var(--rojo)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;align-items:start}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:12px 0}
+.kpi{background:var(--blanco);border:1px solid var(--linea);border-top:2px solid var(--bosque);border-radius:var(--r);padding:12px 14px;transition:border-color .2s}
+.kpi:hover{border-top-color:var(--bronce)}
+.kpi .e{font-family:var(--f-mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--salvia)}
+.kpi b{display:block;font-family:var(--f-mono);font-size:24px;font-weight:500;font-variant-numeric:tabular-nums}
+.kpi b.neg{color:var(--rojo)} .kpi b.pos{color:var(--bosqueM)}
+.kpi span{display:block;font-size:12.5px;color:var(--salvia);line-height:1.35}
+.panel{background:var(--blanco);border:1px solid var(--linea);border-radius:4px;padding:16px;min-width:0}
+.ctrls{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:end;margin-bottom:12px}
+.ctrls label{font-family:var(--f-mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--salvia);display:flex;flex-direction:column;gap:4px}
+select,input[type=number]{font-family:var(--f-mono);font-size:13.5px;background:var(--arena);color:var(--input);border:1px solid var(--linea);border-radius:var(--r);padding:5px 8px;max-width:100%}
+input[type=range]{width:100%;accent-color:var(--bosque)}
+select:focus-visible,input:focus-visible,button:focus-visible{outline:2px solid var(--bronce);outline-offset:2px}
+.btn{font-family:var(--f-text);font-size:14px;background:var(--bosque);color:var(--papel);border:0;border-radius:var(--r);padding:7px 12px;cursor:pointer}
+.btn.sec{background:transparent;color:var(--bosque);border:1px solid var(--bosque)}
+.scroll{overflow-x:auto}
+svg text{font-family:var(--f-mono)}
+/* flujograma */
+.flujo{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:0;align-items:center;min-width:900px}
+.caja{background:var(--blanco);border:1px solid var(--linea);border-radius:var(--r);padding:10px 10px;min-height:96px}
+.caja .t{font-family:var(--f-disp);font-weight:600;font-size:15px;line-height:1.15}
+.caja .f{font-family:var(--f-mono);font-size:11px;color:var(--salvia)}
+.caja .v{font-family:var(--f-mono);font-size:20px;font-variant-numeric:tabular-nums;margin-top:4px}
+.caja.res{border-color:var(--bosque);background:var(--bosqueP)}
+.caja.alerta{border-color:var(--rojo)}
+.op{font-family:var(--f-mono);font-size:20px;color:var(--bronce);text-align:center}
+.flujo .col{display:flex;flex-direction:column;gap:10px}
+.lectura{font-size:14.5px;color:var(--tinta2);margin-top:10px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{font-family:var(--f-mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--salvia);background:var(--arena);text-align:left;padding:7px 8px;border-bottom:1px solid var(--linea)}
+td{padding:7px 8px;border-bottom:1px solid var(--linea);vertical-align:top}
+td.n{text-align:right;font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.tip{position:fixed;z-index:30;pointer-events:none;background:var(--blanco);border:1px solid var(--linea);border-left:3px solid var(--bronce);border-radius:var(--r);padding:10px 12px;max-width:330px;font-size:13px;line-height:1.4;color:var(--tinta)}
+.tip .t{font-family:var(--f-disp);font-size:15px;font-weight:600}
+.tip .m{font-family:var(--f-mono);font-size:11.5px;color:var(--salvia)}
+.tip .c{font-family:var(--f-mono);font-size:12px;margin:4px 0}
+ol.agenda{padding-left:0;list-style:none;margin:0}
+ol.agenda li{display:grid;grid-template-columns:110px minmax(0,1fr);gap:12px;padding:8px 0;border-bottom:1px solid var(--linea)}
+ol.agenda .h{font-family:var(--f-mono);font-size:13px;color:var(--tinta2);font-variant-numeric:tabular-nums}
+.preg li{margin-bottom:8px}
+.biblio li{margin-bottom:6px}
+footer{padding-block:28px 40px;color:var(--salvia);font-size:13px}
+@media (max-width:600px){ol.agenda li{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+<style>
+.mapa{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;min-width:860px}
+.mapa .nivel{display:flex;flex-direction:column;gap:8px}
+.mapa .nivel>.eyebrow{margin-bottom:2px}
+.ficha{background:var(--blanco);border:1px solid var(--linea);border-top:2px solid var(--bosque);border-radius:var(--r);padding:8px 10px;cursor:pointer;text-align:left;font:inherit;color:inherit;transition:border-color .2s}
+.ficha:hover,.ficha[aria-pressed="true"]{border-top-color:var(--bronce);background:var(--bosqueP)}
+.ficha .t{font-family:var(--f-disp);font-weight:600;font-size:14.5px;line-height:1.2}
+.ficha .f{font-family:var(--f-mono);font-size:11px;color:var(--salvia)}
+.estado{display:inline-block;font-family:var(--f-mono);font-size:10.5px;padding:1px 7px;border-radius:999px;margin-top:4px}
+.estado.ok{background:var(--bosqueP);color:var(--bosque)}
+.estado.par{background:var(--arena);color:var(--ambar)}
+.estado.no{background:var(--arena);color:var(--rojo)}
+.buscar{font-family:var(--f-text);font-size:14px;background:var(--arena);color:var(--tinta);border:1px solid var(--linea);border-radius:var(--r);padding:6px 9px;min-width:0;width:min(360px,100%)}
+.tbl{overflow-x:auto}
+.pasos{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;counter-reset:p}
+.paso{background:var(--blanco);border:1px solid var(--linea);border-radius:var(--r);padding:10px 12px;position:relative}
+.paso .n{font-family:var(--f-mono);font-size:11px;color:var(--bronce)}
+.paso .t{font-family:var(--f-disp);font-weight:600;font-size:15px}
+</style>
+<style>
+.capas{display:grid;grid-template-columns:minmax(0,1fr) 240px;gap:16px}
+@media (max-width:860px){.capas{grid-template-columns:minmax(0,1fr)}}
+.pila{display:flex;flex-direction:column;align-items:stretch}
+.capa{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--blanco);border:1px solid var(--linea);border-radius:var(--r);padding:10px 12px;cursor:pointer;text-align:left;font:inherit;color:inherit;transition:border-color .2s}
+.capa:hover,.capa[aria-pressed="true"]{border-color:var(--bronce);background:var(--bosqueP)}
+.capa .num{font-family:var(--f-mono);font-size:12px;color:var(--bronce)}
+.capa .t{font-family:var(--f-disp);font-weight:600;font-size:16px;line-height:1.15}
+.capa .d{font-size:13.5px;color:var(--tinta2)}
+.flecha{text-align:center;color:var(--bronce);font-family:var(--f-mono);font-size:16px;line-height:1;padding:3px 0}
+.transv{display:flex;flex-direction:column;gap:10px}
+.transv .capa{grid-template-columns:minmax(0,1fr);border-style:dashed}
+pre.cod{font-family:var(--f-mono);font-size:12.5px;background:var(--arena);border:1px solid var(--linea);border-radius:var(--r);padding:12px 14px;overflow-x:auto;line-height:1.5;color:var(--tinta)}
+.matriz{position:relative}
+</style>
+<header class="cab"><div class="wrap">
+  <div class="marca">JPR Consulting · DESAB · Manual MR-1</div>
+  <h1>Arquitectura de la automatización contable e impositiva</h1>
+  <p class="sub">Nota de diseño para la primera sesión con Ramiro. Recorre lo que ya está construido, la arquitectura en capas que van a seguir todas las apps, los principios que no se negocian y la lista priorizada de las nueve semanas.</p>
+  <div class="meta"><span>Para Ramiro</span><span>Lunes 9/11 · 16:45 a 17:45</span><span>Lectura: 25 minutos</span><span>Base: código de la plataforma 1.7.0</span></div>
+</div></header>
+
+<main class="wrap">
+<style>.objg .og{background:var(--head);color:var(--headTxt);padding:16px 18px;border-radius:var(--r);margin-bottom:14px}.objg .og .k{font-family:var(--f-mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--bronceL)}.objg .og p{margin:6px 0 0;font-family:var(--f-disp);font-size:19px;line-height:1.3}.objg .g2{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:760px){.objg .g2{grid-template-columns:1fr}}.objg .cj{border:1px solid var(--linea);background:var(--blanco);padding:14px 16px;border-radius:var(--r)}.objg .cj h3{margin:0 0 6px;font-family:var(--f-disp);font-size:17px;color:var(--bosque)}.objg .chip{display:inline-block;font-family:var(--f-mono);font-size:11px;padding:2px 8px;border:1px solid var(--bronce);color:var(--broncD);border-radius:99px;margin:6px 6px 0 0}.objg table.vf{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:8px}.objg table.vf th{font-family:var(--f-mono);font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--salvia);text-align:left;border-bottom:1px solid var(--linea);padding:6px}.objg table.vf td{border-bottom:1px solid var(--linea);padding:7px 6px;vertical-align:top}.objg table.vf td.fill{min-width:70px;background:var(--arena)}.objg .tw{overflow-x:auto}.objg .regla{font-size:13.5px;color:var(--tinta2);margin-top:8px}</style><section class="bloque objg" id="objetivos">
+<div class="og"><div class="k">Objetivo general del plan</div><p>Que DESAB sea rentable —ganar más que lo que cuesta su capital—, optimizando la liquidez y la solvencia, con un gobierno corporativo que administre eficientemente el riesgo, para que el valor creado sea sustentable y de largo plazo.</p></div>
+<div class="g2"><div class="cj"><h3>Tu objetivo, Ramiro: Que cada cálculo sea reproducible y auditable</h3><p>Apps construidas sobre las ocho capas, calibradas contra lo ya presentado antes de usarse y con el 100% de las reglas versionadas.</p><span class="chip">Gobierno</span></div>
+<div class="cj"><h3>A dónde apunta esta lectura</h3><p>Software con reglas versionadas, calibrado y reproducible: es gobierno corporativo hecho código.</p><p class="regla">Idea fuerza: DESAB no es un negocio de volumen, es un negocio de diferencial y de días. Gana cuando vende por encima de lo que le cuesta reponer y cuando cobra antes de lo que paga.</p></div></div>
+<div class="cj" style="margin-top:14px"><h3>Lo que tenés que verificar por tu cuenta antes de la reunión</h3><p>Ninguna cifra se da por buena porque la calculó la plataforma. Recalculala por otro camino (otra fuente, otro método, una muestra a mano o la fórmula en tu planilla), anotá el valor y si corrobora o no. Si no corrobora y nada lo explica, la cifra no se presenta.</p>
+<div class="tw"><table class="vf"><thead><tr><th>Código</th><th>Cifra</th><th>Método independiente</th><th>Tolerancia</th><th>Valor obtenido</th><th>¿Corrobora?</th><th>Firma y fecha</th></tr></thead><tbody><tr><td><b>V-R1</b></td><td>33 liquidaciones de IIBB reproducidas al peso</td><td>Correr la prueba de calibración desde cero en tu máquina</td><td>Al peso</td><td class='fill'></td><td class='fill'></td><td class='fill'></td></tr><tr><td><b>V-R2</b></td><td>WACC 17,15% y EVA −5,63</td><td>Prueba unitaria: ku − 35% × kd × D/K desde los insumos guardados</td><td>±0,0001</td><td class='fill'></td><td class='fill'></td><td class='fill'></td></tr><tr><td><b>V-R3</b></td><td>Días reales de cobro (FIFO)</td><td>Cinco clientes recalculados a mano contra el script (muestra de Marcos)</td><td>Exacto por factura</td><td class='fill'></td><td class='fill'></td><td class='fill'></td></tr><tr><td><b>V-R4</b></td><td>Reglas versionadas</td><td>Reglas con autor, fecha y motivo sobre el total</td><td>100%</td><td class='fill'></td><td class='fill'></td><td class='fill'></td></tr></tbody></table></div></div>
+</section>
+<section class="bloque">
+  <div class="eyebrow b">Lo que ya existe</div>
+  <h2>No se empieza de cero: el módulo de impuestos ya tiene doce piezas</h2>
+  <div class="kpis">
+    <div class="kpi"><div class="e">Plataforma</div><b>23</b><span>módulos en un solo servidor (Python 3.12, Starlette)</span></div>
+    <div class="kpi"><div class="e">Impuestos</div><b>2.797</b><span>líneas de código en 12 archivos</span></div>
+    <div class="kpi"><div class="e">Calibración</div><b>33</b><span>liquidaciones de IIBB reproducidas al peso</span></div>
+    <div class="kpi"><div class="e">Agentes IA</div><b>1 por puesto</b><span>generados del manual de Organización</span></div>
+  </div>
+  <div class="tbl panel"><table>
+    <tr><th>Archivo</th><th>Qué hace hoy</th></tr>
+    <tr><td class="mono">impuestos/erp.py</td><td>Lee Clarion (réplica MySQL, sólo lectura) por VPN y arma la base del mes.</td></tr>
+    <tr><td class="mono">impuestos/reglas.py</td><td>Pasa las hojas auxiliares de las planillas (actividades, alícuotas, asientos) a una tabla de configuración versionada.</td></tr>
+    <tr><td class="mono">impuestos/motor.py</td><td>Convenio Multilateral, prorrateo por sucursal, tasas municipales y posición de IVA.</td></tr>
+    <tr><td class="mono">impuestos/historico.py</td><td>Lee lo ya presentado y arma la serie mensual para calibrar el motor.</td></tr>
+    <tr><td class="mono">impuestos/controles.py</td><td>Libro IVA Digital contra Mis Comprobantes de ARCA, comprobante por comprobante, y otros cruces.</td></tr>
+    <tr><td class="mono">impuestos/conciliacion.py</td><td>Retenciones y percepciones sufridas contra el mayor de cada cuenta.</td></tr>
+    <tr><td class="mono">impuestos/asientos.py</td><td>Asientos propuestos con sus reversiones; salen a Excel porque no se escribe en el ERP.</td></tr>
+    <tr><td class="mono">impuestos/exportables.py</td><td>Archivos para ARCA, COMARB y provincias (Libro IVA Digital RG 4597, entre otros).</td></tr>
+    <tr><td class="mono">impuestos/optimizador.py</td><td>Busca mes a mes dónde DESAB paga de más o antes de tiempo y cuánto vale cada palanca.</td></tr>
+    <tr><td class="mono">impuestos/procesos.py</td><td>El mapa de cada cierre, impuesto y control, para dibujarlo como flujo.</td></tr>
+    <tr><td class="mono">impuestos/agenda.py</td><td>Vencimientos importados de la planilla de Errepar, fechados mes a mes.</td></tr>
+    <tr><td class="mono">agentes/</td><td>Un agente por puesto que lee con el perfil de ese puesto, propone y dictamina según la escala de autorizaciones.</td></tr>
+  </table></div>
+</section>
+
+<section class="bloque">
+  <div class="eyebrow">Arquitectura interactiva</div>
+  <h2>Ocho capas, siempre en el mismo orden</h2>
+  <p class="lect">Toda automatización nueva respeta este recorrido. Tocá una capa para ver qué hay hoy, qué falta y cómo sabemos que está terminada.</p>
+  <div class="capas">
+    <div class="pila" id="pila"></div>
+    <div class="transv" id="transv"></div>
+  </div>
+  <div class="nota" id="det">Tocá una capa.</div>
+</section>
+
+<section class="bloque">
+  <div class="eyebrow">Patrón de conector</div>
+  <h2>Cómo se escribe un conector nuevo</h2>
+  <p class="lect">El conector del BCRA (tesoreria/bcra.py, 7/11) ya sigue este patrón: pide los datos, guarda cada respuesta con su fecha en el SQLite del módulo y nunca rompe la plataforma si la fuente no responde. Los de ARCA, padrones, INDEC, Interbanking, SMN y Google Maps se escriben igual.</p>
+<pre class="cod">class Conector:
+    fuente = "arca_padron"            # nombre corto; tabla &lt;fuente&gt;_cache en el SQLite del módulo
+
+    def leer(self, clave, fecha):
+        guardado = cache.leer(self.fuente, clave, fecha)
+        if guardado and not vencido(guardado):
+            return guardado               # misma entrada, misma salida: reproducible
+        try:
+            datos = self._pedir(clave, fecha)       # httpx con timeout y 3 reintentos
+        except FuenteNoDisponible as e:
+            bitacora.anotar(self.fuente, clave, error=str(e))
+            return guardado                # el último dato bueno, marcado como viejo
+        cache.guardar(self.fuente, clave, fecha, datos)
+        bitacora.anotar(self.fuente, clave, filas=len(datos))
+        return datos
+
+    def _pedir(self, clave, fecha):
+        ...                                # credenciales desde variables de entorno, nunca en el código</pre>
+</section>
+
+<section class="bloque">
+  <div class="eyebrow">Principios</div>
+  <h2>Siete reglas que no se negocian</h2>
+  <div class="pasos">
+    <div class="paso"><div class="n">1</div><div class="t">Sólo lectura del ERP</div><div>La plataforma no escribe en Clarion. La ruta de carga la define Patricio el 25/11.</div></div>
+    <div class="paso"><div class="n">2</div><div class="t">Reglas versionadas</div><div>Cada cambio de regla queda con autor, fecha y motivo.</div></div>
+    <div class="paso"><div class="n">3</div><div class="t">Reproducible</div><div>Con la misma entrada, el mismo número. Nada se corrige a mano sin explicar qué falló.</div></div>
+    <div class="paso"><div class="n">4</div><div class="t">Calibrado</div><div>Antes de usarse, cada cálculo reproduce lo ya presentado.</div></div>
+    <div class="paso"><div class="n">5</div><div class="t">Cuatro ojos</div><div>La app propone, Antonella revisa y su responsable aprueba.</div></div>
+    <div class="paso"><div class="n">6</div><div class="t">La IA propone</div><div>Los agentes explican y sugieren; la persona decide y queda registrado.</div></div>
+    <div class="paso"><div class="n">7</div><div class="t">Sin secretos en el código</div><div>Claves y certificados sólo en el servidor, fuera del repositorio.</div></div>
+  </div>
+</section>
+
+<section class="bloque">
+  <div class="eyebrow">Prioridades</div>
+  <h2>Lista priorizada de las nueve semanas</h2>
+  <p class="lect">Cada punto es una pieza a construir, ubicada por el valor que libera y el esfuerzo que lleva. Es una propuesta para discutir el lunes: si la ves distinta, se mueve.</p>
+  <div class="grid2">
+    <div class="panel"><div class="scroll"><svg id="matriz" role="img" aria-label="Matriz de valor y esfuerzo de las piezas a construir"></svg></div></div>
+    <div class="panel"><div class="tbl"><table id="t-lista"></table></div></div>
+  </div>
+</section>
+
+<section class="bloque">
+  <div class="eyebrow">Para la reunión</div>
+  <h2>Temario del lunes 9/11</h2>
+  <ol class="agenda">
+    <li><span class="h">16:45 · 10 min</span><span>Recorrido de la plataforma y del módulo de Impuestos y cierre.</span></li>
+    <li><span class="h">16:55 · 20 min</span><span>Las ocho capas: dónde encaja cada app del Frente 1.</span></li>
+    <li><span class="h">17:15 · 20 min</span><span>Lista priorizada y criterio de terminado de cada pieza.</span></li>
+    <li><span class="h">17:35 · 10 min</span><span>Entorno de trabajo: repositorio, cómo probar contra lo presentado y acuerdos para el MR-2 (app de IVA e IIBB).</span></li>
+  </ol>
+  <h3>Para traer pensado</h3>
+  <ol class="preg lect">
+    <li>¿Qué herramientas de IA usás hoy para desarrollar, y cuáles querrías sumar?</li>
+    <li>¿Cómo probarías que el IVA de octubre calculado por la app da igual a la declaración presentada?</li>
+    <li>¿Qué necesitás de Patricio para empezar: accesos, servidor de pruebas, credenciales?</li>
+  </ol>
+</section>
+
+<section class="bloque">
+  <div class="eyebrow">Material de referencia</div>
+  <h2>Para profundizar</h2>
+  <ul class="biblio lect">
+    <li>Los encabezados de cada archivo de impuestos/: cada uno explica qué hace y por qué.</li>
+    <li>LEEME.md y LEEME_INSTALACION.md de la plataforma: módulos, Docker, red interna, HTTPS y perfiles.</li>
+    <li>tesoreria/APRENDIZAJE.md: cómo se registra una estimación, se contrasta y se corrige el método.</li>
+    <li>Molnar, <i>Interpretable Machine Learning</i> (LECTURA OBLIGADA): cómo explicar lo que propone un modelo.</li>
+  </ul>
+</section>
+</main>
+<footer class="wrap">Basado en el código de la plataforma DESAB 1.7.0 (7/11/2026). Ubicación en la matriz y semanas: propuesta de JPR para validar con Ramiro, Antonella y Patricio.</footer>
+<div class="tip" id="tip" hidden></div>
+<script>
+const $ = s => document.querySelector(s);
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const tip = $("#tip");
+const showTip = (e, h) => { tip.innerHTML = h; tip.hidden = false; tip.style.left = Math.min(e.clientX + 14, innerWidth - 350) + "px"; tip.style.top = Math.min(e.clientY + 14, innerHeight - tip.offsetHeight - 10) + "px"; };
+const hideTip = () => tip.hidden = true;
+const CAPAS = [
+ ["Fuentes", "Clarion, ARCA, jurisdicciones, BCRA, Interbanking, INDEC", "Clarion por VPN (sólo lectura), BCRA y A3 conectados; Interbanking listo sin credenciales.", "ARCA con certificado, Mis Retenciones, padrones de IIBB, INDEC y FACPCE.", "Cada fuente tiene dueño, credencial guardada en el servidor y una prueba de conexión en la pantalla de estado."],
+ ["Conectores", "Un adaptador por fuente, con caché y bitácora", "impuestos/erp.py y tesoreria/bcra.py.", "Conectores de ARCA, padrones, INDEC, Interbanking, SMN y Google Maps con el mismo patrón.", "Si la fuente cae, la app sigue con el último dato bueno y lo avisa; cada lectura queda en la bitácora."],
+ ["Reglas versionadas", "Alícuotas, coeficientes, cuentas, plantillas de asiento", "impuestos/reglas.py con reglas.json.", "Reglas de devengamientos (sueldos, servicios, intereses, bonificaciones) y de Ganancias.", "Toda regla tiene autor, fecha, motivo y se puede volver a una versión anterior."],
+ ["Motor", "El cálculo: impuestos y devengamientos", "impuestos/motor.py (CM, tasas, IVA).", "Motor de devengamientos con su reversión; Ganancias y ajuste por inflación.", "Reproduce lo presentado o lo contabilizado en los meses de calibración, con diferencia cero o explicada."],
+ ["Controles", "Excepciones y semáforo", "impuestos/controles.py y conciliacion.py.", "App de controles (semanas 5 a 7): cuadre, cuentas puente, asientos atípicos, corte de remitos.", "Cada control dice qué miró, qué encontró y a quién le toca resolverlo."],
+ ["Propuestas", "Asientos con reversión y archivos para presentar", "impuestos/asientos.py y exportables.py.", "Asientos de devengamiento, archivo de SIFERE y paquete del cierre.", "Debe igual a haber, reversión fechada el día 1 del mes siguiente, archivo validado contra el formato oficial."],
+ ["Revisión cuatro ojos", "Propone la app, revisa Antonella, aprueba el responsable", "Perfiles por gerencia y escala de autorizaciones en Organización.", "Bandeja de aprobación del cierre con motivo obligatorio.", "Nadie aprueba lo que propuso; todo queda en el historial."],
+ ["Salida", "Carga en Clarion y presentaciones", "Excel para cargar a mano en Clarion.", "Ruta segura de carga a definir con Patricio (25/11).", "El asiento cargado en Clarion coincide con el aprobado; control de totales al día siguiente."]
+];
+const TRANSV = [["Agentes de IA", "Leen con el perfil del puesto, explican asientos y buscan la norma; proponen, no deciden. Base: agentes/."], ["Bitácora y auditoría", "Quién hizo qué, cuándo y con qué dato; incluye las corridas de los agentes."], ["Pruebas", "Calibración contra lo presentado y pruebas de regresión con casos reales de Antonella (semanas 8 y 9)."]];
+function capas() {
+  $("#pila").innerHTML = CAPAS.map((c, i) => (i ? `<div class="flecha">↓</div>` : "") + `<button class="capa" type="button" aria-pressed="false" data-i="${i}"><span class="num">${String(i + 1).padStart(2, "0")}</span><span><span class="t">${c[0]}</span><br><span class="d">${c[1]}</span></span><span class="estado ${i === 7 ? "no" : i === 6 || i === 0 ? "par" : "par"}">${i === 7 ? "a definir" : "en marcha"}</span></button>`).join("");
+  $("#transv").innerHTML = `<div class="eyebrow">Transversales</div>` + TRANSV.map((t, i) => `<button class="capa" type="button" aria-pressed="false" data-t="${i}"><span><span class="t">${t[0]}</span><br><span class="d">${t[1]}</span></span></button>`).join("");
+  document.querySelectorAll(".capa").forEach(b => b.onclick = () => {
+    document.querySelectorAll(".capa").forEach(x => x.setAttribute("aria-pressed", "false")); b.setAttribute("aria-pressed", "true");
+    if (b.dataset.i != null) { const c = CAPAS[+b.dataset.i]; $("#det").innerHTML = `<h3 style="margin-top:0">${+b.dataset.i + 1}. ${c[0]}</h3><p style="margin:4px 0"><b>Hoy:</b> ${c[2]}</p><p style="margin:4px 0"><b>Falta:</b> ${c[3]}</p><p style="margin:4px 0"><b>Terminado cuando:</b> ${c[4]}</p>`; }
+    else { const t = TRANSV[+b.dataset.t]; $("#det").innerHTML = `<h3 style="margin-top:0">${t[0]}</h3><p style="margin:4px 0">${t[1]}</p>`; }
+  });
+}
+// valor 1-5, esfuerzo 1-5, semanas
+const LISTA = [
+ ["App de IVA e IIBB", 5, 3, "2 a 4", "Calibración de octubre"],
+ ["Conector ARCA: padrón y comprobantes", 5, 4, "2 a 4", "Certificado de ARCA"],
+ ["Devengamientos y reversiones", 5, 4, "4 a 6", "Reglas validadas por Antonella"],
+ ["Controles y excepciones", 4, 3, "5 a 7", "Motor de devengamientos"],
+ ["Mis Retenciones y padrones de IIBB", 4, 3, "3 a 5", "Certificado de ARCA"],
+ ["Índices INDEC y FACPCE", 3, 1, "2 a 3", "Ninguna"],
+ ["Dashboard de Dirección (con JPR)", 4, 3, "3 a 5", "Métricas definidas el 20/11"],
+ ["API de A3 ampliada a opciones", 3, 2, "2 a 4", "Ninguna"],
+ ["SMN, satélite y Google Maps", 3, 3, "4 a 6", "Claves de Patricio"],
+ ["Agentes de IA para normativa y asientos", 3, 3, "7 a 9", "Normativa cargada en la biblioteca"],
+ ["Pruebas de regresión", 4, 2, "8 a 9", "Casos de Antonella"],
+ ["Mapa de zonas para clientes nuevos", 2, 2, "6 a 7", "Google Maps"]
+];
+function matriz() {
+  const svg = $("#matriz"), W = 560, H = 440, L = 50, R = 20, T = 20, B = 50;
+  const X = e => L + (e - .5) / 5 * (W - L - R), Y = v => T + (5.5 - v) / 5 * (H - T - B);
+  const lin = css("--linea"), sal = css("--salvia"), ver = css("--bosque"), bro = css("--bronce"), tin = css("--tinta");
+  let h = `<rect x="${L}" y="${T}" width="${(W - L - R) / 2}" height="${(H - T - B) / 2}" fill="${css("--bosqueP")}" opacity=".6"/>`;
+  h += `<line x1="${(L + W - R) / 2}" x2="${(L + W - R) / 2}" y1="${T}" y2="${H - B}" stroke="${bro}" stroke-dasharray="4 4"/><line x1="${L}" x2="${W - R}" y1="${(T + H - B) / 2}" y2="${(T + H - B) / 2}" stroke="${bro}" stroke-dasharray="4 4"/>`;
+  h += `<rect x="${L}" y="${T}" width="${W - L - R}" height="${H - T - B}" fill="none" stroke="${lin}"/>`;
+  h += `<text x="${L + 8}" y="${T + 16}" font-size="11" fill="${ver}">primero: mucho valor, poco esfuerzo</text><text x="${W - R - 8}" y="${T + 16}" font-size="11" fill="${sal}" text-anchor="end">proyectos grandes</text><text x="${L + 8}" y="${H - B - 8}" font-size="11" fill="${sal}">si sobra tiempo</text>`;
+  h += `<text x="${(L + W - R) / 2}" y="${H - 14}" text-anchor="middle" font-size="11" fill="${sal}">esfuerzo →</text><text transform="translate(16,${(T + H - B) / 2}) rotate(-90)" text-anchor="middle" font-size="11" fill="${sal}">valor →</text>`;
+  const grupo = {}, pos = {}; LISTA.forEach(p => { const k = p[1] + "-" + p[2]; grupo[k] = (grupo[k] || 0) + 1; });
+  LISTA.forEach((p, i) => { const k = p[1] + "-" + p[2]; const o = pos[k] = (pos[k] || 0) + 1; const dx = (o - 1 - (grupo[k] - 1) / 2) * 27; h += `<g class="pm" data-i="${i}" style="cursor:pointer"><circle cx="${X(p[2]) + dx}" cy="${Y(p[1])}" r="12" fill="${ver}" fill-opacity=".85"/><text x="${X(p[2]) + dx}" y="${Y(p[1]) + 4}" text-anchor="middle" font-size="11" fill="${css("--papel")}">${i + 1}</text></g>`; });
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("width", W); svg.setAttribute("height", H); svg.innerHTML = h;
+  svg.querySelectorAll(".pm").forEach(g => { const p = LISTA[+g.dataset.i]; g.onmousemove = e => showTip(e, `<div class="t">${+g.dataset.i + 1}. ${p[0]}</div><div class="m">valor ${p[1]} de 5 · esfuerzo ${p[2]} de 5 · semanas ${p[3]}</div><div>Depende de: ${p[4]}</div>`); g.onmouseleave = hideTip; });
+  $("#t-lista").innerHTML = `<tr><th>#</th><th>Pieza</th><th>Semanas</th><th>Depende de</th></tr>` + LISTA.map((p, i) => `<tr><td class="mono">${i + 1}</td><td>${p[0]}</td><td class="mono">${p[3]}</td><td style="font-size:13px;color:var(--tinta2)">${p[4]}</td></tr>`).join("");
+}
+capas(); matriz();
+matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", matriz);
+</script>
+
+</body></html>

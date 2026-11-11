@@ -1,0 +1,270 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Lectura de Dirección D-1</title><style>:root{box-sizing:border-box}body{margin:0;padding:0}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: manual de lectura previa JPR; columna de lectura de 65 caracteres con módulos interactivos a todo el ancho (1240 px) */
+:root{
+  --bosqueD:#0D3229;--bosque:#14463A;--bosqueM:#1F6A54;--bosqueL:#4E9B81;--bosqueP:#D9E5DE;
+  --papel:#FBF9F4;--arena:#F1ECE1;--blanco:#FFFFFF;--linea:#E0D9C9;
+  --tinta:#14201B;--tinta2:#3C4741;--salvia:#6E7A73;--salvia2:#97A19A;
+  --broncD:#7C5729;--bronce:#9A6E3A;--bronceL:#C79A5E;--rojo:#A63A2B;--ambar:#B07C2A;
+  --head:#14463A;--headTxt:#FBF9F4;--headSub:#D9E5DE;--input:#1F4E9A;
+  --f-disp:"Newsreader",Georgia,serif;--f-text:"Source Serif 4",Georgia,serif;--f-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;--r:3px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--papel:#0D3229;--arena:#0F2E26;--blanco:#12372D;--linea:#24564A;--tinta:#F1ECE1;--tinta2:#D9E5DE;--salvia:#97A19A;--salvia2:#7d8a83;--bosque:#4E9B81;--bosqueM:#3f8a72;--bosqueL:#2f6f5c;--bosqueP:#1B4B3E;--bosqueD:#9fcdbb;--bronce:#C79A5E;--broncD:#C79A5E;--rojo:#D4675A;--ambar:#D9A552;--head:#0F2E26;--headTxt:#F1ECE1;--input:#9CC4F0;color-scheme:dark}}
+:root[data-theme="dark"]{--papel:#0D3229;--arena:#0F2E26;--blanco:#12372D;--linea:#24564A;--tinta:#F1ECE1;--tinta2:#D9E5DE;--salvia:#97A19A;--salvia2:#7d8a83;--bosque:#4E9B81;--bosqueM:#3f8a72;--bosqueL:#2f6f5c;--bosqueP:#1B4B3E;--bosqueD:#9fcdbb;--bronce:#C79A5E;--broncD:#C79A5E;--rojo:#D4675A;--ambar:#D9A552;--head:#0F2E26;--headTxt:#F1ECE1;--input:#9CC4F0;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--papel);color:var(--tinta);font-family:var(--f-text);font-size:15.5px;line-height:1.55}
+.wrap{max-width:1240px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.lect{max-width:68ch}
+header.cab{background:var(--head);color:var(--headTxt)}
+header.cab .wrap{padding-block:30px 26px}
+.marca{font-family:var(--f-mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--bronceL)}
+h1{font-family:var(--f-disp);font-weight:500;font-size:clamp(26px,3.6vw,34px);line-height:1.1;margin:8px 0;text-wrap:balance}
+.sub{color:var(--headSub);max-width:72ch;margin:0}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.meta span{font-family:var(--f-mono);font-size:11.5px;border:1px solid rgba(217,229,222,.4);border-radius:999px;padding:2px 10px;color:var(--headSub)}
+.eyebrow{font-family:var(--f-mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--salvia)}
+.eyebrow.b{color:var(--bronce)}
+h2{font-family:var(--f-disp);font-weight:500;font-size:24px;line-height:1.15;margin:4px 0 10px;text-wrap:balance}
+h3{font-family:var(--f-disp);font-weight:600;font-size:17px;margin:18px 0 6px}
+section.bloque{padding-block:34px 6px;border-top:1px solid var(--linea)}
+section.bloque:first-of-type{border-top:0}
+p{margin:0 0 12px}
+.formula{font-family:var(--f-mono);font-size:14px;background:var(--arena);border:1px solid var(--linea);border-radius:var(--r);padding:10px 14px;margin:10px 0 14px;overflow-x:auto;white-space:nowrap;font-variant-numeric:tabular-nums}
+.formula b{color:var(--bosque);font-weight:500}
+.nota{background:var(--arena);border-left:3px solid var(--bronce);border-radius:var(--r);padding:12px 14px;margin:14px 0}
+.nota.roja{border-left-color:var(--rojo)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;align-items:start}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:12px 0}
+.kpi{background:var(--blanco);border:1px solid var(--linea);border-top:2px solid var(--bosque);border-radius:var(--r);padding:12px 14px;transition:border-color .2s}
+.kpi:hover{border-top-color:var(--bronce)}
+.kpi .e{font-family:var(--f-mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--salvia)}
+.kpi b{display:block;font-family:var(--f-mono);font-size:24px;font-weight:500;font-variant-numeric:tabular-nums}
+.kpi b.neg{color:var(--rojo)} .kpi b.pos{color:var(--bosqueM)}
+.kpi span{display:block;font-size:12.5px;color:var(--salvia);line-height:1.35}
+.panel{background:var(--blanco);border:1px solid var(--linea);border-radius:4px;padding:16px;min-width:0}
+.ctrls{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:end;margin-bottom:12px}
+.ctrls label{font-family:var(--f-mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--salvia);display:flex;flex-direction:column;gap:4px}
+select,input[type=number]{font-family:var(--f-mono);font-size:13.5px;background:var(--arena);color:var(--input);border:1px solid var(--linea);border-radius:var(--r);padding:5px 8px;max-width:100%}
+input[type=range]{width:100%;accent-color:var(--bosque)}
+select:focus-visible,input:focus-visible,button:focus-visible{outline:2px solid var(--bronce);outline-offset:2px}
+.btn{font-family:var(--f-text);font-size:14px;background:var(--bosque);color:var(--papel);border:0;border-radius:var(--r);padding:7px 12px;cursor:pointer}
+.btn.sec{background:transparent;color:var(--bosque);border:1px solid var(--bosque)}
+.scroll{overflow-x:auto}
+svg text{font-family:var(--f-mono)}
+/* flujograma */
+.flujo{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:0;align-items:center;min-width:900px}
+.caja{background:var(--blanco);border:1px solid var(--linea);border-radius:var(--r);padding:10px 10px;min-height:96px}
+.caja .t{font-family:var(--f-disp);font-weight:600;font-size:15px;line-height:1.15}
+.caja .f{font-family:var(--f-mono);font-size:11px;color:var(--salvia)}
+.caja .v{font-family:var(--f-mono);font-size:20px;font-variant-numeric:tabular-nums;margin-top:4px}
+.caja.res{border-color:var(--bosque);background:var(--bosqueP)}
+.caja.alerta{border-color:var(--rojo)}
+.op{font-family:var(--f-mono);font-size:20px;color:var(--bronce);text-align:center}
+.flujo .col{display:flex;flex-direction:column;gap:10px}
+.lectura{font-size:14.5px;color:var(--tinta2);margin-top:10px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{font-family:var(--f-mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--salvia);background:var(--arena);text-align:left;padding:7px 8px;border-bottom:1px solid var(--linea)}
+td{padding:7px 8px;border-bottom:1px solid var(--linea);vertical-align:top}
+td.n{text-align:right;font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.tip{position:fixed;z-index:30;pointer-events:none;background:var(--blanco);border:1px solid var(--linea);border-left:3px solid var(--bronce);border-radius:var(--r);padding:10px 12px;max-width:330px;font-size:13px;line-height:1.4;color:var(--tinta)}
+.tip .t{font-family:var(--f-disp);font-size:15px;font-weight:600}
+.tip .m{font-family:var(--f-mono);font-size:11.5px;color:var(--salvia)}
+.tip .c{font-family:var(--f-mono);font-size:12px;margin:4px 0}
+ol.agenda{padding-left:0;list-style:none;margin:0}
+ol.agenda li{display:grid;grid-template-columns:110px minmax(0,1fr);gap:12px;padding:8px 0;border-bottom:1px solid var(--linea)}
+ol.agenda .h{font-family:var(--f-mono);font-size:13px;color:var(--tinta2);font-variant-numeric:tabular-nums}
+.preg li{margin-bottom:8px}
+.biblio li{margin-bottom:6px}
+footer{padding-block:28px 40px;color:var(--salvia);font-size:13px}
+@media (max-width:600px){ol.agenda li{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+<style>
+.mapa{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;min-width:860px}
+.mapa .nivel{display:flex;flex-direction:column;gap:8px}
+.mapa .nivel>.eyebrow{margin-bottom:2px}
+.ficha{background:var(--blanco);border:1px solid var(--linea);border-top:2px solid var(--bosque);border-radius:var(--r);padding:8px 10px;cursor:pointer;text-align:left;font:inherit;color:inherit;transition:border-color .2s}
+.ficha:hover,.ficha[aria-pressed="true"]{border-top-color:var(--bronce);background:var(--bosqueP)}
+.ficha .t{font-family:var(--f-disp);font-weight:600;font-size:14.5px;line-height:1.2}
+.ficha .f{font-family:var(--f-mono);font-size:11px;color:var(--salvia)}
+.estado{display:inline-block;font-family:var(--f-mono);font-size:10.5px;padding:1px 7px;border-radius:999px;margin-top:4px}
+.estado.ok{background:var(--bosqueP);color:var(--bosque)}
+.estado.par{background:var(--arena);color:var(--ambar)}
+.estado.no{background:var(--arena);color:var(--rojo)}
+.buscar{font-family:var(--f-text);font-size:14px;background:var(--arena);color:var(--tinta);border:1px solid var(--linea);border-radius:var(--r);padding:6px 9px;min-width:0;width:min(360px,100%)}
+.tbl{overflow-x:auto}
+.pasos{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;counter-reset:p}
+.paso{background:var(--blanco);border:1px solid var(--linea);border-radius:var(--r);padding:10px 12px;position:relative}
+.paso .n{font-family:var(--f-mono);font-size:11px;color:var(--bronce)}
+.paso .t{font-family:var(--f-disp);font-weight:600;font-size:15px}
+</style>
+<style>
+.ind{display:grid;grid-template-columns:220px minmax(0,1fr) 150px;gap:14px;align-items:center;padding:10px 0;border-bottom:1px solid var(--linea);cursor:default}
+@media (max-width:700px){.ind{grid-template-columns:minmax(0,1fr)}}
+.ind .n{font-family:var(--f-disp);font-weight:600;font-size:15.5px}
+.ind .f{font-family:var(--f-mono);font-size:11px;color:var(--salvia)}
+.ind .v{font-family:var(--f-mono);font-size:13px;text-align:right;font-variant-numeric:tabular-nums}
+.ind svg{width:100%;height:34px;display:block}
+.chip{display:inline-block;font-family:var(--f-mono);font-size:11px;padding:1px 8px;border-radius:999px}
+.chip.r{background:var(--arena);color:var(--rojo)} .chip.a{background:var(--arena);color:var(--ambar)} .chip.v{background:var(--bosqueP);color:var(--bosque)}
+.decide li{margin-bottom:8px}
+.segm{display:flex;gap:4px;flex-wrap:wrap}
+.segm button{font-family:var(--f-text);font-size:13px;border:1px solid var(--bosque);background:transparent;color:var(--bosque);padding:4px 9px;border-radius:var(--r);cursor:pointer}
+.segm button[aria-pressed="true"]{background:var(--bosque);color:var(--papel)}
+.frentes{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+</style>
+<header class="cab"><div class="wrap">
+  <div class="marca">JPR Consulting · DESAB · Lectura de Dirección D-1</div>
+  <h1>Andrés: cómo leer el plan y dónde está DESAB hoy</h1>
+  <p class="sub">Lectura para la primera reunión de los sábados. En diez minutos: qué se entregó, cómo están organizadas las nueve semanas, cómo está DESAB en sus siete indicadores de equilibrio y qué decisiones necesitamos de vos el sábado.</p>
+  <div class="meta"><span>Para Andrés</span><span>Sábado 14/11 · 15:00 a 17:00</span><span>Lectura: 15 minutos</span></div>
+</div></header>
+
+<main class="wrap">
+<style>.objg .og{background:var(--head);color:var(--headTxt);padding:16px 18px;border-radius:var(--r);margin-bottom:14px}.objg .og .k{font-family:var(--f-mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--bronceL)}.objg .og p{margin:6px 0 0;font-family:var(--f-disp);font-size:19px;line-height:1.3}.objg .g2{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:760px){.objg .g2{grid-template-columns:1fr}}.objg .cj{border:1px solid var(--linea);background:var(--blanco);padding:14px 16px;border-radius:var(--r)}.objg .cj h3{margin:0 0 6px;font-family:var(--f-disp);font-size:17px;color:var(--bosque)}.objg .chip{display:inline-block;font-family:var(--f-mono);font-size:11px;padding:2px 8px;border:1px solid var(--bronce);color:var(--broncD);border-radius:99px;margin:6px 6px 0 0}.objg table.vf{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:8px}.objg table.vf th{font-family:var(--f-mono);font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--salvia);text-align:left;border-bottom:1px solid var(--linea);padding:6px}.objg table.vf td{border-bottom:1px solid var(--linea);padding:7px 6px;vertical-align:top}.objg table.vf td.fill{min-width:70px;background:var(--arena)}.objg .tw{overflow-x:auto}.objg .regla{font-size:13.5px;color:var(--tinta2);margin-top:8px}</style><section class="bloque objg" id="objetivos">
+<div class="og"><div class="k">Objetivo general del plan</div><p>Que DESAB sea rentable —ganar más que lo que cuesta su capital—, optimizando la liquidez y la solvencia, con un gobierno corporativo que administre eficientemente el riesgo, para que el valor creado sea sustentable y de largo plazo.</p></div>
+<div class="g2"><div class="cj"><h3>Tu objetivo, Andrés: Gobierno corporativo: reglas escritas y control semanal</h3><p>Plan aprobado el 14/11; diez reglas de decisión firmadas; tablero de los sábados con cifras verificadas por cada responsable; plan 2027 aprobado el 8/1.</p><span class="chip">Gobierno</span></div>
+<div class="cj"><h3>A dónde apunta esta lectura</h3><p>Las reglas, los límites de riesgo y el control son de la Dirección: es lo que hace que el valor creado sea sustentable.</p><p class="regla">Idea fuerza: DESAB no es un negocio de volumen, es un negocio de diferencial y de días. Gana cuando vende por encima de lo que le cuesta reponer y cuando cobra antes de lo que paga.</p></div></div>
+<div class="cj" style="margin-top:14px"><h3>Lo que tenés que verificar por tu cuenta antes de la reunión</h3><p>Ninguna cifra se da por buena porque la calculó la plataforma. Recalculala por otro camino (otra fuente, otro método, una muestra a mano o la fórmula en tu planilla), anotá el valor y si corrobora o no. Si no corrobora y nada lo explica, la cifra no se presenta.</p>
+<div class="tw"><table class="vf"><thead><tr><th>Código</th><th>Cifra</th><th>Método independiente</th><th>Tolerancia</th><th>Valor obtenido</th><th>¿Corrobora?</th><th>Firma y fecha</th></tr></thead><tbody><tr><td><b>V-D1</b></td><td>EVA −5,63 y ROIC 3,90% (verifica Leandro)</td><td>Desde el balance cerrado RT 54 de EJ2026, en USD</td><td>±0,1 punto</td><td class='fill'></td><td class='fill'></td><td class='fill'></td></tr><tr><td><b>V-D2</b></td><td>WACC 17,15% (verifica Leandro)</td><td>Fórmula a mano con los insumos publicados</td><td>±0,05 punto</td><td class='fill'></td><td class='fill'></td><td class='fill'></td></tr><tr><td><b>V-D3</b></td><td>Siete indicadores de equilibrio (verifica Antonella)</td><td>Desde el balance de septiembre</td><td>±2%</td><td class='fill'></td><td class='fill'></td><td class='fill'></td></tr><tr><td><b>V-D4</b></td><td>Bonificaciones 3,97 M y rebates 25/26 (verifica Antonella)</td><td>Mayor 4.1.06.01 y estado de cuenta de Corteva</td><td>Al peso en el mayor</td><td class='fill'></td><td class='fill'></td><td class='fill'></td></tr><tr><td><b>V-D5</b></td><td>Contado a 34 días (verifica Marcos)</td><td>Muestra de 30 facturas con su recibo</td><td>±10 días</td><td class='fill'></td><td class='fill'></td><td class='fill'></td></tr><tr><td><b>V-D6</b></td><td>Caja al 30/11 (verifica Leandro)</td><td>Saldo inicial contra extractos del 26/10</td><td>Al peso</td><td class='fill'></td><td class='fill'></td><td class='fill'></td></tr></tbody></table></div></div>
+</section>
+<section class="bloque">
+  <div class="eyebrow b">Lo que necesitamos de vos el sábado</div>
+  <h2>Seis decisiones</h2>
+  <ol class="decide lect">
+    <li><b>Aprobar el plan de nueve semanas</b> y la agenda de reuniones desde las 15:00.</li>
+    <li><b>Confirmar quién es Leandro</b> en el organigrama (el único que encaja es Leandro Ramírez, asistente de Granos).</li>
+    <li><b>Autorizar las credenciales</b>: certificado y delegación de ARCA, usuario de consulta de Interbanking y clave de Google Maps.</li>
+    <li><b>Definir los fines de semana largos</b>: si los sábados 26/12 y 2/1 hay reunión, en persona o a distancia.</li>
+    <li><b>Compartir los manuales</b> con cada persona, o decidir quién lo hace.</li>
+    <li><b>Autorizar el reclamo a Corteva</b> por el plan comercial 25/26: las bonificaciones de EJ2026 fueron 3,97 M USD contra 6,5 M de promedio y desde julio casi no llegaron notas de crédito.</li>
+  </ol>
+</section>
+
+<section class="bloque">
+  <div class="eyebrow">Lo que ya se entregó</div>
+  <h2>De herramientas sueltas a una plataforma, en 16 días</h2>
+  <div class="kpis">
+    <div class="kpi"><div class="e">Plataforma</div><b>1.7.0</b><span>una sola, con perfiles por gerencia</span></div>
+    <div class="kpi"><div class="e">Entregables</div><b>+1.200</b><span>archivos en 13 carpetas</span></div>
+    <div class="kpi"><div class="e">Impuestos</div><b>33</b><span>liquidaciones de IIBB reproducidas al peso</span></div>
+    <div class="kpi"><div class="e">Caja al 30/11</div><b>+0,4</b><span>M USD en la proyección revisada; antes daba −79,8</span></div>
+  </div>
+</section>
+
+<section class="bloque">
+  <div class="eyebrow">Cómo está organizado</div>
+  <h2>Cinco frentes, dos reuniones con vos</h2>
+  <div class="frentes">
+    <div class="paso"><div class="n">Frente 1</div><div class="t">Automatización impositiva y contable</div><div>Antonella, Ramiro y Patricio. Prueba: el cierre de noviembre en producción el 23/12.</div></div>
+    <div class="paso"><div class="n">Frente 2 y 3b</div><div class="t">Finanzas y caja con Leandro</div><div>ROIC contra WACC, procedimientos contables y la caja diaria en sus manos.</div></div>
+    <div class="paso"><div class="n">Frente 3</div><div class="t">Granos con Joaquín</div><div>Rentabilidad por cereal, cobertura y app de posiciones.</div></div>
+    <div class="paso"><div class="n">Frente 4</div><div class="t">Cliente y EVA con Marcos</div><div>Plazo con precio, visita y fidelización que no destruye valor.</div></div>
+    <div class="paso"><div class="n">Frente 5</div><div class="t">Dirección con vos</div><div>Sábados: avance y control. Viernes cada dos semanas: estrategia a dos años.</div></div>
+  </div>
+</section>
+
+<section class="bloque">
+  <div class="eyebrow">Dónde está DESAB</div>
+  <h2 id="t-ind"></h2>
+  <p class="lect">Cada barra muestra el valor de hoy contra la alerta y la meta del plan de equilibrio. Pasá el mouse para ver qué mide y cómo se lee.</p>
+  <div class="panel" id="inds"></div>
+</section>
+
+<section class="bloque">
+  <div class="eyebrow">Con plan y sin plan</div>
+  <h2>Qué pasa en 24 meses si se ejecuta el plan, y si no</h2>
+  <div class="ctrls"><div class="segm" id="seg" role="group" aria-label="Indicador"></div></div>
+  <div class="panel"><div class="scroll"><svg id="g-plan" role="img" aria-label="Indicador con plan y sin plan"></svg></div><p class="lectura" id="l-plan"></p></div>
+</section>
+
+<section class="bloque">
+  <div class="eyebrow">Riesgo</div>
+  <h2 id="t-mc"></h2>
+  <div class="panel"><div class="scroll"><svg id="g-mc" role="img" aria-label="EVA esperado por ejercicio, P10, P50 y P90"></svg></div><p class="lectura">Simulación de Monte Carlo del presupuesto: el rango va del escenario malo (P10) al bueno (P90). La segunda campaña del plan es la que lleva a DESAB a crear valor con alta probabilidad; la primera es la de mayor riesgo, por eso la etapa 1 es de liquidez.</p></div>
+</section>
+
+<section class="bloque">
+  <div class="eyebrow">Para la reunión</div>
+  <h2>Temario del sábado 14/11</h2>
+  <ol class="agenda">
+    <li><span class="h">15:00 · 20 min</span><span>Lo entregado y cómo se muestra: plataforma, documento del plan y Gantt.</span></li>
+    <li><span class="h">15:20 · 30 min</span><span>Dónde está DESAB: los siete indicadores y las tres etapas del plan de equilibrio.</span></li>
+    <li><span class="h">15:50 · 30 min</span><span>Primera semana con cada persona: qué se hizo, qué se aprobó y qué se corrigió.</span></li>
+    <li><span class="h">16:20 · 30 min</span><span>Las seis decisiones de arriba y el cuadro de cifras verificadas por cada responsable.</span></li>
+    <li><span class="h">16:50 · 10 min</span><span>Lo que viene: la primera reunión de estrategia, el viernes 20/11.</span></li>
+  </ol>
+</section>
+</main>
+<footer class="wrap">Indicadores del plan de equilibrio de la plataforma DESAB (Dirección › Equilibrio financiero), real hasta septiembre de 2026, presupuesto EJ27 versión 6. Monte Carlo del mismo plan.</footer>
+<div class="tip" id="tip" hidden></div>
+<script>
+const D = {"obj": {"liq": {"sentido": ">=", "meta": 1.3, "alerta": 1.15, "actual": 1.1796374406747636, "etapas": [1.1796374406747636, 1.225, 1.3]}, "acida": {"sentido": ">=", "meta": 0.95, "alerta": 0.8, "actual": 0.80694679345757, "etapas": [0.80694679345757, 0.875, 0.95]}, "caja_dias": {"sentido": ">=", "meta": 15, "alerta": 10, "actual": 7.354271031586816, "etapas": [10, 12.5, 15]}, "pn_activo": {"sentido": ">=", "meta": 0.28, "alerta": 0.22, "actual": 0.21418907665627854, "etapas": [0.22, 0.25, 0.28]}, "prov_activo": {"sentido": "<=", "meta": 0.55, "alerta": 0.62, "actual": 0.6905217070869102, "etapas": [0.62, 0.585, 0.55]}, "deuda_ebitda": {"sentido": "<=", "meta": 2.0, "alerta": 3.0, "actual": 3.629695585055212, "etapas": [3.0, 2.5, 2.0]}, "z2": {"sentido": ">=", "meta": 5.85, "alerta": 4.35, "actual": 5.220922560049851, "etapas": [5.220922560049851, 5.220922560049851, 5.85]}}, "etapas": [{"id": "E1", "nombre": "Etapa 1 · Liquidez", "desde": "2026-11", "hasta": "2027-06", "foco": "Dejar de depender de que el proveedor renueve: liberar caja del capital de trabajo y bajar la deuda bancaria del pico"}, {"id": "E2", "nombre": "Etapa 2 · Solvencia", "desde": "2027-07", "hasta": "2028-01", "foco": "Pasar el pico de la campaña 27/28 con menos crédito de proveedores y la deuda dentro de la línea"}, {"id": "E3", "nombre": "Etapa 3 · Rentabilidad", "desde": "2028-02", "hasta": "2028-06", "foco": "Con la liquidez y la solvencia en sus metas, el capital que queda rinde por encima de su costo"}], "plan": [{"index": "2026-07", "liq": 1.0768348223171333, "acida": 0.7216128510785325, "caja_dias": 9.016606610681144, "pn_activo": 0.1462471344366497, "prov_activo": 0.80149528990869, "deuda_ebitda": 0.5158334641008637, "z2": 4.630878198814254, "eva12": null, "roic12": null, "spread": null, "ventas": 10685900.5}, {"index": "2026-08", "liq": 1.108787511458644, "acida": 0.7703541076525692, "caja_dias": 12.491019820052294, "pn_activo": 0.17330326520492784, "prov_activo": 0.7668448151370432, "deuda_ebitda": 1.7102275297839904, "z2": 4.6961721835719175, "eva12": null, "roic12": null, "spread": null, "ventas": 12359118.780000003}, {"index": "2026-09", "liq": 1.1673801278084484, "acida": 0.7496910306786098, "caja_dias": 10.190531909856665, "pn_activo": 0.20441766081296306, "prov_activo": 0.727536562566299, "deuda_ebitda": 3.2066460586263092, "z2": 5.093865345734435, "eva12": null, "roic12": null, "spread": null, "ventas": 15617496.599999998}, {"index": "2026-10", "liq": 1.179553432328725, "acida": 0.8068893264231048, "caja_dias": 7.354271031586816, "pn_activo": 0.21413309449416665, "prov_activo": 0.6905217070869102, "deuda_ebitda": 3.6502028860099145, "z2": 5.219698893777441, "eva12": null, "roic12": null, "spread": null, "ventas": 14334413.826445881}, {"index": "2026-11", "liq": 1.1868983906545059, "acida": 0.8842137170095719, "caja_dias": 7.267792922218064, "pn_activo": 0.21972520398510711, "prov_activo": 0.6622731482907945, "deuda_ebitda": 4.5257922926122856, "z2": 5.284379142740374, "eva12": null, "roic12": null, "spread": null, "ventas": 11671840.688353661}, {"index": "2026-12", "liq": 1.2327602023924822, "acida": 0.9557424015737087, "caja_dias": 7.352779459893843, "pn_activo": 0.2551746319424523, "prov_activo": 0.5957845354360787, "deuda_ebitda": 3.7811988984307803, "z2": 5.7144469975178565, "eva12": null, "roic12": null, "spread": null, "ventas": 12733527.752745531}, {"index": "2027-01", "liq": 1.2592177086045275, "acida": 0.9708804357834758, "caja_dias": 7.379755462865681, "pn_activo": 0.27318081478389156, "prov_activo": 0.6332607487564036, "deuda_ebitda": 1.2851311375817827, "z2": 5.999059494631665, "eva12": null, "roic12": null, "spread": null, "ventas": 7825711.552918299}, {"index": "2027-02", "liq": 1.2863213387186483, "acida": 1.0141954700055604, "caja_dias": 7.382564311226374, "pn_activo": 0.2899375990070602, "prov_activo": 0.6383942950516711, "deuda_ebitda": 0.4806054084697675, "z2": 6.327197563201822, "eva12": null, "roic12": null, "spread": null, "ventas": 6161732.302323852}, {"index": "2027-03", "liq": 1.298641883944965, "acida": 0.9523917203311846, "caja_dias": 7.487308636383484, "pn_activo": 0.2944265798616675, "prov_activo": 0.6516248374692386, "deuda_ebitda": 0.1247994341870045, "z2": 6.382743069910378, "eva12": null, "roic12": null, "spread": null, "ventas": 8846507.980461136}, {"index": "2027-04", "liq": 1.315230357317455, "acida": 0.9903093330947635, "caja_dias": 16.788197115111434, "pn_activo": 0.3037106225771194, "prov_activo": 0.6457138803158441, "deuda_ebitda": 0.0, "z2": 6.571547711189446, "eva12": null, "roic12": null, "spread": null, "ventas": 11635385.192245934}, {"index": "2027-05", "liq": 1.375205996002013, "acida": 1.0227567355227527, "caja_dias": 18.038270886866446, "pn_activo": 0.3371169571721548, "prov_activo": 0.600311535112223, "deuda_ebitda": 0.0, "z2": 7.097313489814974, "eva12": null, "roic12": null, "spread": null, "ventas": 17736917.555312887}, {"index": "2027-06", "liq": 1.3541816584911055, "acida": 0.9923349339517172, "caja_dias": 42.18859483388355, "pn_activo": 0.3167695834583064, "prov_activo": 0.6136430692886917, "deuda_ebitda": 0.0, "z2": 7.178425073228778, "eva12": 323840.14627598226, "roic12": 0.1434438594840879, "spread": -0.028028223637430433, "ventas": 15045955.678210739}, {"index": "2027-07", "liq": 1.4094283567375734, "acida": 1.0540596149375225, "caja_dias": 24.848934241236815, "pn_activo": 0.35485569843897813, "prov_activo": 0.569254562194391, "deuda_ebitda": 0.0, "z2": 7.649553404450593, "eva12": 252973.80383042386, "roic12": 0.14157566952934456, "spread": -0.02906308025884044, "ventas": 10853133.795426378}, {"index": "2027-08", "liq": 1.4194855729912093, "acida": 1.01859572935765, "caja_dias": 19.33674058423128, "pn_activo": 0.36081661540463317, "prov_activo": 0.5552424941273755, "deuda_ebitda": 0.0, "z2": 7.863203865036082, "eva12": 1113220.4306241493, "roic12": 0.15883403786628872, "spread": -0.010971378588562924, "ventas": 10928578.576905776}, {"index": "2027-09", "liq": 1.3683622997476934, "acida": 1.029353849389669, "caja_dias": 25.751779012497543, "pn_activo": 0.33054050065429497, "prov_activo": 0.5848596061402725, "deuda_ebitda": 0.0, "z2": 7.622364836767651, "eva12": 2281408.6779646887, "roic12": 0.1863171324683983, "spread": 0.01734504934687997, "ventas": 14573160.321097696}, {"index": "2027-10", "liq": 1.3964136488154761, "acida": 1.094323299428034, "caja_dias": 19.95087210643418, "pn_activo": 0.3472263400625044, "prov_activo": 0.5573936861808682, "deuda_ebitda": 0.0, "z2": 7.923260020849501, "eva12": 2830014.955413169, "roic12": 0.19968612456191415, "spread": 0.03154737477372915, "ventas": 14464268.76680217}, {"index": "2027-11", "liq": 1.419944476031813, "acida": 1.1714407235612594, "caja_dias": 11.390433948518979, "pn_activo": 0.3620022960937956, "prov_activo": 0.5952421265795241, "deuda_ebitda": 0.0, "z2": 8.201055801732927, "eva12": 3306375.986980371, "roic12": 0.21060259423431307, "spread": 0.04329717777946143, "ventas": 12227387.371884856}, {"index": "2027-12", "liq": 1.4732435870912293, "acida": 1.2578176460051256, "caja_dias": 9.727730475259424, "pn_activo": 0.390600276881363, "prov_activo": 0.5562464968158386, "deuda_ebitda": 0.0, "z2": 8.629956939264568, "eva12": 3504761.271863158, "roic12": 0.21538629936545167, "spread": 0.048914216243933356, "ventas": 13579041.876308786}, {"index": "2028-01", "liq": 1.4495305630523072, "acida": 1.233288286835384, "caja_dias": 12.920318832226403, "pn_activo": 0.3795176046933712, "prov_activo": 0.5639380628278868, "deuda_ebitda": 0.0, "z2": 8.481844825070965, "eva12": 3652861.638370378, "roic12": 0.2191255322579132, "spread": 0.05348678246972821, "ventas": 8572351.52612023}, {"index": "2028-02", "liq": 1.459979412443649, "acida": 1.2573145197010613, "caja_dias": 11.559656486120609, "pn_activo": 0.3837291145878986, "prov_activo": 0.5537518502142874, "deuda_ebitda": 0.0, "z2": 8.533581110175744, "eva12": 3758428.491018577, "roic12": 0.22185981594687001, "spread": 0.05705439949201835, "ventas": 6701565.075261621}, {"index": "2028-03", "liq": 1.4336983438473598, "acida": 1.140554446071935, "caja_dias": 11.092029978687899, "pn_activo": 0.3673329529263566, "prov_activo": 0.5655024852309686, "deuda_ebitda": 0.0, "z2": 8.26827838674409, "eva12": 3848392.9656682913, "roic12": 0.22408790503591658, "spread": 0.060115821914398265, "ventas": 9742728.183373583}, {"index": "2028-04", "liq": 1.4395687662958596, "acida": 1.1598235873286815, "caja_dias": 15.403436734738149, "pn_activo": 0.3695893863931282, "prov_activo": 0.5584124325520573, "deuda_ebitda": 0.0, "z2": 8.29201248213736, "eva12": 3911657.1376972385, "roic12": 0.22511636101496188, "spread": 0.06197761122677689, "ventas": 13040951.064507997}, {"index": "2028-05", "liq": 1.5071622435032324, "acida": 1.2014079478500923, "caja_dias": 16.357302999546345, "pn_activo": 0.400905188249533, "prov_activo": 0.5133975576926579, "deuda_ebitda": 0.0, "z2": 8.72616340483333, "eva12": 3953400.0914050173, "roic12": 0.22629344280007863, "spread": 0.06398802634522696, "ventas": 19807199.9536896}, {"index": "2028-06", "liq": 1.4394166599790459, "acida": 1.1127030382121454, "caja_dias": 39.50815644381022, "pn_activo": 0.3614555951367784, "prov_activo": 0.5497985289465782, "deuda_ebitda": 0.0, "z2": 8.09085607500184, "eva12": 3990663.5895662233, "roic12": 0.22716227987108653, "spread": 0.06569019674956822, "ventas": 16543509.153820416}], "sin": [{"index": "2026-07", "liq": 1.0768348223171333, "acida": 0.7216128510785325, "caja_dias": 9.016606610681144, "pn_activo": 0.1462471344366497, "prov_activo": 0.80149528990869, "deuda_ebitda": 0.5158334641008637, "z2": 4.630878198814254, "eva12": null, "roic12": null, "spread": null, "ventas": 10685900.5}, {"index": "2026-08", "liq": 1.108787511458644, "acida": 0.7703541076525692, "caja_dias": 12.491019820052294, "pn_activo": 0.17330326520492784, "prov_activo": 0.7668448151370432, "deuda_ebitda": 1.7102275297839904, "z2": 4.6961721835719175, "eva12": null, "roic12": null, "spread": null, "ventas": 12359118.780000003}, {"index": "2026-09", "liq": 1.1673801278084484, "acida": 0.7496910306786098, "caja_dias": 10.190531909856665, "pn_activo": 0.20441766081296306, "prov_activo": 0.727536562566299, "deuda_ebitda": 3.2066460586263092, "z2": 5.093865345734435, "eva12": null, "roic12": null, "spread": null, "ventas": 15617496.599999998}, {"index": "2026-10", "liq": 1.1796374406747636, "acida": 0.80694679345757, "caja_dias": 7.354271031586816, "pn_activo": 0.21418907665627854, "prov_activo": 0.6905217070869102, "deuda_ebitda": 3.629695585055212, "z2": 5.220922560049851, "eva12": null, "roic12": null, "spread": null, "ventas": 14334413.826445881}, {"index": "2026-11", "liq": 1.1808360645352813, "acida": 0.8805970261703667, "caja_dias": 7.265548814562037, "pn_activo": 0.21407832680976255, "prov_activo": 0.6980399882368965, "deuda_ebitda": 3.1995053189760805, "z2": 5.231332364283208, "eva12": null, "roic12": null, "spread": null, "ventas": 11721219.400664303}, {"index": "2026-12", "liq": 1.2174386936316122, "acida": 0.9462315045336932, "caja_dias": 7.344754580222133, "pn_activo": 0.24231999679438107, "prov_activo": 0.6795048030789428, "deuda_ebitda": 1.6727054583509278, "z2": 5.586188334978264, "eva12": null, "roic12": null, "spread": null, "ventas": 12844460.891923998}, {"index": "2027-01", "liq": 1.2335223644436604, "acida": 0.9541705039095323, "caja_dias": 7.36628193562107, "pn_activo": 0.25269739746223135, "prov_activo": 0.7008212267508145, "deuda_ebitda": 0.35926096327862844, "z2": 5.783641442777763, "eva12": null, "roic12": null, "spread": null, "ventas": 7919549.102658364}, {"index": "2027-02", "liq": 1.2477885632882415, "acida": 0.987916114283741, "caja_dias": 7.363329239364049, "pn_activo": 0.2607717127104036, "prov_activo": 0.6884960682877939, "deuda_ebitda": 0.25004741789543905, "z2": 6.0028243591005985, "eva12": null, "roic12": null, "spread": null, "ventas": 6265569.574044926}, {"index": "2027-03", "liq": 1.2468266606848915, "acida": 0.9157224831350425, "caja_dias": 7.4595033315667605, "pn_activo": 0.2560855220268435, "prov_activo": 0.6720951401967152, "deuda_ebitda": 0.5590046596492295, "z2": 5.95663759605097, "eva12": null, "roic12": null, "spread": null, "ventas": 8999272.868646074}, {"index": "2027-04", "liq": 1.2681426823455346, "acida": 0.9377871525634017, "caja_dias": 9.704641972274889, "pn_activo": 0.27031823911328784, "prov_activo": 0.6842796957225766, "deuda_ebitda": 0.0, "z2": 6.189052156567517, "eva12": null, "roic12": null, "spread": null, "ventas": 11804395.016875679}, {"index": "2027-05", "liq": 1.3142423784266988, "acida": 0.9611846895544519, "caja_dias": 12.64759895180902, "pn_activo": 0.298377637547898, "prov_activo": 0.6458002477798502, "deuda_ebitda": 0.0, "z2": 6.632284246834748, "eva12": null, "roic12": null, "spread": null, "ventas": 17986248.29498509}, {"index": "2027-06", "liq": 1.305356596406457, "acida": 0.9274997080812343, "caja_dias": 36.13434586462149, "pn_activo": 0.2852317011035118, "prov_activo": 0.6516316297285003, "deuda_ebitda": 0.0, "z2": 6.77371612115317, "eva12": 112388.03698556079, "roic12": 0.13578822774241134, "spread": -0.03568385537910698, "ventas": 15350920.93206317}, {"index": "2027-07", "liq": 1.3283762233722176, "acida": 0.9829404312950493, "caja_dias": 30.224007667152264, "pn_activo": 0.30326268334363715, "prov_activo": 0.6336473684622091, "deuda_ebitda": 0.0, "z2": 6.968462157671747, "eva12": -48527.264930642676, "roic12": 0.13226926206882414, "spread": -0.038369487719360856, "ventas": 10895480.448851261}, {"index": "2027-08", "liq": 1.3240937033244222, "acida": 0.964473136695764, "caja_dias": 34.31138185210484, "pn_activo": 0.2985710096163383, "prov_activo": 0.6361795426596352, "deuda_ebitda": 0.0, "z2": 7.000875045014754, "eva12": 757005.3889220037, "roic12": 0.14610578992207068, "spread": -0.02369962653278096, "ventas": 11003728.32749764}, {"index": "2027-09", "liq": 1.3087098838241755, "acida": 0.991055015326978, "caja_dias": 40.0528396996748, "pn_activo": 0.2858473110871608, "prov_activo": 0.6475899918530501, "deuda_ebitda": 0.0, "z2": 6.954204489468339, "eva12": 1888733.637753711, "roic12": 0.1681041123109207, "spread": -0.0008679708105976125, "ventas": 14685545.3624472}, {"index": "2027-10", "liq": 1.3389129989189283, "acida": 1.0606671357815063, "caja_dias": 36.045249478524035, "pn_activo": 0.30359824102407196, "prov_activo": 0.622891708792873, "deuda_ebitda": 0.0, "z2": 7.228324651873438, "eva12": 2378554.7358951243, "roic12": 0.17677971042649387, "spread": 0.008640960638308881, "ventas": 14618086.94327318}, {"index": "2027-11", "liq": 1.36601241594762, "acida": 1.1420016677355025, "caja_dias": 28.993197772472225, "pn_activo": 0.3193821484389612, "prov_activo": 0.6489282182989538, "deuda_ebitda": 0.0, "z2": 7.473895908232938, "eva12": 2790230.6804983094, "roic12": 0.18331378652008098, "spread": 0.016008370065229344, "ventas": 12319996.422441121}, {"index": "2027-12", "liq": 1.4122066744362125, "acida": 1.2252841106557364, "caja_dias": 31.337110552336362, "pn_activo": 0.3443413085202265, "prov_activo": 0.6174354620085232, "deuda_ebitda": 0.0, "z2": 7.808589656788024, "eva12": 2927839.954571463, "roic12": 0.18512505884724337, "spread": 0.01865297572572505, "ventas": 13693077.661170641}, {"index": "2028-01", "liq": 1.4116680749369013, "acida": 1.222303181291871, "caja_dias": 36.56971785210506, "pn_activo": 0.3429428841850186, "prov_activo": 0.6166868485041006, "deuda_ebitda": 0.0, "z2": 7.7793652794423735, "eva12": 3024270.151535565, "roic12": 0.186393933727713, "spread": 0.02075518393952802, "ventas": 8626176.52424152}, {"index": "2028-02", "liq": 1.4258556986530133, "acida": 1.2487979997811447, "caja_dias": 35.63332450193008, "pn_activo": 0.34909605734743804, "prov_activo": 0.6064400632284942, "deuda_ebitda": 0.0, "z2": 7.848907221173579, "eva12": 3098903.017151823, "roic12": 0.18726142397329273, "spread": 0.022456007518441068, "ventas": 6750560.71760168}, {"index": "2028-03", "liq": 1.4160924796063794, "acida": 1.1524782390790425, "caja_dias": 33.229071930896616, "pn_activo": 0.34163043521310177, "prov_activo": 0.6098126372624689, "deuda_ebitda": 0.0, "z2": 7.720507609230323, "eva12": 3173901.931444494, "roic12": 0.1880714447658518, "spread": 0.02409936164433349, "ventas": 9767828.19158442}, {"index": "2028-04", "liq": 1.426394607350681, "acida": 1.175394304102971, "caja_dias": 39.46292685724916, "pn_activo": 0.34596949846560027, "prov_activo": 0.602242929834168, "deuda_ebitda": 0.0, "z2": 7.764500380997612, "eva12": 3236270.3696572892, "roic12": 0.18842004172461135, "spread": 0.025281291936426364, "ventas": 12995895.500101881}, {"index": "2028-05", "liq": 1.4777985141728796, "acida": 1.2126903367357527, "caja_dias": 43.402451721005335, "pn_activo": 0.37006836544504373, "prov_activo": 0.5694481660112911, "deuda_ebitda": 0.0, "z2": 8.074258766474465, "eva12": 3294197.964300241, "roic12": 0.18879750684780378, "spread": 0.02649209039295211, "ventas": 19729217.17380756}, {"index": "2028-06", "liq": 1.4388754034039006, "acida": 1.1352937097586453, "caja_dias": 66.85634309509304, "pn_activo": 0.34680152942324793, "prov_activo": 0.5875266082933307, "deuda_ebitda": 0.0, "z2": 7.708413114079422, "eva12": 3358234.5379089396, "roic12": 0.18912328949254614, "spread": 0.02765120637102783, "ventas": 16577802.373693999}], "mc": {"s27": {"eva_p10": -1170160.601531144, "eva_p50": 208514.58804343117, "eva_p90": 1772935.1894291372, "p_eva_pos": 0.56, "deuda_p90": 8316312.237926528, "deuda_p50": 6862783.3529754225, "pn_min_p10": 8752861.041670008, "p_caja_min": 0.15666666666666668, "cfar": 1816946.3607289717}, "s28": {"eva_p10": 2214938.7046101303, "eva_p50": 3804118.670866224, "eva_p90": 5749451.965756373, "p_eva_pos": 0.99, "deuda_p90": 3975652.5699191117, "deuda_p50": 0.0, "pn_min_p10": 17647860.852356613, "p_caja_min": 0.0033333333333333335, "cfar": 4995714.960770466}}, "eva": 6468715.373632567, "eva_sin": 5621156.154052838, "real_hasta": "2026-09", "base": "Presupuesto EJ27 · versión 6: v5 + automatización administrativa, back office centralizado y 25,2 días menos de cobro (4.13, medición oficial de EVA)"};
+const $ = s => document.querySelector(s);
+const nf = (x, d = 2) => x == null || !isFinite(x) ? "s/d" : x.toLocaleString("es-AR", { minimumFractionDigits: d, maximumFractionDigits: d });
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const tip = $("#tip");
+const showTip = (e, h) => { tip.innerHTML = h; tip.hidden = false; tip.style.left = Math.min(e.clientX + 14, innerWidth - 350) + "px"; tip.style.top = Math.min(e.clientY + 14, innerHeight - tip.offsetHeight - 10) + "px"; };
+const hideTip = () => tip.hidden = true;
+const IND = {
+ liq: ["Liquidez corriente", "activo corriente ÷ pasivo corriente", "veces", 2, "Cuántos pesos de activo de corto plazo hay por cada peso de deuda de corto plazo."],
+ acida: ["Prueba ácida", "(activo corriente − stock) ÷ pasivo corriente", "veces", 2, "La liquidez sin contar el stock, que tarda en convertirse en caja."],
+ caja_dias: ["Días de caja", "disponible ÷ egresos diarios", "días", 1, "Cuántos días de pagos se cubren con la caja de hoy."],
+ pn_activo: ["Patrimonio sobre activo", "patrimonio neto ÷ activo", "%", 1, "Qué parte de los activos financian los dueños."],
+ prov_activo: ["Proveedores sobre activo", "deudas comerciales ÷ activo", "%", 1, "Cuánto depende DESAB de que el proveedor renueve."],
+ deuda_ebitda: ["Deuda sobre EBITDA", "deuda financiera ÷ EBITDA de 12 meses", "veces", 2, "Cuántos años de resultado operativo hacen falta para pagar la deuda financiera."],
+ z2: ["Z'' de Altman", "modelo de riesgo de quiebra para emergentes", "puntos", 2, "Más alto es más sano; debajo de la alerta empieza la zona gris."]
+};
+const fmt = (k, v) => IND[k][2] === "%" ? nf(v * 100, 1) + " %" : nf(v, IND[k][3]);
+function estado(k, o) { const up = o.sentido === ">="; const v = o.actual; if (up ? v >= o.meta : v <= o.meta) return "v"; if (up ? v >= o.alerta : v <= o.alerta) return "a"; return "r"; }
+function inds() {
+  const ks = Object.keys(IND).filter(k => D.obj[k]); let enMeta = 0;
+  $("#inds").innerHTML = ks.map(k => { const o = D.obj[k], s = estado(k, o); if (s === "v") enMeta++;
+    return `<div class="ind" data-k="${k}"><div><div class="n">${IND[k][0]}</div><div class="f">${IND[k][1]}</div></div><svg viewBox="0 0 600 34" preserveAspectRatio="none" id="b-${k}"></svg><div class="v">${fmt(k, o.actual)} <span class="chip ${s}">${s === "v" ? "en meta" : s === "a" ? "zona gris" : "bajo alerta"}</span><br><span class="f">meta ${o.sentido === ">=" ? "≥" : "≤"} ${fmt(k, o.meta)}</span></div></div>`; }).join("");
+  $("#t-ind").textContent = `${enMeta} de ${ks.length} indicadores de equilibrio están en su meta`;
+  ks.forEach(k => { const o = D.obj[k], vals = [o.actual, o.meta, o.alerta, ...(o.etapas || [])], mx = Math.max(...vals) * 1.25, X = v => v / mx * 600, s = estado(k, o);
+    const col = s === "v" ? css("--bosqueM") : s === "a" ? css("--ambar") : css("--rojo");
+    $("#b-" + k).innerHTML = `<rect x="0" y="10" width="600" height="14" fill="${css("--arena")}"/><rect x="0" y="10" width="${X(o.actual)}" height="14" fill="${col}"/><line x1="${X(o.alerta)}" x2="${X(o.alerta)}" y1="4" y2="30" stroke="${css("--ambar")}" stroke-width="2" stroke-dasharray="3 2"/><line x1="${X(o.meta)}" x2="${X(o.meta)}" y1="2" y2="32" stroke="${css("--bronce")}" stroke-width="3"/>`;
+    const row = document.querySelector(`.ind[data-k="${k}"]`);
+    row.onmousemove = e => showTip(e, `<div class="t">${IND[k][0]}</div><div class="m">${IND[k][1]}</div><div class="c">Hoy ${fmt(k, o.actual)} · alerta ${fmt(k, o.alerta)} · meta ${fmt(k, o.meta)}</div><div>${IND[k][4]}</div>${o.etapas ? `<div class="m">Metas por etapa: ${o.etapas.map(v => fmt(k, v)).join(" → ")}</div>` : ""}<div class="m">Línea bronce: meta · punteada ámbar: alerta</div>`);
+    row.onmouseleave = hideTip; });
+}
+let sel = "liq";
+function plan() {
+  $("#seg").innerHTML = Object.keys(IND).map(k => `<button type="button" aria-pressed="${k === sel}" data-k="${k}">${IND[k][0]}</button>`).join("");
+  document.querySelectorAll("#seg button").forEach(b => b.onclick = () => { sel = b.dataset.k; plan(); });
+  const P = D.plan, S = D.sin, n = P.length, svg = $("#g-plan"), W = 1160, H = 320, L = 60, R = 90, T = 30, B = 40, o = D.obj[sel];
+  const vals = [...P.map(x => x[sel]), ...S.map(x => x[sel]), o.meta, o.alerta].filter(v => v != null && isFinite(v));
+  const mx = Math.max(...vals) * 1.08, mn = Math.min(0, Math.min(...vals) * .92);
+  const X = i => L + i / (n - 1) * (W - L - R), Y = v => T + (mx - v) / (mx - mn) * (H - T - B);
+  let h = "";
+  const ix = m => P.findIndex(x => x.index === m);
+  D.etapas.forEach((e, j) => { const a = ix(e.desde), b = ix(e.hasta); if (a < 0) return; const x1 = X(a), x2 = X(b < 0 ? n - 1 : b); h += `<rect x="${x1}" y="${T - 22}" width="${x2 - x1}" height="${H - B - T + 22}" fill="${j % 2 ? css("--arena") : css("--bosqueP")}" opacity=".45"/><text x="${x1 + 6}" y="${T - 8}" font-size="11" fill="${css("--bosque")}">${e.nombre.replace("Etapa ", "E")}</text>`; });
+  for (let k = 0; k <= 4; k++) { const v = mn + (mx - mn) * k / 4; h += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="${css("--linea")}"/><text x="${L - 8}" y="${Y(v) + 4}" text-anchor="end" font-size="11" fill="${css("--salvia")}">${fmt(sel, v)}</text>`; }
+  h += `<line x1="${L}" x2="${W - R}" y1="${Y(o.meta)}" y2="${Y(o.meta)}" stroke="${css("--bronce")}" stroke-width="2" stroke-dasharray="6 4"/><text x="${L + 6}" y="${Y(o.meta) - 6}" font-size="11" fill="${css("--bronce")}">meta ${fmt(sel, o.meta)}</text>`;
+  const pts = A => A.map((x, i) => x[sel] == null ? null : `${X(i)},${Y(x[sel])}`).filter(Boolean).join(" ");
+  h += `<polyline points="${pts(S)}" fill="none" stroke="${css("--rojo")}" stroke-width="2" stroke-dasharray="5 4"/><polyline points="${pts(P)}" fill="none" stroke="${css("--bosque")}" stroke-width="2.5"/>`;
+  const lp = P[n - 1][sel], ls = S[S.length - 1][sel];
+  h += `<text x="${W - R + 6}" y="${Y(lp) + 4}" font-size="11" fill="${css("--bosque")}">con plan</text><text x="${W - R + 6}" y="${Y(ls) + 16}" font-size="11" fill="${css("--rojo")}">sin plan</text>`;
+  P.forEach((x, i) => { if (i % 3 === 0) h += `<text x="${X(i)}" y="${H - 14}" text-anchor="middle" font-size="10.5" fill="${css("--salvia")}">${x.index}</text>`; h += `<rect class="hp" data-i="${i}" x="${X(i) - 12}" y="${T}" width="24" height="${H - T - B}" fill="transparent"/>`; });
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("width", W); svg.setAttribute("height", H); svg.innerHTML = h;
+  svg.querySelectorAll(".hp").forEach(r => { const i = +r.dataset.i; r.onmousemove = e => showTip(e, `<div class="t">${IND[sel][0]} · ${P[i].index}</div><div class="c">Con plan ${fmt(sel, P[i][sel])} · sin plan ${fmt(sel, S[i] ? S[i][sel] : null)}</div><div class="m">meta ${fmt(sel, o.meta)}</div>`); r.onmouseleave = hideTip; });
+  $("#l-plan").innerHTML = `<b>Lectura.</b> Con el plan, ${IND[sel][0].toLowerCase()} termina en ${fmt(sel, lp)} en ${P[n - 1].index}; sin el plan, en ${fmt(sel, ls)}. La meta es ${o.sentido === ">=" ? "al menos" : "como máximo"} ${fmt(sel, o.meta)}. Las bandas son las tres etapas: liquidez, solvencia y rentabilidad.`;
+}
+function mc() {
+  const M = D.mc, E = [["Ejercicio 2027", M.s27], ["Ejercicio 2028", M.s28]];
+  $("#t-mc").textContent = `EVA positivo: ${nf(M.s27.p_eva_pos * 100, 0)} % de probabilidad en 2027 y ${nf(M.s28.p_eva_pos * 100, 0)} % en 2028`;
+  const svg = $("#g-mc"), W = 1160, H = 200, L = 170, R = 60, T = 20, rh = 70;
+  const all = E.flatMap(([, s]) => [s.eva_p10, s.eva_p90, 0]), mx = Math.max(...all) * 1.1, mn = Math.min(...all) * 1.1, X = v => L + (v - mn) / (mx - mn) * (W - L - R);
+  let h = `<line x1="${X(0)}" x2="${X(0)}" y1="${T - 6}" y2="${H - 20}" stroke="${css("--tinta2")}" stroke-dasharray="3 3"/><text x="${X(0)}" y="${H - 6}" text-anchor="middle" font-size="11" fill="${css("--salvia")}">EVA 0</text>`;
+  E.forEach(([n, s], i) => { const y = T + i * rh + 20; h += `<text x="10" y="${y + 5}" font-size="13" fill="${css("--tinta")}" style="font-family:var(--f-text)">${n}</text><rect x="${X(s.eva_p10)}" y="${y - 10}" width="${X(s.eva_p90) - X(s.eva_p10)}" height="20" fill="${css("--bosqueP")}" stroke="${css("--bosqueL")}"/><line x1="${X(s.eva_p50)}" x2="${X(s.eva_p50)}" y1="${y - 14}" y2="${y + 14}" stroke="${css("--bosque")}" stroke-width="3"/>` +
+    `<text x="${X(s.eva_p10)}" y="${y + 28}" text-anchor="middle" font-size="11" fill="${css("--salvia")}">P10 ${nf(s.eva_p10 / 1e6, 1)}</text><text x="${X(s.eva_p50)}" y="${y - 18}" text-anchor="middle" font-size="11.5" fill="${css("--tinta")}">P50 ${nf(s.eva_p50 / 1e6, 1)}</text><text x="${X(s.eva_p90)}" y="${y + 28}" text-anchor="middle" font-size="11" fill="${css("--salvia")}">P90 ${nf(s.eva_p90 / 1e6, 1)}</text>`; });
+  h += `<text x="${L}" y="12" font-size="11" fill="${css("--salvia")}">EVA en M USD · banda P10 a P90 · línea: mediana</text>`;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("width", W); svg.setAttribute("height", H); svg.innerHTML = h;
+}
+inds(); plan(); mc();
+matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", () => { inds(); plan(); mc(); });
+</script>
+
+</body></html>

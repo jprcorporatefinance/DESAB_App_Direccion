@@ -1,0 +1,289 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Gantt del plan DESAB</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: cabecera verde JPR, barra de controles, tres vistas (Gantt, agenda semanal, día por día) sobre papel marfil */
+:root{
+  --bosqueD:#0D3229;--bosque:#14463A;--bosqueM:#1F6A54;--bosqueL:#4E9B81;--bosqueP:#D9E5DE;
+  --papel:#FBF9F4;--arena:#F1ECE1;--blanco:#FFFFFF;--linea:#E0D9C9;
+  --tinta:#14201B;--tinta2:#3C4741;--salvia:#6E7A73;--salvia2:#97A19A;
+  --broncD:#7C5729;--bronce:#9A6E3A;--bronceL:#C79A5E;
+  --rojo:#A63A2B;--ambar:#B07C2A;
+  --head:#14463A;--headTxt:#FBF9F4;--headSub:#D9E5DE;--marca:#C79A5E;
+  --f-disp:"Newsreader",Georgia,"Times New Roman",serif;
+  --f-text:"Source Serif 4",Georgia,serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+  --r:3px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --papel:#0D3229;--arena:#0F2E26;--blanco:#12372D;--linea:#24564A;--tinta:#F1ECE1;--tinta2:#D9E5DE;--salvia:#97A19A;--salvia2:#7d8a83;
+  --bosque:#4E9B81;--bosqueM:#3f8a72;--bosqueL:#2f6f5c;--bosqueP:#1B4B3E;--bosqueD:#9fcdbb;--bronce:#C79A5E;--broncD:#C79A5E;--bronceL:#d9b27f;
+  --rojo:#D4675A;--ambar:#D9A552;--head:#0F2E26;--headTxt:#F1ECE1;--headSub:#D9E5DE;color-scheme:dark}}
+:root[data-theme="dark"]{
+  --papel:#0D3229;--arena:#0F2E26;--blanco:#12372D;--linea:#24564A;--tinta:#F1ECE1;--tinta2:#D9E5DE;--salvia:#97A19A;--salvia2:#7d8a83;
+  --bosque:#4E9B81;--bosqueM:#3f8a72;--bosqueL:#2f6f5c;--bosqueP:#1B4B3E;--bosqueD:#9fcdbb;--bronce:#C79A5E;--broncD:#C79A5E;--bronceL:#d9b27f;
+  --rojo:#D4675A;--ambar:#D9A552;--head:#0F2E26;--headTxt:#F1ECE1;--headSub:#D9E5DE;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--papel);color:var(--tinta);font-family:var(--f-text);font-size:15px;line-height:1.5}
+.wrap{max-width:1400px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header.cab{background:var(--head);color:var(--headTxt)}
+header.cab .wrap{padding-block:28px 24px}
+.marca{font-family:var(--f-mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--marca)}
+h1{font-family:var(--f-disp);font-weight:500;font-size:clamp(24px,3.2vw,30px);line-height:1.12;margin:6px 0 6px;text-wrap:balance}
+.sub{color:var(--headSub);max-width:70ch;margin:0}
+.eyebrow{font-family:var(--f-mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--salvia)}
+h2{font-family:var(--f-disp);font-weight:500;font-size:22px;line-height:1.15;margin:4px 0 8px;text-wrap:balance}
+.avance{padding-block:22px 6px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:10px}
+.kpi{background:var(--blanco);border:1px solid var(--linea);border-top:2px solid var(--bosque);border-radius:var(--r);padding:12px 14px;transition:border-color .2s}
+.kpi:hover{border-top-color:var(--bronce)}
+.kpi b{display:block;font-family:var(--f-mono);font-size:24px;font-weight:500;font-variant-numeric:tabular-nums;color:var(--tinta)}
+.kpi span{font-size:12.5px;color:var(--salvia);line-height:1.35;display:block}
+.barra{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--blanco);border-block:1px solid var(--linea);margin-top:18px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--blanco)}
+.barra .wrap{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;padding-block:10px}
+.tabs{display:flex;gap:4px}
+.tab{font-family:var(--f-text);font-size:14px;border:1px solid var(--bosque);background:transparent;color:var(--bosque);padding:6px 12px;border-radius:var(--r);cursor:pointer}
+.tab[aria-selected="true"]{background:var(--bosque);color:var(--papel)}
+:root[data-theme="dark"] .tab[aria-selected="true"]{color:#0D3229}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .tab[aria-selected="true"]{color:#0D3229}}
+label.ctl{font-family:var(--f-mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--salvia);display:flex;gap:6px;align-items:center}
+select{font-family:var(--f-text);font-size:14px;background:var(--arena);color:var(--tinta);border:1px solid var(--linea);border-radius:var(--r);padding:5px 8px}
+.chk{font-family:var(--f-text);font-size:13.5px;color:var(--tinta2);display:flex;gap:5px;align-items:center;text-transform:none;letter-spacing:0}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--bronce);outline-offset:2px}
+main .wrap{padding-block:18px 48px}
+.vista{min-width:0}
+.leyenda{display:flex;flex-wrap:wrap;gap:6px 16px;font-family:var(--f-mono);font-size:11px;color:var(--salvia);margin:6px 0 12px}
+.leyenda i{display:inline-block;width:18px;height:8px;border-radius:4px;vertical-align:middle;margin-right:5px}
+.scroll{overflow-x:auto;border:1px solid var(--linea);border-radius:4px;background:var(--blanco)}
+svg text{font-family:var(--f-mono)}
+.g-nombre{font-family:var(--f-text)!important;font-size:12.5px;fill:var(--tinta)}
+.g-frente{font-family:var(--f-disp)!important;font-size:14px;font-weight:600;fill:var(--bosque)}
+.g-eje{font-size:10.5px;fill:var(--salvia)}
+.bar{cursor:pointer}
+.bar:hover rect.cuerpo{stroke:var(--bronce);stroke-width:1.5}
+.tip{position:fixed;z-index:20;pointer-events:none;background:var(--blanco);border:1px solid var(--linea);border-left:3px solid var(--bronce);border-radius:var(--r);padding:10px 12px;max-width:320px;font-size:13px;line-height:1.4;color:var(--tinta)}
+.tip .t{font-family:var(--f-disp);font-size:15px;font-weight:600;margin-bottom:4px}
+.tip .m{font-family:var(--f-mono);font-size:11.5px;color:var(--salvia)}
+.det{margin-top:14px;background:var(--arena);border-left:3px solid var(--bronce);border-radius:var(--r);padding:12px 14px;font-size:14px}
+.det h3{font-family:var(--f-disp);font-weight:600;font-size:17px;margin:0 0 4px}
+.mono{font-family:var(--f-mono);font-size:12.5px;font-variant-numeric:tabular-nums}
+/* agenda */
+.semana{margin-bottom:18px}
+.semana h3{font-family:var(--f-disp);font-weight:500;font-size:17px;margin:0 0 6px}
+.dias{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+@media (max-width:900px){.dias{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:520px){.dias{grid-template-columns:minmax(0,1fr)}}
+.dia{background:var(--blanco);border:1px solid var(--linea);border-radius:var(--r);padding:8px;min-height:90px;min-width:0}
+.dia.fer{background:var(--arena)}
+.dia .f{font-family:var(--f-mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--salvia);margin-bottom:6px}
+.reu{border-left:3px solid var(--bosque);background:var(--papel);border-radius:2px;padding:5px 7px;margin-bottom:6px;font-size:13px;line-height:1.3}
+.reu .h{font-family:var(--f-mono);font-size:11.5px;color:var(--tinta2);font-variant-numeric:tabular-nums}
+.reu .p{font-weight:600}
+.reu .x{font-family:var(--f-mono);font-size:11px;color:var(--salvia)}
+.reu.mov{border-left-style:dashed}
+.fer .nota{font-size:13px;color:var(--salvia)}
+/* día por día */
+.lista{display:flex;flex-direction:column;gap:10px}
+.fila-dia{display:grid;grid-template-columns:110px minmax(0,1fr);gap:12px;background:var(--blanco);border:1px solid var(--linea);border-radius:var(--r);padding:10px 12px}
+@media (max-width:560px){.fila-dia{grid-template-columns:minmax(0,1fr)}}
+.fila-dia .fd{font-family:var(--f-mono);font-size:12px;color:var(--tinta2)}
+.fila-dia ul{margin:4px 0 0;padding-left:18px}
+.fila-dia li{margin:2px 0;font-size:14px}
+.chip{display:inline-block;font-family:var(--f-mono);font-size:11px;padding:1px 7px;border-radius:999px;background:var(--bosqueP);color:var(--bosque);margin-right:4px}
+.chip.b{background:var(--arena);color:var(--broncD)}
+.chip.e{background:var(--arena);color:var(--tinta2)}
+.vacio{color:var(--salvia);font-size:14px}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+
+<header class="cab"><div class="wrap">
+  <div class="marca">JPR Consulting · DESAB</div>
+  <h1>Plan de trabajo, 9/11/2026 al 8/1/2027</h1>
+  <p class="sub">Cinco frentes, siete personas y nueve semanas. Filtrá por persona o por frente, pasá el mouse por una barra para ver su detalle y cambiá de vista para ver la agenda semanal o el día por día.</p>
+</div></header>
+
+<section class="wrap avance">
+  <div class="eyebrow">Lo que ya se entregó, del 22/10 al 7/11/2026</div>
+  <h2>El plan arranca sobre una plataforma que ya funciona</h2>
+  <div class="kpis">
+    <div class="kpi"><b>1.7.0</b><span>versión de la plataforma única de gestión</span></div>
+    <div class="kpi"><b>55</b><span>versiones registradas en 16 días</span></div>
+    <div class="kpi"><b>+1.200</b><span>archivos en 13 carpetas de entregables</span></div>
+    <div class="kpi"><b>33</b><span>liquidaciones de IIBB reproducidas al peso</span></div>
+    <div class="kpi"><b>119</b><span>personas en el organigrama vivo</span></div>
+    <div class="kpi"><b>+0,31</b><span>M USD al 30/11 en la caja revisada, antes −79,8</span></div>
+  </div>
+</section>
+
+<nav class="barra" aria-label="Controles"><div class="wrap">
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" id="t-gantt" data-v="gantt">Gantt</button>
+    <button class="tab" role="tab" id="t-agenda" data-v="agenda">Agenda semanal</button>
+    <button class="tab" role="tab" id="t-dia" data-v="dia">Día por día</button>
+  </div>
+  <label class="ctl" for="f-persona">Persona <select id="f-persona"></select></label>
+  <label class="ctl" for="f-frente">Frente <select id="f-frente"></select></label>
+  <label class="chk"><input type="checkbox" id="o-reu" checked> Reuniones</label>
+  <label class="chk"><input type="checkbox" id="o-dep" checked> Dependencias</label>
+</div></nav>
+
+<main><div class="wrap">
+  <section id="v-gantt" class="vista">
+    <div class="eyebrow" id="g-eyebrow"></div>
+    <h2 id="g-tit">Gantt completo</h2>
+    <div class="leyenda" id="leyenda"></div>
+    <div class="scroll"><svg id="gantt" role="img" aria-label="Diagrama de Gantt del plan DESAB"></svg></div>
+    <div class="det" id="detalle"><h3>Tocá una barra</h3><div>Vas a ver el responsable, las fechas, de qué depende y las reuniones de esas personas en el período.</div></div>
+  </section>
+  <section id="v-agenda" class="vista" hidden>
+    <div class="eyebrow">Reuniones desde las 15:00, sin solapes</div>
+    <h2>Agenda semanal</h2>
+    <p class="leyenda">Borde punteado: reunión reubicada por un feriado. Debajo de cada reunión, el material de lectura previa y la fecha en que se envía.</p>
+    <div id="agenda"></div>
+  </section>
+  <section id="v-dia" class="vista" hidden>
+    <div class="eyebrow">Qué pasa cada día</div>
+    <h2>Día por día</h2>
+    <div id="dias" class="lista"></div>
+  </section>
+</div></main>
+<div class="tip" id="tip" hidden></div>
+
+<script>
+const DATA = {"agenda": [{"fecha": "2026-11-09", "sem": 1, "ini": "15:00", "fin": "16:30", "id": "A1", "persona": "Antonella", "tema": "Impuestos", "mov": false, "mat": "MI-1", "envio": "2026-11-08", "app": "2026-11-08"}, {"fecha": "2026-11-09", "sem": 1, "ini": "16:45", "fin": "17:45", "id": "R", "persona": "Ramiro", "tema": "Diseño de apps", "mov": false, "mat": "MR-1", "envio": "2026-11-08", "app": "2026-11-08"}, {"fecha": "2026-11-10", "sem": 1, "ini": "15:00", "fin": "16:30", "id": "L1", "persona": "Leandro", "tema": "Finanzas corporativas", "mov": false, "mat": "ML-1", "envio": "2026-11-08", "app": "2026-11-09"}, {"fecha": "2026-11-10", "sem": 1, "ini": "16:45", "fin": "18:15", "id": "M", "persona": "Marcos", "tema": "Cliente y EVA", "mov": false, "mat": "MM-1", "envio": "2026-11-08", "app": "2026-11-09"}, {"fecha": "2026-11-11", "sem": 1, "ini": "15:00", "fin": "16:30", "id": "A2", "persona": "Antonella", "tema": "Contable", "mov": false, "mat": "MC-1", "envio": "2026-11-09", "app": "2026-11-10"}, {"fecha": "2026-11-11", "sem": 1, "ini": "16:45", "fin": "17:45", "id": "P", "persona": "Patricio", "tema": "Sistemas y APIs", "mov": false, "mat": "MP-1", "envio": "2026-11-09", "app": "2026-11-10"}, {"fecha": "2026-11-12", "sem": 1, "ini": "15:00", "fin": "16:30", "id": "L2", "persona": "Leandro", "tema": "Caja y tesorería", "mov": false, "mat": "MT-1", "envio": "2026-11-10", "app": "2026-11-11"}, {"fecha": "2026-11-12", "sem": 1, "ini": "16:45", "fin": "18:15", "id": "J", "persona": "Joaquín", "tema": "Granos", "mov": false, "mat": "MG-1", "envio": "2026-11-10", "app": "2026-11-11"}, {"fecha": "2026-11-13", "sem": 1, "ini": "15:00", "fin": "16:30", "id": "A3", "persona": "Antonella", "tema": "Validación semanal", "mov": false, "mat": "PV-1", "envio": "2026-11-11", "app": "2026-11-12"}, {"fecha": "2026-11-14", "sem": 1, "ini": "15:00", "fin": "17:00", "id": "S", "persona": "Andrés", "tema": "Avance semanal", "mov": false, "mat": "D-1", "envio": "2026-11-12", "app": "2026-11-13"}, {"fecha": "2026-11-16", "sem": 2, "ini": "15:00", "fin": "16:30", "id": "A1", "persona": "Antonella", "tema": "Impuestos", "mov": false, "mat": "MI-2", "envio": "2026-11-12", "app": "2026-11-13"}, {"fecha": "2026-11-16", "sem": 2, "ini": "16:45", "fin": "17:45", "id": "R", "persona": "Ramiro", "tema": "Diseño de apps", "mov": false, "mat": "MR-2", "envio": "2026-11-12", "app": "2026-11-13"}, {"fecha": "2026-11-17", "sem": 2, "ini": "15:00", "fin": "16:30", "id": "L1", "persona": "Leandro", "tema": "Finanzas corporativas", "mov": false, "mat": "ML-2", "envio": "2026-11-13", "app": "2026-11-16"}, {"fecha": "2026-11-17", "sem": 2, "ini": "16:45", "fin": "18:15", "id": "M", "persona": "Marcos", "tema": "Cliente y EVA", "mov": false, "mat": "MM-2", "envio": "2026-11-13", "app": "2026-11-16"}, {"fecha": "2026-11-18", "sem": 2, "ini": "15:00", "fin": "16:30", "id": "A2", "persona": "Antonella", "tema": "Contable", "mov": false, "mat": "MC-2", "envio": "2026-11-16", "app": "2026-11-17"}, {"fecha": "2026-11-18", "sem": 2, "ini": "16:45", "fin": "17:45", "id": "P", "persona": "Patricio", "tema": "Sistemas y APIs", "mov": false, "mat": "MP-2", "envio": "2026-11-16", "app": "2026-11-17"}, {"fecha": "2026-11-19", "sem": 2, "ini": "15:00", "fin": "16:30", "id": "L2", "persona": "Leandro", "tema": "Caja y tesorería", "mov": false, "mat": "MT-2", "envio": "2026-11-17", "app": "2026-11-18"}, {"fecha": "2026-11-19", "sem": 2, "ini": "16:45", "fin": "18:15", "id": "J", "persona": "Joaquín", "tema": "Granos", "mov": false, "mat": "MG-2", "envio": "2026-11-17", "app": "2026-11-18"}, {"fecha": "2026-11-20", "sem": 2, "ini": "15:00", "fin": "16:30", "id": "A3", "persona": "Antonella", "tema": "Validación semanal", "mov": false, "mat": "PV-2", "envio": "2026-11-18", "app": "2026-11-19"}, {"fecha": "2026-11-20", "sem": 2, "ini": "17:00", "fin": "18:30", "id": "E", "persona": "Andrés", "tema": "Estrategia (quincenal)", "mov": false, "mat": "E-1", "envio": "2026-11-18", "app": "2026-11-19"}, {"fecha": "2026-11-21", "sem": 2, "ini": "15:00", "fin": "17:00", "id": "S", "persona": "Andrés", "tema": "Avance semanal", "mov": false, "mat": "D-2", "envio": "2026-11-19", "app": "2026-11-20"}, {"fecha": "2026-11-24", "sem": 3, "ini": "15:00", "fin": "16:30", "id": "L1", "persona": "Leandro", "tema": "Finanzas corporativas", "mov": false, "mat": "ML-3", "envio": "2026-11-19", "app": "2026-11-20"}, {"fecha": "2026-11-24", "sem": 3, "ini": "16:45", "fin": "18:15", "id": "M", "persona": "Marcos", "tema": "Cliente y EVA", "mov": false, "mat": "MM-3", "envio": "2026-11-19", "app": "2026-11-20"}, {"fecha": "2026-11-25", "sem": 3, "ini": "15:00", "fin": "16:30", "id": "A2", "persona": "Antonella", "tema": "Contable", "mov": false, "mat": "MC-3", "envio": "2026-11-20", "app": "2026-11-24"}, {"fecha": "2026-11-25", "sem": 3, "ini": "16:45", "fin": "17:45", "id": "P", "persona": "Patricio", "tema": "Sistemas y APIs", "mov": false, "mat": "MP-3", "envio": "2026-11-20", "app": "2026-11-24"}, {"fecha": "2026-11-25", "sem": 3, "ini": "18:00", "fin": "19:00", "id": "R", "persona": "Ramiro", "tema": "Diseño de apps", "mov": true, "mat": "MR-3", "envio": "2026-11-20", "app": "2026-11-24"}, {"fecha": "2026-11-26", "sem": 3, "ini": "15:00", "fin": "16:30", "id": "L2", "persona": "Leandro", "tema": "Caja y tesorería", "mov": false, "mat": "MT-3", "envio": "2026-11-24", "app": "2026-11-25"}, {"fecha": "2026-11-26", "sem": 3, "ini": "16:45", "fin": "18:15", "id": "J", "persona": "Joaquín", "tema": "Granos", "mov": false, "mat": "MG-3", "envio": "2026-11-24", "app": "2026-11-25"}, {"fecha": "2026-11-27", "sem": 3, "ini": "15:00", "fin": "16:30", "id": "A3", "persona": "Antonella", "tema": "Validación semanal", "mov": false, "mat": "PV-3", "envio": "2026-11-25", "app": "2026-11-26"}, {"fecha": "2026-11-27", "sem": 3, "ini": "16:45", "fin": "18:15", "id": "A1", "persona": "Antonella", "tema": "Impuestos", "mov": true, "mat": "MI-3", "envio": "2026-11-25", "app": "2026-11-26"}, {"fecha": "2026-11-28", "sem": 3, "ini": "15:00", "fin": "17:00", "id": "S", "persona": "Andrés", "tema": "Avance semanal", "mov": false, "mat": "D-3", "envio": "2026-11-26", "app": "2026-11-27"}, {"fecha": "2026-11-30", "sem": 4, "ini": "15:00", "fin": "16:30", "id": "A1", "persona": "Antonella", "tema": "Impuestos", "mov": false, "mat": "MI-4", "envio": "2026-11-26", "app": "2026-11-27"}, {"fecha": "2026-11-30", "sem": 4, "ini": "16:45", "fin": "17:45", "id": "R", "persona": "Ramiro", "tema": "Diseño de apps", "mov": false, "mat": "MR-4", "envio": "2026-11-26", "app": "2026-11-27"}, {"fecha": "2026-12-01", "sem": 4, "ini": "15:00", "fin": "16:30", "id": "L1", "persona": "Leandro", "tema": "Finanzas corporativas", "mov": false, "mat": "ML-4", "envio": "2026-11-27", "app": "2026-11-30"}, {"fecha": "2026-12-01", "sem": 4, "ini": "16:45", "fin": "18:15", "id": "M", "persona": "Marcos", "tema": "Cliente y EVA", "mov": false, "mat": "MM-4", "envio": "2026-11-27", "app": "2026-11-30"}, {"fecha": "2026-12-02", "sem": 4, "ini": "15:00", "fin": "16:30", "id": "A2", "persona": "Antonella", "tema": "Contable", "mov": false, "mat": "MC-4", "envio": "2026-11-30", "app": "2026-12-01"}, {"fecha": "2026-12-02", "sem": 4, "ini": "16:45", "fin": "17:45", "id": "P", "persona": "Patricio", "tema": "Sistemas y APIs", "mov": false, "mat": "MP-4", "envio": "2026-11-30", "app": "2026-12-01"}, {"fecha": "2026-12-03", "sem": 4, "ini": "15:00", "fin": "16:30", "id": "L2", "persona": "Leandro", "tema": "Caja y tesorería", "mov": false, "mat": "MT-4", "envio": "2026-12-01", "app": "2026-12-02"}, {"fecha": "2026-12-03", "sem": 4, "ini": "16:45", "fin": "18:15", "id": "J", "persona": "Joaquín", "tema": "Granos", "mov": false, "mat": "MG-4", "envio": "2026-12-01", "app": "2026-12-02"}, {"fecha": "2026-12-04", "sem": 4, "ini": "15:00", "fin": "16:30", "id": "A3", "persona": "Antonella", "tema": "Validación semanal", "mov": false, "mat": "PV-4", "envio": "2026-12-02", "app": "2026-12-03"}, {"fecha": "2026-12-04", "sem": 4, "ini": "17:00", "fin": "18:30", "id": "E", "persona": "Andrés", "tema": "Estrategia (quincenal)", "mov": false, "mat": "E-2", "envio": "2026-12-02", "app": "2026-12-03"}, {"fecha": "2026-12-05", "sem": 4, "ini": "15:00", "fin": "17:00", "id": "S", "persona": "Andrés", "tema": "Avance semanal", "mov": false, "mat": "D-4", "envio": "2026-12-03", "app": "2026-12-04"}, {"fecha": "2026-12-09", "sem": 5, "ini": "15:00", "fin": "16:30", "id": "A2", "persona": "Antonella", "tema": "Contable", "mov": false, "mat": "MC-5", "envio": "2026-12-03", "app": "2026-12-04"}, {"fecha": "2026-12-09", "sem": 5, "ini": "16:45", "fin": "17:45", "id": "P", "persona": "Patricio", "tema": "Sistemas y APIs", "mov": false, "mat": "MP-5", "envio": "2026-12-03", "app": "2026-12-04"}, {"fecha": "2026-12-09", "sem": 5, "ini": "18:00", "fin": "19:00", "id": "R", "persona": "Ramiro", "tema": "Diseño de apps", "mov": true, "mat": "MR-5", "envio": "2026-12-03", "app": "2026-12-04"}, {"fecha": "2026-12-10", "sem": 5, "ini": "15:00", "fin": "16:30", "id": "L2", "persona": "Leandro", "tema": "Caja y tesorería", "mov": false, "mat": "MT-5", "envio": "2026-12-04", "app": "2026-12-09"}, {"fecha": "2026-12-10", "sem": 5, "ini": "16:45", "fin": "18:15", "id": "J", "persona": "Joaquín", "tema": "Granos", "mov": false, "mat": "MG-5", "envio": "2026-12-04", "app": "2026-12-09"}, {"fecha": "2026-12-10", "sem": 5, "ini": "18:30", "fin": "19:30", "id": "M", "persona": "Marcos", "tema": "Cliente y EVA", "mov": true, "mat": "MM-5", "envio": "2026-12-04", "app": "2026-12-09"}, {"fecha": "2026-12-11", "sem": 5, "ini": "15:00", "fin": "16:30", "id": "A3", "persona": "Antonella", "tema": "Validación semanal", "mov": false, "mat": "PV-5", "envio": "2026-12-09", "app": "2026-12-10"}, {"fecha": "2026-12-11", "sem": 5, "ini": "16:45", "fin": "18:15", "id": "A1", "persona": "Antonella", "tema": "Impuestos", "mov": true, "mat": "MI-5", "envio": "2026-12-09", "app": "2026-12-10"}, {"fecha": "2026-12-11", "sem": 5, "ini": "18:30", "fin": "19:30", "id": "L1", "persona": "Leandro", "tema": "Finanzas corporativas", "mov": true, "mat": "ML-5", "envio": "2026-12-09", "app": "2026-12-10"}, {"fecha": "2026-12-12", "sem": 5, "ini": "15:00", "fin": "17:00", "id": "S", "persona": "Andrés", "tema": "Avance semanal", "mov": false, "mat": "D-5", "envio": "2026-12-10", "app": "2026-12-11"}, {"fecha": "2026-12-14", "sem": 6, "ini": "15:00", "fin": "16:30", "id": "A1", "persona": "Antonella", "tema": "Impuestos", "mov": false, "mat": "MI-6", "envio": "2026-12-10", "app": "2026-12-11"}, {"fecha": "2026-12-14", "sem": 6, "ini": "16:45", "fin": "17:45", "id": "R", "persona": "Ramiro", "tema": "Diseño de apps", "mov": false, "mat": "MR-6", "envio": "2026-12-10", "app": "2026-12-11"}, {"fecha": "2026-12-15", "sem": 6, "ini": "15:00", "fin": "16:30", "id": "L1", "persona": "Leandro", "tema": "Finanzas corporativas", "mov": false, "mat": "ML-6", "envio": "2026-12-11", "app": "2026-12-14"}, {"fecha": "2026-12-15", "sem": 6, "ini": "16:45", "fin": "18:15", "id": "M", "persona": "Marcos", "tema": "Cliente y EVA", "mov": false, "mat": "MM-6", "envio": "2026-12-11", "app": "2026-12-14"}, {"fecha": "2026-12-16", "sem": 6, "ini": "15:00", "fin": "16:30", "id": "A2", "persona": "Antonella", "tema": "Contable", "mov": false, "mat": "MC-6", "envio": "2026-12-14", "app": "2026-12-15"}, {"fecha": "2026-12-16", "sem": 6, "ini": "16:45", "fin": "17:45", "id": "P", "persona": "Patricio", "tema": "Sistemas y APIs", "mov": false, "mat": "MP-6", "envio": "2026-12-14", "app": "2026-12-15"}, {"fecha": "2026-12-17", "sem": 6, "ini": "15:00", "fin": "16:30", "id": "L2", "persona": "Leandro", "tema": "Caja y tesorería", "mov": false, "mat": "MT-6", "envio": "2026-12-15", "app": "2026-12-16"}, {"fecha": "2026-12-17", "sem": 6, "ini": "16:45", "fin": "18:15", "id": "J", "persona": "Joaquín", "tema": "Granos", "mov": false, "mat": "MG-6", "envio": "2026-12-15", "app": "2026-12-16"}, {"fecha": "2026-12-18", "sem": 6, "ini": "15:00", "fin": "16:30", "id": "A3", "persona": "Antonella", "tema": "Validación semanal", "mov": false, "mat": "PV-6", "envio": "2026-12-16", "app": "2026-12-17"}, {"fecha": "2026-12-18", "sem": 6, "ini": "17:00", "fin": "18:30", "id": "E", "persona": "Andrés", "tema": "Estrategia (quincenal)", "mov": false, "mat": "E-3", "envio": "2026-12-16", "app": "2026-12-17"}, {"fecha": "2026-12-19", "sem": 6, "ini": "15:00", "fin": "17:00", "id": "S", "persona": "Andrés", "tema": "Avance semanal", "mov": false, "mat": "D-6", "envio": "2026-12-17", "app": "2026-12-18"}, {"fecha": "2026-12-21", "sem": 7, "ini": "15:00", "fin": "16:30", "id": "A1", "persona": "Antonella", "tema": "Impuestos", "mov": false, "mat": "MI-7", "envio": "2026-12-17", "app": "2026-12-18"}, {"fecha": "2026-12-21", "sem": 7, "ini": "16:45", "fin": "17:45", "id": "R", "persona": "Ramiro", "tema": "Diseño de apps", "mov": false, "mat": "MR-7", "envio": "2026-12-17", "app": "2026-12-18"}, {"fecha": "2026-12-22", "sem": 7, "ini": "15:00", "fin": "16:30", "id": "L1", "persona": "Leandro", "tema": "Finanzas corporativas", "mov": false, "mat": "ML-7", "envio": "2026-12-18", "app": "2026-12-21"}, {"fecha": "2026-12-22", "sem": 7, "ini": "16:45", "fin": "18:15", "id": "M", "persona": "Marcos", "tema": "Cliente y EVA", "mov": false, "mat": "MM-7", "envio": "2026-12-18", "app": "2026-12-21"}, {"fecha": "2026-12-23", "sem": 7, "ini": "15:00", "fin": "16:30", "id": "A2", "persona": "Antonella", "tema": "Contable", "mov": false, "mat": "MC-7", "envio": "2026-12-21", "app": "2026-12-22"}, {"fecha": "2026-12-23", "sem": 7, "ini": "16:45", "fin": "17:45", "id": "P", "persona": "Patricio", "tema": "Sistemas y APIs", "mov": false, "mat": "MP-7", "envio": "2026-12-21", "app": "2026-12-22"}, {"fecha": "2026-12-23", "sem": 7, "ini": "18:00", "fin": "19:30", "id": "A3", "persona": "Antonella", "tema": "Validación semanal", "mov": true, "mat": "PV-7", "envio": "2026-12-21", "app": "2026-12-22"}, {"fecha": "2026-12-24", "sem": 7, "ini": "15:00", "fin": "16:30", "id": "L2", "persona": "Leandro", "tema": "Caja y tesorería", "mov": false, "mat": "MT-7", "envio": "2026-12-22", "app": "2026-12-23"}, {"fecha": "2026-12-24", "sem": 7, "ini": "16:45", "fin": "18:15", "id": "J", "persona": "Joaquín", "tema": "Granos", "mov": false, "mat": "MG-7", "envio": "2026-12-22", "app": "2026-12-23"}, {"fecha": "2026-12-26", "sem": 7, "ini": "15:00", "fin": "17:00", "id": "S", "persona": "Andrés", "tema": "Avance semanal", "mov": false, "mat": "D-7", "envio": "2026-12-23", "app": "2026-12-24"}, {"fecha": "2026-12-28", "sem": 8, "ini": "15:00", "fin": "16:30", "id": "A1", "persona": "Antonella", "tema": "Impuestos", "mov": false, "mat": "MI-8", "envio": "2026-12-23", "app": "2026-12-24"}, {"fecha": "2026-12-28", "sem": 8, "ini": "16:45", "fin": "17:45", "id": "R", "persona": "Ramiro", "tema": "Diseño de apps", "mov": false, "mat": "MR-8", "envio": "2026-12-23", "app": "2026-12-24"}, {"fecha": "2026-12-29", "sem": 8, "ini": "15:00", "fin": "16:30", "id": "L1", "persona": "Leandro", "tema": "Finanzas corporativas", "mov": false, "mat": "ML-8", "envio": "2026-12-24", "app": "2026-12-28"}, {"fecha": "2026-12-29", "sem": 8, "ini": "16:45", "fin": "18:15", "id": "M", "persona": "Marcos", "tema": "Cliente y EVA", "mov": false, "mat": "MM-8", "envio": "2026-12-24", "app": "2026-12-28"}, {"fecha": "2026-12-30", "sem": 8, "ini": "15:00", "fin": "16:30", "id": "A2", "persona": "Antonella", "tema": "Contable", "mov": false, "mat": "MC-8", "envio": "2026-12-28", "app": "2026-12-29"}, {"fecha": "2026-12-30", "sem": 8, "ini": "16:45", "fin": "17:45", "id": "P", "persona": "Patricio", "tema": "Sistemas y APIs", "mov": false, "mat": "MP-8", "envio": "2026-12-28", "app": "2026-12-29"}, {"fecha": "2026-12-30", "sem": 8, "ini": "18:00", "fin": "19:30", "id": "A3", "persona": "Antonella", "tema": "Validación semanal", "mov": true, "mat": "PV-8", "envio": "2026-12-28", "app": "2026-12-29"}, {"fecha": "2026-12-31", "sem": 8, "ini": "15:00", "fin": "16:30", "id": "L2", "persona": "Leandro", "tema": "Caja y tesorería", "mov": false, "mat": "MT-8", "envio": "2026-12-29", "app": "2026-12-30"}, {"fecha": "2026-12-31", "sem": 8, "ini": "16:45", "fin": "18:15", "id": "J", "persona": "Joaquín", "tema": "Granos", "mov": false, "mat": "MG-8", "envio": "2026-12-29", "app": "2026-12-30"}, {"fecha": "2027-01-02", "sem": 8, "ini": "15:00", "fin": "17:00", "id": "S", "persona": "Andrés", "tema": "Avance semanal", "mov": false, "mat": "D-8", "envio": "2026-12-30", "app": "2026-12-31"}, {"fecha": "2027-01-04", "sem": 9, "ini": "15:00", "fin": "16:30", "id": "A1", "persona": "Antonella", "tema": "Impuestos", "mov": false, "mat": "MI-9", "envio": "2026-12-30", "app": "2026-12-31"}, {"fecha": "2027-01-04", "sem": 9, "ini": "16:45", "fin": "17:45", "id": "R", "persona": "Ramiro", "tema": "Diseño de apps", "mov": false, "mat": "MR-9", "envio": "2026-12-30", "app": "2026-12-31"}, {"fecha": "2027-01-05", "sem": 9, "ini": "15:00", "fin": "16:30", "id": "L1", "persona": "Leandro", "tema": "Finanzas corporativas", "mov": false, "mat": "ML-9", "envio": "2026-12-31", "app": "2027-01-04"}, {"fecha": "2027-01-05", "sem": 9, "ini": "16:45", "fin": "18:15", "id": "M", "persona": "Marcos", "tema": "Cliente y EVA", "mov": false, "mat": "MM-9", "envio": "2026-12-31", "app": "2027-01-04"}, {"fecha": "2027-01-06", "sem": 9, "ini": "15:00", "fin": "16:30", "id": "A2", "persona": "Antonella", "tema": "Contable", "mov": false, "mat": "MC-9", "envio": "2027-01-04", "app": "2027-01-05"}, {"fecha": "2027-01-06", "sem": 9, "ini": "16:45", "fin": "17:45", "id": "P", "persona": "Patricio", "tema": "Sistemas y APIs", "mov": false, "mat": "MP-9", "envio": "2027-01-04", "app": "2027-01-05"}, {"fecha": "2027-01-07", "sem": 9, "ini": "15:00", "fin": "16:30", "id": "L2", "persona": "Leandro", "tema": "Caja y tesorería", "mov": false, "mat": "MT-9", "envio": "2027-01-05", "app": "2027-01-06"}, {"fecha": "2027-01-07", "sem": 9, "ini": "16:45", "fin": "18:15", "id": "J", "persona": "Joaquín", "tema": "Granos", "mov": false, "mat": "MG-9", "envio": "2027-01-05", "app": "2027-01-06"}, {"fecha": "2027-01-08", "sem": 9, "ini": "15:00", "fin": "16:30", "id": "A3", "persona": "Antonella", "tema": "Validación semanal", "mov": false, "mat": "PV-9", "envio": "2027-01-06", "app": "2027-01-07"}, {"fecha": "2027-01-08", "sem": 9, "ini": "17:00", "fin": "18:30", "id": "E", "persona": "Andrés", "tema": "Estrategia (quincenal)", "mov": false, "mat": "E-4", "envio": "2027-01-06", "app": "2027-01-07"}, {"fecha": "2027-01-09", "sem": 9, "ini": "15:00", "fin": "17:00", "id": "S", "persona": "Andrés", "tema": "Avance semanal", "mov": false, "mat": "D-9", "envio": "2027-01-07", "app": "2027-01-08"}], "tareas": [{"id": "T101", "f": "F1I", "n": "Relevamiento de procesos impositivos", "r": "Antonella, JPR", "i": "2026-11-09", "fin": "2026-11-13", "dep": []}, {"id": "T102", "f": "F1I", "n": "IVA: libros y posición desde Clarion", "r": "Ramiro, JPR", "i": "2026-11-12", "fin": "2026-11-20", "dep": ["T101"]}, {"id": "T103", "f": "F1I", "n": "IVA: cruce con comprobantes de ARCA", "r": "Ramiro, Patricio", "i": "2026-11-24", "fin": "2026-12-04", "dep": ["T133"]}, {"id": "T104", "f": "F1I", "n": "IIBB Convenio Multilateral: coeficientes, prorrateo y SIFERE", "r": "Ramiro, Antonella", "i": "2026-11-19", "fin": "2026-12-04", "dep": ["T102"]}, {"id": "T105", "f": "F1I", "n": "Retenciones y percepciones sufridas y practicadas", "r": "Ramiro, Antonella", "i": "2026-11-26", "fin": "2026-12-11", "dep": ["T134"]}, {"id": "T106", "f": "F1I", "n": "Ganancias: anticipos, provisión y ajuste por inflación", "r": "JPR, Antonella", "i": "2026-12-02", "fin": "2026-12-18", "dep": []}, {"id": "T107", "f": "F1I", "n": "Tasas municipales y calendario de vencimientos", "r": "Ramiro", "i": "2026-12-10", "fin": "2026-12-18", "dep": []}, {"id": "T108", "f": "F1I", "n": "Optimizador impositivo con normativa", "r": "JPR, Ramiro", "i": "2026-12-14", "fin": "2026-12-31", "dep": ["T106"]}, {"id": "T109", "f": "F1I", "n": "Liquidación de noviembre de IVA e IIBB con la app", "r": "Antonella", "i": "2026-12-14", "fin": "2026-12-23", "dep": ["T103", "T104"]}, {"id": "T111", "f": "F1C", "n": "Relevamiento del cierre mensual", "r": "Antonella, JPR", "i": "2026-11-09", "fin": "2026-11-13", "dep": []}, {"id": "T112", "f": "F1C", "n": "Sueldos, SAC y vacaciones con reversión", "r": "Ramiro, Antonella", "i": "2026-11-16", "fin": "2026-11-27", "dep": ["T111"]}, {"id": "T113", "f": "F1C", "n": "Servicios, honorarios e intereses", "r": "Ramiro", "i": "2026-11-24", "fin": "2026-12-04", "dep": []}, {"id": "T114", "f": "F1C", "n": "Previsión de incobrables y corte de remitos", "r": "JPR, Ramiro", "i": "2026-11-30", "fin": "2026-12-11", "dep": []}, {"id": "T115", "f": "F1C", "n": "Diferencia de cambio y ajuste por inflación contable", "r": "JPR", "i": "2026-12-09", "fin": "2026-12-18", "dep": ["T136"]}, {"id": "T116", "f": "F1C", "n": "Bonificaciones, comisiones y rappels", "r": "Ramiro", "i": "2026-12-14", "fin": "2026-12-23", "dep": []}, {"id": "T117", "f": "F1C", "n": "Conciliaciones bancarias y de proveedores", "r": "Ramiro, Patricio", "i": "2026-12-14", "fin": "2026-12-30", "dep": ["T135"]}, {"id": "T118", "f": "F1C", "n": "Controles transversales", "r": "Ramiro", "i": "2026-11-30", "fin": "2026-12-18", "dep": []}, {"id": "T119", "f": "F1C", "n": "Cierre de octubre en paralelo", "r": "Antonella, JPR", "i": "2026-11-16", "fin": "2026-11-27", "dep": []}, {"id": "T120", "f": "F1C", "n": "Cierre de noviembre en producción", "r": "Antonella", "i": "2026-12-14", "fin": "2026-12-23", "dep": ["T137", "T119"]}, {"id": "T121", "f": "F1C", "n": "Manual de cierre y procedimientos", "r": "Antonella, Leandro, JPR", "i": "2026-12-28", "fin": "2027-01-08", "dep": ["T120"]}, {"id": "T131", "f": "F1A", "n": "Clave del usuario de la plataforma en Clarion", "r": "Patricio", "i": "2026-11-09", "fin": "2026-11-11", "dep": []}, {"id": "T132", "f": "F1A", "n": "Certificado y delegación de servicios de ARCA", "r": "Patricio, Antonella", "i": "2026-11-11", "fin": "2026-11-20", "dep": []}, {"id": "T133", "f": "F1A", "n": "Conector ARCA: padrón y comprobantes", "r": "Ramiro", "i": "2026-11-18", "fin": "2026-12-04", "dep": ["T132"]}, {"id": "T134", "f": "F1A", "n": "Conector Mis Retenciones y padrones de IIBB", "r": "Ramiro", "i": "2026-11-24", "fin": "2026-12-11", "dep": ["T132"]}, {"id": "T135", "f": "F1A", "n": "Interbanking en producción", "r": "Patricio", "i": "2026-11-16", "fin": "2026-12-04", "dep": []}, {"id": "T136", "f": "F1A", "n": "Índices de INDEC y FACPCE", "r": "Ramiro", "i": "2026-11-16", "fin": "2026-11-27", "dep": []}, {"id": "T137", "f": "F1A", "n": "Ruta segura de escritura en Clarion (decisión)", "r": "Patricio, JPR", "i": "2026-11-24", "fin": "2026-11-27", "dep": ["T131"]}, {"id": "T138", "f": "F1A", "n": "Red, HTTPS, respaldos y monitoreo", "r": "Patricio", "i": "2026-11-30", "fin": "2026-12-11", "dep": []}, {"id": "T139", "f": "F1A", "n": "Seguridad: perfiles, doble factor y auditoría", "r": "Patricio", "i": "2026-12-14", "fin": "2026-12-23", "dep": []}, {"id": "T140", "f": "F1A", "n": "Pasaje al servidor de DESAB", "r": "Patricio, JPR", "i": "2026-12-28", "fin": "2027-01-06", "dep": ["T138", "T139"]}, {"id": "T141", "f": "F1A", "n": "Manual de soporte y salud de integraciones", "r": "Patricio", "i": "2027-01-04", "fin": "2027-01-08", "dep": ["T140"]}, {"id": "T151", "f": "F1P", "n": "Arquitectura y lista priorizada", "r": "Ramiro, JPR", "i": "2026-11-09", "fin": "2026-11-13", "dep": []}, {"id": "T152", "f": "F1P", "n": "App de IVA e IIBB", "r": "Ramiro", "i": "2026-11-16", "fin": "2026-12-04", "dep": ["T151"]}, {"id": "T153", "f": "F1P", "n": "App de devengamientos y reversiones", "r": "Ramiro", "i": "2026-11-30", "fin": "2026-12-18", "dep": ["T151"]}, {"id": "T154", "f": "F1P", "n": "App de controles y excepciones", "r": "Ramiro", "i": "2026-12-09", "fin": "2026-12-23", "dep": []}, {"id": "T155", "f": "F1P", "n": "Agentes de IA: normativa y explicación de asientos", "r": "Ramiro, JPR", "i": "2026-12-21", "fin": "2027-01-06", "dep": []}, {"id": "T156", "f": "F1P", "n": "Pruebas de regresión con casos reales", "r": "Ramiro, Antonella", "i": "2026-12-28", "fin": "2027-01-06", "dep": ["T153", "T154"]}, {"id": "T201", "f": "F2", "n": "Curso de finanzas corporativas: 9 sesiones", "r": "Leandro, JPR", "i": "2026-11-10", "fin": "2027-01-05", "dep": []}, {"id": "T202", "f": "F2", "n": "Redacción de los 6 procedimientos contables", "r": "Leandro, Antonella", "i": "2026-12-14", "fin": "2027-01-06", "dep": []}, {"id": "T203", "f": "F2", "n": "Caso DESAB integrado presentado por Leandro", "r": "Leandro", "i": "2026-12-29", "fin": "2027-01-05", "dep": []}, {"id": "T301", "f": "F3", "n": "Tablero de rentabilidad por cereal", "r": "JPR", "i": "2026-11-12", "fin": "2026-11-19", "dep": []}, {"id": "T302", "f": "F3", "n": "API de A3 ampliada a opciones y curvas", "r": "Ramiro, JPR", "i": "2026-11-16", "fin": "2026-12-04", "dep": []}, {"id": "T303", "f": "F3", "n": "Material técnico de rindes, secado y derivados", "r": "Joaquín, JPR", "i": "2026-11-16", "fin": "2026-11-27", "dep": []}, {"id": "T304", "f": "F3", "n": "APIs del SMN, satélite y Google Maps", "r": "Ramiro, Patricio", "i": "2026-11-30", "fin": "2026-12-18", "dep": []}, {"id": "T305", "f": "F3", "n": "Simulador de cobertura y arbitraje", "r": "JPR", "i": "2026-12-09", "fin": "2026-12-17", "dep": ["T302"]}, {"id": "T306", "f": "F3", "n": "Vínculo de la posición de granos con la caja", "r": "JPR, Leandro", "i": "2026-12-21", "fin": "2026-12-31", "dep": ["T301"]}, {"id": "T307", "f": "F3", "n": "App de posiciones en uso y manual operativo", "r": "Joaquín", "i": "2027-01-04", "fin": "2027-01-08", "dep": ["T305", "T306"]}, {"id": "T351", "f": "F3b", "n": "Rutina diaria de caja de Leandro", "r": "Leandro", "i": "2026-11-16", "fin": "2027-01-08", "dep": []}, {"id": "T352", "f": "F3b", "n": "Contraste semanal estimado contra real", "r": "Leandro, JPR", "i": "2026-11-13", "fin": "2027-01-08", "dep": []}, {"id": "T353", "f": "F3b", "n": "Escenarios y estrés propios de Leandro", "r": "Leandro", "i": "2026-12-14", "fin": "2026-12-23", "dep": []}, {"id": "T354", "f": "F3b", "n": "APIs de proveedores: cuenta corriente, acciones y precios", "r": "Leandro, Patricio", "i": "2026-11-30", "fin": "2026-12-31", "dep": []}, {"id": "T401", "f": "F4", "n": "Pareto por EVA y fichas de clientes", "r": "JPR", "i": "2026-11-09", "fin": "2026-11-17", "dep": []}, {"id": "T402", "f": "F4", "n": "Precio del plazo por grado en el cotizador", "r": "JPR, Ramiro", "i": "2026-11-18", "fin": "2026-12-01", "dep": ["T401"]}, {"id": "T403", "f": "F4", "n": "Guión de visita y ficha imprimible", "r": "JPR, Marcos", "i": "2026-11-25", "fin": "2026-12-04", "dep": []}, {"id": "T404", "f": "F4", "n": "Catálogo de fidelización con su costo en EVA", "r": "Marcos, JPR", "i": "2026-12-02", "fin": "2026-12-15", "dep": []}, {"id": "T405", "f": "F4", "n": "Mapa de zonas y potencial de clientes nuevos", "r": "Ramiro", "i": "2026-12-14", "fin": "2026-12-22", "dep": ["T304"]}, {"id": "T406", "f": "F4", "n": "Tablero de EVA por cliente y vendedor", "r": "JPR", "i": "2026-12-21", "fin": "2027-01-05", "dep": []}, {"id": "T501", "f": "F5", "n": "Dashboard de Dirección: definición de métricas", "r": "JPR, Andrés", "i": "2026-11-16", "fin": "2026-11-20", "dep": []}, {"id": "T502", "f": "F5", "n": "Dashboard de Dirección: construcción", "r": "JPR, Ramiro", "i": "2026-11-23", "fin": "2026-12-11", "dep": ["T501"]}, {"id": "T503", "f": "F5", "n": "Dashboard de Dirección: prueba con el cierre de noviembre", "r": "JPR, Andrés", "i": "2026-12-14", "fin": "2026-12-18", "dep": ["T502"]}, {"id": "T504", "f": "F5", "n": "Dashboard de Dirección en uso", "r": "Andrés", "i": "2026-12-21", "fin": "2027-01-08", "dep": ["T503", "T120"]}, {"id": "T505", "f": "F5", "n": "Presupuesto contra real de octubre", "r": "JPR", "i": "2026-11-23", "fin": "2026-11-28", "dep": ["T119"]}, {"id": "T506", "f": "F5", "n": "Presupuesto contra real de noviembre", "r": "JPR", "i": "2026-12-21", "fin": "2026-12-26", "dep": ["T120"]}, {"id": "T507", "f": "F5", "n": "Plan estratégico a 24 meses", "r": "JPR, Andrés", "i": "2026-11-20", "fin": "2027-01-08", "dep": []}], "hitos": [{"id": "H1", "f": "F1A", "n": "Clave de la plataforma resuelta", "d": "2026-11-11"}, {"id": "H2", "f": "F1A", "n": "Decisión: escritura en Clarion", "d": "2026-11-25"}, {"id": "H3", "f": "F1C", "n": "Cierre de octubre validado en paralelo", "d": "2026-11-27"}, {"id": "H4", "f": "F1C", "n": "Cierre de noviembre en producción", "d": "2026-12-23"}, {"id": "H5", "f": "F1A", "n": "Plataforma en el servidor de DESAB", "d": "2027-01-06"}, {"id": "H6", "f": "F5", "n": "Plan 2027 aprobado", "d": "2027-01-08"}, {"id": "H7", "f": "F3", "n": "App de granos en uso", "d": "2027-01-08"}], "frentes": {"F1I": "1 · Impuestos", "F1C": "1 · Contabilidad", "F1A": "1 · APIs y sistemas", "F1P": "1 · Apps de automatización", "F2": "2 · Finanzas corporativas (Leandro)", "F3": "3 · Granos (Joaquín)", "F3b": "3b · Caja diaria (Leandro)", "F4": "4 · Cliente y EVA (Marcos)", "F5": "5 · Dirección (Andrés)"}};
+const FER = {"2026-11-23":"Feriado trasladado (Soberanía Nacional)","2026-12-07":"Día no laborable con fines turísticos","2026-12-08":"Inmaculada Concepción","2026-12-25":"Navidad","2027-01-01":"Año Nuevo"};
+const INI = "2026-11-09", FIN = "2027-01-09";
+const PERSONAS = ["Antonella","Ramiro","Patricio","Leandro","Joaquín","Marcos","Andrés","JPR"];
+const MESES = ["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
+const DIAS = ["Dom","Lun","Mar","Mié","Jue","Vie","Sáb"];
+const $ = s => document.querySelector(s);
+const dd = s => new Date(s + "T12:00:00");
+const fd = s => { const d = dd(s); return `${DIAS[d.getDay()]} ${d.getDate()}/${d.getMonth() + 1}`; };
+const fc = s => { const d = dd(s); return `${d.getDate()} ${MESES[d.getMonth()]}`; };
+const dias = (a, b) => Math.round((dd(b) - dd(a)) / 864e5);
+const add = (s, n) => { const d = dd(s); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
+const habil = s => { const w = dd(s).getDay(); return w > 0 && w < 6 && !FER[s]; };
+const habiles = (a, b) => { let n = 0; for (let s = a; s <= b; s = add(s, 1)) if (habil(s)) n++; return n; };
+const T = DATA.tareas, H = DATA.hitos, A = DATA.agenda, FR = DATA.frentes;
+const esDe = (t, p) => p === "" || t.r.split(",").map(x => x.trim()).includes(p);
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const SERIE = {MI:"Impuestos (Antonella)",MC:"Contable (Antonella)",PV:"Paquete de validación",MR:"Nota de diseño (Ramiro)",MP:"Nota técnica (Patricio)",ML:"Finanzas corporativas (Leandro)",MT:"Caja (Leandro)",MG:"Granos (Joaquín)",MM:"Cliente y EVA (Marcos)",D:"Lectura de Dirección",E:"Estrategia"};
+let st = { v: "gantt", p: "", f: "", reu: true, dep: true };
+try { const g = JSON.parse(localStorage.getItem("gantt-desab") || "{}"); Object.assign(st, g); } catch (e) {}
+const guardar = () => { try { localStorage.setItem("gantt-desab", JSON.stringify({ p: st.p, f: st.f, reu: st.reu, dep: st.dep })); } catch (e) {} };
+
+function controles() {
+  $("#f-persona").innerHTML = `<option value="">Todas</option>` + PERSONAS.map(p => `<option ${p === st.p ? "selected" : ""}>${p}</option>`).join("");
+  $("#f-frente").innerHTML = `<option value="">Todos</option>` + Object.entries(FR).map(([k, v]) => `<option value="${k}" ${k === st.f ? "selected" : ""}>${v}</option>`).join("");
+  $("#o-reu").checked = st.reu; $("#o-dep").checked = st.dep;
+  $("#f-persona").onchange = e => { st.p = e.target.value; guardar(); pintar(); };
+  $("#f-frente").onchange = e => { st.f = e.target.value; guardar(); pintar(); };
+  $("#o-reu").onchange = e => { st.reu = e.target.checked; guardar(); pintar(); };
+  $("#o-dep").onchange = e => { st.dep = e.target.checked; guardar(); pintar(); };
+  document.querySelectorAll(".tab").forEach(b => b.onclick = () => { location.hash = b.dataset.v; });
+}
+function vista() {
+  const h = (location.hash || "").slice(1); st.v = ["gantt", "agenda", "dia"].includes(h) ? h : "gantt";
+  document.querySelectorAll(".tab").forEach(b => b.setAttribute("aria-selected", b.dataset.v === st.v));
+  ["gantt", "agenda", "dia"].forEach(v => $("#v-" + v).hidden = v !== st.v);
+  pintar();
+}
+const tip = $("#tip");
+function mostrarTip(ev, html) { tip.innerHTML = html; tip.hidden = false; const x = Math.min(ev.clientX + 14, innerWidth - 340), y = Math.min(ev.clientY + 14, innerHeight - tip.offsetHeight - 10); tip.style.left = x + "px"; tip.style.top = y + "px"; }
+function ocultarTip() { tip.hidden = true; }
+function infoTarea(t) {
+  const deps = t.dep.map(d => T.find(x => x.id === d)).filter(Boolean);
+  return `<div class="t">${t.n}</div><div class="m">${FR[t.f]} · ${t.id}</div><div>${t.r}</div><div class="m">${fd(t.i)} a ${fd(t.fin)} · ${habiles(t.i, t.fin)} días hábiles</div>` + (deps.length ? `<div class="m">Depende de: ${deps.map(d => d.n).join("; ")}</div>` : "");
+}
+
+function gantt() {
+  const svg = $("#gantt"), NS = "http://www.w3.org/2000/svg";
+  const tareas = T.filter(t => esDe(t, st.p) && (!st.f || t.f === st.f));
+  const hitos = H.filter(h => (!st.f || h.f === st.f) && (st.p === "" || tareas.some(t => t.f === h.f)));
+  $("#g-eyebrow").textContent = `${tareas.length} tareas · ${hitos.length} hitos` + (st.p ? ` · ${st.p}` : "") + (st.f ? ` · ${FR[st.f]}` : "");
+  $("#g-tit").textContent = st.p ? `Lo que tiene ${st.p} en las nueve semanas` : "Gantt completo";
+  const L = 300, W = 1060, R = 30, dTot = dias(INI, FIN), X = s => L + dias(INI, s) / dTot * (W - L - R);
+  const filas = []; Object.keys(FR).forEach(k => { const ts = tareas.filter(t => t.f === k); const hs = hitos.filter(h => h.f === k); if (ts.length || hs.length) { filas.push({ tipo: "frente", k }); ts.forEach(t => filas.push({ tipo: "t", t })); hs.forEach(h => filas.push({ tipo: "h", h })); } });
+  const pers = st.reu ? (st.p ? [st.p] : PERSONAS.filter(p => p !== "JPR")).filter(p => p !== "JPR") : [];
+  if (pers.length) { filas.push({ tipo: "frente", k: "_reu" }); pers.forEach(p => filas.push({ tipo: "reu", p })); }
+  const RH = 24, TOP = 46, Hh = TOP + filas.length * RH + 16;
+  svg.setAttribute("viewBox", `0 0 ${W} ${Hh}`); svg.setAttribute("width", W); svg.setAttribute("height", Hh);
+  const lin = css("--linea"), sal = css("--salvia"), bro = css("--bronce"), are = css("--arena");
+  const greens = [css("--bosqueD"), css("--bosque"), css("--bosqueM"), css("--bosqueL")];
+  let h = "";
+  // feriados y fines de semana
+  for (let s = INI; s < FIN; s = add(s, 1)) { const w = dd(s).getDay(); if (FER[s] || w === 0) h += `<rect x="${X(s)}" y="${TOP - 6}" width="${X(add(s, 1)) - X(s)}" height="${Hh - TOP}" fill="${are}" opacity="${FER[s] ? 1 : .6}"><title>${FER[s] || "Domingo"}</title></rect>`; }
+  // eje semanal
+  for (let i = 0; i <= 9; i++) { const s = add(INI, 7 * i); const x = X(s); h += `<line x1="${x}" x2="${x}" y1="${TOP - 6}" y2="${Hh - 10}" stroke="${lin}"/>`; if (i < 9) h += `<text class="g-eje" x="${x + 4}" y="${TOP - 26}">Sem. ${i + 1}</text><text class="g-eje" x="${x + 4}" y="${TOP - 12}">${fc(s)}</text>`; }
+  const posY = {}, posT = {};
+  filas.forEach((f, i) => {
+    const y = TOP + i * RH + RH / 2;
+    if (f.tipo === "frente") { h += `<text class="g-frente" x="12" y="${y + 5}">${f.k === "_reu" ? "Reuniones" : FR[f.k]}</text><line x1="12" x2="${W - R}" y1="${y + 10}" y2="${y + 10}" stroke="${lin}"/>`; return; }
+    if (f.tipo === "t") {
+      const t = f.t, x1 = X(t.i), x2 = X(add(t.fin, 1)), c = greens[Object.keys(FR).indexOf(t.f) % 4];
+      posT[t.id] = { x1, x2, y };
+      h += `<g class="bar" data-id="${t.id}" tabindex="0"><text class="g-nombre" x="24" y="${y + 4}">${t.n.length > 44 ? t.n.slice(0, 43) + "…" : t.n}</text><rect class="cuerpo" x="${x1}" y="${y - 7}" width="${Math.max(6, x2 - x1)}" height="14" rx="3" fill="${c}" fill-opacity=".85" stroke="${c}"/><text x="${x2 + 6}" y="${y + 4}" font-size="10.5" fill="${sal}">${t.r}</text></g>`;
+    }
+    if (f.tipo === "h") { const x = X(f.h.d) + (X(add(f.h.d, 1)) - X(f.h.d)) / 2; h += `<g><text class="g-nombre" x="24" y="${y + 4}" font-weight="600">${f.h.n}</text><path d="M${x} ${y - 8}l8 8l-8 8l-8 -8z" fill="${bro}"><title>${f.h.n} · ${fd(f.h.d)}</title></path><text x="${x + 12}" y="${y + 4}" font-size="10.5" fill="${css("--broncD")}">${fc(f.h.d)}</text></g>`; }
+    if (f.tipo === "reu") {
+      h += `<text class="g-nombre" x="24" y="${y + 4}">${f.p}</text>`;
+      A.filter(m => m.persona === f.p).forEach(m => { const x = X(m.fecha) + (X(add(m.fecha, 1)) - X(m.fecha)) / 2; h += `<circle class="reu-dot" cx="${x}" cy="${y}" r="4.5" fill="${m.id === "E" ? bro : greens[1]}" ${m.mov ? `stroke="${bro}" stroke-dasharray="2 2" stroke-width="1.5"` : ""} data-m="${A.indexOf(m)}"/>`; });
+    }
+  });
+  if (st.dep) Object.keys(posT).forEach(id => { const t = T.find(x => x.id === id); t.dep.forEach(d => { const a = posT[d], b = posT[id]; if (!a) return; const mx = Math.max(a.x2, b.x1 - 12); h += `<path d="M${a.x2} ${a.y}C${mx + 18} ${a.y} ${b.x1 - 18} ${b.y} ${b.x1} ${b.y}" fill="none" stroke="${bro}" stroke-width="1.2" stroke-dasharray="4 3" opacity=".55"/>`; }); });
+  svg.innerHTML = h;
+  svg.querySelectorAll(".bar").forEach(g => {
+    const t = T.find(x => x.id === g.dataset.id);
+    g.onmousemove = e => mostrarTip(e, infoTarea(t)); g.onmouseleave = ocultarTip;
+    const abrir = () => { const ps = t.r.split(",").map(x => x.trim()); const ms = A.filter(m => ps.includes(m.persona) && m.fecha >= t.i && m.fecha <= t.fin); $("#detalle").innerHTML = `<h3>${t.n}</h3><div class="mono">${FR[t.f]} · ${fd(t.i)} a ${fd(t.fin)} · ${habiles(t.i, t.fin)} días hábiles</div><div>Responsables: ${t.r}</div>` + (t.dep.length ? `<div>Depende de: ${t.dep.map(d => T.find(x => x.id === d).n).join("; ")}</div>` : "") + `<div style="margin-top:6px">Reuniones en el período: ${ms.length ? ms.map(m => `<span class="chip">${fd(m.fecha)} ${m.ini} ${m.persona}</span>`).join(" ") : "ninguna"}</div>`; };
+    g.onclick = abrir; g.onkeydown = e => { if (e.key === "Enter") abrir(); };
+  });
+  svg.querySelectorAll(".reu-dot").forEach(c => { const m = A[+c.dataset.m]; c.onmousemove = e => mostrarTip(e, `<div class="t">${m.persona} · ${m.tema}</div><div class="m">${fd(m.fecha)} · ${m.ini} a ${m.fin}${m.mov ? " · reubicada por feriado" : ""}</div><div>Material ${m.mat}: ${SERIE[m.mat.split("-")[0]]}. Se envía el ${fd(m.envio)}.</div>`); c.onmouseleave = ocultarTip; });
+  const fs = Object.keys(FR).map((k, i) => `<span><i style="background:${greens[i % 4]}"></i>${FR[k]}</span>`).slice(0, 4);
+  $("#leyenda").innerHTML = `<span><i style="background:${greens[1]}"></i>Tarea (verde según frente)</span><span><i style="background:${bro};width:10px;height:10px;transform:rotate(45deg);border-radius:0"></i> Hito</span><span><i style="border-top:2px dashed ${bro};height:0;background:none"></i>Dependencia</span><span><i style="background:${are};border:1px solid ${lin}"></i>Feriado o domingo</span>`;
+}
+
+function agenda() {
+  let h = "";
+  for (let w = 0; w < 9; w++) {
+    const lun = add(INI, 7 * w); h += `<div class="semana"><h3>Semana ${w + 1} · ${fc(lun)} al ${fc(add(lun, 5))}</h3><div class="dias">`;
+    for (let i = 0; i < 6; i++) {
+      const s = add(lun, i);
+      if (FER[s]) { h += `<div class="dia fer"><div class="f">${fd(s)}</div><div class="nota">${FER[s]}</div></div>`; continue; }
+      const ms = A.filter(m => m.fecha === s && (st.p === "" || m.persona === st.p));
+      h += `<div class="dia"><div class="f">${fd(s)}</div>` + (ms.length ? ms.map(m => `<div class="reu${m.mov ? " mov" : ""}"><div class="h">${m.ini} a ${m.fin}</div><div class="p">${m.persona}</div><div>${m.tema}</div><div class="x">${m.mat} · envío ${fd(m.envio)}</div></div>`).join("") : `<div class="vacio">Sin reuniones</div>`) + `</div>`;
+    }
+    h += `</div></div>`;
+  }
+  $("#agenda").innerHTML = h;
+}
+
+function diaPorDia() {
+  let h = "";
+  for (let s = INI; s < FIN; s = add(s, 1)) {
+    if (dd(s).getDay() === 0) continue;
+    if (FER[s]) { h += `<div class="fila-dia"><div class="fd">${fd(s)}</div><div class="vacio">${FER[s]}</div></div>`; continue; }
+    const ms = A.filter(m => m.fecha === s && (st.p === "" || m.persona === st.p));
+    const ini = T.filter(t => t.i === s && esDe(t, st.p) && (!st.f || t.f === st.f));
+    const fin = T.filter(t => t.fin === s && t.i !== s && esDe(t, st.p) && (!st.f || t.f === st.f));
+    const curso = T.filter(t => t.i < s && t.fin > s && esDe(t, st.p) && (!st.f || t.f === st.f));
+    const env = A.filter(m => m.envio === s && m.id !== "A3" && (st.p === "" || m.persona === st.p));
+    const hs = H.filter(x => x.d === s);
+    if (!ms.length && !ini.length && !fin.length && !env.length && !hs.length && !curso.length) continue;
+    h += `<div class="fila-dia"><div class="fd">${fd(s)}${habil(s) ? "" : "<br>sábado"}</div><div>` +
+      (ms.length ? `<div>${ms.map(m => `<span class="chip">${m.ini} ${m.persona} · ${m.tema}</span>`).join(" ")}</div>` : "") +
+      (hs.length ? `<div>${hs.map(x => `<span class="chip b">Hito · ${x.n}</span>`).join(" ")}</div>` : "") +
+      `<ul>` + ini.map(t => `<li><b>Empieza:</b> ${t.n} <span class="mono">(${t.r})</span></li>`).join("") + fin.map(t => `<li><b>Termina:</b> ${t.n} <span class="mono">(${t.r})</span></li>`).join("") +
+      (env.length ? `<li><b>Se envían:</b> ${env.map(m => `<span class="chip e">${m.mat} → ${m.persona}</span>`).join(" ")}</li>` : "") +
+      (curso.length ? `<li class="vacio">En curso: ${curso.map(t => t.n).join("; ")}</li>` : "") + `</ul></div></div>`;
+  }
+  $("#dias").innerHTML = h || `<div class="vacio">No hay actividades con este filtro.</div>`;
+}
+function pintar() { if (st.v === "gantt") gantt(); else if (st.v === "agenda") agenda(); else diaPorDia(); }
+controles(); vista(); addEventListener("hashchange", vista);
+matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", pintar);
+</script>
+
+</body></html>

@@ -1,0 +1,239 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>El cierre mensual de DESAB</title><style>:root{box-sizing:border-box}body{margin:0;padding:0}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: manual de lectura previa JPR; columna de lectura de 65 caracteres con módulos interactivos a todo el ancho (1240 px) */
+:root{
+  --bosqueD:#0D3229;--bosque:#14463A;--bosqueM:#1F6A54;--bosqueL:#4E9B81;--bosqueP:#D9E5DE;
+  --papel:#FBF9F4;--arena:#F1ECE1;--blanco:#FFFFFF;--linea:#E0D9C9;
+  --tinta:#14201B;--tinta2:#3C4741;--salvia:#6E7A73;--salvia2:#97A19A;
+  --broncD:#7C5729;--bronce:#9A6E3A;--bronceL:#C79A5E;--rojo:#A63A2B;--ambar:#B07C2A;
+  --head:#14463A;--headTxt:#FBF9F4;--headSub:#D9E5DE;--input:#1F4E9A;
+  --f-disp:"Newsreader",Georgia,serif;--f-text:"Source Serif 4",Georgia,serif;--f-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;--r:3px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--papel:#0D3229;--arena:#0F2E26;--blanco:#12372D;--linea:#24564A;--tinta:#F1ECE1;--tinta2:#D9E5DE;--salvia:#97A19A;--salvia2:#7d8a83;--bosque:#4E9B81;--bosqueM:#3f8a72;--bosqueL:#2f6f5c;--bosqueP:#1B4B3E;--bosqueD:#9fcdbb;--bronce:#C79A5E;--broncD:#C79A5E;--rojo:#D4675A;--ambar:#D9A552;--head:#0F2E26;--headTxt:#F1ECE1;--input:#9CC4F0;color-scheme:dark}}
+:root[data-theme="dark"]{--papel:#0D3229;--arena:#0F2E26;--blanco:#12372D;--linea:#24564A;--tinta:#F1ECE1;--tinta2:#D9E5DE;--salvia:#97A19A;--salvia2:#7d8a83;--bosque:#4E9B81;--bosqueM:#3f8a72;--bosqueL:#2f6f5c;--bosqueP:#1B4B3E;--bosqueD:#9fcdbb;--bronce:#C79A5E;--broncD:#C79A5E;--rojo:#D4675A;--ambar:#D9A552;--head:#0F2E26;--headTxt:#F1ECE1;--input:#9CC4F0;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--papel);color:var(--tinta);font-family:var(--f-text);font-size:15.5px;line-height:1.55}
+.wrap{max-width:1240px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.lect{max-width:68ch}
+header.cab{background:var(--head);color:var(--headTxt)}
+header.cab .wrap{padding-block:30px 26px}
+.marca{font-family:var(--f-mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--bronceL)}
+h1{font-family:var(--f-disp);font-weight:500;font-size:clamp(26px,3.6vw,34px);line-height:1.1;margin:8px 0;text-wrap:balance}
+.sub{color:var(--headSub);max-width:72ch;margin:0}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.meta span{font-family:var(--f-mono);font-size:11.5px;border:1px solid rgba(217,229,222,.4);border-radius:999px;padding:2px 10px;color:var(--headSub)}
+.eyebrow{font-family:var(--f-mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--salvia)}
+.eyebrow.b{color:var(--bronce)}
+h2{font-family:var(--f-disp);font-weight:500;font-size:24px;line-height:1.15;margin:4px 0 10px;text-wrap:balance}
+h3{font-family:var(--f-disp);font-weight:600;font-size:17px;margin:18px 0 6px}
+section.bloque{padding-block:34px 6px;border-top:1px solid var(--linea)}
+section.bloque:first-of-type{border-top:0}
+p{margin:0 0 12px}
+.formula{font-family:var(--f-mono);font-size:14px;background:var(--arena);border:1px solid var(--linea);border-radius:var(--r);padding:10px 14px;margin:10px 0 14px;overflow-x:auto;white-space:nowrap;font-variant-numeric:tabular-nums}
+.formula b{color:var(--bosque);font-weight:500}
+.nota{background:var(--arena);border-left:3px solid var(--bronce);border-radius:var(--r);padding:12px 14px;margin:14px 0}
+.nota.roja{border-left-color:var(--rojo)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;align-items:start}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:12px 0}
+.kpi{background:var(--blanco);border:1px solid var(--linea);border-top:2px solid var(--bosque);border-radius:var(--r);padding:12px 14px;transition:border-color .2s}
+.kpi:hover{border-top-color:var(--bronce)}
+.kpi .e{font-family:var(--f-mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--salvia)}
+.kpi b{display:block;font-family:var(--f-mono);font-size:24px;font-weight:500;font-variant-numeric:tabular-nums}
+.kpi b.neg{color:var(--rojo)} .kpi b.pos{color:var(--bosqueM)}
+.kpi span{display:block;font-size:12.5px;color:var(--salvia);line-height:1.35}
+.panel{background:var(--blanco);border:1px solid var(--linea);border-radius:4px;padding:16px;min-width:0}
+.ctrls{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:end;margin-bottom:12px}
+.ctrls label{font-family:var(--f-mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--salvia);display:flex;flex-direction:column;gap:4px}
+select,input[type=number]{font-family:var(--f-mono);font-size:13.5px;background:var(--arena);color:var(--input);border:1px solid var(--linea);border-radius:var(--r);padding:5px 8px;max-width:100%}
+input[type=range]{width:100%;accent-color:var(--bosque)}
+select:focus-visible,input:focus-visible,button:focus-visible{outline:2px solid var(--bronce);outline-offset:2px}
+.btn{font-family:var(--f-text);font-size:14px;background:var(--bosque);color:var(--papel);border:0;border-radius:var(--r);padding:7px 12px;cursor:pointer}
+.btn.sec{background:transparent;color:var(--bosque);border:1px solid var(--bosque)}
+.scroll{overflow-x:auto}
+svg text{font-family:var(--f-mono)}
+/* flujograma */
+.flujo{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:0;align-items:center;min-width:900px}
+.caja{background:var(--blanco);border:1px solid var(--linea);border-radius:var(--r);padding:10px 10px;min-height:96px}
+.caja .t{font-family:var(--f-disp);font-weight:600;font-size:15px;line-height:1.15}
+.caja .f{font-family:var(--f-mono);font-size:11px;color:var(--salvia)}
+.caja .v{font-family:var(--f-mono);font-size:20px;font-variant-numeric:tabular-nums;margin-top:4px}
+.caja.res{border-color:var(--bosque);background:var(--bosqueP)}
+.caja.alerta{border-color:var(--rojo)}
+.op{font-family:var(--f-mono);font-size:20px;color:var(--bronce);text-align:center}
+.flujo .col{display:flex;flex-direction:column;gap:10px}
+.lectura{font-size:14.5px;color:var(--tinta2);margin-top:10px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{font-family:var(--f-mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--salvia);background:var(--arena);text-align:left;padding:7px 8px;border-bottom:1px solid var(--linea)}
+td{padding:7px 8px;border-bottom:1px solid var(--linea);vertical-align:top}
+td.n{text-align:right;font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.tip{position:fixed;z-index:30;pointer-events:none;background:var(--blanco);border:1px solid var(--linea);border-left:3px solid var(--bronce);border-radius:var(--r);padding:10px 12px;max-width:330px;font-size:13px;line-height:1.4;color:var(--tinta)}
+.tip .t{font-family:var(--f-disp);font-size:15px;font-weight:600}
+.tip .m{font-family:var(--f-mono);font-size:11.5px;color:var(--salvia)}
+.tip .c{font-family:var(--f-mono);font-size:12px;margin:4px 0}
+ol.agenda{padding-left:0;list-style:none;margin:0}
+ol.agenda li{display:grid;grid-template-columns:110px minmax(0,1fr);gap:12px;padding:8px 0;border-bottom:1px solid var(--linea)}
+ol.agenda .h{font-family:var(--f-mono);font-size:13px;color:var(--tinta2);font-variant-numeric:tabular-nums}
+.preg li{margin-bottom:8px}
+.biblio li{margin-bottom:6px}
+footer{padding-block:28px 40px;color:var(--salvia);font-size:13px}
+@media (max-width:600px){ol.agenda li{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+<style>
+.mapa{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;min-width:860px}
+.mapa .nivel{display:flex;flex-direction:column;gap:8px}
+.mapa .nivel>.eyebrow{margin-bottom:2px}
+.ficha{background:var(--blanco);border:1px solid var(--linea);border-top:2px solid var(--bosque);border-radius:var(--r);padding:8px 10px;cursor:pointer;text-align:left;font:inherit;color:inherit;transition:border-color .2s}
+.ficha:hover,.ficha[aria-pressed="true"]{border-top-color:var(--bronce);background:var(--bosqueP)}
+.ficha .t{font-family:var(--f-disp);font-weight:600;font-size:14.5px;line-height:1.2}
+.ficha .f{font-family:var(--f-mono);font-size:11px;color:var(--salvia)}
+.estado{display:inline-block;font-family:var(--f-mono);font-size:10.5px;padding:1px 7px;border-radius:999px;margin-top:4px}
+.estado.ok{background:var(--bosqueP);color:var(--bosque)}
+.estado.par{background:var(--arena);color:var(--ambar)}
+.estado.no{background:var(--arena);color:var(--rojo)}
+.buscar{font-family:var(--f-text);font-size:14px;background:var(--arena);color:var(--tinta);border:1px solid var(--linea);border-radius:var(--r);padding:6px 9px;min-width:0;width:min(360px,100%)}
+.tbl{overflow-x:auto}
+.pasos{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;counter-reset:p}
+.paso{background:var(--blanco);border:1px solid var(--linea);border-radius:var(--r);padding:10px 12px;position:relative}
+.paso .n{font-family:var(--f-mono);font-size:11px;color:var(--bronce)}
+.paso .t{font-family:var(--f-disp);font-weight:600;font-size:15px}
+</style>
+<style>
+.cadena{display:flex;align-items:stretch;gap:0;min-width:900px}
+.eslabon{flex:1 1 0;min-width:0;background:var(--blanco);border:1px solid var(--linea);border-top:3px solid var(--salvia2);border-radius:var(--r);padding:8px 9px}
+.eslabon .ty{font-family:var(--f-mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--salvia)}
+.eslabon .t{font-family:var(--f-disp);font-weight:600;font-size:14px;line-height:1.2;margin:2px 0}
+.eslabon .d{font-size:12.5px;color:var(--tinta2);line-height:1.35}
+.eslabon.fuente{border-top-color:var(--bosqueL)} .eslabon.externo{border-top-color:var(--salvia)} .eslabon.proceso{border-top-color:var(--bosque)}
+.eslabon.control{border-top-color:var(--ambar)} .eslabon.asiento{border-top-color:var(--bosqueD);background:var(--bosqueP)} .eslabon.reverso{border:1px dashed var(--bronce);border-top:3px dashed var(--bronce)} .eslabon.salida{border-top-color:var(--broncD)}
+.unir{flex:0 0 22px;display:flex;align-items:center;justify-content:center;color:var(--bronce);font-family:var(--f-mono)}
+.procs{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.linea-t{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;min-width:760px;position:relative}
+.hito{border-left:2px solid var(--bosque);padding:4px 10px 8px}
+.hito .dia{font-family:var(--f-mono);font-size:12px;color:var(--bronce)}
+.hito .t{font-family:var(--f-disp);font-weight:600;font-size:15px}
+.hito .d{font-size:13px;color:var(--tinta2)}
+</style>
+<header class="cab"><div class="wrap">
+  <div class="marca">JPR Consulting · DESAB · Manual MC-1</div>
+  <h1>El cierre mensual de DESAB, proceso por proceso</h1>
+  <p class="sub">Lectura previa para la primera sesión contable. Están los once procesos del cierre tal como los dibujó la plataforma a partir de tus respuestas al cuestionario: qué cuentas tocan, de dónde sale cada dato, qué se controla, qué asiento se propone y cuándo se revierte.</p>
+  <div class="meta"><span>Para Antonella</span><span>Miércoles 11/11 · 15:00 a 16:30</span><span>Lectura: 30 minutos</span><span>Base: impuestos/procesos.py y asientos propuestos de 09/2026</span></div>
+</div></header>
+
+<main class="wrap">
+<style>.objg .og{background:var(--head);color:var(--headTxt);padding:16px 18px;border-radius:var(--r);margin-bottom:14px}.objg .og .k{font-family:var(--f-mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--bronceL)}.objg .og p{margin:6px 0 0;font-family:var(--f-disp);font-size:19px;line-height:1.3}.objg .g2{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:760px){.objg .g2{grid-template-columns:1fr}}.objg .cj{border:1px solid var(--linea);background:var(--blanco);padding:14px 16px;border-radius:var(--r)}.objg .cj h3{margin:0 0 6px;font-family:var(--f-disp);font-size:17px;color:var(--bosque)}.objg .chip{display:inline-block;font-family:var(--f-mono);font-size:11px;padding:2px 8px;border:1px solid var(--bronce);color:var(--broncD);border-radius:99px;margin:6px 6px 0 0}.objg table.vf{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:8px}.objg table.vf th{font-family:var(--f-mono);font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--salvia);text-align:left;border-bottom:1px solid var(--linea);padding:6px}.objg table.vf td{border-bottom:1px solid var(--linea);padding:7px 6px;vertical-align:top}.objg table.vf td.fill{min-width:70px;background:var(--arena)}.objg .tw{overflow-x:auto}.objg .regla{font-size:13.5px;color:var(--tinta2);margin-top:8px}</style><section class="bloque objg" id="objetivos">
+<div class="og"><div class="k">Objetivo general del plan</div><p>Que DESAB sea rentable —ganar más que lo que cuesta su capital—, optimizando la liquidez y la solvencia, con un gobierno corporativo que administre eficientemente el riesgo, para que el valor creado sea sustentable y de largo plazo.</p></div>
+<div class="g2"><div class="cj"><h3>Tu objetivo, Antonella: Que los números sean verdaderos y lleguen a tiempo</h3><p>Cierre de noviembre en producción el 23/12; IVA e IIBB de noviembre liquidados con la app y conciliados al peso; bonificaciones de proveedores devengadas contra liquidadas todos los meses.</p><span class="chip">Gobierno</span><span class="chip">Rentabilidad</span><span class="chip">Liquidez</span></div>
+<div class="cj"><h3>A dónde apunta esta lectura</h3><p>Un cierre confiable el día 21 es la base del EVA mensual y del gobierno: sin cierre a tiempo no hay control semanal. Las bonificaciones devengadas contra liquidadas son margen.</p><p class="regla">Idea fuerza: DESAB no es un negocio de volumen, es un negocio de diferencial y de días. Gana cuando vende por encima de lo que le cuesta reponer y cuando cobra antes de lo que paga.</p></div></div>
+<div class="cj" style="margin-top:14px"><h3>Lo que tenés que verificar por tu cuenta antes de la reunión</h3><p>Ninguna cifra se da por buena porque la calculó la plataforma. Recalculala por otro camino (otra fuente, otro método, una muestra a mano o la fórmula en tu planilla), anotá el valor y si corrobora o no. Si no corrobora y nada lo explica, la cifra no se presenta.</p>
+<div class="tw"><table class="vf"><thead><tr><th>Código</th><th>Cifra</th><th>Método independiente</th><th>Tolerancia</th><th>Valor obtenido</th><th>¿Corrobora?</th><th>Firma y fecha</th></tr></thead><tbody><tr><td><b>V-A3</b></td><td>Bonificaciones EJ2026: 3,97 M USD (NCC 4,85; provisión 30/06 0,49)</td><td>Mayor de la cuenta 4.1.06.01 jul-25 a jun-26, sin «costo propio», cierre ni ajuste por inflación, en USD al TC de cada asiento</td><td>±2%</td><td class='fill'></td><td class='fill'></td><td class='fill'></td></tr><tr><td><b>V-A4</b></td><td>Tres asientos propuestos de septiembre</td><td>Contra lo cargado en Clarion</td><td>Al peso</td><td class='fill'></td><td class='fill'></td><td class='fill'></td></tr><tr><td><b>V-A6</b></td><td>Ventas EJ2026: 140,39 M USD</td><td>Contra el balance cerrado RT 54 de EJ2026 (con Leandro)</td><td>±2%</td><td class='fill'></td><td class='fill'></td><td class='fill'></td></tr></tbody></table></div></div>
+</section>
+<section class="bloque">
+  <div class="eyebrow b">El punto de partida</div>
+  <h2>Once procesos de cierre; seis se revierten el día 1</h2>
+  <div class="kpis" id="kpis"></div>
+  <div class="lect">
+    <p>Devengar es registrar en el mes lo que pertenece al mes, aunque la factura o el pago lleguen después. Cada devengamiento se revierte el día 1 del mes siguiente: así, cuando entra el comprobante real, se registra normalmente y no se cuenta dos veces. Si el reverso no se hace, el gasto o el ingreso aparece duplicado.</p>
+    <p>Hoy casi todo esto se arma en planillas y mayores en Excel. El objetivo de las nueve semanas es que la plataforma proponga cada asiento con su reverso, vos revises sólo las excepciones y el cierre de noviembre salga así, hacia el 21/12.</p>
+  </div>
+</section>
+
+<section class="bloque">
+  <div class="eyebrow">El calendario del cierre</div>
+  <h2>Del último día del mes al cierre definitivo</h2>
+  <div class="scroll panel"><div class="linea-t">
+    <div class="hito"><div class="dia">Último día hábil</div><div class="t">Provisiones</div><div class="d">Recibido sin factura, gastos recurrentes, mercadería pendiente, IIBB y tasas.</div></div>
+    <div class="hito"><div class="dia">Día 1</div><div class="t">Reversos</div><div class="d">Se revierten los devengamientos del mes anterior.</div></div>
+    <div class="hito"><div class="dia">Días 1 a 15</div><div class="t">Comprobantes reales</div><div class="d">Llegan facturas, liquidaciones de granos y extractos.</div></div>
+    <div class="hito"><div class="dia">Días 15 a 20</div><div class="t">Controles</div><div class="d">Cuentas puente en cero, stock, diferencias de cambio, conciliaciones.</div></div>
+    <div class="hito"><div class="dia">Hacia el día 21</div><div class="t">Mes cerrado</div><div class="d">La plataforma lo marca como definitivo; antes, provisorio.</div></div>
+  </div></div>
+</section>
+
+<section class="bloque">
+  <div class="eyebrow">Flujograma interactivo</div>
+  <h2>Cada proceso, de la fuente al asiento</h2>
+  <p class="lect">Elegí un proceso. Los colores dicen qué es cada paso: dato de Clarion, dato externo, cálculo, control, asiento, reverso (punteado) y salida.</p>
+  <div class="procs" id="procs"></div>
+  <div class="panel" style="margin-top:14px">
+    <h3 id="p-tit" style="margin-top:0"></h3>
+    <p id="p-que" class="lect"></p>
+    <div class="scroll"><div class="cadena" id="cadena"></div></div>
+    <div class="grid2" style="margin-top:12px" id="p-datos"></div>
+  </div>
+</section>
+
+<section class="bloque">
+  <div class="eyebrow">Asientos propuestos de septiembre</div>
+  <h2>Así se ve un asiento que propone la plataforma</h2>
+  <p class="lect">Son las propuestas armadas desde la foto de la contabilidad de 09/2026. Están en estado «propuesto»: nadie las aprobó todavía. En la reunión las comparamos con lo que se cargó en Clarion.</p>
+  <div class="ctrls"><label for="as">Asiento<select id="as"></select></label></div>
+  <div class="kpis" id="as-k"></div>
+  <div class="panel tbl"><table id="as-t"></table></div>
+</section>
+
+<section class="bloque">
+  <div class="eyebrow">Para la reunión</div>
+  <h2>Temario del miércoles 11/11</h2>
+  <ol class="agenda">
+    <li><span class="h">15:00 · 10 min</span><span>Encuadre: cómo funcionan las tres reuniones de la semana (impuestos, contable y validación).</span></li>
+    <li><span class="h">15:10 · 30 min</span><span>Los once procesos: ¿falta alguno?, ¿quién lo hace hoy?, ¿cuánto tiempo lleva?</span></li>
+    <li><span class="h">15:40 · 20 min</span><span>Asientos propuestos de septiembre contra lo cargado en Clarion.</span></li>
+    <li><span class="h">16:00 · 20 min</span><span>Lo de la semana que viene: sueldos, SAC y vacaciones. Qué datos hacen falta y de dónde salen.</span></li>
+    <li><span class="h">16:20 · 10 min</span><span>Acuerdos y lo que se valida el viernes 13/11.</span></li>
+  </ol>
+  <h3>Para traer pensado</h3>
+  <ol class="preg lect">
+    <li>¿Qué proceso del cierre no está en esta lista?</li>
+    <li>¿Cuál de los once te lleva más horas, y qué parte es copiar y pegar?</li>
+    <li>¿Qué reversos se hacen hoy a mano, y cuáles se olvidan alguna vez?</li>
+  </ol>
+</section>
+
+<section class="bloque">
+  <div class="eyebrow">Respaldo · LECTURA OBLIGADA</div>
+  <h2>Para profundizar</h2>
+  <ul class="biblio lect">
+    <li>FACPCE, Resolución Técnica 54: reconocimiento y medición; base de los balances que ya cierran con RT 54.</li>
+    <li>Penman, <i>Accounting for Value</i>: por qué el devengado, y no la caja, mide el resultado del período.</li>
+    <li>Brigham, <i>Fundamentals of Financial Management</i>: estados contables y su lectura.</li>
+    <li>Manual de procedimiento del método JPR: cómo se documenta cada procedimiento.</li>
+  </ul>
+</section>
+</main>
+<footer class="wrap">Procesos según el mapa de la plataforma DESAB (módulo Impuestos y cierre), armado con las respuestas al cuestionario de información. Asientos en pesos, período 09/2026.</footer>
+<script>
+const D = {"contables": [{"id": "cpnf", "nombre": "Cuentas a pagar no facturadas", "clase": "Devengamiento con reverso", "cuentas": [["2.1.01.01.004.004", "CUENTAS A PAGAR NO FACTURADAS"]], "que": "Al cierre se devenga lo recibido (mercadería o servicio) cuyo proveedor todavía no facturó. El día 1 se revierte y se registra la factura cuando llega.", "pasos": [{"tipo": "fuente", "t": "Recepciones de compra", "d": "remitos y órdenes recibidas en Clarion"}, {"tipo": "externo", "t": "Mis Comprobantes recibidos", "d": "facturas que ARCA ya ve"}, {"tipo": "proceso", "t": "Recibido sin factura", "d": "recepción sin factura cargada al último día"}, {"tipo": "control", "t": "¿Ya facturó el proveedor?", "d": "si ARCA la tiene, se carga; no se provisiona"}, {"tipo": "asiento", "t": "Provisión", "d": "Debe costo o gasto · Haber 2.1.01.01.004.004"}, {"tipo": "reverso", "t": "Reverso día 1", "d": "Debe 2.1.01.01.004.004 · Haber costo"}, {"tipo": "salida", "t": "Reclamo a proveedores", "d": "lista de facturas a pedir"}], "asiento": {"debe": "Costo de mercadería o gasto (por sucursal)", "haber": "2.1.01.01.004.004 Cuentas a pagar no facturadas"}, "reverso": true, "momento": "Último día del mes · reverso el día 1", "responsable": "Contabilidad / Compras", "reemplaza": "Mayor «Ctas a Pagar No Facturadas.xls» (P20)"}, {"id": "gastos", "nombre": "Gastos devengados sin factura", "clase": "Devengamiento con reverso", "cuentas": [["2.1.01.01.004.001", "PROVISIONES GASTOS DEVENGADOS"], ["2.1.01.01.004.010", "PROVISIONES GTOS DEVENGADOS EN PESOS"]], "que": "Servicios del mes que se facturan después (energía, fletes, honorarios, comunicaciones). Se estiman con el gasto recurrente y se revierten el día 1.", "pasos": [{"tipo": "fuente", "t": "Gasto recurrente", "d": "promedio de los últimos 3 meses por proveedor y cuenta"}, {"tipo": "fuente", "t": "Facturas del mes", "d": "compras registradas"}, {"tipo": "proceso", "t": "Recurrentes sin factura", "d": "proveedor habitual sin comprobante en el mes"}, {"tipo": "control", "t": "Contra el presupuesto", "d": "desvío de la partida"}, {"tipo": "asiento", "t": "Provisión", "d": "Debe gasto · Haber 2.1.01.01.004.001 / .010"}, {"tipo": "reverso", "t": "Reverso día 1", "d": ""}, {"tipo": "salida", "t": "Reclamo de facturas", "d": ""}], "asiento": {"debe": "Gasto por cuenta y sucursal", "haber": "2.1.01.01.004.001 / 2.1.01.01.004.010"}, "reverso": true, "momento": "Último día del mes · reverso el día 1", "responsable": "Contabilidad", "reemplaza": "Asiento manual de fin de mes"}, {"id": "anticipada", "nombre": "Facturación anticipada de proveedores", "clase": "Control y regularización", "cuentas": [["2.1.01.01.004.003", "FACTURACION ANTICIPADA PROVEEDORES"]], "que": "El proveedor factura antes de entregar. Al venderse la mercadería se emite la nota de crédito y el Líquido Producto (respuesta de Joaquín, P39). Al cierre la cuenta muestra lo facturado y todavía no regularizado.", "pasos": [{"tipo": "fuente", "t": "Facturas anticipadas", "d": "comprobantes del proveedor"}, {"tipo": "fuente", "t": "Ventas de esa mercadería", "d": "renglones facturados"}, {"tipo": "proceso", "t": "Vendido sin regularizar", "d": "anticipada vendida sin NC ni Líquido Producto"}, {"tipo": "control", "t": "Saldo contra composición", "d": "saldo de 2.1.01.01.004.003 = suma de anticipadas abiertas"}, {"tipo": "salida", "t": "Pedido de NC y Líquido Producto", "d": "al proveedor"}], "asiento": {"debe": "2.1.01.01.004.003", "haber": "Proveedor (al regularizar)"}, "reverso": false, "momento": "Mensual", "responsable": "Granos / Proveedores primarios", "reemplaza": "Mayor «Fact Anticipada Proveedores.xls» (P20)"}, {"id": "mercpend", "nombre": "Mercadería pendiente de entrega", "clase": "Devengamiento con reverso", "cuentas": [["2.1.01.01.004.006", "PROVISIONES MERCADERIA PEND ENTREGA"], ["1.1.03.01.005.002", "PREV.MERCADERIA PENDIENTE DE ENTREGA"]], "que": "Venta facturada y no entregada (pasivo: se difiere el costo) y compra facturada y no recibida (activo). Se arma desde las facturas sin remito y se revierte el día 1.", "pasos": [{"tipo": "fuente", "t": "Facturas de venta sin remito", "d": "por sucursal y artículo"}, {"tipo": "fuente", "t": "Facturas de compra sin recepción", "d": ""}, {"tipo": "proceso", "t": "Valorizar al costo", "d": "costo PEPS del artículo"}, {"tipo": "control", "t": "Contra stock físico", "d": "cierre de inventario de la sucursal"}, {"tipo": "asiento", "t": "Provisión", "d": "Debe costo · Haber 2.1.01.01.004.006 / Debe 1.1.03.01.005.002 · Haber proveedor"}, {"tipo": "reverso", "t": "Reverso día 1", "d": ""}, {"tipo": "salida", "t": "Entregas pendientes", "d": "lista para Logística"}], "asiento": {"debe": "Costo de ventas / 1.1.03.01.005.002", "haber": "2.1.01.01.004.006 / proveedor"}, "reverso": true, "momento": "Último día del mes · reverso el día 1", "responsable": "Contabilidad / Logística", "reemplaza": "Mayores «Prov/Prev Mercadería Pte Entrega» (P20)"}, {"id": "cyo", "nombre": "Costo de ventas por cuenta y orden pendiente de liquidar", "clase": "Devengamiento con reverso", "cuentas": [["2.1.01.01.004.007", "PROVISIONES CUENTAS A PAGAR CYO"], ["5.1.01.0x", "COSTO CYO por rubro y sucursal"]], "que": "Lo vendido por cuenta y orden (Corteva y otros principales) que el principal todavía no liquidó. Se devenga el costo a precio CyO y se revierte el día 1 («PEND DE LIQUIDAR CYO»).", "pasos": [{"tipo": "fuente", "t": "Ventas CyO del mes", "d": "renglones con condición T"}, {"tipo": "externo", "t": "Liquidaciones del principal", "d": "LI / LC recibidas"}, {"tipo": "proceso", "t": "Vendido sin liquidar", "d": "cantidad × precio CyO"}, {"tipo": "control", "t": "Comisión esperada", "d": "venta − costo CyO contra la comisión pactada"}, {"tipo": "asiento", "t": "Provisión", "d": "Debe 5.1.01.0x costo CyO · Haber 2.1.01.01.004.007"}, {"tipo": "reverso", "t": "Reverso día 1", "d": "«REVERSO PEND DE LIQUIDAR»"}, {"tipo": "salida", "t": "Reclamo de liquidaciones", "d": "al principal"}], "asiento": {"debe": "5.1.01.0x Costo CyO (rubro y sucursal)", "haber": "2.1.01.01.004.007"}, "reverso": true, "momento": "Último día del mes · reverso el día 1", "responsable": "Contabilidad", "reemplaza": "3. Costo CyO (hojas COSTO MANUAL, Ctas Costo CyO)"}, {"id": "granos", "nombre": "Costo de granos y granos vendidos sin liquidar", "clase": "Devengamiento con reverso", "cuentas": [["2.1.01.01.004.002", "PROVISIONES GRANOS"], ["5.1.02.02.001.0xx", "COMPRA COMMODITIES por cereal"]], "que": "Granos entregados y vendidos sin liquidación primaria (LPG) y su costo. Se cruzan cartas de porte, COE y liquidaciones de ARCA contra Clarion; el costo se revierte el día 1 («REVERSO COSTO GRANOS»).", "pasos": [{"tipo": "externo", "t": "ARCA: LPG, COE y cartas de porte", "d": "WSLPG / WSCPE"}, {"tipo": "fuente", "t": "Contratos y entregas en Clarion", "d": ""}, {"tipo": "proceso", "t": "Entregado sin liquidar", "d": "kilos × precio del contrato"}, {"tipo": "control", "t": "Cruce semanal ARCA–Clarion", "d": "liquidación registrada contra la emitida"}, {"tipo": "asiento", "t": "Provisión de costo", "d": "Debe 5.1.02.02.001.0xx · Haber 2.1.01.01.004.002"}, {"tipo": "reverso", "t": "Reverso día 1", "d": "«REVERSO COSTO GRANOS»"}, {"tipo": "salida", "t": "Liquidaciones a pedir", "d": "a compradores y corredores"}], "asiento": {"debe": "5.1.02.02.001.0xx Compra commodities", "haber": "2.1.01.01.004.002"}, "reverso": true, "momento": "Semanal (cruce) · último día del mes", "responsable": "Granos", "reemplaza": "5. Mayores granos (hojas MAYORES, ASIENTO COSTO)"}, {"id": "ingresos", "nombre": "Ingresos devengados sin facturar", "clase": "Devengamiento con reverso", "cuentas": [["2.1.01.01.004.008", "PROVISIONES INGRESOS"], ["2.1.01.01.004.011", "PROVISIONES INGRESOS EN PESOS"]], "que": "Servicios prestados o comisiones ganadas en el mes que se facturan después. Se devengan y se revierten el día 1.", "pasos": [{"tipo": "fuente", "t": "Remitos y servicios sin factura", "d": ""}, {"tipo": "proceso", "t": "Valorizar", "d": "precio de lista o contrato"}, {"tipo": "control", "t": "Contra lo facturado el mes siguiente", "d": ""}, {"tipo": "asiento", "t": "Provisión", "d": "Debe deudores a facturar · Haber ingreso"}, {"tipo": "reverso", "t": "Reverso día 1", "d": ""}, {"tipo": "salida", "t": "Facturas a emitir", "d": "lista para Créditos"}], "asiento": {"debe": "Deudores a facturar", "haber": "Ingreso / 2.1.01.01.004.008"}, "reverso": true, "momento": "Último día del mes · reverso el día 1", "responsable": "Contabilidad / Créditos", "reemplaza": "Asiento manual"}, {"id": "difcambio", "nombre": "Diferencia de cambio y reexpresión de saldos en dólares", "clase": "Valuación al cierre", "cuentas": [["4.1.01.10.001.xxx", "DIFERENCIA DE CAMBIO por sucursal"], ["Proveedores y clientes U$S", ""]], "que": "Los saldos en dólares de clientes y proveedores se valúan al tipo de cambio de cierre. Se controla que no queden ajustes en pesos sin proveedor (P25: AD anulados por carga de moneda).", "pasos": [{"tipo": "fuente", "t": "Saldos en USD", "d": "cuentas corrientes de clientes y proveedores"}, {"tipo": "externo", "t": "Tipo de cambio de cierre", "d": "BNA comprador / vendedor"}, {"tipo": "proceso", "t": "Revaluación", "d": "saldo USD × TC − saldo en pesos"}, {"tipo": "control", "t": "Cuenta corriente contra libros", "d": "brecha sin proveedor asignado (P26)"}, {"tipo": "asiento", "t": "Ajuste", "d": "Debe/Haber cuenta corriente · Haber/Debe diferencia de cambio"}], "asiento": {"debe": "Clientes / diferencia de cambio", "haber": "Diferencia de cambio / proveedores"}, "reverso": false, "momento": "Último día del mes", "responsable": "Contabilidad", "reemplaza": "Ajustes manuales AD/AC"}, {"id": "stock", "nombre": "Valuación de inventario y costo de ventas", "clase": "Control y ajuste", "cuentas": [["1.1.04.x", "Bienes de cambio"], ["5.1.01.01.x", "Costo de ventas"], ["5.1.09.10", "Costo combustibles (cuenta 510910)"]], "que": "Se compara el costo comercial contra el contable artículo por artículo (PEPS en agronomía, precio promedio en energía), se revisan los artículos sin venta y las notas de crédito.", "pasos": [{"tipo": "fuente", "t": "Costo de ventas por artículo", "d": "SistemaPA"}, {"tipo": "fuente", "t": "Existencia final", "d": "comercial y contable"}, {"tipo": "proceso", "t": "Valuación PEPS / promedio", "d": ""}, {"tipo": "control", "t": "Comercial contra contable", "d": "diferencia por artículo y rubro"}, {"tipo": "asiento", "t": "Ajuste de valuación", "d": "si corresponde"}, {"tipo": "salida", "t": "Margen por rubro y sucursal", "d": "informe de Dirección"}], "asiento": {"debe": "Costo de ventas / bienes de cambio", "haber": "Bienes de cambio / costo"}, "reverso": false, "momento": "Mensual", "responsable": "Contabilidad (Antonela)", "reemplaza": "03. AGRONOMIA PEPS y 03. ENERGIA PA"}, {"id": "puente", "nombre": "Cuentas transitorias y de imputación", "clase": "Control", "cuentas": [["Cuentas «a reimputar», «ajuste saldo», provisiones", ""]], "que": "Al cierre las cuentas puente tienen que quedar en cero y las provisiones del mes anterior revertidas. Lo que queda abierto es un pendiente con nombre y fecha.", "pasos": [{"tipo": "fuente", "t": "Saldos al cierre", "d": "asientos de Clarion"}, {"tipo": "control", "t": "Saldo cero", "d": "provisiones del mes anterior y cuentas puente"}, {"tipo": "salida", "t": "Lista de pendientes", "d": "por cuenta, asiento y responsable"}], "asiento": null, "reverso": false, "momento": "Día 2 del mes", "responsable": "Contabilidad", "reemplaza": "—"}, {"id": "iibb_c", "nombre": "Provisión de Ingresos Brutos y tasas", "clase": "Devengamiento", "cuentas": [["5.1.01.09.001.xxx", "INGRESOS BRUTOS por sucursal"], ["2.1.01.02.003.007", "DGR ING.BRUTOS A PAGAR"], ["1.1.03.02.003.014", "SALDO A FAVOR"], ["5.1.01.09.006.xxx", "TASAS MUNICIPALES por sucursal"], ["2.1.01.02.006.001", "TASAS A PAGAR"]], "que": "La liquidación del Convenio y de las tasas se lleva a resultados por sucursal y se cancelan las deducciones del mes.", "pasos": [{"tipo": "proceso", "t": "Liquidación del Convenio", "d": "pantalla Ingresos Brutos"}, {"tipo": "proceso", "t": "Prorrateo por sucursal", "d": "facturación en USD"}, {"tipo": "asiento", "t": "Provisión IIBB y tasas", "d": "pantalla Asientos del cierre"}], "asiento": {"debe": "Gasto IIBB y tasas por sucursal · saldo a favor", "haber": "A pagar · retenciones · percepciones · bancarias"}, "reverso": false, "momento": "Día 14 a 17", "responsable": "Impuestos", "reemplaza": "6. Desab. IIBB y 7. Asientos tasas"}], "impuestos": [], "asientos": [{"id": 9, "periodo": "2026-09", "tipo": "prov_iibb", "fecha": "2026-09-30", "concepto": "PROVISION INGRESOS BRUTOS 09/2026", "estado": "propuesto", "origen": "foto de la contabilidad (módulo Cierre)", "nota": "", "lineas": [{"cuenta": "1.1.03.02.003.014", "nombre": "DGR ING.BRUTOS SALDO A FAVOR (queda para el mes siguiente)", "suc": "", "debe": 46670079, "haber": 0}, {"cuenta": "5.1.01.09.001.001", "nombre": "INGRESOS BRUTOS PIEDRITAS", "suc": "Piedritas", "debe": 1056898, "haber": 0}, {"cuenta": "5.1.01.09.001.002", "nombre": "INGRESOS BRUTOS RUFINO", "suc": "Rufino", "debe": 11403150, "haber": 0}, {"cuenta": "5.1.01.09.001.003", "nombre": "INGRESOS BRUTOS VILLEGAS", "suc": "Villegas", "debe": 1199813, "haber": 0}, {"cuenta": "5.1.01.09.001.004", "nombre": "INGRESOS BRUTOS VDO. TUERTO", "suc": "Vdo. Tuerto", "debe": 12010324, "haber": 0}, {"cuenta": "5.1.01.09.001.005", "nombre": "INGRESOS BRUTOS CANARIAS", "suc": "Canarias", "debe": 21529001, "haber": 0}, {"cuenta": "5.1.01.09.001.006", "nombre": "INGRESOS BRUTOS TEODELINA", "suc": "Teodelina", "debe": 5433677, "haber": 0}, {"cuenta": "5.1.01.09.001.007", "nombre": "INGRESOS BRUTOS MS. JUAREZ", "suc": "Ms. Juarez", "debe": 8434997, "haber": 0}, {"cuenta": "5.1.01.09.001.008", "nombre": "INGRESOS BRUTOS MS. JUAREZ II", "suc": "Ms. Juarez II", "debe": 1799469, "haber": 0}, {"cuenta": "5.1.01.09.001.009", "nombre": "INGRESOS BRUTOS SERRANO II", "suc": "Serrano II", "debe": 6043263, "haber": 0}, {"cuenta": "5.1.01.09.001.010", "nombre": "INGRESOS BRUTOS NEG. ESPECIALES", "suc": "Neg. Especiales", "debe": 874247, "haber": 0}, {"cuenta": "5.1.01.09.001.013", "nombre": "INGRESOS BRUTOS CAP. FEDERAL", "suc": "Cap. Federal", "debe": 8469688, "haber": 0}, {"cuenta": "5.1.01.09.001.014", "nombre": "INGRESOS BRUTOS COMERCIO CENTRO", "suc": "Comercio Centro", "debe": 5793401, "haber": 0}, {"cuenta": "5.1.01.09.001.015", "nombre": "INGRESOS BRUTOS VILLEGAS II", "suc": "Villegas II", "debe": 7732012, "haber": 0}, {"cuenta": "5.1.01.09.001.018", "nombre": "INGRESOS BRUTOS VIRTUAL RUFINO", "suc": "Virtual Rufino", "debe": 3736769, "haber": 0}, {"cuenta": "5.1.01.09.001.020", "nombre": "INGRESOS BRUTOS PTAS OESTE", "suc": "Ptas Oeste", "debe": 6209893, "haber": 0}, {"cuenta": "5.1.01.09.001.021", "nombre": "INGRESOS BRUTOS PTAS NORTE", "suc": "Ptas Norte", "debe": 6457357, "haber": 0}, {"cuenta": "5.1.01.09.001.022", "nombre": "INGRESOS BRUTOS PTAS CENTRO", "suc": "Ptas Centro", "debe": 8614379, "haber": 0}, {"cuenta": "5.1.01.09.001.023", "nombre": "INGRESOS BRUTOS SERRANO", "suc": "Serrano", "debe": 4, "haber": 0}, {"cuenta": "5.1.01.09.001.024", "nombre": "INGRESOS BRUTOS VILLEGAS ESTE", "suc": "Villegas Este", "debe": 2381336, "haber": 0}, {"cuenta": "5.1.01.09.001.025", "nombre": "INGRESOS BRUTOS VILLEGAS SUR", "suc": "Villegas Sur", "debe": 6291560, "haber": 0}, {"cuenta": "5.1.01.09.001.027", "nombre": "INGRESOS BRUTOS VILLEGAS CENTRO", "suc": "Villegas Centro", "debe": 62806, "haber": 0}, {"cuenta": "5.1.01.09.001.028", "nombre": "INGRESOS BRUTOS PTAS ESTE", "suc": "Ptas Este", "debe": 4021039, "haber": 0}, {"cuenta": "5.1.01.09.001.029", "nombre": "INGRESOS BRUTOS PTAS CHARLONE", "suc": "Ptas Charlone", "debe": 3700069, "haber": 0}, {"cuenta": "5.1.01.09.001.030", "nombre": "INGRESOS BRUTOS TEODELINA II", "suc": "Teodelina II", "debe": 2569562, "haber": 0}, {"cuenta": "5.1.01.09.001.036", "nombre": "INGRESOS BRUTOS RUFINO II", "suc": "Rufino II", "debe": 3794915, "haber": 0}, {"cuenta": "5.1.01.09.001.046", "nombre": "INGRESOS BRUTOS VIRTUAL TEO", "suc": "Virtual Teo", "debe": 8927379, "haber": 0}, {"cuenta": "5.1.01.09.001.047", "nombre": "INGRESOS BRUTOS TEO CENTRO", "suc": "Teo Centro", "debe": 12964817, "haber": 0}, {"cuenta": "5.1.01.09.001.048", "nombre": "INGRESOS BRUTOS VILLA DOLORES", "suc": "Villa Dolores", "debe": 6874569, "haber": 0}, {"cuenta": "5.1.01.09.001.049", "nombre": "INGRESOS BRUTOS COMERCIO CENTRO II", "suc": "Comercio Centro II", "debe": 4119273, "haber": 0}, {"cuenta": "5.1.01.09.001.050", "nombre": "INGRESOS BRUTOS PIEDRITAS II", "suc": "Piedritas II", "debe": 426013, "haber": 0}, {"cuenta": "5.1.02.02.004.043", "nombre": "IMPUESTO A LOS IIBB COMODITTIES", "suc": "", "debe": 2665472, "haber": 0}, {"cuenta": "5.1.09.04.002.001", "nombre": "INGRESOS BRUTOS CMB RUFINO", "suc": "CMB Rufino", "debe": 22675821, "haber": 0}, {"cuenta": "5.1.09.04.002.001", "nombre": "IMPUESTO A LOS IIBB COMBUSTIBLE", "suc": "", "debe": 60872999, "haber": 0}, {"cuenta": "1.1.03.02.003.014", "nombre": "DGR ING.BRUTOS SALDO A FAVOR (del mes anterior)", "suc": "", "debe": 0, "haber": 128554112}, {"cuenta": "2.1.01.02.003.007", "nombre": "DGR ING.BRUTOS A PAGAR", "suc": "", "debe": 0, "haber": 177261940}, {"cuenta": "5.1.06.04.000.006", "nombre": "INTERESES IMPUESTOS", "suc": "", "debe": 0, "haber": 0}]}, {"id": 10, "periodo": "2026-09", "tipo": "tasas", "fecha": "2026-09-30", "concepto": "PROVISION TASAS MUNICIPALES 09/2026", "estado": "propuesto", "origen": "foto de la contabilidad (módulo Cierre)", "nota": "", "lineas": [{"cuenta": "5.1.01.09.006.001", "nombre": "TASAS MUNICIPALES PIEDRITAS", "suc": "Piedritas", "debe": 53884, "haber": 0}, {"cuenta": "5.1.01.09.006.002", "nombre": "TASAS MUNICIPALES RUFINO", "suc": "Rufino", "debe": 10523995, "haber": 0}, {"cuenta": "5.1.01.09.006.003", "nombre": "TASAS MUNICIPALES VILLEGAS", "suc": "Villegas", "debe": 61705, "haber": 0}, {"cuenta": "5.1.01.09.006.004", "nombre": "TASAS MUNICIPALES VDO. TUERTO", "suc": "Vdo. Tuerto", "debe": 1390664, "haber": 0}, {"cuenta": "5.1.01.09.006.005", "nombre": "TASAS MUNICIPALES CANARIAS", "suc": "Canarias", "debe": 629541, "haber": 0}, {"cuenta": "5.1.01.09.006.006", "nombre": "TASAS MUNICIPALES TEODELINA", "suc": "Teodelina", "debe": 557976, "haber": 0}, {"cuenta": "5.1.01.09.006.007", "nombre": "TASAS MUNICIPALES MS. JUAREZ", "suc": "Ms. Juarez", "debe": 763840, "haber": 0}, {"cuenta": "5.1.01.09.006.008", "nombre": "TASAS MUNICIPALES RUFINO II", "suc": "Rufino II", "debe": 3541879, "haber": 0}, {"cuenta": "5.1.01.09.006.009", "nombre": "TASAS MUNICIPALES MS. JUAREZ II", "suc": "Ms. Juarez II", "debe": 160782, "haber": 0}, {"cuenta": "5.1.01.09.006.010", "nombre": "TASAS MUNICIPALES NEG. ESPECIALES", "suc": "Neg. Especiales", "debe": 44847, "haber": 0}, {"cuenta": "5.1.01.09.006.012", "nombre": "TASAS MUNICIPALES SERRANO II", "suc": "Serrano II", "debe": 309348, "haber": 0}, {"cuenta": "5.1.01.09.006.014", "nombre": "TASAS MUNICIPALES COMERCIO CENTRO", "suc": "Comercio Centro", "debe": 286494, "haber": 0}, {"cuenta": "5.1.01.09.006.016", "nombre": "TASAS MUNICIPALES VIRTUAL RUFINO", "suc": "Virtual Rufino", "debe": 3357276, "haber": 0}, {"cuenta": "5.1.01.09.006.017", "nombre": "TASAS MUNICIPALES PTAS OESTE", "suc": "Ptas Oeste", "debe": 326061, "haber": 0}, {"cuenta": "5.1.01.09.006.018", "nombre": "TASAS MUNICIPALES PTAS NORTE", "suc": "Ptas Norte", "debe": 351666, "haber": 0}, {"cuenta": "5.1.01.09.006.019", "nombre": "TASAS MUNICIPALES PTAS CENTRO", "suc": "Ptas Centro", "debe": 454434, "haber": 0}, {"cuenta": "5.1.01.09.006.020", "nombre": "TASAS MUNICIPALES SERRANO", "suc": "Serrano", "debe": 5, "haber": 0}, {"cuenta": "5.1.01.09.006.021", "nombre": "TASAS MUNICIPALES VILLEGAS II", "suc": "Villegas II", "debe": 397811, "haber": 0}, {"cuenta": "5.1.01.09.006.022", "nombre": "TASAS MUNICIPALES VILLEGAS ESTE", "suc": "Villegas Este", "debe": 132659, "haber": 0}, {"cuenta": "5.1.01.09.006.023", "nombre": "TASAS MUNICIPALES VILLEGAS SUR", "suc": "Villegas Sur", "debe": 323685, "haber": 0}, {"cuenta": "5.1.01.09.006.024", "nombre": "TASAS MUNICIPALES VILLEGAS OESTE", "suc": "Villegas Oeste", "debe": 22809, "haber": 0}, {"cuenta": "5.1.01.09.006.025", "nombre": "TASAS MUNICIPALES VILLEGAS CENTRO", "suc": "Villegas Centro", "debe": 3213, "haber": 0}, {"cuenta": "5.1.01.09.006.026", "nombre": "TASAS MUNICIPALES PTAS ESTE", "suc": "Ptas Este", "debe": 205951, "haber": 0}, {"cuenta": "5.1.01.09.006.027", "nombre": "TASAS MUNICIPALES PTAS CHARLONE", "suc": "Ptas Charlone", "debe": 192100, "haber": 0}, {"cuenta": "5.1.01.09.006.046", "nombre": "TASAS MUNICIPALES VIRTUAL TEO", "suc": "Virtual Teo", "debe": 890707, "haber": 0}, {"cuenta": "5.1.01.09.006.047", "nombre": "TASAS MUNICIPALES TEO CENTRO", "suc": "Teo Centro", "debe": 1304525, "haber": 0}, {"cuenta": "5.1.01.09.006.048", "nombre": "TASAS MUNICIPALES VILLA DOLORES", "suc": "Villa Dolores", "debe": 222251, "haber": 0}, {"cuenta": "5.1.01.09.006.049", "nombre": "TASAS MUNICIPALES COMERCIO CENTRO II", "suc": "Comercio Centro II", "debe": 210633, "haber": 0}, {"cuenta": "5.1.01.09.006.050", "nombre": "TASAS MUNICIPALES PIEDRITAS II", "suc": "Piedritas II", "debe": 22124, "haber": 0}, {"cuenta": "5.1.01.09.006.051", "nombre": "TASAS MUNICIPALES TEODELINA II", "suc": "Teodelina II", "debe": 253224, "haber": 0}, {"cuenta": "2.1.01.02.006.001", "nombre": "TASAS A PAGAR", "suc": "", "debe": 0, "haber": 26996090}, {"cuenta": "5.1.06.04.000.006", "nombre": "INTERESES IMPUESTOS", "suc": "", "debe": 0, "haber": 0}]}, {"id": 12, "periodo": "2026-09", "tipo": "iva", "fecha": "2026-09-30", "concepto": "ASIENTO CONTABLE IVA 09/2026", "estado": "propuesto", "origen": "foto de la contabilidad (módulo Cierre)", "nota": "", "lineas": [{"cuenta": "1.1.03.02.001.004", "nombre": "DGI IVA RETENCIONES RG 4310", "suc": "", "debe": 490652, "haber": 0}, {"cuenta": "2.1.01.02.001.001", "nombre": "DGI IVA DEBITO FISCAL", "suc": "", "debe": 1078306306, "haber": 0}, {"cuenta": "1.1.03.02.001.001", "nombre": "DGI IVA CREDITO FISCAL (saldo libre disponibilidad inicial)", "suc": "", "debe": 0, "haber": 203273923}, {"cuenta": "2.1.01.02.001.009", "nombre": "DGI IVA SALDO DDJJ", "suc": "", "debe": 0, "haber": 875523035}]}]};
+const $ = s => document.querySelector(s);
+const nf = (x, d = 0) => x == null ? "" : x.toLocaleString("es-AR", { minimumFractionDigits: d, maximumFractionDigits: d });
+const TIPO = { fuente: "Clarion", externo: "Externo", proceso: "Cálculo", control: "Control", asiento: "Asiento", reverso: "Reverso día 1", salida: "Salida" };
+const C = D.contables; let sel = 0;
+function kpis() {
+  const rev = C.filter(p => p.reverso).length, cuentas = new Set(C.flatMap(p => (p.cuentas || []).map(c => c[0]))).size;
+  const as = D.asientos.filter(a => a.estado === "propuesto");
+  $("#kpis").innerHTML = [["Procesos de cierre", C.length, "mapeados en la plataforma"], ["Con reverso el día 1", rev, "devengamientos que se anulan"], ["Cuentas involucradas", cuentas, "del plan de cuentas de Clarion"], ["Asientos propuestos", as.length, "de 09/2026, esperando revisión"]].map(([e, v, s]) => `<div class="kpi"><div class="e">${e}</div><b>${v}</b><span>${s}</span></div>`).join("");
+}
+function procs() {
+  $("#procs").innerHTML = C.map((p, i) => `<button class="ficha" type="button" aria-pressed="${i === sel}" data-i="${i}"><div class="t">${p.nombre}</div><div class="f">${p.clase}</div>${p.reverso ? `<span class="estado par">reverso día 1</span>` : ""}</button>`).join("");
+  document.querySelectorAll("#procs .ficha").forEach(b => b.onclick = () => { sel = +b.dataset.i; procs(); proc(); });
+}
+function proc() {
+  const p = C[sel];
+  $("#p-tit").textContent = p.nombre; $("#p-que").textContent = p.que || "";
+  $("#cadena").innerHTML = (p.pasos || []).map((s, i) => (i ? `<div class="unir">→</div>` : "") + `<div class="eslabon ${s.tipo}"><div class="ty">${TIPO[s.tipo] || s.tipo}</div><div class="t">${s.t}</div><div class="d">${s.d || ""}</div></div>`).join("");
+  const cu = (p.cuentas || []).map(c => `<div class="mono">${c[0]}</div><div style="margin-bottom:6px">${c[1]}</div>`).join("");
+  $("#p-datos").innerHTML = `<div><div class="eyebrow">Cuentas</div>${cu || "<div>—</div>"}</div><div><div class="eyebrow">Asiento</div><div class="formula" style="white-space:normal"><b>Debe</b> ${p.asiento ? p.asiento.debe : "—"}<br><b>Haber</b> ${p.asiento ? p.asiento.haber : "—"}</div><div class="eyebrow">Cuándo y quién</div><div>${p.momento || ""} · ${p.responsable || ""}</div><div class="eyebrow" style="margin-top:8px">Reemplaza</div><div>${p.reemplaza || "—"}</div></div>`;
+}
+function asientos() {
+  $("#as").innerHTML = D.asientos.map((a, i) => `<option value="${i}">${a.concepto}</option>`).join("");
+  const pintar = () => { const a = D.asientos[+$("#as").value], L = a.lineas, de = L.reduce((t, l) => t + l.debe, 0), ha = L.reduce((t, l) => t + l.haber, 0);
+    $("#as-k").innerHTML = [["Renglones", L.length, a.origen], ["Debe", nf(de), "pesos"], ["Haber", nf(ha), "pesos"], ["Cuadra", de === ha ? "sí" : "no", de === ha ? "debe igual a haber" : "revisar diferencia"]].map(([e, v, s]) => `<div class="kpi"><div class="e">${e}</div><b>${v}</b><span>${s}</span></div>`).join("");
+    $("#as-t").innerHTML = `<tr><th>Cuenta</th><th>Nombre</th><th>Sucursal</th><th style="text-align:right">Debe</th><th style="text-align:right">Haber</th></tr>` + L.map(l => `<tr><td class="mono">${l.cuenta}</td><td>${l.nombre}</td><td>${l.suc || ""}</td><td class="n">${l.debe ? nf(l.debe) : ""}</td><td class="n">${l.haber ? nf(l.haber) : ""}</td></tr>`).join("") + `<tr style="font-weight:600;background:var(--arena)"><td colspan="3">Total</td><td class="n">${nf(de)}</td><td class="n">${nf(ha)}</td></tr>`; };
+  $("#as").onchange = pintar; pintar();
+}
+kpis(); procs(); proc(); asientos();
+</script>
+
+</body></html>

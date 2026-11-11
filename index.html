@@ -55,8 +55,8 @@
   await cargar(`/static/vistas/presupuesto.js?v=${v}`);
   await cargar(`/static/vistas/ppto_pyg.js?v=${v}`);
   if (mods.metas && mods.metas.ok) await cargar(`/static/vistas/metas.js?v=${v}`);
-  for (const m of ["direccion", "estados", "analisis", "reporting", "tesoreria", "caja", "planificador", "directo", "bancos", "granos", "rentabilidad", "valuacion", "costo", "informes", "causas", "equilibrio", "punto_equilibrio", "valor", "campanas", "cierre", "impuestos", "impuestos_flujos", "mercado", "agentes", "usuarios"]) {
-    const mod = m === "usuarios" ? "acceso" : (m === "planificador" || m === "directo" || m === "caja") ? "tesoreria" : m === "impuestos_flujos" ? "impuestos" : m;
+  for (const m of ["direccion", "estados", "analisis", "reporting", "tesoreria", "caja", "planificador", "directo", "bancos", "granos", "rentabilidad", "valuacion", "costo", "informes", "causas", "equilibrio", "punto_equilibrio", "valor", "plan", "campanas", "cierre", "impuestos", "impuestos_flujos", "mercado", "agentes", "usuarios"]) {
+    const mod = m === "usuarios" ? "acceso" : (m === "planificador" || m === "directo" || m === "caja") ? "tesoreria" : m === "impuestos_flujos" ? "impuestos" : m === "plan" ? "valor" : m;
     if (mods[mod] && mods[mod].ok && UI.puede(mod === "acceso" ? m : mod)) await cargar(`/static/vistas/${m}.js?v=${v}`);
   }
   if (mods.clientes && mods.clientes.ok && (UI.puede("clientes") || UI.puede("cotizador"))) await cargar(`/static/vistas/comercial.js?v=${v}`);
