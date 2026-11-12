@@ -46,6 +46,8 @@
       root.append(el(`<div><p class="t2" style="margin:0 0 6px">${esc(c.titulo)} · ${esc(c.autores)} · Harvard Business Review, ${anio} ${estadoChip(c)}</p></div>`));
       if (c.estado !== "hecho") { root.append(card("Caso pendiente", "", `<p class="t2">Este caso todavía no está reconvertido a DESAB. Se trabaja en el orden del libro.</p>`)); return; }
       root.append(card("La idea del caso", esc(c.tesis), `<ul class="ca-lista">${c.ideas.map(x => `<li><b>${esc(x.t)}.</b> ${esc(x.d)}</li>`).join("")}</ul>`));
+      if (c.razonamiento) root.append(card("Cómo llegamos a esta conclusión", "Paso por paso: qué dice el artículo, cómo se traslada a DESAB y de dónde sale cada número.",
+        `<ol class="ca-lista">${c.razonamiento.map(x => `<li><b>${esc(x.t)}.</b> ${esc(x.d)}</li>`).join("")}</ol>`));
       root.append(el(`<div>${kpis(c.inconvenientes.map(x => ({ l: esc(x.t), v: esc(x.cifra), tono: "neg" })))}</div>`));
       root.append(card("El inconveniente en DESAB", "Cada punto con la cifra de Clarion o de la plataforma que lo prueba.",
         `<ol class="ca-lista">${c.inconvenientes.map(x => `<li><b>${esc(x.t)}.</b> ${esc(x.d)}${lnk(x.vista)}</li>`).join("")}</ol>`));

@@ -630,8 +630,489 @@
   "titulo_es": "La calidad en la línea",
   "autores": "Garvin",
   "corto": "Calidad",
-  "estado": "pendiente",
-  "palancas": []
+  "estado": "hecho",
+  "palancas": [
+   "c4-calidad",
+   "c4-info",
+   "c4-cambio"
+  ],
+  "tesis": "Garvin comparó todas las plantas de aires acondicionados de habitación de Estados Unidos y Japón. La peor tenía entre 500 y 1.000 veces más fallas que la mejor, y la diferencia no venía de la tecnología sino de la gestión: una dirección que revisa la calidad todos los días, metas por punto de control, información rápida y detallada de cada defecto, diseños estables, gente capacitada y proveedores elegidos por calidad. Y la calidad no se paga con productividad: las plantas con menos fallas eran también las más productivas, porque cada defecto se paga varias veces.",
+  "ideas": [
+   {
+    "t": "De 500 a 1.000 veces",
+    "d": "Entre la mejor y la peor planta las fallas variaban de 500 a 1.000 veces. Las japonesas tenían 70 veces menos defectos en la línea y 17 veces menos llamados de servicio en el primer año que las estadounidenses."
+   },
+   {
+    "t": "Calidad y productividad van juntas",
+    "d": "Las mejores plantas de Estados Unidos producían 5 veces más por hora que las peores. Menos defectos significa menos retrabajo, menos inspección y menos reparación."
+   },
+   {
+    "t": "Lo que cuesta la mala calidad",
+    "d": "Las garantías costaban 0,6 % de las ventas en Japón, 1,8 % en las mejores plantas de Estados Unidos y 5,2 % en las peores. El costo total de calidad promediaba 5,8 % de las ventas."
+   },
+   {
+    "t": "La calidad paga",
+    "d": "Con los datos PIMS, el retorno sobre la inversión era 4,5 % para los negocios de calidad inferior, 10,4 % para los de calidad media y 17,4 % para los de calidad superior."
+   },
+   {
+    "t": "La dirección revisa la calidad",
+    "d": "Las mejores plantas tenían unas 10 revisiones de calidad de la dirección por mes contra 4 en el resto, y metas por punto de inspección y por tipo de problema."
+   },
+   {
+    "t": "El inspector informa, no sólo rechaza",
+    "d": "La diferencia estaba en la información: cada defecto registrado con su causa, rápido, y devuelto a quien lo produjo. El control estadístico reemplaza a la inspección final."
+   },
+   {
+    "t": "La variedad es enemiga de la calidad",
+    "d": "Los diseños estables y simples fallaban menos que los que cambiaban todos los años."
+   },
+   {
+    "t": "Proveedores elegidos por calidad",
+    "d": "En las mejores plantas Compras ponía la calidad del proveedor por delante del precio."
+   }
+  ],
+  "razonamiento": [
+   {
+    "t": "Cuál es la «línea» de DESAB",
+    "d": "DESAB no fabrica aires acondicionados: su línea es el circuito pedido, factura, despacho, entrega y cobranza. El defecto equivalente es el renglón que el cliente rechaza al recibirlo y el comprobante que hay que corregir después de emitido. Los dos están en Clarion: la tabla despachos (campo RECHAZADO) y la tabla rechazos (motivo, aprobaciones y nota de crédito)."
+   },
+   {
+    "t": "Cuántos defectos hay",
+    "d": "En EJ26 volvieron total o parcialmente 3.604 de 46.824 renglones despachados (7,7 %). Medido por despacho, 2.526 de 20.654 despachos (12,2 %) tuvieron al menos un renglón rechazado: uno de cada ocho viajes vuelve con algo."
+   },
+   {
+    "t": "Hacia dónde va",
+    "d": "La tasa de rechazo baja: 12,1 % en EJ22, 9,6 % en EJ24, 7,7 % en EJ26 y 5,7 % en lo que va de EJ27. Y desde EJ25 se carga el motivo del rechazo (de 0 % a 80 %): el primer paso de Garvin, registrar cada defecto con su causa, ya empezó. El caso no parte de cero sino de una mejora que hay que sostener y sistematizar."
+   },
+   {
+    "t": "Clasificar los 13 motivos",
+    "d": "Los motivos de Clarion se agrupan en cinco: errores propios (cambio de depósito, error del usuario, cambio de firma), comerciales (no lo quiso, devolución en depósito, cambio de artículo), calidad física (vicio oculto, faltante, calidad de producto, rotura, vencido), administrativos (reserva convenio) y sin motivo. Los errores propios son la falla interna de Garvin: el pedido sale mal armado desde DESAB."
+   },
+   {
+    "t": "Valorizar los rechazos",
+    "d": "Cada renglón rechazado se valoriza con el precio de su factura (cbtesitems) llevado a dólares con la cotización del comprobante: 6,1 M USD de mercadería ida y vuelta sin contar el gasoil, 4,4 % de las ventas, del mismo orden que el 5,8 % de Garvin. No es una pérdida: la mercadería vuelve al stock. La pérdida es el viaje, el trabajo administrativo, el capital inmovilizado y la venta que no se hizo."
+   },
+   {
+    "t": "La segunda línea: los comprobantes que se rehacen",
+    "d": "En EJ26 se emitieron 7.782 notas de crédito y 9.459 notas de débito contra 32.302 facturas. De ellas, 10.759 son diferencia de cambio (una cada tres facturas) y 2.641 notas de débito son intereses por mora. Ninguna nota de crédito tiene motivo cargado. La diferencia de cambio es un defecto de diseño, en el sentido de Garvin: no lo produce un error de alguien sino la forma de facturar en dólares y cobrar en pesos."
+   },
+   {
+    "t": "La dispersión, como entre plantas",
+    "d": "Entre los 26 vendedores con más de 500 facturas en EJ26, los rechazos van de 1,4 a 10,3 cada 100 facturas: siete veces. Es la versión DESAB de las 500 a 1.000 veces de Garvin: misma empresa, mismos productos y mismo sistema, distinta forma de confirmar el pedido."
+   },
+   {
+    "t": "Cómo se calcula el EVA",
+    "d": "Los fletes de insumos y combustibles de EJ26 (sin commodities) suman unos 4.593 M de pesos, cerca de 3,45 M USD, sobre 20.654 despachos: 167 USD por despacho. Por prudencia se toma la mitad, 84 USD, porque parte de esos fletes son de abastecimiento. Hay unos 744 despachos con error propio y 919 con rechazo comercial. Bajar 80 % los primeros y 30 % los segundos ahorra 0,073 M USD antes de impuestos: 0,048 M de NOPAT, sin capital adicional, o sea +0,05 M de EVA por año."
+   },
+   {
+    "t": "Lo que no se suma para no contarlo dos veces",
+    "d": "Las horas de aprobar rechazos y emitir notas de crédito y débito ya están en la palanca de automatización del caso 1980 (13,50 a 8,07 puestos). La venta que se pierde cuando el cliente no quiere el producto y el efecto de la calidad en el precio y la retención (el 17,4 % contra 4,5 % de PIMS) quedan en la palanca de lealtad del caso 1981, a medir. Por eso el EVA de este caso es chico: lo grande de la calidad ya está contado en otras palancas o todavía no se puede medir."
+   }
+  ],
+  "inconvenientes": [
+   {
+    "t": "Uno de cada ocho despachos vuelve con algo",
+    "cifra": "12,2 %",
+    "d": "2.526 de los 20.654 despachos de EJ26 tuvieron algún renglón rechazado; en renglones, 3.604 de 46.824 (7,7 %). La tendencia es buena (12,1 % en EJ22, 5,7 % en EJ27 a la fecha), pero cada rechazo es un viaje, tres aprobaciones y una nota de crédito.",
+    "vista": "reporting/operaciones"
+   },
+   {
+    "t": "Un tercio de los rechazos son errores propios",
+    "cifra": "1.062",
+    "d": "Cambio de depósito 442, error del usuario 346 y cambio de firma 274: el pedido sale mal armado desde DESAB, no lo rechaza el cliente por el producto. Mercadería en ida y vuelta: 1,91 M USD.",
+    "vista": "reporting/operaciones"
+   },
+   {
+    "t": "Uno de cada cinco rechazos no dice por qué",
+    "cifra": "20 %",
+    "d": "876 de los 4.294 rechazos de EJ26 no tienen motivo. 500 son entregas de gasoil por 869.625 litros: diferencias entre lo facturado y lo entregado que la telemetría de tanques tendría que explicar.",
+    "vista": "costo-kardex"
+   },
+   {
+    "t": "Una nota de crédito cada cuatro facturas, ninguna con motivo",
+    "cifra": "7.782",
+    "d": "Contra 32.302 facturas de EJ26: 5.035 por diferencia de cambio, 1.851 con artículo (devoluciones y ajustes de precio), 600 bonificaciones y descuentos, 296 otras. El campo de motivo existe en el renglón y está vacío en todas.",
+    "vista": "costo-nc"
+   },
+   {
+    "t": "La diferencia de cambio genera 10.759 comprobantes por año",
+    "cifra": "10.759",
+    "d": "5.035 notas de crédito y 5.724 notas de débito, más 2.641 notas de débito por intereses. Cada una se calcula, se emite, se imputa y a veces se discute con el cliente.",
+    "vista": "imp-controles"
+   },
+   {
+    "t": "Siete veces de diferencia entre vendedores",
+    "cifra": "1,4 a 10,3",
+    "d": "Rechazos cada 100 facturas en EJ26 entre los 26 vendedores con más de 500 facturas. Los cuatro peores superan 6,5; los dos mejores están por debajo de 2.",
+    "vista": "vendedores"
+   },
+   {
+    "t": "Mucha inspección y ninguna prevención",
+    "cifra": "0 finalizados",
+    "d": "Cada rechazo pasa por marketing, vendedor y regional (1.468, 1.522 y 1.512 aprobaciones en EJ26), pero ninguno de los 4.294 está marcado como finalizado y nadie revisa por qué pasó. Es la inspección final que Garvin muestra como la forma más cara de buscar calidad.",
+    "vista": "costo-control"
+   },
+   {
+    "t": "Rentabilidad de calidad inferior",
+    "cifra": "3,6 %",
+    "d": "El ROIC de DESAB en EJ26 (3,6 %) está en la franja de los negocios de calidad inferior de PIMS (4,5 %), lejos de los de calidad superior (17,4 %). No es la misma medida, pero marca la distancia.",
+    "vista": "rentabilidad"
+   }
+  ],
+  "soluciones": [
+   {
+    "t": "Prevenir al armar el pedido, no aprobar en la devolución",
+    "d": "La plataforma valida el pedido antes de despachar: depósito con stock disponible, firmante autorizado del cliente y artículo pedido contra la historia de compras del cliente. El pedido con un dato dudoso se confirma con el cliente antes de cargar el camión.",
+    "vista": "reporting/operaciones",
+    "palanca": "c4-calidad"
+   },
+   {
+    "t": "Motivo obligatorio, Pareto y revisión semanal de la dirección",
+    "d": "No se cierra un rechazo ni se emite una nota de crédito sin motivo. La plataforma muestra el Pareto por motivo, vendedor, artículo y cliente, y la dirección lo revisa una vez por semana; en las mejores plantas de Garvin eran 10 revisiones por mes.",
+    "vista": "metas",
+    "palanca": "c4-info"
+   },
+   {
+    "t": "Rediseñar la diferencia de cambio",
+    "d": "Facturar en dólares con cancelación al tipo de cambio del día de pago donde la norma lo permita, y que la plataforma genere sola el resto de las notas al imputar la cobranza. El criterio impositivo lo valida Antonela.",
+    "vista": "imp-controles",
+    "palanca": "c4-cambio"
+   },
+   {
+    "t": "Combustible: el rechazo lo mide el tanque",
+    "d": "Las 500 diferencias de gasoil sin motivo se cruzan con la telemetría del tanque y el remito de entrega, como se propuso en la administración automatizada. Cada litro de diferencia queda explicado: no entregado, merma o error de carga.",
+    "vista": "costo-kardex",
+    "palanca": null
+   },
+   {
+    "t": "Aprender de los mejores vendedores",
+    "d": "Los vendedores con menos de 2 rechazos cada 100 facturas documentan cómo confirman el pedido, y esa práctica pasa al manual. Meta: ningún vendedor arriba de 4.",
+    "vista": "vendedores",
+    "palanca": null
+   },
+   {
+    "t": "La calidad del proveedor se reclama",
+    "d": "Los rechazos por vicio oculto (129) y calidad de producto (12) se trasladan al proveedor con su nota de crédito y quedan en la ficha del proveedor como dato para elegir, como en las plantas de Garvin donde Compras ponía la calidad primero.",
+    "vista": "valor-proveedores",
+    "palanca": "c2-confed"
+   }
+  ],
+  "indicadores": [
+   {
+    "n": "Renglones rechazados sobre despachados",
+    "hoy": "7,7 % (EJ26) · 5,7 % (EJ27)",
+    "meta": "4 %"
+   },
+   {
+    "n": "Despachos con algún rechazo",
+    "hoy": "12,2 %",
+    "meta": "6 %"
+   },
+   {
+    "n": "Rechazos por error propio",
+    "hoy": "1.062 por año",
+    "meta": "200 por año"
+   },
+   {
+    "n": "Rechazos sin motivo",
+    "hoy": "20 %",
+    "meta": "0 %"
+   },
+   {
+    "n": "Notas de crédito con motivo",
+    "hoy": "0 de 7.782",
+    "meta": "Todas"
+   },
+   {
+    "n": "Notas por diferencia de cambio emitidas a mano",
+    "hoy": "10.759",
+    "meta": "Ninguna a mano"
+   },
+   {
+    "n": "Rechazos cada 100 facturas, peor vendedor",
+    "hoy": "10,3",
+    "meta": "4"
+   },
+   {
+    "n": "Revisiones de calidad de la dirección",
+    "hoy": "No hay",
+    "meta": "Una por semana"
+   }
+  ],
+  "graficos": [
+   {
+    "titulo": "Rechazos sobre renglones despachados y rechazos con motivo",
+    "nota": "En %, por ejercicio (EJ27 hasta el 11/11/2026). La tasa de rechazo baja; el motivo se empezó a cargar en EJ24.",
+    "tipo": "lineas",
+    "unidad": "%",
+    "x": [
+     "EJ22",
+     "EJ23",
+     "EJ24",
+     "EJ25",
+     "EJ26",
+     "EJ27"
+    ],
+    "series": [
+     {
+      "n": "Renglones rechazados",
+      "d": [
+       12.1,
+       10.3,
+       9.6,
+       8.3,
+       7.7,
+       5.7
+      ]
+     },
+     {
+      "n": "Rechazos con motivo cargado",
+      "d": [
+       0,
+       0,
+       20.8,
+       81.7,
+       79.6,
+       72.9
+      ]
+     }
+    ]
+   },
+   {
+    "titulo": "Rentabilidad según la calidad relativa (PIMS) y DESAB",
+    "nota": "En %. PIMS mide el retorno sobre la inversión; DESAB, el ROIC de EJ26. No son la misma medida: la comparación marca el orden de magnitud.",
+    "tipo": "barras",
+    "unidad": "%",
+    "x": [
+     "Calidad inferior",
+     "Calidad media",
+     "Calidad superior",
+     "DESAB EJ26"
+    ],
+    "series": [
+     {
+      "n": "Retorno",
+      "d": [
+       4.5,
+       10.4,
+       17.4,
+       3.6
+      ]
+     }
+    ]
+   },
+   {
+    "titulo": "Rechazos cada 100 facturas por vendedor",
+    "nota": "EJ26, vendedores con más de 500 facturas, identificados por su código en Clarion.",
+    "tipo": "barras",
+    "unidad": "",
+    "x": [
+     "101",
+     "70",
+     "63",
+     "5",
+     "60",
+     "85",
+     "100",
+     "1",
+     "55",
+     "105",
+     "74",
+     "49",
+     "127",
+     "106",
+     "118",
+     "82",
+     "120",
+     "91",
+     "7",
+     "133",
+     "135",
+     "8",
+     "138",
+     "19",
+     "142",
+     "128"
+    ],
+    "series": [
+     {
+      "n": "Rechazos cada 100 facturas",
+      "d": [
+       10.3,
+       9.8,
+       8.4,
+       6.6,
+       5.9,
+       5.7,
+       5.7,
+       5.4,
+       5.4,
+       5.4,
+       5.2,
+       4.8,
+       4.4,
+       4.4,
+       4.4,
+       4.1,
+       4.1,
+       4.1,
+       3.9,
+       3.9,
+       3.8,
+       3.7,
+       3.5,
+       2.7,
+       1.8,
+       1.4
+      ]
+     }
+    ]
+   }
+  ],
+  "tablas": [
+   {
+    "titulo": "El costo de la calidad de DESAB en las cuatro categorías",
+    "nota": "Prevención, evaluación, fallas internas y fallas externas, como las usa Garvin. EJ26.",
+    "cols": [
+     [
+      "Categoría",
+      "c"
+     ],
+     [
+      "Qué es en DESAB",
+      "q"
+     ],
+     [
+      "Cifra EJ26",
+      "v"
+     ]
+    ],
+    "filas": [
+     {
+      "c": "Prevención",
+      "q": "Validar el pedido antes de despachar, capacitar, elegir proveedores por calidad",
+      "v": "Casi nula: el pedido no se valida automáticamente"
+     },
+     {
+      "c": "Evaluación",
+      "q": "Tres aprobaciones por rechazo (marketing, vendedor, regional)",
+      "v": "Unas 1.500 aprobaciones; ningún rechazo finalizado"
+     },
+     {
+      "c": "Fallas internas",
+      "q": "Errores propios que vuelven: depósito, usuario, firma; asientos corregidos",
+      "v": "1.062 rechazos (1,91 M USD de mercadería); 97 % de los asientos manuales se corrigen"
+     },
+     {
+      "c": "Fallas externas",
+      "q": "Rechazos comerciales y de calidad física; notas de crédito y débito",
+      "v": "1.975 rechazos (2,85 M USD); 7.782 NC y 9.459 ND"
+     }
+    ]
+   },
+   {
+    "titulo": "Rechazos de EJ26 por motivo",
+    "nota": "Mercadería valorizada al precio de la factura, en M USD. El gasoil se muestra en litros: su valorización está a revisar.",
+    "cols": [
+     [
+      "Motivo",
+      "m"
+     ],
+     [
+      "Grupo",
+      "g"
+     ],
+     [
+      "Renglones",
+      "n"
+     ],
+     [
+      "Mercadería",
+      "u"
+     ]
+    ],
+    "filas": [
+     {
+      "m": "No lo quiso",
+      "g": "Comercial",
+      "n": "753",
+      "u": "0,83 M"
+     },
+     {
+      "m": "Devolución en depósito",
+      "g": "Comercial",
+      "n": "558",
+      "u": "1,00 M"
+     },
+     {
+      "m": "Cambio de artículo",
+      "g": "Comercial",
+      "n": "453",
+      "u": "0,65 M"
+     },
+     {
+      "m": "Cambio de depósito",
+      "g": "Error propio",
+      "n": "442",
+      "u": "1,52 M"
+     },
+     {
+      "m": "Error del usuario",
+      "g": "Error propio",
+      "n": "346",
+      "u": "0,17 M"
+     },
+     {
+      "m": "Cambio de firma",
+      "g": "Error propio",
+      "n": "274",
+      "u": "0,22 M"
+     },
+     {
+      "m": "Vicio oculto",
+      "g": "Calidad física",
+      "n": "129",
+      "u": "0,22 M"
+     },
+     {
+      "m": "Faltante en entrega",
+      "g": "Calidad física",
+      "n": "66",
+      "u": "0,12 M"
+     },
+     {
+      "m": "Calidad de producto",
+      "g": "Calidad física",
+      "n": "12",
+      "u": "0,03 M"
+     },
+     {
+      "m": "Reserva convenio",
+      "g": "Administrativo",
+      "n": "381",
+      "u": "0,01 M"
+     },
+     {
+      "m": "Sin motivo, gasoil",
+      "g": "Sin motivo",
+      "n": "500",
+      "u": "869.625 litros"
+     },
+     {
+      "m": "Sin motivo, resto",
+      "g": "Sin motivo",
+      "n": "376",
+      "u": "1,37 M"
+     },
+     {
+      "m": "Total",
+      "g": "",
+      "n": "4.290",
+      "u": "6,14 M sin gasoil"
+     }
+    ]
+   }
+  ]
  },
  {
   "anio": 1984,

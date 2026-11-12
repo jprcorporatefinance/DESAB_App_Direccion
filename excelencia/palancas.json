@@ -109,5 +109,42 @@
   "presupuesto": "Inversión en tecnología de proceso, como un solo proyecto",
   "responsable": "Patricio Balaudo",
   "vista": "excelencia"
+ },
+ {
+  "id": "c4-calidad",
+  "n": "Calidad en el despacho: prevenir el rechazo al armar el pedido",
+  "dnopat": 0.048,
+  "dk": 0,
+  "caja": 0.05,
+  "estado": "estimada",
+  "calculo": "Fletes de insumos y combustibles EJ26 ≈ 3,45 M USD sobre 20.654 despachos = 167 USD por viaje; se toma la mitad (84 USD) porque parte es abastecimiento. Unos 744 despachos con error propio × 84 × 80 % + 919 con rechazo comercial × 84 × 30 % = 0,073 M USD antes de impuestos × (1 − 35 %) = 0,048 M de NOPAT, sin capital adicional. Se afina con el costo real por viaje cuando Logística lo cargue.",
+  "fuente": "Clarion: despachos, rechazos, cbtesitems, asientos_items (cuentas de fletes) · EJ26",
+  "presupuesto": "Logística: viajes por despacho y rechazos por motivo, con meta mensual",
+  "responsable": "Logística y Gerencia comercial",
+  "vista": "reporting/operaciones"
+ },
+ {
+  "id": "c4-info",
+  "n": "Información de calidad: motivo obligatorio, Pareto y revisión semanal de la dirección",
+  "eva": 0,
+  "caja": 0,
+  "estado": "habilitante",
+  "calculo": "No suma EVA propio: es la condición para que las demás palancas se midan. Hoy el 20 % de los rechazos y el 100 % de las notas de crédito no tienen motivo.",
+  "fuente": "Clarion: rechazos.idmotivo, cbtesitems.IdMotivo_Dev",
+  "presupuesto": "Sin costo: reglas de carga en la plataforma",
+  "responsable": "Dirección",
+  "vista": "metas"
+ },
+ {
+  "id": "c4-cambio",
+  "n": "Rediseñar la diferencia de cambio: menos comprobantes que corregir",
+  "eva": 0,
+  "caja": 0,
+  "estado": "contada en c1-auto",
+  "calculo": "10.759 notas por diferencia de cambio por año × unos 10 minutos ≈ 1.800 horas, un puesto. No se suma aquí porque las horas de administración ya están en la palanca de automatización del caso 1980. Lo que agrega este caso es eliminar el comprobante, no sólo automatizarlo: menos reclamos del cliente y menos riesgo fiscal. Criterio impositivo a validar con Antonela.",
+  "fuente": "Clarion: cbtes y cbtesitems (cuentas de diferencia de cambio) · EJ26",
+  "presupuesto": "Sin costo adicional: dentro del desarrollo de la plataforma",
+  "responsable": "Antonela Tomera y Cobranzas",
+  "vista": "imp-controles"
  }
 ]
