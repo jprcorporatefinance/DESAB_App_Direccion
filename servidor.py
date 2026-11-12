@@ -290,7 +290,9 @@ MODULOS.append("metas")       # meta fijada contra lo real, en el presupuesto y 
 MODULOS.append("valor")       # palancas de valor y verificación del plan de trabajo (valor/)
 MODULOS.append("campanas")    # ventas campaña contra campaña: precio, cantidad, clientes, clima, granos, BCRA y agente (campanas/)
 MODULOS.append("impuestos")   # impuestos y cierre mensual: Convenio, tasas, IVA, asientos propuestos, conciliación y optimizador (impuestos/)
-MODULOS.append("excelencia")  # casos McKinsey (HBR 1980-1994) llevados a DESAB: inconveniente, solución y EVA (excelencia/)
+MODULOS.append("excelencia")
+MODULOS.append("centros")     # centros de costo a través de la historia: plan de cuentas, negocios especiales, flota, granos, fletes (centros/)
+#  # casos McKinsey (HBR 1980-1994) llevados a DESAB: inconveniente, solución y EVA (excelencia/)
 _rutas_mod, ESTADO_MODULOS = [], {}
 for _m in MODULOS:
     try:

@@ -1,0 +1,100 @@
+{
+ "resumen": {
+  "titulo": "DESAB sí tiene centros de costo: los lleva dentro del plan de cuentas, y en cuatro sistemas que no se hablan",
+  "puntos": [
+   "El centro de costo de hecho es la cuenta contable: 4.149 cuentas de egresos, 3.835 con sucursal y 3.856 con área. Para saber cuánto gasta una sucursal en un concepto se abrió una cuenta por cada combinación; por eso el plan de cuentas se multiplicó.",
+   "Al lado hay tres estructuras más, cada una con su propia lógica: negocios especiales por campaña (477 subcentros desde EJ10), costos asociados de granos por carta de porte (164.290 movimientos desde EJ15) y flota por vehículo (sólo combustible desde EJ23). Ninguna se cruza con las otras.",
+   "La estructura contable pensada para centros de costo (cnt_ccosto con 37 centros y cnt_cdmovim para repartir cada asiento) nunca se usó: 0 movimientos. Los campos de centro de las compras están vacíos en todos los años desde 2001.",
+   "Los gastos de estructura pasaron de 7,4 M USD en EJ11 a 17,9 M en EJ26 (×2,4), mientras la venta creció ×1,9. Sobre ventas: 9,9 % en EJ11, pico de 17,2 % en EJ15, 14,9 % en EJ24 y EJ25, y 12,8 % en EJ26.",
+   "Lo que se gastó en administración creció ×3,5 (0,95 M en EJ11 a 3,3 M en EJ26) y es el rubro que más subió; distribución, en cambio, bajó de 12,6 M en EJ22 a 8,9 M en EJ26."
+  ],
+  "accion": [
+   "Una sola dimensión de centro de costo (cnt_cdmovim) que se llena sola con las reglas de imputación a partir de la sucursal, el área y el departamento que ya tiene cada cuenta. El plan de cuentas deja de crecer por sucursal.",
+   "Negocios especiales, costos de granos y flota pasan a ser subcentros de esa misma dimensión: el mismo gasto se ve por negocio, sucursal, área, campaña o vehículo sin cargarlo dos veces."
+  ]
+ },
+ "plan": {
+  "titulo": "El plan de cuentas es el árbol de centros de costo: negocio › sucursal › concepto",
+  "puntos": [
+   "Las cuentas de egresos se ordenan por negocio (distribución, granos, servicios centralizados, corporativo, logística, combustibles) y dentro por sucursal y concepto. Cada cuenta trae su sucursal, área, departamento, actividad y tipo de gasto: es un centro de costo con nombre de cuenta.",
+   "Separado lo que es costo de mercadería, granos y resultados financieros, los gastos de estructura fueron 7,4 M USD en EJ11, 14,7 M en EJ15, 19,4 M en EJ22 (máximo) y 17,9 M en EJ26.",
+   "Distribución explica la mitad (8,9 M en EJ26). Logística aparece como negocio propio en EJ15 y ya gasta 2,9 M; servicios centralizados 2,9 M; combustibles nace en EJ22 y llega a 1,3 M.",
+   "Por tipo de gasto en EJ26: comercial 5,5 M, logísticos 4,9 M, administración 3,3 M, impositivos 3,1 M. Administración es el que más creció en la historia (×3,5).",
+   "Por departamento comercial: Región II 3,7 M, Región I 2,8 M y Región III 1,8 M en EJ26; las tres bajaron frente a EJ22 (5,6, 3,9 y 3,0 M).",
+   "El atributo «actividad» no sirve para costear: el 95 % del gasto está en «no computable». Y los resultados financieros (de −7,8 M a +28,0 M según el año) muestran otra vez que la macro mueve más que la operación.",
+   "Más de 45 sucursales y áreas con gasto propio en EJ26: Combustibles Rufino 1,3 M, corporativos 1,2 M, marketing 0,85 M, y una cola larga de puntos de venta de 0,1 a 0,8 M cada uno."
+  ],
+  "accion": [
+   "Medir cada sucursal contra su margen (el mapa de calor de la vista 2) con estos mismos datos, sin esperar a la nueva dimensión.",
+   "Congelar la apertura de cuentas nuevas por sucursal: la sucursal pasa a ser atributo del renglón, no parte del número de cuenta."
+  ]
+ },
+ "negocios": {
+  "titulo": "Negocios especiales: un auge entre EJ11 y EJ17, cinco años casi vacíos y un rebrote con Siembras Asociadas",
+  "puntos": [
+   "Es la única estructura de centros que se usa con regularidad: 53 unidades, 477 subcentros y 21,5 M USD imputados desde EJ10 (con fecha, el 81 % de los movimientos).",
+   "Hasta EJ17 movía de 1,7 a 4,2 M USD por año (máximo en EJ16) con 8 a 14 unidades activas. Entre EJ18 y EJ23 cae por debajo de 0,7 M (EJ20: 0,09 M). Desde EJ24 vuelve a subir: 0,60, 0,45 y 0,80 M.",
+   "Semillas (9,8 M en la historia) y siembras asociadas y convenios (8,8 M) son casi todo; ventas en pack (1,7 M) desapareció en EJ17 y alfalfas nunca superó 0,25 M por año.",
+   "Cambió el diseño: hasta EJ18 se abría una unidad por campaña («Convenios de siembra 12/13», «Semillero 14/15»); desde EJ23 hay una unidad permanente, Siembras Asociadas, con 26 subcentros. Es el modelo correcto, pero convive con todas las viejas.",
+   "Ningún subcentro de los 477 tiene fecha de cierre, 37 no tienen fecha de apertura y 6 unidades nunca tuvieron movimientos: el que imputa elige entre 16 años de campañas abiertas.",
+   "El detalle por concepto cambió con el negocio: en EJ16 y EJ17 era insumo semilla, fletes de granos y packing; desde EJ22 son servicios de producción de semilla, fletes de insumos y gastos de cosecha."
+  ],
+  "accion": [
+   "Cerrar con fecha todas las campañas terminadas (todo lo anterior a EJ25) y que Clarion no deje imputar a un subcentro cerrado.",
+   "Cada convenio muestra aporte, gastos, venta y resultado; hoy sólo se ve lo que se gastó, no lo que dejó."
+  ]
+ },
+ "flota": {
+  "titulo": "Flota: un solo tipo de gasto cargado y tres camiones que explican dos tercios",
+  "puntos": [
+   "Hay datos desde julio de 2022 y de un solo tipo de gasto, combustible, de los 11 que prevé Clarion: seguros, patentes, taller y neumáticos nunca se imputaron al vehículo.",
+   "En pesos el combustible imputado pasó de 53 M (EJ24) a 129 M (EJ25) y 196 M (EJ26); en dólares, de 0,08 a 0,12 y 0,14 M. El salto en pesos es sobre todo inflación: en dólares EJ26 creció 13 %.",
+   "Los vehículos con gasto pasaron de 16 a 40 en EJ26 sobre 73 bienes del maestro: la carga se extiende, pero un tercio de la flota sigue sin un peso imputado.",
+   "La división Combustibles Rufino concentra el 73 % del gasto de EJ26; los tres IVECO, el 66 % de los últimos dos ejercicios. Dos están en el departamento Combustibles y uno en Logística: el mismo tipo de camión, dos centros distintos.",
+   "Por departamento, Logística y Combustibles son el 87 % y se cruzaron: en EJ26 Combustibles (0,070 M) superó a Logística (0,051 M)."
+  ],
+  "accion": [
+   "Imputar al vehículo todo su gasto (combustible, seguro, patente, taller) desde la carga de la factura, con la regla de imputación por patente.",
+   "Un bien, un centro: corregir el departamento de los IVECO y unificar el maestro de bienes con cnt_ccosto, que repite 32 de los 73."
+  ]
+ },
+ "granos": {
+  "titulo": "Granos: el sistema de costeo más detallado de DESAB, y los fletes son dos tercios",
+  "puntos": [
+   "Cada carta de porte lleva sus costos asociados por concepto: 164.290 movimientos desde EJ15. Es un centro de costo por operación que funciona, aunque vive fuera de la contabilidad por centros.",
+   "En dólares pasó de 0,35 M (EJ15) a 1,86 M (EJ20), 3,00 M (EJ25) y 2,61 M (EJ26). En los primeros cuatro meses de EJ27 ya van 2,15 M.",
+   "Los fletes son el 67 % en EJ26 y el 79 % en EJ27. En EJ26 los «fletes de terceros» se reemplazaron por «flete de 3° directo» y «corto»: la serie larga hay que leerla sumando los tres.",
+   "Comisiones (0,45 M en EJ26), secadas (0,15 M), gastos de entregador (0,12 M) y honorarios de cámara (0,07 M) completan casi todo el resto."
+  ],
+  "accion": [
+   "Llevar el costo asociado por tonelada y por planta, y cruzarlo con la balanza y los silos cuando estén conectados.",
+   "El flete de granos se compara contra los fletes propios planificados: hoy no hay forma de saber cuál es más barato por kilómetro."
+  ]
+ },
+ "fletes": {
+  "titulo": "Fletes propios: viajes estables, viajes más cortos y ningún costo registrado",
+  "puntos": [
+   "Entre 6.000 y 8.300 viajes por año desde EJ12 (9.800 en EJ11): la cantidad casi no cambió en quince años.",
+   "Los kilómetros sí: máximo de 630.000 en EJ21, 404.000 en EJ25 y 428.000 en EJ26. El viaje promedio bajó de 83 km (EJ17) a 54 km (EJ26) y 48 km en lo que va de EJ27: más centros de distribución, entregas más cerca.",
+   "Las toneladas planificadas saltaron de 33.000 (EJ21) a 150.000 (EJ25) y 334.000 (EJ26): se empezó a planificar en esta tabla el transporte de granos. Hay que confirmarlo con Logística antes de usarlo como medida.",
+   "La tabla tiene tarifa pero no costo: la liquidación de fletes (fletes_liquidacion) está vacía. No se puede saber cuánto cuesta un kilómetro ni un viaje."
+  ],
+  "accion": [
+   "Liquidar los fletes en Clarion para tener costo por viaje, por kilómetro y por tonelada, por camión y por chofer.",
+   "Con ese costo, el rechazo de entregas del caso 1983 se mide en dólares reales y no estimados."
+  ]
+ },
+ "contable": {
+  "titulo": "La estructura contable de centros existe, está completa y nunca se usó",
+  "puntos": [
+   "Clarion tiene 37 centros en cnt_ccosto, 9 áreas, 15 departamentos, 16 actividades y 16 tipos de gasto. Los catálogos sí se usan, pero como atributos de la cuenta.",
+   "Las dos tablas que reparten el asiento entre centros (cnt_cdmovim y cnt_ccmovim) tienen 0 filas, y los campos de centro de las compras están vacíos en todos los años desde 2001.",
+   "El presupuesto contable por cuenta (cnt_presup) se cargó una sola vez, para el ejercicio 2014, con un tipo de cambio de 6 pesos: 2.553 cuentas y nunca más.",
+   "Por eso todo análisis por centro hoy depende de leer el nombre de la cuenta: cualquier cambio de sucursal, de área o de responsable obliga a abrir cuentas nuevas."
+  ],
+  "accion": [
+   "Activar cnt_cdmovim con las reglas de imputación: cada renglón de compra, caja o asiento llega con su centro, y el plan de cuentas vuelve a ser sólo por concepto.",
+   "Cargar el presupuesto por centro y por mes en esa misma estructura, para la vista de real contra presupuesto."
+  ]
+ }
+}
