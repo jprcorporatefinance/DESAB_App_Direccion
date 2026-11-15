@@ -42,7 +42,14 @@ def liquidar_cm(R: dict, base: dict, coef: dict | None = None) -> dict:
             J[j]["impuesto"] += imp[j]
         negocio[a.get("negocio", "otros")] = negocio.get(a.get("negocio", "otros"), 0.0) + sum(imp.values())
         detalle.append({"actividad": cod, "nombre": a["nombre"], "regimen": a["regimen"], "base": d, "alic": {j: alic.get(j, 0) for j in jurs}, "impuesto": imp})
-    ded = base.get("deducciones") or {}
+    ded = {j: dict(v or {}) for j, v in (base.get("deducciones") or {}).items()}
+    # SIRCREB y SIRTAC se registran en una sola cuenta (jurisdicción «*»): se reparten con el coeficiente unificado, que es
+    # el que usa el padrón de la Comisión Arbitral para distribuir la recaudación. Si se carga el detalle por jurisdicción
+    # de la consulta SIRCREB, ese reemplaza al reparto.
+    glob = ded.pop("*", None) or {}
+    for k, v in glob.items():
+        for j in jurs:
+            ded.setdefault(j, {})[k] = float(ded[j].get(k) or 0.0) + float(v or 0.0) * float(coef.get(j) or 0.0)
     saf = base.get("saf_anterior") or {}
     for j in jurs:
         x = J[j]
