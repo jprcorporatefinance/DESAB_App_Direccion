@@ -88,7 +88,7 @@ PERFILES_BASE = {
                                           "bancos": "C", "granos": "L", "reporting": "C", "explorador": "C", "actualizar": "C", "rentabilidad": "C", "cierre": "C", "valuacion": "L", "costo": "C", "informes": "L", "causas": "L", "equilibrio": "L", "punto_equilibrio": "L", "agentes": "C",
                                           "clientes": "L", "cotizador": "L", "mercado": "C", "impuestos": "C", "valor": "C", "campanas": "C", "excelencia": "L", "centros": "L"}),
     "CON": ("Contable / Impuestos", {"direccion": "L", "estados": "C", "presupuesto": "L", "analisis": "L", "tesoreria": "L",
-                                     "bancos": "L", "reporting": "C", "explorador": "C", "actualizar": "C", "cierre": "C", "impuestos": "C", "valor": "C", "campanas": "L"}),
+                                     "bancos": "L", "reporting": "C", "explorador": "C", "actualizar": "C", "cierre": "C", "impuestos": "C", "costo": "C", "centros": "L", "valor": "C", "campanas": "L"}),
     "CYC": ("Créditos y Cobranzas", {"tesoreria": "L", "granos": "L", "clientes": "C", "cotizador": "L", "valor": "C", "campanas": "L"}),
     "GRA": ("Granos", {"tesoreria": "L", "granos": "C", "mercado": "L", "valor": "C", "campanas": "L"}),
     "COM": ("Gerencia comercial", {"clientes": "C", "cotizador": "C", "mercado": "L", "campanas": "C", "valor": "L"}),
