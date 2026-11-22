@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DESAB · The Economist Editorial · Dirección y Valor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/pentagono/web/estilo.css?v=20261122h">
+<script src="/static/echarts.min.js"></script>
+</head>
+<body>
+<div class="top-stripe" aria-hidden="true"></div>
+<header class="masthead">
+  <div class="mh-top">
+    <div class="mh-izq">
+      <a href="#/" class="marca">
+        <span class="eco-box">DESAB</span>
+        <span class="marca-s">Finanzas Corporativas &amp; Dirección</span>
+      </a>
+      <span class="edicion">JPR Consulting · Edición Directorio</span>
+    </div>
+    <div class="mh-der">
+      <label class="sel-mes">Mes <select id="mes"></select></label>
+      <label class="sel-mes" title="Horizonte de los gráficos de evolución">Ver <select id="hor"></select></label>
+      <span class="cierre-pill" id="pill" title="Estado del cierre contable e impositivo"><i></i><b>…</b></span>
+    </div>
+  </div>
+  <nav class="mh-nav" id="nav" aria-label="Secciones principales"></nav>
+  <nav class="mh-sub" id="subnav" aria-label="Subsecciones"></nav>
+</header>
+<main id="app"><div class="cargando">Preparando la edición del Directorio…</div></main>
+<aside id="drill" class="drill" aria-hidden="true">
+  <div class="drill-cab"><div class="migas" id="migas"></div><button class="cerrar" id="drill-x" title="Cerrar">×</button></div>
+  <div class="drill-cuerpo" id="drill-cuerpo"></div>
+</aside>
+<div id="velo" class="velo"></div>
+<footer class="pie">
+  <div class="pie-in">
+    <div><b>DESAB · JPR Corporate Finance</b> — El Pentágono del Valor, Trilema Rentabilidad–Liquidez–Solvencia (EVA · FCFF/FCFE/FCFD · Merton EM) y Cierre RT 54.</div>
+    <div>Fuentes: réplica Clarion (sólo lectura), app de cierre contable e impositivo, planillas DESAB y Biblioteca RAG (1.230 libros). Cifras en USD salvo indicación.</div>
+  </div>
+</footer>
+<script src="/pentagono/web/graf.js?v=20261120f"></script>
+<script src="/pentagono/web/trilema.js?v=20261120f"></script>
+<script src="/pentagono/web/plan.js?v=20261122b"></script>
+<script src="/pentagono/web/app.js?v=20261122m"></script>
+</body>
+</html>

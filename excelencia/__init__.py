@@ -16,7 +16,7 @@ import nucleo as N
 
 TITULO = "Excelencia y reconversión (casos McKinsey · HBR)"
 AQUI = pathlib.Path(__file__).resolve().parent
-K_INC = 0.0875   # costo del capital incremental usado en «Cinco medidas para crear valor»
+K_INC = __import__("config").WACC_CON_COSTO   # costo del capital incremental (fuentes con costo; 8,75 % en la propuesta del 09/11, 6,48 % desde el 20/11)
 
 
 def _j(n):

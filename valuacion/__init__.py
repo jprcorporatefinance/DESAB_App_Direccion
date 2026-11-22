@@ -9,6 +9,17 @@ GET  /api/valuacion/cfroi        ?tasa=0.18&cfroi_largo=0.06&g_largo=0.02&fade=0
 GET  /api/valuacion/apv          ?rf=&erp=&embi=&tamano=&g_ventas=&g_term=&nonop=&plan_margen_final=&plan_capital_final=&plan_prov=
 GET  /api/valuacion/base         de dónde salen los datos y cuándo se leyeron
 POST /api/valuacion/releer       relee la base del ERP (bienes de uso, amortizaciones, alquileres, balance); requiere VPN
+
+Fase 5 (valor_solvencia.py, 22/11/2026: costo de oportunidad de mercado con primas en la tasa y sin DLOM; JSON en valuacion/datos/valor_solvencia.json):
+GET  /api/valuacion/resumen        lectura y cifras clave
+GET  /api/valuacion/tasas          las dos tasas: costo efectivo (EVA) y costo de oportunidad (Ku); betas bottom-up, contable y total
+GET  /api/valuacion/damodaran      FCFF histórico, EJ27 en curso y proyección (status quo, plan, óptimo) con APV
+GET  /api/valuacion/apv_mercado    APV por camino: Vu + escudo + subsidio de proveedores − dificultades; sensibilidad
+GET  /api/valuacion/cfroi_madden   CFROI histórico, fade propio y óptimo a la tasa real de mercado
+GET  /api/valuacion/calidad        devengados contra caja, repetible contra macro, conversión en caja
+GET  /api/valuacion/solvencia      Altman Z″ por ejercicio, Merton y Donaldson
+GET  /api/valuacion/altman · /merton · /donaldson · /decisiones
+POST /api/valuacion/recalcular_valor   recalcula la fase 5 (requiere perfil que edita)
 Los dos motores usan la serie del módulo Rentabilidad: si se regenera esa serie, la valuación se actualiza sola.
 """
 from __future__ import annotations
@@ -17,7 +28,7 @@ import threading
 import time
 
 import nucleo as N
-from . import base as B, motor_apv as MA, motor_cfroi as MC
+from . import base as B, motor_apv as MA, motor_cfroi as MC, valor_solvencia as VS
 
 TITULO = "Valuación: CFROI (Madden) y APV"
 _cache: dict = {}
@@ -126,5 +137,46 @@ def rutas():
             yo = getattr(r.state, "usuario", None) or "plataforma"
             threading.Thread(target=_releer, args=(yo,), daemon=True).start()
         return N.ok(lectura=_lectura)
-    return [Route("/api/valuacion/cfroi", h_cfroi), Route("/api/valuacion/apv", h_apv), Route("/api/valuacion/base", h_base),
+    def _vs(*claves, extra=None):
+        async def h(r):
+            try:
+                d = await run_in_threadpool(VS.cargar)
+                o = {k: d[k] for k in claves} if claves else {}
+                if extra:
+                    o.update(extra(d))
+                o["generado"] = d.get("generado"); o["unidad"] = d.get("unidad")
+                return N.ok(o)
+            except Exception as e:
+                return N.err(e)
+        return h
+
+    def _resumen(d):
+        m, e = d["tasas"]["mercado"], d["tasas"]["efectivo"]
+        P = d["damodaran"]["proyeccion"]
+        a26 = next(f for f in d["altman"]["anual"] if f["ej"] == 2026)
+        return dict(cifras=dict(wacc_efectivo=e["wacc"]["valor"], ku_mercado=m["ku"]["valor"], ke_mercado=m["ke"]["valor"], kd_mercado=m["kd"]["valor"],
+                                patrimonio={k: P[k]["E"] for k in ("status_quo", "plan", "optimo", "optimo_sin_margen") if k in P},
+                                apv={k: P[k]["APV"] for k in ("status_quo", "plan", "optimo") if k in P},
+                                z_ej26=a26["z"], bre_ej26=a26["bre"], merton_pd_ej26=a26["merton_pd"], donaldson=d["donaldson"]["techo"]))
+
+    def _solv(d):
+        return dict(altman=d["altman"], donaldson=d["donaldson"])
+
+    async def h_recalc(r):
+        if not N.edita(r):
+            return N.err(PermissionError("Tu perfil sólo puede ver la valuación."), 403)
+        try:
+            d = await run_in_threadpool(VS.calcular)
+            return N.ok(generado=d["generado"], lectura=d["lectura"])
+        except Exception as e:
+            return N.err(e)
+
+    fase5 = [Route("/api/valuacion/resumen", _vs("lectura", extra=_resumen)), Route("/api/valuacion/tasas", _vs("tasas")),
+             Route("/api/valuacion/damodaran", _vs("damodaran", "sensibilidad")), Route("/api/valuacion/apv_mercado", _vs("apv", "sensibilidad")),
+             Route("/api/valuacion/cfroi_madden", _vs("cfroi")), Route("/api/valuacion/calidad", _vs("calidad")),
+             Route("/api/valuacion/solvencia", _vs("decisiones", extra=_solv)), Route("/api/valuacion/altman", _vs("altman")),
+             Route("/api/valuacion/merton", _vs(extra=lambda d: dict(merton=d["altman"]["merton"], anual=[dict(ej=f["ej"], dd=f["merton_dd"], pd=f["merton_pd"]) for f in d["altman"]["anual"]]))),
+             Route("/api/valuacion/donaldson", _vs("donaldson")), Route("/api/valuacion/decisiones", _vs("decisiones", "lectura")),
+             Route("/api/valuacion/recalcular_valor", h_recalc, methods=["POST"])]
+    return fase5 + [Route("/api/valuacion/cfroi", h_cfroi), Route("/api/valuacion/apv", h_apv), Route("/api/valuacion/base", h_base),
             Route("/api/valuacion/releer", h_releer, methods=["POST"])]

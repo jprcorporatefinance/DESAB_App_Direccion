@@ -33,4 +33,7 @@ def rutas():
         if hora:
             threading.Thread(target=servicio.programador, args=(hora,), daemon=True).start()
     from . import caja_causal_api as CA
-    return R.lista() + CA.lista()
+    from starlette.routing import Route
+    from . import pronostico_api as PA
+    from . import caja_multiescala_api as MA
+    return R.lista() + CA.lista() + [Route("/api/tesoreria/pronostico", PA.api_pronostico)] + MA.lista()

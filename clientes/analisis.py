@@ -18,7 +18,9 @@ import statistics
 
 # rubro 5 = combustibles: es otro negocio, se excluye de la base agro
 RUBRO_COMB = 5
-SG = "CASE WHEN c.TipoCbte='NC' THEN -1 ELSE 1 END"
+# Signo: en cbtesitems las NC ya traen Cantidad negativa (2007–2026 sin excepciones), así que Cantidad × precio ya resta.
+# Antes se multiplicaba por −1 y las NC se sumaban como venta. SG = 1 deja intactas las consultas que lo usan.
+SG = "1"
 VTA = f"{SG}*i.Cantidad*CASE WHEN c.IdMoneda=2 THEN i.ImporteUnitarioM2 ELSE i.ImporteUnitario/NULLIF(i.CotizacionM2,0) END"
 COS = f"{SG}*i.Cantidad*CASE WHEN c.IdMoneda=2 THEN i.Costo ELSE i.Costo/NULLIF(i.CotizacionM2,0) END"
 WV = "c.IDStatus<>0 AND c.TipoCbte IN ('FC','NC') AND i.IdArticulo<>0"

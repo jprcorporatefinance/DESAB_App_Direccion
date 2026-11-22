@@ -109,7 +109,7 @@
       try {
         const { corrida: c } = await api(`/api/agentes/corrida/${cid}`);
         const vivo = JSON.stringify(c).includes('"corriendo"');
-        v.innerHTML = `<h3 style="margin:0 40px 6px 0">Corrida #${c.id}: ${esc(nombre(c.agente))}</h3><p class="t2">${esc(c.tarea)}</p>${pasosHtml(c)}
+        v.innerHTML = `<h3 style="margin:0 40px 6px 0">Corrida #${c.id}: ${esc(nombre(c.agente))}</h3><p class="t2">${esc(c.tarea)}</p>${(c.inicio || "") < ((EST && EST.vigencia_costo_capital) || "2026-11-20") ? '<div class="aviso err">Corrida hecha con el WACC viejo de 17,15 %: los costos de capital y EVA de abajo están sobrestimados.</div>' : ""}${pasosHtml(c)}
           ${vivo ? '<div class="cargando">Trabajando… (se actualiza solo)</div>' : '<p class="t2">Terminó. Las propuestas quedaron en la bandeja.</p>'}`;
         if (vivo) setTimeout(pintar, 2500); else if (location.hash === "#/agentes") UI.rutear();
       } catch (e) { v.innerHTML = `<div class="aviso err">${esc(e.message)}</div>`; }
@@ -125,6 +125,7 @@
       <p>${chip(p.estado)} <span class="t2">${esc(p.concepto)} · ${f.N(p.monto, 0)} · ${p.cliente ? "cliente " + p.cliente + " · " : ""}propuso ${esc(nombre(p.agente))} · aprueba: ${esc(p.aprueba)}${p.nivel_req ? " (nivel " + p.nivel_req + ")" : ""}</span></p>
       <p><b>Acción:</b> ${esc(p.accion)}</p><p><b>Fundamento:</b> ${esc(p.fundamento)}</p>
       <p><b>Efecto estimado:</b> EVA ${usd(p.eva)} por año · caja ${usd(p.caja)}</p>
+      ${(p.fecha || "") < ((EST && EST.vigencia_costo_capital) || "2026-11-20") ? `<div class="aviso err">Esta propuesta se calculó con el WACC viejo de 17,15 %: el EVA y el costo del capital que cita están sobrestimados. El vigente es ${EST && EST.costo_capital && EST.costo_capital.wacc != null ? (100 * EST.costo_capital.wacc).toFixed(2).replace(".", ",") + " %" : "el de Rentabilidad"}.</div>` : ""}
       ${dict ? `<div class="t2">Dictámenes</div><ul>${dict}</ul>` : ""}
       ${p.decision_usuario ? `<p class="t2">Decidió ${esc(p.decision_usuario)} el ${esc((p.decision_fecha || "").replace("T", " "))}: ${esc(p.decision_motivo || "")}</p>` : ""}
       ${p.estado === "para aprobar" ? `<textarea class="ag-tarea" rows="3" placeholder="Motivo (obligatorio para rechazar: el agente aprende de él)"></textarea>
@@ -143,6 +144,13 @@
       EST = e; PL = Object.fromEntries(pl.agentes.map(a => [a.id, a]));
       const P = pr.propuestas, abiertas = P.filter(p => p.estado === "para aprobar");
       if (!e.credencial) root.append(el(`<div class="aviso">Falta la credencial de la API de Claude en el servidor: definí <code>ANTHROPIC_API_KEY</code> (o <code>ANTHROPIC_API_KEY_FILE</code> con la ruta a un archivo) y reiniciá la plataforma. Mientras tanto se puede ver el plantel y la instrucción de cada agente.</div>`));
+      const K = e.costo_capital || {}, VIG = e.vigencia_costo_capital || "2026-11-20";
+      const viejo = x => (x || "") < VIG;
+      const pc = v => v == null ? "–" : (100 * v).toFixed(2).replace(".", ",") + " %";
+      const nViejas = co.corridas.filter(c => viejo(c.inicio)).length;
+      if (K.wacc != null) root.append(el(`<div class="aviso">Costo de capital vigente (EJ${String(K.ejercicio).slice(2)}, medido el ${esc(VIG.split("-").reverse().join("/"))} con el costo efectivo de cada fuente):
+        <b>WACC ${pc(K.wacc)}</b> sobre todas las fuentes y <b>${pc(K.wacc_fuentes_con_costo)}</b> sobre las fuentes con costo · Ke ${pc(K.ke)} · bancos ${pc(K.kd_bancos)} (cartera real, con préstamos a tasa 0 de Corteva y otros proveedores) · proveedores con costo ${pc(K.costos && K.costos.proveedores_con_costo)}.
+        ${nViejas ? `<br><b>Atención:</b> ${nViejas} corrida${nViejas > 1 ? "s" : ""}, sus propuestas y el temario anteriores a esa fecha se calcularon con el WACC viejo de 17,15 %: los EVA y costos de capital que muestran están sobrestimados. Para cifras vigentes, volvé a encargar la tarea.` : ""}</div>`));
       root.insertAdjacentHTML("beforeend", kpis([
         { l: "Agentes del piloto", v: f.N(pl.agentes.length, 0), s: `${pl.agentes.filter(a => a.tipo === "decisional").length} decisionales · ${pl.agentes.filter(a => a.tipo === "operativo").length} operativos` },
         { l: "Para aprobar", v: f.N(abiertas.length, 0), s: "propuestas esperando a la persona", tono: abiertas.length ? "neg" : "" },
@@ -153,14 +161,14 @@
       if (T.length) {
         const sel = el(`<div class="ca-metas">${T.length > 1 ? `<label>Temario <select class="ag-sel">${T.map((t, i) => `<option value="${i}">${esc(t.titulo)} · ${esc(t.fecha.replace("T", " "))}</option>`).join("")}</select></label>` : ""}</div>`);
         const cuerpo = el(`<div></div>`), txt = el(`<div></div>`);
-        const ver = i => { txt.innerHTML = md(T[i].contenido) + `<p class="t2">Armado por el agente del Directorio (corrida #${T[i].corrida}) el ${esc(T[i].fecha.replace("T", " "))}. Decide el Directorio en su reunión.</p>`; };
+        const ver = i => { txt.innerHTML = md(T[i].contenido) + `<p class="t2">Armado por el agente del Directorio (corrida #${T[i].corrida}) el ${esc(T[i].fecha.replace("T", " "))}. Decide el Directorio en su reunión.</p>` + (viejo(T[i].fecha) ? `<div class="aviso err">Temario armado con el WACC viejo (17,15 %): sus EVA están desactualizados.</div>` : ""); };
         cuerpo.append(sel, txt); ver(0);
         const s = sel.querySelector("select"); if (s) s.onchange = () => ver(+s.value);
         root.append(card(`Temario del Directorio: ${esc(T[0].titulo)}`, "Lo que excede a los directores, simulado y con recomendación. Las decisiones se registran en la bandeja.", cuerpo));
       }
       arbol(root);
       const tb = tabla([{ t: "#", k: "id" }, { t: "Propuesta", k: "titulo", x: 1 }, { t: "Concepto", k: "concepto" }, { t: "Monto", k: "monto", fmt: v => f.N(v, 0) },
-        { t: "Propuso", k: "agente", fmt: nombre }, { t: "Aprueba / le toca", k: "aprueba", fmt: (v, r) => r.estado === "en dictamen" && r.pendiente_de ? "dictamina " + esc(nombre(r.pendiente_de)) : esc(v || "") }, { t: "EVA/año", k: "eva", fmt: usd }, { t: "Estado", k: "estado", fmt: chip }], P, { clic: decidir, alto: 420 });
+        { t: "Propuso", k: "agente", fmt: nombre }, { t: "Aprueba / le toca", k: "aprueba", fmt: (v, r) => r.estado === "en dictamen" && r.pendiente_de ? "dictamina " + esc(nombre(r.pendiente_de)) : esc(v || "") }, { t: "EVA/año", k: "eva", fmt: (v, r) => usd(v) + (viejo(r.fecha) ? ' <span class="t2" title="Calculado con el WACC viejo de 17,15 %">(WACC viejo)</span>' : "") }, { t: "Estado", k: "estado", fmt: chip }], P, { clic: decidir, alto: 420 });
       const enDict = P.filter(p => p.estado === "en dictamen" && p.pendiente_de);
       const bandeja = card("Bandeja de decisiones", "Tocá una propuesta para ver el fundamento, los dictámenes y aprobarla o rechazarla. Quien encargó la tarea no aprueba lo que salió de ella.",
         P.length ? tb : '<div class="vacio">Todavía no hay propuestas.</div>',
@@ -170,7 +178,7 @@
       if (be) be.onclick = async () => { be.disabled = true;
         try { await api("/api/agentes/escalar", { method: "POST", body: {} }); toast("Los jefes están dictaminando: se ve en Corridas"); setTimeout(() => UI.rutear(), 4000); }
         catch (er) { be.disabled = false; toast(er.message); } };
-      const tc = tabla([{ t: "#", k: "id" }, { t: "Agente", k: "agente", fmt: nombre }, { t: "Tarea", k: "tarea", x: 1 }, { t: "Encargó", k: "usuario" }, { t: "Inicio", k: "inicio", fmt: v => (v || "").replace("T", " ") },
+      const tc = tabla([{ t: "#", k: "id" }, { t: "Agente", k: "agente", fmt: nombre }, { t: "Tarea", k: "tarea", x: 1 }, { t: "Encargó", k: "usuario" }, { t: "Inicio", k: "inicio", fmt: v => (v || "").replace("T", " ") + (viejo(v) ? ' <span class="t2">(WACC viejo)</span>' : "") },
         { t: "Estado", k: "estado", fmt: chip }, { t: "Tokens", k: "tokens_in", fmt: (v, r) => `${f.N(v, 0)} / ${f.N(r.tokens_out, 0)}` }], co.corridas, { clic: r => seguir(r.id), alto: 360 });
       root.append(card("Corridas", "Cada tarea encargada, con lo que hizo cada agente: herramientas, delegaciones y propuestas.", co.corridas.length ? tc : '<div class="vacio">Todavía no se encargó ninguna tarea.</div>'));
     } });

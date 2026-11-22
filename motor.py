@@ -9,8 +9,8 @@ Cadena de cálculo (cada mes del ejercicio):
       deudores = días de cobro del mes ÷ 365 × venta de 12 meses; inventario y proveedores igual sobre el costo
   caja = caja anterior + flujo; la deuda bancaria se toma o se cancela para sostener la caja mínima
   EVA (medición oficial, la de Rentabilidad): NOPAT = (EBIT + intereses de clientes + interés implícito de proveedores) × (1 − t);
-  capital = capital operativo + crédito de proveedores con costo; EVA = NOPAT − WACC × capital del mes anterior + subsidio de
-  proveedores ((kd − tasa del proveedor) × (1 − t) × deuda con proveedores). Parámetros: oficial().
+  capital = capital operativo + crédito de proveedores con costo; EVA = NOPAT − WACC de las fuentes con costo × capital del mes anterior.
+  (Desde 09/11/2026: equivale a WACC de todas las fuentes × capital bruto; cada proveedor entra a su costo y ya no hay subsidio.) Parámetros: oficial().
 
 El resultado detallado tiene el mismo formato que base.resultados(): el control compara lo mismo contra lo mismo.
 """
@@ -47,9 +47,11 @@ PALANCAS = {
     "automatizacion": ("Automatizar tareas administrativas", 6, 40_000, "USD/año", "inversión 0,20 M (4.8)"),
     "tasa_proveedor": ("Negociar la tasa del proveedor, no los días", 4, 0.01, "tasa anual",
                        "1 pp menos de tasa implícita (contado contra plazo de la lista del proveedor) sobre el crédito con costo: "
-                       "baja el costo de la mercadería y sube el subsidio (kd − tasa del proveedor)"),
-    "prima_iliquidez": ("Bajar la prima de iliquidez (estados auditados, pacto de socios con salida)", 12, 0.01, "WACC",
-                        "1 de los 2 pp de prima de iliquidez del WACC (4.1, decisión del Director): la fija Finanzas, no la operación"),
+                       "baja el costo de la mercadería y el WACC de las fuentes con costo"),
+    # desde 09/11/2026 el WACC no tiene primas de tamaño ni de iliquidez: la palanca de tasa es cambiar crédito caro por barato
+    "prima_iliquidez": ("Pasar 10 M USD de proveedor caro a préstamo bancario", 12, 0.0059, "WACC",
+                        "pagar de contado a los proveedores que cobran 11,1 % en el precio con préstamos en USD al 7 %: "
+                        "baja el WACC de las fuentes con costo ≈ 0,59 pp por cada 10 M USD (la fija Finanzas)"),
 }
 TRES_PLAZAS = ["General Villegas", "Teodelina", "Marcos Juárez"]
 ESCENARIO = {"central": 0.0, "p10": -1.2816, "p25": -0.6745, "p75": 0.6745, "p90": 1.2816}
@@ -65,9 +67,10 @@ def oficial() -> dict:
         try:
             import rentabilidad
             f = [x for x in rentabilidad.serie()["filas"] if (x.get("K") or 0) > 0.5 and x.get("wacc") and x.get("proveedores")][-1]
-            _OFICIAL.update(w=float(f["wacc"]), kd=float(f["kd"]), ip=float(f["i_prov"]), phi=min(1.0, float(f["Dprov"]) / float(f["proveedores"])), ej=f["ej"])
+            _OFICIAL.update(w=float(f["wacc"]), wcc=float(f.get("wacc_cc") or f["wacc"]), kd=float(f["kd"]), ip=float(f["i_prov"]),
+                            phi=min(1.0, float(f["Dprov"]) / float(f["proveedores"])), ej=f["ej"])
         except Exception:
-            _OFICIAL.update(w=0.17147, kd=0.13723, ip=0.06471, phi=0.957, ej=2026)      # EJ26, por si Rentabilidad no está
+            _OFICIAL.update(w=0.0497, wcc=0.0648, kd=0.0653, ip=0.0631, phi=0.680, ej=2026)      # EJ26 (20/11/2026, costo efectivo medido), por si Rentabilidad no está
     return _OFICIAL
 
 
@@ -233,7 +236,7 @@ def supuestos_base(X: dict, ej: int, crecimiento: float = 0.042) -> dict:
     ap = B.loc[mb_[-1]]
     sup["bienes_uso"] = {"amortizacion_anual": round(am), "capex": [round(am / 12)] * 12,
                          "nota": "inversión de reposición = amortización (mantener la capacidad instalada)"}
-    sup["finanzas"] = {"wacc": C.WACC, "tasa_impuesto": C.TASA_IMPUESTO, "tasa_deuda": C.KD_PESOS, "tasa_colocacion": 0.03,
+    sup["finanzas"] = {"wacc": C.WACC, "wacc_cc": C.WACC_CON_COSTO, "tasa_impuesto": C.TASA_IMPUESTO, "tasa_deuda": C.KD_PESOS, "tasa_colocacion": 0.03,
                        "caja_minima": C.CAJA_MINIMA, "linea": C.LINEA_COMPROMETIDA, "dividendos": 0.0,
                        "intereses_clientes_pct": round(float(int_cli / venta_total), 5) if venta_total else 0.0,
                        "diferencia_cambio_anual": -184_000,
@@ -517,14 +520,14 @@ def calcular(sup: dict, detalle: bool = True, choque: dict | None = None) -> dic
     capf = lambda b: (b["Créditos por ventas"] + b["Bienes de cambio"] + b["Otros créditos"] + b["Bienes de uso netos"] + b["Inversiones"]
                       - b["Deudas comerciales"] - b["Deudas fiscales"] - b["Otras deudas"])
     ip = PO["ip"] - d_ip                                       # tasa del proveedor y WACC de cada mes, con sus palancas
-    w = PO["w"] - PALANCAS["prima_iliquidez"][2] * R["prima_iliquidez"]
+    w = PO["wcc"] - PALANCAS["prima_iliquidez"][2] * R["prima_iliquidez"]   # capital = operativo + proveedores con costo → WACC de fuentes con costo
     cap_n = capf(Bal).values                                  # capital neto de todo el crédito de proveedores
     dprov = PO["phi"] * Bal["Deudas comerciales"].values       # crédito de proveedores que paga interés implícito: es deuda
     cap = cap_n + dprov
     dprov_prev = np.r_[PO["phi"] * float(ap["Deudas comerciales"]), dprov[:-1]]
     cap_prev = np.r_[capf(ap), cap_n[:-1]] + dprov_prev
     imp_prov = ip / 12 * dprov_prev * (1 - t)                  # el interés implícito sale del costo de la mercadería
-    subsidio = (PO["kd"] - ip) * (1 - t) / 12 * dprov_prev
+    subsidio = 0.0 * dprov_prev                                # sin subsidio: cada proveedor entra a su costo (09/11/2026)
     nopat = (EBIT + INT_CLI) * (1 - t) + imp_prov
     cargo = w / 12 * cap_prev - subsidio
     eva = nopat - cargo
@@ -568,7 +571,7 @@ def eva_entidades(o: dict, sup: dict) -> pd.DataFrame:
     """EBIT y EVA del ejercicio por negocio con la estructura central repartida por su criterio, y la estructura de cada área."""
     df = o["resultados"]
     t = sup["finanzas"]["tasa_impuesto"]; PO = oficial()
-    w, ip = float(np.mean(o.get("wacc_mes", PO["w"]))), float(np.mean(o.get("ip_mes", PO["ip"])))   # con las palancas de tasa
+    w, ip = float(np.mean(o.get("wacc_mes", PO["wcc"]))), float(np.mean(o.get("ip_mes", PO["ip"])))   # con las palancas de tasa
     neg = list(sup["negocios"])
     s_ = lambda d, e: float(np.sum(d.get(e, 0)))
     drv = {"ventas": {e: s_(o["ventas_ent"], e) for e in neg}, "costo": {e: -s_(o["costo_ent"], e) for e in neg},
@@ -616,7 +619,7 @@ def eva_entidades(o: dict, sup: dict) -> pd.DataFrame:
         icli = float(np.sum(o["int_cli"])) * drv["deuda"][e]        # intereses cobrados a clientes: según lo que financia cada negocio
         iprov = ip * dp_e * (1 - t)
         nop = (ebit + icli) * (1 - t) + iprov
-        cargo_e = w * cap_e - (PO["kd"] - ip) * (1 - t) * dp_e
+        cargo_e = w * cap_e
         filas.append({"entidad": e, "tipo": sup["negocios"][e]["tipo"], "ventas": ven, "margen_bruto": mb, "contribucion": con,
                       "estructura_central": cargo_area[e], "ebit": ebit, "intereses_clientes": icli, "capital": cap_e, "roic": nop / cap_e if cap_e > 0 else None,
                       "interes_proveedores": iprov, "cargo": cargo_e, "cargo_ebit": (cargo_e - iprov) / (1 - t),

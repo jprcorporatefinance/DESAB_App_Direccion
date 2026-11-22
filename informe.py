@@ -64,7 +64,7 @@ def _seccion_roic(so: dict, oo: dict, ob: dict, Eo, ro: dict, rb: dict) -> str:
         dp = float(np.mean(np.asarray(o["capital"]) - np.asarray(o["capital_neto"])))
         return {"V": V, "N": Nn, "K": K, "cargo": cg, "sub": sb, "eva": o["eva_anual"], "dprov": dp,
                 "ip": float(np.sum(o["interes_proveedores"])) / (1 - t),
-                "w": float(np.mean(o.get("wacc_mes", PO["w"]))), "tp": float(np.mean(o.get("ip_mes", PO["ip"])))}
+                "w": float(np.mean(o.get("wacc_mes", PO["wcc"]))), "tp": float(np.mean(o.get("ip_mes", PO["ip"])))}
     mo, mb = med(oo), med(ob)
     out = ["<section><h2>4. Del ROIC al presupuesto: dónde vive cada palanca</h2>"]
     out.append(f"<p>El EVA del año es la venta por la diferencia entre el margen NOPAT y la <b>valla de margen</b> (cargo neto por capital ÷ venta): "
@@ -76,7 +76,7 @@ def _seccion_roic(so: dict, oo: dict, ob: dict, Eo, ro: dict, rb: dict) -> str:
              ["Capital invertido promedio (proveedores con costo como deuda)", m(mb["K"]), m(mo["K"])],
              ["Capital ÷ venta", es(f"{mb['K'] / mb['V']:.2f}"), es(f"{mo['K'] / mo['V']:.2f}")],
              ["ROIC = NOPAT ÷ capital", p(mb["N"] / mb["K"]), p(mo["N"] / mo["K"])],
-             ["WACC promedio del año (con la palanca de prima de iliquidez)", p(mb["w"], 2), p(mo["w"], 2)],
+             ["WACC de las fuentes con costo, promedio del año (con la palanca de crédito caro por barato)", p(mb["w"], 2), p(mo["w"], 2)],
              ["Cargo por capital (WACC × capital)", m(mb["cargo"] + mb["sub"]), m(mo["cargo"] + mo["sub"])],
              ["Tasa implícita del proveedor, promedio del año", p(mb["tp"], 2), p(mo["tp"], 2)],
              ["Subsidio del crédito de proveedores (kd − tasa del proveedor)", m(-mb["sub"]), m(-mo["sub"])],
@@ -112,10 +112,11 @@ def _seccion_roic(so: dict, oo: dict, ob: dict, Eo, ro: dict, rb: dict) -> str:
          "Palanca «Bajar días de cobro»; scoring", "Días de cobro y saldo vencido sin gestión"],
         ["Estructura (numerador y riesgo)", "Gastos fijo, semifijo y variable por entidad; tope y escalones con disparador", "Recorte por costeo por actividad; parte del sueldo comercial a comisión sobre margen cobrado",
          "Estructura ÷ venta; β⁺ y β⁻ de la estructura"],
-        ["Costo de capital (WACC)", f"Hoja de costo de capital: primas de tamaño e iliquidez de 5 puntos dentro del ku de {p(PO['w'], 2)}",
-         f"Palanca «Bajar la prima de iliquidez» (1 de los 2 pp, en 12 meses): auditoría externa, pacto de socios con salida, controles que operen y "
-         f"cierre automatizado; cada punto ≈ {m(0.01 * mo['K'])} M de EVA por año. Mueve la medición, no la caja: la decide Finanzas",
-         "Primas revisadas al cierre del ejercicio"],
+        ["Costo de capital (WACC)", f"WACC de todas las fuentes (09/11/2026): {p(PO['w'], 2)} sobre el capital bruto; {p(PO['wcc'], 2)} con sólo las fuentes con costo "
+         f"(patrimonio, bancos y proveedores que cobran interés). Sin primas de tamaño ni de iliquidez; riesgo país una sola vez",
+         f"Palanca «Pasar 10 M USD de proveedor caro a préstamo bancario» (12 meses): pagar de contado a quien cobra {p(PO['ip'], 1)} en el precio con préstamos "
+         f"al {p(PO['kd'], 1)}; ≈ 0,59 pp menos de WACC con costo por cada 10 M, ≈ {m(0.0059 * mo['K'])} M de EVA por año. La decide Finanzas",
+         "Peso y tasa de cada fuente, revisados en cada cierre"],
         ["Crecimiento (RONIC)", "Presupuesto de cada entidad: el escalón o la expansión de una plaza se habilita sólo si su RONIC a 3 años supera el WACC",
          "Tabla de RONIC por plaza (abajo) y apertura por cliente, rubro y zona en la plataforma", "RONIC a 3 años ≥ WACC; Δ EVA del capital nuevo > 0"],
     ]
@@ -142,9 +143,10 @@ def _seccion_roic(so: dict, oo: dict, ob: dict, Eo, ro: dict, rb: dict) -> str:
                    "Misma base que la serie de Rentabilidad (NOPAT y capital de cada plaza con sus gastos propios). La apertura por cliente, rubro, "
                    "tipo de producto y zona, ejercicio por ejercicio desde EJ14, está en rentabilidad/ronic_abierto.json.</p>")
     if abs(C.WACC - PO["w"]) > 0.001:
-        out.append(f"<div class='aviso'>El EVA del presupuesto usa el WACC oficial de {p(PO['w'], 2)} con el subsidio de proveedores aparte "
-                   f"(capital con el crédito de proveedores con costo como deuda). El piso de precio y el recargo por plazo usan todavía "
-                   f"{p(C.WACC, 2)} (config.WACC, base con proveedores restados). Una sola tasa para las dos cosas es una decisión de Finanzas.</div>")
+        out.append(f"<div class='aviso'>La serie de Rentabilidad da un WACC de {p(PO['w'], 2)} y config.WACC dice {p(C.WACC, 2)}: hay que regenerar la serie "
+                   f"(«Regenerar» en Rentabilidad) para que todos los módulos usen la misma tasa.</div>")
+    out.append(f"<p class='nota'>Tasas vigentes (09/11/2026): WACC de todas las fuentes {p(C.WACC, 2)} para el EVA sobre capital bruto; WACC de las fuentes con costo "
+               f"{p(C.WACC_CON_COSTO, 2)} para el capital neto de proveedores sin costo, el piso de precio y el recargo por plazo. Son la misma medición.</p>")
     out.append("</section>")
     return "".join(out)
 

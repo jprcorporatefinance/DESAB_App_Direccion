@@ -18,6 +18,7 @@ import traceback
 
 import pandas as pd
 
+import config as C
 import nucleo as N
 
 TITULO = "Equilibrio financiero"
@@ -78,7 +79,7 @@ GOB_IND = {
     "ebit_pct": {"puesto": "Gerencia General / Comercial", "puesto_id": "gg", "vista": "causas", "vista_lbl": "Causas y soluciones",
                  "doa": "Piso de margen comercial por lista y tope de estructura ≤ 11 % de la venta", "palanca": "Separar precio contado de tasa por plazo y alinear estructura fija por sucursal"},
     "spread": {"puesto": "Directorio / Gerencia General", "puesto_id": "dir", "vista": "rentabilidad", "vista_lbl": "Rentabilidad y EVA",
-               "doa": "Toda inversión o plaza debe rendir ROIC ≥ WACC (12,48 % USD)", "palanca": "Subir rotación del capital invertido y podar activos o unidades con EVA negativo crónico"},
+               "doa": "Toda inversión o plaza debe rendir ROIC ≥ WACC del año (EJ%d: %s USD sobre capital bruto; %s para capital nuevo financiado con fuentes con costo)" % (__import__("config").COSTO_CAPITAL["ej"] % 100, f"{100 * __import__('config').WACC:.2f}".replace(".", ",") + " %", f"{100 * __import__('config').WACC_CON_COSTO:.2f}".replace(".", ",") + " %"), "palanca": "Subir rotación del capital invertido y podar activos o unidades con EVA negativo crónico"},
     "eva": {"puesto": "Directorio / Gerencia General", "puesto_id": "dir", "vista": "valuacion", "vista_lbl": "Valuación CFROI · APV",
             "doa": "Meta de creación de valor neto (EVA ≥ 0) vinculada a bonos ejecutivos", "palanca": "Ejecutar las 5 palancas de Causas y Soluciones (precio/plazo, cobro, stock, compras, estructura)"},
     "int_cartera": {"puesto": "Gerencia Comercial / Créditos", "puesto_id": "com_ins", "vista": "com-cotizador", "vista_lbl": "Cotizador comercial",
@@ -321,7 +322,7 @@ def tablero() -> dict:
             "stock": float(B.at[m_ult, "Bienes de cambio"]) if m_ult in B.index else 0.0,
             "proveedores": float(B.at[m_ult, "Deudas comerciales"]) if m_ult in B.index else 0.0,
             "deuda_fin": float(B.at[m_ult, "Deudas financieras"]) if m_ult in B.index else 0.0,
-            "wacc": float(au.get("wacc") or 0.1248),
+            "wacc": float(au.get("wacc") or C.WACC),
             "roic": float(au.get("roic") or 0.0),
             # la serie de Rentabilidad está en M USD; el simulador trabaja en USD como el resto de la base
             "eva": float(au.get("eva") or 0.0) * 1e6,

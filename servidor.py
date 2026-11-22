@@ -291,6 +291,8 @@ MODULOS.append("valor")       # palancas de valor y verificación del plan de tr
 MODULOS.append("campanas")    # ventas campaña contra campaña: precio, cantidad, clientes, clima, granos, BCRA y agente (campanas/)
 MODULOS.append("impuestos")   # impuestos y cierre mensual: Convenio, tasas, IVA, asientos propuestos, conciliación y optimizador (impuestos/)
 MODULOS.append("excelencia")
+MODULOS.append("consejo_cfo")  # Consejo CFO: preguntas de la Dirección al consejo de agentes, con costo y tiempo estimados (consejo_cfo/)
+MODULOS.append("pentagono")   # Tablero de la Dirección: pentágono del valor, cierre, presupuesto DESAB, caja, RT 54, bienes de uso (pentagono/)
 MODULOS.append("centros")     # centros de costo a través de la historia: plan de cuentas, negocios especiales, flota, granos, fletes (centros/)
 #  # casos McKinsey (HBR 1980-1994) llevados a DESAB: inconveniente, solución y EVA (excelencia/)
 _rutas_mod, ESTADO_MODULOS = [], {}

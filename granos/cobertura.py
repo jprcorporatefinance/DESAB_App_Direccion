@@ -4,7 +4,7 @@ Reglas de la consultoría (instructivo «Cosecha, canje y granos», 22/10/2026):
   1. Al firmar un canje se vende el futuro de la posición de cosecha por los kilos pactados.
   2. Quintales del canje = (contado + recargo) ÷ futuro de la posición de cosecha neto de gastos (flete, comisión, secada).
   3. A la cosecha se vende el grano (o se entrega contra el futuro) y se cancela deuda con proveedores.
-  4. Sólo se guarda si el carry (futuro posterior − disponible) supera WACC × días/365 + almacenaje (≈ 7,5 % en 4 meses)
+  4. Sólo se guarda si el carry (futuro posterior − disponible) supera WACC × días/365 + almacenaje (≈ 4,4 % en 4 meses con el WACC de fuentes con costo)
      y con el futuro de esa posición vendido.
   5. Nunca grano sin cubrir.
 Exposición abierta = posición con precio del acopio + canje esperado − ventas con precio sin entregar + coberturas (venta = −).
@@ -25,7 +25,7 @@ from . import posiciones as P
 
 DEFECTO = {
     "gastos_canje": 0.06,          # flete corto, comisión y secada sobre el futuro (SUPUESTO a validar con Granos)
-    "almacenaje": 0.015,           # silo bolsa + mermas por guardado (consultoría: 1,5 %; con WACC×120/365 da ≈ 7,5 %)
+    "almacenaje": 0.015,           # silo bolsa + mermas por guardado (consultoría: 1,5 %; con WACC de fuentes con costo × 120/365 da ≈ 4,4 %)
     "comision": 0.002,             # comisión de la ALyC + derechos de mercado sobre el nocional (SUPUESTO)
     "garantia": 0.08,              # garantía inicial de A3 sobre el nocional (SUPUESTO: cargar la real de cada operación)
     "limite_t": {"Soja": 0, "Maíz": 0, "Trigo": 0, "Girasol": 0, "Sorgo": 0, "Cebada": 0},   # exposición abierta tolerada
@@ -56,7 +56,7 @@ def parametros() -> dict:
                 p[k] = json.loads(v)
             except Exception:
                 pass
-    p["wacc"] = C.WACC
+    p["wacc"] = C.WACC_CON_COSTO        # guardar grano se financia en el margen: WACC de las fuentes con costo (09/11/2026)
     return p
 
 
@@ -343,7 +343,7 @@ def propuesta(E: dict, p: dict | None = None, agrupar: str = "campaña") -> dict
         venc = M.vencimiento(sim) or hoy
         dias = max((venc - hoy).days, 0)
         gar = nocional * p["garantia"]
-        costo = nocional * p["comision"] + gar * C.WACC * dias / 365
+        costo = nocional * p["comision"] + gar * C.WACC_CON_COSTO * dias / 365
         queda = a["abierta"] + (-t if lado == "V" else t)
         ia = next((f.get("interes_abierto") for f in M.curva(g) if f["simbolo"] == sim), None)
         filas.append({**base, "contratos": n, "t": t, "futuro": a["futuro"], "nocional": nocional, "garantia": gar, "dias": dias,
@@ -375,7 +375,7 @@ def carry(p: dict | None = None) -> list[dict]:
                 continue
             d = (M.vencimiento(f["simbolo"]) - hoy).days
             c_ = f["ajuste"] / dis["ajuste"] - 1
-            valla = C.WACC * d / 365 + p["almacenaje"]
+            valla = C.WACC_CON_COSTO * d / 365 + p["almacenaje"]
             out.append({"cereal": g, "simbolo": f["simbolo"], "dias": d, "disponible": dis["ajuste"], "futuro": f["ajuste"], "carry": c_,
                         "valla": valla, "conviene": c_ > valla, "margen_usd_t": f["ajuste"] - dis["ajuste"] * (1 + valla)})
     return out

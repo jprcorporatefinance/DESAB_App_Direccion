@@ -321,11 +321,11 @@ def _caja_real(X: dict, meses: list[str]) -> dict[str, dict]:
 
 def _cargo_ebit(c: dict, t: float) -> float:
     """EBIT del mes que paga el capital con la medición oficial: WACC sobre el capital con el crédito de proveedores con costo,
-    menos su interés implícito (que ya no es costo) y su subsidio (financian más barato que el banco)."""
+    menos su interés implícito (que ya no es costo). Desde 09/11/2026: WACC de las fuentes con costo y sin subsidio."""
     import motor
     PO = motor.oficial()
     dprov = PO["phi"] * float(c.get("proveedores", 0.0) or 0.0)
-    cargo = PO["w"] * (float(c.get("capital", 0.0) or 0.0) + dprov) - (PO["kd"] - PO["ip"]) * (1 - t) * dprov
+    cargo = PO.get("wcc", PO["w"]) * (float(c.get("capital", 0.0) or 0.0) + dprov)
     return (cargo - PO["ip"] * (1 - t) * dprov) / (1 - t) / 12
 
 
@@ -401,7 +401,7 @@ def calcular(vid: int | None = None) -> dict:
         if k in _cache:
             return _cache[k]
     t = C.TASA_IMPUESTO
-    wacc = motor.oficial()["w"]          # medición oficial de EVA (la de Rentabilidad y del presupuesto)
+    wacc = motor.oficial().get("wcc", motor.oficial()["w"])   # WACC de las fuentes con costo (el que se aplica al capital con proveedores con costo)
     # ---- real
     dr = clasificar(X["resultados"])
     m_real = sorted(m for m in dr.ym.unique() if DESDE <= m <= cerrado)

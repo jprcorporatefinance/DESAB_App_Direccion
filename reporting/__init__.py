@@ -267,7 +267,7 @@ def gestion(mes: str, vid=None) -> dict:
         dprov = PO["phi"] * float(B["Deudas comerciales"].reindex(u12).mean())
         nop = (ebit + float(icli.reindex(u12).fillna(0).sum()) + PO["ip"] * dprov) * (1 - t)
         capo = cap + dprov
-        cargo = w * capo - (PO["kd"] - PO["ip"]) * (1 - t) * dprov
+        cargo = PO.get("wcc", w) * capo           # 09/11/2026: capital operativo + proveedores con costo → WACC de las fuentes con costo, sin subsidio
         ind["ebit_12m"].append(ebit); ind["roic_12m"].append(nop / capo if capo > 0 else None); ind["eva_12m"].append(nop - cargo)
         ind["costo_capital_12m"].append(cargo / capo if capo > 0 else None)
         ind["liq_acida"].append((b["Disponibilidades"] + b["Créditos por ventas"]) / (b["Deudas comerciales"] + b["Deudas financieras"]))
@@ -278,7 +278,7 @@ def gestion(mes: str, vid=None) -> dict:
             "dias_proveedores": ("Días de proveedores", "d", None, "mayor libera caja"), "ciclo": ("Ciclo de conversión de caja (días)", "d", None, "menor es mejor"),
             "margen_pct": ("Margen bruto (12 meses)", "%", None, ""), "estructura_venta": ("Estructura / venta (12 meses)", "%", 0.11, "tope 11 %"),
             "ebit_12m": ("EBIT de 12 meses", "M", None, ""), "roic_12m": ("ROIC de 12 meses", "%", None, "tiene que superar el costo de capital neto"),
-            "eva_12m": ("EVA de 12 meses", "M", 0, "positivo crea valor"), "costo_capital_12m": ("Costo de capital neto (WACC − subsidio de proveedores)", "%", None, "la vara del ROIC"), "liq_acida": ("Liquidez ácida", "x", 0.8, "mínimo 0,80"),
+            "eva_12m": ("EVA de 12 meses", "M", 0, "positivo crea valor"), "costo_capital_12m": ("WACC de las fuentes con costo", "%", None, "la vara del ROIC"), "liq_acida": ("Liquidez ácida", "x", 0.8, "mínimo 0,80"),
             "pct_proveedores": ("Proveedores / financiamiento total", "%", 0.75, "máximo 75 %"), "apalancamiento": ("(Proveedores + bancos) / patrimonio", "x", 4.5, "máximo 4,5"),
             "deuda_neta": ("Deuda financiera neta de caja", "M", None, ""), "patrimonio": ("Patrimonio neto", "M", None, "")}
     return {"mes": mes, "meses": meses13, "indicadores": {k: {"titulo": meta[k][0], "unidad": meta[k][1], "limite": meta[k][2], "nota": meta[k][3],

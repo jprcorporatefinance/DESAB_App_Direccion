@@ -304,7 +304,7 @@ input[type=range]{width:100%;accent-color:var(--bosque)}
 
 <section class="sl" data-id="historia" data-e="1" data-t="Dieciséis ejercicios"
   data-app='[["ROIC repetible y no repetible","rentabilidad"],["Estados y tablero","estados"]]'
-  data-notas="La serie sale en vivo de la app (Rentabilidad).|Primero Ventas: casi se duplicaron. Después ROIC contra WACC: el rendimiento nunca alcanzó al costo, salvo EJ16. Cerrar con EVA: negativo 15 de 16 años.|Puente a la etapa 2: si vendemos más, ¿por qué no aparece el valor?">
+  data-notas="La serie sale en vivo de la app (Rentabilidad).|Primero Ventas: casi se duplicaron. Después ROIC contra WACC: sin la macro, el rendimiento no alcanzó al costo en 13 de 16 años. Cerrar con EVA: el repetible, negativo 13 de 16 años.|Puente a la etapa 2: si vendemos más, ¿por qué no aparece el valor?">
   <div class="eb"><span class="n">1.4 · 1.5</span><span>Batería descriptiva · EJ11 a EJ26</span><span class="vivo" id="vivo-hist">cifras del 31/10</span></div>
   <h2>Dieciséis ejercicios: la venta casi se duplicó, el valor no apareció</h2>
   <div class="g64 mt">
@@ -318,7 +318,7 @@ input[type=range]{width:100%;accent-color:var(--bosque)}
     <div style="display:grid;gap:14px;align-content:start">
       <div class="card kpi"><div class="eb">Ventas</div><div class="v" id="k-ventas">75 → 137 M</div><div class="l">EJ11 a EJ26, venta neta en dólares. Pico de 153 M en EJ22.</div></div>
       <div class="card kpi"><div class="eb">Años con EVA positivo</div><div class="v neg" id="k-evapos">1 de 16</div><div class="l">Sólo EJ16 cubrió el costo de todo el capital.</div></div>
-      <div class="card kpi"><div class="eb">EJ26 · rinde contra cuesta</div><div class="v"><span class="neg" id="k-roic">3,9 %</span> <span class="mut" style="font-size:24px">contra</span> <span id="k-wacc">17,1 %</span></div><div class="l">ROIC sobre el capital empleado contra el WACC del ejercicio.</div></div>
+      <div class="card kpi"><div class="eb">EJ26 · rinde contra cuesta</div><div class="v"><span class="neg" id="k-roic">3,6 %</span> <span class="mut" style="font-size:24px">contra</span> <span id="k-wacc">5,8 %</span></div><div class="l">ROIC sobre el capital empleado contra el WACC del ejercicio.</div></div>
     </div>
   </div>
 </section>
@@ -333,7 +333,7 @@ input[type=range]{width:100%;accent-color:var(--bosque)}
   <div class="g3 mt2">
     <div class="nota"><b class="mono">105 días</b> de venta en deudores: 40,5 M USD esperando cobrarse.</div>
     <div class="nota"><b class="mono">81 %</b> del capital lo financian los proveedores; el grupo Corteva es el 29 % de las compras.</div>
-    <div class="nota">Cada día de cobro o de stock es capital que cuesta el <b class="mono">17,1 %</b> anual en dólares.</div>
+    <div class="nota">Cada día de cobro o de stock es capital que cuesta el <b class="mono">5,8 %</b> anual en dólares (8,75 % si se financia con fuentes con costo).</div>
   </div>
 </section>
 
@@ -360,7 +360,7 @@ input[type=range]{width:100%;accent-color:var(--bosque)}
     <blockquote>DESAB vende el doble que hace quince años, pero cada dólar de capital rinde menos de lo que cuesta. El crecimiento consumió capital y lo financiaron los proveedores.</blockquote>
     <ol>
       <li><span><b>La foto es confiable</b> porque se reconstruyó desde los movimientos del ERP: costo por kardex y gestión conciliada con la contabilidad.</span></li>
-      <li><span><b>El EVA fue negativo 15 de 16 años.</b> En EJ26, el ROIC fue 3,9 % contra un costo de capital de 17,1 %.</span></li>
+      <li><span><b>El EVA repetible fue negativo 13 de 16 años</b> (el informado, 5 de 16, sostenido por la macro). En EJ26, el ROIC fue 3,6 % contra un WACC de 5,8 %.</span></li>
       <li><span><b>El capital está en la calle y en el depósito:</b> 40,5 M en deudores (105 días) y 17,4 M en inventario.</span></li>
       <li><span><b>Los proveedores financian el 81 %</b> del capital; un solo grupo es el 29 % de las compras.</span></li>
     </ol>
@@ -386,7 +386,7 @@ input[type=range]{width:100%;accent-color:var(--bosque)}
       <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap"><div class="seg" id="cP"><button data-p="app" class="on">EJ26 · plataforma</button><button data-p="mem">EJ26 · memoria</button><button data-p="eq">EVA = 0</button></div></div>
     </div>
     <div class="card" style="display:grid;align-content:center;gap:12px">
-      <div class="eb">EVA = NOPAT − costo × capital + subsidio</div>
+      <div class="eb">EVA = NOPAT − WACC × capital</div>
       <div class="big" id="oE">−5,63 M</div>
       <div class="mono" style="font-size:15px;color:var(--txt2)" id="oF"></div>
       <div class="g2" style="gap:14px">
@@ -424,7 +424,7 @@ input[type=range]{width:100%;accent-color:var(--bosque)}
 
 <section class="sl" data-id="plazo" data-e="2" data-t="El plazo no se cobra"
   data-app='[["Canje y cosecha","granos/canje"],["Cotizador","cotizador"],["Clientes","clientes"]]'
-  data-notas="El plazo es financiación que DESAB da y que le cuesta al costo de capital.|Se cobra cerca de 8,7 % anual por el plazo cuando financiar capital de trabajo cuesta 18,8 % (el WACC de la empresa es 17,1 %).|En cosecha y canje: 5,2 M cobrados contra 13,1 M que correspondían. Mostrar el cotizador: el precio a d días ya incluye el costo del plazo.">
+  data-notas="El plazo es financiación que DESAB da y que le cuesta al costo de capital.|Se cobra cerca de 8,7 % anual por el plazo cuando el proveedor que lo financia cobra 11,1 % y las fuentes con costo cuestan 8,75 %.|En cosecha y canje: 5,2 M cobrados contra unos 6,1 M que corresponden al 8,75 %, sin contar la mora (13,1 M con la tasa anterior). Mostrar el cotizador: el precio a d días ya incluye el costo del plazo.">
   <div class="eb"><span class="n">2.2 · 2.5</span><span>Precio, plazo y paradoja del crecimiento</span></div>
   <h2>El plazo se vende por debajo de lo que cuesta</h2>
   <div class="g3 mt">
@@ -432,7 +432,7 @@ input[type=range]{width:100%;accent-color:var(--bosque)}
     <div class="card"><div class="eb" style="margin-bottom:6px">Cosecha y canje · recargo por plazo, M USD</div><div class="chart" id="pl2"></div></div>
     <div class="card"><div class="eb" style="margin-bottom:6px">Valor creado por dólar facturado</div><div class="chart" id="pl3"></div></div>
   </div>
-  <div class="nota mt2">Precio a d días = contado × [1 + WACC × d / 365 + mora × 23 %]. La regla ya está en el cotizador de la app: el vendedor ve el piso y el crédito largo pide aprobación.</div>
+  <div class="nota mt2">Precio a d días = contado × [1 + WACC de fuentes con costo (8,75 %) × d / 365 + mora × 23 %]. La regla ya está en el cotizador de la app: el vendedor ve el piso y el crédito largo pide aprobación.</div>
 </section>
 
 <section class="sl" data-id="estructura" data-e="2" data-t="Margen contra estructura"
@@ -455,7 +455,7 @@ input[type=range]{width:100%;accent-color:var(--bosque)}
   <div class="eb"><span class="n">2.4 · 2.11</span><span>Solvencia, concentración y control interno</span></div>
   <h2>Se sostiene en los proveedores, y concentrado en uno</h2>
   <div class="g4 mt">
-    <div class="card kpi"><div class="eb">Capital financiado por proveedores</div><div class="v">81 %</div><div class="l">Con una tasa por debajo del mercado: subsidio de 2,27 M USD por año.</div></div>
+    <div class="card kpi"><div class="eb">Capital financiado por proveedores</div><div class="v">73 %</div><div class="l">De las fuentes: 39 % cobra 11,1 % en el precio y 34 % no cobra nada.</div></div>
     <div class="card kpi"><div class="eb">Grupo Corteva</div><div class="v amb">29 %</div><div class="l">de las compras. Deuda de 18,16 M al 26/10, con 2,28 M vencidos.</div></div>
     <div class="card kpi"><div class="eb">Deuda bancaria al 19/10</div><div class="v neg">5,16 M</div><div class="l">contra un techo de 3,2 M con el EBIT real. El 61 % la subsidian los proveedores.</div></div>
     <div class="card kpi"><div class="eb">Cheques endosados con recurso</div><div class="v neg">42,30 M</div><div class="l">39 % de lo cobrado. Si rebotan, vuelven como deuda: 129 rechazos en 2026 (918 M ARS).</div></div>
@@ -471,9 +471,9 @@ input[type=range]{width:100%;accent-color:var(--bosque)}
   <div class="flujo mt" style="grid-template-columns:1fr 34px 1fr 34px 1fr 34px 1fr 34px 1fr">
     <div class="caja alr"><h4>Se terminan las rentas</h4><div class="f">69 % de la ganancia operativa era macro</div></div><div class="ar">→</div>
     <div class="caja"><h4>Queda a la vista un margen fino</h4><div class="f">17,7 M de margen contra 17,2 M de estructura</div></div><div class="ar">→</div>
-    <div class="caja"><h4>El capital y el plazo lo multiplican</h4><div class="f">59,6 M de capital al 17,1 %; el plazo cobra 8,7 %</div></div><div class="ar">→</div>
+    <div class="caja"><h4>El capital y el plazo lo multiplican</h4><div class="f">63,2 M de capital al 5,8 %; el plazo cobra 8,7 %</div></div><div class="ar">→</div>
     <div class="caja"><h4>Los proveedores lo sostienen</h4><div class="f">81 % del capital; Corteva 29 % de las compras</div></div><div class="ar">→</div>
-    <div class="caja res"><h4>EVA −5,63 M y fragilidad</h4><div class="f">rinde 3,9 % y cuesta 17,1 %</div></div>
+    <div class="caja res"><h4>EVA −1,41 M y fragilidad</h4><div class="f">rinde 3,6 % y cuesta 5,8 %</div></div>
   </div>
   <div class="concl mt" style="grid-template-columns:1fr 1fr">
     <blockquote style="font-size:34px">La caída reciente no es que el negocio empeoró: es que se terminaron las rentas que tapaban un margen que siempre fue fino.</blockquote>
@@ -525,7 +525,7 @@ input[type=range]{width:100%;accent-color:var(--bosque)}
 
 <section class="sl" data-id="riesgopais" data-e="3" data-t="Riesgo país y valor"
   data-app='[["Valor presente ajustado","valuacion-apv"],["Indicadores de la macro","mercado-indicadores"]]'
-  data-notas="El costo del capital está atado al riesgo país de cada año: cada 100 puntos básicos suben el WACC 1,26 puntos.|Mover la barra: aun con riesgo país mucho más bajo, el EVA sigue negativo. La macro no lo arregla.|Valor: el patrimonio económico es 4,40 M contra 13,71 M de libros (0,32 veces).">
+  data-notas="El costo del capital está atado al riesgo país de cada año: cada 100 puntos básicos suben el WACC 0,19 puntos: el riesgo país pesa sólo sobre el 19 % que ponen los dueños.|Mover la barra: aun con riesgo país mucho más bajo, el EVA sigue negativo. La macro no lo arregla.|Valor: el patrimonio económico es 4,40 M contra 13,71 M de libros (0,32 veces).">
   <div class="eb"><span class="n">3.8 · 3.11 · 4.1</span><span>Costo de capital atado al EMBI y valor</span></div>
   <h2>Ni con mucho menos riesgo país el negocio actual crea valor</h2>
   <div class="g2 mt">
@@ -533,10 +533,10 @@ input[type=range]{width:100%;accent-color:var(--bosque)}
       <div class="eb">Variación del riesgo país</div>
       <div class="rng" style="grid-template-columns:1fr 120px"><input type="range" id="rp" min="-400" max="400" step="25" value="0"><output id="rpo">0 pb</output></div>
       <div class="g2 mt2">
-        <div><div class="eb" style="margin:0 0 6px">WACC</div><div class="big" style="font-size:52px" id="rpw">18,29 %</div></div>
+        <div><div class="eb" style="margin:0 0 6px">WACC</div><div class="big" style="font-size:52px" id="rpw">5,80 %</div></div>
         <div><div class="eb" style="margin:0 0 6px">EVA EJ26</div><div class="big" style="font-size:52px" id="rpe">−1,81 M</div></div>
       </div>
-      <div class="nota mt2" style="font-size:15px">Medida de la memoria: NOPAT 0,30 M y capital 11,55 M (proveedores sin costo). WACC = 18,29 % + 1,26 × Δ riesgo país / 100.</div>
+      <div class="nota mt2" style="font-size:15px">Medida oficial (09/11/2026): NOPAT 2,26 M sobre 63,2 M de capital bruto. WACC = 5,80 % + 0,19 × Δ riesgo país / 100.</div>
     </div>
     <div style="display:grid;gap:14px;align-content:start">
       <div class="card kpi"><div class="eb">Patrimonio económico hoy</div><div class="v">4,40 M</div><div class="l">contra 13,71 M de libros: 0,32 veces. Con el plan completo: 28,78 M.</div></div>
@@ -840,14 +840,14 @@ input[type=range]{width:100%;accent-color:var(--bosque)}
   const H = [{"ej":2011,"v":74.8,"roic":null,"rep":null,"norep":null,"wacc":null,"eva":-1.12},{"ej":2012,"v":74.7,"roic":null,"rep":null,"norep":null,"wacc":null,"eva":-1.02},{"ej":2013,"v":79.7,"roic":11.4,"rep":-3.3,"norep":14.7,"wacc":21.5,"eva":-0.43},{"ej":2014,"v":85.4,"roic":6.0,"rep":3.4,"norep":2.6,"wacc":19.2,"eva":-1.28},{"ej":2015,"v":85.2,"roic":4.3,"rep":0.9,"norep":3.3,"wacc":16.5,"eva":-2.36},{"ej":2016,"v":87.6,"roic":26.8,"rep":9.3,"norep":17.5,"wacc":15.2,"eva":3.12},{"ej":2017,"v":84.0,"roic":0.9,"rep":4.6,"norep":-3.6,"wacc":13.8,"eva":-2.06},{"ej":2018,"v":88.9,"roic":8.7,"rep":12.7,"norep":-4.0,"wacc":13.4,"eva":-0.43},{"ej":2019,"v":92.4,"roic":6.9,"rep":0.6,"norep":6.3,"wacc":18.2,"eva":-2.28},{"ej":2020,"v":124.4,"roic":9.7,"rep":-4.7,"norep":14.4,"wacc":35.6,"eva":-3.91},{"ej":2021,"v":118.8,"roic":11.4,"rep":-7.0,"norep":18.4,"wacc":26.0,"eva":-1.55},{"ej":2022,"v":152.7,"roic":13.9,"rep":3.6,"norep":10.3,"wacc":28.5,"eva":-1.93},{"ej":2023,"v":131.5,"roic":11.0,"rep":8.9,"norep":2.1,"wacc":36.8,"eva":-4.85},{"ej":2024,"v":122.3,"roic":19.9,"rep":1.3,"norep":18.6,"wacc":31.6,"eva":-0.83},{"ej":2025,"v":124.6,"roic":6.0,"rep":5.4,"norep":0.6,"wacc":20.3,"eva":-6.0},{"ej":2026,"v":136.7,"roic":3.9,"rep":4.0,"norep":-0.1,"wacc":17.1,"eva":-5.63}];
   let CZ = [
     { id: "margen", titulo: "El margen no paga la estructura", tesis: "Los tres márgenes suman 17,7 M y la estructura cuesta 17,2 M: antes del crédito de proveedores el negocio queda en +0,5 M." },
-    { id: "capital", titulo: "Demasiado capital, y el plazo no se cobra", tesis: "Deudores por 40,5 M (105 días de venta) e inventario por 17,4 M: al 17,1 % ese capital cuesta 10,2 M por año. En la venta a cosecha y canje se cobró 5,2 M de recargo cuando correspondían 13,1 M." },
+    { id: "capital", titulo: "Demasiado capital, y el plazo no se cobra", tesis: "Deudores por 40,5 M (105 días de venta) e inventario por 17,4 M: al 5,8 % ese capital cuesta 3,4 M por año. En la venta a cosecha y canje se cobró 5,2 M de recargo cuando correspondían unos 6,1 M a la tasa de las fuentes con costo, más la mora." },
     { id: "macro", titulo: "La macro lo tapaba", tesis: "Entre EJ13 y EJ26, 69 % de la ganancia operativa después de impuestos vino de la macro (licuación de la estructura, intereses en pesos, tenencia). Sin eso el EVA acumulado es −60,8 M. La caída reciente no es que el negocio empeoró: es el fin de las rentas." },
     { id: "fragil", titulo: "Se sostiene con el crédito de proveedores, y concentrado", tesis: "Los proveedores financian el 81 % del capital y le dan a DESAB 2,3 M por año de tasa por debajo del mercado. El grupo Corteva es el 29 % de las compras: si acorta el plazo, la caja no tiene respaldo. No explica la pérdida; explica la fragilidad." }];
   const CZX = { margen: ["Insumos, granos y servicios dejan 17,7 M; la estructura cuesta 17,2 M.", "La estructura sube con las ventas (elasticidad 0,95) y casi no baja (0,07).", "Granos usa estructura que no cobra: EVA de −1,6 a −3,8 M."],
-    capital: ["Capital de 59,6 M: deudores 40,5 M y stock 17,4 M.", "El precio cobra el plazo a 8,7 % anual; el capital cuesta 17,1 % a 18,8 %.", "Factura a 30 días: crea ≈10 % de valor; a 270 días, ≈0,4 %."],
+    capital: ["Capital bruto de 63,2 M: deudores 40,5 M y stock 17,4 M.", "El precio cobra el plazo a 8,7 % anual; el proveedor que lo financia cobra 11,1 %.", "Factura a 30 días: crea ≈10 % de valor; a 270 días, ≈0,4 %."],
     macro: ["69 % de la ganancia operativa EJ13–EJ26 vino de la macro.", "EJ19–EJ26: 31,7 M mostrados contra −6,1 M repetibles.", "Sin la macro, el EVA acumulado es −60,8 M."],
-    fragil: ["Proveedores: 81 % del capital, subsidio de 2,27 M por año.", "Corteva: 29 % de las compras, 18,16 M de deuda, 2,28 M vencidos.", "Cheques endosados con recurso por 42,30 M fuera del modelo."] };
-  let CASC = [{ n: "EVA EJ26", v: -5.63, total: true }, { n: "Cobro a 70 días y stock a 30 días", v: 3.34, nota: "Libera 19,5 M de capital (13,6 de deudores y 5,9 de stock) al 17,1 %." }, { n: "Lista de precios por plazo", v: 1.03, nota: "Cobrar el plazo que se da: recargo por días con la tasa del capital." }, { n: "Pedido mínimo o cargo por pedido chico", v: 0.35, nota: "Los pedidos chicos cuestan más de lo que dejan." }, { n: "Convertir o cerrar tres plazas", v: 0.34, nota: "General Villegas, Teodelina y Marcos Juárez." }, { n: "Centralizar el back office", v: 0.12, nota: "Las tareas administrativas de las sucursales, en la casa central." }];
+    fragil: ["Proveedores: 73 % de las fuentes; 46 % de ese crédito no cobra interés.", "Corteva: 29 % de las compras, 18,16 M de deuda, 2,28 M vencidos.", "Cheques endosados con recurso por 42,30 M fuera del modelo."] };
+  let CASC = [{ n: "EVA EJ26", v: -1.41, total: true }, { n: "Cobro a 70 días y stock a 30 días", v: 1.13, nota: "Libera 19,5 M de capital (13,6 de deudores y 5,9 de stock) al 5,8 %." }, { n: "Lista de precios por plazo", v: 0.30, nota: "Cobrar el plazo al costo del proveedor que lo financia (11,1 %), con 60 % de captura." }, { n: "Pedido mínimo o cargo por pedido chico", v: 0.35, nota: "Los pedidos chicos cuestan más de lo que dejan." }, { n: "Convertir o cerrar tres plazas", v: 0.34, nota: "General Villegas, Teodelina y Marcos Juárez." }, { n: "Centralizar el back office", v: 0.12, nota: "Las tareas administrativas de las sucursales, en la casa central." }];
   let CIERRE = { central: -0.45, min: -1.92, max: 0.74 };
 
   // ---------------------------------------------------------------- etapas del plan (01_Gobierno/plan_y_registro)
@@ -997,7 +997,7 @@ input[type=range]{width:100%;accent-color:var(--bosque)}
   // plazas
   DIBUJO.mapa = function () {
     hbarras($("#plazas"), [
-      { l: "Plazas, en conjunto", v: -4.77, c: css("--rojo"), txt: "−4,77", tip: { t: "EVA de las plazas · EJ26", v: "−4,77 M USD", c: "EBIT de cada plaza con la estructura central repartida, menos el costo del capital que usa.", f: "EVA plaza = EBIT × (1 − t) − WACC × capital de la plaza", s: "Rentabilidad › plazas" } },
+      { l: "Plazas, en conjunto", v: -4.77, c: css("--rojo"), txt: "−4,77", tip: { t: "EVA de las plazas · EJ26", v: "ver Rentabilidad › plazas", c: "EBIT de cada plaza con la estructura central repartida, menos el costo del capital que usa.", f: "EVA plaza = EBIT × (1 − t) − WACC × capital de la plaza", s: "Rentabilidad › plazas" } },
       { l: "Sin asignar a plazas", v: -0.86, c: css("--rojo"), txt: "−0,86", tip: { t: "Sin asignar", v: "−0,86 M USD", c: "Lo que no se puede atribuir a una plaza: estructura corporativa y capital común." } },
       { l: "Granos (rango)", v: -3.8, c: css("--ambar"), txt: "−1,6 a −3,8", tip: { t: "Granos · EJ26", v: "−1,6 a −3,8 M USD", c: "Depende de cuánta estructura central se le cargue.", l: "Reducirlo a la mitad recortando 25 % de su estructura vale +0,47 M, con 53 % de probabilidad de VAN negativo." } },
       { l: "Empresa", v: -5.63, c: css("--rojoD"), txt: "−5,63", tip: { t: "EVA de la empresa · EJ26", v: "−5,63 M USD", c: "Plazas más lo no asignado: cierra con el EVA de la empresa.", f: "−4,77 − 0,86 = −5,63" } }], { lo: -6.4, max: 0.6, L: 210, d: 2, W: 620, fila: 66, R: 90 });
@@ -1050,8 +1050,8 @@ input[type=range]{width:100%;accent-color:var(--bosque)}
 
   // plazo
   DIBUJO.plazo = function () {
-    hbarras($("#pl1"), [{ l: "Cobra el precio", v: 8.7, c: css("--ambar"), tip: { t: "Tasa implícita del plazo", v: "8,7 % anual", c: "El recargo que se cobra por vender a plazo, llevado a tasa anual.", f: "recargo ÷ precio contado × 365 ÷ días" } }, { l: "Cuesta el capital", v: 18.8, c: css("--rojo"), tip: { t: "Costo del plazo", v: "18,8 % anual", c: "Lo que cuesta financiar a un cliente: el WACC del capital de trabajo.", l: "Cada día que se regala destruye valor." } }], { max: 22, u: " %", L: 150, fila: 64, W: 460, R: 70 });
-    hbarras($("#pl2"), [{ l: "Se cobró", v: 5.2, c: css("--ambar"), tip: { t: "Recargo cobrado · cosecha y canje", v: "5,2 M USD", c: "Lo que se cobró de recargo por vender a cosecha." } }, { l: "Correspondía", v: 13.1, c: css("--bosque"), tip: { t: "Recargo teórico", v: "13,1 M USD", c: "Lo que correspondía cobrar con la tasa del capital y los días reales.", f: "venta × WACC × días ÷ 365" } }], { max: 15, u: " M", L: 150, fila: 64, W: 460, R: 70 });
+    hbarras($("#pl1"), [{ l: "Cobra el precio", v: 8.7, c: css("--ambar"), tip: { t: "Tasa implícita del plazo", v: "8,7 % anual", c: "El recargo que se cobra por vender a plazo, llevado a tasa anual.", f: "recargo ÷ precio contado × 365 ÷ días" } }, { l: "Cuesta el capital", v: 11.1, c: css("--rojo"), tip: { t: "Costo del plazo", v: "11,1 % anual", c: "Lo que cobra el proveedor que financia ese plazo (las fuentes con costo cuestan 8,75 %).", l: "Cada día que se regala destruye valor." } }], { max: 22, u: " %", L: 150, fila: 64, W: 460, R: 70 });
+    hbarras($("#pl2"), [{ l: "Se cobró", v: 5.2, c: css("--ambar"), tip: { t: "Recargo cobrado · cosecha y canje", v: "5,2 M USD", c: "Lo que se cobró de recargo por vender a cosecha." } }, { l: "Correspondía", v: 6.1, c: css("--bosque"), tip: { t: "Recargo teórico", v: "6,1 M USD", c: "Lo que corresponde cobrar con la tasa de las fuentes con costo (8,75 %) y los días reales, sin la mora.", f: "venta × WACC × días ÷ 365" } }], { max: 15, u: " M", L: 150, fila: 64, W: 460, R: 70 });
     hbarras($("#pl3"), [{ l: "A 30 días", v: 10, c: css("--bosqueM"), txt: "≈ 10 %", tip: { t: "Factura a 30 días", v: "≈ 10 % de valor creado", c: "Con el plazo corto, el margen cubre el capital." } }, { l: "A 270 días", v: 0.4, c: css("--rojo"), txt: "≈ 0,4 %", tip: { t: "Factura a 270 días", v: "≈ 0,4 % de valor creado", c: "El margen es el mismo; el capital inmovilizado no." } }], { max: 12, L: 150, fila: 64, W: 460, R: 70 });
   };
 
@@ -1092,7 +1092,7 @@ input[type=range]{width:100%;accent-color:var(--bosque)}
     $("#mc-det").innerHTML = `<div class="card" style="border-top-color:${s.p >= 50 ? css("--bosqueM") : css("--rojo")}"><div class="eb"><span class="n">${esc(s.n)}</span></div><div class="big ${s.p >= 50 ? "pos" : "neg"}">${fmt(s.p, 0)} %</div><p style="margin-top:10px">${esc(s.x)}</p></div><div class="nota mt2" style="font-size:15px">124.000 trayectorias a cinco años, con el WACC de cada año atado al riesgo país. En «Corteva acorta» se muestra el punto medio del rango informado.</div>`; };
 
   // riesgo país
-  function rp() { const d = +$("#rp").value, W = 18.29 + 1.26 * d / 100, E = 0.3027 - W / 100 * 11.5503;
+  function rp() { const d = +$("#rp").value, W = 5.80 + 0.19 * d / 100, E = 2.261 - W / 100 * 63.2;
     $("#rpo").textContent = (d > 0 ? "+" : d < 0 ? "−" : "") + Math.abs(d) + " pb"; $("#rpw").textContent = fmt(W, 2) + " %"; const e = $("#rpe"); e.textContent = neg(E, 2) + " M"; e.className = "big " + (E < 0 ? "neg" : "pos"); }
   $("#rp").addEventListener("input", rp); DIBUJO.riesgopais = rp;
 
@@ -1129,7 +1129,7 @@ input[type=range]{width:100%;accent-color:var(--bosque)}
   const DEC = [["Convenio de plazo con Corteva", "Dirección y Finanzas · firmado en 30 días", "Fijar por escrito el plazo, su vigencia (al menos dos campañas) y un preaviso mínimo. Evita perder entre 1,3 y 2,9 M USD de valor; 10,0 M si el recorte arrastra a todos los proveedores. Cada 30 días menos cuestan 1,48 M por año."],
     ["Línea bancaria comprometida de 8,1 M USD", "Finanzas · ofertas en 30 días, firmada en 60", "De respaldo, no para usar: equivale a 30 días de compras. Con la línea y el plan, la cobertura de caja pasa de 0,55 a 1,35 veces. Comisión de referencia: 0,5 % a 1 % anual."],
     ["Dividendos en cero hasta volver al apetito", "Directorio · en esta sesión", "La probabilidad de patrimonio negativo es 5,9 %, sobre el límite de 5 %. Los socios difieren el cobro; el valor de la empresa no cambia."],
-    ["Lista de precios por plazo", "Comercial y Finanzas · piloto en 30 días", "Precio a d días = contado × [1 + WACC × d/365 + mora × 23 %]. Primera lista: 362 productos, 93 % de la venta agro. Piloto en Teodelina. Ya está en el cotizador de la app."],
+    ["Lista de precios por plazo", "Comercial y Finanzas · piloto en 30 días", "Precio a d días = contado × [1 + WACC de fuentes con costo × d/365 + mora × 23 %]. Primera lista: 362 productos, 93 % de la venta agro. Piloto en Teodelina. Ya está en el cotizador de la app."],
     ["Límites del apetito de riesgo", "Directorio · en esta sesión", "Siete métricas con su límite escrito. Hoy DESAB está fuera de cuatro; con el plan, dentro de las cinco que se pueden medir. Sin límites firmados no se puede ordenar qué palanca va primero."]];
   $("#dec").innerHTML = DEC.map((d, k) => `<div class="it ${k ? "" : "on"}"><button><b>0${k + 1}</b><strong>${d[0]}</strong><span>+</span></button><div class="b"><div class="eb" style="margin-bottom:6px">${d[1]}</div>${d[2]}</div></div>`).join("");
   $$("#dec .it").forEach(it => $("button", it).onclick = () => { const on = it.classList.contains("on"); $$("#dec .it").forEach(x => x.classList.remove("on")); if (!on) it.classList.add("on"); });

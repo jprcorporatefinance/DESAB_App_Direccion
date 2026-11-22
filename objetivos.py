@@ -76,7 +76,7 @@ def margen_necesario(o: dict, sup: dict) -> dict:
     B = (E["Bonificaciones y recuperos"] + E["Otros ingresos operativos"]).values
     ES = -E["Estructura"].values; AM = -E["Amortizaciones"].values
     fin = sup["finanzas"]
-    # EBIT que paga el capital: medición oficial (WACC sobre el capital con el crédito de proveedores, menos su interés y su subsidio)
+    # EBIT que paga el capital: medición oficial (WACC de las fuentes con costo sobre el capital con el crédito de proveedores con costo, menos su interés; sin subsidio desde 09/11/2026)
     cargo = np.asarray(o["cargo_ebit"], float) if "cargo_ebit" in o else fin["wacc"] / 12 * np.asarray(o["capital"], float) / (1 - fin["tasa_impuesto"])
     tope = C.OPERATIVOS["estructura_venta"]["valor"]
     fijo = -(E["Gastos: fijo"] + E["Gastos: semifijo y no recurrente"]).values

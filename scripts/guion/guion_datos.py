@@ -492,7 +492,7 @@ GLOSARIO = [
     ("NOPAT", "Lo que deja la operación después del impuesto, antes de intereses.", "EBIT × (1 − 35 %)", "EJ26: 2,32 M (plataforma)"),
     ("Capital empleado", "Lo que la operación tiene invertido para vender.", "Deudores + inventario + bienes de uso − crédito sin costo", "EJ26: 59,6 M"),
     ("ROIC", "Lo que rinde cada dólar de capital.", "NOPAT ÷ capital empleado", "EJ26: 3,9 %"),
-    ("WACC", "Lo que cuesta cada dólar de capital, en dólares, con riesgo país.", "Ke × E/V + Kd × (1 − t) × D/V", "EJ26: 17,1 % (plataforma) · 18,29 % (memoria)"),
+    ("WACC", "Lo que cuesta cada dólar de capital, en dólares, con riesgo país.", "Ke × E/V + Kd × (1 − t) × D/V", "EJ26: 5,80 % con todas las fuentes (09/11/2026); 8,75 % con sólo las fuentes con costo · antes 18,29 % (memoria)"),
     ("Repetible / no repetible", "Lo que rinde el negocio sin la macro / lo que vino de la inflación, los intereses en pesos y la tenencia.", "ROIC = repetible + no repetible", "69 % de la ganancia EJ13–EJ26 fue no repetible"),
     ("Días de cobro", "Cuántos días de venta están sin cobrar.", "Deudores ÷ venta × días", "105 días (EJ26)"),
     ("Punto de equilibrio", "Venta en la que el resultado es cero.", "Estructura ÷ margen de contribución %", "Sobre la venta neta: económico 119,6 · caja 128,1 · financiero 130,0 (venta 136,7). En la app: 124,3 · 133,1 · 135,1 sobre 142,0"),
@@ -503,7 +503,7 @@ GLOSARIO = [
 ]
 
 CIFRAS = [
-    ("Venta neta EJ11 → EJ26", "74,8 → 136,7 M USD (la del estado de resultados)"), ("EVA negativo", "15 de 16 ejercicios"), ("ROIC / WACC EJ26", "3,9 % / 17,1 %"),
+    ("Venta neta EJ11 → EJ26", "74,8 → 136,7 M USD (la del estado de resultados)"), ("EVA repetible negativo", "13 de 16 ejercicios (informado: 5 de 16)"), ("ROIC / WACC EJ26", "3,6 % / 5,8 %"),
     ("Capital empleado EJ26", "59,6 M (deudores 40,5 · inventario 17,4)"), ("Proveedores en el financiamiento", "81 % · subsidio 2,27 M/año"),
     ("Corteva", "29 % de las compras · 18,16 M de deuda · 2,28 M vencidos (26/10)"), ("Deuda bancaria 19/10", "5,16 M (techo 3,2 M)"),
     ("Cheques endosados con recurso", "42,30 M (39 % de lo cobrado)"), ("Macro en la ganancia EJ13–EJ26", "69 % · EVA sin macro −60,8 M"),

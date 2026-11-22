@@ -246,9 +246,9 @@ def edad_stock(M: pd.DataFrame, cu: pd.DataFrame, h: str) -> int:
     lin = cu.set_index("cta").linea
     rub = cu.set_index("cta").rubro
     n = M[~M.axi]
-    stock = float(n[(n.ym <= h) & n.cta.map(lambda c: rub.get(c) == "Bienes de cambio")].ars.sum())
+    stock = float(n[(n.ym <= h) & n.cta.map(rub.to_dict()).eq("Bienes de cambio")].ars.sum())
     desde = (pd.Period(h) - 11).strftime("%Y-%m")
-    cmv = float(n[(n.ym >= desde) & (n.ym <= h) & n.cta.map(lambda c: lin.get(c) == RB.CV)].ars.sum())
+    cmv = float(n[(n.ym >= desde) & (n.ym <= h) & n.cta.map(lin.to_dict()).eq(RB.CV)].ars.sum())
     if cmv <= 0 or stock <= 0:
         return 0
     return int(min(12, max(0, round(stock / (cmv / 12) / 2))))
@@ -314,8 +314,8 @@ def costo_ventas_reexp(ej: int) -> dict | None:
     rub = cu.set_index("cta").rubro
     lin = cu.set_index("cta").linea
     n = M[~M.axi]
-    st = n[n.cta.map(lambda c: rub.get(c) == "Bienes de cambio")].groupby("ym").ars.sum().sort_index().cumsum()
-    cv = n[(n.ym >= d) & (n.ym <= h) & n.cta.map(lambda c: lin.get(c) == RB.CV)].groupby("ym").ars.sum()
+    st = n[n.cta.map(rub.to_dict()).eq("Bienes de cambio")].groupby("ym").ars.sum().sort_index().cumsum()
+    cv = n[(n.ym >= d) & (n.ym <= h) & n.cta.map(lin.to_dict()).eq(RB.CV)].groupby("ym").ars.sum()
     if cv.empty:
         return None
     meses = pd.period_range(d, h, freq="M").strftime("%Y-%m")
@@ -404,7 +404,7 @@ def recpam_directo(ej: int) -> float:
     M, cu = B["M"], B["cuentas"]
     d, h = meses_ej(ej)
     mon = cu.set_index("cta").monetaria
-    x = M[~M.axi & M.cl.isin(["1", "2"]) & M.cta.map(lambda c: bool(mon.get(c, True)))]
+    x = M[~M.axi & M.cl.isin(["1", "2"]) & M.cta.map({c: bool(v) for c, v in mon.items()}).fillna(True).astype(bool)]
     pm = x.groupby("ym").ars.sum().sort_index().cumsum()           # posición monetaria neta al cierre de cada mes
     meses = pd.period_range(d, h, freq="M").strftime("%Y-%m")
     idx, _ = I.indice()

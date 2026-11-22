@@ -45,16 +45,17 @@ CLASE_ASIENTO = """CASE WHEN a.Tipo = '0' THEN 'CIERRE' WHEN DATE_FORMAT(a.Fecha
 CONSULTAS = {
     "articulos": """SELECT a.Codigo art, TRIM(a.Descripcion) articulo, a.Medida medida, a.Relacion relacion, a.Modo modo, a.CodigoProducto idprod, TRIM(p.Descripcion) producto,
         p.CodigoSubTipo idsub, TRIM(s.Descripcion) subtipo, s.CodigoTipo idtipo, TRIM(t.Descripcion) tipo, t.CodigoRubro idrubro, TRIM(r.Descripcion) rubro,
-        a.Codigo_MPrima mp, a.Es_Produccion es_prod
+        a.Codigo_MPrima mp, a.Es_Produccion es_prod, a.CodigoCompania idcia, TRIM(co.Descripcion) compania
         FROM articulos a LEFT JOIN producto p ON p.Codigo=a.CodigoProducto LEFT JOIN subtipo s ON s.Codigo=p.CodigoSubTipo LEFT JOIN tipo t ON t.Codigo=s.CodigoTipo
-        LEFT JOIN rubros r ON r.Codigo=t.CodigoRubro""",
+        LEFT JOIN rubros r ON r.Codigo=t.CodigoRubro LEFT JOIN companias co ON co.Codigo=a.CodigoCompania""",
     "compras": """SELECT ci.IdTransaccion idtr, ci.NroRenglon ren, DATE(ci.Fecha) fecha, ci.Tipo_Cbte tipo, c.cyo, c.IdProveedor idprov, TRIM(pr.Descripcion) proveedor,
         c.Letra_Cbte letra, c.GrupoCbte pv, c.NroCbte nro, c.IdMoneda moneda, c.CotizacionM2 tc, ci.IdProducto art, ci.Cantidad cant, ci.Importe_NetoM2 usd, ci.Importe_Neto ars, ci.IdSucursal suc
         FROM comprasitems ci JOIN compras c ON c.idtransaccion=ci.IdTransaccion LEFT JOIN proveedores pr ON pr.IdProveedor=c.IdProveedor
         WHERE c.IdStatus<>0 AND ci.IdProducto>0""",
     "ventas": """SELECT i.IdTransaccion idtr, i.NroRenglon ren, DATE(i.Fecha) fecha, c.TipoCbte tipo, i.Condicion cond, i.IdArticulo art, i.Cantidad cant,
         CASE WHEN c.IdMoneda=2 THEN i.Cantidad*i.ImporteUnitarioM2 ELSE IF(i.ImporteNeto<>0,i.ImporteNeto,i.Cantidad*i.ImporteUnitario)/NULLIF(i.CotizacionM2,0) END usd,
-        i.Cantidad*CASE WHEN c.IdMoneda=2 THEN i.Costo ELSE i.Costo/NULLIF(i.CotizacionM2,0) END costo_erp, i.PrecioCyO precio_cyo, c.IdSucursal suc, c.IdCliente idcli, c.Letra_Cbte letra, c.NroCbte nro
+        i.Cantidad*CASE WHEN c.IdMoneda=2 THEN i.Costo ELSE i.Costo/NULLIF(i.CotizacionM2,0) END costo_erp, i.PrecioCyO precio_cyo, c.IdSucursal suc, c.IdCliente idcli, c.Letra_Cbte letra, c.NroCbte nro,
+        c.IdVendedor idvend, c.IdZona idzona, c.IdCondVta idcv
         FROM cbtesitems i JOIN cbtes c ON c.IdTransaccion=i.IdTransaccion
         WHERE c.IDStatus IN (2,4) AND i.IdArticulo>0 AND c.TipoCbte IN ('FC','FCE','NC','NCE','ND','NDE','LCV') AND i.Fecha>='{d}' AND i.Fecha<'{h}'""",
     "ajustes": """SELECT i.IdTransaccion idtr, i.Renglon ren, DATE(i.Fecha) fecha, r.Tipo_Cbte tipo, i.Condicion cond, i.IdArticulo art, i.Cantidad_Fisico cant, r.Observaciones obs, r.IdSucursal suc
@@ -71,6 +72,20 @@ CONSULTAS = {
         WHERE a.IdStatus<>0 AND i.Fecha>='2012-07-01' AND ({CLASE_ASIENTO}) NOT IN ('CIERRE','APERTURA','AXI')
           AND (LEFT(CAST(i.IdCuenta AS CHAR),6) IN {CTA_COSTO + CTA_VENTA + CTA_GRANOS} OR LEFT(CAST(i.IdCuenta AS CHAR),4)='1104')
         GROUP BY 1,2""",
+    # v4: notas de crédito y débito de proveedores sin artículo (precio, planes, canje, conceptos no inventariables)
+    "nc_sin_art": """SELECT ci.IdTransaccion idtr, ci.NroRenglon ren, DATE(ci.Fecha) fecha, ci.Tipo_Cbte tipo, c.cyo, c.IdProveedor idprov, TRIM(pr.Descripcion) proveedor,
+        c.Letra_Cbte letra, c.GrupoCbte pv, c.NroCbte nro, c.IdMoneda moneda, c.CotizacionM2 tc, TRIM(ci.Descripcion) descr, TRIM(c.Descripcion) descr_cab,
+        ci.Importe_NetoM2 usd, ci.Importe_Neto ars, ci.IdCuenta cuenta, ci.IdSucursal suc
+        FROM comprasitems ci JOIN compras c ON c.idtransaccion=ci.IdTransaccion LEFT JOIN proveedores pr ON pr.IdProveedor=c.IdProveedor
+        WHERE c.IdStatus<>0 AND (ci.IdProducto IS NULL OR ci.IdProducto=0) AND ci.Tipo_Cbte IN ('NC','ND') AND ci.Fecha>='2019-07-01'""",
+    # v4: cierre mensual del sistema (físico y pendientes por artículo) para el cierre del costo de cada mes
+    "cierre_mes": """SELECT Anio anio, Mes mes, IdArticulo art, SUM(FisicoPropio) fis_p, SUM(NVPtePropio) nv_p, SUM(OCPingPropio) oc_p, SUM(ODPPendPropio) odp_p,
+        SUM(ORPingPropio) orp_ing, SUM(ORPDespPropio) orp_desp, SUM(FisicoCyO) fis_t, AVG(CostoM2) costo FROM cierremitems WHERE IdStatus<>0 AND Anio>=2024 GROUP BY 1,2,3""",
+    # v4: nombres para el margen por entidad
+    "sucursales": "SELECT IdSucursal id, MIN(TRIM(Descripcion)) n FROM sucursales GROUP BY IdSucursal",
+    "vendedores": "SELECT IdVendedor id, TRIM(Descripcion) n FROM vendedores",
+    "zonas": "SELECT IdZona id, TRIM(Descripcion) n FROM zonas",
+    "condvta": "SELECT IdCondVta id, TRIM(Descripcion) n FROM cond_vta",
     # venta y costo contable por rubro (dígitos 7 a 9 de la cuenta: 001 fito, 002 semillas, 003 fertilizantes, 004 varios, 005 combustibles):
     # es el control cruzado del margen kardex por tipo de bien en el tablero de Dirección
     "contable_rubro": f"""SELECT DATE_FORMAT(i.Fecha,'%Y-%m') mes, LEFT(CAST(i.IdCuenta AS CHAR),9) cta9, SUM(i.ImporteM2DB - i.ImporteM2CR) usd
@@ -79,6 +94,9 @@ CONSULTAS = {
           AND LEFT(CAST(i.IdCuenta AS CHAR),6) IN {CTA_COSTO + CTA_VENTA}
         GROUP BY 1,2""",
 }
+
+
+OPCIONALES = {"nc_sin_art", "cierre_mes", "sucursales", "vendedores", "zonas", "condvta"}
 
 
 # ---------------------------------------------------------------- extracción y cálculo
@@ -92,6 +110,11 @@ def extraer():
             if k == "ventas":
                 partes = [pd.read_sql(sql.format(d=f"{y}-07-01", h=f"{y + 1}-07-01"), cn) for y in range(2012, pd.Timestamp.today().year + 1)]
                 pd.concat(partes, ignore_index=True).to_pickle(RAW / "ventas.pkl")
+            elif k in OPCIONALES:          # v4: si una de estas falla, el kardex se calcula igual sin esa apertura
+                try:
+                    pd.read_sql(sql, cn).to_pickle(RAW / f"{k}.pkl")
+                except Exception:
+                    traceback.print_exc()
             else:
                 pd.read_sql(sql, cn).to_pickle(RAW / f"{k}.pkl")
     finally:
@@ -427,7 +450,15 @@ def control() -> dict:
             ck = f["costo_kardex"] + dk - reg          # compras implícitas del kardex (lo regularizado entra sin costo)
             cc = f["costo_contable"] + dc
             fila.update(compras_kardex=ck, compras_contables=cc, brecha_compras=ck - cc, brecha_stock=-(dk - dc), var_stock_kardex=dk, var_inventario_contable=dc)
-        fila["semaforo"] = _semaforo(fila["brecha_pct"]) if not f["abierto"] else "gris"
+        # v4: las bonificaciones de planes de proveedores bajan el costo en el kardex (NIC 2 / RT 54) pero la contabilidad las registra
+        # como ingreso (410601): la brecha comparable las saca para que el control siga midiendo lo mismo
+        bon = 0.0
+        if "origen_nc" in L:
+            bon = float(L[(L.ej == e) & (L.clase == "compra") & (L.cant == 0) & L.origen_nc.isin(["plan", "plan_est"])].valor.sum()) / 1e6
+        fila["bonif_planes"] = bon
+        fila["brecha_comparable"] = fila["brecha"] - bon
+        fila["brecha_comparable_pct"] = fila["brecha_comparable"] / f["costo_contable"] if f["costo_contable"] else None
+        fila["semaforo"] = _semaforo(fila["brecha_comparable_pct"]) if not f["abierto"] else "gris"
         ejs.append(fila); prev = fila
 
     # correcciones aplicadas por el motor v2
@@ -530,4 +561,14 @@ def rutas():
         Route("/api/costo/control", envolver(lambda r: control())),
         Route("/api/costo/estado", envolver(lambda r: {"estado": _estado})),
         Route("/api/costo/recalcular", api_recalcular, methods=["POST"]),
-    ]
+    ] + _rutas_gestion()
+
+
+def _rutas_gestion():
+    """v4: margen por entidad, notas de crédito y planes de proveedores, stock y rotación, cierre mensual del costo (gestion.py)."""
+    try:
+        from . import gestion as GE
+        return GE.rutas()
+    except Exception:
+        traceback.print_exc()
+        return []

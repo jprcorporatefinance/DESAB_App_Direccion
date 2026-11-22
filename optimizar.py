@@ -180,13 +180,14 @@ def piso_precio(sup: dict, o: dict) -> pd.DataFrame:
     var = -sum(float(np.sum(v)) for v in o["variable_ent"].values()) / ven
     fijo = -sum(float(np.sum(v)) for v in o["fijo_ent"].values()) / ven - E["Amortizaciones"] / ven
     bon = (E["Bonificaciones y recuperos"] + E["Otros ingresos operativos"]) / ven
-    stock = fin["wacc"] * float(np.mean(o["balance"]["Bienes de cambio"])) / ven
+    kt = fin.get("wacc_cc", fin["wacc"])                      # tasa del tiempo: WACC de las fuentes con costo (09/11/2026)
+    stock = kt * float(np.mean(o["balance"]["Bienes de cambio"])) / ven
     mora = {"A": 0.001, "B": 0.013, "C": 0.033, "D": 0.092}
     filas = []
     for d in (0, 30, 60, 90, 120, 180, 240):
         f = {"plazo_dias": d}
         for g, pm in mora.items():
-            m = var + fijo - bon + stock + fin["wacc"] * d / 365 + (pm * 0.23 if d > 0 else 0.0)
+            m = var + fijo - bon + stock + kt * d / 365 + (pm * 0.23 if d > 0 else 0.0)
             f[f"grado_{g}"] = m
         filas.append(f)
     P = pd.DataFrame(filas)

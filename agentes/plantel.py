@@ -17,7 +17,7 @@ ESFUERZO = {1: "high", 2: "high", 3: "medium", 4: "medium", 5: "low", 6: "low"}
 
 # herramientas de lectura comunes y las de cada procedimiento (un agente recibe las de los procedimientos donde participa;
 # después se filtran por el perfil de acceso del puesto)
-LECTURA = ["causas_resumen", "escala_autorizaciones", "listar_propuestas"]
+LECTURA = ["causas_resumen", "plan_valor_unidad", "escala_autorizaciones", "listar_propuestas"]
 HERR_PROC = {"P02": ["cartera_vencida", "ficha_cliente"], "P07": ["posicion_caja"],
              "P01": ["resumen_comercial", "politica_plazo", "calcular_recargo", "ficha_cliente", "cartera_vencida"],
              "P05": ["posicion_granos", "informe_granos", "politica_plazo"]}

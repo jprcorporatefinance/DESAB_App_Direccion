@@ -264,3 +264,14 @@ quedaban cortas. `_pesos_mes` manda lo que excede al último día hábil del mes
 Puente del saldo (tarjeta en Proyección): saldo inicial + cobros − proveedores − estructura − deuda = saldo final; el margen es
 subtotal. Contra los mismos meses del año anterior (caja_hist_fam): margen 7,99 → 3,62 M; el año anterior el resultado sin
 inversiones fue −1,51 M y se cubrió con 4,09 M de rescates de inversiones.
+
+## 22/11/2026 · Caja multiescala (`caja_multiescala.py`) y primer contraste de la caja por causa
+
+**Contraste de `causal_20261108_a_jun27_v3` (foto 07/11) contra el mayor del 07/11 al 21/11** (M USD, al BNA del día):
+saldo real 1,88 contra 0,77 proyectado (+1,10).
+- Cheques de terceros acreditados 1,51 contra 0,24 (+1,27): **la cuota de depósito del 14 % (12 meses) no rigió en noviembre**; H nueva (H21): la cuota de depósito sube cuando la caja de bancos está baja (se deposita en vez de endosar). Medir la cuota por mes contra el saldo de bancos.
+- Cheques propios debitados −0,04 contra −0,37 (+0,33): otra vez el error de método 8 (cheques «emitidos» que no se debitan en la fecha del subdiario).
+- Cobros por transferencia +0,40; granos −0,40 (se proyectó un cobro de corredores que no llegó); proveedores −0,39.
+**Errores de método aprendidos:**
+12. El cash flow directo (`directo_real3`) cuenta el asiento de apertura del 01/07 como movimiento de caja (+2,2 M en otros y proveedores el 01/07/2026). Toda serie de caja que cruce el 1/7 excluye `APERTURA EJERCICIO%`.
+13. `pbi_deuda_financiera` es una foto mensual que se carga tarde (corte 30/09 al 22/11): los préstamos tomados después están sólo en el mayor (Supervielle 2,155, Provincia 0,104). El cronograma se arma con la tabla y se completa con las altas del mayor posteriores al corte.

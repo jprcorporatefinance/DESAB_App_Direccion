@@ -27,6 +27,14 @@ Correcciones de datos (v2, noviembre 2026), cada una marcada en el libro para po
                        en la unidad base: la cantidad se multiplica por la relación del envase.
   grupos comerciales   (v3) el «producto» del ERP a veces agrupa productos distintos (fungicidas de una marca, todas las mezclas de
                        la planta): cada producto con precio de compra propio lleva su kardex (ver _separar_grupos).
+
+v4 (noviembre 2026, propuesta de automatización del costo):
+  ajuste de precio     una nota de crédito o débito sin unidades (o con unidades pero precio < 50 % del de compra) se reparte
+                       entre lo que sigue en stock de las compras de los VENTANA_NC días anteriores (baja el promedio) y lo
+                       ya vendido (va al costo del mes en que se registra). Antes iba entera al stock aunque ya se hubiera vendido.
+  NC sin artículo      las notas de proveedores cargadas sin artículo se clasifican (precio, plan, canje, no inventariable) y se
+                       imputan al artículo: código en la descripción, factura referida o reparto por las compras al proveedor.
+                       Los planes de proveedores pueden estimar la bonificación al comprar (ver gestion.py).
 """
 from __future__ import annotations
 
@@ -46,6 +54,8 @@ REL_MIN = 4                               # relación mínima del envase para co
 MP_DE_PRODUCTO = {11: 1, 17: 2, 15: 3, 509: 4, 768: 8, 14: 15}   # producto granel → materia prima de la planta (silo)
 CAMBIO_RX = r"CAMBIO|PASE|TRASPAS|RECLASIF"
 TOL_GRUPO = 0.20                          # v3: desvío de precio de compra que separa a un producto de su grupo comercial
+TOL_NC_PRECIO = 0.50                      # v4: NC con cantidad y precio < 50 % del de compra = ajuste de precio, no devolución
+VENTANA_NC = 180                          # v4: días de compras a los que se refiere un ajuste de precio (salvo que el evento traiga otra)
 # Packs que se compran armados y se venden por componente sin registrar el desarme. Al cierre de cada ejercicio el stock del
 # pack se desarma: sale el pack a su promedio y entran los componentes con ese costo, repartido por el precio de compra de
 # cada componente en el ejercicio. Composición verificada con los faltantes: Dual Gold x 6,5 L vendió 234.061 L sin compra
@@ -235,6 +245,15 @@ def eventos() -> pd.DataFrame:
     C["corr_tc"] = np.where(fuera, nuevo - C.usd, 0.0)
     C.loc[fuera, "usd"] = nuevo[fuera]
     C["corr_unidad"] = _corregir_unidades(C, a_rel)
+    # v4: nota de crédito con cantidad pero con un precio unitario menor a la mitad del de compra: es un ajuste de precio
+    # (bonificación cargada con las unidades a las que se aplica), no una devolución; no saca unidades del stock
+    C["cant"] = C.cant.astype(float)
+    fc = C[C.tipo.isin(["FC", "FCE", "LI"]) & (C.cant > 0) & (C.usd > 0)]
+    pm = fc.groupby("art").usd.sum() / fc.groupby("art").cant.sum()
+    ncq = C.tipo.isin(["NC", "LC"]) & (C.cant < 0)
+    r_ = (C.usd.abs() / C.cant.abs().where(C.cant.abs() > 0)) / C.art.map(pm)
+    C["nc_precio"] = ncq & (r_ > 0) & (r_ < TOL_NC_PRECIO)
+    C.loc[C.nc_precio, "cant"] = 0.0
     C["cond"] = np.where(C.cyo.fillna(0).astype(int) == 1, "T", "P")
     C["clase"] = "compra"
     C["valor"] = C.usd.astype(float)
@@ -251,7 +270,7 @@ def eventos() -> pd.DataFrame:
     A["valor"] = 0.0
     cols = ["clase", "fecha", "art", "cond", "cant", "valor", "idtr", "ren", "tipo", "suc"]
     ev = [C.assign(contraparte=C.proveedor)[cols + ["contraparte", "idprov", "letra", "pv", "nro", "corr_tc", "corr_unidad"]],
-          V.assign(contraparte=None)[cols + ["costo_erp", "idcli", "letra", "nro", "corr_unidad"]],
+          V.assign(contraparte=None)[cols + ["costo_erp", "idcli", "letra", "nro", "corr_unidad"] + [c for c in ("idvend", "idzona", "idcv") if c in V]],
           A[cols + ["grupo", "obs"]]]
     # producción de la planta: el terminado entra (su valor sale del consumo) y las materias primas salen
     P = pd.read_pickle(RAW / "produccion.pkl"); I = pd.read_pickle(RAW / "produccion_items.pkl")
@@ -282,7 +301,18 @@ def eventos() -> pd.DataFrame:
     S = S.assign(clase="inicial", fecha=pd.Timestamp(INICIO), cond="P", cant=S.fis_p, valor=S.fis_p * S.costo, idtr=0, ren=0, tipo="INI",
                  suc=0, contraparte="Stock al 30/6/2012 (cierre del sistema)")
     ev.append(S[cols + ["contraparte"]])
+    # v4: notas de crédito y débito de proveedores sin artículo (diferencias de precio, planes y rebates, canje): se imputan
+    # al artículo (código en la descripción, factura referida o reparto por las compras al proveedor) como ajustes de precio
+    try:
+        from . import gestion as GE
+        NCx = GE.eventos_nc(C, K)
+        if len(NCx):
+            ev.append(NCx)
+    except Exception:
+        import traceback
+        traceback.print_exc()
     E = pd.concat(ev, ignore_index=True)
+    E["ventana"] = pd.to_numeric(E["ventana"], errors="coerce").fillna(VENTANA_NC) if "ventana" in E else float(VENTANA_NC)
     E["clave"] = E["clave"].where(E["clave"].notna(), E.art.map(K)) if "clave" in E else E.art.map(K)
     E["clave"] = E["clave"].fillna(E.art.astype(str))
     E["fecha"] = pd.to_datetime(E.fecha)
@@ -325,11 +355,17 @@ def correr(E: pd.DataFrame) -> pd.DataFrame:
     ejv = (E.fecha.dt.year + (E.fecha.dt.month >= 7)).values
     reg_q = np.zeros(n); reg_v = np.zeros(n)
     erp = E.costo_erp.fillna(0).astype(float).values if "costo_erp" in E else np.zeros(n)
+    # v4: un ajuste de precio sin unidades (nota de crédito o débito, bonificación de un plan) se reparte entre lo que sigue en
+    # stock y lo ya vendido de las compras a las que se refiere (las de los «ventana» días anteriores)
+    dia = E.fecha.values.astype("datetime64[D]").astype(np.int64)
+    vent = E.ventana.fillna(VENTANA_NC).astype(float).values if "ventana" in E else np.full(n, float(VENTANA_NC))
+    al_st = np.zeros(n); al_co = np.zeros(n)
+    hist_d: list = []; hist_q: list = []
     Q = V = 0.0; ult = np.nan; clave = None; ej_act = None; neg_prev = False
     for i in range(n):
         k = (art[i], cond[i])
         if k != clave:
-            clave = k; Q = V = 0.0; ult = np.nan; ej_act = ejv[i]; neg_prev = False
+            clave = k; Q = V = 0.0; ult = np.nan; ej_act = ejv[i]; neg_prev = False; hist_d = []; hist_q = []
         if ejv[i] != ej_act:
             # cierre de ejercicio: un faltante que sigue negativo dos cierres seguidos no es un desfase de facturas sino
             # ventas sin compra registrada en este producto; se regulariza a cero (sin efecto en el costo) y se informa
@@ -366,15 +402,29 @@ def correr(E: pd.DataFrame) -> pd.DataFrame:
                     V += val[i]; linea[i] = "Compra"
                 Q += qi
                 ult = p if Q <= 1e-9 else V / Q
+                if clase[i] == "compra":
+                    hist_d.append(dia[i]); hist_q.append(qi)
             elif qi < -1e-9:
                 a = avg if avg == avg else val[i] / qi
                 ajuste[i] = val[i] - qi * a          # lo que no explica el promedio
                 V += qi * a; Q += qi; linea[i] = "Diferencia en devoluciones a proveedor"
             else:
                 if Q > 1e-9:
-                    V += val[i]; linea[i] = "Ajuste de precio de compra (al stock)"
+                    # unidades compradas en la ventana del ajuste; lo que de ellas sigue en stock recibe su parte, el resto va al costo
+                    desde = dia[i] - vent[i]; comp = 0.0
+                    for j in range(len(hist_d) - 1, -1, -1):
+                        if hist_d[j] < desde:
+                            break
+                        comp += hist_q[j]
+                    share = 1.0 if comp <= 1e-9 else min(1.0, Q / comp)
+                    st = share * val[i]
+                    if V + st < 0.1 * V:                  # el stock no puede quedar casi sin valor por un ajuste: el exceso va al costo
+                        st = -0.9 * V
+                    al_st[i] = st; al_co[i] = val[i] - st
+                    V += st; ajuste[i] = al_co[i]
+                    linea[i] = "Ajuste de precio de compra (al costo)" if abs(al_co[i]) > 1e-6 else "Ajuste de precio de compra (al stock)"
                 else:
-                    ajuste[i] = val[i]; linea[i] = "Ajuste de precio de compra (al costo)"
+                    ajuste[i] = val[i]; al_co[i] = val[i]; linea[i] = "Ajuste de precio de compra (al costo)"
         else:                                         # venta o ajuste: q > 0 sale, q < 0 entra
             salida = qi if c in ("venta", "consumo") else -qi
             a = avg
@@ -395,6 +445,7 @@ def correr(E: pd.DataFrame) -> pd.DataFrame:
     L = E.copy()
     L["costo"] = costo; L["ajuste"] = ajuste; L["stock"] = q_desp; L["valor_stock"] = v_desp; L["promedio"] = prom
     L["linea"] = linea; L["sin_base"] = sin_base; L["regulariza_q"] = reg_q; L["regulariza_v"] = reg_v
+    L["al_stock"] = al_st; L["al_costo"] = al_co
     L["ej"] = L.fecha.dt.year + (L.fecha.dt.month >= 7)
     return L
 

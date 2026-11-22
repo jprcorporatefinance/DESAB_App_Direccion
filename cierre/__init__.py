@@ -413,4 +413,59 @@ def rutas():
             Route("/api/cierre/ajustes/resolver", h_resolver, methods=["POST"]),
             Route("/api/cierre/extraer", h_extraer, methods=["POST"]),
             Route("/api/cierre/mapeo", h_mapeo, methods=["GET", "POST"]),
-            Route("/api/cierre/papeles", h_papeles, methods=["GET", "POST"])]
+            Route("/api/cierre/papeles", h_papeles, methods=["GET", "POST"])] + _rutas_mensual()
+
+
+def _rutas_mensual():
+    """Estados por período con drill-down, comparación del costo kardex/contable y cierre mensual automático (nov. 2026)."""
+    from starlette.concurrency import run_in_threadpool
+    from starlette.responses import Response
+    from starlette.routing import Route
+    from . import mensual as CMN
+    from . import periodos as PE
+
+    def q(r, k, d=None):
+        v = r.query_params.get(k)
+        return v if v not in (None, "", "null", "undefined") else d
+
+    def get(fn):
+        async def h(r):
+            try:
+                return N.ok(await run_in_threadpool(fn, r))
+            except Exception as e:
+                return N.err(e, 400 if isinstance(e, ValueError) else 500)
+        return h
+
+    def post(fn):
+        async def h(r):
+            if not N.edita(r):
+                return N.err(PermissionError("Sólo quien edita el cierre puede hacer esto."), 403)
+            try:
+                b = N.json_body((await r.body()).decode() or "{}")
+                return N.ok(await run_in_threadpool(fn, b, N.usuario(r)))
+            except Exception as e:
+                return N.err(e, 400 if isinstance(e, (ValueError, RuntimeError)) else 500)
+        return h
+
+    async def h_xls(r):
+        try:
+            mes = q(r, "mes") or CMN.ultimo_mes()
+            data = await run_in_threadpool(lambda: CMN.excel(mes))
+            return Response(data, media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                            headers={"Content-Disposition": f'attachment; filename="DESAB_asientos_cierre_{mes}.xlsx"'})
+        except Exception as e:
+            return N.err(e)
+
+    return [
+        Route("/api/cierre/periodos", get(lambda r: PE.consultar(q(r, "estado", "er"), q(r, "per", "mes"), q(r, "desde"), q(r, "hasta"),
+                                                                  q(r, "moneda", "usd"), q(r, "base", "contable")))),
+        Route("/api/cierre/periodos/asientos", get(lambda r: PE.asientos_cuenta(q(r, "cta"), q(r, "desde"), q(r, "hasta")))),
+        Route("/api/cierre/periodos/kardex", get(lambda r: PE.kardex_composicion(q(r, "clave"), q(r, "desde"), q(r, "hasta")))),
+        Route("/api/cierre/costo_historia", get(lambda r: PE.costo_historia())),
+        Route("/api/cierre/mensual", get(lambda r: CMN.corrida(q(r, "mes")))),
+        Route("/api/cierre/mensual/estado", get(lambda r: CMN.estado())),
+        Route("/api/cierre/mensual/procesar", post(lambda b, u: CMN.procesar(b.get("mes"), u, bool(b.get("leer_erp", True)))), methods=["POST"]),
+        Route("/api/cierre/mensual/asiento", post(lambda b, u: CMN.resolver_asiento(int(b["id"]), b["estado"], b.get("nota", ""), u)), methods=["POST"]),
+        Route("/api/cierre/mensual/cerrar", post(lambda b, u: CMN.cerrar_mes(b["mes"], u, b.get("notas", ""))), methods=["POST"]),
+        Route("/api/cierre/mensual/excel", h_xls),
+    ]

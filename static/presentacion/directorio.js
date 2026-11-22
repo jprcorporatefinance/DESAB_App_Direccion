@@ -200,7 +200,7 @@
   // ---------------------------------------------------------------- 1. las variables
   L(1, "arbol", "El árbol de valor", r => {
     const u = D.u;
-    r.append(el(`<div>${lam("1 · Las variables", "Una sola pregunta: ¿el negocio rinde más de lo que cuesta su capital?", `El ${tip("EVA", "Valor económico agregado: la ganancia operativa después de pagar a todo el capital que usa el negocio, también al del dueño.", "EVA = NOPAT − WACC × capital invertido (+ subsidio de proveedores)")} responde esa pregunta en un número. Todo lo demás son las ramas que lo explican. Tocá un nodo para ir a su lámina.`)}</div>`));
+    r.append(el(`<div>${lam("1 · Las variables", "Una sola pregunta: ¿el negocio rinde más de lo que cuesta su capital?", `El ${tip("EVA", "Valor económico agregado: la ganancia operativa después de pagar a todo el capital que usa el negocio, también al del dueño.", "EVA = NOPAT − WACC de todas las fuentes × capital invertido bruto")} responde esa pregunta en un número. Todo lo demás son las ramas que lo explican. Tocá un nodo para ir a su lámina.`)}</div>`));
     const g = el(`<div class="tj"><div class="graf alto"></div></div>`); r.append(g);
     const c = C(), n = (name, val, ir, color, children) => ({ name, value: val, ir, children, itemStyle: { color, borderColor: color }, label: { backgroundColor: c.sur, borderColor: color, borderWidth: 1.5, borderRadius: 8, padding: [6, 9], formatter: `{a|${name}}\n{b|${val}}`, rich: { a: { fontSize: 12, color: c.t2 }, b: { fontSize: 14, fontWeight: 800, color: c.text, lineHeight: 20 } } } });
     const data = n("EVA " + EJ(u.ej), M(u.eva, 2), "eva", c.s8, [
@@ -212,7 +212,7 @@
       n("Cargo por el capital", M(-u.cargo, 2), "wacc", c.s7, [
         n("WACC", P(u.wacc), "wacc", c.s6, [n("Proveedores", P(u.w_prov, 0) + " del capital", "wacc", c.s6), n("Bancos", P(u.w_banco, 0), "wacc", c.s6), n("Patrimonio", P(u.w_eq, 0), "wacc", c.s6)]),
         n("Capital invertido", M(u.K), "capital", c.s7, [n("Días de cobro", nf(u.dias.cobro, 0) + " días", "capital", c.s7), n("Días de stock", nf(u.dias.stock, 0) + " días", "capital", c.s7)])]),
-      n("Subsidio de proveedores", "+" + M(u.subsidio, 2), "wacc", c.s4)]);
+      n("WACC con costo", P(u.wacc_cc), "wacc", c.s4)]);
     graf(g.firstChild, { tooltip: { trigger: "item", formatter: q => `<b>${esc(q.name)}</b>: ${esc(q.value)}<br><span style="color:${c.acc}">Tocá para ir a la lámina</span>` }, legend: false,
       series: [{ type: "tree", data: [data], orient: "LR", left: "9%", right: "16%", top: "4%", bottom: "4%", symbolSize: 10, initialTreeDepth: 3, expandAndCollapse: true,
         lineStyle: { color: c.line, width: 1.6, curveness: .5 }, label: { position: "left", verticalAlign: "middle", align: "right" }, leaves: { label: { position: "right", align: "left" } }, animationDurationUpdate: 600 }] })
@@ -299,7 +299,7 @@
       const pasos = [...Object.entries(rm).map(([n, v]) => ({ n, v })), { n: "Resultado repetible", v: rep, total: true },
         ...Object.entries(nm).filter(([, v]) => Math.abs(v) > 0.005).map(([n, v]) => ({ n: n + " (macro)", v, macro: true })),
         { n: "Resultado operativo", v: pre, total: true }, { n: "Impuesto " + nf(t * 100, 0) + " %", v: -pre * t }, { n: "NOPAT", v: f.nopat, total: true },
-        { n: "Cargo por el capital", v: -f.cargo, nota: `WACC ${P(f.wacc)} × capital ${M(f.K)}` }, { n: "Subsidio de proveedores", v: f.subsidio, nota: "Lo que se ahorra por financiarse con proveedores más barato que el mercado" },
+        { n: "Cargo por el capital", v: -f.cargo, nota: `WACC ${P(f.wacc)} × capital ${M(f.K)}` }, 
         { n: "EVA", v: f.eva, total: true }];
       cu.append(el(`<h3 style="margin:16px 0 2px">De lo repetible al EVA · millones de USD</h3><p class="mut" style="margin:0 0 6px">Verde suma y rojo resta en lo repetible; ámbar rayado es lo que puso la macro; azul, los subtotales. Pasá el mouse por una barra para ver el detalle.</p>`));
       const g = el(`<div style="height:${pasos.length * 40 + 50}px"></div>`); cu.append(g);
@@ -395,7 +395,7 @@
     { n: "Estructura central asignada", v: x.central / 1e6, nota: "Las áreas centrales repartidas por su criterio" }, { n: "EBIT", v: x.ebit / 1e6, total: true },
     { n: "Financiación de proveedores", v: x.intereses / 1e6, nota: "Interés implícito en el plazo de los proveedores, reclasificado fuera del costo" },
     { n: "Impuesto 35 %", v: (x.nopat - x.ebit - x.intereses) / 1e6 }, { n: "NOPAT", v: x.nopat / 1e6, total: true },
-    { n: "Cargo por el capital", v: -x.cargo / 1e6, nota: `WACC × capital ${Mu(x.capital, 2)}` }, { n: "Subsidio de proveedores", v: x.subsidio / 1e6 }, { n: "EVA", v: x.eva / 1e6, total: true }];
+    { n: "Cargo por el capital", v: -x.cargo / 1e6, nota: `WACC × capital ${Mu(x.capital, 2)}` }, { n: "EVA", v: x.eva / 1e6, total: true }];
   function barrasROIC(div, xs, W, alClic, grafX = grafD) {
     const c = C(), it = xs.slice().sort((a, b) => (a.roic ?? -9) - (b.roic ?? -9));
     const ch = grafX(div, { legend: false, grid: { left: 10, right: 70, top: 26, bottom: 10, containLabel: true },
@@ -503,30 +503,32 @@
 
   L(1, "wacc", "WACC", r => {
     const u = D.u, t = 0.35;
-    const esc_ = u.ku - u.wacc, sub = u.subsidio / u.K;
-    r.append(el(`<div>${lam("1 · Las variables · WACC", "El costo del capital: quién financia y cuánto cobra", `Los proveedores ponen ${P(u.w_prov, 0)} del capital y cobran ${P(u.i_prov)} (implícito en la lista de precios por plazo); los bancos ${P(u.w_banco, 0)} al ${P(u.kd)}; el dueño ${P(u.w_eq, 0)}. El negocio sin deuda cuesta ${P(u.ku)}; la deuda baja el costo por el ahorro de impuestos y los proveedores, además, cobran menos que el mercado.`)}</div>`));
-    const w = el(`<div class="g2"><div class="tj">${concepto(`<p>Se parte del ${tip("ku", "Costo del capital si la empresa no debiera nada: sólo el riesgo del negocio en dólares.", "Rf + β·(1 − R²)·ERP + EMBI·λ + primas de tamaño e iliquidez")}, el riesgo del negocio. La deuda lo baja porque sus intereses se descuentan del impuesto: así se llega al <b>WACC de mercado</b>. El ${tip("subsidio de proveedores", "Diferencia entre lo que cobraría un banco y lo que cobra el proveedor por el mismo plazo: es una ventaja de DESAB, que suma al EVA.", "(kd − tasa del proveedor) × (1 − t) × deuda con proveedores")} lo baja otra vez hasta el <b>costo neto</b>, lo que DESAB paga de verdad.</p>
-      <p>El dueño, con la deuda bancaria que tiene, debería exigir un ${tip("Ke", "Costo del capital propio: lo que debería exigir el dueño con la deuda financiera de la empresa.", "ku + (ku − kd) × deuda bancaria ÷ patrimonio")} de <b>${P(u.ke)}</b>; el ROE fue ${P(u.roe)}.</p>`,
-      `WACC = ku − t × kd × D ÷ K &nbsp;·&nbsp; costo neto = WACC − subsidio ÷ K<br>ku = Rf + β·(1 − R²)·ERP + EMBI·λ + primas &nbsp;·&nbsp; Ke = ku + (ku − kd) × D bancos ÷ patrimonio`,
-      `${EJ(u.ej)}: ku ${P(u.ku)} − ahorro de impuestos ${nf(esc_ * 100, 1)} pp = WACC de mercado <b>${P(u.wacc)}</b>; − subsidio ${nf(sub * 100, 1)} pp = costo neto <b>${P(u.costo_neto)}</b>. Ke = ${P(u.ku)} + (${P(u.ku)} − ${P(u.kd)}) × ${nf(u.de, 2)} = <b>${P(u.ke)}</b>.`)}
+    const ap = u.aporte_wacc || {};
+    r.append(el(`<div>${lam("1 · Las variables · WACC", "El costo del capital: quién financia y cuánto cobra", `Los proveedores ponen ${P(u.w_prov, 0)} de los fondos: ${P(u.w_prov_con, 0)} cobra ${P(u.i_prov)} dentro del precio y ${P(u.w_prov_sin, 0)} no cobra nada. Los bancos ponen ${P(u.w_banco, 0)} al ${P(u.kd)} y el dueño ${P(u.w_eq, 0)}, que pide ${P(u.ke)}. Cada fuente entra a su costo real (09/11/2026).`)}</div>`));
+    const w = el(`<div class="g2"><div class="tj">${concepto(`<p>Cada fuente entra con su peso y su costo después de impuestos: el ${tip("Ke", "Costo del capital propio en USD: lo que debería exigir el dueño.", "Rf + βL·(1 − R²)·ERP + EMBI, riesgo país una sola vez y sin primas de tamaño ni iliquidez")} del dueño, el kd de los bancos, la tasa implícita de los proveedores que cobran el plazo y cero para los que no cobran. El promedio es el <b>WACC de todas las fuentes</b>; sin los proveedores gratuitos, el <b>WACC de las fuentes con costo</b>, la vara para poner precio al plazo.</p>
+      <p>El dueño, con la deuda bancaria que tiene, debería exigir un Ke de <b>${P(u.ke)}</b>; el ROE fue ${P(u.roe)}.</p>`,
+      `WACC = Σ peso × costo: patrimonio × Ke + bancos × kd × (1 − t) + proveedores con interés × tasa × (1 − t) + proveedores sin costo × 0<br>Ke = Rf + βL·(1 − R²)·ERP + EMBI &nbsp;·&nbsp; βL = βu·(1 + (1 − t)·bancos ÷ patrimonio) &nbsp;·&nbsp; kd = Rf + 2,8 pp`,
+      `${EJ(u.ej)}: ${P(u.w_eq, 1)} × ${P(u.ke)} + ${P(u.w_banco, 1)} × ${P(u.kd * (1 - t))} + ${P(u.w_prov_con, 1)} × ${P(u.i_prov * (1 - t))} + ${P(u.w_prov_sin, 1)} × 0 = WACC <b>${P(u.wacc)}</b>; con sólo las fuentes con costo, <b>${P(u.wacc_cc)}</b>. Ke = ${P(u.rf)} + ${nf(u.beta || 0, 2)} × 0,7 × ${P(u.erp)} + ${P(u.embi)} = <b>${P(u.ke)}</b>.`)}
       <div class="acc">${irApp("valuacion-apv", "Valuación APV")}${irApp("rentabilidad", "Rentabilidad")}</div></div>
-      <div class="tj"><h3>Cómo se arma el WACC · ${EJ(u.ej)}</h3><div class="t2">Puntos porcentuales sobre el capital invertido.</div><div class="graf"></div></div></div>`);
+      <div class="tj"><h3>Cómo se arma el WACC · ${EJ(u.ej)}</h3><div class="t2">Aporte de cada fuente al WACC, en puntos porcentuales.</div><div class="graf"></div></div></div>`);
     r.append(w);
-    cascada(w.querySelector(".graf"), [{ n: "ku: riesgo del negocio", v: u.ku * 100, total: true, nota: `Rf ${P(u.rf)} + mercado + riesgo país + tamaño e iliquidez` },
-      { n: "Ahorro de impuestos de la deuda", v: -esc_ * 100, nota: `${nf(t * 100, 0)} % × kd ${P(u.kd)} × deuda con costo ${P(u.w_prov + u.w_banco)} del capital` }, { n: "WACC de mercado", v: u.wacc * 100, total: true },
-      { n: "Subsidio de proveedores", v: -sub * 100, nota: `Proveedores al ${P(u.i_prov)} en lugar de ${P(u.kd)}` }, { n: "Costo neto", v: u.costo_neto * 100, total: true }], { unidad: x => nf(x, 2) + " pp" });
+    cascada(w.querySelector(".graf"), [{ n: "Patrimonio neto", v: (ap["Patrimonio neto"] || 0) * 100, nota: `${P(u.w_eq, 1)} de los fondos × Ke ${P(u.ke)}` },
+      { n: "Bancos", v: (ap["Bancos"] || 0) * 100, nota: `${P(u.w_banco, 1)} × kd ${P(u.kd)} × (1 − t)` },
+      { n: "Proveedores con interés", v: (ap["Proveedores con interés"] || 0) * 100, nota: `${P(u.w_prov_con, 1)} × ${P(u.i_prov)} × (1 − t)` },
+      { n: "Proveedores sin costo", v: 0, nota: `${P(u.w_prov_sin, 1)} × 0 %` }, { n: "WACC", v: u.wacc * 100, total: true },
+      { n: "Sin los proveedores gratis", v: ((u.wacc_cc || u.wacc) - u.wacc) * 100, nota: "No se le pueden ofrecer al cliente" }, { n: "WACC con costo", v: (u.wacc_cc || u.wacc) * 100, total: true }], { unidad: x => nf(x, 2) + " pp" });
     const H = D.H, c = C();
-    const w2 = el(`<div class="tj" style="margin-top:18px"><h3>WACC, costo del negocio sin deuda (ku), del dueño (Ke) y de la deuda (kd) por ejercicio</h3><div class="graf bajo"></div></div>`); r.append(w2);
+    const w2 = el(`<div class="tj" style="margin-top:18px"><h3>WACC de todas las fuentes, con costo, del dueño (Ke) y de la deuda (kd) por ejercicio</h3><div class="graf bajo"></div></div>`); r.append(w2);
     graf(w2.querySelector(".graf"), { tooltip: { valueFormatter: x => P(x) }, xAxis: { type: "category", data: ejsH() }, yAxis: { type: "value", axisLabel: { formatter: v => nf(v * 100, 0) + " %" } },
-      series: [["WACC", "wacc", c.s8], ["ku (sin deuda)", "ku", c.s7], ["Ke (dueño)", "ke", c.s3], ["kd bancos", "kd", c.s5], ["Tasa de proveedores", "i_prov", c.s4], ["Riesgo país", "embi", c.mut]].map(([n, k, col]) => ({ name: n, type: "line", data: H.map(f => f[k]), lineStyle: { color: col, width: k === "wacc" ? 3 : 1.8 }, itemStyle: { color: col }, symbolSize: 5 })) });
+      series: [["WACC", "wacc", c.s8], ["WACC con costo", "wacc_cc", c.s7], ["Ke (dueño)", "ke", c.s3], ["kd bancos", "kd", c.s5], ["Tasa de proveedores", "i_prov", c.s4], ["Riesgo país", "embi", c.mut]].map(([n, k, col]) => ({ name: n, type: "line", data: H.map(f => f[k]), lineStyle: { color: col, width: k === "wacc" ? 3 : 1.8 }, itemStyle: { color: col }, symbolSize: 5 })) });
   });
 
   L(1, "eva", "EVA", r => {
     const u = D.u, H = D.H;
     r.append(el(`<div>${lam("1 · Las variables · EVA", "El EVA: el resultado después de pagarle a todo el capital", `En ${H.length} ejercicios el EVA fue positivo ${H.filter(f => f.eva > 0).length} vez/veces. La línea punteada es el plan; la gris, seguir igual.`)}</div>`));
     const w = el(`<div class="g2"><div class="tj">${concepto(`<p>Un resultado contable positivo no alcanza: si no cubre el costo del capital, el dueño estaría mejor con su plata en otro lado. El ${tip("margen EVA", "EVA sobre venta: cuántos centavos de valor deja cada dólar vendido.", "EVA ÷ venta")} lo pone en la escala de la venta.</p>`,
-      `EVA = NOPAT − WACC × capital + subsidio<br>= (ROIC − WACC) × capital + subsidio`,
-      `${EJ(u.ej)}: ${M(u.nopat, 2)} − ${P(u.wacc)} × ${M(u.K)} + ${M(u.subsidio, 2)} = <b class="neg">${M(u.eva, 2)}</b>. Margen neto contable ${P(u.resultado_neto / u.ventas)} contra margen EVA ${P(u.eva_margen)}.`)}
+      `EVA = NOPAT − WACC × capital bruto<br>= (ROIC − WACC) × capital bruto`,
+      `${EJ(u.ej)}: ${M(u.nopat, 2)} − ${P(u.wacc)} × ${M(u.K)} = <b class="neg">${M(u.eva, 2)}</b>. Margen neto contable ${P(u.resultado_neto / u.ventas)} contra margen EVA ${P(u.eva_margen)}.`)}
       <div class="acc">${irApp("rentabilidad", "Rentabilidad")}${irApp("causas", "Causas y soluciones")}</div></div>
       <div class="tj"><h3>EVA por ejercicio y proyección</h3><div class="t2">Millones de USD. Tocá un ejercicio para ver de la venta al EVA.</div><div class="graf"></div></div></div>`);
     r.append(w);
@@ -534,22 +536,22 @@
     const evaP = y => y.NOP - u.wacc * y.K + (y.SUB || 0);
     graf(w.querySelector(".graf"), {
       tooltip: { formatter: qs => { const i = qs[0].dataIndex, f = H[i]; if (!f) { const y = D.plan[i - nH], g = D.igual[i - nH]; return `<b>${xs[i]}</b> (proyección)${fila("Plan", c.s1, M(evaP(y), 2))}${fila("Si nada cambia", c.mut, M(evaP(g), 2))}${fila("ROIC del plan", c.t2, P(y.roic))}`; }
-        return `<b>${xs[i]}</b>${fila("NOPAT", c.s3, M(f.nopat, 2))}${fila("Cargo por el capital", c.s8, M(-f.cargo, 2))}${fila("Subsidio de proveedores", c.s4, M(f.subsidio, 2))}${fila("EVA", c.text, M(f.eva, 2))}${fila("ROIC − WACC", c.t2, pp(f.roic - f.wacc))}${fila("Capital", c.t2, M(f.K))}`; } },
+        return `<b>${xs[i]}</b>${fila("NOPAT", c.s3, M(f.nopat, 2))}${fila("Cargo por el capital", c.s8, M(-f.cargo, 2))}${fila("EVA", c.text, M(f.eva, 2))}${fila("ROIC − WACC", c.t2, pp(f.roic - f.wacc))}${fila("Capital", c.t2, M(f.K))}`; } },
       xAxis: { type: "category", data: xs }, yAxis: { type: "value", name: "M USD" },
       series: [{ name: "EVA", type: "bar", data: [...H.map(f => ({ value: f.eva, itemStyle: { color: f.eva >= 0 ? c.pos : c.neg, borderRadius: 4 } })), ...D.plan.map(() => null)] },
         { name: "Plan", type: "line", data: [...H.map((f, i) => i === nH - 1 ? f.eva : null), ...D.plan.map(evaP)], lineStyle: { type: "dashed", width: 2.5, color: c.s1 }, itemStyle: { color: c.s1 } },
         { name: "Si nada cambia", type: "line", data: [...H.map((f, i) => i === nH - 1 ? f.eva : null), ...D.igual.map(evaP)], lineStyle: { type: "dotted", width: 2, color: c.mut }, itemStyle: { color: c.mut } }] })
       .on("click", q => { const f = H[q.dataIndex]; if (f) abrirDrill(composicionEJ(f)); });
     // dos medidas del EVA: la de la memoria razonada (crédito de proveedores sin costo, fuera del capital) y la de la plataforma
-    const fin = (u.rep_musd || {})["Financiación de proveedores"] || 0, WM = 0.1829, km = u.K - u.Dprov, nm = u.nopat - fin * 0.65, em = nm - WM * km;
-    const w3 = el(`<div class="g2" style="margin-top:18px"><div class="tj">${concepto(`<p><b>Dos medidas, la misma conclusión.</b> La memoria razonada trata el crédito de los proveedores como gratis: lo resta del capital y deja su interés implícito dentro del costo de la mercadería. La plataforma lo trata como deuda a tasa de mercado y le suma al EVA el ahorro que dan los proveedores con su tasa baja. La segunda es más exigente porque no supone que ese crédito es gratis.</p>`,
-      `Memoria: EVA = NOPAT sin el interés implícito − WACC × (capital − crédito de proveedores)<br>Plataforma: EVA = NOPAT − WACC × capital + subsidio de proveedores`,
-      `${EJ(u.ej)}: memoria ${M(nm, 2)} − ${P(WM, 2)} × ${M(km, 2)} = <b>${M(em, 2)}</b>; plataforma ${M(u.nopat, 2)} − ${P(u.wacc, 1)} × ${M(u.K)} + ${M(u.subsidio, 2)} = <b>${M(u.eva, 2)}</b>.`)}</div>
+    const fin = (u.rep_musd || {})["Financiación de proveedores"] || 0, WM = 0.1829, pv = (u.prov_con || 0) + (u.prov_sin || 0), co = u.caja_op || 0, km = u.K - pv - co, nm = u.nopat - fin * 0.65, em = nm - WM * km;
+    const w3 = el(`<div class="g2" style="margin-top:18px"><div class="tj">${concepto(`<p><b>Dos medidas, la misma conclusión.</b> La memoria razonada resta todo el crédito de proveedores del capital y le aplica un WACC de 18,3 % (sólo bancos y patrimonio, con primas de tamaño e iliquidez). Desde el 09/11/2026 la plataforma usa el WACC de todas las fuentes sobre el capital bruto: cada proveedor entra a su costo (con interés o gratis) y no hay subsidio aparte.</p>`,
+      `Memoria: EVA = NOPAT sin el interés implícito − 18,3 % × (capital − crédito de proveedores)<br>Plataforma: EVA = NOPAT − WACC de todas las fuentes × capital bruto`,
+      `${EJ(u.ej)}: memoria ${M(nm, 2)} − ${P(WM, 2)} × ${M(km, 2)} = <b>${M(em, 2)}</b>; plataforma ${M(u.nopat, 2)} − ${P(u.wacc, 1)} × ${M(u.K)} = <b>${M(u.eva, 2)}</b>.`)}</div>
       <div class="tj"><h3>Del EVA de la memoria al de la plataforma · ${EJ(u.ej)}</h3><div class="t2">Millones de USD. Pasá el mouse por cada escalón.</div><div class="graf"></div></div></div>`); r.append(w3);
     cascada(w3.querySelector(".graf"), [{ n: "EVA memoria", v: em, total: true, nota: `Crédito de proveedores gratis: capital ${M(km, 2)} al ${P(WM, 2)}` },
       { n: "Interés implícito de proveedores", v: fin * 0.65, nota: "Sale del costo de la mercadería y pasa al NOPAT, después de impuestos" },
-      { n: "Cargo por el crédito de proveedores", v: -u.wacc * u.Dprov, nota: `${M(u.Dprov, 1)} de crédito de proveedores al WACC de ${P(u.wacc, 1)}` },
-      { n: "Subsidio de proveedores", v: u.subsidio, nota: "Lo que se ahorra porque los proveedores cobran menos que un banco" },
+      { n: "Cargo por el crédito de proveedores", v: -u.wacc * pv, nota: `${M(pv, 1)} de proveedores (con y sin interés) al WACC de ${P(u.wacc, 1)}` },
+      { n: "Caja operativa", v: -u.wacc * co, nota: `Un mes de estructura (${M(co, 2)}) al WACC` },
       { n: "Diferencia de WACC", v: -(u.wacc - WM) * km, nota: `${P(WM, 2)} en la memoria contra ${P(u.wacc, 1)} en la plataforma, sobre ${M(km, 2)}` },
       { n: "EVA plataforma", v: u.eva, total: true }], { unidad: x => M(x, 2) });
   });
@@ -625,7 +627,7 @@
       xAxis: { type: "category", data: ejsH() }, yAxis: { type: "value", name: "M USD (después de impuestos)" },
       series: [{ name: "NOPAT repetible", type: "bar", stack: "n", barMaxWidth: 46, data: rep, itemStyle: { color: c.s3, borderRadius: 3 } },
         { name: "Rentas de la macro", type: "bar", stack: "n", data: nrep, itemStyle: { color: c.s4, decal: { symbol: "rect", dashArrayX: [1, 0], dashArrayY: [2, 3], rotation: .7, color: "rgba(255,255,255,.35)" } } },
-        { name: "Costo neto del capital (cargo − subsidio)", type: "line", data: carg, lineStyle: { width: 3, color: c.s8 }, itemStyle: { color: c.s8 } }] })
+        { name: "Cargo por el capital (WACC de todas las fuentes)", type: "line", data: carg, lineStyle: { width: 3, color: c.s8 }, itemStyle: { color: c.s8 } }] })
       .on("click", q => abrirDrill(composicionEJ(H[q.dataIndex])));
   });
 
@@ -667,7 +669,7 @@
       .on("click", q => { if (q.dataType === "node" && q.name === "Estructura") { const [d, h] = ejMeses(u.ej); abrirDrill(nivelExplorador({ titulo: "Estructura " + EJ(u.ej), nivel: "gcc", desde: d, hasta: h })); } });
     cascada(g2, [{ n: "Resultado operativo", v: u.ebit, total: true }, { n: "Financiación de proveedores", v: (u.rep_musd || {})["Financiación de proveedores"] }, { n: "Rentas de la macro", v: sum(Object.values(u.norep_musd || {})) },
       { n: "Impuesto 35 %", v: u.nopat - u.ebit - (u.rep_musd || {})["Financiación de proveedores"] - sum(Object.values(u.norep_musd || {})) }, { n: "NOPAT", v: u.nopat, total: true },
-      { n: "Cargo por el capital", v: -u.cargo }, { n: "Subsidio de proveedores", v: u.subsidio }, { n: "EVA", v: u.eva, total: true }]);
+      { n: "Cargo por el capital", v: -u.cargo }, { n: "EVA", v: u.eva, total: true }]);
   });
 
   // ---------------------------------------------------------------- 3. por dentro
@@ -677,7 +679,7 @@
     if (!Z) { r.append(el(falta("plz"))); return; }
     const pl = Z.plazas.filter(p => p.capital > 0);
     const w = el(`<div class="g2"><div class="tj">${concepto(`<p>Cada plaza lleva su parte de la estructura central (por el criterio de cada área) y su parte del capital: sus propios deudores, el stock y los proveedores por su costo, los bienes de uso por su venta.</p>`,
-      `EVA plaza = (EBIT + financiación de proveedores) × (1 − t) − WACC × capital + subsidio`,
+      `EVA plaza = (EBIT + financiación de proveedores) × (1 − t) − WACC de todas las fuentes × capital bruto`,
       `Las plazas y negocios suman ${Mu(sum(Z.plazas.map(p => p.eva)), 2)}; las rentas de la macro y otras diferencias que no se asignan, ${Mu((Z.sin_asignar || {}).eva, 2)}: total ${Mu(Z.eva_empresa, 2)}, el EVA de la empresa.`)}
       <div class="acc">${irApp("rentabilidad", "Rentabilidad")}${irApp("analisis", "Análisis por entidad")}${irApp("ppto-org", "Presupuesto por organigrama")}</div></div>
       <div class="tj"><div class="graf alto"></div></div></div>`); r.append(w);
@@ -967,7 +969,7 @@
         d.onclick = () => abrirDrill(nivelPalanca(Z, p)); li.append(d);
       });
       const w2 = el(`<div class="g2" style="margin-top:18px"><div class="tj">${concepto(`<p>Hay dos varas. El <b>costo neto</b> es lo que DESAB paga de verdad, porque los proveedores financian barato; el <b>WACC de mercado</b> es lo que costaría si ese crédito se cortara. El plan supera el costo neto con holgura; el WACC de mercado es la meta de largo plazo y la razón para no depender de un solo proveedor.</p>`,
-        `EVA &gt; 0 ⇔ ROIC &gt; costo neto = WACC − subsidio de proveedores ÷ capital`,
+        `EVA &gt; 0 ⇔ ROIC &gt; WACC de todas las fuentes`,
         `Con el plan: ROIC ${P(cc.roic)} contra costo neto ${P(cc.costo_neto)} (${pp(cc.roic - cc.costo_neto)}) y WACC de mercado ${P(Z.wacc)}. El capital baja de ${M(Z.K)} a ${M(cc.K)}.`)}
         <div class="acc">${irApp("camino-wacc", "Camino al WACC en la plataforma")}${irApp("causas", "Causas y soluciones")}</div></div>
         <div class="tj"><h3>ROIC contra las dos varas</h3><div class="graf"></div></div></div>`); r.append(w2);

@@ -172,7 +172,7 @@ El mejor cliente de DESAB no es el que más compra ni el de mayor margen: es el 
 
 <h2>4. Los 50 mejores y su evolución histórica</h2>
 <h3>El criterio: mejor cliente = mayor EVA</h3>
-<p>Ni ventas ni margen alcanzan: un cliente puede comprar mucho con buen margen y destruir valor porque paga a 150 días. El EVA junta en un solo número precio, costo, gastos e impuestos <b>y</b> el costo del capital (WACC 18,29 % anual, EJ26).</p>
+<p>Ni ventas ni margen alcanzan: un cliente puede comprar mucho con buen margen y destruir valor porque paga a 150 días. El EVA junta en un solo número precio, costo, gastos e impuestos <b>y</b> el costo del capital. En esta app el tiempo se cobra al WACC de las fuentes con costo (8,75 % anual, EJ26), porque el crédito del proveedor se descuenta aparte; el WACC de todas las fuentes es 5,80 %.</p>
 
 <h3>Los números del análisis (EJ26, 1/7/2025 a 30/6/2026, 2.302 clientes con ventas)</h3>
 <div class="kpis">
@@ -360,7 +360,7 @@ Cliente nota B, compra un herbicida a 90 días por transferencia, retira en sucu
 <p>Se arma con el costo al que DESAB puede endeudarse <b>hoy</b> (no con el que se endeudó), la proporción de deuda del balance del sistema, el escudo fiscal y un costo del patrimonio:</p>
 <span class="formula">Ke = tasa libre de riesgo + prima del S&amp;P 500 × (1 − R²) [Pereiro] + riesgo país + prima por tamaño + prima por iliquidez
 WACC = Ke × E/(D+E) + Kd × (1 − t) × D/(D+E)</span>
-<p>Botones: «Traer deuda y patrimonio del balance», «Traer tipo de cambio del día», «Guardar parámetros vigentes» (quedan para todos los usuarios). Las primas de tamaño e iliquidez van en la tasa; no se aplica un descuento por iliquidez aparte. Referencia del análisis: <b>WACC 18,29 % (EJ26)</b>. Abajo, los parámetros comerciales y de riesgo que usan la cartera y el cotizador.</p>
+<p>Botones: «Traer deuda y patrimonio del balance», «Traer tipo de cambio del día», «Guardar parámetros vigentes» (quedan para todos los usuarios). Desde el 09/11/2026 el WACC se arma con todas las fuentes que financian a DESAB (patrimonio, bancos, proveedores que cobran interés en el precio y proveedores sin costo), cada una a su costo real, sin primas de tamaño ni iliquidez y con el riesgo país una sola vez. Referencia EJ26: <b>WACC 5,80 %; con sólo las fuentes con costo, 8,75 %</b> (antes 18,29 %). Abajo, los parámetros comerciales y de riesgo que usan la cartera y el cotizador.</p>
 <h3>Reingeniería</h3>
 <p>Simulador de palancas sobre la base agro (ventas, margen, rappel, variables, fijos, días de cobro, stock y proveedores, cuenta y orden). Botones «Todo en cero», «Escenario propuesto» e «Informe para el directorio». Muestra el puente de valor del EVA de hoy al EVA con la reingeniería, capital de trabajo liberado, plan de acción y el aporte a SGR. <b>Usalo al final</b>, para cerrar con «cuánto vale mover cada palanca».</p>
 <h3>Método</h3>
@@ -412,7 +412,7 @@ WACC = Ke × E/(D+E) + Kd × (1 − t) × D/(D+E)</span>
 <table>
 <tr><th style="width:38%">Objeción</th><th>Respuesta</th></tr>
 <tr><td>«Ese cliente nos compra muchísimo, no puede destruir valor.»</td><td>El volumen suma margen, pero si paga a 150 días el capital en la calle se lo come. Mostralo en su cascada de la ficha: el escalón de capital.</td></tr>
-<tr><td>«El WACC de 18 % es muy alto.»</td><td>Es lo que cuesta hoy un dólar inmovilizado con tamaño e iliquidez de DESAB, armado con datos de mercado del día. La pestaña Costo de capital permite cambiar los supuestos y ver el efecto.</td></tr>
+<tr><td>«¿Por qué el WACC bajó de 18 % a 6–9 %?»</td><td>El 18,29 % medía sólo bancos y patrimonio, con primas de tamaño e iliquidez y el riesgo país amplificado. DESAB se financia en tres cuartos con proveedores, y casi la mitad de ese crédito no cobra interés. Medido con todas las fuentes, cuesta 5,80 %; la tasa del tiempo para cotizar es 8,75 %. La pestaña Costo de capital permite cambiar los supuestos.</td></tr>
 <tr><td>«Los días de proveedor no son iguales para todos.»</td><td>Cierto: se usa el promedio (≈ 185) porque el cliente no elige el proveedor. La primera prueba de robustez saca ese financiamiento y el ranking se sostiene en buena parte.</td></tr>
 <tr><td>«El cobro está mal calculado.»</td><td>Donde hay imputación se usa la real; FIFO sólo en ≈ 9 % del USD. La tercera prueba usa sólo cobro medido.</td></tr>
 <tr><td>«Si cobro el plazo, pierdo el cliente.»</td><td>La matriz muestra cuánto se puede ceder sin perder plata; ofrecé alternativas (cheque endosable, canje, menos plazo con descuento) en vez de bajar precio a ciegas.</td></tr>
@@ -424,7 +424,7 @@ WACC = Ke × E/(D+E) + Kd × (1 − t) × D/(D+E)</span>
 <table>
 <tr><th style="width:26%">Término</th><th>Significado</th></tr>
 <tr><td>EVA</td><td>Valor económico agregado: resultado después de impuestos menos el costo del capital invertido (stock + cuentas a cobrar − proveedores) al WACC.</td></tr>
-<tr><td>WACC</td><td>Costo promedio ponderado del capital (deuda y patrimonio). EJ26: 18,29 % anual.</td></tr>
+<tr><td>WACC</td><td>Costo promedio ponderado de todas las fuentes: patrimonio, bancos, proveedores con interés y sin costo. EJ26: 5,80 % anual; 8,75 % con sólo las fuentes con costo.</td></tr>
 <tr><td>Contribución</td><td>Lo que deja un cliente antes de asignarle costos fijos y costo de servir.</td></tr>
 <tr><td>Costo de servir</td><td>Logística, comercialización, créditos y administración asignados por actividad a cada cliente.</td></tr>
 <tr><td>Días de cobro (DSO)</td><td>Días promedio entre factura y cobro, ponderados por importe.</td></tr>

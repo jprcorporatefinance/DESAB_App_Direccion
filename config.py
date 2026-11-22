@@ -97,10 +97,33 @@ BALANCE = {
 ACTIVO = ["Disponibilidades", "Créditos por ventas", "Otros créditos", "Bienes de cambio", "Bienes de uso netos", "Inversiones"]
 PASIVO = ["Deudas comerciales", "Deudas financieras", "Deudas fiscales", "Otras deudas"]
 
-# ---------------------------------------------------------------- finanzas (corrida oficial de la consultoría, 21/10/2026)
-WACC = 0.182886          # costo de capital con primas de tamaño e iliquidez en la tasa
+# ---------------------------------------------------------------- finanzas
+# Desde el 20/11/2026 cada fuente va a su costo EFECTIVO medido en el ERP (financiamiento/medir.py): bancos con la cartera real de
+# préstamos (incluye los de tasa 0 subsidiados por Corteva, Atanor e Inzira) y proveedores plan por plan (Z42 y cuenta corriente de
+# Corteva a 0 %, días pagados tarde sin interés). EJ26: WACC 4,97 % / 6,48 % con costo (antes 5,80 % / 8,75 %).
+# Desde el 09/11/2026: WACC de TODAS las fuentes (patrimonio, bancos, proveedores con interés y proveedores sin costo), del último
+# ejercicio cerrado de la serie de Rentabilidad (rentabilidad/roic_descompuesto.py, con el riesgo país del ejercicio). Reemplaza al
+# 18,29 % de la corrida del 21/10/2026 (sólo bancos y patrimonio, con primas de tamaño e iliquidez y riesgo país × 1,52).
+WACC_ANTERIOR = 0.182886
+
+
+def _costo_capital_vigente() -> dict:
+    import json as _j, pathlib as _p
+    try:
+        S = [x for x in _j.load(open(_p.Path(__file__).parent / "rentabilidad" / "roic_descompuesto.json", encoding="utf-8")) if x.get("wacc")]
+        x = S[-1]
+        return {"ej": x["ej"], "wacc": float(x["wacc"]), "wacc_cc": float(x["wacc_cc"]), "ke": float(x["ke"]), "kd": float(x["kd"]), "embi": float(x["embi"])}
+    except Exception:   # noqa: BLE001 — valores de EJ26 si la serie no está
+        return {"ej": 2026, "wacc": 0.0497, "wacc_cc": 0.0648, "ke": 0.1373, "kd": 0.0653, "embi": 0.0652}
+
+
+COSTO_CAPITAL = _costo_capital_vigente()
+WACC = COSTO_CAPITAL["wacc"]                  # cargo por capital: EVA = NOPAT − WACC × capital bruto
+WACC_CON_COSTO = COSTO_CAPITAL["wacc_cc"]     # sólo fuentes con costo: piso para poner precio al plazo y valla de inversión marginal
+KE = COSTO_CAPITAL["ke"]
 TASA_IMPUESTO = 0.35
-KD_PESOS = 0.1413        # costo de la deuda bancaria antes de impuestos (USD equivalente)
+KD_BANCO = COSTO_CAPITAL["kd"]               # préstamos en USD: tasa efectiva de la cartera real (6,53 % en EJ26)
+KD_PESOS = KD_BANCO                           # nombre histórico: costo de la deuda bancaria antes de impuestos (USD)
 
 LINEA_COMPROMETIDA = 8_100_000   # línea bancaria del plan de financiamiento (4.4)
 CAJA_MINIMA = 2_950_000          # reserva de caja del plan de financiamiento (4.4)

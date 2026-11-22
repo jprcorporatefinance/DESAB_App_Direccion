@@ -326,7 +326,7 @@ def eva_plazas() -> dict:
         mix = {x["plaza"]: x for x in (m.get("plazas") or {}).get("plazas", [])}
     except Exception:
         pass
-    return {"ej": r["ej"], "fuente": "Rentabilidad por plaza (real, reconciliada con el EVA de la empresa): EVA = (EBIT + financiación de proveedores) × (1 − t) − WACC × capital + subsidio",
+    return {"ej": r["ej"], "fuente": "Rentabilidad por plaza (real, reconciliada con el EVA de la empresa): EVA = (EBIT + financiación de proveedores) × (1 − t) − WACC de todas las fuentes × capital bruto",
             "plazas": {x["entidad"]: {"eva": x["eva"], "ebita": x["ebit"], "capital": x["capital"], "contribucion": x["mb"] + x["bonif"] + x["gastos"],
                                       "servicios_centrales": x["central"], "clase": (mix.get(x["entidad"]) or {}).get("clase"),
                                       "eva_hist": (mix.get(x["entidad"]) or {}).get("eva_hist")} for x in r["plazas"]},

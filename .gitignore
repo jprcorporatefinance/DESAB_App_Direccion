@@ -24,3 +24,17 @@ datos/cierre/
 datos/.fuse_hidden*
 _tmp_*
 .claude/hillclimb/
+
+# datos de la empresa de los módulos nuevos (se regeneran con sus comandos) y respaldos locales
+plan_valor/datos/
+financiamiento/datos/
+valuacion/datos/
+pentagono/datos/
+pentagono/informes/
+evals/cfo/corridas/
+evals/cfo/fotos/
+_respaldo_*/
+*_respaldo_*/
+*respaldo_2026*
+*_antes_*
+.claude/worktrees/

@@ -30,13 +30,28 @@ def _permitido(agente: dict, modulo: str | None) -> bool:
 
 
 # ------------------------------------------------------------------ lectura
+VIGENCIA_COSTO_CAPITAL = "2026-11-20"   # corridas anteriores: WACC 17,15 % (y antes 18,29 %), cifras de EVA viejas
+
+
 def costo_capital() -> dict:
-    """Costo de tener 1 USD inmovilizado un año (WACC del último ejercicio de la serie de rentabilidad), con lo que cada
-    agente mide el capital que libera o inmoviliza una propuesta, aunque su perfil no vea el módulo de rentabilidad."""
-    import rentabilidad
-    x = rentabilidad.serie()["filas"][-1]
-    return {"ejercicio": x["ej"], "wacc": round(x["wacc"], 4), "tasa_impuesto": rentabilidad.T,
-            "uso": "Efecto anual en el EVA de liberar capital = capital liberado × wacc; de cortar ventas = − margen perdido × (1 − tasa_impuesto)."}
+    """Costo de tener 1 USD inmovilizado un año: WACC de todas las fuentes del último ejercicio cerrado, con el costo EFECTIVO de
+    cada fuente medido en el ERP (financiamiento/medir.py: cartera real de préstamos con los de tasa 0 subsidiados por Corteva y
+    otros proveedores; cada plan de compra a su tasa). Lee la serie guardada (rentabilidad/roic_descompuesto.json), la misma que
+    usa config.py, para que el agente nunca vea una cifra distinta de la del resto de la plataforma."""
+    import config as C
+    k = C.COSTO_CAPITAL
+    fuentes = {}
+    try:
+        x = [f for f in json.load(open(C.__file__.replace("config.py", "rentabilidad/roic_descompuesto.json"), encoding="utf-8")) if f.get("wacc")][-1]
+        fuentes = {"pesos": {"patrimonio": x["w_eq"], "bancos": x["w_banco"], "proveedores_con_costo": x["w_prov_con"], "proveedores_sin_costo": x["w_prov_sin"]},
+                   "costos": {"patrimonio_ke": x["ke"], "bancos_kd": x["kd"], "bancos_fuente": x.get("fuente_kd"),
+                              "proveedores_con_costo": x["i_prov"], "proveedores_fuente": x.get("fuente_prov")}}
+    except Exception:  # noqa: BLE001
+        pass
+    return {"ejercicio": k["ej"], "wacc": round(k["wacc"], 4), "wacc_fuentes_con_costo": round(k["wacc_cc"], 4), "ke": round(k["ke"], 4),
+            "kd_bancos": round(k["kd"], 4), "tasa_impuesto": C.TASA_IMPUESTO, "vigente_desde": VIGENCIA_COSTO_CAPITAL, **fuentes,
+            "uso": "Efecto anual en el EVA de liberar capital = capital liberado × wacc; de cortar ventas = − margen perdido × (1 − tasa_impuesto). "
+                   "Para poner precio al plazo o evaluar una inversión marginal usá wacc_fuentes_con_costo. Nunca uses 17 % ni 18 %: son mediciones viejas."}
 
 
 def posicion_caja(ctx) -> dict:
@@ -48,8 +63,21 @@ def posicion_caja(ctx) -> dict:
               "posicion_neta", "caja_minima", "saldo_minimo", "fecha_saldo_minimo", "necesidad_financiamiento", "dias_bajo_caja_minima",
               "top_sucursales")
     out = {k: r.get(k) for k in claves}
-    out["aviso"] = ("La proyección a 6 meses está EN REVISIÓN (proveedores vencidos, deudores, CER, cheques y préstamos sin validar): "
-                    "usá la posición del día; el saldo mínimo y la necesidad de financiamiento no son confiables todavía.")
+    out["aviso"] = ("El saldo mínimo y la necesidad de esta foto vienen del flujo de 6 meses anterior. Para decidir, usá la caja multiescala "
+                    "validada (abajo): deudores, proveedores, cheques y préstamos cotejados con el mayor el 22/11/2026.")
+    try:                                      # caja del EJ27 día por día validada contra el mayor (tesoreria/caja_multiescala.py)
+        import pathlib as _pl
+        M = json.load(open(_pl.Path(__file__).parent.parent / "datos" / "tesoreria_multiescala" / "caja_multiescala.json", encoding="utf-8"))
+        sp = M["saldo_proyectado"]
+        fin = {}
+        for d, v in sp.items():
+            fin[d[:7]] = v
+        out["caja_multiescala"] = {"generado": M["generado"], "ultimo_real": M["ultimo_real"], "minimo": M["causal"]["minimo"],
+                                   "dias_bajo_caja_minima": M["causal"]["dias_bajo_minimo"], "caja_minima": M["caja_minima_cent"] / 100,
+                                   "saldo_fin_de_mes": {m: round(v / 100) for m, v in sorted(fin.items())},
+                                   "nota": "USD. Sin financiamiento nuevo ni renovaciones; la deuda sale del cronograma validado (5,48 M al 21/11)."}
+    except Exception as e:  # noqa: BLE001
+        out["caja_multiescala"] = {"error": str(e)}
     return out
 
 
@@ -166,13 +194,11 @@ def politica_plazo(ctx) -> dict:
 
 
 def wacc_precio() -> float:
-    """WACC con el que se arma la lista de precios por plazo (valuacion/costo_capital.json); si no está, el de la serie."""
-    import rentabilidad
-    p = rentabilidad.BI / "valuacion" / "costo_capital.json"
-    try:
-        return float(json.load(open(p, encoding="utf-8"))["wacc_elegido"])
-    except (OSError, KeyError, ValueError):
-        return costo_capital()["wacc"]
+    """Tasa con la que se arma la lista de precios por plazo: desde el 09/11/2026, el WACC de las fuentes CON costo (patrimonio, bancos y
+    proveedores que cobran interés; sin los proveedores gratuitos, que no se pueden ofrecer al cliente). Antes era el 18,29 % de
+    valuacion/costo_capital.json."""
+    import config as C
+    return float(C.WACC_CON_COSTO)
 
 
 def calcular_recargo(ctx, monto_usd: float, dias: int, grado: str) -> dict:
@@ -234,6 +260,39 @@ def causas_resumen(ctx) -> dict:
             "causas": [{"titulo": c["titulo"], "tesis": c["tesis"]} for c in a["causas"]],
             "soluciones": [{"t": s["t"], "eva_anual_central": s["eva"][1], "indicador": s["indicador"], "hoy": s["hoy"], "meta": s["meta"]} for s in a["soluciones"]],
             "cierre": a["cierre"], "nota": "M USD por año, después de impuestos."}
+
+
+def plan_valor_unidad(ctx, unidad: str) -> dict:
+    """Plan de creación de valor de una unidad de negocio (plan_valor/datos/unidades.json): EVA oficial de 12 meses, palancas con EVA, caja y
+    riesgo (sin doble conteo por grupo), composición de EJ26 con costeo por actividad, proveedores y la historia de la operación."""
+    import pathlib as _pl
+    base = _pl.Path(__file__).parent.parent / "plan_valor" / "datos"
+    U = json.load(open(base / "unidades.json", encoding="utf-8"))
+    S = json.load(open(base / "supuestos.json", encoding="utf-8"))
+    hojas = ["fito", "fert", "sem", "var"] if unidad == "ins" else [unidad]
+    n_top, n_hist = (3, 2) if unidad == "ins" else (10, 6)            # cuatro rubros juntos: menos detalle para no recortar la salida
+    out = {"generado": U["generado"], "wacc_eva": U["wacc"], "restricciones": S.get("restricciones_del_plan"),
+           "precio": {"elasticidad": S["precio"]["elasticidad"]["valor"], "nota": S["precio"]["elasticidad"].get("nota")}, "hojas": {}}
+    for h in hojas:
+        o = U["optimos"].get(h) or {}
+        c = (U["composicion"].get("EJ26") or {}).get(h) or {}
+        pv = (U["proveedores"].get(h) or {}).get("2026") or {}
+        out["hojas"][h] = {
+            "nombre": U["nombres"].get(h, h), "eva_unidad_12m": o.get("eva_unidad_12m"), "eva_rep_12m": o.get("eva_rep_12m"),
+            "roic_rep_12m": o.get("roic_rep_12m"),
+            "palancas": o.get("palancas") if unidad != "ins" else [{k: p.get(k) for k in ("t", "eva", "caja", "grupo")} for p in o.get("palancas") or []],
+            "eva_palancas_sin_doble_conteo": o.get("eva_palancas_sin_doble_conteo"),
+            "caja_palancas": o.get("caja_palancas"), "lectura": o.get("lectura"),
+            "composicion_ej26": {k: c.get(k) for k in ("ventas", "eva_lente", "cobro_mediano", "act_total", "act_chicos_total", "clientes_destructores",
+                                                       "productos_bajo_minimo")} | {"productos_top": (c.get("productos_top") or [])[:n_top],
+                                                                                    "clientes_ballena": {k: (c.get("clientes") or {}).get(k) for k in ("n", "pico_n", "pico_eva", "total_eva", "destruyen_n", "destruyen_eva")}},
+            "proveedores_ej26": {k: pv.get(k) for k in ("compras", "compras_brutas", "notas_credito", "proveedores", "corteva_pct", "hhi")}
+                                | {"top": (pv.get("top") or [])[:max(n_top, 5) if unidad != "ins" else 3], "planes": (pv.get("planes") or [])[:5 if unidad != "ins" else 3]},
+            "historia": (U["historia_operacion"].get(h) or [])[-n_hist:]}
+        cd = out["hojas"][h]["composicion_ej26"].get("clientes_destructores") or {}
+        if unidad == "ins" and isinstance(cd.get("causa"), dict):
+            cd["causa"] = {k: v for k, v in cd["causa"].items() if k != "lectura"}
+    return out
 
 
 def escala_autorizaciones(ctx, concepto: str) -> dict:
@@ -523,6 +582,10 @@ def esquemas(agente: dict, plantel: dict, doa: list[dict]) -> list[dict]:
                             "con futuros de A3 y los contratos a fijar con la fecha de fijación vencida.", _obj({}, [])),
         "informe_granos": ("Resultado histórico de Granos por tonelada, comisión, carry, canje en kilos y lo que necesita para pagar su estructura, con las reglas vigentes.", _obj({}, [])),
         "causas_resumen": ("Diagnóstico de la empresa: por qué destruye valor y qué lo corrige, con el EVA anual de cada solución (M USD).", _obj({}, [])),
+        "plan_valor_unidad": ("Plan de creación de valor de una unidad de negocio: EVA oficial de 12 meses, palancas con su EVA anual, caja y riesgo "
+                              "(sin doble conteo), composición por producto y cliente con costeo por actividad, proveedores y planes, e historia. "
+                              "ins = los cuatro rubros de insumos.",
+                              _obj({"unidad": {"type": "string", "enum": ["ins", "fito", "fert", "sem", "var", "comb", "gra", "serv"]}}, ["unidad"])),
         "escala_autorizaciones": ("Fila vigente de la escala de autorizaciones para un concepto: monto máximo por nivel, quién propone y la regla.",
                                   _obj({"concepto": {"type": "string", "enum": [x["id"] for x in doa]}}, ["concepto"])),
         "listar_propuestas": ("Propuestas de la bandeja (las abiertas o todas las recientes), para no repetir lo ya propuesto.",
@@ -596,6 +659,7 @@ FUNCIONES = {"posicion_caja": (posicion_caja, "tesoreria"), "cartera_vencida": (
              "calcular_recargo": (calcular_recargo, "cotizador"), "posicion_granos": (posicion_granos, "granos"),
              "informe_granos": (informe_granos, "granos"),
              "escala_autorizaciones": (escala_autorizaciones, None), "listar_propuestas": (listar_propuestas, None),
+             "plan_valor_unidad": (plan_valor_unidad, None),
              "registrar_propuesta": (registrar_propuesta, None), "dictaminar": (dictaminar, None), "delegar": (delegar, None),
              "plan_caja": (plan_caja, None), "compromisos_caja": (compromisos_caja, None),
              "clasificar_compromisos": (clasificar_compromisos, None), "proponer_plan_caja": (proponer_plan_caja, None),

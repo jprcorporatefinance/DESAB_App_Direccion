@@ -20,6 +20,7 @@ Preparado por JPR Consulting · Juan Pablo Rossi.
 
 | Grupo | Pantallas | Qué resuelve |
 |---|---|---|
+| **Tablero de la Dirección** (`/pentagono/`) | Mapa, Cierre del mes, Pentágono, ROIC repetible, Presupuesto y palancas, Caja diaria, Estados RT 54, Tablero tradicional, Bienes de uso, Organización | La presentación para el Directorio según «El Pentágono del Valor»: flujograma de la máxima agregación al comprobante, estado del cierre del mes, los cinco indicadores en 12 meses móviles con alertas y Monte Carlo, ROIC repetible y no repetible mes a mes, presupuesto de DESAB contra real por sus clasificaciones, simulador de palancas, caja diaria, RT 54 contra el mismo período anterior reexpresado y el asiento de amortizaciones. Ver `pentagono/LEEME.md`. |
 | **Dirección** | Resumen para la Dirección | Una pantalla con el titular del mes, seis números con semáforo, lo mejor, lo peor y el riesgo, las decisiones pendientes y cinco gráficos con «cómo leerlo». |
 | **Presupuesto** | Resumen, Estados, Por entidad, Reglas de decisión, Riesgo, Supuestos, Versiones | Presupuesto integral mes a mes por entidad: resultados, situación patrimonial y flujo. Está optimizado por EVA dentro del apetito de riesgo, con topes de estructura, dotación, piso de precio y Monte Carlo. |
 | **Análisis** | Análisis por entidad | Consolidado o cualquier plaza, negocio o área: cascada hasta el EVA, a dónde va cada dólar (flujo), tres años de historia, cintas de ranking, composición del gasto, rubros, deudores y comparación entre entidades. |

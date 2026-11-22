@@ -76,8 +76,10 @@ MODULOS = {
     "centros": "Centros de costo a través de la historia: cada entidad de Clarion con su serie y conclusiones",
     "valor": "Palancas de valor: historia del margen, precio y elasticidades, cobranza real, bonificaciones, proveedores, stock y verificación del plan",
 }
+MODULOS["pentagono"] = "Tablero de la Dirección: pentágono del valor, cierre del mes, presupuesto, caja, estados RT 54, bienes de uso y organización"
 MODULOS["campanas"] = "Ventas por campaña: cosecha contra cosecha, precio, cantidad, productos y clientes nuevos, clima, suelo, granos, macro, Central de Deudores y agente"
 MODULOS["comercial"] = "Comercial: ranking y eficiencia de vendedores, clientes nuevos y perdidos por zona (el vendedor ve sólo lo suyo)"
+MODULOS["consejo"] = "Consejo CFO: preguntas de la Dirección al consejo de agentes (elige modelo y ve costo y tiempo antes de ejecutar)"
 NIVELES = {"C": "Ve y edita", "L": "Sólo ve", "-": "No ve"}
 
 # Perfiles de la matriz de accesos propuesta (12_Accesos_y_Seguridad/accesos_propuesta.json), llevados a los módulos
@@ -352,13 +354,13 @@ _PPTO = ("/api/estado", "/api/nuevo", "/api/version", "/api/calculo", "/api/prev
          "/api/dotacion", "/api/historial", "/api/excel", "/api/pyg")
 _PREFIJOS = [("/api/actualizar-todo", "actualizar"), ("/api/actualizar", "actualizar"), ("/api/direccion", "direccion"),
              ("/api/analisis", "analisis"), ("/api/reporting", "reporting"), ("/reporting", "reporting"),
-             ("/api/tesoreria", "tesoreria"), ("/api/bancos/credenciales", "usuarios"), ("/api/bancos", "bancos"), ("/api/granos", "granos"), ("/api/drill", "explorador"), ("/api/rentabilidad", "rentabilidad"), ("/api/valuacion", "valuacion"), ("/api/costo", "costo"), ("/api/informes", "informes"), ("/api/causas", "causas"), ("/api/equilibrio", "equilibrio"), ("/api/punto_equilibrio", "punto_equilibrio"), ("/api/campanas/credencial", "usuarios"), ("/api/campanas", "campanas"), ("/api/valor", "valor"), ("/api/excelencia", "excelencia"), ("/api/centros", "centros"), ("/api/agentes", "agentes"), ("/api/organizacion", "organizacion"), ("/api/remuneraciones", "remuneraciones"), ("/api/cierre", "cierre"), ("/api/mercado", "mercado"), ("/api/comercial", "comercial"), ("/api/metas", "presupuesto"), ("/api/impuestos", "impuestos"),
+             ("/api/tesoreria", "tesoreria"), ("/api/bancos/credenciales", "usuarios"), ("/api/bancos", "bancos"), ("/api/granos", "granos"), ("/api/drill", "explorador"), ("/api/rentabilidad", "rentabilidad"), ("/api/valuacion", "valuacion"), ("/api/costo", "costo"), ("/api/informes", "informes"), ("/api/causas", "causas"), ("/api/equilibrio", "equilibrio"), ("/api/punto_equilibrio", "punto_equilibrio"), ("/api/campanas/credencial", "usuarios"), ("/api/campanas", "campanas"), ("/api/valor", "valor"), ("/api/excelencia", "excelencia"), ("/api/centros", "centros"), ("/api/agentes", "agentes"), ("/api/consejo", "consejo"), ("/api/organizacion", "organizacion"), ("/api/remuneraciones", "remuneraciones"), ("/api/cierre", "cierre"), ("/api/mercado", "mercado"), ("/api/comercial", "comercial"), ("/api/metas", "presupuesto"), ("/api/impuestos", "impuestos"), ("/api/pentagono", "pentagono"), ("/pentagono", "pentagono"),
              ("/estados", "estados"), ("/clientes", "clientes"), ("/cotizador", "cotizador"), ("/consultoria", "consultoria"),
              ("/api/usuarios", "usuarios"), ("/api/perfiles", "usuarios"), ("/api/accesos", "usuarios")]
 LIBRES = {"/salud", "/entrar", "/api/sesion", "/favicon.ico"}
 COMUNES = {"/", "/api/plataforma", "/api/mi-clave"}
 # POST que sólo leen (una vista previa o una consulta de lectura): se permiten con acceso de consulta
-POST_DE_LECTURA = {"/api/impuestos/exportables/validar", "/api/impuestos/exportables/libro-iva/control", "/api/impuestos/exportables/libro-iva/corregido", "/api/impuestos/exportables/ret79", "/api/impuestos/controles/libro", "/api/impuestos/optimizador/simular", "/api/impuestos/conciliacion", "/api/organizacion/paquete", "/api/previa", "/estados/api/consultar", "/clientes/api/consultar", "/clientes/api/ia", "/cotizador/api/ia"}
+POST_DE_LECTURA = {"/api/consejo/estimar", "/api/impuestos/exportables/validar", "/api/impuestos/exportables/libro-iva/control", "/api/impuestos/exportables/libro-iva/corregido", "/api/impuestos/exportables/ret79", "/api/impuestos/controles/libro", "/api/impuestos/optimizador/simular", "/api/impuestos/conciliacion", "/api/organizacion/paquete", "/api/previa", "/estados/api/consultar", "/clientes/api/consultar", "/clientes/api/ia", "/cotizador/api/ia"}
 _API = ("/api/", "/estados/api/", "/clientes/api/", "/cotizador/api/", "/consultoria/api/")
 
 

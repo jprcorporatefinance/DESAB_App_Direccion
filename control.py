@@ -207,7 +207,7 @@ def _eva_real(o, X, mc, sup) -> dict:
     dprov = PO["phi"] * float(Br.loc[prev]["Deudas comerciales"].sum())          # suma de los saldos del mes anterior
     cap_r = float(capf(Br.loc[prev]).sum()) + dprov
     nop_r = (float(Er.EBIT.sum()) + int_cli) * (1 - t) + PO["ip"] / 12 * dprov * (1 - t)
-    cargo_r = PO["w"] / 12 * cap_r - (PO["kd"] - PO["ip"]) * (1 - t) / 12 * dprov
+    cargo_r = PO.get("wcc", PO["w"]) / 12 * cap_r                                  # 09/11/2026: WACC de las fuentes con costo, sin subsidio
     idx = [o["meses"].index(m) for m in mc]
     return {"nopat_ppto": float(np.sum(o["nopat"][idx])), "nopat_real": nop_r, "cargo_ppto": float(np.sum(o["cargo"][idx])),
             "cargo_real": cargo_r, "eva_ppto": float(np.sum(o["eva"][idx])), "eva_real": nop_r - cargo_r}

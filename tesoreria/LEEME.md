@@ -182,3 +182,19 @@ Las FC/ND de clientes **por vencer** ya no se proyectan con «vencimiento + `atr
 - `cobranza_modelo.py` reparte cada factura en 10 fechas de igual peso (atraso esperado + deciles del error en validación), descarta las anteriores a hoy y usa como probabilidad la porción que el cliente cobra en caja.
 - Las vencidas siguen con `recupero_vencidos`. Una partida ajustada a mano deja de usar el modelo. Se apaga con el parámetro `modelo_cobranza = false`.
 - Error fuera de tiempo: 25 % semana a semana, −3 % / +16 % a 13 semanas, sesgo +5,7 % (proyecta de más).
+
+## Pronóstico de la caja con red neuronal (19/11/2026)
+
+- `python -m tesoreria.pronostico_hist` — historia diaria desde 2010-07 (mayor de caja, bancos y cartera; cheques propios y de clientes), sólo SELECT, a `datos/tesoreria_pronostico/historia.sqlite` (≈ 3 min la primera vez; después incremental).
+- `python -m tesoreria.pronostico_caja` — entrena y prueba walk-forward (≈ 13 min): red por causa + red del saldo (pronostico_neto.py), corrección por el error y combinación con la referencia estacional; guarda `pronostico.sqlite` y `resumen.json`.
+- API `GET /api/tesoreria/pronostico?corte&desde&hasta&agr=dia|semana|mes|trimestre|anio` (pronostico_api.py). Vista: tablero /pentagono/ › Caja diaria › «La caja que viene, contra la que fue».
+- Error medio del saldo fuera de muestra (185 cierres): 0,68 M a 7 días, 1,13 a 30, 1,54 a 90, 1,76 a 180, 2,43 a 365 (M USD).
+- Correr los dos comandos después de cada cierre de mes.
+
+## Caja multiescala del EJ27 (22/11/2026, fase 4 del plan de valor)
+
+- `python -X utf8 -m tesoreria.caja_multiescala` (≈ 6 min con VPN, después de cada foto) → `datos/tesoreria_multiescala/caja_multiescala.json` y `proy_<foto>.json` (cada proyección congelada).
+- API `GET /api/tesoreria/multiescala?escala=dia|semana|mes|trimestre|anio&desde=&hasta=&detalle=1&verificar=1` (`caja_multiescala_api.py`); `POST …/multiescala/actualizar` (edición).
+- Caja + bancos (sin cartera) del 01/07/2026 al 30/06/2027: real del mayor al BNA divisa del día (sin el asiento de apertura, con fila de diferencia de cambio), proyectado = caja por causa sin corrimientos + cronograma de deuda validado contra el mayor; el proyectado de un día pasado es la última proyección congelada antes de ese día.
+- Cuadra al centavo entre escalas (`verificar`) y contra el mayor por mes (`cuadre_mayor`). Método y validación: `entregables/NOTA_CAJA_MULTIESCALA_20261122.md`.
+- **La proyección a 6 meses quedó validada contra el mayor el 22/11** (deudores, proveedores, CER, cheques y préstamos: ver `validacion` del JSON). Lo de «Pendiente» de arriba es historia de la app original.

@@ -42,8 +42,8 @@ DEF = {
     "venta": ("Venta", "Venta neta de insumos (fitosanitarios, fertilizantes, semillas y varios) de los clientes de la cartera, en USD. Facturas menos notas de crédito.", "Σ facturas − notas de crédito (rubros 1 a 4)"),
     "mb": ("Margen bruto", "Venta menos el costo de la mercadería según el ERP.", "venta − costo"),
     "mb_pct": ("Margen bruto %", "Cuánto queda de cada dólar vendido después del costo de la mercadería.", "(venta − costo) ÷ venta"),
-    "credito": ("Costo del crédito", "Lo que cuesta financiar al cliente: el saldo que genera el plazo pactado por el costo de capital de la empresa.", "venta × plazo ÷ 365 × WACC"),
-    "contrib": ("Contribución después del crédito", "Margen bruto menos el costo de financiar el plazo que se le da al cliente. Es lo que la cartera aporta para pagar la estructura.", "margen bruto − venta × plazo ÷ 365 × WACC"),
+    "credito": ("Costo del crédito", "Lo que cuesta financiar al cliente: el saldo que genera el plazo pactado por el WACC de las fuentes con costo (bancos, proveedores que cobran y dueños).", "venta × plazo ÷ 365 × WACC con costo"),
+    "contrib": ("Contribución después del crédito", "Margen bruto menos el costo de financiar el plazo que se le da al cliente. Es lo que la cartera aporta para pagar la estructura.", "margen bruto − venta × plazo ÷ 365 × WACC con costo"),
     "contrib_pct": ("Contribución % después del crédito", "La contribución después del crédito sobre la venta.", "contribución ÷ venta"),
     "eva": ("EVA aproximado de la cartera", "Contribución de la cartera menos su parte de la estructura de la plaza y de la estructura central (por venta), después de Ganancias, menos el cargo por el capital: su parte de los deudores de la plaza (por venta × plazo pactado) y su parte del stock, proveedores y bienes de uso de la plaza.", "(MB + parte de bonif. − parte de estructura) × (1 − t) − WACC × (parte de los deudores de la plaza por venta × plazo + parte del resto del capital por venta)"),
     "crec": ("Crecimiento (mismos meses)", "Venta del ejercicio en curso hasta el último mes cerrado contra los mismos meses del ejercicio anterior, para los clientes de la cartera.", "venta jul–cierre EJ actual ÷ venta mismos meses EJ anterior − 1"),
@@ -414,7 +414,7 @@ def _armar() -> dict:
     T["riesgo"] = act & ~T.nuevo_ltm & (caida | silencio)
     T["riesgo_motivo"] = np.where(caida & silencio, "cae y no compra", np.where(caida, "venta en caída", np.where(silencio, "sin compras", "")))
     T["venta_perdida"] = np.where(T.lp >= 0, CS[np.arange(nC), np.clip(lp + 1, 0, nM)] - CS[np.arange(nC), np.clip(lp - 11, 0, nM)], 0.0)
-    T["credito_ltm"] = T.v_ltm.clip(lower=0) * T.plazo / 365 * C.WACC
+    T["credito_ltm"] = T.v_ltm.clip(lower=0) * T.plazo / 365 * C.WACC_CON_COSTO
 
     # ---------------- EVA de las plazas y su reparto
     evas = {}
@@ -457,7 +457,7 @@ def _armar() -> dict:
         o = {"id": vid}
         for pk in periodos:
             v = d[f"v_{pk}"]; a_ = v > 0.5; ven = float(v.sum()); mb = ven - float(d[f"k_{pk}"].sum())
-            cred = float((v.clip(lower=0) * d.plazo / 365).sum() * C.WACC)
+            cred = float((v.clip(lower=0) * d.plazo / 365).sum() * C.WACC_CON_COSTO)
             n80, hhi, top1 = _pareto(v.values)
             na = int(a_.sum())
             o[pk] = {"venta": ven, "venta_ant": float(d[f"va_{pk}"].sum()), "mb": mb, "mb_pct": mb / ven if ven else None,
@@ -691,7 +691,7 @@ def _armar() -> dict:
         a, b = ej_meses(ej)
         serie[f"EJ{ej % 100}"] = [float(S[:, j(m)].sum()) if m <= c else None for m in range(a, b + 1)]
     D = {"cerrado": cerrado, "ej_act": ej_act, "ej_ult": ej_ult, "periodos": {k: v["t"] for k, v in periodos.items()},
-         "fuente_vendedor": fuente, "propuesta": P_gen, "wacc": C.WACC, "tasa": C.TASA_IMPUESTO, "min_rank": MIN_RANK,
+         "fuente_vendedor": fuente, "propuesta": P_gen, "wacc": C.WACC, "wacc_cc": C.WACC_CON_COSTO, "tasa": C.TASA_IMPUESTO, "min_rank": MIN_RANK,
          "vendedores": vendedores, "sin_vendedor": sin, "flujos": flujos, "listas": listas, "zonas": zonas, "conciliacion": conc,
          "totales": tot, "serie": serie, "eva_plazas": evas, "def": {k: {"t": t, "d": d_, "f": f_} for k, (t, d_, f_) in DEF.items()},
          "fuera_plazas": fuera,

@@ -1,0 +1,439 @@
+"""Motor del Pentágono del Valor para DESAB: serie mensual (doce meses móviles) y anual, con el ROIC abierto en repetible y no repetible.
+
+Fuente del método: «El Pentágono del Valor» (J. P. Rossi), especificación en pentagono/ESPEC_LIBRO.md. Base de datos: métricas mensuales de
+desab_bi (las mismas que suman al centavo a las anuales de rentabilidad/roic_descompuesto.py) y el margen a costo de reposición por renglón.
+
+Convenciones (las de la plataforma desde el 09/11/2026, para que el EVA de este tablero sea el mismo de Rentabilidad):
+  K (capital bruto)   = deudores + inventario + bienes de uso + un mes de estructura (caja operativa). Los proveedores son fuente, no se restan.
+  NOPAT               = (resultado operativo informado + interés implícito de proveedores) × (1 − t), t = 35 %.
+  ROIC repetible      = Σ causas repetibles × (1 − t) ÷ K  ·  ROIC no repetible = Σ rentas macro × (1 − t) ÷ K.
+  WACC                = todas las fuentes (patrimonio, bancos, proveedores con interés al 11,13 %, proveedores sin costo), revisado por trimestre
+                        con el riesgo país promedio de los últimos seis meses (Ec. 15.1, nota: «no recalcular el WACC cada mes»).
+Mensual: NOPAT de doce meses sobre capital promedio de doce meses (Ec. 15.1 y 14.1). Nunca un mes × 12.
+"""
+from __future__ import annotations
+
+import json
+import math
+import os
+import pathlib
+from statistics import NormalDist
+
+import numpy as np
+import pandas as pd
+
+AQUI = pathlib.Path(__file__).parent
+BI = pathlib.Path(os.environ.get("DESAB_BI_DATOS", r"C:/Users/j_p_r/jpr/desab-clarion-mcp/desab_bi/datos"))
+SALIDA = AQUI / "datos" / "serie.json"
+CACHE_REPO = AQUI / "datos" / "margen_reposicion_mensual.csv"
+
+T = 0.35
+BU_BETA, R2 = 0.80, 0.30
+SPREAD_BANCO = 0.028
+TASA_PROV = 0.111303
+COSTO_FIN_PROV_EJ26 = 3.012687
+DE_MAX = 3.0
+INFL_EEUU = 0.025
+EJ_IPC = 2017
+CCE_SECTOR = 69.0            # días de venta, «Distribuidores mayoristas» (Anexo 12-A / 15-A)
+RF = {2011: .0308, 2012: .0208, 2013: .0182, 2014: .0271, 2015: .0223, 2016: .0202, 2017: .0210, 2018: .0257,
+      2019: .0274, 2020: .0133, 2021: .0111, 2022: .0193, 2023: .0354, 2024: .0430, 2025: .0426, 2026: .0420}
+ERP = {2011: .0520, 2012: .0601, 2013: .0578, 2014: .0496, 2015: .0578, 2016: .0612, 2017: .0569, 2018: .0508,
+       2019: .0596, 2020: .0520, 2021: .0472, 2022: .0424, 2023: .0594, 2024: .0460, 2025: .0433, 2026: .0420}
+
+REP = ["Margen insumos a reposición", "Margen granos", "Servicios y bonificaciones", "Estructura (TC real de EJ26)", "Financiación de proveedores"]
+NOREP = ["Tenencia de stock", "Remedición en pesos", "Intereses en pesos", "Licuación de estructura"]
+# de cada causa a los conceptos contables que la forman (drill: causa → cuentas → asientos → comprobante)
+CONCEPTO_DE = {"Margen insumos a reposición": ["ventas_insumos", "costo_insumos"], "Margen granos": ["granos"],
+               "Servicios y bonificaciones": ["servicios_y_bonif"], "Estructura (TC real de EJ26)": ["estructura"],
+               "Financiación de proveedores": ["proveedores"], "Tenencia de stock": ["costo_insumos"],
+               "Remedición en pesos": ["financieros"], "Intereses en pesos": ["financieros"], "Licuación de estructura": ["estructura"]}
+EXPLICA = {
+    "Margen insumos a reposición": "Ventas de insumos menos su costo a valor de reposición (el costo en USD del momento de la venta). Es el margen que se repite si el peso no se mueve.",
+    "Margen granos": "Ventas de granos menos su costo. Negocio de comisión: margen chico y estable.",
+    "Servicios y bonificaciones": "Servicios cobrados y bonificaciones de proveedores (rebates). Dependen del volumen y de la negociación anual.",
+    "Estructura (TC real de EJ26)": "Gastos de estructura llevados al tipo de cambio real promedio de EJ26: lo que costaría hoy la misma estructura.",
+    "Financiación de proveedores": "Interés implícito que los proveedores cobran dentro del precio (11,13 % sobre el 53,9 % del saldo). Se suma porque el WACC ya lo cuenta como costo.",
+    "Tenencia de stock": "Diferencia entre el margen contable y el margen a reposición: el costo en pesos que quedó viejo cuando el peso se devaluó entre la compra y la venta.",
+    "Remedición en pesos": "Diferencias de cambio del capital de trabajo en pesos (clientes y proveedores en pesos remedidos en dólares).",
+    "Intereses en pesos": "Intereses cobrados a clientes netos del costo financiero comercial: renta de la financiación en pesos con alta inflación.",
+    "Licuación de estructura": "Gastos en pesos que en dólares bajan cuando el tipo de cambio real sube (contra el TC real de EJ26).",
+}
+
+
+def ej_de(ym: str) -> int:
+    return int(ym[:4]) + (int(ym[5:7]) >= 7)
+
+
+def _f(x):
+    try:
+        x = float(x)
+        return None if math.isnan(x) or math.isinf(x) else x
+    except Exception:
+        return None
+
+
+# ------------------------------------------------------------------ insumos
+def margen_reposicion_mensual() -> pd.DataFrame:
+    """Margen sobre ventas de insumos a costo de reposición por mes (pu − costo grabado en USD), cacheado."""
+    src = BI / "costo" / "metodos_renglon.csv.gz"
+    if CACHE_REPO.exists() and (not src.exists() or CACHE_REPO.stat().st_mtime >= src.stat().st_mtime):
+        return pd.read_csv(CACHE_REPO, index_col=0)
+    m = pd.read_csv(src, sep=";", usecols=["f_mov", "clase", "cant", "pu_usd", "grabado_usd"])
+    m = m[(m.clase == "venta") & (m.cant > 0) & m.pu_usd.notna() & m.grabado_usd.notna()]
+    m["v"] = m.cant * m.pu_usd
+    m["mg"] = m.cant * (m.pu_usd - m.grabado_usd)
+    m["mes"] = m.f_mov.str[:7]
+    g = m.groupby("mes")[["v", "mg"]].sum()
+    g["pct"] = g.mg / g.v
+    CACHE_REPO.parent.mkdir(exist_ok=True)
+    g.to_csv(CACHE_REPO)
+    return g
+
+
+def tcr_mensual() -> pd.Series:
+    inf = pd.read_csv(BI / "macro" / "inflacion_largo.csv").set_index("mes").valor / 100
+    ipc = (1 + inf).cumprod()
+    tc = pd.read_csv(BI / "macro" / "bna_largo.csv").set_index("mes").valor
+    mes = tc.index.intersection(ipc.index)
+    us = pd.Series((1 + INFL_EEUU) ** (np.arange(len(mes)) / 12), index=mes)
+    r = tc[mes] * us / ipc[mes]
+    base = r[[m for m in r.index if ej_de(m) == 2026]].mean()
+    return r / base
+
+
+def embi_mensual() -> pd.Series:
+    e = pd.read_csv(BI / "macro" / "riesgo_pais_largo.csv").set_index("mes").valor / 1e4
+    return e
+
+
+def anual_oficial() -> dict:
+    p = AQUI.parent / "rentabilidad" / "roic_descompuesto.json"
+    try:
+        d = json.loads(p.read_text(encoding="utf-8"))
+        return {int(f["ej"]): f for f in (d["filas"] if isinstance(d, dict) else d)}
+    except Exception:
+        return {}
+
+
+# ------------------------------------------------------------------ cálculo
+def calcular() -> dict:
+    M = pd.read_csv(BI / "metricas" / "metricas_mensuales.csv", sep=";")
+    M = M[M.mes >= "2010-07"].set_index("mes").sort_index()
+    rep_ann = json.loads((BI / "costo" / "resultado_repetible.json").read_text(encoding="utf-8"))
+    RA = {a["ej"]: a for a in rep_ann["anual"]}
+    MR = margen_reposicion_mensual()
+    TCR = tcr_mensual()
+    EMBI = embi_mensual()
+    A = pd.read_csv(BI / "metricas" / "metricas_anuales.csv", sep=";", index_col=0)
+    prop_con = COSTO_FIN_PROV_EJ26 / TASA_PROV / float(A.loc[2026].proveedores)
+    OF = anual_oficial()
+
+    meses = list(M.index)
+    ej = pd.Series([ej_de(m) for m in meses], index=meses)
+    vi = M.res_ventas_insumos.fillna(0.0)
+    ci = M.res_costo_insumos.fillna(0.0)
+    mc = (vi - ci) / vi.replace(0, np.nan)
+    mr = MR.pct.reindex(meses)
+    ten = ((mc - mr) * vi).fillna(0.0)
+    est = M.res_gastos_estructura.fillna(0.0)
+    lic = pd.Series([est[m] * (TCR.get(m, np.nan) - 1) if ej_de(m) >= EJ_IPC and m in TCR.index else 0.0 for m in meses], index=meses).fillna(0.0)
+    # conciliación con el anual oficial (resultado_repetible.json): el ajuste se reparte por ventas de insumos (tenencia) o por estructura
+    for e, a in RA.items():
+        mm = [m for m in meses if ej[m] == e]
+        if len(mm) < 12:
+            continue
+        sv, se = vi[mm].sum(), est[mm].sum()
+        if sv:
+            ten[mm] += (a["tenencia"] - ten[mm].sum()) * vi[mm] / sv
+        if a.get("licuacion") is not None and se:
+            lic[mm] += (a["licuacion"] - lic[mm].sum()) * est[mm] / se
+    prov = M.proveedores.clip(lower=0).fillna(0.0)
+    I = prov * prop_con * TASA_PROV / 12
+    R = pd.DataFrame(index=meses)
+    R["Margen insumos a reposición"] = (vi - ci) - ten
+    R["Margen granos"] = M.res_ventas_granos.fillna(0) - M.res_costo_granos.fillna(0)
+    R["Servicios y bonificaciones"] = M.res_servicios_y_bonif.fillna(0)
+    R["Estructura (TC real de EJ26)"] = -(est + lic)
+    R["Financiación de proveedores"] = I
+    R["Tenencia de stock"] = ten
+    R["Remedición en pesos"] = M.fin_fx_capital_trabajo.fillna(0)
+    R["Intereses en pesos"] = M.fin_interes_clientes.fillna(0) + M.fin_costo_fin_comercial.fillna(0)
+    R["Licuación de estructura"] = lic
+    R["ventas"] = M.res_ventas_totales.fillna(0)
+    R["cmv"] = ci + M.res_costo_granos.fillna(0)
+    R["ebit_inf"] = M.ebit_operativo.fillna(0)
+    for c in ("deudores", "inventario", "bienes_uso", "proveedores", "deuda_bancaria", "patrimonio", "caja"):
+        R[c] = M[c].fillna(0.0)
+    R["estructura"] = est
+    R["K"] = R.deudores + R.inventario + R.bienes_uso + est.rolling(12, min_periods=1).mean()
+    # control: repetible + no repetible = resultado informado + interés implícito
+    R["control"] = R[REP + NOREP].sum(axis=1) - R.ebit_inf - I
+
+    # ---- doce meses móviles
+    roll = lambda s: s.rolling(12).sum()
+    avg = lambda s: s.rolling(12).mean()
+    X = pd.DataFrame(index=meses)
+    for c in REP + NOREP + ["ventas", "cmv", "ebit_inf"]:
+        X[c] = roll(R[c])
+    for c in ("deudores", "inventario", "bienes_uso", "proveedores", "deuda_bancaria", "patrimonio", "K", "caja"):
+        X[c + "_p"] = avg(R[c])
+    X["rep"] = X[REP].sum(axis=1)
+    X["norep"] = X[NOREP].sum(axis=1)
+    X["nopat"] = (X.rep + X.norep) * (1 - T)
+    X["nopat_rep"] = X.rep * (1 - T)
+    X["roic"] = X.nopat / X.K_p
+    X["roic_rep"] = X.nopat_rep / X.K_p
+    X["roic_norep"] = X.norep * (1 - T) / X.K_p
+    # WACC de todas las fuentes, revisado al cierre de cada trimestre (sep, dic, mar, jun) con el EMBI promedio de seis meses
+    w = {}
+    vigente = None
+    for m in meses:
+        if X.K_p.isna()[m]:
+            continue
+        e = ej_de(m)
+        o = OF.get(e)
+        if o and o.get("wacc") is not None and e < ej_de(meses[-1]):
+            # ejercicio cerrado: el WACC oficial de Rentabilidad (una sola cifra por ejercicio para toda la plataforma)
+            ap = {k: float(v) for k, v in (o.get("aporte") or {}).items()}
+            vigente = {"wacc": float(o["wacc"]), "ke": o.get("ke"), "kd": o.get("kd"), "embi": o.get("embi"), "rf": o.get("rf"), "erp": o.get("erp"),
+                       "de": o.get("de"), "aporte": ap, "pesos": {"Patrimonio neto": o.get("w_eq"), "Bancos": o.get("w_banco"),
+                       "Proveedores con interés": o.get("w_prov_con"), "Proveedores sin costo": o.get("w_prov_sin")}, "revisado": f"EJ{e % 100:02d} oficial"}
+            w[m] = vigente
+            continue
+        if vigente is None or str(vigente.get("revisado", "")).startswith("EJ") or int(m[5:7]) in (3, 6, 9, 12):
+            rf, erp = RF.get(e, RF[2026]), ERP.get(e, ERP[2026])
+            idx = [x for x in EMBI.index if x <= m][-6:]
+            embi = float(EMBI[idx].mean()) if idx else 0.06
+            pv = max(X.proveedores_p[m], 0.0)
+            pc, ps = pv * prop_con, pv * (1 - prop_con)
+            banco = max(X.deuda_bancaria_p[m], 0.0)
+            pn = X.patrimonio_p[m]
+            de = min(max(banco / pn, 0.0), DE_MAX) if pn > 0.5 else DE_MAX
+            ke = rf + BU_BETA * (1 + (1 - T) * de) * (1 - R2) * erp + embi
+            kd = rf + SPREAD_BANCO
+            pnw = max(pn, 0.0)
+            tot = pnw + banco + pc + ps
+            ap = {"Patrimonio neto": pnw * ke / tot, "Bancos": banco * kd * (1 - T) / tot,
+                  "Proveedores con interés": pc * TASA_PROV * (1 - T) / tot, "Proveedores sin costo": 0.0}
+            vigente = {"wacc": sum(ap.values()), "ke": ke, "kd": kd, "embi": embi, "rf": rf, "erp": erp, "de": de, "aporte": ap,
+                       "pesos": {"Patrimonio neto": pnw / tot, "Bancos": banco / tot, "Proveedores con interés": pc / tot, "Proveedores sin costo": ps / tot},
+                       "revisado": m}
+        w[m] = vigente
+    X["wacc"] = pd.Series({m: v["wacc"] for m, v in w.items()})
+    X["spread"] = X.roic - X.wacc
+    X["spread_rep"] = X.roic_rep - X.wacc
+    X["eva"] = X.nopat - X.wacc * X.K_p
+    X["eva_rep"] = X.nopat_rep - X.wacc * X.K_p
+    X["margen_nopat"] = X.nopat / X.ventas
+    X["rotacion"] = X.ventas / X.K_p
+    X["m_min"] = X.wacc / X.rotacion
+    # ③ ciclo de conversión (días; saldos promedio de 12 meses, Ec. 7.1 y 7.2)
+    X["d_cobro"] = X.deudores_p / X.ventas * 365
+    X["d_inv"] = X.inventario_p / X.cmv * 365
+    X["d_prov"] = X.proveedores_p / X.cmv * 365
+    X["cce"] = X.d_cobro + X.d_inv - X.d_prov
+    X["ccev"] = X.d_cobro + (X.d_inv - X.d_prov) * X.cmv / X.ventas
+    # ② momentum (Ec. 4.1 sobre 12 m móviles, 4.2 Stewart, 4.4 calidad / prestado)
+    s12 = lambda c: X[c].shift(12)
+    X["momentum"] = (X.eva - s12("eva")) / s12("ventas")
+    X["momentum_rep"] = (X.eva_rep - s12("eva_rep")) / s12("ventas")
+    X["mom_productividad"] = X.eva / X.ventas - s12("eva") / s12("ventas")
+    X["mom_crecimiento"] = X.eva / X.ventas * (X.ventas / s12("ventas") - 1)
+    dK = X.K_p - s12("K_p")
+    X["ronic"] = np.where(dK.abs() > 0.05 * X.K_p, (X.nopat - s12("nopat")) / dK, np.nan)
+    # RONIC de 3 años (Ec. 5.3) sólo cuando es interpretable:
+    #  · la base (t − 36) tiene que ser un promedio de 12 meses completo (antes el capital promedio está a medio armar y da cualquier cosa);
+    #  · tiene que haber capital nuevo material: ΔK > 20 % del capital de partida. Con ΔK chico el cociente explota (±300 %),
+    #    y con ΔK negativo (desinversión) una caída del NOPAT daría un RONIC positivo engañoso. En esos meses queda vacío.
+    K36 = X.K_p.shift(36)
+    dK3 = X.K_p - K36
+    # la serie publicada arranca en jun-12 (antes los saldos patrimoniales no son confiables): el primer capital promedio completo es jun-13
+    base_ok = pd.Series(X.index, index=X.index).shift(36).fillna("") >= "2013-06"
+    ok3 = base_ok & (dK3 > 0.20 * K36.abs())
+    X["ronic3"] = np.where(ok3, (X.nopat - X.nopat.shift(36)) / dK3, np.nan)
+    X["ronic_rep3"] = np.where(ok3, (X.nopat_rep - X.nopat_rep.shift(36)) / dK3, np.nan)
+    X["mom_calidad"] = (X.ronic - X.wacc) * dK / s12("ventas")
+    X["mom_prestado"] = -(X.wacc - s12("wacc")) * s12("K_p") / s12("ventas")
+    X["aceleracion"] = X.momentum - X.momentum.shift(12)
+    X["margen_eva"] = X.eva / X.ventas
+    # identidad del pentágono (Ec. 1.13): ΔEVA = (RONIC − WACC_t)·ΔCI − ΔWACC·CI_{t−1}
+    X["d_eva"] = X.eva - s12("eva")
+    X["d_eva_ronic"] = (X.nopat - s12("nopat")) - X.wacc * dK            # (RONIC − WACC)·ΔCI
+    X["d_eva_wacc"] = -(X.wacc - s12("wacc")) * s12("K_p")
+    # ⑤ probabilidad (Ec. 9.1): σ de las variaciones de 12 meses del spread en los últimos 5 años + σ de medición (Ec. 2.8)
+    ds = (X.spread - X.spread.shift(12))
+    X["sigma_s"] = ds.rolling(60, min_periods=24).std()
+    sig_med = (X.roic - X.roic_rep).abs().rolling(36, min_periods=12).mean() / 4
+    X["sigma_tot"] = np.sqrt(X.sigma_s ** 2 + sig_med ** 2)
+    X["p_eva_neg"] = [NormalDist().cdf(-s / sg) if pd.notna(s) and pd.notna(sg) and sg > 0 else np.nan for s, sg in zip(X.spread, X.sigma_tot)]
+    X["dez"] = X.spread / X.sigma_tot
+    # índice del pentágono (Ec. 11.3)
+    L = lambda x: 1 / (1 + math.exp(-x))
+    ip, coh, pts = [], [], []
+    for m in meses:
+        s, mo, cc, rn, w_, p = (X.at[m, k] for k in ("spread", "momentum", "ccev", "ronic3", "wacc", "p_eva_neg"))
+        if any(pd.isna(v) for v in (s, mo, cc, w_, p)):
+            ip.append(np.nan); coh.append(np.nan); pts.append(None); continue
+        rr = (rn - w_) * 100 if pd.notna(rn) else 0.0
+        q = [L(s * 100 / 4), L(mo * 100 / 1.5), L(-(cc - CCE_SECTOR) / 30), L(rr / 6), 1 - p]
+        ip.append(sum(q[i] * q[(i + 1) % 5] for i in range(5)) / 5)
+        coh.append(1 - float(np.std(q)) / 0.5)
+        pts.append(q)
+    X["ip"] = ip
+    X["coherencia"] = coh
+
+    # ---- mensual (el mes solo, para la apertura del último ejercicio)
+    Mx = pd.DataFrame(index=meses)
+    for c in REP + NOREP + ["ventas", "cmv", "ebit_inf"]:
+        Mx[c] = R[c]
+    Mx["K"] = R.K
+    Mx["wacc"] = X.wacc
+    Mx["nopat"] = (R[REP].sum(axis=1) + R[NOREP].sum(axis=1)) * (1 - T)
+    Mx["nopat_rep"] = R[REP].sum(axis=1) * (1 - T)
+    Mx["cargo"] = X.wacc * R.K / 12
+    Mx["eva"] = Mx.nopat - Mx.cargo
+    Mx["eva_rep"] = Mx.nopat_rep - Mx.cargo
+    Mx["roic_anualizado"] = np.nan    # nunca un mes × 12: queda vacío a propósito
+
+    ultimo = [m for m in meses if pd.notna(X.at[m, "roic"])][-1]
+    out = {"generado": pd.Timestamp.now().isoformat(timespec="seconds"), "unidad": "M USD", "t": T, "cce_sector": CCE_SECTOR,
+           "ultimo": ultimo, "rep": REP, "norep": NOREP, "explica": EXPLICA, "concepto_de": CONCEPTO_DE,
+           "control_max": float(R.control.abs().max()),
+           "meses": [], "ejercicios": [], "wacc_detalle": {m: w[m] for m in meses if m in w and m >= "2015-07"}}
+    cols_x = ["ventas", "cmv", "rep", "norep", "nopat", "nopat_rep", "K_p", "deudores_p", "inventario_p", "bienes_uso_p", "proveedores_p",
+              "roic", "roic_rep", "roic_norep", "wacc", "spread", "spread_rep", "eva", "eva_rep", "margen_nopat", "rotacion", "m_min",
+              "d_cobro", "d_inv", "d_prov", "cce", "ccev", "momentum", "momentum_rep", "mom_productividad", "mom_crecimiento", "mom_calidad",
+              "mom_prestado", "aceleracion", "margen_eva", "ronic", "ronic3", "ronic_rep3", "d_eva", "d_eva_ronic", "d_eva_wacc",
+              "sigma_s", "sigma_tot", "p_eva_neg", "dez", "ip", "coherencia"]
+    for i, m in enumerate(meses):
+        if m < "2012-06":
+            continue
+        f = {"ym": m, "ej": ej_de(m)}
+        f.update({c: _f(X.at[m, c]) for c in cols_x})
+        f["causas12"] = {c: _f(X.at[m, c]) for c in REP + NOREP}
+        f["puntajes"] = pts[i]
+        f["mes"] = {c: _f(Mx.at[m, c]) for c in ["ventas", "cmv", "ebit_inf", "K", "nopat", "nopat_rep", "cargo", "eva", "eva_rep"]}
+        f["mes"]["causas"] = {c: _f(Mx.at[m, c]) for c in REP + NOREP}
+        out["meses"].append(f)
+    for e in sorted(set(ej)):
+        o = OF.get(e)
+        if not o or o.get("roic") is None:
+            continue
+        out["ejercicios"].append({k: o.get(k) for k in ("ej", "ventas", "K", "roic", "roic_rep", "roic_norep", "wacc", "wacc_cc", "ke", "kd", "embi",
+                                                        "eva", "eva_rep", "eva_norep", "rep", "norep", "aporte", "dias", "rotacion", "margen_rep",
+                                                        "w_eq", "w_banco", "w_prov_con", "w_prov_sin")})
+    out["alertas"], out["narrativa"] = alertas(out["meses"][-1])
+    out["montecarlo"] = montecarlo(out["meses"], w.get(ultimo))
+    return out
+
+
+# ------------------------------------------------------------------ alertas y narrativa (Tabla 12.3 y §12)
+def alertas(f: dict):
+    A = [
+        ("① Spread", "Spread negativo", "s < 0", f["spread"] is not None and f["spread"] < 0, "Gerente general", f["spread"]),
+        ("② Momentum", "Momentum negativo", "ΔEVA ÷ ventas < 0", f["momentum"] is not None and f["momentum"] < 0, "Gerente general", f["momentum"]),
+        ("③ Ciclo", "Ciclo alejado del sector", f"CCEv > {CCE_SECTOR:.0f} + 30 días", f["ccev"] is not None and f["ccev"] > CCE_SECTOR + 30, "Comercial y compras", f["ccev"]),
+        ("④ RONIC", "Capital nuevo destruye valor", "RONIC 3 años < WACC", f["ronic3"] is not None and f["wacc"] is not None and f["ronic3"] < f["wacc"], "Comité de inversiones", f["ronic3"]),
+        ("⑤ Probabilidad", "Destrucción probable", "P(EVA < 0) > 50 %", f["p_eva_neg"] is not None and f["p_eva_neg"] > 0.5, "Directorio", f["p_eva_neg"]),
+        ("Índice", "Pentágono desequilibrado", "IP < 0,25", f["ip"] is not None and f["ip"] < 0.25, "Directorio", f["ip"]),
+    ]
+    al = [{"indicador": a[0], "alerta": a[1], "umbral": a[2], "activa": bool(a[3]), "responde": a[4], "valor": a[5]} for a in A]
+    s, mo = f["spread"] or 0, f["momentum"] or 0
+    tit = ("Crea valor y acelera" if s >= 0 and mo >= 0 else "Crea valor, pero la ventaja se erosiona" if s >= 0 else
+           "Destruye valor, pero se recupera" if mo >= 0 else "Destruye valor y empeora")
+    cal = f.get("mom_calidad"); pre = f.get("mom_prestado")
+    porque = ("El cambio del EVA es de calidad: el capital nuevo rinde más que el WACC." if cal is not None and pre is not None and abs(cal) >= abs(pre) and cal > 0
+              else "El cambio del EVA es prestado: lo explica el movimiento del costo del capital, no la operación." if pre is not None and cal is not None and abs(pre) > abs(cal)
+              else "El capital nuevo rinde menos que el WACC: crecer, hoy, resta valor.")
+    prim = next((a for a in al if a["activa"]), None)
+    accion = f"Primera alerta activa: {prim['alerta'].lower()} ({prim['indicador']}). Responde: {prim['responde']}." if prim else "Sin alertas activas."
+    decision = {"① Spread": "aprobar el plan de margen a reposición y estructura que lleve el spread repetible a cero en tres años",
+                "② Momentum": "fijar la meta de momentum de calidad del ejercicio y atar el bono a ese número",
+                "③ Ciclo": "aprobar la política de plazo por grado de riesgo y el tope de días de inventario",
+                "④ RONIC": "frenar el crecimiento que no rinde el WACC y revisar el registro de inversiones",
+                "⑤ Probabilidad": "definir el apetito de riesgo: hasta qué probabilidad de EVA negativo se acepta",
+                "Índice": "equilibrar el pentágono atacando su vértice más corto"}.get(prim["indicador"] if prim else "", "sostener el plan vigente")
+    return al, {"titular": tit, "porque": porque, "accion": accion, "decision": f"Decisión que se pide al directorio: {decision}."}
+
+
+# ------------------------------------------------------------------ Monte Carlo (Tabla 9.1, Ec. 9.2), calibrado con la historia de DESAB
+def montecarlo(meses: list[dict], wv: dict | None, n: int = 10_000, semilla: int = 2026) -> dict:
+    ult = meses[-1]
+    jun = [f for f in meses if f["ym"][5:7] == "06" and f["ventas"]]
+    g_hist = [jun[i]["ventas"] / jun[i - 1]["ventas"] - 1 for i in range(1, len(jun))][-8:]
+    mg_hist = [f["margen_nopat"] for f in jun if f["margen_nopat"] is not None][-8:]
+    V0, K0 = ult["ventas"], ult["K_p"]
+    dc, di = ult["d_cobro"], ult["d_inv"]
+    cmv_v = ult["cmv"] / ult["ventas"]
+    bu = ult["bienes_uso_p"] + (ult["K_p"] - ult["deudores_p"] - ult["inventario_p"] - ult["bienes_uso_p"])
+    w0 = ult["wacc"]
+    sens_rp = (wv or {}).get("pesos", {}).get("Patrimonio neto", 0.19)
+    mu = np.array([float(np.median(g_hist)), float(ult["margen_nopat"]), dc + di * cmv_v, 0.0, 0.0])   # base «sigue igual»: margen de hoy
+    sd = np.array([max(float(np.std(g_hist)), 0.06), max(float(np.std(mg_hist)), 0.012), 10.0, 0.025, 0.004])
+    C = np.eye(5)
+    for (i, j), r in {(1, 3): -0.5, (1, 2): -0.3, (2, 3): 0.4}.items():
+        C[i, j] = C[j, i] = r
+    Lc = np.linalg.cholesky(C)
+    rng = np.random.default_rng(semilla)
+    Z = rng.standard_normal((n, 5))
+    t4 = rng.standard_t(4, n) / math.sqrt(2.0)          # t de Student 4 g.l. reescalada a varianza 1
+    Z[:, 3] = t4
+    Y = Z @ Lc.T * sd + mu
+    g, mg, dias, rp, rf = Y.T
+    V1 = V0 * (1 + g)
+    K1 = bu + V1 * dias / 365
+    W = w0 + sens_rp * rp + rf
+    eva = V1 * mg - W * (K0 + K1) / 2
+    roic = V1 * mg / ((K0 + K1) / 2)
+    p5, p50, p95 = np.percentile(eva, [5, 50, 95])
+    media = float(eva.mean())
+    cola = eva[eva <= p5]
+    s_esp = float(np.mean(roic - W)); s_sd = float(np.std(roic - W))
+    dez = s_esp / s_sd if s_sd else None
+    cal = "AAA" if dez >= 2 else "A" if dez >= 1 else "BBB" if dez >= 0 else "BB" if dez >= -1 else "C"
+    hist, bordes = np.histogram(eva, bins=60)
+    contrib = {}
+    nombres = ["Crecimiento de ventas", "Margen NOPAT", "Ciclo (días)", "Riesgo país", "Tasa libre de riesgo"]
+    for k in range(5):
+        Yk = Y.copy(); Yk[:, k] = mu[k]
+        gk, mk, dk, rpk, rfk = Yk.T
+        V1k = V0 * (1 + gk); K1k = bu + V1k * dk / 365
+        ek = V1k * mk - (w0 + sens_rp * rpk + rfk) * (K0 + K1k) / 2
+        contrib[nombres[k]] = float(eva.std() - ek.std())
+    exc = np.linspace(eva.min(), eva.max(), 50)
+    return {"n": n, "semilla": semilla, "p_eva_neg": float((eva < 0).mean()), "media": media, "p5": float(p5), "p50": float(p50), "p95": float(p95),
+            "ear": media - float(p5), "cvar": float(cola.mean()), "dez": dez, "calificacion": cal,
+            "hist": {"n": hist.tolist(), "bordes": bordes.tolist()}, "excedencia": {"x": exc.tolist(), "p": [float((eva < x).mean()) for x in exc]},
+            "contribucion": contrib,
+            "supuestos": [{"motor": nombres[i], "media": float(mu[i]), "desvio": float(sd[i]),
+                           "dist": "t de Student 4 g.l." if i == 3 else "Normal"} for i in range(5)],
+            "correlaciones": "Margen −0,5 con riesgo país y −0,3 con el ciclo; ciclo +0,4 con riesgo país (Tabla 9.1). Cholesky.",
+            "base": {"ventas": V0, "K": K0, "wacc": w0, "sens_riesgo_pais": sens_rp}}
+
+
+def generar() -> dict:
+    d = calcular()
+    SALIDA.parent.mkdir(exist_ok=True)
+    SALIDA.write_text(json.dumps(d, ensure_ascii=False, allow_nan=False, default=lambda o: None), encoding="utf-8")
+    return d
+
+
+def leer() -> dict:
+    fuentes = [BI / "metricas" / "metricas_mensuales.csv", AQUI.parent / "rentabilidad" / "roic_descompuesto.json", pathlib.Path(__file__)]
+    if not SALIDA.exists() or any(p.exists() and p.stat().st_mtime > SALIDA.stat().st_mtime for p in fuentes):
+        return generar()
+    return json.loads(SALIDA.read_text(encoding="utf-8"))
+
+
+if __name__ == "__main__":
+    d = generar()
+    u = d["meses"][-1]
+    print("último", d["ultimo"], "control", round(d["control_max"], 6))
+    for k in ("roic", "roic_rep", "roic_norep", "wacc", "spread", "eva", "momentum", "ronic3", "ccev", "p_eva_neg", "ip"):
+        print(k, u[k])
+    jun = next(f for f in d["meses"] if f["ym"] == "2026-06")
+    print("EJ26 TTM jun:", {k: round(jun[k], 4) for k in ("roic", "roic_rep", "roic_norep", "wacc", "eva")})
+    print("EJ26 oficial:", {k: round(d["ejercicios"][-1][k], 4) for k in ("roic", "roic_rep", "roic_norep", "wacc", "eva")})
+    print("MC", {k: d["montecarlo"][k] for k in ("p_eva_neg", "media", "p5", "p95", "calificacion")})
+    print(d["narrativa"])

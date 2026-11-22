@@ -1,7 +1,7 @@
-"""Rentabilidad sobre el capital: ROIC repetible y no repetible, WACC del año y EVA, de EJ11 a hoy, con apertura hasta los asientos.
+"""Rentabilidad sobre el capital: ROIC repetible y no repetible, WACC del año (todas las fuentes, desde 09/11/2026) y EVA, de EJ11 a hoy, con apertura hasta los asientos.
 
 La serie anual sale de roic_descompuesto.py (métricas contables de desab_bi, resultado repetible y riesgo país; método:
-proveedores con costo tratados como deuda, WACC por año con el riesgo país, subsidio de proveedores aparte). Cada concepto
+WACC de todas las fuentes por año: patrimonio, bancos, proveedores con interés y proveedores sin costo, con el riesgo país del año). Cada concepto
 se abre en sus cuentas contables y cada cuenta en sus asientos, leídos de la base en el momento.
 
 GET  /api/rentabilidad/serie                 serie anual: estado de resultados, ROIC por causa, WACC, capital y EVA
@@ -108,7 +108,7 @@ def _comparables(filas: list[dict]):
         f["roe"] = f["resultado_neto"] / E if ok and f.get("resultado_neto") is not None else None
         f["de"] = D / E if ok else None
         f["de_con_prov"] = Dt / E if ok else None
-        f["ke"] = f["ku"] + (f["ku"] - f["kd"]) * D / E if hay else None
+        f["ke"] = f.get("ke_serie") if f.get("ke_serie") is not None else (f["ku"] + (f["ku"] - f["kd"]) * D / E if hay else None)
         f["ke_con_prov"] = f["ku"] + (f["ku"] - f["kd"]) * Dt / E if hay else None
         f["spread"] = f["roic"] - f["wacc"] if f.get("roic") is not None and f.get("wacc") is not None else None
         f["spread_eq"] = f["roe"] - f["ke"] if f["roe"] is not None and f["ke"] is not None else None
@@ -163,6 +163,8 @@ def serie() -> dict:
                 "rep_musd": {k2: pre(v) for k2, v in x["rep"].items()}, "norep_musd": {k2: pre(v) for k2, v in x["norep"].items()},
                 "wacc": x["wacc"], "ku": x["ku"], "kd": x["kd"], "rf": x["rf"], "erp": x["erp"], "embi": x["embi"], "crp": x["crp"], "i_prov": x["i_prov"],
                 "w_prov": x["w_prov"], "w_banco": x["w_banco"], "w_eq": x["w_eq"], "cargo": x["cargo"], "subsidio": x["subsidio"],
+                "ke_serie": x.get("ke"), "beta": x.get("beta"), "wacc_cc": x.get("wacc_cc"), "w_prov_con": x.get("w_prov_con"), "w_prov_sin": x.get("w_prov_sin"),
+                "prov_con": x.get("prov_con"), "prov_sin": x.get("prov_sin"), "aporte_wacc": x.get("aporte"), "eva_norep": x.get("eva_norep"), "caja_op": x.get("caja_op"),
                 "costo_neto": (x["wacc"] - x["subsidio"] / K) if x["wacc"] is not None and K > 0.5 else None,
                 "nopat": x["nopat_aj"], "nopat_rep": x["nopat_rep_aj"], "eva": x["eva"], "eva_rep": x["eva_rep"], "dias": x["dias"], "rotacion": x["rotacion"]}
         if a is not None:
@@ -176,14 +178,15 @@ def serie() -> dict:
     _comparables(filas)
     out = N.limpio({"filas": filas, "t": T, "metodo": {
         "nopat": "Resultado antes de impuestos × (1 − 35 %), con el interés implícito de proveedores fuera del costo de mercadería",
-        "capital": "Deudores + inventario + bienes de uso − crédito sin costo de proveedores (el crédito con costo es deuda)",
-        "wacc": "ku = Rf + 0,8·(1 − 0,3)·ERP + riesgo país × 1,52 + 5 % (tamaño e iliquidez); kd = Rf + riesgo país + 3 %; WACC = ku − 35 %·kd·D/K",
-        "subsidio": "(kd − tasa del proveedor) × (1 − 35 %) × deuda con proveedores",
-        "eva": "NOPAT − WACC × capital + subsidio de proveedores",
+        "capital": "Capital bruto = deudores + inventario + bienes de uso + un mes de estructura como caja operativa. Los proveedores son fuente de financiamiento (con y sin costo) y no se restan",
+        "wacc": "WACC de todas las fuentes (desde 09/11/2026): Σ peso × costo después de impuestos de patrimonio (Ke = Rf + βL·0,7·ERP + EMBI, riesgo país una sola vez y sin primas), bancos (Rf + 2,8 pp), proveedores que cobran interés en el precio (11,13 %, 53,9 % del saldo) y proveedores sin costo (0 %). EMBI de ArgentinaDatos, promedio julio–junio",
+        "wacc_cc": "WACC de las fuentes con costo (sin los proveedores gratuitos): la vara para poner precio al plazo que se da al cliente",
+        "subsidio": "Sin uso desde 09/11/2026: cada proveedor entra al WACC a su costo real",
+        "eva": "NOPAT − WACC × capital bruto",
         "repetible": "Margen de insumos a reposición + granos + servicios y bonificaciones − estructura a dólar real de EJ26 + interés implícito de proveedores (reclasificado)",
         "no_repetible": "Tenencia de stock + remedición de saldos en pesos + intereses en pesos + licuación de la estructura",
         "roe": "Resultado neto ÷ patrimonio neto al cierre (sin dato con patrimonio negativo, EJ12–15 y EJ17)",
-        "ke": "ku + (ku − kd) × D/E, con D = deuda financiera (bancos) y E = patrimonio neto. El crédito de proveedores no entra: es financiación operativa, su costo y su ventaja ya están en el WACC y en el subsidio, y con un patrimonio chico haría explotar el Ke (se informa aparte como ke_con_prov)",
+        "ke": "Rf + βL·(1 − R²)·ERP + EMBI, con βL = 0,80·(1 + 0,65·bancos ÷ patrimonio) (D/E acotado a 3). Rango de control: deuda + 5 pp (piso) y la beta apalancada también con los proveedores con interés (techo)",
         "ronic": "Δ NOPAT ÷ Δ capital: lo que rindió el capital agregado. Anual y a 3 años; sin dato si el capital casi no cambió (menos del 5 %)",
         "eva_margen": "EVA ÷ ventas: cuántos centavos de valor por dólar vendido",
         "eva_momentum": "(EVA del año − EVA del año anterior) ÷ ventas del año anterior: cuánto mejoró el valor, en proporción a la venta",
@@ -274,9 +277,9 @@ def regenerar():
 def plazas_meses(meses: list[str], ej_ref: int | None = None) -> dict:
     """EVA REAL por plaza y negocio en cualquier período (meses AAAA-MM), con la MISMA definición que el EVA de la empresa:
     EBIT de cada plaza con la estructura central repartida por su criterio (motor.eva_entidades); el capital invertido de la
-    empresa (serie de rentabilidad del ejercicio de referencia) repartido: deudores propios del período; stock y proveedores
-    sin costo por costo de insumos; bienes de uso por venta. NOPAT = (EBIT + financiación de proveedores por costo) × (1 − t);
-    EVA = NOPAT − WACC × capital × meses/12 + subsidio de proveedores por costo × meses/12.
+    empresa (serie de rentabilidad del ejercicio de referencia) repartido: deudores propios del período; stock por costo de
+    insumos; bienes de uso y caja operativa por venta (capital bruto: los proveedores son fuente del WACC, no se restan).
+    NOPAT = (EBIT + financiación de proveedores por costo) × (1 − t); EVA = NOPAT − WACC de todas las fuentes × capital × meses/12.
     Es la única fuente del EVA por plaza de la plataforma (presentación, Mercado, Comercial y Dirección)."""
     import numpy as np
     import config as C
@@ -291,7 +294,7 @@ def plazas_meses(meses: list[str], ej_ref: int | None = None) -> dict:
     cerrados = [f for f in filas_serie if f.get("K") and f.get("wacc")]
     ej_ref = ej_ref or C.ejercicio(M[-1])
     f = next((x for x in cerrados if x["ej"] == ej_ref), None) or (cerrados[-1] if cerrados else {})
-    w = f.get("wacc") or 0.17
+    w = f.get("wacc") or C.WACC
     t = 0.35
     neg = [e for e in C.NEGOCIOS if d[(d.entidad == e) & (d.linea == "Ventas")].usd.sum() > 0]
     serie_m = lambda q: {e: q[q.entidad == e].groupby("ym").usd.sum().reindex(M).fillna(0.0).values for e in neg + list(C.AREAS)}
@@ -313,12 +316,14 @@ def plazas_meses(meses: list[str], ej_ref: int | None = None) -> dict:
     ve = {e: float(np.sum(o["ventas_ent"][e])) for e in neg}
     sv = sum(ve.values()) or 1
     k_ = n / 12
-    libres = f.get("proveedores", 0) - f.get("Dprov", 0)
+    # desde 09/11/2026 el capital es bruto: todos los proveedores son fuente (con y sin costo) y entran al WACC; no se restan
+    libres = 0.0 if f.get("prov_sin") is not None else f.get("proveedores", 0) - f.get("Dprov", 0)
+    caja_op = f.get("caja_op") or 0.0
     fin = (f.get("rep_musd") or {}).get("Financiación de proveedores", 0.0) * 1e6 * k_
     sub_tot = f.get("subsidio", 0) * 1e6 * k_
     filas = []
     for e in neg:
-        cap = (f.get("deudores", 0) * max(deu[e], 0) / sd + (f.get("inventario", 0) - libres) * ci[e] / sc + f.get("bienes_uso", 0) * ve[e] / sv) * 1e6
+        cap = (f.get("deudores", 0) * max(deu[e], 0) / sd + (f.get("inventario", 0) - libres) * ci[e] / sc + (f.get("bienes_uso", 0) + caja_op) * ve[e] / sv) * 1e6
         fin_e = fin * ci[e] / sc
         ebit = float(E.at[e, "ebit"])
         nop = (ebit + fin_e) * (1 - t)
@@ -330,8 +335,8 @@ def plazas_meses(meses: list[str], ej_ref: int | None = None) -> dict:
                       "subsidio": sub, "cargo": w * cap * k_, "roic": nop / k_ / cap if cap > 0 else None, "eva": nop - w * cap * k_ + sub})
     return {"meses": [M[0], M[-1]], "n_meses": n, "ej_ref": f.get("ej"), "wacc": w, "tasa": t, "plazas": N.limpio(filas),
             "metodo": "EBIT real de cada plaza con la estructura central repartida por su criterio; capital invertido de la empresa repartido "
-                      "(deudores propios; stock y proveedores sin costo por costo de insumos; bienes de uso por venta); NOPAT = (EBIT + "
-                      "financiación de proveedores) × (1 − t); EVA = NOPAT − WACC × capital + subsidio de proveedores. Cierra con el EVA de la empresa "
+                      "(deudores propios; stock por costo de insumos; bienes de uso y caja operativa por venta: capital bruto); NOPAT = (EBIT + "
+                      "financiación de proveedores) × (1 − t); EVA = NOPAT − WACC de todas las fuentes × capital. Cierra con el EVA de la empresa "
                       "en cada ejercicio cerrado; la diferencia (rentas de la macro) queda sin asignar."}
 
 

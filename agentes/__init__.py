@@ -32,8 +32,13 @@ def ver_estado() -> dict:
         ver = anthropic.__version__
     except Exception:
         ver = None
+    from . import herramientas as H
+    try:
+        k = H.costo_capital()
+    except Exception as e:  # noqa: BLE001
+        k = {"error": str(e)}
     return {"credencial": bool(M.credencial()), "sdk": ver, "modelo": P.MODELO, "modelo_operativo": P.MODELO_OPERATIVO,
-            "sin_login": os.environ.get("DESAB_SIN_LOGIN") == "1"}
+            "sin_login": os.environ.get("DESAB_SIN_LOGIN") == "1", "costo_capital": k, "vigencia_costo_capital": H.VIGENCIA_COSTO_CAPITAL}
 
 
 def ver_plantel() -> dict:

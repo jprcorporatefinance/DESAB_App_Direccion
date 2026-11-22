@@ -238,7 +238,7 @@
       const ce = r.ejercicios.filter(x => !x.abierto), u = ce[ce.length - 1], tol = r.tolerancias;
       const enVerde = ce.filter(x => x.ej >= 2017 && x.semaforo === "verde").length, desde = ce.filter(x => x.ej >= 2017).length;
       root.insertAdjacentHTML("beforeend", kpis([
-        { l: `Brecha de costo EJ${String(u.ej).slice(2)}`, v: pct(u.brecha_pct), s: `kardex ${usd(M(u.costo_kardex))} − contable ${usd(M(u.costo_contable))} = ${usd(M(u.brecha))}`, tono: u.semaforo === "rojo" ? "neg" : "" },
+        { l: `Brecha de costo EJ${String(u.ej).slice(2)}`, v: pct(u.brecha_comparable_pct != null ? u.brecha_comparable_pct : u.brecha_pct), s: `kardex ${usd(M(u.costo_kardex))} − contable ${usd(M(u.costo_contable))} = ${usd(M(u.brecha))}; sin las bonificaciones de planes (${usd(M(u.bonif_planes || 0))}), que la contabilidad lleva a ingresos`, tono: u.semaforo === "rojo" ? "neg" : "" },
         { l: "Ejercicios dentro de ±2 %", v: `${enVerde} de ${desde}`, s: `EJ17 en adelante · amarillo hasta ±${pct(tol.amarillo)}` },
         { l: `Costo del sistema EJ${String(u.ej).slice(2)}`, v: pct(u.brecha_sistema_pct), s: `${usd(M(u.costo_sistema))}: el costo de lista que graba el ERP, sobre el kardex` },
         { l: `Stock kardex al 30/6/${u.ej}`, v: usd(M(u.stock_kardex)), s: `con salida en el último año ${usd(M(u.stock_con_salida))} · sin salida ${usd(M(u.stock_sin_salida))}` },
@@ -255,9 +255,10 @@
 
       root.append(card("Conciliación por ejercicio", "Compras de cada base = costo + stock final − stock inicial (en el kardex, sin lo regularizado). Brecha = diferencia de compras − diferencia de variación de stock.", tabla([
         { t: "Ejercicio", k: "n" }, { t: "Semáforo", k: "sem", html: 1 }, { t: "Costo kardex", k: "ck", fmt: usd }, { t: "Costo contable", k: "cc", fmt: usd }, { t: "Brecha", k: "b", fmt: usd, signo: 1 }, { t: "% del contable", k: "brecha_pct", fmt: pct },
+        { t: "Bonificaciones de planes (en la contabilidad, ingreso)", k: "bp", fmt: usd, signo: 1 }, { t: "Brecha comparable %", k: "brecha_comparable_pct", fmt: pct },
         { t: "por compras", k: "bc", fmt: usd, signo: 1 }, { t: "por stock", k: "bs", fmt: usd, signo: 1 }, { t: "Costo del sistema", k: "cs", fmt: usd },
         { t: "Stock kardex", k: "sk", fmt: usd }, { t: "sin salida 12 meses", k: "ss", fmt: usd }, { t: "Inventario contable", k: "ic", fmt: usd }, { t: "Físico del sistema (valuado)", k: "fs", fmt: usd }, { t: "Claves que coinciden", k: "claves_que_coinciden", fmt: pct }],
-        r.ejercicios.map(x => ({ ...x, n: "EJ" + String(x.ej).slice(2) + (x.abierto ? " (abierto)" : ""), sem: punto(x.semaforo), ck: M(x.costo_kardex), cc: M(x.costo_contable), b: M(x.brecha), bc: x.brecha_compras == null ? null : M(x.brecha_compras),
+        r.ejercicios.map(x => ({ ...x, n: "EJ" + String(x.ej).slice(2) + (x.abierto ? " (abierto)" : ""), sem: punto(x.semaforo), ck: M(x.costo_kardex), cc: M(x.costo_contable), b: M(x.brecha), bp: M(x.bonif_planes || 0), bc: x.brecha_compras == null ? null : M(x.brecha_compras),
           bs: x.brecha_stock == null ? null : M(x.brecha_stock), cs: M(x.costo_sistema), sk: M(x.stock_kardex), ss: M(x.stock_sin_salida), ic: M(x.inventario_contable), fs: x.fisico_sistema_valuado == null ? null : M(x.fisico_sistema_valuado) })))));
 
       const g3 = grafDiv();
