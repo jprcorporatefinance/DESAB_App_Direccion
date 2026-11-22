@@ -105,6 +105,32 @@ def insumos() -> dict:
     return dict(R=R, CF=CF, bi=bi, ltm=ltm, web=web)
 
 
+def _mercado_anual():
+    p = DATOS / "mercado_anual.json"
+    return json.load(open(p, encoding="utf-8")) if p.exists() else None
+
+
+def tasa_real_anual(tz_full) -> list:
+    """Tasa real de mercado de cada ejercicio, con el mismo armado que el Ku vigente: Rf, ERP y EMBI promedio del ejercicio,
+    βu y (1 − R²) y primas de tamaño e iliquidez una sola vez; a real con el break-even de EE.UU. del ejercicio."""
+    MA = _mercado_anual()
+    if not MA:
+        return []
+    m = tz_full["mercado"]
+    bu, r2, pr = m["beta_u"]["valor"], m["r2"]["valor"], m["tamano"]["valor"] + m["iliquidez"]["valor"]
+    out = []
+    for f_ in MA["anual"]:
+        if None in (f_["rf"], f_["erp"], f_["embi"], f_["pi_esperada"]):
+            continue
+        ku = f_["rf"] + f_["embi"] + bu * (1 - r2) * f_["erp"] + pr
+        col = "/".join(f_["erp_columna"])
+        out.append(dict(ej=f_["ej"], tasa_real=(1 + ku) / (1 + f_["pi_esperada"]) - 1, ku_nominal=ku, rf=f_["rf"], erp=f_["erp"], embi=f_["embi"],
+                        pi_esperada=f_["pi_esperada"], en_curso=f_["en_curso"], n=f_["n"],
+                        fuente=f"Rf: FRED DGS10; ERP: Damodaran ERPbymonth ({col}); EMBI: riesgo_pais.csv; π: FRED T10YIE; promedios julio–junio"
+                               + (" (EJ27: jul-26 a la fecha)" if f_["en_curso"] else "")))
+    return out
+
+
 def _cifra(v, formula, fuente, **k):
     return dict(valor=v, formula=formula, fuente=fuente, **k)
 
@@ -232,7 +258,11 @@ def tasas(I) -> dict:
     ke_dueno = rf + embi + btot_l * (1 - r2) * erp + tam
     prov = CF["proveedores"]["2026"]
     ip_ef = prov["tasa_efectiva"]
-    pi_us = 0.023
+    MA = _mercado_anual()
+    if MA:
+        pi_f, pi_v = MA["vigente"]["pi_esperada"]; MA_F = MA["fuentes"]["pi"]
+    else:
+        pi_v, pi_f, MA_F = 0.023, "supuesto de motor_cfroi", "valuacion/motor_cfroi.py DEF pi_e"
     return dict(
         efectivo=dict(
             wacc=_cifra(x["wacc"], "Σ wᵢ·costoᵢ después de impuestos sobre todas las fuentes: PN a Ke, bancos a 6,53 %, proveedores con interés a 6,31 %, proveedores sin costo a 0", F["serie"]),
@@ -252,7 +282,7 @@ def tasas(I) -> dict:
             tamano=_cifra(tam, "prima por tamaño en la tasa", F["jpr"]),
             iliquidez=_cifra(ili, "prima por iliquidez en la tasa (por eso no hay DLOM)", F["jpr"]),
             ku=_cifra(ku, "Ku = Rf + EMBI + βu·(1 − R²)·ERP + tamaño + iliquidez", "Pereiro (CAPM híbrido ajustado) con las cifras de arriba"),
-            ku_real=_cifra((1 + ku) / (1 + pi_us) - 1, "(1 + Ku) / (1 + π USD) − 1, π = 2,3 % (inflación esperada de EE.UU., la de motor_cfroi)", "valuacion/motor_cfroi.py DEF pi_e"),
+            ku_real=_cifra((1 + ku) / (1 + pi_v) - 1, f"(1 + Ku) / (1 + π esperada de EE.UU.) − 1, π = break-even a 10 años {pi_v:.2%} ({pi_f})", MA_F),
             kd=_cifra(kd_costo, "tasa de los préstamos bancarios con costo EJ26 = 6,53 % ÷ (1 − 13,5 % del saldo a tasa 0)", F["costo"],
                       nota="Es el costo de reemplazo observado de una deuda en USD. El subsidio de los proveedores se mide contra esta tasa."),
             de=_cifra(de, "D/E con D = bancos (5,56) y E = patrimonio fuente (12,93) EJ26; los proveedores van por el APV", F["serie"]),
@@ -669,12 +699,24 @@ def cfroi(I, tz, sendas) -> dict:
         c, sc = camino(opt)
         out["optimo"] = MC.valuar(R, b, {"igual": a, "plan": c}, {"igual": sa, "plan": sc}, {"tasa": tasa})
     H = out["plan"]["hist"]
+    TRA = tz.get("tasa_real_anual") or []
+    ta = {x["ej"]: x["tasa_real"] for x in TRA}
+    # fade del spread contra la tasa de cada año: (CFROI − tasa)_(t+1) = f·(CFROI − tasa)_t
+    sp = [(h["cfroi"] - ta[h["ej"]], k["cfroi"] - ta[k["ej"]]) for h, k in zip(H, H[1:])
+          if h["cfroi"] is not None and k["cfroi"] is not None and h["ej"] in ta and k["ej"] in ta]
+    f_sp = sum(a * b for a, b in sp) / sum(a * a for a, _ in sp) if sp else None
     # fade propio: (CFROI_t+1 − 6 %) = f·(CFROI_t − 6 %)
     pares = [(h["cfroi"], k["cfroi"]) for h, k in zip(H, H[1:]) if h["cfroi"] is not None and k["cfroi"] is not None]
     xs = [p_[0] - 0.06 for p_ in pares]; ys = [p_[1] - 0.06 for p_ in pares]
     f = sum(x * y for x, y in zip(xs, ys)) / sum(x * x for x in xs) if xs else None
-    res = dict(tasa_real=tasa, tasa_fuente="Ku de mercado en términos reales (sin escudo fiscal: Madden lo deja en el flujo)",
-               vida=out["plan"]["L"], hist=[dict(ej=h["ej"], cfroi=h["cfroi"], cfroi_base=h["cfroi_base"], A=h["A"], gcf=h["gcf"], g_real=h["g_real"]) for h in H],
+    res = dict(tasa_real=tasa, tasa_fuente="Tasa real vigente (nov-2026) para descontar la proyección: Ku de mercado de hoy pasado a real con el break-even de hoy "
+                                           "(sin escudo fiscal: Madden lo deja en el flujo). La historia se compara con la tasa real de cada ejercicio (tasa_real_anual).",
+               tasa_real_anual=TRA,
+               vida=out["plan"]["L"],
+               hist=[dict(ej=h["ej"], cfroi=h["cfroi"], cfroi_base=h["cfroi_base"], A=h["A"], gcf=h["gcf"], g_real=h["g_real"], tasa_real=ta.get(h["ej"]),
+                          spread=(h["cfroi"] - ta[h["ej"]]) if (h["cfroi"] is not None and h["ej"] in ta) else None,
+                          valor_creado=((h["cfroi"] - ta[h["ej"]]) * h["A"]) if (h["cfroi"] is not None and h["ej"] in ta) else None) for h in H],
+               fade_spread=dict(coef=f_sp, n=len(sp), formula="(CFROI − tasa real del año)_(t+1) = f·(CFROI − tasa real del año)_t, sin constante"),
                fade_propio=dict(coef=f, retiene=f, elimina=(1 - f) if f is not None else None, n=len(pares),
                                 formula="(CFROI_(t+1) − 6 %) = f·(CFROI_t − 6 %), sin constante; HOLT supone que se elimina el 10 % del spread por año"),
                casos={k: dict(equity=v["equity"], firma=v["firma"], pv_existentes=v["pv_ex"], pv_futuras=v["pv_fut"], pct_future=v["pct_future"])
@@ -684,9 +726,11 @@ def cfroi(I, tz, sendas) -> dict:
     if "optimo" in out:
         o = out["optimo"]["res"]["plan"]
         res["casos"]["optimo"] = dict(equity=o["equity"], firma=o["firma"], pv_existentes=o["pv_ex"], pv_futuras=o["pv_fut"], pct_future=o["pct_future"])
-        res["trayectoria_optimo"] = out["optimo"]["trayectorias"]["plan"]
-    res["trayectoria_plan"] = out["plan"]["trayectorias"]["plan"]
-    res["trayectoria_igual"] = out["plan"]["trayectorias"]["igual"]
+        res["trayectoria_optimo"] = [dict(y, tasa_real=tasa, spread=(y["c"] - tasa) if y["c"] is not None else None) for y in out["optimo"]["trayectorias"]["plan"]]
+    res["trayectoria_plan"] = [dict(y, tasa_real=tasa, spread=(y["c"] - tasa) if y["c"] is not None else None) for y in out["plan"]["trayectorias"]["plan"]]
+    res["trayectoria_igual"] = [dict(y, tasa_real=tasa, spread=(y["c"] - tasa) if y["c"] is not None else None) for y in out["plan"]["trayectorias"]["igual"]]
+    res["tasa_proyeccion"] = dict(valor=tasa, criterio="La proyección (EJ27–EJ31 y perpetuidad) se descuenta a la tasa vigente al 22/11/2026 y no a la del último ejercicio cerrado: "
+                                                        "se valúa hoy con el mercado de hoy. Las del EJ26 y del EJ27 en curso quedan en tasa_real_anual para comparar.")
     return res
 
 
@@ -706,7 +750,7 @@ def fcff_hist(I) -> list:
 def calcular() -> dict:
     I = insumos()
     tz_full = tasas(I)
-    tz = dict(ku=tz_full["mercado"]["ku"]["valor"], kd=tz_full["mercado"]["kd"]["valor"], ku_real=tz_full["mercado"]["ku_real"]["valor"])
+    tz = dict(ku=tz_full["mercado"]["ku"]["valor"], kd=tz_full["mercado"]["kd"]["valor"], ku_real=tz_full["mercado"]["ku_real"]["valor"], tasa_real_anual=tasa_real_anual(tz_full))
     AM = altman_merton(I)
     DN = donaldson(I)
     B0 = base_proy(I)

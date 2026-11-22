@@ -861,7 +861,9 @@ def calcular(par: dict | None = None, fecha: str | None = None) -> dict:
                     expl_t = (f"caja real de {ly} con {'clientes' if signo > 0 else 'proveedores'} {_musd(real_ly)} × crecimiento "
                               f"{g[ym]:.2f} ({expl_g[ym]}) = {_musd(total)}")
                 else:
-                    total, expl_t = _pronostico(serie_f, ym, ym0, serie_a3)
+                    met, txt_met = _metodo_prueba(con)
+                    total, expl_t = _pronostico(serie_f, ym, ym0, serie_a3, met)
+                    expl_t += txt_met
                 expl_t += nota_p
                 ya = banco_mes[compo][ym]
                 if ym == ym0:
@@ -907,7 +909,7 @@ def calcular(par: dict | None = None, fecha: str | None = None) -> dict:
             if not h:
                 continue
             for ym in sorted({d[:7] for d in dias}):
-                monto, por = _monto_mes(h, ym, ym0)
+                monto, por = _monto_mes(h, ym, ym0, con)
                 if not monto:
                     continue
                 ds = [d for d in dias if d[:7] == ym]
@@ -1113,7 +1115,69 @@ def _perfil(hist, fams):
     return p
 
 
-def _pronostico(serie, ym, ym0, serie_a3=None):
+# método de la capa estimada por familia: el ganador de la prueba sobre los cierres de mes desde 2013 (plan_valor/backtest_caja.py,
+# criterio: error del acumulado de 6 meses). Si la prueba no está, se usa la regla anterior («vigente»).
+FAM_PRUEBA = {"vta_nueva": "clientes", "cpra_nueva": "proveedores", "sue": "sueldos", "fis": "impuestos", "gas": "gastos", "otr": "otros"}
+
+
+def _metodo_prueba(con: str) -> tuple[str, str]:
+    import json as _json
+    p = pathlib.Path(__file__).resolve().parents[1] / "plan_valor" / "datos" / "backtest_caja.json"
+    try:
+        J = _json.loads(p.read_text(encoding="utf-8"))
+        fam = FAM_PRUEBA.get(con)
+        v = J["familias"][fam]
+        m = {r["metodo"]: r for r in v["metodos"]}
+        g = v["ganador"]
+        if g == "holt_winters":            # no se usa en vivo: se toma el mejor de los demás
+            g = next(r["metodo"] for r in v["metodos"] if r["metodo"] != "holt_winters")
+        return g, (f" Método: {NOM_METODO.get(g, g)}, el de menor error en la prueba sobre {J['cortes']} cierres de mes "
+                   f"({m[g]['error_6m_mediano_musd']:.2f} M de error mediano en 6 meses, contra {m['vigente']['error_6m_mediano_musd']:.2f} M de la regla anterior).")
+    except Exception:
+        return "vigente", ""
+
+
+NOM_METODO = {"vigente": "½ año anterior × tendencia + ½ promedio de 3 meses", "anio_anterior": "mismo mes del año anterior",
+              "tendencia": "año anterior × tendencia de 12 meses", "media3": "promedio de 3 meses", "media12": "promedio de 12 meses",
+              "perfil3": "nivel de 12 meses × perfil estacional de 3 años", "mezcla": "promedio de tendencia, perfil estacional y promedio de 3 meses"}
+
+
+def _pronostico(serie, ym, ym0, serie_a3=None, metodo: str = "vigente"):
+    if metodo and metodo != "vigente":
+        ob = lambda y: serie.get(y, 0.0)                       # noqa: E731
+        u12 = sum(ob(_ym_mas(ym0, -k)) for k in range(1, 13))
+        l12 = sum(ob(_ym_mas(ym0, -k - 12)) for k in range(1, 13))
+        tr = max(0.5, min(2.0, u12 / l12)) if u12 * l12 > 0 else 1.0
+        ly = ob(_ym_mas(ym, -12))
+        s3 = serie_a3 if serie_a3 is not None else serie
+        a3 = sum(s3.get(_ym_mas(ym0, -k), 0.0) for k in (1, 2, 3)) / 3
+
+        def perfil3():
+            tot = [sum(ob(_ym_mas(ym0, -k - 12 * q)) for k in range(1, 13)) for q in range(3)]
+            sh = [ob(_ym_mas(ym, -12 * (q + 1))) / tot[q] for q in range(3) if tot[q]]
+            return u12 * (sum(sh) / len(sh) if sh else 1 / 12)
+        if metodo == "anio_anterior":
+            v, txt = ly, f"{_ym_mas(ym, -12)} {_musd(ly)}"
+        elif metodo == "tendencia":
+            v, txt = ly * tr, f"{_ym_mas(ym, -12)} {_musd(ly)} × tendencia de 12 meses {tr:.2f}"
+        elif metodo == "media3":
+            v, txt = a3, f"promedio de los últimos 3 meses {_musd(a3)}"
+        elif metodo == "media12":
+            v, txt = u12 / 12, f"promedio de los últimos 12 meses {_musd(u12 / 12)}"
+        elif metodo == "perfil3":
+            v = perfil3()
+            txt = f"últimos 12 meses {_musd(u12)} × peso de {ym[5:]} en los últimos 3 años = {_musd(v)}"
+        elif metodo == "mezcla":
+            p3 = perfil3()
+            v = (ly * tr + p3 + a3) / 3
+            txt = f"(año anterior × tendencia {_musd(ly * tr)} + perfil estacional {_musd(p3)} + promedio de 3 meses {_musd(a3)}) ÷ 3"
+        else:
+            return _pronostico(serie, ym, ym0, serie_a3)
+        return v, txt + f" = {_musd(v)}"
+    return _pronostico_vigente(serie, ym, ym0, serie_a3)
+
+
+def _pronostico_vigente(serie, ym, ym0, serie_a3=None):
     """Monto esperado de un mes para una serie mensual de caja real (USD, con signo), con datos hasta el mes anterior a ym0:
     ½ · (mismo mes del año anterior × tendencia de 12 meses) + ½ · (promedio de los últimos 3 meses cerrados).
     Prueba del 07/11/2026 sobre ene-25..oct-26, 1 a 6 meses adelante (APRENDIZAJE H17): error del acumulado de 6 meses
@@ -1132,8 +1196,10 @@ def _pronostico(serie, ym, ym0, serie_a3=None):
                f"{_musd(a3)} = {_musd(v)}")
 
 
-def _monto_mes(h, ym, ym0):
-    base, por = _pronostico(h["mes"], ym, ym0)
+def _monto_mes(h, ym, ym0, con: str | None = None):
+    met, txt_met = _metodo_prueba(con) if con else ("vigente", "")
+    base, por = _pronostico(h["mes"], ym, ym0, None, met)
+    por += txt_met
     por = "Esperado del mes: " + por + "."
     if ym == ym0:
         ya = h["mes"].get(ym0, 0.0)

@@ -49,6 +49,16 @@ def vista(parte: str = "portada") -> dict:
         return {"moneda": "USD", **PR}
     if parte == "valor":
         return {"moneda": "USD", **VS}
+    if parte == "backtest":
+        B = _j(DAT / "backtest_presupuesto.json")
+        if not B:
+            raise ValueError("Todavía no se corrió la prueba de métodos.")
+        return {"moneda": "USD", **B}
+    if parte == "backtest_caja":
+        B = _j(DAT / "backtest_caja.json")
+        if not B:
+            raise ValueError("Todavía no se corrió la prueba de métodos de la caja.")
+        return {"moneda": "USD", **B}
     if parte == "supuestos":
         return {"moneda": "USD", **S}
     raise ValueError("Parte desconocida: portada, unidades, presupuesto, valor o supuestos.")

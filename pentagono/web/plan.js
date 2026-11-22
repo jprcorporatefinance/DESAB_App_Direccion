@@ -17,6 +17,7 @@ window.PV = (function () {
   const onSeg = (id, fn) => $$('#' + id + ' button').forEach(b => b.onclick = () => { $$('#' + id + ' button').forEach(x => x.classList.toggle('act', x === b)); fn(b.dataset.v); });
   const sec = (n, sobre, tit) => `<div class="regla-roja"></div><div class="sobre">${n} · ${sobre}</div><h2 class="tit2" style="margin-top:0">${tit}</h2>`;
   const MES = ym => window.G.F.mes(ym);
+  const sumaM = (ym, n) => { const d = new Date(+ym.slice(0, 4), +ym.slice(5, 7) - 1 + n, 1); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); };
   const cache = {};
   async function api(parte) {
     if (cache[parte]) return cache[parte];
@@ -31,6 +32,19 @@ window.PV = (function () {
   const FU_UN = 'Fuente: EVA oficial de cada unidad del pentágono (12 meses móviles, Σ = DESAB) y EVA por factura con costeo por actividad (motor de mix, EJ26), réplica de Clarion. WACC 4,97 % (costo efectivo medido el 20/11/2026).';
   const nav = (act) => `<div class="ctrl" style="margin:8px 0 2px">${[['plan', 'Portada del plan'], ['plan-unidades', 'Unidades de negocio'], ['plan-presupuesto', 'Presupuesto óptimo EJ27'], ['plan-caja', 'Caja multiescala'], ['plan-valor', 'Valor y solvencia']]
     .map(([h, t]) => `<a class="nota" href="#/${h}" style="margin-right:14px;${h === act ? 'font-weight:700;color:var(--tinta)' : ''}">${t}</a>`).join('')}</div>`;
+
+  async function guardarVersion(msg, luego) {
+    const nombre = prompt('Nombre de la versión (por ejemplo «Presupuesto aprobado diciembre»):', '');
+    if (!nombre) return;
+    const nota = prompt('Nota (qué cambió o por qué se guarda):', '') || '';
+    msg.textContent = 'Guardando la versión…';
+    const r = await fetch('/api/pentagono/plan/versiones/fijar', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ nombre, nota }) });
+    const j = await r.json();
+    if (!r.ok || j.error) { msg.textContent = j.error || 'No se pudo guardar.'; return; }
+    msg.textContent = 'Versión ' + j.id + ' guardada.';
+    Object.keys(cache).forEach(k => delete cache[k]);
+    if (luego) luego();
+  }
 
   // =================================================================== 1 · portada
   async function vPlan(app) {
@@ -149,33 +163,134 @@ window.PV = (function () {
     const L = ['Ventas', 'Costo de ventas', 'Bonificaciones y recuperos', 'Otros ingresos operativos', 'Gastos: variable', 'Gastos: fijo', 'Gastos: semifijo y no recurrente', 'Amortizaciones', 'Resultados financieros'];
     const res = s => m.map((_, i) => L.reduce((a, k) => a + ((s.mes[k] || [])[i] || 0), 0));
     const rb = res(b), ro = res(o);
-    app.innerHTML = `${encab('Plan de valor · Presupuesto óptimo EJ27', 'Con las palancas el EJ27 cierra con ' + mu(o.total.resultado) + ' de resultado, contra ' + mu(b.total.resultado) + ' de la base',
-      `Base: presupuesto por organigrama (real hasta ${MES(P.cerrado)} y proyección). Óptimo: la base más las palancas del plan con su calendario. EVA de las palancas: ${mus(P.eva_palancas_ej27)} en EJ27 y ${mus(P.eva_palancas_anual_pleno)} por año a régimen. USD.`)}
+    // estado de resultados de gestión: real desde EJ11 y todos los presupuestos con las mismas líneas (pentagono/resultados.py)
+    const RR = await (async () => { const r = await fetch('/api/pentagono/resultados', { credentials: 'same-origin' }); const j = await r.json(); if (!r.ok || j.error) throw new Error(j.error || 'resultados'); return j; })();
+    const NIV = [['Ventas', 'Ventas'], ['Margen bruto', 'Utilidad bruta'], ['Contribución marginal', 'Utilidad marginal'], ['Gastos de estructura', 'Gastos fijos (estructura)'],
+      ['EBITDA', 'EBITDA'], ['EBIT', 'EBIT'], ['NOPAT', 'NOPAT'], ['EBT', 'EBT'], ['Resultado neto', 'Utilidad neta']];
+    const IXR = Object.fromEntries(RR.meses.map((x, i) => [x, i]));
+    const mesesEj = e => Array.from({ length: 12 }, (_, i) => { const mm = (i + 6) % 12 + 1, y = e - 1 + (i >= 6 ? 1 : 0); return y + '-' + String(mm).padStart(2, '0'); });
+    const ejHasta = +RR.hasta.slice(0, 4) + (+RR.hasta.slice(5, 7) >= 7 ? 1 : 0);
+    const EJS = []; for (let e = 2011; e <= Math.max(ejHasta, 2027); e++) EJS.push(e);
+    const PRES = (RR.presupuestos || []).filter(p => p.meses && p.meses.length && p.lineas);
+    // lo real llega hasta el último mes con costo cargado que el presupuesto ya toma como real (no los meses a medio cargar)
+    const ORG = (RR.presupuestos || []).find(p => p.id === 'org');
+    const CIE = await (async () => { try { const r = await fetch('/api/pentagono/cierre', { credentials: 'same-origin' }); return await r.json(); } catch (e) { return {}; } })();
+    const REAL_HASTA = (ORG && ORG.real_hasta) || RR.cerrado || RR.hasta;
+    const CERRADO = CIE.cerrado_hasta || null;                                     // cierre contable formal
+    const realDe = (l, x) => { const a = RR.real[l]; const i = IXR[x]; return a && i != null && x <= REAL_HASTA ? a[i] : null; };
+    const presDe = (p, l, x) => { if (!p || !p.lineas[l]) return null; const i = p.meses.indexOf(x); return i >= 0 ? p.lineas[l][i] : null; };
+    const st = { ej: 2027, cmp: 'real-base', niv: 'Resultado neto', pid: '' };
+    const verSel = () => PRES.find(p => p.id === st.pid && String(p.id).startsWith('ver')) || PRES.find(p => String(p.id).startsWith('ver') && p.ej === st.ej);
+    const opciones = e => {
+      const ps = PRES.filter(p => p.ej === e);
+      if (e === 2027) return [['real-base', 'Real contra base'], ['real-opt', 'Real contra óptimo'], ['real-mod', 'Real contra estimación estadística'],
+        ['real-ver', 'Real contra una versión'], ['opt-base', 'Óptimo contra base'], ['mod-base', 'Estimación contra base'], ['real-ant', 'Real contra año anterior']];
+      return (ps.length ? [['real-pres', 'Real contra presupuesto']] : []).concat([['real-ant', 'Real contra año anterior']]);
+    };
+    app.innerHTML = `${encab('Plan de valor · Presupuesto y resultados', 'Con las palancas el EJ27 cierra con ' + mu(o.total.resultado) + ' antes de impuesto, contra ' + mu(b.total.resultado) + ' de la base',
+      `La base es el presupuesto por organigrama y no cambia con el plan. El óptimo es esa misma base más las palancas. Elegí el ejercicio, qué comparar y el nivel del estado de resultados. Lo real va desde EJ11. USD.`)}
       ${nav('plan-presupuesto')}
-      <div class="kpis k6">${kpi('Ventas', mu(o.total.Ventas), 'base ' + mu(b.total.Ventas))}${kpi('Margen bruto', mu(o.total.margen_bruto), 'base ' + mu(b.total.margen_bruto))}
-        ${kpi('Gasto variable', mu(o.total['Gastos: variable']), 'base ' + mu(b.total['Gastos: variable']))}${kpi('Resultado antes de impuesto', mu(o.total.resultado), 'base ' + mu(b.total.resultado), o.total.resultado >= 0 ? 'ok' : 'no')}
-        ${kpi('EVA de las palancas', mus(P.eva_palancas_ej27), 'EJ27; ' + mus(P.eva_palancas_anual_pleno) + ' a régimen', 'ok')}${kpi('Capital que se libera', mu(-(P.palancas || []).reduce((a, p) => a + p.capital_fin, 0)), 'a junio de 2027')}</div>
-      <div class="rejilla r2" style="margin-top:14px">${graf('pp-r', 'Resultado mensual: base y óptimo', 'M USD antes de impuesto, jul-26 a jun-27', 'Fuente: presupuesto por organigrama (presupuesto_org) y palancas del plan (plan_valor).', 'alto')}
-        ${graf('pp-p', 'Palancas mes a mes', 'Efecto en el resultado antes de impuesto, M USD; stock y cobro mueven capital, no resultado', 'Fuente: plan_valor/presupuesto.py', 'alto')}</div>
-      ${sec(1, 'Estado de resultados', 'Línea por línea, mes por mes')}
-      <div class="ctrl">Ver ${seg('pp-v', [['optimo', 'Óptimo'], ['base', 'Base'], ['dif', 'Diferencia']], 'optimo')}</div>
+      <div class="ctrl">Ejercicio <select id="pp-ej">${EJS.map(e => `<option value="${e}" ${e === st.ej ? 'selected' : ''}>EJ${String(e).slice(2)} (${e - 1}/${String(e).slice(2)})</option>`).join('')}</select>
+        <b style="margin-left:12px">Comparar</b> <span id="pp-cmpw"></span> <select id="pp-pid" style="display:none;max-width:320px"></select></div>
+      <div class="ctrl">Nivel ${seg('pp-n', NIV, st.niv)}</div>
+      <div class="recuadro especial"><p><b>Cambiar lo futuro.</b> La estimación de los meses que faltan se edita partida por partida en el
+        <a href="/#/ppto-org" target="_blank">presupuesto por organigrama</a> (cliente × rubro, cuenta × concepto): cada cambio queda guardado con su autor,
+        su fecha y la aprobación de la cadena de mando. Después de editar, <button type="button" id="pp-rec" class="btn-mes">recalculá el plan con los cambios</button>
+        y la base, el óptimo y estas comparaciones se actualizan. <button type="button" id="pp-ver" class="btn-mes">Guardar una versión</button> congela el presupuesto
+        (base, óptimo y estimación) y la caja día por día para compararlos después contra lo real. <span id="pp-rec-m" class="nota"></span></p></div>
+      <div id="pp-k"></div>
+      <div class="rejilla r2" style="margin-top:14px">${graf('pp-r', '<span id="pp-rt">Mes a mes</span>', '<span id="pp-rs"></span>', 'Fuente: estado de resultados de gestión (réplica de Clarion desde jul-22; antes, la serie del Tablero Dirección), presupuesto por organigrama y plan de valor.', 'alto')}
+        ${graf('pp-ac', 'Acumulado del ejercicio', 'M USD acumulados desde julio; sólida la primera serie, con contorno la segunda', '', 'alto')}</div>
+      ${sec(1, 'Estado de resultados', 'Los nueve niveles, mes por mes, con su desvío')}
       <div class="tabla-env" id="pp-t"></div>
-      ${sec(2, 'Apertura', 'De la unidad al cliente, y del concepto a la cuenta')}
-      <p class="lead">Insumos por rubro, plaza y cliente (los 40 de más venta de cada rubro). Tocá un cliente para abrir su ficha y bajar a las facturas en la plataforma. Gastos por concepto y cuenta.</p>
+      ${sec('B', 'Exactitud', 'Qué tan bien estima cada método, probado contra lo real de 13 ejercicios')}
+      <p class="lead">Para cada ejercicio de EJ14 a EJ26, cada método pronosticó los doce meses sólo con lo que se sabía en el junio anterior, y se comparó contra lo real de Clarion. La estimación estadística usa el ganador de cada línea.</p>
+      <div class="tabla-env" id="pp-bt"></div>
+      ${sec(2, 'Palancas', 'Qué agrega cada palanca al resultado del EJ27')}
+      ${graf('pp-p', 'Palancas mes a mes', 'Efecto en el resultado antes de impuesto, M USD; stock y cobro mueven capital, no resultado', 'Fuente: plan_valor/presupuesto.py', 'alto')}
+      ${sec(3, 'Apertura', 'De la unidad al cliente, y del concepto a la cuenta')}
+      <p class="lead">Insumos por rubro, plaza y cliente (los 40 de más venta de cada rubro) del presupuesto EJ27. Tocá un cliente para abrir su ficha y bajar a las facturas en la plataforma. Gastos por concepto y cuenta.</p>
       <div id="pp-a"></div>`;
-    G.barras('#pp-r', { cats: m, series: [{ n: 'Base', d: rb, tipo: 'ppto' }, { n: 'Óptimo', d: ro, color: '#2B8A3E', tips: m.map((x, i) => G.tTip(MES(x), [['Base', mu(rb[i])], ['+ palancas', mus(ro[i] - rb[i])], ['= Óptimo', mu(ro[i])]])) }] }, { unidad: 'M' });
     const pal = P.palancas.filter(p => p.pl_mes.some(v => v));
     G.barras('#pp-p', { cats: m, series: pal.map((p, i) => ({ n: p.t, d: p.pl_mes, apilado: true, color: G.C.s[i % 8] })) }, { unidad: 'M' });
-    function tabla(v) {
-      const val = (k, i) => v === 'dif' ? ((o.mes[k] || [])[i] || 0) - ((b.mes[k] || [])[i] || 0) : ((P.eerr[v].mes[k] || [])[i] || 0);
-      const tot = k => m.reduce((a, _, i) => a + val(k, i), 0);
-      const resv = i => L.reduce((a, k) => a + val(k, i), 0);
-      $('#pp-t').innerHTML = `<table class="t"><thead><tr><th>Línea (M USD)</th>${m.map(x => `<th class="${x <= P.cerrado ? '' : 'nota'}">${MES(x)}</th>`).join('')}<th>EJ27</th></tr></thead><tbody>
-        ${L.map(k => `<tr><td class="izq">${k}</td>${m.map((_, i) => `<td class="${sg(val(k, i))}">${nf(val(k, i))}</td>`).join('')}<td><b>${nf(tot(k))}</b></td></tr>`).join('')}
-        <tr class="tot"><td class="izq">Resultado antes de impuesto</td>${m.map((_, i) => `<td class="${sg(resv(i))}">${nf(resv(i))}</td>`).join('')}<td><b>${nf(m.reduce((a, _, i) => a + resv(i), 0))}</b></td></tr></tbody></table>
-        <p class="nota">Meses en gris: proyección. Real hasta ${MES(P.cerrado)}.</p>`;
+    function series(nivel) {
+      const mm = mesesEj(st.ej), ps = PRES.filter(p => p.ej === st.ej);
+      const base = PRES.find(p => p.id === 'org'), opt = PRES.find(p => p.id === 'plan_optimo'), pres = PRES.find(p => p.id === st.pid) || ps.find(p => p.completo) || ps[0];
+      const ant = x => realDe(nivel, (+x.slice(0, 4) - 1) + x.slice(4));
+      const R_ = x => realDe(nivel, x);
+      const def = {
+        'real-base': [['Real', R_], ['Base (organigrama)', x => presDe(base, nivel, x)]],
+        'real-opt': [['Real', R_], ['Óptimo del plan', x => presDe(opt, nivel, x)]],
+        'opt-base': [['Óptimo del plan', x => presDe(opt, nivel, x)], ['Base (organigrama)', x => presDe(base, nivel, x)]],
+        'real-pres': [['Real', R_], [pres ? pres.nombre : 'Presupuesto', x => presDe(pres, nivel, x)]],
+        'real-mod': [['Real', R_], ['Estimación estadística', x => presDe(PRES.find(p => p.id === 'modelo'), nivel, x)]],
+        'mod-base': [['Estimación estadística', x => presDe(PRES.find(p => p.id === 'modelo'), nivel, x)], ['Base (organigrama)', x => presDe(base, nivel, x)]],
+        'real-ver': [['Real', R_], [verSel() ? verSel().nombre : 'Versión (no hay guardadas)', x => presDe(verSel(), nivel, x)]],
+        'real-ant': [['Real', R_], ['Real año anterior', ant]] }[st.cmp];
+      return { mm, a: { n: def[0][0], d: mm.map(def[0][1]) }, b: { n: def[1][0], d: mm.map(def[1][1]) }, pres };
     }
-    tabla('optimo'); onSeg('pp-v', tabla);
+    function pintar() {
+      const ops = opciones(st.ej);
+      if (!ops.some(o_ => o_[0] === st.cmp)) st.cmp = ops[0][0];
+      $('#pp-cmpw').innerHTML = seg('pp-cmp', ops, st.cmp);
+      onSeg('pp-cmp', v => { st.cmp = v; pintar(); });
+      const ps = PRES.filter(p => p.ej === st.ej && (st.cmp === 'real-ver' ? String(p.id).startsWith('ver') : !String(p.id).startsWith('ver')));
+      const sel = $('#pp-pid');
+      sel.style.display = (st.cmp === 'real-pres' && ps.length > 1) || st.cmp === 'real-ver' ? '' : 'none';
+      sel.innerHTML = ps.length ? ps.map(p => `<option value="${p.id}" ${p.id === st.pid ? 'selected' : ''}>${esc(p.nombre)}</option>`).join('') : '<option value="">Todavía no hay versiones guardadas</option>';
+      sel.onchange = () => { st.pid = sel.value; pintar(); };
+      const S_ = series(st.niv), lbl = (NIV.find(n => n[0] === st.niv) || [])[1];
+      const M6 = v => v == null ? null : v / 1e6;
+      const sum = d => d.reduce((x, v) => v == null ? x : x + v, 0), hay = d => d.some(v => v != null);
+      const sa = sum(S_.a.d), sb = sum(S_.b.d.map((v, i) => S_.a.d[i] == null && S_.a.n === 'Real' ? null : v));      // mismo período que lo real
+      const sbAll = sum(S_.b.d);
+      const desv = sa - sb;
+      const favorable = st.niv === 'Gastos de estructura' ? desv >= 0 : desv >= 0;
+      $('#pp-k').innerHTML = `<div class="kpis k4">${kpi(lbl + ' · ' + S_.a.n, hay(S_.a.d) ? mu(M6(sa)) : '–', S_.a.n === 'Real' ? 'meses con real del EJ' + String(st.ej).slice(2) : 'ejercicio')}
+        ${kpi(lbl + ' · ' + S_.b.n, hay(S_.b.d) ? mu(M6(sb)) : 'sin dato', S_.a.n === 'Real' ? 'mismos meses · ejercicio ' + mu(M6(sbAll)) : 'ejercicio')}
+        ${kpi('Desvío', hay(S_.a.d) && hay(S_.b.d) ? mus(M6(desv)) : '–', S_.a.n + ' − ' + S_.b.n, hay(S_.b.d) ? (favorable ? 'ok' : 'no') : '')}
+        ${kpi('Desvío %', hay(S_.b.d) && sb && Math.abs(sb) >= 0.1 * Math.abs(sa) && Math.abs(sb) >= 5e4 ? nf(desv / Math.abs(sb) * 100, 1) + ' %' : 'no aplica', hay(S_.b.d) && sb && (Math.abs(sb) < 0.1 * Math.abs(sa) || Math.abs(sb) < 5e4) ? S_.b.n.toLowerCase() + ' cercano a cero' : 'sobre ' + S_.b.n.toLowerCase())}</div>
+        ${S_.pres && S_.pres.nota && st.cmp === 'real-pres' ? `<p class="nota">${esc(S_.pres.nota)}</p>` : ''}
+        ${st.niv === 'NOPAT' ? `<p class="nota">${esc('NOPAT real: método del pentágono ((resultado + interés implícito de proveedores) × 0,65). NOPAT de los presupuestos: EBIT × 0,65.')}</p>` : ''}`;
+      $('#pp-rt').textContent = lbl + ': ' + S_.a.n.toLowerCase() + ' contra ' + S_.b.n.toLowerCase();
+      $('#pp-rs').textContent = 'M USD por mes, EJ' + String(st.ej).slice(2) + ' (julio a junio); real hasta ' + MES(REAL_HASTA);
+      const tipo = n => /^Real$/.test(n) ? 'real' : 'ppto';
+      G.barras('#pp-r', { cats: S_.mm, series: [
+        { n: S_.b.n, d: S_.b.d.map(M6), tipo: S_.b.n === 'Real año anterior' ? 'ant' : 'ppto' },
+        { n: S_.a.n, d: S_.a.d.map(M6), tipo: tipo(S_.a.n) === 'real' ? 'real' : undefined, color: tipo(S_.a.n) === 'real' ? undefined : '#2B8A3E',
+          tips: S_.mm.map((x, i) => G.tTip(MES(x) + ' · ' + lbl, [[S_.a.n, mu(M6(S_.a.d[i]))], [S_.b.n, mu(M6(S_.b.d[i]))], ['Desvío = ' + S_.a.n + ' − ' + S_.b.n, S_.a.d[i] == null || S_.b.d[i] == null ? '–' : mus(M6(S_.a.d[i] - S_.b.d[i]))]])) }] }, { unidad: 'M' });
+      const acum = d => { let x = 0; return d.map(v => v == null ? null : (x += v) / 1e6); };
+      G.lineas('#pp-ac', { x: S_.mm, series: [{ n: S_.a.n, d: acum(S_.a.d), color: tipo(S_.a.n) === 'real' ? '#1D1D1B' : '#2B8A3E' }, { n: S_.b.n, d: acum(S_.b.d), color: '#A7A9AC', punteada: true }] }, { unidad: 'M', xFmt: MES });
+      // tabla: los nueve niveles, primera serie, segunda serie y desvío
+      const filas = NIV.map(([k, n]) => { const s = series(k); return { n, a: s.a, b: s.b }; });
+      $('#pp-t').innerHTML = `<table class="t"><thead><tr><th>Nivel (M USD)</th><th></th>${S_.mm.map(x => `<th class="${x <= REAL_HASTA ? '' : 'nota'}">${MES(x)}${CERRADO && x > CERRADO && x <= REAL_HASTA ? '<div class="chico">provisorio</div>' : ''}</th>`).join('')}<th>EJ${String(st.ej).slice(2)}</th></tr></thead><tbody>
+        ${filas.map(f => { const dd = f.a.d.map((v, i) => v == null || f.b.d[i] == null ? null : v - f.b.d[i]);
+          return `<tr class="sub"><td class="izq" rowspan="3"><b>${f.n}</b></td><td class="izq">${f.a.n}</td>${f.a.d.map(v => `<td>${v == null ? '–' : nf(v / 1e6)}</td>`).join('')}<td><b>${hay(f.a.d) ? nf(sum(f.a.d) / 1e6) : '–'}</b></td></tr>
+            <tr><td class="izq nota">${esc(f.b.n)}</td>${f.b.d.map(v => `<td class="nota">${v == null ? '–' : nf(v / 1e6)}</td>`).join('')}<td class="nota">${hay(f.b.d) ? nf(sum(f.b.d) / 1e6) : '–'}</td></tr>
+            <tr><td class="izq nota">Desvío</td>${dd.map(v => `<td class="${sg(v)}">${v == null ? '' : nf(v / 1e6)}</td>`).join('')}<td class="${sg(sum(dd))}">${hay(dd) ? nf(sum(dd) / 1e6) : ''}</td></tr>`; }).join('')}</tbody></table>
+        <p class="nota">Real hasta ${MES(REAL_HASTA)} (último mes con costo cargado que el presupuesto ya toma como real)${CERRADO && REAL_HASTA > CERRADO ? `; desde ${MES(sumaM(CERRADO, 1))} es <b>provisorio</b>: el cierre contable formal llega a ${MES(CERRADO)}` : ''}. Los meses posteriores, aunque tengan movimientos, quedan fuera porque están incompletos. Todo en USD. Utilidad bruta = ventas − costo; utilidad marginal = utilidad bruta + bonificaciones y otros ingresos − gastos variables; gastos fijos = fijos + semifijos; EBIT = EBITDA + amortizaciones; EBT = EBIT + resultados financieros; utilidad neta = EBT − impuesto.</p>`;
+    }
+    $('#pp-rec').onclick = async () => {
+      const m_ = $('#pp-rec-m'); m_.textContent = 'Recalculando…';
+      const r = await fetch('/api/pentagono/plan/recalcular', { method: 'POST', credentials: 'same-origin' }); const j = await r.json();
+      if (!r.ok || j.error) { m_.textContent = j.error || 'No se pudo recalcular.'; return; }
+      Object.keys(cache).forEach(k => delete cache[k]);
+      m_.textContent = 'Listo: base ' + mu(j.resultado_base) + ' y óptimo ' + mu(j.resultado_optimo) + ' antes de impuesto (' + j.generado.replace('T', ' ') + ').';
+      setTimeout(() => vPresupuesto(app), 900);
+    };
+    $('#pp-ver').onclick = () => guardarVersion($('#pp-rec-m'), () => setTimeout(() => vPresupuesto(app), 500));
+    (async () => { try { const r = await fetch('/api/pentagono/plan?parte=backtest', { credentials: 'same-origin' }); const j = await r.json(); if (!r.ok || j.error) throw new Error(j.error);
+      const NM = { anio_anterior: 'Año anterior', tendencia: 'Año anterior × tendencia', perfil3: 'Perfil estacional de 3 años', media12: 'Promedio de 12 meses', holt_winters: 'Holt-Winters',
+        proporcion_ventas: '% de la venta (estacional)', proporcion12: '% de la venta (12 meses)', mezcla: 'Mezcla', compuesto: 'Mejor método por línea' };
+      const fila = (k, v) => { const g = v.metodos[0], aa = v.metodos.find(m => m.metodo === 'anio_anterior') || {};
+        return `<tr><td class="izq">${esc(k)}</td><td class="izq"><b>${esc(NM[v.ganador] || v.ganador)}</b></td><td>${pc(g.error_anual_mediano)}</td><td>${nf(g.error_anual_musd_mediano)}</td><td>${pc(g.wape_mediano)}</td><td class="nota">${pc(aa.error_anual_mediano)}</td></tr>`; };
+      $('#pp-bt').innerHTML = `<table class="t"><thead><tr><th>Línea o nivel</th><th>Método ganador</th><th>Error del total del ejercicio</th><th>En M USD</th><th>Error mes a mes</th><th>Con el año anterior</th></tr></thead><tbody>
+        ${Object.entries(j.lineas).map(([k, v]) => fila(k, v)).join('')}<tr><td colspan="6" class="nota izq"><b>Niveles</b></td></tr>${Object.entries(j.niveles).map(([k, v]) => fila(k, v)).join('')}</tbody></table>
+        <p class="nota">Mediana de los ejercicios ${j.ejercicios_de_prueba[0]}–${j.ejercicios_de_prueba[j.ejercicios_de_prueba.length - 1]}. Error del total = |pronóstico − real| ÷ |real| del ejercicio; mes a mes = Σ|error mensual| ÷ Σ|real|. EBITDA, EBIT y EBT son números chicos: su error en % es alto aunque en USD sea de alrededor de 1 M.</p>`;
+    } catch (e) { $('#pp-bt').innerHTML = '<p class="nota">Todavía no se corrió la prueba de métodos (python -m plan_valor.backtest).</p>'; } })();
+    $('#pp-ej').onchange = () => { st.ej = +$('#pp-ej').value; st.pid = ''; pintar(); };
+    onSeg('pp-n', v => { st.niv = v; pintar(); });
+    pintar();
     $('#pp-a').innerHTML = P.arbol.map(r => `<details><summary><b>${esc(r.rubro)}</b> · ventas ${mu(r.ventas)} · margen ${mu(r.margen)}</summary>
       <div class="rejilla r12"><div class="tabla-env"><table class="t"><thead><tr><th>Plaza</th><th>Ventas</th><th>Margen</th></tr></thead><tbody>${r.plazas.map(p => `<tr><td class="izq">${esc(p.plaza)}</td><td>${mu(p.ventas)}</td><td>${mu(p.margen)}</td></tr>`).join('')}</tbody></table></div>
       <div class="tabla-env" style="max-height:380px"><table class="t"><thead><tr><th>Cliente</th><th>Plaza</th>${m.map(x => `<th>${MES(x)}</th>`).join('')}<th>Margen EJ27</th></tr></thead><tbody>
@@ -191,43 +306,140 @@ window.PV = (function () {
     const P = await api('presupuesto');
     const cj = P.caja, d = cj.diario;
     let esc_ = 'mes';
-    app.innerHTML = `${encab('Plan de valor · Caja del EJ27', 'Sin el plan la caja se vuelve negativa en diciembre; con el plan se sostiene sin deuda nueva',
+    const negM = Object.entries(cj.base.mensual || {}).find(([m, v]) => m > (cj.ultimo_real || '').slice(0, 7) && v.min < 0);
+    app.innerHTML = `${encab('Plan de valor · Caja del EJ27', (negM ? 'Sin el plan la caja se vuelve negativa en ' + window.G.F.mesL(negM[0]) : 'Sin el plan la caja queda debajo del mínimo') + '; con el plan se sostiene sin deuda nueva',
       `Base: caja día por día validada contra el mayor de Clarion (real hasta el ${esc(cj.ultimo_real)}). Mínimo sin el plan ${mu(cj.base.minimo.usd_m)} el ${esc(cj.base.minimo.fecha)}; con el plan ${mu(cj.optimo.minimo.usd_m)} el ${esc(cj.optimo.minimo.fecha)}. USD al dólar BNA divisa del día.`)}
       ${nav('plan-caja')}
       <div class="kpis k6">${kpi('Mínimo sin el plan', mu(cj.base.minimo.usd_m), cj.base.minimo.fecha, 'no')}${kpi('Mínimo con el plan', mu(cj.optimo.minimo.usd_m), cj.optimo.minimo.fecha, 'av')}
         ${kpi('Si el plan rinde la mitad', mu(cj.optimo_mitad.minimo.usd_m), cj.optimo_mitad.minimo.fecha, 'av')}${kpi('Días debajo del mínimo', String(cj.optimo.dias_bajo_minimo), 'base ' + cj.base.dias_bajo_minimo + ' días')}
         ${kpi('Caja mínima exigida', mu(cj.caja_minima), 'política de Tesorería')}${kpi('Renovaciones del EJ27', mu(cj.renovaciones.reduce((a, r) => a + r.usd_m, 0)), cj.renovaciones.length + ' préstamos, sin deuda nueva')}</div>
       ${graf('pc-d', 'Saldo de caja y bancos, día por día', 'M USD; real hasta el último día cerrado y proyección; la línea punteada es la caja mínima', 'Fuente: tesorería · caja multiescala (mayor de Clarion al BNA del día) y palancas del plan.', 'xalto')}
-      ${sec(1, 'Conceptos', 'Cobros y pagos por concepto, en la escala que elijas')}
-      <div class="ctrl">Escala ${seg('pc-e', [['semana', 'Semana'], ['mes', 'Mes'], ['trimestre', 'Trimestre'], ['anio', 'Año']], esc_)}</div>
+      ${graf('pc-mov', 'Movimiento de cada día y acumulado del ejercicio', 'M USD: barras = flujo neto del día con el plan; línea = acumulado desde el 1/7/2026', 'Fuente: caja multiescala y palancas del plan.', 'alto')}
+      ${sec('A', 'Puntos clave', 'Dónde cada palanca libera caja, dónde la consume y qué vence')}
+      <div class="tabla-env" id="pc-hit"></div>
+      ${sec(1, 'Conceptos', 'Real contra presupuestado, concepto por concepto, en la escala que elijas')}
+      <div class="ctrl">Escala ${seg('pc-e', [['dia', 'Día'], ['semana', 'Semana'], ['mes', 'Mes'], ['trimestre', 'Trimestre'], ['anio', 'Año']], esc_)}
+        <select id="pc-m" style="display:none"></select>
+        <b style="margin-left:12px">Comparar contra</b> <select id="pc-v"><option value="">Proyección congelada antes de cada día</option></select>
+        <button type="button" id="pc-gv" class="btn-mes">Guardar una versión</button> <span id="pc-gvm" class="nota"></span>
+        <span class="nota" style="margin-left:auto">En la escala diaria, tocá un día futuro de «Real o estimado» para cambiar la estimación. Cada cambio se guarda con su motivo.</span></div>
       <div class="tabla-env" id="pc-t"><div class="cargando">Leyendo la caja…</div></div>
+      ${sec('B', 'Exactitud', 'Cómo se estima lo que todavía no tiene comprobante, y qué tan bien acierta')}
+      <p class="lead">La caja tiene dos capas. Lo <b>registrado</b> en Clarion que impacta en el futuro entra tal cual: cheques propios y de terceros por su fecha, facturas abiertas con la curva real de pago de cada cliente y proveedor, la deuda por su cronograma y los granos. Lo <b>estimado</b> es lo que todavía no tiene comprobante. Para eso se probaron ocho métodos en cada cierre de mes desde 2013: cada uno pronosticó los 6 meses siguientes sólo con lo que se sabía a ese cierre, y se usa el que menos erró en cada familia.</p>
+      <div class="tabla-env" id="pc-bt"></div>
+      ${sec(2, 'Historial', 'Cada cambio de estimación, con quién, cuándo y por qué')}
+      <div class="tabla-env" id="pc-h" style="max-height:300px"></div>
       <div class="recuadro alerta"><p><b>Diciembre es el punto débil.</b> Stock y cobro recién empiezan a liberar caja: hay ${cj.optimo.dias_bajo_minimo} días debajo de la caja mínima. Se cubre con el plan de caja a 4 semanas del CFO (adelantar cobros grandes y correr pagos postergables), nunca alargando el plazo de Corteva.</p></div>`;
     const xs = d.dias.map(x => x.slice(8, 10) + '/' + x.slice(5, 7));
+    const lbl = x => x.slice(8, 10) + '/' + x.slice(5, 7);
+    // puntos clave: mes en que cada palanca libera (−capital) o consume caja, renovaciones y vencimientos, y los mínimos
+    const hitos = [];
+    (P.palancas || []).forEach(p => {
+      let prev = 0;
+      (p.capital_mes || []).forEach((k, i) => {
+        const dk = k - prev; prev = k;
+        const caja_ = -dk + (p.pl_mes[i] || 0) * 0.65;
+        if (Math.abs(caja_) >= 0.05) hitos.push({ dia: P.meses[i] + '-01', mes: P.meses[i], t: p.t, caja: caja_, tipo: caja_ >= 0 ? 'libera' : 'consume' });
+      });
+    });
+    (cj.renovaciones || []).forEach(r => hitos.push({ dia: r.vto, mes: r.vto.slice(0, 7), t: 'Vence ' + r.acreedor + ' (' + (r.tasa ? nf(r.tasa * 100, 2) + ' %' : 'tasa 0') + '): se renueva sin deuda nueva', caja: 0, venc: -r.usd_m, tipo: 'vence' }));
+    hitos.sort((a, b) => a.dia < b.dia ? -1 : a.dia > b.dia ? 1 : 0);
+    const marcas = [];
+    const vistos = new Set();
+    hitos.forEach(h => { if (h.dia > cj.ultimo_real && !vistos.has(h.mes + h.tipo)) { vistos.add(h.mes + h.tipo); marcas.push({ x: lbl(h.dia), n: h.tipo === 'vence' ? 'vence deuda' : h.tipo === 'libera' ? 'libera' : 'consume' }); } });
+    marcas.push({ x: lbl(cj.base.minimo.fecha), n: 'mínimo sin plan' }, { x: lbl(cj.optimo.minimo.fecha), n: 'mínimo con plan' });
     G.lineas('#pc-d', { x: xs, series: [{ n: 'Sin el plan', d: d.base, color: '#A7A9AC' }, { n: 'Con el plan', d: d.optimo, color: '#2B8A3E' }, { n: 'Mitad del plan', d: d.mitad, color: '#1F5FA8', punteada: true },
-      { n: 'Caja mínima', d: d.dias.map(() => cj.caja_minima), color: '#C8102E', punteada: true }] }, { unidad: 'M' });
-    async function tabla(e) {
-      const t = $('#pc-t');
+      { n: 'Caja mínima', d: d.dias.map(() => cj.caja_minima), color: '#C8102E', punteada: true }] }, { unidad: 'M', marcas });
+    const mov = d.optimo.map((v, i) => i ? v - d.optimo[i - 1] : 0);
+    const acu = d.optimo.map(v => v - d.optimo[0]);
+    G.barras('#pc-mov', { cats: xs, series: [{ n: 'Movimiento del día', d: mov, colores: mov.map(v => v >= 0 ? G.C.sube : G.C.baja),
+      tips: mov.map((v, i) => G.tTip(d.dias[i], [['Movimiento del día', mus(v)], ['Acumulado del ejercicio', mus(acu[i])], ['Saldo con el plan', mu(d.optimo[i])], ['Falta para la caja mínima', d.optimo[i] < cj.caja_minima ? mu(cj.caja_minima - d.optimo[i]) : '—']])) }] },
+      { unidad: 'M', etiquetas: false, lineas: [{ n: 'Acumulado', d: acu, color: '#1D1D1B' }] });
+    let ac = 0;
+    $('#pc-hit').innerHTML = `<table class="t"><thead><tr><th>Desde</th><th>Qué pasa</th><th>Efecto en caja</th><th>Acumulado de las palancas</th></tr></thead><tbody>
+      ${hitos.map(h => { ac += h.caja; return `<tr class="${h.tipo === 'consume' || h.tipo === 'vence' ? '' : ''}"><td>${h.tipo === 'vence' ? esc(h.dia) : MES(h.mes)}</td><td class="izq">${h.tipo === 'libera' ? '<b>Libera</b> · ' : h.tipo === 'consume' ? '<b>Consume</b> · ' : ''}${esc(h.t)}</td>
+        <td class="${h.tipo === 'vence' ? 'neg' : sg(h.caja)}">${h.tipo === 'vence' ? mus(h.venc) + ' (vencimiento)' : mus(h.caja)}</td><td>${h.tipo === 'vence' ? '' : mus(ac)}</td></tr>`; }).join('')}</tbody></table>
+      <p class="nota">M USD. Libera = baja de capital (stock y deudores) más el resultado después de impuestos de la palanca en el mes; consume = lo contrario. Los vencimientos del EJ27 se renuevan (propuesta 36) y no toman deuda nueva.</p>`;
+    const NOMF = {};
+    const MESES27 = Array.from({ length: 12 }, (_, i) => { const mm = (i + 6) % 12 + 1, y = 2026 + (i >= 6 ? 1 : 0); return y + '-' + String(mm).padStart(2, '0'); });
+    const selM = $('#pc-m');
+    selM.innerHTML = MESES27.map(x => `<option value="${x}">${MES(x)}</option>`).join('');
+    selM.value = (cj.ultimo_real || '2026-11').slice(0, 7);
+    let escAct = esc_;
+    async function historial() {
       try {
-        const r = await fetch('/api/tesoreria/multiescala?escala=' + e, { credentials: 'same-origin' });
+        const r = await fetch('/api/pentagono/plan/caja/historial', { credentials: 'same-origin' }); const j = await r.json();
+        const h = j.historial || [];
+        $('#pc-h').innerHTML = !h.length ? '<p class="nota">Todavía no hay cambios de estimación: la caja futura es la proyección validada.</p>'
+          : `<table class="t"><thead><tr><th>Cuándo</th><th>Quién</th><th>Concepto</th><th>Día</th><th>Antes</th><th>Ahora</th><th>Proyección</th><th>Motivo</th></tr></thead><tbody>
+            ${h.map(x => `<tr><td class="izq">${esc(x.creado.replace('T', ' '))}</td><td class="izq">${esc(x.usuario)}</td><td class="izq">${esc(NOMF[x.concepto] || x.concepto)}</td><td>${esc(x.dia)}</td><td>USD ${window.G.F.usd(x.anterior_usd)}</td><td><b>${x.borra ? 'volvió a la proyección' : 'USD ' + window.G.F.usd(x.valor_usd)}</b></td><td class="nota">USD ${window.G.F.usd(x.proyeccion_usd)}</td><td class="izq">${esc(x.motivo)}</td></tr>`).join('')}</tbody></table>`;
+      } catch (e) { $('#pc-h').innerHTML = '<p class="nota">No se pudo leer el historial.</p>'; }
+    }
+    async function tabla(e) {
+      escAct = e;
+      const t = $('#pc-t');
+      selM.style.display = e === 'dia' ? '' : 'none';
+      try {
+        let q = 'escala=' + e + ($('#pc-v').value ? '&version=' + $('#pc-v').value : '');
+        if (e === 'dia') { const m0 = selM.value, fin = new Date(+m0.slice(0, 4), +m0.slice(5, 7), 0).getDate(); q += '&desde=' + m0 + '-01&hasta=' + m0 + '-' + String(fin).padStart(2, '0'); }
+        const r = await fetch('/api/pentagono/plan/caja?' + q, { credentials: 'same-origin' });
         const j = await r.json();
         if (!r.ok || j.error) throw new Error(j.error || 'sin datos');
-        const per = j.periodos || [], filas = (j.filas || []).filter(f => f.celdas.some(c => c.valor)), sal = j.saldos || [];
+        const per = j.periodos || [], sal = j.saldos || [];
+        const filas = (j.filas || []).filter(f => f.celdas.some(c => c.valor || c.presupuestado));
+        filas.forEach(f => NOMF[f.id] = f.nombre);
         const u = x => x == null ? '–' : window.G.F.usd(x);
-        const etq = p => e === 'mes' ? MES(p.clave) : e === 'semana' ? p.clave.slice(8, 10) + '/' + p.clave.slice(5, 7) : p.clave;
-        const tip = c => `Real ${u(c.real)} · proyectado ${u(c.proyectado_dias_reales != null ? c.proyectado_dias_reales : c.proyectado)} · desvío ${u(c.desvio)}`;
+        const etq = p => e === 'mes' ? MES(p.clave) : e === 'semana' ? p.clave.slice(8, 10) + '/' + p.clave.slice(5, 7) : e === 'dia' ? p.clave.slice(8, 10) : p.clave;
+        const sum = (f, k) => f.celdas.reduce((a, c) => a + (c[k] || 0), 0);
         let grupo = '';
-        t.innerHTML = `<table class="t"><thead><tr><th>Concepto (USD)</th>${per.map(p => `<th class="${p.tipo === 'proyectado' ? 'nota' : ''}" title="${esc(p.desde + ' a ' + p.hasta + ' · ' + p.tipo)}">${esc(etq(p))}</th>`).join('')}<th>Total</th></tr></thead><tbody>
-          <tr><td class="izq"><b>Saldo inicial</b></td>${sal.map(s => `<td>${u(s.saldo_inicial)}</td>`).join('')}<td></td></tr>
-          ${filas.map(f => { const g = f.grupo !== grupo ? (grupo = f.grupo, `<tr><td class="izq nota" colspan="${per.length + 2}"><b>${esc(f.grupo)}</b></td></tr>`) : '';
-            return g + `<tr><td class="izq">${esc(f.nombre)}</td>${f.celdas.map(c => `<td class="${sg(c.valor)}" title="${esc(tip(c))}">${u(c.valor)}</td>`).join('')}<td><b>${u(f.total)}</b></td></tr>`; }).join('')}
-          <tr class="tot"><td class="izq">Saldo final</td>${sal.map(s => `<td class="${sg(s.saldo_final)}">${u(s.saldo_final)}</td>`).join('')}<td></td></tr>
-          <tr><td class="izq">Saldo mínimo del período</td>${sal.map(s => `<td class="${s.saldo_minimo < s.caja_minima ? 'neg' : ''}" title="${esc(s.fecha_minimo)}">${u(s.saldo_minimo)}</td>`).join('')}<td></td></tr>
-          <tr><td class="izq">Días debajo de la caja mínima</td>${sal.map(s => `<td>${s.dias_bajo_minimo}</td>`).join('')}<td></td></tr></tbody></table>
-          <p class="nota">Sin las palancas del plan: es la caja base validada. Real hasta el ${esc(j.ultimo_real)}; columnas en gris, proyectadas. Pasá el mouse por una celda para ver real, proyectado y desvío.</p>`;
-      } catch (err) { t.innerHTML = `<p class="nota">No se pudo leer la caja multiescala (${esc(err.message)}). La ruta /api/tesoreria/multiescala necesita la plataforma reiniciada.</p>`; }
+        t.innerHTML = `<table class="t"><thead><tr><th>Concepto (USD)</th><th></th>${per.map(p => `<th class="${p.tipo === 'proyectado' ? 'nota' : ''}" title="${esc(p.desde + ' a ' + p.hasta + ' · ' + p.tipo)}">${esc(etq(p))}</th>`).join('')}<th>Total</th></tr></thead><tbody>
+          <tr><td class="izq" colspan="2"><b>Saldo inicial</b></td>${sal.map(s => `<td>${u(s.saldo_inicial)}</td>`).join('')}<td></td></tr>
+          ${filas.map(f => { const g = f.grupo !== grupo ? (grupo = f.grupo, `<tr><td class="izq nota" colspan="${per.length + 3}"><b>${esc(f.grupo)}</b></td></tr>`) : '';
+            return g + `<tr class="sub"><td class="izq" rowspan="3">${esc(f.nombre)}</td><td class="izq nota">Real o estimado</td>
+              ${f.celdas.map((c, i) => { const fut = e === 'dia' && per[i].desde >= j.editable_desde;
+                return `<td class="${sg(c.valor)} ${fut ? 'pc-ed' : ''}" ${fut ? `data-f="${f.id}" data-d="${per[i].desde}" data-v="${c.valor}" style="cursor:pointer;${c.editado ? 'font-weight:700;text-decoration:underline' : ''}" title="Tocá para cambiar la estimación"` : ''}>${u(c.valor)}</td>`; }).join('')}<td><b>${u(f.total)}</b></td></tr>
+              <tr><td class="izq nota">Presupuestado</td>${f.celdas.map(c => `<td class="nota">${u(c.presupuestado)}</td>`).join('')}<td class="nota">${u(sum(f, 'presupuestado'))}</td></tr>
+              <tr><td class="izq nota">Desvío</td>${f.celdas.map(c => `<td class="${sg(c.desvio_ppto)}">${c.desvio_ppto ? u(c.desvio_ppto) : ''}</td>`).join('')}<td class="${sg(sum(f, 'desvio_ppto'))}">${u(sum(f, 'desvio_ppto'))}</td></tr>`; }).join('')}
+          <tr class="tot"><td class="izq" colspan="2">Movimiento neto del período</td>${sal.map(s => `<td class="${sg(s.flujo_neto)}">${u(s.flujo_neto)}</td>`).join('')}<td></td></tr>
+          <tr><td class="izq" colspan="2">Acumulado del ejercicio (desde el 1/7)</td>${sal.map(s => `<td class="${sg(s.saldo_final - (j.saldo_inicial_ej || sal[0].saldo_inicial))}">${u(s.saldo_final - (j.saldo_inicial_ej || sal[0].saldo_inicial))}</td>`).join('')}<td></td></tr>
+          <tr class="tot"><td class="izq" colspan="2">Saldo final · real o estimado</td>${sal.map(s => `<td class="${sg(s.saldo_final)}">${u(s.saldo_final)}</td>`).join('')}<td></td></tr>
+          <tr><td class="izq" colspan="2">Saldo final · presupuestado</td>${sal.map(s => `<td class="nota">${u(s.saldo_final_presupuestado)}</td>`).join('')}<td></td></tr>
+          <tr><td class="izq" colspan="2">Saldo mínimo del período</td>${sal.map(s => `<td class="${s.saldo_minimo < s.caja_minima ? 'neg' : ''}" title="${esc(s.fecha_minimo)}">${u(s.saldo_minimo)}</td>`).join('')}<td></td></tr>
+          <tr><td class="izq" colspan="2">Días debajo de la caja mínima</td>${sal.map(s => `<td>${s.dias_bajo_minimo}</td>`).join('')}<td></td></tr>
+          <tr><td class="izq" colspan="2"><b>A financiar</b> (para llegar a la caja mínima)</td>${sal.map(s => `<td class="${s.faltante_max > 0 ? 'neg' : ''}" title="peor día del período: ${esc(s.fecha_minimo)}">${s.faltante_max > 0 ? u(s.faltante_max) : '—'}</td>`).join('')}<td></td></tr></tbody></table>
+          <p class="nota">USD al dólar BNA divisa del día. Real hasta el ${esc(j.ultimo_real)}; columnas en gris, estimadas. Presupuestado = la proyección congelada antes de cada día (en los días futuros, la proyección sin los cambios). Desvío = real o estimado − presupuestado. ${j.ajustes_vigentes ? `<b>${j.ajustes_vigentes} días con la estimación cambiada</b> (subrayados).` : ''} Esta tabla es la caja base, sin las palancas del plan.</p>`;
+        $$('.pc-ed', t).forEach(td => td.onclick = async () => {
+          const nom = NOMF[td.dataset.f], dia = td.dataset.d;
+          const v = prompt(`${nom} · ${dia}\nEstimación actual: USD ${window.G.F.usd(+td.dataset.v)}\n\nNuevo valor en USD (cobros positivos, pagos negativos). Dejalo vacío para volver a la proyección:`, String(Math.round(+td.dataset.v)));
+          if (v === null) return;
+          const motivo = prompt('Motivo del cambio (queda en el historial):', '');
+          if (!motivo) { alert('Sin motivo no se guarda el cambio.'); return; }
+          const valor = v.trim() === '' ? null : Number(v.replace(/\./g, '').replace(',', '.'));
+          if (valor !== null && !isFinite(valor)) { alert('El valor no es un número.'); return; }
+          const r2 = await fetch('/api/pentagono/plan/caja/ajuste', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ concepto: td.dataset.f, dia, valor_usd: valor, motivo }) });
+          const j2 = await r2.json();
+          if (!r2.ok || j2.error) { alert(j2.error || 'No se pudo guardar.'); return; }
+          tabla(escAct); historial();
+        });
+      } catch (err) { t.innerHTML = `<p class="nota">No se pudo leer la caja (${esc(err.message)}).</p>`; }
     }
-    tabla(esc_); onSeg('pc-e', tabla);
+    selM.onchange = () => tabla('dia');
+    (async () => { try { const r = await fetch('/api/pentagono/plan?parte=backtest_caja', { credentials: 'same-origin' }); const j = await r.json(); if (!r.ok || j.error) throw new Error(j.error);
+      const NM = { vigente: 'Regla anterior (½ año anterior × tendencia + ½ promedio de 3 meses)', anio_anterior: 'Mismo mes del año anterior', tendencia: 'Año anterior × tendencia de 12 meses',
+        media3: 'Promedio de 3 meses', media12: 'Promedio de 12 meses', perfil3: 'Nivel de 12 meses × perfil estacional de 3 años', holt_winters: 'Holt-Winters', mezcla: 'Mezcla de tendencia, perfil y promedio de 3 meses' };
+      const FN = { clientes: 'Cobranzas de clientes', proveedores: 'Pagos a proveedores y cheques propios', sueldos: 'Sueldos y cargas', impuestos: 'Impuestos', gastos: 'Gastos', otros: 'Otros movimientos' };
+      $('#pc-bt').innerHTML = `<table class="t"><thead><tr><th>Familia</th><th>Método que se usa</th><th>Error en 6 meses</th><th>Regla anterior</th><th>Año anterior</th><th>Flujo medio de un mes</th></tr></thead><tbody>
+        ${Object.entries(j.familias).map(([k, v]) => { const m = Object.fromEntries(v.metodos.map(x => [x.metodo, x])), g = m[v.ganador];
+          return `<tr class="${v.mejora_vs_vigente_musd > 0.2 ? 'destacada' : ''}"><td class="izq">${esc(FN[k] || k)}</td><td class="izq"><b>${esc(NM[v.ganador] || v.ganador)}</b></td><td>${mu(g.error_6m_mediano_musd)}</td><td class="nota">${mu(m.vigente.error_6m_mediano_musd)}</td><td class="nota">${mu(m.anio_anterior.error_6m_mediano_musd)}</td><td>${mu(v.flujo_medio_mensual_musd)}</td></tr>`; }).join('')}</tbody></table>
+        <p class="nota">Error mediano del acumulado de 6 meses en ${j.cortes} cierres de mes (${MES(j.meses[0])} a ${MES(j.meses[1])}), en USD. La regla anterior se usaba hasta el 22/11/2026; desde entonces cada familia usa su ganador.</p>`;
+    } catch (e) { $('#pc-bt').innerHTML = '<p class="nota">Todavía no se corrió la prueba de métodos de la caja.</p>'; } })();
+    (async () => { try { const r = await fetch('/api/pentagono/plan/versiones', { credentials: 'same-origin' }); const j = await r.json();
+      $('#pc-v').innerHTML = '<option value="">Proyección congelada antes de cada día</option>' + (j.versiones || []).map(v => `<option value="${v.id}">Versión ${v.id} · ${esc(v.nombre)} (${esc(v.creado.slice(0, 10))}, ${esc(v.usuario)})</option>`).join(''); } catch (e) { } })();
+    $('#pc-v').onchange = () => tabla(escAct);
+    $('#pc-gv').onclick = () => guardarVersion($('#pc-gvm'), () => setTimeout(() => vCaja(app), 500));
+    tabla(esc_); onSeg('pc-e', tabla); historial();
   }
+
 
   // =================================================================== 5 · valor y solvencia
   async function vValor(app) {
@@ -244,7 +456,7 @@ window.PV = (function () {
         ${kpi('Altman Z″ EJ26', nf(al.length ? al[al.length - 1].z : null), al.length ? al[al.length - 1].bre : '')}
         ${kpi('Techo de deuda', 'negativo', 'Donaldson: sin deuda nueva', 'no')}</div>
       <div class="rejilla r2" style="margin-top:14px">${graf('pvv-z', 'Altman Z″ por ejercicio', 'Índice para mercados emergentes, contable y repetible (sin rentas macro)', 'Fuente: valuacion/valor_solvencia.py con balances de la réplica de Clarion.', 'alto')}
-        ${graf('pvv-c', 'CFROI por ejercicio', '% real sobre activos brutos (Madden) contra la tasa real de mercado', 'Fuente: valuacion/valor_solvencia.py.', 'alto')}</div>
+        ${graf('pvv-c', 'CFROI por ejercicio contra la tasa de mercado de cada año', '% real sobre activos brutos (Madden); la tasa cambia con el riesgo país, la tasa libre de riesgo y la prima de mercado de cada ejercicio', 'Fuente: valuacion/valor_solvencia.py.', 'alto')}</div>
       ${sec(1, 'Decisiones', 'Qué sube el valor sin empeorar la solvencia')}
       <div class="tabla-env"><table class="t"><thead><tr><th>Decisión</th><th>Δ patrimonio</th><th>Z″ mínimo 5 años</th><th>PD máxima</th><th>¿Sube el valor?</th><th>¿Cuida la solvencia?</th></tr></thead><tbody>
         ${de.map(x => `<tr class="${x.sube_valor && x.no_empeora_solvencia ? 'destacada' : ''}"><td class="izq">${esc(x.decision)}</td><td class="${sg(x.dE)}">${mus(x.dE)}</td><td>${nf(x.z_min)}</td><td>${pc(x.pd_max)}</td><td>${x.sube_valor ? 'Sí' : 'No'}</td><td>${x.no_empeora_solvencia ? 'Sí' : 'No'}</td></tr>`).join('')}</tbody></table></div>
@@ -254,7 +466,12 @@ window.PV = (function () {
       <div class="tabla-env"><table class="t"><thead><tr><th>Caso</th><th>Ku</th><th>Patrimonio status quo</th><th>Con el plan</th><th>Óptimo</th></tr></thead><tbody>
         ${(V.sensibilidad || []).map(s => `<tr><td class="izq">${esc(s.caso)}</td><td>${pc(s.ku)}</td><td class="${sg(s.status_quo)}">${mu(s.status_quo)}</td><td class="${sg(s.plan)}">${mu(s.plan)}</td><td class="${sg(s.optimo)}">${mu(s.optimo)}</td></tr>`).join('')}</tbody></table></div>`;
     G.lineas('#pvv-z', { x: ze.map(r => 'EJ' + String(r.ej).slice(2)), series: [{ n: 'Z″ contable', d: ze.map(r => r.z) }, { n: 'Z″ repetible', d: ze.map(r => r.z_repetible), color: '#2B8A3E' }] }, { unidad: 'x' });
-    G.lineas('#pvv-c', { x: cf.map(r => 'EJ' + String(r.ej).slice(2)), series: [{ n: 'CFROI', d: cf.map(r => r.cfroi) }, { n: 'Tasa real de mercado', d: cf.map(() => V.cfroi.tasa_real), color: '#C8102E', punteada: true }] }, { unidad: 'p' });
+    const TA = Object.fromEntries((V.cfroi.tasa_real_anual || []).map(t => [t.ej, t]));
+    const tasaEj = e => TA[e] ? TA[e].tasa_real : V.cfroi.tasa_real;
+    G.lineas('#pvv-c', { x: cf.map(r => 'EJ' + String(r.ej).slice(2)), series: [{ n: 'CFROI', d: cf.map(r => r.cfroi) },
+      { n: 'Tasa real de mercado de cada año', d: cf.map(r => tasaEj(r.ej)), color: '#C8102E', punteada: true }] },
+      { unidad: 'p', tip: i => { const r = cf[i], t = TA[r.ej] || {}; return G.tTip('EJ' + String(r.ej).slice(2), [['CFROI', pc(r.cfroi)], ['Tasa real de mercado', pc(tasaEj(r.ej))],
+        ['Rf (Treasury 10 años)', pc(t.rf)], ['ERP implícita', pc(t.erp)], ['Riesgo país (EMBI)', pc(t.embi)], ['Inflación esperada EE.UU.', pc(t.pi_esperada)], ['Spread CFROI − tasa', pc(r.cfroi - tasaEj(r.ej))]]); } });
   }
 
   return { vPlan, vUnidades, vPresupuesto, vCaja, vValor };

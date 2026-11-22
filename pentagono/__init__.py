@@ -469,10 +469,80 @@ async def api_plan(r: Request):
         return N.err(e)
 
 
+async def api_plan_caja(r: Request):
+    """Caja del EJ27 con los cambios de estimación aplicados: real o estimado contra presupuestado, en cualquier escala (USD)."""
+    try:
+        from plan_valor import caja_editable as CE
+        q = r.query_params
+        return N.ok(**(await _sync(CE.consulta, q.get("escala") or "mes", q.get("desde") or None, q.get("hasta") or None, q.get("version") or None)))
+    except ValueError as e:
+        return N.err(e, 400)
+    except Exception as e:
+        return N.err(e)
+
+
+async def api_plan_caja_ajuste(r: Request):
+    """{concepto, dia, valor_usd (null = volver a la proyección), motivo}: cambia la estimación de un día futuro y lo guarda en el historial."""
+    if not N.edita(r):
+        return N.solo_lectura()
+    try:
+        from plan_valor import caja_editable as CE
+        b = await r.json()
+        return N.ok(**(await _sync(CE.guardar, b.get("concepto"), b.get("dia"), b.get("valor_usd"), b.get("motivo") or "", N.usuario(r))))
+    except ValueError as e:
+        return N.err(e, 400)
+    except Exception as e:
+        return N.err(e)
+
+
+async def api_plan_caja_historial(r: Request):
+    try:
+        from plan_valor import caja_editable as CE
+        return N.ok(historial=await _sync(CE.historial))
+    except Exception as e:
+        return N.err(e)
+
+
+async def api_plan_versiones(r: Request):
+    try:
+        from plan_valor import versiones as VER
+        return N.ok(versiones=await _sync(VER.listar))
+    except Exception as e:
+        return N.err(e)
+
+
+async def api_plan_version_fijar(r: Request):
+    """{nombre, nota}: guarda una versión del presupuesto (base, óptimo, estimación) y de la caja día por día con los cambios vigentes."""
+    if not N.edita(r):
+        return N.solo_lectura()
+    try:
+        from plan_valor import versiones as VER
+        b = await r.json()
+        return N.ok(**(await _sync(VER.fijar, b.get("nombre") or "", b.get("nota") or "", N.usuario(r))))
+    except ValueError as e:
+        return N.err(e, 400)
+    except Exception as e:
+        return N.err(e)
+
+
+async def api_plan_recalcular(r: Request):
+    """Vuelve a armar el presupuesto óptimo con los cambios guardados en el presupuesto por organigrama."""
+    if not N.edita(r):
+        return N.solo_lectura()
+    try:
+        from plan_valor import presupuesto as PV
+        from plan_valor import modelo as MO
+        o = await _sync(PV.generar)
+        await _sync(MO.generar)          # la estimación estadística con lo real que haya hasta hoy
+        return N.ok(generado=o["generado"], resultado_base=o["eerr"]["base"]["total"]["resultado"], resultado_optimo=o["eerr"]["optimo"]["total"]["resultado"])
+    except Exception as e:
+        return N.err(e)
+
+
 def rutas() -> list[Route]:
     return [Route("/pentagono", pagina), Route("/pentagono/", pagina), Route("/pentagono/web/{nombre}", estatico),
             Route("/api/pentagono/serie", api_serie), Route("/api/pentagono/regenerar", api_regenerar, methods=["POST"]),
-            Route("/api/pentagono/negocios", api_negocios), Route("/api/pentagono/plan", api_plan),
+            Route("/api/pentagono/negocios", api_negocios), Route("/api/pentagono/plan", api_plan), Route("/api/pentagono/plan/caja", api_plan_caja), Route("/api/pentagono/plan/caja/ajuste", api_plan_caja_ajuste, methods=["POST"]), Route("/api/pentagono/plan/caja/historial", api_plan_caja_historial), Route("/api/pentagono/plan/recalcular", api_plan_recalcular, methods=["POST"]), Route("/api/pentagono/plan/versiones", api_plan_versiones), Route("/api/pentagono/plan/versiones/fijar", api_plan_version_fijar, methods=["POST"]),
             Route("/api/pentagono/trilema", api_trilema),
             Route("/api/pentagono/trilema/simular", api_trilema_simular, methods=["POST"]),
             Route("/api/pentagono/rag", api_rag),
