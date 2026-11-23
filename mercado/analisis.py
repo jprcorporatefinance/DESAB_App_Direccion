@@ -81,6 +81,15 @@ IND = [
      "como": "Con brecha alta el productor retiene granos esperando una devaluación, demora la compra y el pago de insumos y crece la mora; los proveedores acortan plazos. Brecha baja = ventas y cobranzas normales."},
     {"id": "dolar_futuro_tna", "n": "Devaluación implícita a 6 meses (dólar futuro A3, TNA)", "g": "Tipo de cambio", "u": "%", "f": "D", "t": "dif", "s": -1, "um": .03, "p": 1,
      "fuente": "a3", "rub": ["insumos"], "como": "Lo que el mercado espera que suba el dólar. Si sube mucho, el productor apura compras dolarizadas pero también se encarece la cobertura y crece el riesgo de los saldos en pesos."},
+    {"id": "rem_tc_12m", "n": "Dólar mayorista esperado a 12 meses (REM del BCRA, mediana)", "g": "Tipo de cambio", "u": "ARS/USD", "f": "M", "t": "log", "s": 0, "um": .05, "p": 1,
+     "fuente": "rem", "rub": ["insumos"],
+     "como": "Lo que esperan los analistas que valga el dólar dentro de un año (encuesta de fin de mes del BCRA). Se compara con el dólar de hoy para obtener la devaluación esperada."},
+    {"id": "rem_devaluacion_12m", "n": "Devaluación esperada a 12 meses (REM ÷ mayorista − 1)", "g": "Tipo de cambio", "u": "%", "f": "M", "t": "dif", "s": -1, "um": .03, "p": 2,
+     "fuente": "rem", "rub": ["insumos"],
+     "como": "Dólar esperado a 12 meses ÷ dólar mayorista del día de la encuesta − 1. Es lo que pierde en dólares un saldo en pesos que no gana interés. Comparada con la devaluación implícita del dólar futuro, la diferencia es la prima que cobra el mercado por cubrirse."},
+    {"id": "carry_pesos", "n": "Rendimiento esperado de los pesos en dólares (TAMAR contra devaluación REM)", "g": "Tipo de cambio", "u": "%", "f": "M", "t": "dif", "s": 1, "um": .03, "p": 2,
+     "fuente": "rem", "rub": ["insumos"],
+     "como": "(1 + TEA de la TAMAR) ÷ (1 + devaluación esperada REM) − 1, con TEA = (1 + TNA × 30/365)^(365/30) − 1. Positivo: tener pesos a tasa rinde más que el dólar esperado y no conviene cubrirse con dólar futuro. Negativo: los saldos en pesos (cheques, clientes en pesos) pierden en dólares y conviene achicarlos o cubrirlos."},
     # --- tasas, crédito y riesgo
     {"id": "tasa_real", "n": "Tasa real en pesos (BADLAR contra inflación esperada REM)", "g": "Tasas y crédito", "u": "%", "f": "M", "t": "dif", "s": -1, "um": .03, "p": 3,
      "fuente": "bcra", "rub": ["insumos"],
@@ -246,6 +255,18 @@ def _series(sello: str) -> dict:
     rem.index = rem.index.to_period("M").to_timestamp()
     out["tasa_real"] = ((1 + bad) / (1 + rem.reindex(bad.index)) - 1).dropna()
     out["tamar"] = _s("bcra_tamar") / 100
+    # REM: dólar esperado a 12 meses (fecha de la encuesta, fin de mes) contra el mayorista de ese día
+    rtc = _s("rem_tc_12m")
+    if not rtc.empty and not tc.empty:
+        spot = tc.reindex(tc.index.union(rtc.index)).ffill().reindex(rtc.index)
+        dev = (rtc / spot - 1).dropna()
+        tea = (1 + out["tamar"].reindex(out["tamar"].index.union(dev.index)).ffill().reindex(dev.index) * 30 / 365) ** (365 / 30) - 1
+        carry = ((1 + tea) / (1 + dev) - 1).dropna()
+        for k, s in (("rem_tc_12m", rtc), ("rem_devaluacion_12m", dev), ("carry_pesos", carry)):
+            s = s.copy(); s.index = s.index.to_period("M").to_timestamp()
+            out[k] = s
+    else:
+        out["rem_tc_12m"] = out["rem_devaluacion_12m"] = out["carry_pesos"] = pd.Series(dtype=float)
     out["tasa_documentos"] = _s("bcra_tasa_documentos") / 100
     out["tasa_documentos"].index = out["tasa_documentos"].index.to_period("M").to_timestamp()
     pr = _s("bcra_prestamos_privados")

@@ -179,6 +179,35 @@ def bajar_itcrm() -> tuple[dict, str]:
     return out, "ITCRM diario (base 17-12-15 = 100)"
 
 
+REM_XLSX = "https://www.bcra.gob.ar/archivos/Pdfs/PublicacionesEstadisticas/informes/relevamiento-expectativas-mercado-historico.xlsx"
+REM_PAGINA = "https://www.bcra.gob.ar/PublicacionesEstadisticas/Relevamiento_Expectativas_de_Mercado.asp"
+
+
+def bajar_rem() -> tuple[dict, str]:
+    """Tipo de cambio esperado por el REM del BCRA (no está en la API v4.0: sólo en el Excel histórico de la encuesta).
+    Una fila por encuesta (fecha de pronóstico, fin de cada mes): dólar mayorista esperado a 12 meses, mediana y
+    percentiles 10 y 90 de los participantes."""
+    import pandas as pd
+    try:
+        b = http(REM_XLSX, binario=True, timeout=180)
+    except Exception:    # si el BCRA mueve el archivo, se busca el enlace en la página del REM
+        m = re.search(r'href="([^"]*relevamiento-expectativas-mercado-historico\.xlsx)"', http(REM_PAGINA))
+        if not m:
+            raise RuntimeError("No se encontró el Excel histórico del REM en la página del BCRA")
+        b = http(urllib.parse.urljoin(REM_PAGINA, m.group(1)), binario=True, timeout=180)
+    d = pd.read_excel(io.BytesIO(b), sheet_name="Base de Datos Completa", header=1)
+    d.columns = ["fecha", "variable", "ref", "periodo", "mediana", "promedio", "desvio", "max", "min", "p90", "p75", "p25", "p10", "n"][:len(d.columns)]
+    t = d[d["variable"].astype(str).str.startswith("Tipo de cambio nominal") & d["periodo"].astype(str).str.contains("12 meses")].copy()
+    if t.empty:
+        raise RuntimeError("El Excel del REM no trae el tipo de cambio esperado a 12 meses")
+    t["fecha"] = pd.to_datetime(t["fecha"], errors="coerce").dt.strftime("%Y-%m-%d")
+    t = t.dropna(subset=["fecha"])
+    out = {sid: list(zip(t["fecha"], pd.to_numeric(t[col], errors="coerce")))
+           for sid, col in (("rem_tc_12m", "mediana"), ("rem_tc_12m_p10", "p10"), ("rem_tc_12m_p90", "p90")) if col in t}
+    u = t.iloc[-1]
+    return out, f"{len(t)} encuestas · última {u['fecha']}: {float(u['mediana']):,.0f} $/USD a 12 meses (mediana)"
+
+
 DOLARES = {"oficial": "usd_oficial", "bolsa": "usd_mep", "contadoconliqui": "usd_ccl", "blue": "usd_blue", "mayorista": "usd_mayorista"}
 
 
@@ -364,6 +393,8 @@ def bajar_a3() -> tuple[dict, str]:
 FUENTES = {
     "bcra": (bajar_bcra, 4, "diaria", "BCRA · API de estadísticas v4.0 (variables monetarias y cambiarias)",
              "https://api.bcra.gob.ar/estadisticas/v4.0/monetarias"),
+    "rem": (bajar_rem, 24, "mensual", "BCRA · Relevamiento de Expectativas de Mercado (REM): tipo de cambio esperado a 12 meses",
+            REM_XLSX),
     "dolares": (bajar_dolares, 3, "diaria", "Cotizaciones del dólar (oficial, MEP, CCL, blue) · ArgentinaDatos",
                 "https://api.argentinadatos.com/v1/cotizaciones/dolares"),
     "riesgo": (bajar_riesgo, 6, "diaria", "Riesgo país (EMBI) · ArgentinaDatos", "https://api.argentinadatos.com/v1/finanzas/indices/riesgo-pais"),

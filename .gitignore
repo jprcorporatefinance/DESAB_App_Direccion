@@ -38,3 +38,10 @@ _respaldo_*/
 *respaldo_2026*
 *_antes_*
 .claude/worktrees/
+
+# motor de proyección: entorno y modelos descargados
+motor_proyeccion/.venv/
+motor_proyeccion/modelos_hf/
+motor_proyeccion/.env
+motor_proyeccion/datos/*.duckdb*
+motor_proyeccion/datos/*.log

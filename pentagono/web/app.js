@@ -257,7 +257,20 @@
     ['caja', 'Caja diaria', vCaja],
     ['cierre', 'Cierre del mes', vCierre], ['eecc', 'Estados RT 54', vEecc],
     ['tradicional', 'Tablero tradicional', vTradicional], ['bienes', 'Bienes de uso', vBienes],
-    ['organizacion', 'Gobierno y Organización', vOrganizacion]
+    ['organizacion', 'Gobierno y Organización', vOrganizacion],
+    ['manual', 'Manual de la Dirección', app => window.MD.vista(app, { S, api, cache, D, nivelAsientos, nivelComprobante }, 'manual')],
+    ['manual-macro', 'Manual de la Dirección', app => window.MD.vista(app, { S, api, cache, D, nivelAsientos, nivelComprobante }, 'manual-macro')],
+    ['manual-balance', 'Manual de la Dirección', app => window.MD.vista(app, { S, api, cache, D, nivelAsientos, nivelComprobante }, 'manual-balance')],
+    ['manual-remedicion', 'Manual de la Dirección', app => window.MD.vista(app, { S, api, cache, D, nivelAsientos, nivelComprobante }, 'manual-remedicion')],
+    ['manual-cobertura', 'Manual de la Dirección', app => window.MD.vista(app, { S, api, cache, D, nivelAsientos, nivelComprobante }, 'manual-cobertura')],
+    ['manual-granos', 'Manual de la Dirección', app => window.MD.vista(app, { S, api, cache, D, nivelAsientos, nivelComprobante }, 'manual-granos')],
+    ['manual-capital', 'Manual de la Dirección', app => window.MD.vista(app, { S, api, cache, D, nivelAsientos, nivelComprobante }, 'manual-capital')],
+    ['manual-roic', 'Manual de la Dirección', app => window.MD.vista(app, { S, api, cache, D, nivelAsientos, nivelComprobante }, 'manual-roic')],
+    ['manual-dinamica', 'Manual de la Dirección', app => window.MD.vista(app, { S, api, cache, D, nivelAsientos, nivelComprobante }, 'manual-dinamica')],
+    ['manual-historia', 'Manual de la Dirección', app => window.MD.vista(app, { S, api, cache, D, nivelAsientos, nivelComprobante }, 'manual-historia')],
+    ['manual-riesgo', 'Manual de la Dirección', app => window.MD.vista(app, { S, api, cache, D, nivelAsientos, nivelComprobante }, 'manual-riesgo')],
+    ['manual-otras', 'Manual de la Dirección', app => window.MD.vista(app, { S, api, cache, D, nivelAsientos, nivelComprobante }, 'manual-otras')],
+    ['manual-tablero', 'Manual de la Dirección', app => window.MD.vista(app, { S, api, cache, D, nivelAsientos, nivelComprobante }, 'manual-tablero')]
   ];
   const GRUPOS = [
     { id: '', tit: 'Portada', sub: [] },
@@ -267,7 +280,8 @@
     { id: 'flujos', tit: 'Liquidez & 3 Flujos', sub: [['flujos', 'FCFF · FCFE · FCFD'], ['caja', 'Caja diaria (flujo directo)']] },
     { id: 'merton', tit: 'Solvencia & Merton', sub: [] },
     { id: 'cierre', tit: 'Cierre & RT 54', sub: [['cierre', 'Cierre mensual (38 pasos)'], ['eecc', 'Estados contables RT 54'], ['tradicional', 'Tablero tradicional'], ['bienes', 'Bienes de uso']] },
-    { id: 'organizacion', tit: 'Gobierno', sub: [] }
+    { id: 'organizacion', tit: 'Gobierno', sub: [] },
+    { id: 'manual', tit: 'Manual de la Dirección', sub: [['manual', 'Portada'], ['manual-macro', '1 · Variables macro'], ['manual-balance', '2 · Balance y monedas'], ['manual-remedicion', '3 · Remedición en pesos'], ['manual-cobertura', '4 · Cobertura'], ['manual-granos', '5 · Granos y canje'], ['manual-capital', '6 · Capital, IVA y bienes de uso'], ['manual-roic', '7 · ROIC, WACC, Ke y ROE'], ['manual-dinamica', '8 · RONIC, EVA y momentum'], ['manual-historia', '9 · Historia por ejercicio'], ['manual-riesgo', '10 · Riesgo y óptimo'], ['manual-otras', '11 · Otras variables'], ['manual-tablero', '12 · Tablero de fórmulas']] }
   ];
   $('#nav').innerHTML = GRUPOS.map(g => `<a href="#/${g.id}" data-g="${g.id}">${g.tit}</a>`).join('');
   function pintarSubnav(r) {
@@ -455,7 +469,7 @@
         <div class="regla-roja"></div><div class="sobre">① Vértice</div><h2 class="tit2" style="margin-top:0">Spread ROIC − WACC: ${F.pp(f.spread)}</h2>
         <p class="lead">El ROIC de los doce meses es ${F.p(f.roic)}: ${F.p(f.roic_rep)} repetible y ${F.p(f.roic_norep)} de rentas macro. El WACC de todas las fuentes es ${F.p(f.wacc)}. Margen mínimo exigido a la venta: ${F.p(f.m_min)} contra un margen NOPAT de ${F.p(f.margen_nopat)} (Ec. 1.3).</p>
         <div class="rejilla r21">${graf('p-cinta', 'Cuánto falta para crear valor', 'ROIC contra WACC; verde crea, rojo destruye (Tabla 12.1: cinta)', FUENTE, 'alto', ley([['ROIC (12 meses)', G.C.real, 'lin'], ['ROIC repetible', G.C.s[0], 'lin'], ['WACC', G.C.roja, 'lin dash'], ['ROIC sobre el WACC: crea valor', G.C.sube, 'area'], ['ROIC debajo del WACC: destruye valor', G.C.baja, 'area']]))}
-          ${graf('p-foto', 'La foto del mes', 'Del ROIC al spread: el costo de cada fuente (peso × tasa), pp', 'Ke = Rf + βL·(1 − R²)·ERP + EMBI · proveedores con interés 11,13 %', 'alto')}</div>
+          ${graf('p-foto', 'La foto del mes', 'Del ROIC al spread: el costo de cada fuente (peso × tasa), pp', 'Ke = Rf + βL·(1 − R²)·ERP + EMBI · proveedores con interés a la tasa medida de sus planes', 'alto')}</div>
         <div class="regla-roja"></div><div class="sobre">② Vértice</div><h2 class="tit2" style="margin-top:0">EVA Momentum: ${F.pp(f.momentum)} de las ventas</h2>
         <p class="lead">Calidad ${F.pp(f.mom_calidad)} (capital nuevo contra el WACC) y prestado ${F.pp(f.mom_prestado)} (cambio del WACC). Productividad ${F.pp(f.mom_productividad)} y crecimiento rentable ${F.pp(f.mom_crecimiento)} (Stewart, Ec. 4.2). Aceleración ${F.pp(f.aceleracion)}.</p>
         <div class="rejilla r21">${graf('p-mom', 'Momentum de calidad y prestado', '% de las ventas de hace 12 meses (Ec. 4.4)', FUENTE, 'alto', ley([['Calidad', G.C.s[0]], ['Prestado', G.C.s[3]], ['Momentum', G.C.real, 'lin']]))}
@@ -485,7 +499,7 @@
       const wd = S.serie.wacc_detalle[S.mes] || {};
       const ap = Object.entries(wd.aporte || {}).filter(([k, v]) => v);
       G.cascada('#p-foto', [{ n: 'ROIC', v: f.roic, total: true, tip: G.tTip('ROIC de 12 meses', [['Repetible', F.p(f.roic_rep)], ['No repetible', F.p(f.roic_norep)]]) }]
-        .concat(ap.map(([k, v]) => ({ n: k, v: -v, tip: G.tTip(k, [['Peso', F.p((wd.pesos || {})[k])], ['Aporte al WACC', F.p2(v)]], k === 'Patrimonio neto' ? `Ke ${F.p(wd.ke)} = Rf ${F.p(wd.rf)} + β·(1−R²)·ERP + EMBI ${F.p(wd.embi)}` : k === 'Bancos' ? `Kd ${F.p(wd.kd)} × (1 − 35 %)` : 'Tasa implícita 11,13 % × (1 − 35 %)') })))
+        .concat(ap.map(([k, v]) => ({ n: k, v: -v, tip: G.tTip(k, [['Peso', F.p((wd.pesos || {})[k])], ['Aporte al WACC', F.p2(v)]], k === 'Patrimonio neto' ? `Ke ${F.p(wd.ke)} = Rf ${F.p(wd.rf)} + β·(1−R²)·ERP + EMBI ${F.p(wd.embi)}` : k === 'Bancos' ? `Kd ${F.p(wd.kd)} × (1 − 35 %)` : `Tasa implícita medida ${wd.i_prov != null ? F.p(wd.i_prov) : ''} × (1 − 35 %)`) })))
         .concat([{ n: 'Spread', v: f.spread, total: true, color: f.spread >= 0 ? G.C.sube : G.C.baja }]), { unidad: 'p', ancho: 70, medida: 'ROIC − costo de cada fuente = spread', periodo: '12 meses a ' + F.mes(S.mes),
           llave: ap.length ? { desde: 1, hasta: ap.length, texto: 'WACC ' + F.p(f.wacc), sub: 'lo que cuesta todo el capital' } : null });
       // ② momentum

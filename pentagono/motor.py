@@ -107,6 +107,21 @@ def embi_mensual() -> pd.Series:
     return e
 
 
+def costo_medido() -> tuple[dict, dict]:
+    """Costo efectivo medido (financiamiento/medir.py, 20/11/2026): por ejercicio, (peso de los proveedores con costo, su tasa) y la tasa
+    real de la cartera de préstamos. Reemplaza los supuestos del 09/11 (11,13 % sobre 3,01 M) en el NOPAT mensual y en el WACC del
+    ejercicio abierto, para que la serie mensual hable el mismo idioma que el anual oficial."""
+    p = AQUI.parent / "financiamiento" / "datos" / "costo_financiamiento.json"
+    try:
+        c = json.loads(p.read_text(encoding="utf-8"))
+    except Exception:
+        return {}, {}
+    prov = {int(k): (float(v["peso_con_costo"]), float(v["tasa_con_costo"])) for k, v in (c.get("proveedores") or {}).items()
+            if v.get("peso_con_costo") is not None and v.get("tasa_con_costo") is not None}
+    banc = {int(k): float(v["tasa"]) for k, v in (c.get("bancos") or {}).items() if v.get("tasa") is not None and (v.get("meses") or 0) >= 3}
+    return prov, banc
+
+
 def anual_oficial() -> dict:
     p = AQUI.parent / "rentabilidad" / "roic_descompuesto.json"
     try:
@@ -126,7 +141,10 @@ def calcular() -> dict:
     TCR = tcr_mensual()
     EMBI = embi_mensual()
     A = pd.read_csv(BI / "metricas" / "metricas_anuales.csv", sep=";", index_col=0)
+    PROV_M, BANC_M = costo_medido()
     prop_con = COSTO_FIN_PROV_EJ26 / TASA_PROV / float(A.loc[2026].proveedores)
+    defecto = (float(np.mean([v[0] for v in PROV_M.values()])), float(np.mean([v[1] for v in PROV_M.values()]))) if PROV_M else (prop_con, TASA_PROV)
+    prov_de = lambda e: PROV_M.get(e, defecto)
     OF = anual_oficial()
 
     meses = list(M.index)
@@ -149,7 +167,7 @@ def calcular() -> dict:
         if a.get("licuacion") is not None and se:
             lic[mm] += (a["licuacion"] - lic[mm].sum()) * est[mm] / se
     prov = M.proveedores.clip(lower=0).fillna(0.0)
-    I = prov * prop_con * TASA_PROV / 12
+    I = pd.Series([prov[m] * prov_de(ej_de(m))[0] * prov_de(ej_de(m))[1] / 12 for m in meses], index=meses)
     R = pd.DataFrame(index=meses)
     R["Margen insumos a reposición"] = (vi - ci) - ten
     R["Margen granos"] = M.res_ventas_granos.fillna(0) - M.res_costo_granos.fillna(0)
@@ -206,17 +224,18 @@ def calcular() -> dict:
             idx = [x for x in EMBI.index if x <= m][-6:]
             embi = float(EMBI[idx].mean()) if idx else 0.06
             pv = max(X.proveedores_p[m], 0.0)
-            pc, ps = pv * prop_con, pv * (1 - prop_con)
+            pp_, tp_ = prov_de(e)
+            pc, ps = pv * pp_, pv * (1 - pp_)
             banco = max(X.deuda_bancaria_p[m], 0.0)
             pn = X.patrimonio_p[m]
             de = min(max(banco / pn, 0.0), DE_MAX) if pn > 0.5 else DE_MAX
             ke = rf + BU_BETA * (1 + (1 - T) * de) * (1 - R2) * erp + embi
-            kd = rf + SPREAD_BANCO
+            kd = BANC_M.get(e, BANC_M.get(e - 1, rf + SPREAD_BANCO))
             pnw = max(pn, 0.0)
             tot = pnw + banco + pc + ps
             ap = {"Patrimonio neto": pnw * ke / tot, "Bancos": banco * kd * (1 - T) / tot,
-                  "Proveedores con interés": pc * TASA_PROV * (1 - T) / tot, "Proveedores sin costo": 0.0}
-            vigente = {"wacc": sum(ap.values()), "ke": ke, "kd": kd, "embi": embi, "rf": rf, "erp": erp, "de": de, "aporte": ap,
+                  "Proveedores con interés": pc * tp_ * (1 - T) / tot, "Proveedores sin costo": 0.0}
+            vigente = {"wacc": sum(ap.values()), "ke": ke, "kd": kd, "i_prov": tp_, "embi": embi, "rf": rf, "erp": erp, "de": de, "aporte": ap,
                        "pesos": {"Patrimonio neto": pnw / tot, "Bancos": banco / tot, "Proveedores con interés": pc / tot, "Proveedores sin costo": ps / tot},
                        "revisado": m}
         w[m] = vigente

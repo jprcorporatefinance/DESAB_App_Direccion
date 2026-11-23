@@ -171,6 +171,45 @@ def _rango(desde: str, hasta: str) -> tuple[str, str]:
     return f"{desde}-01", fin
 
 
+# Rentas en pesos: las mismas cuentas (FIN9 de desab_metrics/config.py) con que se arman fin_fx_capital_trabajo,
+# fin_interes_clientes y fin_costo_fin_comercial. Son resultados en pesos sin contrapartida en la columna USD del
+# asiento (la diferencia de cambio vale 0 en dólares), así que se convierten con el TC de referencia del mes, como la métrica.
+CUENTAS_RENTA = {
+    "Remedición en pesos": [("Remedición del capital de trabajo", ["410110001", "410110002", "410110003", "510603005", "410602003"])],
+    "Intereses en pesos": [("Intereses cobrados a clientes", ["410104", "410503"]),
+                           ("Costo financiero comercial", ["510603001", "510603002", "510603004", "510603010", "510603011"])],
+}
+
+
+def _causa_renta(causa: str, desde: str, hasta: str, d0: str, d1: str) -> dict:
+    import pandas as pd
+    from db import Sesion
+    import rentabilidad as RT
+    from . import motor as M
+    tc = pd.read_csv(M.BI / "metricas" / "metricas_mensuales.csv", sep=";", usecols=["mes", "tc_referencia"]).set_index("mes").tc_referencia
+    por = {}
+    for titulo, ctas in CUENTAS_RENTA[causa]:
+        sql = f"""SELECT CAST(i.IdCuenta AS CHAR) cta, MAX(TRIM(p.Descripcion)) cuenta, DATE_FORMAT(i.Fecha,'%Y-%m') mes,
+                SUM(i.Debe - i.Haber) ars, COUNT(*) n
+            FROM asientos_items i JOIN asientos a ON a.Id=i.IdAsiento JOIN plan_cuentas p ON p.IdCuenta=i.IdCuenta
+            WHERE a.IdStatus<>0 AND i.Fecha>='{d0}' AND i.Fecha<'{d1}' AND {_cta_sql(ctas)} AND ({RT.CLASE_ASIENTO}) NOT IN ('CIERRE','APERTURA','AXI')
+            GROUP BY i.IdCuenta, mes"""
+        with Sesion() as s:
+            ff = s.filas(sql)
+        for f in ff:
+            ars = -float(f["ars"] or 0)          # resultado: haber positivo
+            t = tc.get(f["mes"])
+            x = por.setdefault(f["cta"], {"cta": f["cta"], "cuenta": f["cuenta"], "concepto": titulo, "ars": 0.0, "usd": 0.0, "n": 0, "saldo": False})
+            x["ars"] += ars
+            x["usd"] += ars / t if t else 0.0
+            x["n"] += int(f["n"] or 0)
+    filas = sorted((x for x in por.values() if abs(x["ars"]) > 1), key=lambda f: -abs(f["usd"]))
+    return N.limpio({"causa": causa, "explica": M.EXPLICA.get(causa, ""), "desde": desde, "hasta": hasta, "filas": filas,
+                     "total_usd": sum(f["usd"] for f in filas),
+                     "aviso": "Resultado en pesos de cada cuenta, llevado a dólares con el tipo de cambio de referencia de cada mes "
+                              "(el mismo con que se calcula la causa). Son las cuentas exactas que la forman; el total coincide con el resumen."})
+
+
 def causa_cuentas(causa: str, desde: str, hasta: str) -> dict:
     from db import Sesion
     import rentabilidad as RT
@@ -179,6 +218,8 @@ def causa_cuentas(causa: str, desde: str, hasta: str) -> dict:
     if not conceptos:
         raise ValueError("Causa desconocida.")
     d0, d1 = _rango(desde, hasta)
+    if causa in CUENTAS_RENTA:
+        return _causa_renta(causa, desde, hasta, d0, d1)
     filas = []
     for k in conceptos:
         c = RT.CONCEPTOS[k]
@@ -540,7 +581,8 @@ async def api_plan_recalcular(r: Request):
 
 
 def rutas() -> list[Route]:
-    return [Route("/pentagono", pagina), Route("/pentagono/", pagina), Route("/pentagono/web/{nombre}", estatico),
+    from . import manual as MAN
+    return MAN.rutas() + [Route("/pentagono", pagina), Route("/pentagono/", pagina), Route("/pentagono/web/{nombre}", estatico),
             Route("/api/pentagono/serie", api_serie), Route("/api/pentagono/regenerar", api_regenerar, methods=["POST"]),
             Route("/api/pentagono/negocios", api_negocios), Route("/api/pentagono/plan", api_plan), Route("/api/pentagono/plan/caja", api_plan_caja), Route("/api/pentagono/plan/caja/ajuste", api_plan_caja_ajuste, methods=["POST"]), Route("/api/pentagono/plan/caja/historial", api_plan_caja_historial), Route("/api/pentagono/plan/recalcular", api_plan_recalcular, methods=["POST"]), Route("/api/pentagono/plan/versiones", api_plan_versiones), Route("/api/pentagono/plan/versiones/fijar", api_plan_version_fijar, methods=["POST"]),
             Route("/api/pentagono/trilema", api_trilema),

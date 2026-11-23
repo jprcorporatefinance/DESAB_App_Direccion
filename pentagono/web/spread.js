@@ -40,7 +40,7 @@ window.SP = (function () {
       { n: 'Prima de mercado', v: pE * prima, op: `peso ${pc(pE)} × β·(1 − R²)·ERP ${pc(prima, 2)} (ERP ${pc(wd.erp, 1)})` },
       { n: 'Riesgo país', v: pE * wd.embi, op: `peso ${pc(pE)} × EMBI promedio de 6 meses ${pc(wd.embi, 2)}` },
       { n: 'Bancos (neto de imp.)', v: A['Bancos'] || 0, op: `peso ${pc(P['Bancos'])} × Kd ${pc(wd.kd, 2)} × (1 − 35 %)` },
-      { n: 'Proveedores con interés', v: A['Proveedores con interés'] || 0, op: `peso ${pc(P['Proveedores con interés'])} × 11,13 % implícito × (1 − 35 %)` },
+      { n: 'Proveedores con interés', v: A['Proveedores con interés'] || 0, op: `peso ${pc(P['Proveedores con interés'])} × ${wd.i_prov != null ? pc(wd.i_prov, 2) : 'tasa'} implícita medida en los planes × (1 − 35 %)` },
       { n: 'Proveedores sin costo', v: 0, op: `peso ${pc(P['Proveedores sin costo'])} × 0 % (Corteva y planes a tasa 0)` }
     ];
   }
