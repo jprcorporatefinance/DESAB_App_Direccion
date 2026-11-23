@@ -295,6 +295,25 @@ def plan_valor_unidad(ctx, unidad: str) -> dict:
     return out
 
 
+def causas_roic(ctx, unidad: str = "todas") -> dict:
+    """Por qué el ROIC fue negativo (árbol de causas hasta la mínima unidad) y el presupuesto con EVA positivo: palancas por partida, área,
+    responsable y factibilidad, y los escenarios (plan_valor/roic_causas.json y eva_positivo.json)."""
+    import pathlib as _pl
+    base = _pl.Path(__file__).parent.parent / "plan_valor" / "datos"
+    RC = json.load(open(base / "roic_causas.json", encoding="utf-8"))
+    E = json.load(open(base / "eva_positivo.json", encoding="utf-8"))
+    causas = [{k: c[k] for k in ("causa", "repetible", "usd", "pp_roic", "palanca")} | {"peor_unidad": c["por_unidad"][0], "peores_plazas": c["plazas_peores"][:3]}
+              for c in RC["causas"]]
+    uni = [u for u in RC["unidades"] if unidad in ("todas", u["id"])]
+    return {"empresa": RC["empresa"], "diagnostico": RC["diagnostico"], "causas": causas,
+            "unidades": [{k: u[k] for k in ("tipo", "id", "nombre", "ventas", "K", "roic_rep", "eva_rep")} for u in uni],
+            "plazas": RC["plazas"][:8], "minima_unidad": {h: {k: m[k] for k in ("clientes_que_destruyen", "clientes", "eva_destruido", "productos_bajo_minimo")}
+                                                         for h, m in RC["minima_unidad"].items() if unidad in ("todas", "ins", h)},
+            "presupuesto_eva_positivo": {"puente": E["puente"], "escenarios": E["escenarios"], "roic_con_palancas": E["roic_con_palancas"],
+                                         "areas": E["areas"][:15], "capital": E["capital"]},
+            "regla": "Lo no repetible (remedición, intereses, tenencia, licuación) lo pone la macro y no se presupuesta como palanca."}
+
+
 def escala_autorizaciones(ctx, concepto: str) -> dict:
     fila = next((x for x in ctx["doa"] if x["id"] == concepto), None)
     if not fila:
@@ -586,6 +605,9 @@ def esquemas(agente: dict, plantel: dict, doa: list[dict]) -> list[dict]:
                               "(sin doble conteo), composición por producto y cliente con costeo por actividad, proveedores y planes, e historia. "
                               "ins = los cuatro rubros de insumos.",
                               _obj({"unidad": {"type": "string", "enum": ["ins", "fito", "fert", "sem", "var", "comb", "gra", "serv"]}}, ["unidad"])),
+        "causas_roic": ("Por qué el ROIC fue negativo (causas por unidad, plaza, cuenta, cliente y producto) y el presupuesto con EVA positivo: cada palanca "
+                        "por partida, área, responsable y factibilidad, con el puente del EVA y los escenarios.",
+                        _obj({"unidad": {"type": "string", "enum": ["todas", "ins", "fito", "fert", "sem", "var", "comb", "gra", "serv"]}}, ["unidad"])),
         "escala_autorizaciones": ("Fila vigente de la escala de autorizaciones para un concepto: monto máximo por nivel, quién propone y la regla.",
                                   _obj({"concepto": {"type": "string", "enum": [x["id"] for x in doa]}}, ["concepto"])),
         "listar_propuestas": ("Propuestas de la bandeja (las abiertas o todas las recientes), para no repetir lo ya propuesto.",
@@ -659,7 +681,7 @@ FUNCIONES = {"posicion_caja": (posicion_caja, "tesoreria"), "cartera_vencida": (
              "calcular_recargo": (calcular_recargo, "cotizador"), "posicion_granos": (posicion_granos, "granos"),
              "informe_granos": (informe_granos, "granos"),
              "escala_autorizaciones": (escala_autorizaciones, None), "listar_propuestas": (listar_propuestas, None),
-             "plan_valor_unidad": (plan_valor_unidad, None),
+             "plan_valor_unidad": (plan_valor_unidad, None), "causas_roic": (causas_roic, None),
              "registrar_propuesta": (registrar_propuesta, None), "dictaminar": (dictaminar, None), "delegar": (delegar, None),
              "plan_caja": (plan_caja, None), "compromisos_caja": (compromisos_caja, None),
              "clasificar_compromisos": (clasificar_compromisos, None), "proponer_plan_caja": (proponer_plan_caja, None),

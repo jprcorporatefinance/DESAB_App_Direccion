@@ -30,7 +30,7 @@ window.PV = (function () {
   const ORDEN = ['fito', 'fert', 'sem', 'var', 'comb', 'gra', 'serv'];
   const GRUPO = { servicio: 'Servicio al cliente', cobro: 'Cobro', stock: 'Stock', compra: 'Compra', financiacion: 'Financiación', precio: 'Precio', escala: 'Escala', riesgo: 'Riesgo' };
   const FU_UN = 'Fuente: EVA oficial de cada unidad del pentágono (12 meses móviles, Σ = DESAB) y EVA por factura con costeo por actividad (motor de mix, EJ26), réplica de Clarion. WACC 4,97 % (costo efectivo medido el 20/11/2026).';
-  const nav = (act) => `<div class="ctrl" style="margin:8px 0 2px">${[['plan', 'Portada del plan'], ['plan-unidades', 'Unidades de negocio'], ['plan-presupuesto', 'Presupuesto óptimo EJ27'], ['plan-caja', 'Caja multiescala'], ['plan-valor', 'Valor y solvencia']]
+  const nav = (act) => `<div class="ctrl" style="margin:8px 0 2px">${[['plan', 'Portada del plan'], ['plan-unidades', 'Unidades de negocio'], ['plan-presupuesto', 'Presupuesto óptimo EJ27'], ['plan-caja', 'Caja multiescala'], ['plan-valor', 'Valor y solvencia'], ['plan-eva', 'EVA positivo']]
     .map(([h, t]) => `<a class="nota" href="#/${h}" style="margin-right:14px;${h === act ? 'font-weight:700;color:var(--tinta)' : ''}">${t}</a>`).join('')}</div>`;
 
   async function guardarVersion(msg, luego) {
@@ -201,6 +201,8 @@ window.PV = (function () {
       <div id="pp-k"></div>
       <div class="rejilla r2" style="margin-top:14px">${graf('pp-r', '<span id="pp-rt">Mes a mes</span>', '<span id="pp-rs"></span>', 'Fuente: estado de resultados de gestión (réplica de Clarion desde jul-22; antes, la serie del Tablero Dirección), presupuesto por organigrama y plan de valor.', 'alto')}
         ${graf('pp-ac', 'Acumulado del ejercicio', 'M USD acumulados desde julio; sólida la primera serie, con contorno la segunda', '', 'alto')}</div>
+      <div class="rejilla r2" style="margin-top:14px">${graf('pp-dv', '<span id="pp-dvt">Desvío mes a mes</span>', 'M USD; verde = favorable, rojo = desfavorable (IBCS). En gastos, gastar menos es favorable.', '', 'alto')}
+        ${graf('pp-dva', 'Desvío acumulado', 'M USD acumulados desde julio; verde = favorable, rojo = desfavorable', '', 'alto')}</div>
       ${sec(1, 'Estado de resultados', 'Los nueve niveles, mes por mes, con su desvío')}
       <div class="tabla-env" id="pp-t"></div>
       ${sec('B', 'Exactitud', 'Qué tan bien estima cada método, probado contra lo real de 13 ejercicios')}
@@ -261,6 +263,15 @@ window.PV = (function () {
           tips: S_.mm.map((x, i) => G.tTip(MES(x) + ' · ' + lbl, [[S_.a.n, mu(M6(S_.a.d[i]))], [S_.b.n, mu(M6(S_.b.d[i]))], ['Desvío = ' + S_.a.n + ' − ' + S_.b.n, S_.a.d[i] == null || S_.b.d[i] == null ? '–' : mus(M6(S_.a.d[i] - S_.b.d[i]))]])) }] }, { unidad: 'M' });
       const acum = d => { let x = 0; return d.map(v => v == null ? null : (x += v) / 1e6); };
       G.lineas('#pp-ac', { x: S_.mm, series: [{ n: S_.a.n, d: acum(S_.a.d), color: tipo(S_.a.n) === 'real' ? '#1D1D1B' : '#2B8A3E' }, { n: S_.b.n, d: acum(S_.b.d), color: '#A7A9AC', punteada: true }] }, { unidad: 'M', xFmt: MES });
+      // IBCS: desvío = primera serie − segunda; favorable verde y desfavorable rojo (en gastos la línea ya viene negativa: un desvío positivo es menos gasto)
+      const dv = S_.mm.map((x, i) => S_.a.d[i] == null || S_.b.d[i] == null ? null : (S_.a.d[i] - S_.b.d[i]) / 1e6);
+      let ac_ = 0; const dva = dv.map(v => v == null ? null : (ac_ += v));
+      const colD = v => v == null ? '#ccc' : v >= 0 ? G.C.sube : G.C.baja;
+      $('#pp-dvt').textContent = 'Desvío mes a mes: ' + S_.a.n.toLowerCase() + ' − ' + S_.b.n.toLowerCase();
+      G.barras('#pp-dv', { cats: S_.mm, series: [{ n: 'Desvío', d: dv, colores: dv.map(colD),
+        tips: S_.mm.map((x, i) => G.tTip(MES(x) + ' · ' + lbl, [[S_.a.n, mu(M6(S_.a.d[i]))], ['− ' + S_.b.n, mu(M6(S_.b.d[i]))], ['= Desvío', dv[i] == null ? '–' : mus(dv[i])], ['Lectura', dv[i] == null ? 'sin dato' : dv[i] >= 0 ? 'favorable' : 'desfavorable']])) }] }, { unidad: 'M' });
+      G.barras('#pp-dva', { cats: S_.mm, series: [{ n: 'Desvío acumulado', d: dva, colores: dva.map(colD),
+        tips: S_.mm.map((x, i) => G.tTip('Acumulado a ' + MES(x), [['Desvío acumulado', dva[i] == null ? '–' : mus(dva[i])]])) }] }, { unidad: 'M' });
       // tabla: los nueve niveles, primera serie, segunda serie y desvío
       const filas = NIV.map(([k, n]) => { const s = series(k); return { n, a: s.a, b: s.b }; });
       $('#pp-t').innerHTML = `<table class="t"><thead><tr><th>Nivel (M USD)</th><th></th>${S_.mm.map(x => `<th class="${x <= REAL_HASTA ? '' : 'nota'}">${MES(x)}${CERRADO && x > CERRADO && x <= REAL_HASTA ? '<div class="chico">provisorio</div>' : ''}</th>`).join('')}<th>EJ${String(st.ej).slice(2)}</th></tr></thead><tbody>
@@ -474,5 +485,65 @@ window.PV = (function () {
         ['Rf (Treasury 10 años)', pc(t.rf)], ['ERP implícita', pc(t.erp)], ['Riesgo país (EMBI)', pc(t.embi)], ['Inflación esperada EE.UU.', pc(t.pi_esperada)], ['Spread CFROI − tasa', pc(r.cfroi - tasaEj(r.ej))]]); } });
   }
 
-  return { vPlan, vUnidades, vPresupuesto, vCaja, vValor };
+  // =================================================================== 6 · EVA positivo
+  async function vEva(app) {
+    const J = await api('eva');
+    const E = J.eva, RC = J.causas, e = E.empresa, esc_ = E.escenarios;
+    const FACT = { alta: 'Alta', media: 'Media', baja: 'Baja' };
+    const colF = f => f === 'alta' ? '#2B8A3E' : f === 'media' ? '#1F5FA8' : '#B07A2A';
+    app.innerHTML = `${encab('Plan de valor · EVA positivo', `Con las palancas factibles el ROIC repetible pasa de ${pc(e.roic_rep)} a ${pc(esc_.alta_y_media.roic)} y supera al WACC de ${pc(E.wacc)}`,
+      `En los 12 meses a ${MES(e.ym)} el ROIC fue ${pc(e.roic)}: lo que depende de DESAB dio ${pc(e.roic_rep)} y la macro restó ${pc(-e.roic_norep)}. El EVA repetible fue ${mus(e.eva_rep)}. Con todas las palancas llega a ${mus(E.eva_con_palancas)}; con las de factibilidad alta y media, ${mus(esc_.alta_y_media.eva)}. USD.`)}
+      ${nav('plan-eva')}
+      <div class="kpis k6">${kpi('ROIC 12 meses', pc(e.roic), 'a ' + MES(e.ym), e.roic >= e.wacc ? 'ok' : 'no')}${kpi('Repetible', pc(e.roic_rep), 'depende de DESAB', e.roic_rep >= e.wacc ? 'ok' : 'no')}
+        ${kpi('WACC', pc(E.wacc), 'todas las fuentes')}${kpi('EVA repetible hoy', mus(e.eva_rep), 'capital ' + mu(e.K), 'no')}
+        ${kpi('Con todas las palancas', mus(E.eva_con_palancas), 'ROIC ' + pc(E.roic_con_palancas) + ' · capital ' + mu(E.K_con_palancas), 'ok')}
+        ${kpi('Si todo rinde la mitad', mus(esc_.todo_a_la_mitad.eva), 'ROIC ' + pc(esc_.todo_a_la_mitad.roic), esc_.todo_a_la_mitad.eva >= 0 ? 'ok' : 'av')}</div>
+      <div class="rejilla r2" style="margin-top:14px">${graf('pe-casc', 'Del EVA repetible de hoy al EVA positivo', 'M USD por año, después de impuestos; cada escalón es una palanca, con su factibilidad', 'Fuente: plan_valor/eva_positivo.py sobre el pentágono (12 meses) y las palancas medidas por unidad.', 'alto')}
+        ${graf('pe-esc', 'Cuánto EVA según qué se logra', 'M USD por año; WACC ' + pc(E.wacc), '', 'alto')}</div>
+      ${sec(1, 'Causas', 'Por qué el ROIC fue negativo')}
+      <p class="lead">Cada causa, en M USD antes de impuesto y en puntos de ROIC sobre un capital de ${mu(e.K)}. Abrí cada una para ver qué unidad, qué plaza y qué cuentas la producen. Las no repetibles las puso la macro: no se corrigen con el presupuesto.</p>
+      <div id="pe-c"></div>
+      ${sec(2, 'Unidades y plazas', 'Dónde se destruye y dónde se crea valor')}
+      <div class="rejilla r2"><div class="tabla-env" id="pe-u"></div><div class="tabla-env" id="pe-p"></div></div>
+      ${sec(3, 'Mínima unidad', 'Los clientes y los productos que explican la pérdida')}
+      <div class="tabla-env" id="pe-m"></div>
+      ${sec(4, 'Presupuesto', 'Dónde cambia el presupuesto para tener EVA positivo, y quién responde')}
+      <p class="lead">Cada palanca, llevada a las partidas del presupuesto por organigrama donde actúa, con su área, su responsable y su factibilidad. Alta: depende de una decisión interna con evidencia en el ERP. Media: depende de clientes o de un tercero. Baja: decisión estructural del Directorio.</p>
+      <div class="tabla-env" id="pe-a"></div>
+      <div class="tabla-env" id="pe-k" style="margin-top:10px"></div>
+      <details style="margin-top:10px"><summary><b>Partida por partida</b> (las de más peso de cada palanca)</summary><div class="tabla-env" id="pe-d" style="max-height:420px"></div></details>
+      <div class="recuadro especial"><p><b>Control.</b> El presupuesto «Plan de valor · óptimo» ya incluye estas palancas. Guardá una versión con el nombre «Presupuesto EVA positivo» desde <a href="#/plan-presupuesto">Presupuesto</a> y compará lo real contra ella mes a mes, por nivel, con los gráficos de desvío (IBCS).</p></div>`;
+    // cascada
+    const pasos = E.puente.map(p => p.total ? { n: p.t.replace('EVA repetible ', ''), v: p.usd_m, total: true, color: p.usd_m >= 0 ? G.C.sube : G.C.baja, tip: G.tTip(p.t, [['EVA', mus(p.usd_m)]]) }
+      : { n: p.t.split(':')[0].split('(')[0].slice(0, 28), v: p.usd_m, color: colF(p.factibilidad), tip: G.tTip(p.t, [['EVA por año', mus(p.usd_m)], ['Factibilidad', FACT[p.factibilidad] || '–']]) });
+    G.cascada('#pe-casc', pasos, { unidad: 'M', medida: 'EVA repetible', periodo: '12 m a ' + MES(e.ym) + ' → régimen', rot: 35 });
+    const EN = [['solo_alta', 'Sólo factibilidad alta'], ['alta_y_media', 'Alta y media'], ['todo', 'Todas'], ['todo_a_la_mitad', 'Todas, a la mitad']];
+    G.barras('#pe-esc', { cats: ['Hoy'].concat(EN.map(x => x[1])), series: [{ n: 'EVA repetible', d: [e.eva_rep].concat(EN.map(x => esc_[x[0]].eva)),
+      colores: [e.eva_rep].concat(EN.map(x => esc_[x[0]].eva)).map(v => v >= 0 ? G.C.sube : G.C.baja),
+      tips: [G.tTip('Hoy', [['ROIC repetible', pc(e.roic_rep)], ['EVA', mus(e.eva_rep)]])].concat(EN.map(x => G.tTip(x[1], [['NOPAT', mu(esc_[x[0]].nopat)], ['Capital', mu(esc_[x[0]].K)], ['ROIC', pc(esc_[x[0]].roic)], ['EVA = NOPAT − WACC × capital', mus(esc_[x[0]].eva)]]))) }] }, { unidad: 'M' });
+    // causas
+    $('#pe-c').innerHTML = RC.causas.map(c => `<details><summary><b>${esc(c.causa)}</b> · ${mus(c.usd)} · ${c.pp_roic >= 0 ? '+' : ''}${nf(c.pp_roic * 100, 1)} pp de ROIC · ${c.repetible ? 'repetible' : '<i>macro</i>'}</summary>
+      <p class="nota">${esc(c.explica || '')} ${c.repetible ? '<b>Palanca:</b> ' + esc(c.palanca) : ''}</p>
+      <div class="rejilla r3"><div class="tabla-env"><table class="t"><thead><tr><th>Unidad / rubro</th><th>M USD</th></tr></thead><tbody>${c.por_unidad.concat(c.por_rubro).map(u => `<tr><td class="izq">${esc(u.nombre)}</td><td class="${sg(u.usd)}">${nf(u.usd)}</td></tr>`).join('')}</tbody></table></div>
+        <div class="tabla-env"><table class="t"><thead><tr><th>Plaza (las peores)</th><th>M USD</th></tr></thead><tbody>${c.plazas_peores.map(u => `<tr><td class="izq">${esc(u.plaza)}</td><td class="${sg(u.usd)}">${nf(u.usd)}</td></tr>`).join('')}</tbody></table></div>
+        <div class="tabla-env"><table class="t"><thead><tr><th>Cuenta</th><th>USD</th></tr></thead><tbody>${(RC.cuentas[c.causa] || []).map(x => `<tr><td class="izq">${esc(x.cuenta || x.error || '')}</td><td class="${sg(x.usd)}">${x.usd != null ? window.G.F.usd(x.usd) : ''}</td></tr>`).join('') || '<tr><td class="nota izq">Tocá la causa en ROIC repetible para ver sus cuentas.</td><td></td></tr>'}</tbody></table></div></div></details>`).join('')
+      + `<p class="nota">${RC.diagnostico.map(esc).join('<br>')}</p>`;
+    $('#pe-u').innerHTML = `<table class="t"><thead><tr><th>Unidad o rubro</th><th>Ventas</th><th>Capital</th><th>ROIC repetible</th><th>EVA repetible</th></tr></thead><tbody>
+      ${RC.unidades.map(u => `<tr><td class="izq">${u.tipo === 'rubro' ? '· ' : ''}${esc(u.nombre)}</td><td>${mu(u.ventas)}</td><td>${mu(u.K)}</td><td class="${(u.roic_rep || 0) >= E.wacc ? 'pos' : 'neg'}">${pc(u.roic_rep)}</td><td class="${sg(u.eva_rep)}">${mus(u.eva_rep)}</td></tr>`).join('')}</tbody></table>`;
+    $('#pe-p').innerHTML = `<table class="t"><thead><tr><th>Plaza</th><th>Ventas</th><th>Días de cobro</th><th>ROIC repetible</th><th>EVA repetible</th></tr></thead><tbody>
+      ${RC.plazas.map(p => `<tr><td class="izq">${esc(p.plaza)}</td><td>${mu(p.ventas)}</td><td>${nf(p.dias_cobro, 0)}</td><td class="${(p.roic_rep || 0) >= E.wacc ? 'pos' : 'neg'}">${pc(p.roic_rep)}</td><td class="${sg(p.eva_rep)}">${mus(p.eva_rep)}</td></tr>`).join('')}</tbody></table>`;
+    const NOMR = { fito: 'Fitosanitarios', fert: 'Fertilizantes', sem: 'Semillas', var: 'Varios', comb: 'Combustibles' };
+    $('#pe-m').innerHTML = `<table class="t"><thead><tr><th>Rubro</th><th>Clientes que destruyen</th><th>EVA destruido</th><th>De eso, pedidos chicos</th><th>Productos bajo margen mínimo</th><th>Peores productos (EVA, miles USD)</th></tr></thead><tbody>
+      ${Object.entries(RC.minima_unidad).map(([h, m]) => `<tr><td class="izq">${esc(NOMR[h] || h)}</td><td>${m.clientes_que_destruyen} de ${m.clientes}</td><td class="neg">${mus(m.eva_destruido)}</td><td>${m.causa && m.causa.actividades_en_pedidos_chicos != null ? mu(m.causa.actividades_en_pedidos_chicos) : '–'}</td>
+        <td>${m.productos_bajo_minimo.n} · ${mu(m.productos_bajo_minimo.ventas)}</td><td class="izq nota">${m.peores_productos.map(p => esc(p.producto) + ' ' + nf(p.eva, 0)).join(' · ')}</td></tr>`).join('')}</tbody></table>
+      <p class="nota">EVA por factura con costeo por actividad (EJ26). La ficha de cada cliente está en la plataforma.</p>`;
+    $('#pe-a').innerHTML = `<table class="t"><thead><tr><th>Área</th><th>Responsable</th><th>Palancas</th><th>Efecto a régimen (antes de impuesto)</th><th>Efecto en EJ27</th></tr></thead><tbody>
+      ${E.areas.filter(a => Math.abs(a.regimen_usd) >= 1000).map(a => `<tr><td class="izq">${esc(a.entidad)}</td><td class="izq">${esc(a.responsable || a.nodo)}</td><td class="izq nota">${a.palancas.map(esc).join(' · ')}</td><td class="pos">USD ${window.G.F.usd(a.regimen_usd)}</td><td>USD ${window.G.F.usd(a.ej27_usd)}</td></tr>`).join('')}</tbody></table>`;
+    $('#pe-k').innerHTML = `<table class="t"><thead><tr><th>Capital</th><th>Área</th><th>Capital que se libera</th><th>EVA por año</th><th>Factibilidad</th><th>Por qué</th></tr></thead><tbody>
+      ${E.capital.map(c => `<tr><td class="izq">${esc(c.titulo)}</td><td class="izq">${esc(c.area)}</td><td>${mu(-c.capital_fin_musd)}</td><td class="pos">${mus(c.eva_anual_musd)}</td><td>${FACT[c.factibilidad]}</td><td class="izq nota">${esc(c.por_que)}</td></tr>`).join('')}</tbody></table>`;
+    $('#pe-d').innerHTML = `<table class="t"><thead><tr><th>Palanca</th><th>Partida</th><th>Área</th><th>Responsable</th><th>Línea</th><th>A régimen</th><th>EJ27</th><th>Factibilidad</th></tr></thead><tbody>
+      ${E.partidas.sort((a, b) => b.regimen - a.regimen).slice(0, 150).map(p => `<tr><td class="izq">${esc(p.titulo)}</td><td class="izq">${esc(p.detalle || p.partida)}</td><td class="izq">${esc(p.entidad)}</td><td class="izq">${esc(p.responsable || p.nodo)}</td><td class="izq">${esc(p.linea)}</td><td>USD ${window.G.F.usd(p.regimen)}</td><td>USD ${window.G.F.usd(p.ej27)}</td><td>${FACT[p.factibilidad]}</td></tr>`).join('')}</tbody></table>`;
+  }
+
+  return { vPlan, vUnidades, vPresupuesto, vCaja, vValor, vEva };
 })();

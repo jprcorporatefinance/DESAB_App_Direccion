@@ -162,11 +162,15 @@ def calcular() -> dict:
                 J = json.loads(pv.read_text(encoding="utf-8"))
                 if J.get("meses") == mm:
                     d = lambda k: (np.asarray(J["eerr"]["optimo"]["mes"].get(k, [0] * 12), float) - np.asarray(J["eerr"]["base"]["mes"].get(k, [0] * 12), float)) * 1e6
-                    dV, dC, dGV = d("Ventas"), d("Costo de ventas"), d("Gastos: variable")
-                    dE = dV + dC + dGV
+                    dV, dC, dGV, dGF = d("Ventas"), d("Costo de ventas"), d("Gastos: variable"), d("Gastos: fijo")
+                    dE = dV + dC + dGV + dGF
                     o = {k: (np.asarray(v, float).copy() if v is not None else None) for k, v in lin_org.items()}
                     o["Ventas"] += dV; o["Costo de ventas"] += dC; o["Margen bruto"] += dV + dC; o["Gastos variables"] += dGV
-                    for k in ("Contribución marginal", "EBITDA", "EBIT", "EBT"):
+                    o["Contribución marginal"] += dV + dC + dGV
+                    o["Gastos fijos"] += dGF
+                    if o.get("Gastos de estructura") is not None:
+                        o["Gastos de estructura"] += dGF
+                    for k in ("EBITDA", "EBIT", "EBT"):
                         o[k] += dE
                     o["Impuesto a las ganancias"] -= dE * T
                     o["Resultado neto"] += dE * (1 - T)

@@ -18,7 +18,12 @@
   const enHor = ym => ym >= desdeHor() && ym <= S.mes;
 
   async function api(url, opt) {
-    const r = await fetch(url, Object.assign({ credentials: 'same-origin' }, opt || {}));
+    // si la conexión se corta (servidor reiniciándose, VPN que parpadea), se reintenta dos veces antes de mostrar el error
+    let r;
+    for (let i = 0; ; i++) {
+      try { r = await fetch(url, Object.assign({ credentials: 'same-origin' }, opt || {})); break; }
+      catch (e) { if (i >= 2 || (opt && opt.method && opt.method !== 'GET')) throw new Error('No se pudo conectar con la plataforma (' + e.message + '). Probá de nuevo en unos segundos.'); await new Promise(z => setTimeout(z, 2500 * (i + 1))); }
+    }
     const t = await r.text();
     let j; try { j = JSON.parse(t); } catch (e) { throw new Error(r.status === 401 || r.redirected ? 'Sesión vencida: volvé a ingresar a la plataforma.' : 'Respuesta inválida del servidor.'); }
     if (!r.ok || j.error) throw new Error(j.error || ('Error ' + r.status));
@@ -243,11 +248,11 @@
     ['', 'Portada', vMapa],
     ['plan', 'Plan de valor', app => window.PV.vPlan(app)], ['plan-unidades', 'Unidades de negocio', app => window.PV.vUnidades(app)],
     ['plan-presupuesto', 'Presupuesto óptimo EJ27', app => window.PV.vPresupuesto(app)], ['plan-caja', 'Caja multiescala', app => window.PV.vCaja(app)],
-    ['plan-valor', 'Valor y solvencia', app => window.PV.vValor(app)],
+    ['plan-valor', 'Valor y solvencia', app => window.PV.vValor(app)], ['plan-eva', 'EVA positivo', app => window.PV.vEva(app)],
     ['trilema', 'Trilema & Simulador', app => window.T.vTrilema(app)],
     ['flujos', 'Flujos (FCFF · FCFE · FCFD)', app => window.T.vFlujos(app)],
     ['merton', 'Merton & Solvencia', app => window.T.vMerton(app)],
-    ['pentagono', 'Pentágono', vPentagono], ['roic', 'ROIC repetible', vRoic], ['negocios', 'ROIC por negocio', vNegocios], ['palancas', 'Palancas del ROIC', vPalancas],
+    ['spread', 'Spread y EVA', app => window.SP.vSpread(app, { S, fila, api, cache, enHor, horTxt })], ['pentagono', 'Pentágono', vPentagono], ['roic', 'ROIC repetible', vRoic], ['negocios', 'ROIC por negocio', vNegocios], ['palancas', 'Palancas del ROIC', vPalancas],
     ['resultados', 'Resultados', vResultados], ['presupuesto', 'Presupuesto', vPresupuesto],
     ['caja', 'Caja diaria', vCaja],
     ['cierre', 'Cierre del mes', vCierre], ['eecc', 'Estados RT 54', vEecc],
@@ -256,9 +261,9 @@
   ];
   const GRUPOS = [
     { id: '', tit: 'Portada', sub: [] },
-    { id: 'plan', tit: 'Plan de valor', sub: [['plan', 'Portada del plan'], ['plan-unidades', 'Unidades de negocio'], ['plan-presupuesto', 'Presupuesto óptimo EJ27'], ['plan-caja', 'Caja multiescala'], ['plan-valor', 'Valor y solvencia']] },
+    { id: 'plan', tit: 'Plan de valor', sub: [['plan', 'Portada del plan'], ['plan-unidades', 'Unidades de negocio'], ['plan-presupuesto', 'Presupuesto óptimo EJ27'], ['plan-caja', 'Caja multiescala'], ['plan-valor', 'Valor y solvencia'], ['plan-eva', 'EVA positivo']] },
     { id: 'trilema', tit: 'Trilema & Simulador', sub: [] },
-    { id: 'pentagono', tit: 'Rentabilidad & EVA', sub: [['pentagono', 'Pentágono (5 vértices)'], ['roic', 'ROIC repetible'], ['negocios', 'ROIC por negocio'], ['palancas', 'Palancas del ROIC'], ['resultados', 'Resultados'], ['presupuesto', 'Presupuesto']] },
+    { id: 'pentagono', tit: 'Rentabilidad & EVA', sub: [['spread', 'Spread y EVA (Dirección)'], ['pentagono', 'Pentágono (5 vértices)'], ['roic', 'ROIC repetible'], ['negocios', 'ROIC por negocio'], ['palancas', 'Palancas del ROIC'], ['resultados', 'Resultados'], ['presupuesto', 'Presupuesto']] },
     { id: 'flujos', tit: 'Liquidez & 3 Flujos', sub: [['flujos', 'FCFF · FCFE · FCFD'], ['caja', 'Caja diaria (flujo directo)']] },
     { id: 'merton', tit: 'Solvencia & Merton', sub: [] },
     { id: 'cierre', tit: 'Cierre & RT 54', sub: [['cierre', 'Cierre mensual (38 pasos)'], ['eecc', 'Estados contables RT 54'], ['tradicional', 'Tablero tradicional'], ['bienes', 'Bienes de uso']] },

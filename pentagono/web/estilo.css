@@ -307,3 +307,11 @@ table.t .chico{font-size:11px;color:var(--gris)}
 .arbol .ar-t{font-size:12.5px;color:var(--tinta2,#3D3D3D);margin-top:3px;line-height:1.45}
 #n-mat td.clic{cursor:pointer}
 #app .rejilla > div{min-width:0}
+
+/* Tablero de la Dirección · spread y EVA */
+.resol p{max-width:900px;font-family:var(--serif);font-size:17px;line-height:1.6;margin:0 0 14px}
+.aplic{margin:0;padding-left:20px;font-size:14px;line-height:1.55;color:var(--tinta2)} .aplic li{margin-bottom:10px}
+.est{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:2px 6px;border:1px solid currentColor;white-space:nowrap}
+.est.ok{color:var(--ok)} .est.parcial,.est.alerta{color:var(--av)} .est.na{color:var(--gris)}
+.t.verif td{vertical-align:top}
+.recuadro-resumen{border-top:2px solid var(--tinta);border-bottom:1px solid var(--regla);padding:14px 0;margin:22px 0 8px;font-family:var(--serif);font-size:17px;line-height:1.55;max-width:900px}

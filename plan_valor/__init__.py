@@ -59,6 +59,11 @@ def vista(parte: str = "portada") -> dict:
         if not B:
             raise ValueError("Todavía no se corrió la prueba de métodos de la caja.")
         return {"moneda": "USD", **B}
+    if parte == "eva":
+        E, RC = _j(DAT / "eva_positivo.json"), _j(DAT / "roic_causas.json")
+        if not E or not RC:
+            raise ValueError("Todavía no se armó el presupuesto con EVA positivo (python -m plan_valor.eva_positivo).")
+        return {"moneda": "USD", "eva": E, "causas": RC}
     if parte == "supuestos":
         return {"moneda": "USD", **S}
     raise ValueError("Parte desconocida: portada, unidades, presupuesto, valor o supuestos.")
