@@ -1,0 +1,44 @@
+/* Modo embebido: las pantallas de la plataforma dentro del Tablero de la Dirección (Pentágono).
+   Se activa con ?embed=1 (clase html.embed). Oculta el menú propio y lleva los tokens de la
+   plataforma a la gramática editorial del Pentágono: papel blanco, tinta negra, serif en los
+   títulos, filetes finos, sin sombras ni esquinas redondeadas; azules para los datos. */
+html.embed{color-scheme:light}
+html.embed:root,html.embed:root[data-theme="dark"]{
+  color-scheme:light;
+  --font:"IBM Plex Sans","Helvetica Neue",Helvetica,Arial,sans-serif;
+  --serif:"Newsreader",Georgia,"Times New Roman",serif;
+  --mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+  --bg:#FFFFFF; --surface:#FFFFFF; --surface-2:#F7F5F0; --surface-3:#EFECE6; --line:#E6E3DD; --line-2:#D9D5CE;
+  --text:#0D0D0D; --text-2:#333333; --muted:#666666;
+  --nav:#FFFFFF; --nav-2:#F7F5F0; --nav-text:#333333; --nav-muted:#949494; --nav-on:#0D0D0D;
+  --accent:#006BA2; --accent-2:#006BA2; --accent-bg:#EEF4F8; --ring:color-mix(in srgb,#006BA2 30%,transparent);
+  --s1:#006BA2; --s2:#1F7A5A; --s3:#758D99; --s4:#1E4E79; --s5:#9A607F; --s6:#5F6B73; --s7:#B4BDC2; --s8:#C8102E;
+  --rt-rep:#006BA2; --rt-norep:#9DA5AB; --rt-vara:#121212; --rt-gris:#B4BDC2; --rt-sube:#1F7A5A; --rt-baja:#C8102E;
+  --pos:#1F7A5A; --neg:#C8102E; --pos-bg:#EEF6F2; --neg-bg:#FBEDEF;
+  --good:#1F7A5A; --warning:#B87A00; --serious:#C8102E; --critical:#C8102E;
+  --div-neg:#C8102E; --div-mid:#EFECE6; --div-pos:#006BA2;
+  --tip-bg:#0D0D0D; --tip-text:#FFFFFF; --tip-2:#D9D5CE;
+  --shadow:none; --shadow-md:none; --shadow-lg:0 10px 30px -12px rgba(0,0,0,.25);
+  --radius:2px; --radius-s:2px;
+}
+html.embed body{background:#FFFFFF;font-family:var(--font);letter-spacing:0;font-feature-settings:normal}
+/* sin el menú ni la cabecera propia de la plataforma: la navegación es la del Tablero */
+html.embed .app{display:block;min-height:0}
+html.embed,html.embed body{min-height:0;height:auto}
+html.embed .nav,html.embed #hamb,html.embed #colapsar-nav,html.embed #btn-cmd,html.embed #btn-radar,html.embed #tema,
+html.embed .pulso-barra,html.embed .titulo-bloque,html.embed .radar-drawer,html.embed .volver-pres,html.embed #volver-presentacion{display:none!important}
+html.embed .cabecera-sticky{position:static;background:#FFFFFF;backdrop-filter:none;-webkit-backdrop-filter:none;border-bottom:1px solid #E6E3DD}
+html.embed .barra{padding:6px 0 8px;justify-content:flex-end}
+html.embed .barra:not(:has(.filtros *)){display:none}
+html.embed .contenido{padding:18px 0 40px;max-width:none;animation:none}
+/* gramática editorial */
+html.embed h1,html.embed h2,html.embed h3,html.embed .card h3,html.embed .card-t,html.embed .titulo{font-family:var(--serif);font-weight:600;letter-spacing:0;color:#0D0D0D}
+html.embed .card,html.embed .kpi{border:0;border-top:1px solid #0D0D0D;border-radius:0;box-shadow:none;background:#FFFFFF;padding-left:0;padding-right:0}
+html.embed .card:hover,html.embed .kpi:hover{box-shadow:none;border-color:#0D0D0D;transform:none}
+html.embed .kpi::before{display:none}
+html.embed .kpi .l{text-transform:uppercase;letter-spacing:.06em;font-size:11px;color:#666666}
+html.embed .kpi .v{font-family:var(--serif);font-weight:600;letter-spacing:0}
+html.embed .btn{border-radius:2px;box-shadow:none;border-color:#0D0D0D;font-weight:500}
+html.embed .btn.primario,html.embed .btn.primary{background:#0D0D0D;color:#FFFFFF}
+html.embed table th{font-weight:600;text-transform:uppercase;letter-spacing:.05em;font-size:11px;color:#666666;border-bottom:1px solid #0D0D0D}
+html.embed .pestanas button.act,html.embed .tabs .act,html.embed .seg button.act{box-shadow:none}

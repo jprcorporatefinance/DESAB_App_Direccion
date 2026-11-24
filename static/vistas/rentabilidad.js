@@ -128,7 +128,7 @@
           m: "Dotación, sueldos, alquileres y gastos. Se pagan en pesos.",
           l: "Es el componente que se come a los demás: −17,2 M en EJ26. Por eso el plan le pone un tope del 11 % de la venta." },
         { k: "Financiación de proveedores", n: "Financiación de proveedores", g: "rep", c: "#5b6fb8",
-          q: "El interés que cobran los proveedores dentro del precio a plazo (Corteva 7,3 %, el resto 6,2 %). Se saca del costo de la mercadería porque esa deuda se trata como capital con costo: se paga en el WACC, no en el margen.",
+          q: "El interés que cobran los proveedores dentro del precio a plazo, medido plan por plan en el ERP (financiamiento/medir.py: los planes Z financiados de Corteva, la cuenta corriente y el canje de los demás; Z42 y la cuenta corriente de Corteva a 0 %). Se saca del costo de la mercadería porque esa deuda se trata como capital con costo: se paga en el WACC, no en el margen.",
           m: "Cuánto se compra a plazo y a qué tasa.",
           l: "No es una ganancia del negocio: es un reordenamiento para no contar dos veces el costo de financiarse con proveedores." },
         { k: "Tenencia de stock", n: "Tenencia de stock", g: "norep", c: "#e0a040",

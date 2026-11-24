@@ -5,6 +5,7 @@ Coincide con la serie oficial de la FACPCE desde enero de 2017 (IPC nacional). A
 del INDEC de 2007–2015 no es confiable: las partidas con origen anterior a 2017 quedan marcadas.
 
 Si existe DESAB_DIR_TRABAJO/cierre/indices_facpce.csv (columnas mes=AAAA-MM, indice), se usa esa tabla oficial en su lugar.
+Esa tabla la mantiene sola cierre/normativa.py desde el RAG de legislación (serie de facpce.org.ar, se baja cada lunes).
 """
 from __future__ import annotations
 
@@ -26,7 +27,13 @@ def _indice(mtime_oficial: float | None) -> tuple[pd.Series, str]:
     if mtime_oficial is not None:
         t = pd.read_csv(OFICIAL)
         s = t.set_index(t.mes.astype(str).str[:7]).indice.astype(float).sort_index()
-        return s, "Índices de precios FACPCE (tabla oficial cargada)"
+        try:
+            from cierre import normativa as _NOR
+            f = _NOR.fuente_indices()
+        except Exception:  # noqa: BLE001
+            f = {}
+        return s, (f"Índices FACPCE Res. JG 539/18 (serie oficial publicada hasta {f['hasta']}, descargada el {f['fecha_descarga']})"
+                   if f else "Índices de precios FACPCE (tabla oficial cargada)")
     inf = pd.read_csv(SERIE_BCRA).set_index("mes").valor.astype(float).sort_index() / 100
     idx = (1 + inf).cumprod()
     base = pd.Series([1.0], index=[(pd.Period(idx.index[0]) - 1).strftime("%Y-%m")])
@@ -34,6 +41,11 @@ def _indice(mtime_oficial: float | None) -> tuple[pd.Series, str]:
 
 
 def indice() -> tuple[pd.Series, str]:
+    try:   # la serie oficial FACPCE llega sola desde el RAG de legislación (cierre/normativa.py)
+        from cierre import normativa as _NOR
+        _NOR.sincronizar_si_toca()
+    except Exception:  # noqa: BLE001
+        pass
     return _indice(OFICIAL.stat().st_mtime if OFICIAL.exists() else None)
 
 

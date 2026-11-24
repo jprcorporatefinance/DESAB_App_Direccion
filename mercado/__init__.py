@@ -8,6 +8,7 @@ GET  /api/mercado/geo                      departamentos del IGN (GeoJSON simpli
 GET  /api/mercado/competencia              competidores con fuentes y datos públicos del mercado
 GET  /api/mercado/fuentes                  estado de cada conector (último intento, último éxito, hasta qué fecha, error)
 POST /api/mercado/actualizar               {fuentes?: [..]} baja ya las fuentes pedidas (en segundo plano)
+GET  /api/mercado/region?mes=&periodo=      plazas, clientes y proveedores por localidad para el mapa de la Dirección (region.py)
 GET/POST /api/mercado/supuestos            gasto en insumos por hectárea y radio de la zona de influencia (editables)
 
 Un programador interno refresca las fuentes vencidas cada 20 minutos (DESAB_MERCADO_SIN_PROGRAMADOR=1 lo apaga).
@@ -125,4 +126,5 @@ def rutas():
         Route("/api/mercado/fuentes", envolver(fuentes)),
         Route("/api/mercado/actualizar", actualizar, methods=["POST"]),
         Route("/api/mercado/supuestos", supuestos, methods=["GET", "POST"]),
-    ]
+    ] + __import__("mercado.region", fromlist=["x"]).rutas() \
+      + __import__("mercado.zonas_mapa", fromlist=["x"]).rutas()  # mapa de la región y mapa por zonas del Tablero de la Dirección

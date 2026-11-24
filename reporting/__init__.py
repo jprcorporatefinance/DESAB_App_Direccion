@@ -236,6 +236,15 @@ def sucursales(mes: str, vid=None) -> dict:
 
 
 # ---------------------------------------------------------------- gestión
+def _pentagono_12m(ym: str) -> dict | None:
+    """EVA/ROIC/WACC de 12 meses móviles del Pentágono (M USD y fracciones); None si no está disponible."""
+    try:
+        from pentagono import cifras
+        return cifras.doce_meses(ym)
+    except Exception:  # noqa: BLE001
+        return None
+
+
 def gestion(mes: str, vid=None) -> dict:
     X = PS.real(); E = X["er"]; B = X["balance"]; df = X["resultados"]
     meses13 = [_mes_ant(mes, i) for i in range(12, -1, -1)]
@@ -268,8 +277,16 @@ def gestion(mes: str, vid=None) -> dict:
         nop = (ebit + float(icli.reindex(u12).fillna(0).sum()) + PO["ip"] * dprov) * (1 - t)
         capo = cap + dprov
         cargo = PO.get("wcc", w) * capo           # 09/11/2026: capital operativo + proveedores con costo → WACC de las fuentes con costo, sin subsidio
-        ind["ebit_12m"].append(ebit); ind["roic_12m"].append(nop / capo if capo > 0 else None); ind["eva_12m"].append(nop - cargo)
-        ind["costo_capital_12m"].append(cargo / capo if capo > 0 else None)
+        # 24/11/2026 (auditoría de consistencia): EVA, ROIC y WACC de 12 meses son los del Pentágono (pentagono/cifras.doce_meses), los
+        # mismos del tablero de la Dirección. El cálculo propio de arriba (capital neto de deudas fiscales y otras, WACC con costo)
+        # daba otra cifra (oct-26: EVA +2,62 M contra −4,84 M del Pentágono) y queda sólo como respaldo si la serie no llega al mes.
+        pz = _pentagono_12m(m)
+        if pz and pz.get("eva") is not None:
+            ind["ebit_12m"].append(ebit); ind["roic_12m"].append(pz["roic"]); ind["eva_12m"].append(pz["eva"] * 1e6)
+            ind["costo_capital_12m"].append(pz["wacc"])
+        else:
+            ind["ebit_12m"].append(ebit); ind["roic_12m"].append(nop / capo if capo > 0 else None); ind["eva_12m"].append(nop - cargo)
+            ind["costo_capital_12m"].append(cargo / capo if capo > 0 else None)
         ind["liq_acida"].append((b["Disponibilidades"] + b["Créditos por ventas"]) / (b["Deudas comerciales"] + b["Deudas financieras"]))
         ind["pct_proveedores"].append(b["Deudas comerciales"] / (b["Deudas comerciales"] + b["Deudas financieras"] + b["Patrimonio neto"]))
         ind["apalancamiento"].append((b["Deudas comerciales"] + b["Deudas financieras"]) / b["Patrimonio neto"])
@@ -277,8 +294,8 @@ def gestion(mes: str, vid=None) -> dict:
     meta = {"dias_cobro": ("Días de cobro", "d", None, "menor es mejor"), "dias_inventario": ("Días de inventario", "d", None, "menor es mejor"),
             "dias_proveedores": ("Días de proveedores", "d", None, "mayor libera caja"), "ciclo": ("Ciclo de conversión de caja (días)", "d", None, "menor es mejor"),
             "margen_pct": ("Margen bruto (12 meses)", "%", None, ""), "estructura_venta": ("Estructura / venta (12 meses)", "%", 0.11, "tope 11 %"),
-            "ebit_12m": ("EBIT de 12 meses", "M", None, ""), "roic_12m": ("ROIC de 12 meses", "%", None, "tiene que superar el costo de capital neto"),
-            "eva_12m": ("EVA de 12 meses", "M", 0, "positivo crea valor"), "costo_capital_12m": ("WACC de las fuentes con costo", "%", None, "la vara del ROIC"), "liq_acida": ("Liquidez ácida", "x", 0.8, "mínimo 0,80"),
+            "ebit_12m": ("EBIT de 12 meses", "M", None, ""), "roic_12m": ("ROIC de 12 meses (Pentágono)", "%", None, "tiene que superar el WACC"),
+            "eva_12m": ("EVA de 12 meses (Pentágono)", "M", 0, "positivo crea valor"), "costo_capital_12m": ("WACC de todas las fuentes (Pentágono, 12 meses)", "%", None, "la vara del ROIC"), "liq_acida": ("Liquidez ácida", "x", 0.8, "mínimo 0,80"),
             "pct_proveedores": ("Proveedores / financiamiento total", "%", 0.75, "máximo 75 %"), "apalancamiento": ("(Proveedores + bancos) / patrimonio", "x", 4.5, "máximo 4,5"),
             "deuda_neta": ("Deuda financiera neta de caja", "M", None, ""), "patrimonio": ("Patrimonio neto", "M", None, "")}
     return {"mes": mes, "meses": meses13, "indicadores": {k: {"titulo": meta[k][0], "unidad": meta[k][1], "limite": meta[k][2], "nota": meta[k][3],

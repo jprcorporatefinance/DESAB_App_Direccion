@@ -7,7 +7,7 @@ Convenciones (las de la plataforma desde el 09/11/2026, para que el EVA de este 
   K (capital bruto)   = deudores + inventario + bienes de uso + un mes de estructura (caja operativa). Los proveedores son fuente, no se restan.
   NOPAT               = (resultado operativo informado + interés implícito de proveedores) × (1 − t), t = 35 %.
   ROIC repetible      = Σ causas repetibles × (1 − t) ÷ K  ·  ROIC no repetible = Σ rentas macro × (1 − t) ÷ K.
-  WACC                = todas las fuentes (patrimonio, bancos, proveedores con interés al 11,13 %, proveedores sin costo), revisado por trimestre
+  WACC                = todas las fuentes (patrimonio, bancos, proveedores con interés a su costo efectivo medido (financiamiento/medir.py), proveedores sin costo), revisado por trimestre
                         con el riesgo país promedio de los últimos seis meses (Ec. 15.1, nota: «no recalcular el WACC cada mes»).
 Mensual: NOPAT de doce meses sobre capital promedio de doce meses (Ec. 15.1 y 14.1). Nunca un mes × 12.
 """
@@ -53,12 +53,24 @@ EXPLICA = {
     "Margen granos": "Ventas de granos menos su costo. Negocio de comisión: margen chico y estable.",
     "Servicios y bonificaciones": "Servicios cobrados y bonificaciones de proveedores (rebates). Dependen del volumen y de la negociación anual.",
     "Estructura (TC real de EJ26)": "Gastos de estructura llevados al tipo de cambio real promedio de EJ26: lo que costaría hoy la misma estructura.",
-    "Financiación de proveedores": "Interés implícito que los proveedores cobran dentro del precio (11,13 % sobre el 53,9 % del saldo). Se suma porque el WACC ya lo cuenta como costo.",
+    "Financiación de proveedores": "Interés implícito que los proveedores cobran dentro del precio, a la tasa medida plan por plan (ver _explica). Se suma porque el WACC ya lo cuenta como costo.",
     "Tenencia de stock": "Diferencia entre el margen contable y el margen a reposición: el costo en pesos que quedó viejo cuando el peso se devaluó entre la compra y la venta.",
     "Remedición en pesos": "Diferencias de cambio del capital de trabajo en pesos (clientes y proveedores en pesos remedidos en dólares).",
     "Intereses en pesos": "Intereses cobrados a clientes netos del costo financiero comercial: renta de la financiación en pesos con alta inflación.",
     "Licuación de estructura": "Gastos en pesos que en dólares bajan cuando el tipo de cambio real sube (contra el TC real de EJ26).",
 }
+
+
+def _explica(prov_de, ej_ult: int) -> dict:
+    """EXPLICA con la tasa y el peso de los proveedores con costo del costo efectivo medido (no los 11,13 % / 53,9 % del 09/11)."""
+    e = dict(EXPLICA)
+    ej_c = ej_ult - 1                       # último ejercicio cerrado
+    peso, tasa = prov_de(ej_c)
+    f = lambda x: f"{x * 100:.2f}".replace(".", ",")
+    e["Financiación de proveedores"] = (f"Interés implícito que los proveedores cobran dentro del precio (EJ{ej_c % 100:02d}: {f(tasa)} % sobre el "
+                                        f"{f(peso).rstrip('0').rstrip(',')} % del saldo que tiene costo, medido plan por plan en el ERP). "
+                                        "Se suma porque el WACC ya lo cuenta como costo.")
+    return e
 
 
 def ej_de(ym: str) -> int:
@@ -315,9 +327,14 @@ def calcular() -> dict:
     Mx["eva_rep"] = Mx.nopat_rep - Mx.cargo
     Mx["roic_anualizado"] = np.nan    # nunca un mes × 12: queda vacío a propósito
 
-    ultimo = [m for m in meses if pd.notna(X.at[m, "roic"])][-1]
+    # auditoría 24/11/2026: el mes calendario en curso está incompleto (p. ej. nov-26 al día 21: 6,15 M de venta contra 9,89 M de
+    # nov-25) y metido en 12 meses móviles distorsiona ventas, ROIC y EVA. La serie termina en el último mes completo, el mismo
+    # «cerrado» que usan Dirección, Equilibrio y Reporting. DESAB_PENTAGONO_MES_ABIERTO=1 lo vuelve a incluir (rotulado «parcial»).
+    hoy_ym = pd.Timestamp.now().strftime("%Y-%m")
+    abierto = os.environ.get("DESAB_PENTAGONO_MES_ABIERTO") == "1"
+    ultimo = [m for m in meses if pd.notna(X.at[m, "roic"]) and (abierto or m < hoy_ym)][-1]
     out = {"generado": pd.Timestamp.now().isoformat(timespec="seconds"), "unidad": "M USD", "t": T, "cce_sector": CCE_SECTOR,
-           "ultimo": ultimo, "rep": REP, "norep": NOREP, "explica": EXPLICA, "concepto_de": CONCEPTO_DE,
+           "ultimo": ultimo, "rep": REP, "norep": NOREP, "explica": _explica(prov_de, ej_de(ultimo)), "concepto_de": CONCEPTO_DE,
            "control_max": float(R.control.abs().max()),
            "meses": [], "ejercicios": [], "wacc_detalle": {m: w[m] for m in meses if m in w and m >= "2015-07"}}
     cols_x = ["ventas", "cmv", "rep", "norep", "nopat", "nopat_rep", "K_p", "deudores_p", "inventario_p", "bienes_uso_p", "proveedores_p",
@@ -326,9 +343,11 @@ def calcular() -> dict:
               "mom_prestado", "aceleracion", "margen_eva", "ronic", "ronic3", "ronic_rep3", "d_eva", "d_eva_ronic", "d_eva_wacc",
               "sigma_s", "sigma_tot", "p_eva_neg", "dez", "ip", "coherencia"]
     for i, m in enumerate(meses):
-        if m < "2012-06":
+        if m < "2012-06" or m > ultimo:
             continue
         f = {"ym": m, "ej": ej_de(m)}
+        if m >= hoy_ym:
+            f["parcial"] = True
         f.update({c: _f(X.at[m, c]) for c in cols_x})
         f["causas12"] = {c: _f(X.at[m, c]) for c in REP + NOREP}
         f["puntajes"] = pts[i]

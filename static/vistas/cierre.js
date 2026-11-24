@@ -11,6 +11,96 @@
   const fila = (...c) => { const d = el(`<div class="fila f${c.length}"></div>`); c.forEach(x => d.append(x)); return d; };
   const aviso = (t, c = "info") => el(`<div class="aviso ${c}">${t}</div>`);
   const tip = (t, d, fo) => `<span class="tipi" data-tip-t="${esc(t)}" data-tip="${esc(d)}" data-tip-f="${esc(fo || "")}">${esc(t)}</span>`;
+
+  // ====================================================================== normativa con cita (RAG oficial desab-legislacion)
+  // abrirNorma({clave}) usa los temas fijos de cierre/normativa.py (rubros, líneas del ER, estados); {q, dominio} busca libre.
+  function ventanaN() {
+    const velo = el(`<div class="dr-velo"><div class="dr-ventana ficha" style="max-width:980px"><button class="dr-cerrar" title="Cerrar (Esc)">✕</button><div class="dr-cuerpo"></div></div></div>`);
+    document.body.append(velo);
+    const cerrar = () => { velo.remove(); document.removeEventListener("keydown", k); };
+    const k = e => { if (e.key === "Escape") cerrar(); };
+    velo.querySelector(".dr-cerrar").onclick = cerrar; velo.onclick = e => { if (e.target === velo) cerrar(); }; document.addEventListener("keydown", k);
+    return velo.querySelector(".dr-cuerpo");
+  }
+  const nd = (v, d) => v == null ? "–" : Number(v).toLocaleString("es-AR", { minimumFractionDigits: d, maximumFractionDigits: d });
+  const etiquetaArt = a => /^(art|párr|parr|punto|pág|hoja|bloque|anexo|cap|resol|vistos|introd)/i.test(a) ? a : "art. " + a;
+  function resultadosNorma(R, dest) {
+    dest.innerHTML = "";
+    if (R.disponible === false) { dest.append(aviso(esc(R.aviso || "El RAG de legislación no está instalado en este servidor."), "")); return; }
+    const rs = R.resultados || [];
+    if (!rs.length) { dest.append(aviso("No hay normas pertinentes en el RAG para esta consulta. Probá con otros términos.", "")); return; }
+    rs.forEach(x => {
+      const b = el(`<div class="card" style="padding:10px 12px;margin:6px 0">
+        <div style="font-weight:600">${esc(x.norma)}${x.articulo ? ` · <span class="mut">${esc(etiquetaArt(x.articulo))}</span>` : ""}</div>
+        <div class="mut" style="font-size:12px;margin:2px 0 6px">${esc(x.jurisdiccion || "")} · vigente desde ${esc(x.vigente_desde || "s/d")}${x.vigente_hasta ? " hasta " + esc(x.vigente_hasta) : ""} · descargado el ${esc(x.fecha_descarga || "s/d")}</div>
+        <div style="font-size:13px;white-space:pre-wrap">${esc(x.extracto || "")}</div>
+        <div style="display:flex;gap:10px;margin-top:6px;flex-wrap:wrap"><button class="btn">Leer completo</button>${x.url_oficial ? `<a class="btn" target="_blank" rel="noopener" href="${esc(x.url_oficial)}">Texto oficial</a>` : ""}
+          <span class="mut" style="font-size:11px;align-self:center">Cita: ${esc(x.cita)}</span></div><div class="leer"></div></div>`);
+      b.querySelector("button").onclick = async () => {
+        const z = b.querySelector(".leer"); z.innerHTML = '<div class="cargando">Leyendo…</div>';
+        try {
+          const L = await api(`/api/cierre/normativa/leer?id=${encodeURIComponent(x.norma_id)}&articulo=${encodeURIComponent(x.articulo || "")}`);
+          const t = L.texto || (L.fragmentos || []).map(q => (q.articulo ? etiquetaArt(q.articulo) + ". " : "") + (q.texto || "")).join("\n\n") || JSON.stringify(L.indice || L, null, 1);
+          z.innerHTML = `<div style="white-space:pre-wrap;font-size:13px;border-top:1px solid #e3e6ea;margin-top:8px;padding-top:8px;max-height:420px;overflow:auto">${esc(t)}</div>`;
+        } catch (e) { z.innerHTML = `<div class="aviso">${esc(e.message)}</div>`; }
+      };
+      dest.append(b);
+    });
+  }
+  async function abrirNorma(o) {
+    const c = ventanaN();
+    c.append(el(`<div><h3 style="margin:0 0 4px">${esc(o.titulo || o.clave || "Normativa")}</h3><p class="mut" style="margin:0 0 8px;font-size:12px">Texto oficial con cita (FACPCE, CPCE, LGS e impuestos) del RAG de legislación de DESAB. La norma vigente va primero; el material de apoyo y las copias de los consejos, después.</p></div>`));
+    const z = el('<div class="cargando">Buscando la norma…</div>'); c.append(z);
+    try {
+      let R = o.clave ? await api(`/api/cierre/normativa/tema?clave=${encodeURIComponent(o.clave)}`) : null;
+      if (!R || R.error) R = await api(`/api/cierre/normativa/buscar?q=${encodeURIComponent(o.q || "RT 54 " + (o.clave || ""))}&dominio=${encodeURIComponent(o.dominio || "contable")}`);
+      z.className = ""; resultadosNorma(R, z);
+    } catch (e) { z.className = ""; z.innerHTML = `<div class="aviso">${esc(e.message)}</div>`; }
+  }
+  async function pintarNormativa(zona, cierre) {
+    const T = await api("/api/cierre/normativa/temas");
+    if (!T.disponible) zona.append(aviso("El RAG de legislación no está instalado en este servidor: los índices siguen con la última tabla cargada.", ""));
+    // índices FACPCE
+    const ic = el('<div class="cargando">Leyendo la serie FACPCE…</div>');
+    zona.append(card("Índices FACPCE para reexpresar (Res. JG 539/18)", "La serie oficial que publica la FACPCE se baja cada lunes al RAG y la plataforma la toma sola.", ic));
+    const pintarI = async (desde, hasta) => {
+      const I = await api(`/api/cierre/indices?${desde ? "desde=" + desde + "&" : ""}${hasta ? "hasta=" + hasta : ""}`);
+      ic.className = ""; ic.innerHTML = "";
+      const d = el(`<input type="month" value="${I.desde}">`), h = el(`<input type="month" value="${I.hasta}">`);
+      const b = el(`<button class="btn">Calcular</button>`); b.onclick = () => pintarI(d.value, h.value);
+      const bar = el(`<div class="fila" style="gap:10px;align-items:end;flex-wrap:wrap;margin-bottom:8px"></div>`);
+      bar.append(el('<span class="mut">Mes de origen</span>'), d, el('<span class="mut">Mes de cierre</span>'), h, b);
+      ic.append(bar, el(kpis([
+        { t: "Coeficiente", v: nd(I.coeficiente, 6), s: `índice ${I.hasta} ÷ índice ${I.desde}` },
+        { t: "Inflación del período", v: I.coeficiente == null ? "–" : pct(I.coeficiente - 1), s: `${I.desde} a ${I.hasta}` },
+        { t: "Inflación de 3 años al cierre", v: pct(I.contexto.inflacion_3_anios), s: I.contexto.obligatoria ? "supera el 100 %: reexpresión obligatoria" : "no supera el 100 %" },
+        { t: "Último índice publicado", v: I.ultimo_publicado, s: "los meses posteriores quedan provisorios" }].map(k => ({ l: k.t, v: k.v, s: k.s })))));
+      const fl = I.serie.slice(-13).reverse().map(x => ({ mes: x.mes, indice: x.indice, var: x.var_mensual }));
+      ic.append(tabla([{ t: "Mes", k: "mes" }, { t: "Índice", k: "indice", fmt: v => nd(v, 4) }, { t: "Variación mensual", k: "var", fmt: pct }], fl));
+      ic.append(el(`<p class="mut" style="font-size:11px;margin-top:6px">Fórmula: ${esc(I.formula)}. Fuente: ${esc(I.cita || I.fuente)}</p>`));
+    };
+    try { await pintarI(null, cierre || null); } catch (e) { ic.className = ""; ic.innerHTML = `<div class="aviso">${esc(e.message)}</div>`; }
+    // temas y búsqueda libre
+    const res = el("<div></div>");
+    const caja = el(`<input type="search" placeholder="Buscar en la normativa (p. ej. «RT 54 bienes de uso revaluación», «legalización CPCECABA»)" style="flex:1;min-width:280px">`);
+    const dom = el(`<select><option value="contable">Normas contables (FACPCE y CPCE)</option><option value="societario">Sociedades (LGS, IGJ)</option><option value="impositivo_nacional">Impuestos nacionales</option><option value="">Todo</option></select>`);
+    const ir = el(`<button class="btn pri">Buscar</button>`);
+    const buscarL = async () => {
+      if (!caja.value.trim()) return; res.innerHTML = '<div class="cargando">Buscando…</div>';
+      try { resultadosNorma(await api(`/api/cierre/normativa/buscar?q=${encodeURIComponent(caja.value)}&dominio=${encodeURIComponent(dom.value)}&k=8`), res); } catch (e) { res.innerHTML = `<div class="aviso">${esc(e.message)}</div>`; }
+    };
+    ir.onclick = buscarL; caja.onkeydown = e => { if (e.key === "Enter") buscarL(); };
+    const bus = el(`<div class="fila" style="gap:8px;flex-wrap:wrap;margin-bottom:8px"></div>`); bus.append(caja, dom, ir);
+    const chips = el(`<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px"></div>`);
+    (T.temas || []).filter(t => /^[a-z_]+$/.test(t.clave)).forEach(t => {
+      const b = el(`<button class="btn">${esc(t.titulo)}</button>`);
+      b.onclick = async () => { res.innerHTML = '<div class="cargando">Buscando…</div>'; try { resultadosNorma(await api(`/api/cierre/normativa/tema?clave=${t.clave}`), res); } catch (e) { res.innerHTML = `<div class="aviso">${esc(e.message)}</div>`; } };
+      chips.append(b);
+    });
+    const cont = el("<div></div>"); cont.append(bus, chips, res);
+    zona.append(card("Normativa del cierre", "Tocá un tema o buscá. Cada resultado trae la cita: norma, párrafo o artículo, vigencia, link oficial y fecha de descarga. En los estados, tocá un rubro para ver la norma que lo rige.", cont));
+  }
+
   // rubros y líneas con los nombres y el orden de los estados contables de DESAB (RT 54); deben coincidir con cierre/rubros.py
   const RFT = "Resultados financieros y por tenencia (incluido el RECPAM)";
   const ER = ["Ventas netas de bienes y servicios", "Costo de bienes vendidos y servicios prestados", "Comisiones por operaciones de cuenta y orden",
@@ -166,10 +256,11 @@
         <span class="chip ${Math.abs(k.dif_pn_pct || 0) < 0.05 ? "ok" : "av"}">Patrimonio libros ${ar(k.pn_libros)} · reexpresado ${ar(k.pn_reexpresado)}</span>
         <span class="chip av">Borrador: lo revisa y firma el contador público</span></div>`));
       const ant = E.anterior || { esp: {}, er: {} };
-      const pes = [["esp", "Situación patrimonial"], ["er", "Resultados"], ["eepn", "Evolución del patrimonio"], ["efe", "Flujo de efectivo"], ["anexos", "Anexos"], ["notas", "Notas"], ["ajustes", "Ajustes de cierre"], ["impdif", "Impuesto diferido"], ["mapeo", "Mapeo de cuentas"], ["ind", "Indicadores"]];
+      const pes = [["esp", "Situación patrimonial"], ["er", "Resultados"], ["eepn", "Evolución del patrimonio"], ["efe", "Flujo de efectivo"], ["anexos", "Anexos"], ["notas", "Notas"], ["ajustes", "Ajustes de cierre"], ["impdif", "Impuesto diferido"], ["mapeo", "Mapeo de cuentas"], ["ind", "Indicadores"], ["norma", "Normativa e índices"]];
       const zona = el("<div></div>");
       const pintar = p => {
         zona.innerHTML = "";
+        if (p === "norma") { pintarNormativa(zona, E.cierre); return; }
         if (p === "esp") {
           const fl = [];
           ESP.forEach(([s, nom, rs]) => {
@@ -179,12 +270,15 @@
           });
           fl.push({ n: "TOTAL DEL ACTIVO", a: E.tot.Activo, b: (E.tot_anterior || {}).Activo, tot: true }, { n: "TOTAL DEL PASIVO Y PATRIMONIO", a: E.tot.Pasivo + E.tot["Patrimonio neto"], b: E.tot_anterior ? E.tot_anterior.Pasivo + E.tot_anterior["Patrimonio neto"] : null, tot: true });
           zona.append(card(`Estado de situación patrimonial al ${f.fecha(E.cierre + "-30")}`, "Pesos en moneda de cierre. El comparativo es el ejercicio anterior reexpresado a esta moneda.",
-            tabla([{ t: "Rubro", k: "n" }, { t: "Ejercicio", k: "a", fmt: ar }, { t: "Anterior", k: "b", fmt: ar }], fl, { tot: r => r.tot, sec: r => r.sec })));
+            tabla([{ t: "Rubro", k: "n" }, { t: "Ejercicio", k: "a", fmt: ar }, { t: "Anterior", k: "b", fmt: ar }], fl, { tot: r => r.tot, sec: r => r.sec,
+              clic: r => { if (!r.sec && !r.tot) abrirNorma({ clave: r.n, titulo: "Norma aplicable · " + r.n }); } })));
+          zona.append(el('<p class="mut" style="font-size:12px">Tocá un rubro para ver la norma que lo rige (RT 54 y normas FACPCE, con cita).</p>'));
         } else if (p === "er") {
           const fl = ER.map(l => ({ n: l, a: E.er[l], b: ant.er[l], tot: TOT(l) }));
           const fi = Object.entries(E.financieros || {}).filter(([, v]) => v != null && Math.abs(v) > 1).map(([n, v]) => ({ n, a: v }));
           zona.append(fila(card("Estado de resultados", "Por función. El RECPAM está dentro de los resultados financieros y por tenencia.",
-            tabla([{ t: "Concepto", k: "n" }, { t: "Ejercicio", k: "a", fmt: ar, signo: 1 }, { t: "Anterior", k: "b", fmt: ar, signo: 1 }], fl, { tot: r => r.tot })),
+            tabla([{ t: "Concepto", k: "n" }, { t: "Ejercicio", k: "a", fmt: ar, signo: 1 }, { t: "Anterior", k: "b", fmt: ar, signo: 1 }], fl, { tot: r => r.tot,
+              clic: r => { if (!r.tot) abrirNorma({ clave: r.n, titulo: "Norma aplicable · " + r.n }); } })),
             card(RFT, "Apertura (para la nota).", tabla([{ t: "Concepto", k: "n" }, { t: "Importe", k: "a", fmt: ar, signo: 1 }], fi))));
         } else if (p === "eepn") {
           const ee = E.eepn;

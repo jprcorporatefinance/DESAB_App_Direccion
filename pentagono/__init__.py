@@ -78,6 +78,18 @@ async def api_serie(r: Request):
         return N.err(e)
 
 
+async def api_cifras(r: Request):
+    """Cifras canónicas (las del Pentágono) para los textos de todas las pantallas: GET /api/pentagono/cifras[?mes=YYYY-MM]."""
+    try:
+        from . import cifras
+        d = await _sync(cifras.canonicas)
+        if r.query_params.get("mes"):
+            d["mes"] = await _sync(cifras.doce_meses, r.query_params["mes"])
+        return N.ok(**d)
+    except Exception as e:
+        return N.err(e)
+
+
 async def api_regenerar(r: Request):
     try:
         from . import motor
@@ -580,11 +592,24 @@ async def api_plan_recalcular(r: Request):
         return N.err(e)
 
 
+def _rutas_cierre_app() -> list[Route]:
+    """Proceso de cierre de la app DESAB_cierre servido dentro de la plataforma (cierre_app/: proxy /cierre-app/…).
+    Se suma desde acá para que ande aunque servidor.py no lo liste en MODULOS; si también lo lista, la ruta repetida no molesta."""
+    try:
+        import cierre_app
+        return cierre_app.rutas()
+    except Exception:
+        import traceback
+        traceback.print_exc()
+        return []
+
+
 def rutas() -> list[Route]:
     from . import manual as MAN
-    return MAN.rutas() + [Route("/pentagono", pagina), Route("/pentagono/", pagina), Route("/pentagono/web/{nombre}", estatico),
+    return MAN.rutas() + _rutas_cierre_app() + [Route("/pentagono", pagina), Route("/pentagono/", pagina), Route("/pentagono/web/{nombre}", estatico),
             Route("/api/pentagono/serie", api_serie), Route("/api/pentagono/regenerar", api_regenerar, methods=["POST"]),
             Route("/api/pentagono/negocios", api_negocios), Route("/api/pentagono/plan", api_plan), Route("/api/pentagono/plan/caja", api_plan_caja), Route("/api/pentagono/plan/caja/ajuste", api_plan_caja_ajuste, methods=["POST"]), Route("/api/pentagono/plan/caja/historial", api_plan_caja_historial), Route("/api/pentagono/plan/recalcular", api_plan_recalcular, methods=["POST"]), Route("/api/pentagono/plan/versiones", api_plan_versiones), Route("/api/pentagono/plan/versiones/fijar", api_plan_version_fijar, methods=["POST"]),
+            Route("/api/pentagono/cifras", api_cifras),
             Route("/api/pentagono/trilema", api_trilema),
             Route("/api/pentagono/trilema/simular", api_trilema_simular, methods=["POST"]),
             Route("/api/pentagono/rag", api_rag),

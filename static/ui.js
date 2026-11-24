@@ -731,6 +731,6 @@
     setInterval(cargarPulso, 60000);
     rutear();
   }
-  window.UI = { yo, puede, $, $$, api, toast, el, card, grafDiv, kpis, tabla, seg, pestanas, f, cls, esc, col, serie, ctx, setCtx, vista, filtro, selectFiltro, iniciar, rutear, montar, cargarPulso, abrirRadar, abrirCmd, onCtx: fn => oyentes.push(fn), icono };
+  window.UI = { yo, vistas, puede, $, $$, api, toast, el, card, grafDiv, kpis, tabla, seg, pestanas, f, cls, esc, col, serie, ctx, setCtx, vista, filtro, selectFiltro, iniciar, rutear, montar, cargarPulso, abrirRadar, abrirCmd, onCtx: fn => oyentes.push(fn), icono };
   window.G = G;
 })();

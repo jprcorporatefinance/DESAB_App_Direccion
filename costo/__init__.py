@@ -40,7 +40,7 @@ _estado = {"corriendo": False, "paso": "", "error": None, "fin": None}
 _lock = threading.Lock()
 
 CLASE_ASIENTO = """CASE WHEN a.Tipo = '0' THEN 'CIERRE' WHEN DATE_FORMAT(a.Fecha,'%m-%d') = '07-01' AND (a.Concepto LIKE 'APERTURA%' OR a.Concepto LIKE '--0000-00008563%') THEN 'APERTURA'
- WHEN a.Concepto LIKE '%nflaci%' THEN 'AXI' WHEN a.Concepto LIKE 'AJUSTE POR REEXPRESION%' THEN 'REEXPRESION' ELSE 'NORMAL' END"""
+ WHEN a.Concepto LIKE '%nflaci%' OR a.Concepto LIKE 'RECPA%' THEN 'AXI' WHEN a.Concepto LIKE 'AJUSTE POR REEXPRESION%' THEN 'REEXPRESION' ELSE 'NORMAL' END"""
 
 CONSULTAS = {
     "articulos": """SELECT a.Codigo art, TRIM(a.Descripcion) articulo, a.Medida medida, a.Relacion relacion, a.Modo modo, a.CodigoProducto idprod, TRIM(p.Descripcion) producto,

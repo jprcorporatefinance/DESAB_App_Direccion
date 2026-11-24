@@ -667,6 +667,7 @@ def esquemas(agente: dict, plantel: dict, doa: list[dict]) -> list[dict]:
                                      "description": "; ".join(f"{s}: {plantel[s]['puesto']}" for s in agente["subordinados"])},
                           "tarea": {"type": "string", "description": "Qué tiene que hacer, con el alcance y lo que esperás de vuelta."}}, ["agente", "tarea"])),
     }
+    E.update(LEG_ESQUEMAS)
     return [{"name": n, "description": E[n][0], "input_schema": E[n][1], "strict": True} for n in permitidas(agente)]
 
 
@@ -686,6 +687,21 @@ FUNCIONES = {"posicion_caja": (posicion_caja, "tesoreria"), "cartera_vencida": (
              "plan_caja": (plan_caja, None), "compromisos_caja": (compromisos_caja, None),
              "clasificar_compromisos": (clasificar_compromisos, None), "proponer_plan_caja": (proponer_plan_caja, None),
              "temario_directorio": (temario_directorio, None), "simular_palancas": (simular_palancas, "causas"), "guardar_temario": (guardar_temario, None)}
+
+# Legislación oficial con cita e índices FACPCE (RAG desab-legislacion-mcp), para P08 cierre contable, impuestos y reporting.
+LEG_ESQUEMAS: dict = {}
+try:
+    import os as _os
+    import sys as _sys
+    _leg = _os.path.join(_os.environ.get("DESAB_LEGISLACION_DIR", r"C:\Users\j_p_r\jpr\desab-legislacion-mcp"), "integracion")
+    if _os.path.isdir(_leg):
+        if _leg not in _sys.path:
+            _sys.path.append(_leg)
+        import agentes_desab as _LEG
+        LEG_ESQUEMAS = _LEG.ESQUEMAS
+        FUNCIONES.update(_LEG.FUNCIONES)
+except Exception:  # noqa: BLE001  (sin el RAG los agentes siguen con sus herramientas)
+    LEG_ESQUEMAS = {}
 
 
 def ejecutar(ctx, nombre: str, entrada: dict) -> tuple[str, bool]:

@@ -1,0 +1,61 @@
+{
+ "serie": "Facturación mensual en USD (desab_bi, réplica de Clarion)",
+ "desde": "2010-01",
+ "hasta": "2026-09",
+ "prueba": "2025-10 a 2026-09",
+ "acelerador": {
+  "torch": "2.15.0+xpu",
+  "dispositivo_usado": "cpu",
+  "xpu_dispositivos": 1,
+  "cuda": false
+ },
+ "modelos": {
+  "escalon0_ingenuo_estacional": {
+   "ok": true,
+   "segundos": 0.0,
+   "mase": 0.4780804727878428,
+   "wape": 0.10877493382472206,
+   "error_total_12m": -0.04391563676251964
+  },
+  "escalon1_holt_winters": {
+   "ok": true,
+   "segundos": 1.8,
+   "mase": 0.4076261107913905,
+   "wape": 0.09274485311647272,
+   "error_total_12m": -0.008260502732341135,
+   "cobertura_p10_p90": 1.0
+  },
+  "escalon2_lightgbm": {
+   "ok": true,
+   "segundos": 0.4,
+   "mase": 0.7776175481841106,
+   "wape": 0.17692690281078588,
+   "error_total_12m": -0.08845104669936976,
+   "cobertura_p10_p90": 0.9166666666666666
+  },
+  "tabpfn2": {
+   "ok": true,
+   "segundos": 3.0,
+   "mase": 0.6555909569290189,
+   "wape": 0.14916288577987208,
+   "error_total_12m": -0.07895938333592156,
+   "cobertura_p10_p90": 1.0
+  },
+  "escalon4_chronos2": {
+   "ok": true,
+   "segundos": 7.7,
+   "mase": 0.47032683097452477,
+   "wape": 0.1070107917541913,
+   "error_total_12m": -0.04013290738371256,
+   "cobertura_p10_p90": 0.9166666666666666
+  },
+  "escalon4_timesfm25": {
+   "ok": true,
+   "segundos": 2.6,
+   "mase": 0.5377957733342222,
+   "wape": 0.12236161689374236,
+   "error_total_12m": 0.04504014092965769,
+   "cobertura_p10_p90": 1.0
+  }
+ }
+}

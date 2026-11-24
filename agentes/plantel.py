@@ -20,7 +20,9 @@ ESFUERZO = {1: "high", 2: "high", 3: "medium", 4: "medium", 5: "low", 6: "low"}
 LECTURA = ["causas_resumen", "plan_valor_unidad", "causas_roic", "escala_autorizaciones", "listar_propuestas"]
 HERR_PROC = {"P02": ["cartera_vencida", "ficha_cliente"], "P07": ["posicion_caja"],
              "P01": ["resumen_comercial", "politica_plazo", "calcular_recargo", "ficha_cliente", "cartera_vencida"],
-             "P05": ["posicion_granos", "informe_granos", "politica_plazo"]}
+             "P05": ["posicion_granos", "informe_granos", "politica_plazo"],
+             # cierre contable, impuestos y reporting: normativa oficial con cita e índices FACPCE (RAG desab-legislacion)
+             "P08": ["legislacion_buscar", "legislacion_leer", "legislacion_vigencia", "legislacion_indice_facpce", "legislacion_novedades"]}
 
 # subagentes del CFO: cada uno clasifica los compromisos de caja de su área (ver herramientas.FAMILIAS_AREA)
 CLASIFICA = ["compromisos_caja", "clasificar_compromisos"]

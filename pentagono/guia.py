@@ -255,6 +255,32 @@ def leyenda(items):
 
 
 # ------------------------------------------------------------------ datos
+def _supuestos_vivos() -> None:
+    """Auditoría 24/11/2026: las cifras de SUPUESTOS que la plataforma ya calcula se leen del cálculo en cada corrida de la guía
+    (caja mínima de config.py, disponible de Tesorería, techo de deuda de Donaldson en valuacion/valor_solvencia.json); las demás son
+    análisis puntuales fechados y quedan con su rótulo."""
+    import datetime as _dt
+    try:
+        import config as C
+        SUPUESTOS["caja_minima"] = (C.CAJA_MINIMA / 1e6, f"caja mínima {_n(C.CAJA_MINIMA / 1e6)} M USD (config.CAJA_MINIMA, la misma de Tesorería, Dirección y el plan)")
+    except Exception as e:  # noqa: BLE001
+        print("caja mínima:", e)
+    try:
+        import tesoreria
+        t = tesoreria.resumen()
+        if t.get("disponible") is not None:
+            SUPUESTOS["disponible_foto"] = (t["disponible"] / 1e6, f"disponible en bancos {_n(t['disponible'] / 1e6)} M USD en la foto del {t.get('fecha_foto')} (Tesorería)")
+    except Exception as e:  # noqa: BLE001
+        print("disponible (Tesorería):", e)
+    try:
+        vs = json.load(open(AQUI.parent / "valuacion" / "datos" / "valor_solvencia.json", encoding="utf-8"))
+        te = vs["donaldson"]["techo"]
+        SUPUESTOS["techo_deuda"] = (te["mas_probable_sin_renovacion"], f"techo de deuda bancaria de Donaldson {_n(te['mas_probable_sin_renovacion'], 1)} M USD "
+                                    f"(recesión más probable, bancos que no renuevan; valuacion/valor_solvencia.py, {vs.get('generado', '')[:10]})")
+    except Exception as e:  # noqa: BLE001
+        print("techo de deuda:", e)
+
+
 def leer_datos(mes: str | None, base: str | None) -> dict:
     import pentagono as P
     import rentabilidad as R
@@ -294,6 +320,7 @@ def leer_datos(mes: str | None, base: str | None) -> dict:
         D["eecc_tri"] = P._cierre_get("/api/eecc", {"h": tri, "alcance": "trimestre"})
     except Exception as e:
         print("estados RT 54 (app de cierre):", e)
+    _supuestos_vivos()
     D["caja"] = {}
     if base:
         for m in (mes, ult):
@@ -826,7 +853,7 @@ def armar(D: dict) -> str:
           ['Concentración en proveedores', 'Foto del WACC, ciclo, estados RT 54', f"{pc(SUPUESTOS['corteva_compras'][0], 0)} de las compras en un grupo; proveedores {pc(liq['prov_pas'], 0) if liq else 's/d'} del pasivo", 'ningún grupo &gt; 30 % de las compras sin plan de contingencia'],
           ['Crédito a clientes (mora)', 'Ciclo, cobro, cartera', f"{mu(f['deudores_p'], 1)} de deudores a {dias(f['d_cobro'], 0)}", 'días de cobro por plaza con meta; mora &gt; 90 días previsionada'],
           ['Liquidez', 'Caja diaria, proyección causal', f"disponible {mu(SUPUESTOS['disponible_foto'][0])} contra caja mínima {mu(SUPUESTOS['caja_minima'][0])}", 'caja mínima ' + mu(SUPUESTOS['caja_minima'][0]) + '; línea comprometida para el pozo'],
-          ['Endeudamiento bancario', 'Solvencia, foto del WACC', f"deuda bancaria {mu(e26['deuda_bancaria'])} (EJ{str(ejc)[2:]})", 'techo ' + mu(SUPUESTOS['techo_deuda'][0], 1) + ' para calificación BB+'],
+          ['Endeudamiento bancario', 'Solvencia, foto del WACC', f"deuda bancaria {mu(e26['deuda_bancaria'])} (EJ{str(ejc)[2:]})", 'techo de Donaldson ' + mu(SUPUESTOS['techo_deuda'][0], 1)],
           ['Macro (dólar, riesgo país, inflación)', 'ROIC no repetible, WACC', f"riesgo país baja el desvío del EVA {mu(MC['contribucion'].get('Riesgo país', 0))}", 'no presupuestar rentas; WACC revisado por trimestre'],
           ['Probabilidad de destruir valor', 'Vértice ⑤', f"P(EVA &lt; 0) {pc(MC['p_eva_neg'])} a doce meses", 'alerta por encima de 50 %']])}
       <h3 class="h3b">4. Un gobierno corporativo que agregue valor y lo haga durar</h3>

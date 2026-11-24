@@ -29,6 +29,11 @@ AQUI = pathlib.Path(__file__).resolve().parent
 RAIZ = AQUI.parent
 DATOS = AQUI / "datos"
 SALIDA = DATOS / "valor_solvencia.json"
+try:
+    import config as _C
+    CAJA_MIN = _C.CAJA_MINIMA / 1e6     # M USD: reserva mínima de caja del plan de financiamiento (la misma de Tesorería y Dirección)
+except Exception:  # noqa: BLE001
+    CAJA_MIN = 2.95
 SNAP = DATOS / "insumos_bi.json"          # copia de lo que se usa del BI, para correr sin la carpeta desab-clarion-mcp
 BI = RAIZ.parent / "desab-clarion-mcp" / "desab_bi" / "datos"
 T = 0.35
@@ -492,7 +497,7 @@ def donaldson(I, cb0=None, db0=None) -> dict:
         for fd in ("mpa", "mal"):
             for ff in ("renueva", "no_renueva"):
                 r = flujo(fv, fd, ff, Db)
-                cmin = 1.43   # caja operativa EJ26 de la serie
+                cmin = CAJA_MIN   # auditoría 24/11/2026: la caja mínima de la plataforma (config.CAJA_MINIMA, 2,95 M), no 1,43 escrita a mano
                 # techo: D tal que CB_r = caja mínima
                 unit = i_b + (1.0 if ff == "no_renueva" else 0.0)
                 techo = (caja0 + r["ncf_sin_deuda"] - cmin) / unit
@@ -508,7 +513,7 @@ def donaldson(I, cb0=None, db0=None) -> dict:
         limites=lim, escenarios=esc,
         techo=dict(mas_probable_sin_renovacion=mpa_nr["techo_deuda"], maximo_adverso=mal["techo_deuda"], deuda_actual=Db,
                    margen_sin_renovacion=mpa_nr["margen_deuda"], reserva_faltante_mas_probable=mpa["reserva_faltante"], reserva_faltante_sin_renovacion=mpa_nr["reserva_faltante"],
-                   reserva_faltante_maximo=mal["reserva_faltante"], caja_minima=1.43,
+                   reserva_faltante_maximo=mal["reserva_faltante"], caja_minima=CAJA_MIN,
                    lectura="Techo = deuda bancaria que se puede servir si los bancos no renuevan (amortización + interés en el año de recesión). Con renovación sólo pesa el interés; "
                            "ahí lo que mide el riesgo es la reserva líquida que falta para no quedar debajo de la caja mínima."),
         n_insolvencia=sum(e["insolvente"] for e in esc), n_inadecuacion=sum(e["inadecuado"] for e in esc),
@@ -747,6 +752,10 @@ def fcff_hist(I) -> list:
     return out
 
 
+def _mes_c(ym: str) -> str:
+    return ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"][int(ym[5:7]) - 1] + "-" + ym[2:4]
+
+
 def calcular() -> dict:
     I = insumos()
     tz_full = tasas(I)
@@ -766,7 +775,8 @@ def calcular() -> dict:
     if ltm:
         ej27 = dict(mes=ltm["ym"], ventas_12m=ltm["ventas"], nopat_12m=ltm["nopat"], nopat_rep_12m=ltm["nopat_rep"], K_prom=ltm["K_p"], roic=ltm["roic"], roic_rep=ltm["roic_rep"],
                     wacc_efectivo=ltm["wacc"], eva_12m=ltm["eva"], eva_rep_12m=ltm["eva_rep"],
-                    lectura="EJ27 en curso: 12 meses móviles a oct-26 (incluye jul–oct del EJ27). El EBIT de un cuatrimestre agro no se anualiza.", fuente=F["ltm"])
+                    lectura=f"EJ{int(ltm['ej']) % 100:02d} en curso: 12 meses móviles a {_mes_c(ltm['ym'])} (incluye jul–{_mes_c(ltm['ym'])[:3]} del EJ{int(ltm['ej']) % 100:02d}). El EBIT de un cuatrimestre agro no se anualiza.",
+                    fuente=f"pentagono/datos/serie.json, mes {ltm['ym']} (12 meses móviles a {_mes_c(ltm['ym'])}, último mes completo de la serie)")
     SEN = sensibilidad(I, tz_full, B0, sendas)
     lectura = _lectura(tz_full, CAM, DEC, DN, AM, CQ, CR)
     out = dict(generado=dt.datetime.now().isoformat(timespec="minutes"), unidad="M USD nominales", t=T, tasas=tz_full,

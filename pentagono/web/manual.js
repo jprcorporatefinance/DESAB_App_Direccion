@@ -71,13 +71,13 @@ window.MD = (function () {
       const mx = (p0[0] + p1[0]) / 2 + (f.curva || 0), my = (p0[1] + p1[1]) / 2 - (f.curva ? Math.abs(f.curva) * 0.3 : 0);
       const camino = f.curva ? `M${p0[0]},${p0[1]} Q${mx},${my} ${p1[0]},${p1[1]}` : `M${p0[0]},${p0[1]} L${p1[0]},${p1[1]}`;
       const lx = f.curva ? mx : (p0[0] + p1[0]) / 2, ly = f.curva ? my : (p0[1] + p1[1]) / 2;
-      return `<g class="md-fl ${f.punt ? 'punt' : ''} ${f.cls || ''}"><path d="${camino}" marker-end="url(#mdpunta${f.punt ? 'p' : ''})"/>` +
+      return `<g class="md-fl ${f.punt ? 'punt' : ''} ${f.cls || ''}" data-k="${f.de}>${f.a}"><path d="${camino}" marker-end="url(#mdpunta${f.punt ? 'p' : ''})"/>` +
         (f.t ? `<text x="${lx + (f.dx || 0)}" y="${ly - 6 + (f.dy || 0)}" text-anchor="middle">${esc(f.t)}</text>` : '') + `</g>`;
     }).join('');
     const nd = d.nodos.map(n => {
       const [cx] = cen(n), lineas = String(n.t).split('\n'), sub = n.s ? String(n.s).split('\n') : [];
       const h0 = n.y + n.h / 2 - ((lineas.length - 1) * 15 + sub.length * 13) / 2 + 4;
-      return `<g class="md-nodo ${n.tipo || 'hoja'}" ${n.tip ? `data-tip="${esc(n.tip)}"` : ''}><rect x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="6"/>` +
+      return `<g class="md-nodo ${n.tipo || 'hoja'}" data-id="${n.id}" ${n.tip ? `data-tip="${esc(n.tip)}"` : ''}><rect x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="6"/>` +
         lineas.map((l, i) => `<text class="nt" x="${cx}" y="${h0 + i * 15}" text-anchor="middle">${esc(l)}</text>`).join('') +
         sub.map((l, i) => `<text class="ns" x="${cx}" y="${h0 + lineas.length * 15 + i * 13}" text-anchor="middle">${esc(l)}</text>`).join('') + `</g>`;
     }).join('');
@@ -100,8 +100,9 @@ window.MD = (function () {
     const c = CAPS.find(x => x.id === cap);
     const ej = +(leerLS('ej') || 2026);
     const lista = CAPS.map(x => `<a class="md-cap ${x.id === cap ? 'act' : ''} ${x.ok ? '' : 'prox'}" ${x.ok ? `href="#/${x.id}"` : `title="En preparación: próxima entrega"`}><span>${x.n}</span>${x.t}</a>`).join('');
-    app.innerHTML = `<div class="md-wrap"><aside class="md-lado"><div class="md-lado-t">Manual de la Dirección</div>${lista}</aside><div class="md-main"><div id="md-ejbar"></div><div class="md-cuerpo" id="md-cuerpo"></div></div></div>`;
+    app.innerHTML = `<div class="md-wrap"><aside class="md-lado"><div class="md-lado-t">Manual de la Dirección</div>${lista}</aside><div class="md-main"><div id="md-act" class="md-act"></div><div id="md-ejbar"></div><div class="md-cuerpo" id="md-cuerpo"></div></div></div>`;
     const cuerpo = $('#md-cuerpo');
+    barraActualizacion(cap);
     if (ejs && ejs.length) {
       const sel = `<div class="md-ejbar"><span>Ejercicio que se explica:</span>${ejs.map(e => `<button data-e="${e}" class="${e === ej ? 'act' : ''}">${ejL(e)}</button>`).join('')}</div>`;
       $('#md-ejbar').innerHTML = sel;
@@ -111,11 +112,37 @@ window.MD = (function () {
   }
   const ligarIndice = root => $$('.md-ind a', root).forEach(a => a.onclick = () => { const s = document.getElementById(a.dataset.sec); if (s) s.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
 
+  /* barra de actualización: de cuándo son los datos del capítulo, cómo se recalcula solo y el botón para hacerlo ahora */
+  const FUENTE_CAP = { 'manual': null, 'manual-macro': ['macro'], 'manual-balance': ['balance'], 'manual-remedicion': ['remedicion', 'macro'], 'manual-cobertura': ['macro', 'cobertura'],
+    'manual-granos': ['granos'], 'manual-capital': ['capital'], 'manual-roic': ['roic'], 'manual-dinamica': ['dinamica'], 'manual-historia': null, 'manual-riesgo': ['riesgo'], 'manual-otras': ['otras'], 'manual-tablero': null };
+  const fechaH = iso => iso ? iso.slice(8, 10) + '/' + iso.slice(5, 7) + '/' + iso.slice(0, 4) + ' ' + iso.slice(11, 16) : '–';
+  async function barraActualizacion(cap) {
+    const el = $('#md-act'); if (!el) return;
+    let E;
+    try { E = await CTX.api('/api/pentagono/manual/estado'); } catch (e) { el.innerHTML = ''; return; }
+    const caps = FUENTE_CAP[cap] || Object.keys(E.capitulos || {});
+    const fechas = caps.map(c => (E.capitulos[c] || {}).generado).filter(Boolean).sort();
+    const venc = caps.filter(c => (E.vencidos || []).includes(c));
+    el.innerHTML = `<span><b>Datos al ${fechaH(fechas[0])}</b>${fechas.length > 1 && fechas[0] !== fechas[fechas.length - 1] ? ' (algunos capítulos al ' + fechaH(fechas[fechas.length - 1]) + ')' : ''}` +
+      `${venc.length ? ' · <span class="neg">hay fuentes más nuevas: se recalcula solo en menos de 30 minutos</span>' : ''}` +
+      ` · se recalcula solo con cada mes cerrado${E.cierre_procesado ? ' (último procesado: ' + mes(E.cierre_procesado) + ')' : ''} y cuando cambian sus fuentes</span>` +
+      (E.corriendo ? `<span class="md-act-run">Recalculando ${esc(E.capitulo || '')}…</span>` : `<button id="md-act-b">Recalcular ${FUENTE_CAP[cap] ? 'este capítulo' : 'todo el manual'}</button>`);
+    el.title = E.regla || '';
+    const b = $('#md-act-b');
+    if (b) b.onclick = async () => {
+      b.disabled = true; b.textContent = 'Recalculando…';
+      try {
+        await CTX.api('/api/pentagono/manual/recalcular', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ capitulos: FUENTE_CAP[cap] || undefined }) });
+        const espera = async () => { const x = await CTX.api('/api/pentagono/manual/estado'); if (x.corriendo) { b.textContent = 'Recalculando ' + (x.capitulo || '') + '…'; setTimeout(espera, 4000); } else { Object.keys(CTX.S.cache).filter(k => k.startsWith('manual-')).forEach(k => delete CTX.S.cache[k]); location.reload(); } };
+        setTimeout(espera, 3000);
+      } catch (e) { b.textContent = 'No se pudo: ' + e.message; }
+    };
+  }
   async function datos(cap) { return CTX.cache('manual-' + cap, () => CTX.api('/api/pentagono/manual/' + cap)); }
   function recalc(btn, caps) {
     btn.onclick = async () => {
       btn.disabled = true; btn.textContent = 'Recalculando… (puede tardar unos minutos)';
-      try { await CTX.api('/api/pentagono/manual/recalcular', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ capitulos: caps }) }); caps.forEach(c => delete CTX.S.cache['manual-' + c]); location.reload(); }
+      try { await CTX.api('/api/pentagono/manual/recalcular', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ capitulos: caps }) }); const espera = async () => { const x = await CTX.api('/api/pentagono/manual/estado'); if (x.corriendo) setTimeout(espera, 4000); else { caps.forEach(c => delete CTX.S.cache['manual-' + c]); location.reload(); } }; setTimeout(espera, 3000); }
       catch (e) { btn.textContent = 'No se pudo: ' + e.message; }
     };
   }
@@ -182,7 +209,7 @@ window.MD = (function () {
       <div class="sobre">Manual de la Dirección · Capítulo 1 · Parte I · La macro</div>
       <h1 class="tit">Siete números explican casi todo lo que la macro le hace a DESAB, y cada uno tiene un índice y una fuente que no se pueden cambiar</h1>
       <p class="bajada">Devaluación, inflación local, inflación de EE. UU., tasa en pesos, tasa en dólares, riesgo país y la devaluación esperada. Las tasas que publica el BCRA son nominales a 30 días: hay que pasarlas a efectivas antes de compararlas con una inflación o una devaluación anual. Hoy la TAMAR es ${pc(ult.tasa_pesos_tna)} TNA, que equivale a ${pc(tea(ult.tasa_pesos_tna))} TEA (${mes(ult.ym)}).</p>
-      ${indice([['c1-fuentes', 'De dónde sale cada dato'], ['c1-tasas', 'Nominal y efectiva'], ['c1-paridades', 'Las cuatro paridades'], ['c1-embi', 'Riesgo país y pesos'], ['c1-brasil', 'Brasil'], ['c1-ej', 'El ejercicio elegido'], ['c1-pelicula', 'La película'], ['c1-reducida', 'Fórmula reducida']])}
+      ${indice([['c1-fuentes', 'De dónde sale cada dato'], ['c1-tasas', 'Nominal y efectiva'], ['c1-paridades', 'Las cuatro paridades'], ['c1-embi', 'Riesgo país y pesos'], ['c1-brasil', 'Brasil'], ['c1-ej', 'El ejercicio elegido'], ['c1-pelicula', 'La película'], ['c1-lab', 'Laboratorio con DESAB'], ['c1-futuro', 'Dólar futuro integrado'], ['c1-reducida', 'Fórmula reducida']])}
 
       ${sec('c1-fuentes', '1.1 · Fuentes', 'Para cada variable hay un índice correcto, y usar otro cambia la conclusión', 'La tabla dice qué índice usar, de dónde sale, si la tasa es nominal o efectiva y a qué plazo. Es la tabla «En la práctica» del libro.')}
       ${tabla(['Variable', 'Índice que se usa', 'De dónde se saca', 'Moneda y forma', 'Plazo'], [
@@ -210,7 +237,13 @@ window.MD = (function () {
       <div class="graf"><h3>Figura 1.3 · Cómo se conectan inflación, tasas y tipo de cambio</h3><p class="sub">Pasá el cursor por cada caja. Flecha continua: relación que el mercado arbitra (se cumple casi siempre). Punteada: relación de expectativas (se cumple en promedio, no cada año).</p><div id="md-d13" class="md-diag"></div></div>
       ${ec('1.3', 'Fisher (tasa real)', '(1 + i) = (1 + r) × (1 + π)', [['i', 'tasa nominal efectiva (TEA)'], ['r', 'tasa real: lo que gana el ahorrista por encima de la inflación'], ['π', 'inflación esperada del mismo plazo']], E.length ? `en ${ejL(E[E.length - 2].ej)} la tasa en pesos capitalizada fue ${pc(E[E.length - 2].tasa_pesos)} y la inflación ${pc(E[E.length - 2].infl_ar)}: tasa real ${pcs(E[E.length - 2].tasa_real_pesos)}.` : '')}
       ${ec('1.4', 'Paridad del poder adquisitivo (relativa)', '(1 + d) = (1 + π<sub>AR</sub>) ÷ (1 + π<sub>US</sub>) × (1 + Δq)', [['d', 'devaluación del período: E₁ ÷ E₀ − 1'], ['π<sub>AR</sub>, π<sub>US</sub>', 'inflación de Argentina y de EE. UU. del mismo período'], ['Δq', 'cambio del tipo de cambio real. Si Δq = 0 se cumple la paridad; Δq > 0: el peso se depreció en términos reales; Δq < 0: se apreció']], '')}
-      ${ec('1.5', 'Paridad cubierta de tasas (precio del futuro)', 'F ÷ S = (1 + i<sub>ARS</sub> × n ÷ 365) ÷ (1 + i<sub>USD</sub> × n ÷ 360)', [['F', 'precio del dólar futuro a n días'], ['S', 'dólar de hoy (A3500)'], ['i<sub>ARS</sub>', 'tasa en pesos al plazo (en A3 se publica como «tasa implícita», TNA)'], ['i<sub>USD</sub>', 'tasa en dólares al plazo']], 'la usa el capítulo 4 para saber cuánto cuesta cubrirse.')}
+      ${ec('1.5', 'Paridad cubierta de tasas (precio del futuro)', 'F ÷ S = (1 + i<sub>ARS</sub> × n ÷ 365) ÷ (1 + i<sub>USD</sub> × n ÷ 360)', [['F', 'precio del dólar futuro a n días'], ['S', 'dólar de hoy (A3500)'], ['i<sub>ARS</sub>', 'tasa en pesos al plazo (en A3 se publica como «tasa implícita», TNA)'], ['i<sub>USD</sub>', 'tasa en dólares al plazo (SOFR o letra del Tesoro de EE. UU., que se publican sobre 360)']], 'la usa el capítulo 4 para saber cuánto cuesta cubrirse.')}
+      ${rec('cfo', 'Nota para el CFO · Por qué 365 arriba y 360 abajo', `<p>La base de días no la elige el modelo: viene con la tasa. El mercado en pesos (BADLAR, TAMAR, plazo fijo, caución, LECAP, tasa implícita de A3) publica TNA sobre 365 días; el mercado de dinero en dólares (SOFR, letras del Tesoro, eurodólares) publica sobre 360. Cada término tiene que reproducir lo que de verdad paga ese depósito en n días, y por eso cada uno lleva su base. Usar la misma en los dos es lo que distorsiona.</p>
+      ${tabla(['Con S = 1.000, n = 90 días, i<sub>ARS</sub> = 30 % e i<sub>USD</sub> = 4,5 %', 'F', 'Diferencia'], [
+        ['<b>Correcto</b>: pesos sobre 365, dólares sobre 360', '<b>1.062,02</b>', '–'],
+        ['Dólares sobre 365 por error', '1.062,19', '+0,16 $ por USD · ≈ 0,06 pp anual'],
+        ['Pesos sobre 360 por error', '1.063,04', '+1,02 $ por USD · ≈ 0,4 pp anual']])}
+      <p>El error en la base del peso pesa más porque el factor 365 ÷ 360 (1,4 %) se aplica sobre una tasa alta. Ojo con el origen de i<sub>USD</sub>: si es un plazo fijo o un préstamo en dólares de un banco argentino, se publica como TNA sobre 365 y ese término también lleva 365. La salida sin ambigüedad es pasar las dos tasas a efectivas del período, cada una con su convención: F ÷ S = (1 + r<sub>ARS,n</sub>) ÷ (1 + r<sub>USD,n</sub>).</p>`)}
       ${ec('1.6', 'Fisher internacional (lo que se espera)', 'E[d] ≈ i<sub>ARS</sub> − i<sub>USD</sub> − prima cambiaria', [['E[d]', 'devaluación esperada (REM)'], ['prima', 'lo que cobra el mercado por cargar el riesgo de la devaluación']], 'si la devaluación esperada del REM es mayor que la que implica la tasa, el mercado cobra poco por cubrirse.')}
       </section>
 
@@ -241,7 +274,32 @@ window.MD = (function () {
       <div id="c1-tabla"></div>
       </section>
 
-      ${sec('c1-reducida', '1.8 · Fórmula reducida', 'Para el tablero alcanzan dos fórmulas', '')}
+      ${sec('c1-lab', '1.8 · Laboratorio', 'Cada variable entra en una o más fórmulas: tocá una y se ve hasta dónde llega, con los números de DESAB del período', 'Elegí un ejercicio o, dentro del ejercicio en curso, un mes. Los valores de partida son los observados; movelos para ver qué pasaría si fueran otros. Todas las tasas están expresadas «del período» (no anualizadas), para que se puedan comparar con la devaluación y la inflación del mismo lapso.')}
+      <div class="md-lab" id="lab">
+        <div class="md-lab-per" id="lab-per"></div>
+        <div class="md-lab-vars" id="lab-vars"></div>
+        <div class="md-lab-op"><label><input type="checkbox" id="lab-fisher"> Fisher: al mover una inflación, mover también la tasa nominal y dejar fija la tasa real</label><button id="lab-reset">Volver a lo observado</button><span id="lab-foco-t" class="md-lab-foco"></span></div>
+        <div class="graf"><h3>Figura 1.12 · Las paridades con los números del período</h3><p class="sub" id="lab-sub"></p><div id="md-lab-d" class="md-diag"></div></div>
+        <div class="md-lab-ecs" id="lab-ecs"></div>
+        <div class="graf"><h3>Figura 1.13 · Dónde influye cada variable</h3><p class="sub">Cuánto cambia cada resultado si la variable sube 1 punto (el EMBI, 100 pb) con todo lo demás igual · pp del período; DESAB en USD M. Tocá una fila para marcar su recorrido en el diagrama.</p><div id="lab-mat"></div></div>
+        <div class="r2">${graf('md-lab-desab', 'Figura 1.14 · Lo que la macro del período le hizo a la posición monetaria de DESAB', 'Aporte de cada variable · USD M del período', 'Fuente: posición monetaria neta en pesos y en dólares de DESAB (capítulo 2, método temporal sobre Clarion) y macro del capítulo. Estimación por fórmula; la remedición asentada está al lado.')}
+        <div><div class="kpis k2" id="lab-kpis"></div><p class="md-lectura" id="lab-lectura"></p></div></div>
+        <div class="r2">${graf('md-lab-ejs', 'Figura 1.15 · El mismo cálculo, ejercicio por ejercicio', 'USD M · barras: aporte de cada variable; línea: total · tocá un ejercicio para elegirlo', 'Fuente: posición monetaria de DESAB y macro del capítulo.')}
+        ${graf('md-lab-meses', 'Figura 1.16 · El ejercicio en curso, mes por mes', 'USD M · tocá un mes para elegirlo', 'Fuente: posición monetaria de DESAB del cierre del mes anterior y macro del mes.')}</div>
+      </div>
+      </section>
+
+      ${sec('c1-futuro', '1.9 · Dólar futuro integrado', 'Una sola fórmula pone las cinco variables en el precio del dólar a n días, y separa lo que cobra el mercado de lo que espera', 'La paridad cubierta (Ec. 1.5) dice que el futuro sale de dos tasas. Si cada tasa se abre con Fisher en tasa real e inflación, y a la tasa en dólares se le suma el riesgo país, el precio del futuro queda escrito con las cinco variables. Lo que el mercado paga por encima de esa cuenta es la prima.')}
+      <div id="lab-ec19"></div>
+      <div class="md-lab-vars" id="fut-vars"></div>
+      <div class="md-lab-op"><span>Punto de partida:</span><button id="fut-hoy" class="act">Hoy</button><button id="fut-per">Inicio del período elegido arriba</button><label><input type="checkbox" id="fut-fisher"> Fisher: mover la inflación mueve la tasa nominal</label><button id="fut-reset">Volver a lo observado</button></div>
+      <div class="r2">${graf('md-fut-casc', 'Figura 1.17 · Del dólar de hoy al futuro, variable por variable', 'ARS por USD que suma o resta cada término de la Ec. 1.9 · el total es F − S', 'Reparto por logaritmos: cada término aporta su ln(1 + x) × n ÷ 365.')}
+      ${graf('md-fut-bar', 'Figura 1.18 · Seis maneras de mirar el dólar a n días', 'ARS por USD', 'Fuente: Ec. 1.9; REM del BCRA (mediana); ajuste de A3 Mercados del contrato DLR más cercano al plazo; dólar de cierre de DESAB.')}</div>
+      <div id="fut-sens"></div>
+      ${rec('cfo', 'Nota para el CFO · Cómo leer la Ec. 1.9', `<p><b>θ = 0</b> es la paridad cubierta con el Tesoro de EE. UU.: el piso teórico del futuro. <b>θ = 1</b> es el «dólar de indiferencia»: si el dólar termina por encima, tener pesos a tasa perdió contra un activo argentino en dólares. Lo que paga A3 por encima del θ = 1 es la prima de plazo y de riesgo cambiario que cobra el mercado; si el REM queda por debajo del futuro, cubrirse es caro (capítulo 4).</p><p>Sin Fisher, las inflaciones no mueven el futuro: el precio sólo ve tasas. La inflación entra a través de la tasa nominal, y por eso la casilla «Fisher» muestra el canal completo.</p>`)}
+      </section>
+
+      ${sec('c1-reducida', '1.10 · Fórmula reducida', 'Para el tablero alcanzan dos fórmulas', '')}
       ${rec('especial', 'Fórmulas para el tablero', `<p class="md-f">Rendimiento en dólares de tener pesos ≈ r<sub>real</sub> + π<sub>US</sub> − Δq</p><p class="md-f">Devaluación que paga la tasa ≈ (1 + TEA<sub>ARS</sub>) ÷ (1 + rf + EMBI) − 1, contra la del REM</p><p>Si la primera da positiva, los pesos a tasa le ganan al dólar. Si la devaluación que espera el REM supera la que paga la tasa, los pesos pierden y conviene cubrirse (capítulo 4).</p>`)}
       </section>`;
     ligarIndice(cuerpo);
@@ -329,6 +387,348 @@ window.MD = (function () {
       } else { $('#md-c1-carry').innerHTML = '<p class="aviso">No hay tasa en pesos en la base para este ejercicio (BADLAR desde jul-14).</p>'; $('#c1-lectura').innerHTML = ''; }
     }
     pintarEj(ref.ej);
+    laboratorio(app, D, ref.ej);
+  }
+
+  // ================================================================== C1 · laboratorio: fórmulas, diagrama y DESAB; dólar futuro integrado (Ec. 1.9)
+  async function laboratorio(app, D, ejIni) {
+    const M = D.meses, E = D.ejercicios, MX = {};
+    M.forEach((m, i) => MX[m.ym] = i);
+    let B = {}, R = {}, CO = {};
+    try { B = await datos('balance'); } catch (e) { }
+    try { R = await datos('remedicion'); } catch (e) { }
+    try { CO = await datos('cobertura'); } catch (e) { }
+    const POS = {}; (B.posicion_mensual || []).forEach(p => POS[p.ym] = p);
+    const REMED = {}; (R.mensual || []).forEach(p => REMED[p.ym] = p.total);
+    const TOPE = (B.posicion_mensual || []).length ? B.posicion_mensual[B.posicion_mensual.length - 1].ym : M[M.length - 1].ym;
+    const prod = a => a.reduce((x, v) => x * (1 + v), 1) - 1;
+    const prev = ym => M[MX[ym] - 1];
+    const ult = (key, j) => { for (let q = j; q >= 0; q--) if (M[q][key] != null) return M[q][key]; return null; };
+    const ok = x => x != null && isFinite(x);
+    const ejAct = E[E.length - 1].ej;
+    const mesesAct = M.filter(m => m.ej === ejAct && m.ym <= TOPE && m.tc_cierre != null);
+    const C = G.C;
+
+    // ---------- datos observados de un período (ejercicio o mes)
+    function obs(per) {
+      const ms = per.tipo === 'ej' ? M.filter(m => m.ej === per.ej && m.ym <= TOPE && m.tc_cierre != null) : [M[MX[per.ym]]];
+      if (!ms.length || !prev(ms[0].ym)) return null;
+      const m0 = prev(ms[0].ym), k = ms.length, est = {};
+      const serie = (key, alt, flag) => ms.map(m => { if (m[key] != null) return m[key]; est[flag] = true; return alt(m); });
+      const pAR = prod(serie('infl_ar', m => { const r = ult('rem_infl_12m', MX[m.ym]); return r == null ? ult('infl_ar', MX[m.ym]) : Math.pow(1 + r, 1 / 12) - 1; }, 'pAR'));
+      const pUS = prod(serie('infl_us', m => ult('infl_us', MX[m.ym]), 'pUS'));
+      const tn = ms.map(m => m.tasa_pesos_tna);
+      const i = tn.some(v => v == null) ? null : prod(tn.map(t => t * 30 / 365));
+      const rf = prod(serie('tb3', m => ult('tb3', MX[m.ym]), 'rf').map(t => t / 12));
+      const embi = prod(serie('embi_pb', m => ult('embi_pb', MX[m.ym]), 'embi').map(t => t / 1e4 / 12));
+      const rem = m0.rem_dev_12m == null ? null : Math.pow(1 + m0.rem_dev_12m, k / 12) - 1;
+      const Ns = ms.map(m => POS[prev(m.ym).ym]).filter(Boolean);
+      const med = key => Ns.length ? Ns.reduce((a, p) => a + p[key], 0) / Ns.length : null;
+      return { per, ms, m0, k, S0: m0.tc_cierre, S1: ms[k - 1].tc_cierre, d: ms[k - 1].tc_cierre / m0.tc_cierre - 1, i, pAR, pUS, rf, embi, rem, Np: med('n_pesos'), Nu: med('n_dolares'),
+        remed: ms.reduce((a, m) => a + (REMED[m.ym] || 0), 0), est, fuente: ms[k - 1].tasa_pesos_fuente || 'tasa' };
+    }
+    // ---------- las fórmulas del capítulo con los valores del período
+    function calc(v) {
+      const o = {};
+      o.rAR = ok(v.i) ? (1 + v.i) / (1 + v.pAR) - 1 : null;
+      o.rUS = (1 + v.rf) / (1 + v.pUS) - 1;
+      o.dq = (1 + v.d) * (1 + v.pUS) / (1 + v.pAR) - 1;
+      o.fs = ok(v.i) ? (1 + v.i) / (1 + v.rf) - 1 : null;
+      o.rusd = v.rf + v.embi;
+      o.paga = ok(v.i) ? (1 + v.i) / (1 + o.rusd) - 1 : null;
+      o.prima = ok(o.paga) && ok(v.rem) ? (1 + o.paga) / (1 + v.rem) - 1 : null;
+      o.errRem = ok(v.rem) ? (1 + v.d) / (1 + v.rem) - 1 : null;
+      o.carry = ok(v.i) ? (1 + v.i) / (1 + v.d) - 1 : null;
+      const Np = v.Np || 0, Nu = v.Nu || 0, L = Math.log(1 + v.d), licu = -Np * v.d / (1 + v.d);
+      const lp = [Math.log(1 + v.pAR), -Math.log(1 + v.pUS), Math.log(1 + o.dq)];
+      const pa = Math.abs(L) > 1e-9 ? lp.map(x => licu * x / L) : lp.map(x => -Np * x);
+      o.des = { pAR: pa[0], pUS: pa[1], dq: pa[2], i: ok(v.i) ? Np * v.i / (1 + v.d) : 0, rf: Nu * v.rf, embi: Nu * v.embi };
+      o.des.total = Object.values(o.des).reduce((a, x) => a + x, 0);
+      o.desab = o.des.total;
+      return o;
+    }
+    // Fisher: al mover una inflación se mueve la tasa nominal con la tasa real fija
+    function mover(v, k, x, fisher) {
+      const w = Object.assign({}, v);
+      if (fisher && k === 'pAR' && ok(v.i)) w.i = (1 + v.i) / (1 + v.pAR) * (1 + x) - 1;
+      if (fisher && k === 'pUS') w.rf = (1 + v.rf) / (1 + v.pUS) * (1 + x) - 1;
+      w[k] = x; return w;
+    }
+
+    // ---------- qué toca cada variable: cajas, flechas y ecuaciones
+    const VARS = [
+      { k: 'i', n: 'Tasa en pesos i<sub>ARS</sub>', t: 'Tasa en pesos', f: v => pc(v, 2) },
+      { k: 'rf', n: 'Tasa de EE. UU. rf', t: 'Tasa de EE. UU.', f: v => pc(v, 2) },
+      { k: 'pUS', n: 'Inflación de EE. UU. π<sub>US</sub>', t: 'Inflación de EE. UU.', f: v => pc(v, 2) },
+      { k: 'pAR', n: 'Inflación local π<sub>AR</sub>', t: 'Inflación local', f: v => pc(v, 2) },
+      { k: 'embi', n: 'Riesgo país EMBI', t: 'Riesgo país', f: v => pc(v, 2) },
+      { k: 'd', n: 'Devaluación d', t: 'Devaluación', f: v => pc(v, 2) },
+      { k: 'rem', n: 'Devaluación esperada (REM)', t: 'REM', f: v => pc(v, 2) }];
+    const DEP = {
+      i: { n: ['iars', 'F', 'paga', 'rem'], f: ['iars>F', 'iars>paga', 'paga>rem', 'pAR>iars'] },
+      rf: { n: ['rf', 'F', 'rusd', 'paga', 'rem'], f: ['rf>F', 'rf>rusd', 'rusd>paga', 'paga>rem', 'pUS>rf'] },
+      pUS: { n: ['pUS', 'rf', 'q', 'd'], f: ['pUS>d', 'pUS>rf', 'q>d'] },
+      pAR: { n: ['pAR', 'iars', 'q', 'd'], f: ['pAR>d', 'pAR>iars', 'q>d'] },
+      embi: { n: ['embi', 'rusd', 'paga', 'rem'], f: ['embi>rusd', 'rusd>paga', 'paga>rem'] },
+      d: { n: ['d', 'q', 'rem'], f: ['q>d', 'rem>d', 'pAR>d', 'pUS>d'] },
+      rem: { n: ['rem', 'paga', 'd'], f: ['paga>rem', 'rem>d'] }};
+    const OUT = [
+      { k: 'rAR', n: 'Tasa real en pesos', ec: '1.3' }, { k: 'rUS', n: 'Tasa real en USD', ec: '1.3' }, { k: 'dq', n: 'Tipo de cambio real Δq', ec: '1.4' },
+      { k: 'fs', n: 'Futuro F ÷ S − 1', ec: '1.5' }, { k: 'rusd', n: 'Tasa en USD de Argentina', ec: '1.7' }, { k: 'paga', n: 'Devaluación que paga la tasa', ec: '1.8' },
+      { k: 'prima', n: 'Prima cambiaria', ec: '1.6' }, { k: 'carry', n: 'Rinde en USD tener pesos', ec: 'carry' }, { k: 'desab', n: 'DESAB: resultado macro', ec: 'USD M' }];
+
+    // ---------- estado
+    let per = (() => { try { return JSON.parse(leerLS('lab') || 'null'); } catch (e) { return null; } })() || { tipo: 'ej', ej: ejIni || ejAct };
+    if (per.tipo === 'ej' && !E.find(x => x.ej === per.ej)) per = { tipo: 'ej', ej: ejAct };
+    if (per.tipo === 'mes' && !mesesAct.find(m => m.ym === per.ym)) per = { tipo: 'ej', ej: ejAct };
+    let O = null, V = null, foco = null;
+    const fisherEl = $('#lab-fisher');
+
+    function etiqPer(p) { return p.tipo === 'ej' ? ejLargo(p.ej) + (p.ej === ejAct ? ` · ${mesesAct.length} meses a ${mes(TOPE)}` : '') : mes(p.ym) + ' (mes del ejercicio en curso)'; }
+    function pintarPer() {
+      $('#lab-per').innerHTML = `<div><span class="md-lab-l">Ejercicio</span>${E.map(x => `<button data-ej="${x.ej}" class="${per.tipo === 'ej' && per.ej === x.ej ? 'act' : ''}">${ejL(x.ej)}</button>`).join('')}</div>` +
+        `<div><span class="md-lab-l">${ejL(ejAct)} por mes</span>${mesesAct.map(m => `<button data-ym="${m.ym}" class="${per.tipo === 'mes' && per.ym === m.ym ? 'act' : ''}">${mes(m.ym)}</button>`).join('')}</div>`;
+      $$('#lab-per button').forEach(b => b.onclick = () => elegirPer(b.dataset.ej ? { tipo: 'ej', ej: +b.dataset.ej } : { tipo: 'mes', ym: b.dataset.ym }));
+    }
+    function elegirPer(p) {
+      per = p; guardar('lab', JSON.stringify(p));
+      O = obs(p); V = O ? { i: O.i, rf: O.rf, pUS: O.pUS, pAR: O.pAR, embi: O.embi, d: O.d, rem: O.rem, Np: O.Np, Nu: O.Nu } : null;
+      pintarPer(); armarVars(); pintar();
+      if (modoFut === 'per') iniFut();
+    }
+
+    // ---------- deslizadores
+    const rango = (k, x) => {
+      const piso = per.tipo === 'ej' ? 0.6 : 0.08, m = Math.abs(x || 0);
+      if (k === 'rf') return [0, Math.max(per.tipo === 'ej' ? 0.12 : 0.012, m * 3)];
+      if (k === 'embi') return [0, Math.max(per.tipo === 'ej' ? 0.3 : 0.03, m * 3)];
+      if (k === 'pUS') return [-0.02, Math.max(per.tipo === 'ej' ? 0.15 : 0.015, m * 3)];
+      return [-Math.max(0.05, m * 0.5), Math.max(piso, m * 3)];
+    };
+    function armarVars() {
+      const el = $('#lab-vars');
+      if (!O) { el.innerHTML = '<p class="aviso">No hay datos para este período.</p>'; return; }
+      el.innerHTML = VARS.map(x => {
+        const [lo, hi] = rango(x.k, O[x.k]);
+        const estim = O.est[x.k] ? '<span class="md-lab-e" title="Hay meses sin dato: se completó con el último dato o con la expectativa del REM">estimado</span>' : '';
+        return `<div class="md-lab-var" data-v="${x.k}"><div class="lv-t">${x.n}${estim}</div><div class="lv-v"></div>` +
+          `<input type="range" min="${lo}" max="${hi}" step="${(hi - lo) / 400}" value="${O[x.k] ?? 0}" ${O[x.k] == null ? 'disabled title="sin dato en la base"' : ''}>` +
+          `<div class="lv-o">observado ${x.f(O[x.k])}</div></div>`;
+      }).join('');
+      $$('#lab-vars .md-lab-var').forEach(div => {
+        const k = div.dataset.v, inp = $('input', div);
+        inp.oninput = () => { V = mover(V, k, +inp.value, fisherEl.checked); pintar(); };
+        $('.lv-t', div).onclick = () => enfocar(foco === k ? null : k);
+      });
+    }
+    function valoresVars() {
+      $$('#lab-vars .md-lab-var').forEach(div => {
+        const k = div.dataset.v, x = VARS.find(z => z.k === k), cambio = ok(V[k]) && ok(O[k]) && Math.abs(V[k] - O[k]) > 1e-9;
+        $('.lv-v', div).innerHTML = (k === 'embi' ? `${x.f(V[k])} <small>(${nf(V[k] * 1e4, 0)} pb del período)</small>` : x.f(V[k])) + (cambio ? ` <small class="${V[k] > O[k] ? 'pos' : 'neg'}">${pp(V[k] - O[k], 2)}</small>` : '');
+        $('input', div).value = V[k] ?? 0;
+        div.classList.toggle('foco', foco === k);
+      });
+    }
+    $('#lab-reset').onclick = () => elegirPer(per);
+
+    // ---------- el diagrama con los números
+    function pintarDiag(o) {
+      const v = V, sub = O.k > 1 ? `${O.k} meses` : '1 mes';
+      $('#lab-sub').innerHTML = `${etiqPer(per)} · valores del período (${sub}), no anualizados · tocá una variable para ver su recorrido · flecha continua: el mercado la arbitra; punteada: expectativa`;
+      diagrama('md-lab-d', {
+        alto: 660, titulo: 'Paridades con números', nodos: [
+          { id: 'iars', x: 20, y: 20, w: 230, h: 84, t: 'Tasa en pesos i_ARS', s: `${O.fuente} capitalizada: ${pc(v.i, 1)}\nreal (Ec. 1.3): ${pcs(o.rAR)}`, tipo: 'act', tip: G.tTip('Tasa en pesos del período', [['Operación', 'Π (1 + TNA_mes × 30/365) − 1'], ['Valor', pc(v.i, 2)], ['Tasa real (1 + i) ÷ (1 + π_AR) − 1', pcs(o.rAR, 2)]], 'Entra en el futuro (Ec. 1.5), en la devaluación que paga la tasa (Ec. 1.8) y en lo que rinde la posición en pesos de DESAB.') },
+          { id: 'F', x: 385, y: 20, w: 220, h: 84, t: 'Dólar futuro F ÷ S', s: `(1 + i) ÷ (1 + rf) − 1\n= ${pcs(o.fs)}`, tipo: 'res', tip: G.tTip('Paridad cubierta (Ec. 1.5)', [['(1 + i_ARS) ÷ (1 + rf) − 1', pcs(o.fs, 2)], ['Dólar de partida S', tc(O.S0)], ['Futuro implícito', tc(ok(o.fs) ? O.S0 * (1 + o.fs) : null)]], 'Lo que costaba cubrirse por el período con el Tesoro de EE. UU. como tasa en dólares.') },
+          { id: 'rf', x: 750, y: 20, w: 230, h: 84, t: 'Tasa de EE. UU. rf', s: `letra a 3 meses: ${pc(v.rf, 2)}\nreal: ${pcs(o.rUS, 2)}`, tipo: 'act', tip: G.tTip('Tasa libre de riesgo en dólares', [['Π (1 + DTB3 ÷ 12) − 1', pc(v.rf, 2)], ['Real (1 + rf) ÷ (1 + π_US) − 1', pcs(o.rUS, 2)]], 'Entra en el futuro (Ec. 1.5), en la tasa en dólares de Argentina (Ec. 1.7) y en el costo de la deuda en dólares de DESAB.') },
+          { id: 'paga', x: 385, y: 150, w: 220, h: 76, t: 'Devaluación que paga la tasa', s: `(1 + i) ÷ (1 + rf + EMBI) − 1\n= ${pc(o.paga)}`, tipo: 'res', tip: G.tTip('Ec. 1.8', [['(1 + i_ARS) ÷ (1 + rf + EMBI) − 1', pc(o.paga, 2)]], 'Hasta esta devaluación, los pesos a tasa le ganan a un activo argentino en dólares.') },
+          { id: 'rusd', x: 630, y: 150, w: 170, h: 76, t: 'USD de Argentina', s: `rf + EMBI\n= ${pc(o.rusd, 2)}`, tipo: 'res', tip: G.tTip('Ec. 1.7', [['rf', pc(v.rf, 2)], ['EMBI', pc(v.embi, 2) + ' (' + nf(v.embi * 1e4, 0) + ' pb del período)'], ['rf + EMBI', pc(o.rusd, 2)]], 'Lo que cuesta en dólares un deudor argentino: es la tasa contra la que DESAB tendría que medir su deuda en dólares.') },
+          { id: 'rem', x: 385, y: 285, w: 220, h: 76, t: 'Esperada (REM) E[d]', s: `${pc(v.rem)} · prima ${pcs(o.prima)}\nerror del REM ${pcs(o.errRem)}`, tipo: 'riesgo', tip: G.tTip('Lo que se esperaba al empezar', [['REM a 12 meses llevado al período', pc(v.rem, 2)], ['Prima = (1 + paga) ÷ (1 + REM) − 1 (Ec. 1.6)', pcs(o.prima, 2)], ['Error = (1 + d) ÷ (1 + REM) − 1', pcs(o.errRem, 2)]], 'Prima positiva: la tasa pagaba más devaluación que la que se esperaba.') },
+          { id: 'embi', x: 630, y: 285, w: 170, h: 76, t: 'Riesgo país EMBI', s: `${nf(v.embi * 1e4, 0)} pb del período\n= ${pc(v.embi, 2)}`, tipo: 'act', tip: G.tTip('EMBI Argentina', [['Π (1 + EMBI_mes ÷ 12) − 1', pc(v.embi, 2)]], 'Sobretasa en dólares del Estado argentino. Entra en la Ec. 1.7, en la 1.8 y en el costo de la deuda en dólares de DESAB.') },
+          { id: 'pAR', x: 20, y: 420, w: 230, h: 84, t: 'Inflación local π_AR', s: `IPC INDEC: ${pc(v.pAR, 1)}${O.est.pAR ? ' (est.)' : ''}`, tipo: 'act', tip: G.tTip('Inflación local del período', [['Π (1 + IPC_mes) − 1', pc(v.pAR, 2)]], 'Entra en la tasa real (Ec. 1.3) y en la paridad del poder adquisitivo (Ec. 1.4). En DESAB licúa la posición en pesos.') },
+          { id: 'd', x: 385, y: 420, w: 220, h: 84, t: 'Devaluación d', s: `${tc(O.S0)} → ${tc(O.S0 * (1 + v.d))}\n= ${pc(v.d, 1)}`, tipo: 'res', tip: G.tTip('Devaluación del período', [['E₀ (cierre DESAB)', tc(O.S0)], ['E₁', tc(O.S0 * (1 + v.d))], ['d = E₁ ÷ E₀ − 1', pc(v.d, 2)]]) },
+          { id: 'pUS', x: 750, y: 420, w: 230, h: 84, t: 'Inflación EE. UU. π_US', s: `CPI-U: ${pc(v.pUS, 2)}${O.est.pUS ? ' (est.)' : ''}`, tipo: 'act', tip: G.tTip('Inflación de EE. UU. del período', [['Π (1 + CPI_mes) − 1', pc(v.pUS, 2)]], 'Entra en la Ec. 1.4 (resta a la devaluación que explica la inflación) y en la tasa real en dólares.') },
+          { id: 'q', x: 385, y: 555, w: 220, h: 70, t: 'Tipo de cambio real Δq', s: `(1 + d)(1 + π_US) ÷ (1 + π_AR) − 1\n= ${pcs(o.dq)}`, tipo: 'riesgo', tip: G.tTip('Ec. 1.4 despejada', [['Δq', pcs(o.dq, 2)]], o.dq >= 0 ? 'El dólar subió más que la diferencia de inflaciones: el peso se abarató.' : 'El dólar subió menos que la diferencia de inflaciones: el peso se encareció.') }],
+        flechas: [{ de: 'iars', a: 'F', t: 'Ec. 1.5' }, { de: 'rf', a: 'F', t: 'Ec. 1.5' }, { de: 'iars', a: 'paga', t: 'Ec. 1.8' }, { de: 'rusd', a: 'paga', t: '' },
+          { de: 'rf', a: 'rusd', t: 'Ec. 1.7', dx: 26 }, { de: 'embi', a: 'rusd', t: 'Ec. 1.7', dx: 30 }, { de: 'paga', a: 'rem', t: 'prima (Ec. 1.6)', punt: true, dx: 58 }, { de: 'rem', a: 'd', t: 'error del REM', punt: true, dx: 50 },
+          { de: 'pAR', a: 'd', t: 'PPP (Ec. 1.4)' }, { de: 'pUS', a: 'd', t: 'Ec. 1.4' }, { de: 'q', a: 'd', t: 'Δq', dx: 20 },
+          { de: 'pAR', a: 'iars', t: 'Fisher (Ec. 1.3) r = ' + pcs(o.rAR), dx: 0 }, { de: 'pUS', a: 'rf', t: 'Fisher r = ' + pcs(o.rUS, 2), dx: 0 }]
+      });
+      $$('#md-lab-d .md-nodo').forEach(g => g.addEventListener('click', () => { const k = { iars: 'i', rf: 'rf', pUS: 'pUS', pAR: 'pAR', embi: 'embi', d: 'd', rem: 'rem' }[g.dataset.id]; if (k) enfocar(foco === k ? null : k); }));
+    }
+
+    // ---------- las ecuaciones con los números del período
+    function pintarEcs(o) {
+      const v = V, x = (a, b) => `<div class="md-lab-ec" data-v="${b}">${a}</div>`;
+      $('#lab-ecs').innerHTML = [
+        x(`<b>Ec. 1.3 · Fisher en pesos</b>(1 + i) = (1 + r) × (1 + π<sub>AR</sub>)<br>(1 + ${pc(v.i)}) = (1 + ${pc(o.rAR)}) × (1 + ${pc(v.pAR)})`, 'i pAR'),
+        x(`<b>Ec. 1.3 · Fisher en dólares</b>(1 + rf) = (1 + r<sub>US</sub>) × (1 + π<sub>US</sub>)<br>(1 + ${pc(v.rf, 2)}) = (1 + ${pc(o.rUS, 2)}) × (1 + ${pc(v.pUS, 2)})`, 'rf pUS'),
+        x(`<b>Ec. 1.4 · Poder adquisitivo</b>(1 + d) = (1 + π<sub>AR</sub>) ÷ (1 + π<sub>US</sub>) × (1 + Δq)<br>(1 + ${pc(v.d)}) = (1 + ${pc(v.pAR)}) ÷ (1 + ${pc(v.pUS, 2)}) × (1 + ${pc(o.dq)})`, 'd pAR pUS'),
+        x(`<b>Ec. 1.5 · Paridad cubierta</b>F ÷ S = (1 + i<sub>ARS</sub>) ÷ (1 + rf)<br>= (1 + ${pc(v.i)}) ÷ (1 + ${pc(v.rf, 2)}) = 1 ${o.fs >= 0 ? '+' : '−'} ${pc(Math.abs(o.fs))}`, 'i rf'),
+        x(`<b>Ec. 1.7 · Dólares de Argentina</b>r<sub>USD,AR</sub> = rf + EMBI<br>= ${pc(v.rf, 2)} + ${pc(v.embi, 2)} = ${pc(o.rusd, 2)}`, 'rf embi'),
+        x(`<b>Ec. 1.8 · Lo que paga la tasa</b>E[d] + prima ≈ (1 + i) ÷ (1 + rf + EMBI) − 1<br>= (1 + ${pc(v.i)}) ÷ (1 + ${pc(o.rusd, 2)}) − 1 = ${pc(o.paga)}`, 'i rf embi'),
+        x(`<b>Ec. 1.6 · Prima cambiaria</b>prima = (1 + paga) ÷ (1 + E[d]<sub>REM</sub>) − 1<br>= (1 + ${pc(o.paga)}) ÷ (1 + ${pc(v.rem)}) − 1 = ${pcs(o.prima)}`, 'i rf embi rem'),
+        x(`<b>Rinde en dólares tener pesos</b>(1 + i) ÷ (1 + d) − 1<br>= (1 + ${pc(v.i)}) ÷ (1 + ${pc(v.d)}) − 1 = ${pcs(o.carry)}`, 'i d'),
+        x(`<b>DESAB · resultado macro de la posición</b>N<sub>$</sub> × (i − d) ÷ (1 + d) + N<sub>USD</sub> × (rf + EMBI)<br>= ${mu(v.Np)} × (${pc(v.i)} − ${pc(v.d)}) ÷ (1 + ${pc(v.d)}) + ${mu(v.Nu)} × ${pc(o.rusd, 2)} = <b>${mus(o.des.total)}</b>`, 'i rf embi d pAR pUS')
+      ].join('');
+    }
+
+    // ---------- matriz de influencia
+    function pintarMat(o) {
+      const fis = fisherEl.checked, max = {};
+      const filas = VARS.map(x => {
+        if (!ok(V[x.k])) return { x, c: OUT.map(() => null) };
+        const w = calc(mover(V, x.k, V[x.k] + 0.01, fis));
+        return { x, c: OUT.map(y => ok(w[y.k]) && ok(o[y.k]) ? w[y.k] - o[y.k] : null) };
+      });
+      OUT.forEach((y, j) => max[j] = Math.max(1e-9, ...filas.map(f => Math.abs(f.c[j] || 0))));
+      const [r, g, b] = (C.s[0] || '#006BA2').replace('#', '').match(/../g).map(h => parseInt(h, 16));
+      const celda = (v, j, y) => {
+        if (!ok(v) || Math.abs(v) < 1e-7) return '<td class="md-mat-0">·</td>';
+        const a = Math.min(0.55, Math.abs(v) / max[j] * 0.55);
+        return `<td style="background:rgba(${r},${g},${b},${a.toFixed(3)})" class="${v < 0 ? 'neg' : ''}">${y.k === 'desab' ? mus(v) : pp(v, 2)}</td>`;
+      };
+      $('#lab-mat').innerHTML = `<div class="md-tabla"><table class="t md-mat"><thead><tr><th>Si sube 1 punto…</th>${OUT.map(y => `<th>${y.n}<br><small>${y.ec === 'carry' || y.ec === 'USD M' ? y.ec : 'Ec. ' + y.ec}</small></th>`).join('')}</tr></thead><tbody>` +
+        filas.map(f => `<tr data-v="${f.x.k}" class="clic ${foco === f.x.k ? 'foco' : ''}"><td><b>${f.x.n}</b>${f.x.k === 'embi' ? ' <small>(+100 pb)</small>' : ''}</td>${f.c.map((v, j) => celda(v, j, OUT[j])).join('')}</tr>`).join('') + `</tbody></table></div>` +
+        `<p class="sub">${fis ? 'Con Fisher: mover una inflación también mueve la tasa nominal de su moneda.' : 'Sin Fisher: las inflaciones no tocan las tasas; por eso no mueven el futuro ni lo que paga la tasa.'} La devaluación y el REM son resultados del mercado: se mueven acá para ver su efecto, no porque se elijan.</p>`;
+      $$('#lab-mat tr[data-v]').forEach(t => t.onclick = () => enfocar(foco === t.dataset.v ? null : t.dataset.v));
+    }
+
+    // ---------- DESAB: cascada, KPI y lectura
+    const PARTES = [['pAR', 'Inflación AR', C.s[3]], ['pUS', 'Inflación EE. UU.', C.s[5]], ['dq', 'Cambio real Δq', C.s[2]],
+      ['i', 'Tasa en pesos', C.s[0]], ['rf', 'Tasa EE. UU.', C.s[7]], ['embi', 'Riesgo país', C.s[4]]];
+    const TIPS = {
+      pAR: (v, o) => ['Licuación por inflación local', `−N$ × d ÷ (1 + d) × ln(1 + π_AR) ÷ ln(1 + d)`, `Con ${mu(v.Np)} netos en pesos, la parte de la devaluación que explica la inflación local.`],
+      pUS: (v, o) => ['Compensación por la inflación de EE. UU.', `−N$ × d ÷ (1 + d) × [−ln(1 + π_US)] ÷ ln(1 + d)`, 'El dólar también pierde poder de compra: la devaluación necesaria es menor.'],
+      dq: (v, o) => ['Tipo de cambio real', `−N$ × d ÷ (1 + d) × ln(1 + Δq) ÷ ln(1 + d)`, 'Lo que la devaluación tuvo por encima (o por debajo) de la diferencia de inflaciones.'],
+      i: (v, o) => ['Tasa en pesos sobre la posición', `N$ × i ÷ (1 + d)`, 'Lo que la posición en pesos rinde (si es acreedora) o cuesta (si es deudora) a la tasa de mercado del período, llevado a dólares.'],
+      rf: (v, o) => ['Tasa de EE. UU. sobre la posición en dólares', `N_USD × rf`, `Con ${mu(v.Nu)} netos en dólares.`],
+      embi: (v, o) => ['Riesgo país sobre la posición en dólares', `N_USD × EMBI`, 'Lo que el riesgo argentino agrega al costo (o rendimiento) de la posición en dólares.'] };
+    function pintarDesab(o) {
+      const v = V, pasos = PARTES.map(([k, n, col]) => { const t = TIPS[k](v, o); return { n, v: o.des[k], tip: G.tTip(t[0], [['Operación', t[1]], ['Valor', mus(o.des[k])]], t[2]) }; });
+      pasos.push({ n: 'Resultado macro', v: o.des.total, total: true, tip: G.tTip('Total estimado', [['Suma', mus(o.des.total)], ['Remedición asentada', mus(O.remed)]]) });
+      G.cascada('#md-lab-desab', pasos, { unidad: 'M', periodo: etiqPer(per) });
+      const lic = o.des.pAR + o.des.pUS + o.des.dq, cont = (v.Nu || 0) * v.d / (1 + v.d);
+      $('#lab-kpis').innerHTML = [kpi('Posición neta en pesos N$', mu(v.Np), 'promedio del período, al cierre del mes anterior', 'Créditos − deudas en pesos, en USD al cambio de cada cierre (capítulo 2)'),
+        kpi('Posición neta en dólares N_USD', mu(v.Nu), (v.Nu || 0) < 0 ? 'negativa: DESAB debe dólares netos' : 'positiva: DESAB tiene dólares netos'),
+        kpi('Diferencia de cambio contable estimada', mus(cont), 'N_USD × d ÷ (1 + d): la deuda en dólares medida en pesos', 'En pesos la devaluación agranda la deuda en dólares; en dólares esa pérdida no existe'),
+        kpi('Remedición asentada en Clarion', mus(O.remed), 'diferencia de cambio, RECPAM y exposición (capítulo 3)', 'Lo que DESAB efectivamente registró en el período')].join('');
+      const mayor = PARTES.map(([k, n]) => [n, o.des[k]]).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]))[0];
+      $('#lab-lectura').innerHTML = `<b>Lectura.</b> Medido en dólares, en ${etiqPer(per)} la macro le dejó a la posición monetaria de DESAB <b>${mus(o.des.total)}</b>. El término que más pesó fue «${mayor[0]}» (${mus(mayor[1])}); la licuación de los pesos fue ${mus(lic)}. ` +
+        `La contabilidad mide en pesos y ve otra cosa: la devaluación sobre la deuda neta en dólares aparece como pérdida por diferencia de cambio (${mus(cont)} estimada contra ${mus(O.remed)} asentada). La diferencia entre las dos sale de que la posición no es constante dentro del período, del RECPAM y de las cuentas que DESAB remide fuera de la posición monetaria.`;
+    }
+
+    // ---------- películas: por ejercicio y por mes del ejercicio en curso
+    function pintarPeliculas() {
+      const serieDe = pers => pers.map(p => { const o0 = obs(p); if (!o0) return null; const v0 = Object.assign({}, o0); return { o0, r: calc(v0) }; });
+      const ejs = E.map(x => ({ tipo: 'ej', ej: x.ej })), A = serieDe(ejs);
+      const bar = (sel, pers, Xs, cats, clic) => G.barras(sel, {
+        cats, series: PARTES.map(([k, n, col]) => ({ n, d: Xs.map(z => z ? z.r.des[k] : null), color: col, apilado: true, pila: 'a',
+          tips: Xs.map((z, j) => z ? G.tTip(cats[j] + ' · ' + n, [['Aporte', mus(z.r.des[k])], ['Total', mus(z.r.des.total)], ['Remedición asentada', mus(z.o0.remed)]]) : '') }))
+      }, { unidad: 'M', etiquetas: false, lineas: [{ n: 'Total', d: Xs.map(z => z ? z.r.des.total : null), color: C.tinta }], alClic: j => clic(pers[j]) });
+      bar('#md-lab-ejs', ejs, A, ejs.map(p => ejL(p.ej)), p => { elegirPer(p); $('#c1-lab').scrollIntoView({ behavior: 'smooth' }); });
+      const ms = mesesAct.map(m => ({ tipo: 'mes', ym: m.ym }));
+      bar('#md-lab-meses', ms, serieDe(ms), ms.map(p => mes(p.ym)), p => { elegirPer(p); $('#c1-lab').scrollIntoView({ behavior: 'smooth' }); });
+    }
+
+    // ---------- foco: el recorrido de una variable
+    function enfocar(k) {
+      foco = k;
+      const dep = k ? DEP[k] : null, vx = VARS.find(z => z.k === k);
+      $$('#md-lab-d .md-nodo').forEach(g => { g.classList.toggle('foco', !!dep && dep.n.includes(g.dataset.id)); g.classList.toggle('tenue', !!dep && !dep.n.includes(g.dataset.id)); });
+      $$('#md-lab-d .md-fl').forEach(g => { g.classList.toggle('foco', !!dep && dep.f.includes(g.dataset.k)); g.classList.toggle('tenue', !!dep && !dep.f.includes(g.dataset.k)); });
+      $$('#lab-ecs .md-lab-ec').forEach(d => { const t = d.dataset.v.split(' '); d.classList.toggle('foco', !!k && t.includes(k)); d.classList.toggle('tenue', !!k && !t.includes(k)); });
+      $$('#lab-mat tr[data-v]').forEach(t => t.classList.toggle('foco', t.dataset.v === k));
+      $$('#lab-vars .md-lab-var').forEach(d => d.classList.toggle('foco', d.dataset.v === k));
+      $('#lab-foco-t').innerHTML = k ? `Marcado: <b>${vx.t}</b> · entra en ${$$('#lab-ecs .md-lab-ec.foco').length} fórmulas · <a href="javascript:void(0)" id="lab-foco-x">sacar la marca</a>` : 'Tocá una variable, una caja o una fila de la matriz para ver su recorrido.';
+      const xx = $('#lab-foco-x'); if (xx) xx.onclick = () => enfocar(null);
+    }
+
+    function pintar() {
+      if (!O) return;
+      const o = calc(V);
+      valoresVars(); pintarDiag(o); pintarEcs(o); pintarMat(o); pintarDesab(o); enfocar(foco);
+    }
+    fisherEl.onchange = () => pintar();
+
+    // ================= dólar futuro integrado (Ec. 1.9)
+    let modoFut = 'hoy', FV = null, F0 = null;
+    const jHoy = (() => { for (let q = M.length - 1; q >= 0; q--) if (M[q].a3500 != null || M[q].tc_cierre != null) return q; return M.length - 1; })();
+    function exAnte(j, n) {
+      const t12 = key => { const xs = M.slice(Math.max(0, j - 11), j + 1).map(m => m[key]).filter(ok); return xs.length >= 6 ? Math.pow(1 + prod(xs), 12 / xs.length) - 1 : null; };
+      const m0 = M[j], remI = ult('rem_infl_12m', j);
+      return { ym: m0.ym, S: m0.a3500 || m0.tc_cierre, i: ult('tasa_pesos_tea', j), rf: ult('tb3', j), embi: (ult('embi_pb', j) || 0) / 1e4,
+        pAR: remI != null && m0.ym >= '2016-06' ? remI : t12('infl_ar'), pARf: remI != null && m0.ym >= '2016-06' ? 'REM a 12 meses' : 'IPC de los últimos 12 meses',
+        pUS: t12('infl_us'), rem: ult('rem_dev_12m', j), n: n || 365, th: 1 };
+    }
+    function iniFut() {
+      if (modoFut === 'hoy') F0 = exAnte(jHoy, FV ? FV.n : 365);
+      else { const o0 = O || obs(per); F0 = exAnte(MX[o0.m0.ym], Math.round(o0.k * 365 / 12)); F0.jFin = MX[o0.ms[o0.k - 1].ym]; }
+      FV = Object.assign({}, F0); armarFut(); pintarFut();
+      $('#fut-hoy').classList.toggle('act', modoFut === 'hoy'); $('#fut-per').classList.toggle('act', modoFut === 'per');
+    }
+    const FDEF = [
+      { k: 'i', n: 'Tasa en pesos i<sub>ARS</sub> (TEA)', lo: 0, hi: v => Math.max(1, v * 2.5), f: v => pc(v, 1) },
+      { k: 'rf', n: 'Tasa de EE. UU. rf', lo: 0, hi: () => 0.12, f: v => pc(v, 2) },
+      { k: 'pUS', n: 'Inflación de EE. UU. π<sub>US</sub>', lo: -0.02, hi: () => 0.15, f: v => pc(v, 2) },
+      { k: 'pAR', n: 'Inflación local π<sub>AR</sub>', lo: -0.05, hi: v => Math.max(1, v * 2.5), f: v => pc(v, 1) },
+      { k: 'embi', n: 'Riesgo país EMBI', lo: 0, hi: () => 0.4, f: v => nf(v * 1e4, 0) + ' pb' },
+      { k: 'n', n: 'Plazo n', lo: 30, hi: () => 730, f: v => nf(v, 0) + ' días', paso: 1 },
+      { k: 'th', n: 'θ: cuánto EMBI lleva la tasa en dólares', lo: 0, hi: () => 1, f: v => nf(v, 2), paso: 0.05 }];
+    function armarFut() {
+      $('#fut-vars').innerHTML = FDEF.map(x => `<div class="md-lab-var" data-v="${x.k}"><div class="lv-t">${x.n}</div><div class="lv-v"></div>` +
+        `<input type="range" min="${x.lo}" max="${x.hi(Math.abs(F0[x.k] || 0))}" step="${x.paso || (x.hi(Math.abs(F0[x.k] || 0)) - x.lo) / 400}" value="${F0[x.k] ?? 0}">` +
+        `<div class="lv-o">${x.k === 'n' || x.k === 'th' ? '&nbsp;' : 'a ' + mes(F0.ym) + ': ' + x.f(F0[x.k]) + (x.k === 'pAR' ? ' (' + F0.pARf + ')' : x.k === 'pUS' ? ' (CPI 12 meses)' : '')}</div></div>`).join('');
+      $$('#fut-vars .md-lab-var').forEach(div => { const k = div.dataset.v, inp = $('input', div); inp.oninput = () => { FV = mover(FV, k, +inp.value, $('#fut-fisher').checked); pintarFut(); }; });
+    }
+    function futuro(v, th) { return v.S * Math.pow((1 + v.i) / (1 + v.rf + (th == null ? v.th : th) * v.embi), v.n / 365); }
+    function a3(n) {
+      if (modoFut !== 'hoy' || !CO.curva || !CO.curva_fecha) return null;
+      const f0 = new Date(CO.curva_fecha), obj = n;
+      let mejor = null; CO.curva.forEach(c => { const dd = Math.round((new Date(c.vence) - f0) / 864e5); if (dd > 0 && (!mejor || Math.abs(dd - obj) < Math.abs(mejor.dd - obj))) mejor = Object.assign({ dd }, c); });
+      return mejor;
+    }
+    function pintarFut() {
+      const v = FV, x = n => n * v.n / 365;
+      $$('#fut-vars .md-lab-var').forEach(div => { const k = div.dataset.v, d = FDEF.find(z => z.k === k), cambio = k !== 'n' && k !== 'th' && Math.abs((v[k] || 0) - (F0[k] || 0)) > 1e-9;
+        $('.lv-v', div).innerHTML = d.f(v[k]) + (cambio ? ` <small class="${v[k] > F0[k] ? 'pos' : 'neg'}">${k === 'embi' ? (v[k] > F0[k] ? '+' : '−') + nf(Math.abs(v[k] - F0[k]) * 1e4, 0) + ' pb' : pp(v[k] - F0[k], 2)}</small>` : ''); $('input', div).value = v[k]; });
+      const rAR = (1 + v.i) / (1 + v.pAR) - 1, rUS = (1 + v.rf) / (1 + v.pUS) - 1, F = futuro(v), F_0 = futuro(v, 0);
+      const ppp = v.S * Math.pow((1 + v.pAR) / (1 + v.pUS), v.n / 365), remF = ok(v.rem) ? v.S * Math.pow(1 + v.rem, v.n / 365) : null;
+      const c = a3(v.n), real = modoFut === 'per' && F0.jFin != null ? (M[F0.jFin].tc_cierre) : null;
+      $('#lab-ec19').innerHTML = ec('1.9', 'Dólar futuro integrado (las cinco variables)',
+        'F<sub>n</sub> = S × [ (1 + r<sub>AR</sub>) × (1 + π<sub>AR</sub>) ]<sup>n÷365</sup> ÷ [ (1 + r<sub>US</sub>) × (1 + π<sub>US</sub>) + θ × EMBI ]<sup>n÷365</sup>',
+        [['S', 'dólar de hoy (A3500)'], ['r<sub>AR</sub>, π<sub>AR</sub>', 'tasa real e inflación esperada en pesos: su producto es la tasa en pesos i<sub>ARS</sub> (Fisher, Ec. 1.3)'], ['r<sub>US</sub>, π<sub>US</sub>', 'tasa real e inflación de EE. UU.: su producto es rf'],
+          ['EMBI', 'riesgo país en tanto por uno; θ (0 a 1) es cuánto lleva la tasa en dólares contra la que se arbitra'], ['n', 'días al vencimiento'], ['prima', 'lo que el mercado cobra por encima: A3 ÷ F<sub>n</sub> − 1']],
+        `a ${mes(v.ym)}, n = ${nf(v.n, 0)} días, θ = ${nf(v.th, 2)}: ${tc(v.S)} × [(1 + ${pc(rAR)}) × (1 + ${pc(v.pAR)})]<sup>${nf(v.n / 365, 2)}</sup> ÷ [(1 + ${pc(rUS, 2)}) × (1 + ${pc(v.pUS, 2)}) + ${nf(v.th, 2)} × ${pc(v.embi, 2)}]<sup>${nf(v.n / 365, 2)}</sup> = <b>${tc(F)}</b> (${pcs(F / v.S - 1)}).` +
+        (c ? ` A3 (${c.contrato}, ${c.dd} días): ${tc(c.ajuste)}; prima de mercado sobre la fórmula ${pcs(c.ajuste / futuro(Object.assign({}, v, { n: c.dd })) - 1)}.` : '') +
+        (real ? ` El dólar terminó en ${tc(real)}: ${real > F ? 'por encima del' : 'por debajo del'} de indiferencia, ${real > F ? 'tener pesos a tasa perdió' : 'tener pesos a tasa ganó'}.` : ''));
+      // cascada en pesos por logaritmos
+      const L = [['Inflación AR π_AR', Math.log(1 + v.pAR), 'pAR'], ['Inflación EE. UU. π_US', -Math.log(1 + v.pUS), 'pUS'], ['Tasa real AR r_AR', Math.log(1 + rAR), 'i'],
+        ['Tasa real EE. UU. r_US', -Math.log(1 + rUS), 'rf'], ['Riesgo país θ·EMBI', -Math.log((1 + v.rf + v.th * v.embi) / (1 + v.rf)), 'embi']];
+      const tot = L.reduce((a, z) => a + z[1], 0), dF = F - v.S;
+      const pasos = L.map(([n, l]) => { const ap = Math.abs(tot) > 1e-12 ? dF * l / tot : v.S * x(l); return { n, v: ap, tip: G.tTip(n, [['ln(1 + x) × n ÷ 365', nf(x(l) * 100, 2) + ' %'], ['Aporte', nf(ap, 1) + ' ARS/USD']], 'Reparto de F − S en proporción a cada logaritmo.') }; })
+        .concat([{ n: 'F − S', v: dF, total: true, tip: G.tTip('Ec. 1.9', [['Dólar de partida S', tc(v.S)], ['Futuro F_n', tc(F)], ['F − S', nf(dF, 1) + ' ARS/USD'], ['F ÷ S − 1', pcs(F / v.S - 1)]]) }]);
+      G.cascada('#md-fut-casc', pasos, { unidad: 'n', periodo: `${nf(v.n, 0)} días desde ${mes(v.ym)}` });
+      const items = [['Paridad del poder adquisitivo (Δq = 0)', ppp, C.s[3], 'S × [(1 + π_AR) ÷ (1 + π_US)]^(n/365)'], ['Ec. 1.9 con θ = 0 (Tesoro)', F_0, C.s[7], 'S × [(1 + i) ÷ (1 + rf)]^(n/365)'],
+        ['Ec. 1.9 con θ = ' + nf(v.th, 2), F, C.s[0], 'S × [(1 + i) ÷ (1 + rf + θ·EMBI)]^(n/365)'], ['REM (devaluación esperada)', remF, C.s[4], 'S × (1 + REM 12 m)^(n/365)'],
+        ['A3 (contrato más cercano)', c ? c.ajuste : null, C.real, c ? c.contrato + ' · ' + c.dd + ' días' : 'sólo con punto de partida «hoy»'], ['Lo que pasó (cierre DESAB)', real, C.sube, real ? 'dólar de cierre al fin del período' : 'sólo con un período cerrado']].filter(z => ok(z[1]));
+      G.barras('#md-fut-bar', { cats: items.map(z => z[0]), series: [{ n: 'ARS por USD', d: items.map(z => z[1]), colores: items.map(z => z[2]), tips: items.map(z => G.tTip(z[0], [['Operación', z[3]], ['Dólar', tc(z[1])], ['Contra hoy', pcs(z[1] / v.S - 1)], ['Contra la Ec. 1.9', pcs(z[1] / F - 1)]])) }] },
+        { unidad: 'n', horizontal: true, etiq: 230, periodo: `${nf(v.n, 0)} días desde ${mes(v.ym)}` });
+      // sensibilidad del futuro
+      const sens = [['i', 'Tasa en pesos +1 pp'], ['rf', 'Tasa de EE. UU. +1 pp'], ['pUS', 'Inflación de EE. UU. +1 pp'], ['pAR', 'Inflación local +1 pp'], ['embi', 'EMBI +100 pb']].map(([k, n]) => {
+        const sin = futuro(mover(v, k, v[k] + 0.01, false)) - F, con = futuro(mover(v, k, v[k] + 0.01, true)) - F;
+        const sg = z => (z > 0.05 ? '+' : z < -0.05 ? '−' : '') + nf(Math.abs(z), 1) + ' ARS/USD';
+        return [n, sg(sin), sg(con), pcs(con / F, 2)];
+      });
+      $('#fut-sens').innerHTML = `<h3 class="md-h3">Cuánto mueve al futuro cada variable</h3>` + tabla(['Si sube…', 'Sin Fisher (sólo tasas)', 'Con Fisher (la inflación arrastra la tasa)', 'Con Fisher, % del futuro'], sens);
+    }
+    $('#fut-hoy').onclick = () => { modoFut = 'hoy'; iniFut(); };
+    $('#fut-per').onclick = () => { modoFut = 'per'; iniFut(); };
+    $('#fut-reset').onclick = () => iniFut();
+    $('#fut-fisher').onchange = () => { };
+
+    elegirPer(per);
+    pintarPeliculas();
+    iniFut();
   }
 
   // ================================================================== C3 · remedición

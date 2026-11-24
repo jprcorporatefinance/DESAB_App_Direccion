@@ -12,7 +12,7 @@
   const chip = e => `<span class="chip ${ESTADO[e] ? ESTADO[e][0] : "neu"}">${ESTADO[e] ? ESTADO[e][1] : e}</span>`;
   const DIMTXT = {
     Liquidez: "¿Puede pagar lo que vence en término sin depender de que el proveedor renueve?",
-    Rentabilidad: "¿La operación rinde por encima del WACC (12,48 %) y crea valor económico (EVA > 0)?",
+    Rentabilidad: "¿La operación rinde por encima del WACC y crea valor económico (EVA > 0)?",
     Solvencia: "¿Quién financia el activo y qué respaldo patrimonial tiene ante una mala campaña?",
     Riesgo: "¿La cartera se cobra en término, está diversificada y bien previsionada?"
   };
@@ -262,6 +262,8 @@
     sub: "Balance continuo entre Liquidez, Rentabilidad y Solvencia administrando el riesgo con reglas de gobernabilidad (DoA)",
     render: async root => {
       if (!A) A = await api("/api/equilibrio/tablero");
+      // el WACC del texto sale del cálculo (el del Pentágono, costo efectivo medido), no escrito a mano (auditoría 24/11/2026)
+      if (A.base_simulador && A.base_simulador.wacc != null) DIMTXT.Rentabilidad = `¿La operación rinde por encima del WACC (${f.P(A.base_simulador.wacc, 2)}, EJ${String((A.base_simulador.ej_eva || 0) % 100).padStart(2, "0")}) y crea valor económico (EVA > 0)?`;
       const I = A.indicadores, R = A.resumen;
       const tot = e => Object.values(R).reduce((s, d) => s + d[e], 0);
       const dimFiltro = ctx.eqDim || "Todas";
@@ -481,7 +483,7 @@
     root.append(card("Por qué es un equilibrio y no un máximo", "",
       `<div class="t2" style="font-size:13px;line-height:1.55">
        <p><b>El objetivo es el valor; la liquidez y la solvencia son restricciones.</b> El plan maximiza el EVA de nov-26 a jun-28, menos el costo de la caja ociosa, sujeto a pisos de liquidez y de solvencia que suben etapa a etapa. Es la regla de Donaldson que recoge Van Horne: tomar riesgo de liquidez hasta que la probabilidad de quedarse sin caja iguala la tolerancia de la dirección.</p>
-       <p><b>Maximizar uno solo destruye los otros.</b> Si se maximiza la liquidez, la caja ociosa rinde 3 % contra un costo de capital de 17 %. Si se maximiza la rentabilidad con crédito de proveedores, el 81 % del capital queda en manos de un acreedor que lo retira primero. Si se maximiza la solvencia, no se reparte ni se crece aunque el capital ya rinda más que su costo.</p>
+       <p><b>Maximizar uno solo destruye los otros.</b> Si se maximiza la liquidez, la caja ociosa rinde 3 % contra un WACC de ${A && A.base_simulador && A.base_simulador.wacc != null ? f.P(A.base_simulador.wacc, 2) : "todas las fuentes (ver Pentágono)"}. Si se maximiza la rentabilidad con crédito de proveedores, la mayor parte del capital queda en manos de un acreedor que lo retira primero. Si se maximiza la solvencia, no se reparte ni se crece aunque el capital ya rinda más que su costo.</p>
        <p><b>Lo que mejora los tres a la vez se hace primero</b> (etapa 1): cobrar antes, tener menos stock, cobrar el plazo y negociar la tasa. <b>Lo que obliga a elegir se dosifica</b> (etapas 2 y 3): la caja liberada paga proveedores a precio de contado, que suma solvencia y resta liquidez, o vuelve a los socios, que suma valor y resta patrimonio.</p></div>`));
     const fs = [["liquidez", "Sin las restricciones de liquidez"], ["solvencia", "Sin las restricciones de solvencia"], ["ambas", "Sin ninguna restricción (sólo rentabilidad)"]].filter(([k]) => s[k])
       .map(([k, n]) => ({ n, eva: s[k].eva, costo: s[k].costo, acida: s[k].T_fin.acida, prov: s[k].T_fin.prov_activo, caja: s[k].T_fin.caja_dias }));

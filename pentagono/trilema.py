@@ -336,6 +336,8 @@ def _calcular_tres_flujos_anuales(anuales: list[dict], vb: dict) -> list[dict]:
             "ebit": round(ebit_est, 3),
             "ebitda": round(ebitda_est, 3),
             "z2": round(z2, 2),
+            "z2_aprox": round(z2, 2),
+            "i_prov": round(i_prov, 5),
             "embi": round(embi, 4),
             "rf": round(rf, 4),
             # Merton 2 lentes
@@ -427,7 +429,7 @@ def _merton_prospectivo_5a(ultimo: dict, n_sim: int = 4000) -> dict:
             D_tot_t = d_banco_t + prov_t
             dD_t = D_tot_t - D_tot_prev
 
-            int_bruto_t = d_banco_t * (0.07 + np.maximum(0.0, dembi_sim[:, t] * 0.5)) + d_prov_con_t * 0.1113
+            int_bruto_t = d_banco_t * (0.07 + np.maximum(0.0, dembi_sim[:, t] * 0.5)) + d_prov_con_t * ultimo.get("i_prov", 0.1113)
             fcfd_t = int_bruto_t * (1.0 - T_IMP) - dD_t
             fcfe_t = fcff_t - fcfd_t
 
@@ -506,7 +508,9 @@ def simular_trilema(params: dict | None = None, base_ej: dict | None = None) -> 
     p = params or {}
     if base_ej is None:
         anuales, _, vb = _cargar_fuentes()
-        base_ej = _calcular_tres_flujos_anuales(anuales, vb)[-1]
+        fl = _calcular_tres_flujos_anuales(anuales, vb)
+        _z2_oficial(fl)
+        base_ej = fl[-1]
 
     d_margen = float(p.get("d_margen_pp", 0.0)) / 100.0
     d_dso = float(p.get("d_dso", 0.0))
@@ -569,7 +573,7 @@ def simular_trilema(params: dict | None = None, base_ej: dict | None = None) -> 
 
     # 2) Efecto en Liquidez (Los Tres Flujos: FCFF = FCFE + FCFD)
     fcff1 = nopat1 - dK
-    intereses1 = d_banco1 * (0.07 + max(0.0, d_embi * 0.5)) + d_prov_con1 * 0.1113
+    intereses1 = d_banco1 * (0.07 + max(0.0, d_embi * 0.5)) + d_prov_con1 * base_ej.get("i_prov", 0.1113)
     escudo1 = intereses1 * T_IMP
     delta_D1 = (d_banco1 + d_prov_con1 + d_prov_sin1) - (d_banco0 + d_prov_con0 + d_prov_sin0)
     fcfd1_d_imp = intereses1 * (1.0 - T_IMP) - delta_D1
@@ -598,6 +602,12 @@ def simular_trilema(params: dict | None = None, base_ej: dict | None = None) -> 
     act1 = K1 + 6.5
     ct1 = K1 - (S * 0.028) - pas1
     z2_1 = 3.25 + 6.56 * (ct1 / act1) + 3.26 * (pn1 * 0.72 / act1) + 6.72 * (ebit1 / act1) + 1.05 * (pn1 / pas1)
+    z2_crudo = z2_1
+    if base_ej.get("z2_fuente") and any(p.get(k) for k in ("d_margen_pp", "d_dso", "d_dio", "d_est_pct", "d_prov_pct", "d_embi_bps")):
+        # parte del Z″ oficial y le suma la variación que da la aproximación (auditoría 24/11/2026)
+        z2_1 = base_ej["z2"] + (z2_crudo - simular_trilema({}, base_ej)["solvencia"]["z2_crudo"])
+    elif base_ej.get("z2_fuente"):
+        z2_1 = base_ej["z2"]
 
     return {
         "inputs": {
@@ -629,6 +639,7 @@ def simular_trilema(params: dict | None = None, base_ej: dict | None = None) -> 
             "merton_agro": m_agro1,
             "merton_banco": m_banco1,
             "z2": round(z2_1, 2),
+            "z2_crudo": round(z2_crudo, 4),
             "cobertura": round(ebit1 / max(0.05, intereses1), 2),
             "d_pd_agro_pp": round((m_agro1["pd"] - base_ej["merton_agro"]["pd"]) * 100, 2),
             "d_equity": round(m_agro1["equity_call"] - base_ej["merton_agro"]["equity_call"], 2),
@@ -780,6 +791,22 @@ def _citas_fundacionales() -> list[dict]:
     return citas
 
 
+def _z2_oficial(flujos: list[dict]) -> None:
+    """Auditoría 24/11/2026: el Z″ que se muestra es el oficial de valuacion/valor_solvencia.py (balance anual: 4,93 en EJ26), el mismo de
+    Valor y solvencia y del plan. El de este módulo (activo ≈ K + 6,5, PN × 0,72) daba 4,52 y queda como z2_aprox, sólo para mover el
+    simulador por diferencia."""
+    try:
+        vs = json.loads((ROIC_JSON.parent.parent / "valuacion" / "datos" / "valor_solvencia.json").read_text(encoding="utf-8"))
+        of = {int(a["ej"]): a for a in vs["altman"]["anual"] if a.get("z") is not None}
+    except Exception:
+        return
+    for f in flujos:
+        a = of.get(int(f["ej"]))
+        if a:
+            f["z2"] = round(float(a["z"]), 2)
+            f["z2_fuente"] = "valuacion/valor_solvencia.py (balance anual)"
+
+
 def calcular() -> dict:
     """Calcula y cachea todo el ecosistema del Trilema de Valor para DESAB."""
     global _CACHE_TRILEMA, _CACHE_MTIME
@@ -792,6 +819,7 @@ def calcular() -> dict:
 
     anuales, serie, vb = _cargar_fuentes()
     flujos = _calcular_tres_flujos_anuales(anuales, vb)
+    _z2_oficial(flujos)
     ultimo_ej = flujos[-1]
     u_mes = serie["meses"][-1]
 
@@ -824,7 +852,7 @@ def calcular() -> dict:
             "vertice": "Solvencia",
             "sem": "av" if ultimo_ej["merton_agro"]["pd"] < 0.08 else "no",
             "titulo": "Dependencia crítica de crédito comercial caro",
-            "detalle": f"Proveedores financian el {(ultimo_ej['d_prov_con']+ultimo_ej['d_prov_sin'])/ultimo_ej['K']*100:.0f}% de K ({ultimo_ej['d_prov_con']:.1f} M al 11,13% USD). PD Merton salta de {ultimo_ej['merton_banco']['pd']*100:.2f}% (lente bancaria) a {ultimo_ej['merton_agro']['pd']*100:.2f}% (lente agro-integral).",
+            "detalle": f"Proveedores financian el {(ultimo_ej['d_prov_con']+ultimo_ej['d_prov_sin'])/ultimo_ej['K']*100:.0f}% de K ({ultimo_ej['d_prov_con']:.1f} M al {ultimo_ej['i_prov']*100:.2f}% USD, costo efectivo medido). PD Merton salta de {ultimo_ej['merton_banco']['pd']*100:.2f}% (lente bancaria) a {ultimo_ej['merton_agro']['pd']*100:.2f}% (lente agro-integral).",
         })
     if ultimo_ej["brecha_g"] > 0.02:
         alertas_trilema.append({

@@ -185,7 +185,9 @@
   UI.vista({ id: "valor-proveedores", grupo: "Compras, stock y proveedores", modulo: "valor", titulo: "Proveedores: concentración y margen", sub: "Compras, concentración, devoluciones y margen de reventa de los productos de cada proveedor", icono: "tabla", filtros: [],
     render: async root => {
       const d = await datos(), p = d.prov || {}, S = p.serie || [];
-      root.append(nota("Los proveedores financian el 81 % del capital y dan un subsidio implícito de 2,3 M por año; la dependencia de un grupo es el riesgo número uno. Las notas de crédito con artículo son devoluciones (no bonificaciones: ver Bonificaciones de proveedores)."));
+      const CIF = await api("/api/pentagono/cifras").catch(() => ({})), EJC = CIF.ej_cerrado || {};   // cifra calculada, no escrita a mano (auditoría 24/11/2026)
+      const pctProv = EJC.K ? ((EJC.prov_con_costo || 0) + (EJC.prov_sin_costo || 0)) / EJC.K : null;
+      root.append(nota((pctProv != null ? `Los proveedores financian el equivalente al ${f.P(pctProv, 0)} del capital invertido (EJ${String(EJC.ej % 100).padStart(2, "0")}), ${f.P(EJC.prov_con_costo / ((EJC.prov_con_costo || 0) + (EJC.prov_sin_costo || 0)), 0)} de ese saldo con costo a ${f.P(EJC.i_prov_con_costo, 2)}` : "Los proveedores financian la mayor parte del capital") + "; la dependencia de un grupo es el riesgo número uno. Las notas de crédito con artículo son devoluciones (no bonificaciones: ver Bonificaciones de proveedores)."));
       root.append(card("Compras y concentración", "Barras: compras de mercadería (M USD); línea: participación de los 5 principales.", graf({ tooltip: { trigger: "axis" }, grid: { left: 50, right: 50, top: 20, bottom: 28 },
         xAxis: { type: "category", data: S.map(x => EJN(x.ej)) }, yAxis: [{ type: "value" }, { type: "value", max: 1, axisLabel: { formatter: v => Math.round(v * 100) + " %" } }],
         series: [{ type: "bar", name: "Compras", data: S.map(x => +(x.compras / 1e6).toFixed(1)), itemStyle: { color: C("--s1") } }, { type: "line", name: "Top 5", yAxisIndex: 1, data: S.map(x => +x.top5.toFixed(3)), itemStyle: { color: C("--s8") } }] })));

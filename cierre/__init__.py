@@ -276,6 +276,11 @@ def excel(ej: int, base: str) -> bytes:
     return b.getvalue()
 
 
+def _rutas_normativa():
+    from cierre import normativa
+    return normativa.rutas()
+
+
 def rutas():
     from starlette.concurrency import run_in_threadpool
     from starlette.responses import Response
@@ -413,7 +418,7 @@ def rutas():
             Route("/api/cierre/ajustes/resolver", h_resolver, methods=["POST"]),
             Route("/api/cierre/extraer", h_extraer, methods=["POST"]),
             Route("/api/cierre/mapeo", h_mapeo, methods=["GET", "POST"]),
-            Route("/api/cierre/papeles", h_papeles, methods=["GET", "POST"])] + _rutas_mensual()
+            Route("/api/cierre/papeles", h_papeles, methods=["GET", "POST"])] + _rutas_mensual() + _rutas_normativa()
 
 
 def _rutas_mensual():

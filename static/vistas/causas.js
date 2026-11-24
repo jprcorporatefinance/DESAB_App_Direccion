@@ -21,7 +21,7 @@
       return `<a class="ca-causa ca-c${i + 1}" href="#" data-id="${c.id}"><span class="ca-n">${i + 1}</span><b>${esc(c.titulo)}</b><span class="ca-v">${v}</span><span class="t2">${esc(s)}</span></a>`; };
     const e = el(`<div class="ca-arbol">
       <div class="ca-raiz"><span class="t2">Problema · ${EJN(P.ej)}</span><b>Destruye ${m1(-P.eva)} de valor por año</b>
-        <span class="t2">ROIC ${pct(P.roic)} contra un costo de capital neto de ${pct(P.costo_neto)}: ${f.N(-P.brecha_pp * 100, 1)} puntos de menos sobre ${m1(P.K)} de capital</span></div>
+        <span class="t2">ROIC ${pct(P.roic)} contra un WACC de todas las fuentes de ${pct(P.costo_neto)} (EJ${String(P.ej % 100).padStart(2, "0")}, el del Pentágono): ${f.N(-P.brecha_pp * 100, 1)} puntos de menos sobre ${m1(P.K)} de capital</span></div>
       <div class="ca-ramas">${C.map(caja).join("")}</div></div>`);
     e.querySelectorAll(".ca-causa").forEach(a => a.onclick = ev => { ev.preventDefault(); const d = document.getElementById("causa-" + a.dataset.id); if (d) d.scrollIntoView({ behavior: "smooth", block: "start" }); });
     return e;

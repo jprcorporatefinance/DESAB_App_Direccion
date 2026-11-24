@@ -101,10 +101,15 @@ window.T = (function () {
     const D = await cargar();
     const tri = D.triangulo, r = D.resumen_actual, b = D.base_simulador;
     const ma = r.merton_agro;
+    // cifras de los textos: del cálculo, no escritas a mano (auditoría 24/11/2026)
+    const fl0 = (D.flujos_anuales || [])[(D.flujos_anuales || []).length - 1] || {};
+    const iProv = fl0.i_prov != null ? fmtP(fl0.i_prov) : 'su tasa medida';
+    const EL = Object.fromEntries((D.elasticidades || []).map(e => [e.palanca.split(' (')[0], e]));
+    const hint = (k, campo, div, txt) => EL[k] ? txt(fmtN(Math.abs(EL[k][campo] / div), 2)) : '';
     app.innerHTML = `
       <div class="sobre">Consultoría de Finanzas Corporativas · Interrelaciones Sistémicas</div>
       <h1 class="tit">El Trilema del Valor: Rentabilidad, Liquidez y Solvencia</h1>
-      <p class="bajada">Las decisiones de margen, capital de trabajo y fondeo no operan aisladas: un spread negativo se propaga al FCFF, exige más crédito comercial caro (11,13 % USD), comprime la distancia al default de Merton y reduce el valor del patrimonio. Equilibrar los tres vértices es la condición para crear valor sostenible para los dueños.</p>
+      <p class="bajada">Las decisiones de margen, capital de trabajo y fondeo no operan aisladas: un spread negativo se propaga al FCFF, exige más crédito comercial con costo (${iProv} USD, costo efectivo medido), comprime la distancia al default de Merton y reduce el valor del patrimonio. Equilibrar los tres vértices es la condición para crear valor sostenible para los dueños.</p>
 
       <div class="kpis k4">
         <div class="kpi"><div class="kl"><span class="sem ${tri.equilibrio >= 65 ? 'ok' : tri.equilibrio >= 45 ? 'av' : 'no'}"></span>Índice de Equilibrio</div><div class="kv">${fmtN(tri.equilibrio, 1)} / 100</div><div class="ks">Promedio de los 3 vértices</div></div>
@@ -144,7 +149,7 @@ window.T = (function () {
           <div class="loop-steps">
             <span class="loop-step">ROIC &lt; WACC (EVA &lt; 0)</span><span class="loop-arr">→</span>
             <span class="loop-step">Crecer consume FCFF</span><span class="loop-arr">→</span>
-            <span class="loop-step">Más proveedores al 11,13%</span><span class="loop-arr">→</span>
+            <span class="loop-step">Más proveedores con costo (${iProv})</span><span class="loop-arr">→</span>
             <span class="loop-step">Sube F y baja DD Merton</span><span class="loop-arr">→</span>
             <span class="loop-step">Sube WACC / PD 5a = ${fmtP(D.prospectivo_5a.inercial.pd_5a)}</span>
           </div>
@@ -173,11 +178,11 @@ window.T = (function () {
       </div>
       <div class="sim-box">
         <div class="sim-sliders">
-          <div class="sim-sl"><label>Margen insumos a reposición <span class="sv" id="sv-mg">0,0 pp</span></label><input type="range" id="sl-mg" min="-2" max="3" step="0.1" value="0"><div class="sl-hint">±1 pp ≈ ±USD 0,91 M de NOPAT anual</div></div>
-          <div class="sim-sl"><label>Días de cobro (DSO) <span class="sv" id="sv-dso">0 d</span></label><input type="range" id="sl-dso" min="-35" max="25" step="1" value="0"><div class="sl-hint">Cada día de cobro ≈ USD 0,38 M de caja</div></div>
-          <div class="sim-sl"><label>Días de stock (DIO) <span class="sv" id="sv-dio">0 d</span></label><input type="range" id="sl-dio" min="-20" max="20" step="1" value="0"><div class="sl-hint">Cada día de inventario ≈ USD 0,34 M de caja</div></div>
-          <div class="sim-sl"><label>Gastos de estructura fija <span class="sv" id="sv-est">0 %</span></label><input type="range" id="sl-est" min="-20" max="15" step="1" value="0"><div class="sl-hint">−10 % de estructura ≈ +USD 0,96 M EVA</div></div>
-          <div class="sim-sl"><label>Proveedores con interés (11,13 %) <span class="sv" id="sv-prov">0 %</span></label><input type="range" id="sl-prov" min="-50" max="20" step="5" value="0"><div class="sl-hint">Sustituir fondeo comercial caro</div></div>
+          <div class="sim-sl"><label>Margen insumos a reposición <span class="sv" id="sv-mg">0,0 pp</span></label><input type="range" id="sl-mg" min="-2" max="3" step="0.1" value="0"><div class="sl-hint">${hint('Margen insumos', 'd_eva', 1, v => `±1 pp ≈ ±USD ${v} M de EVA anual`)}</div></div>
+          <div class="sim-sl"><label>Días de cobro (DSO) <span class="sv" id="sv-dso">0 d</span></label><input type="range" id="sl-dso" min="-35" max="25" step="1" value="0"><div class="sl-hint">${hint('Días de cobro', 'd_fcff', 15, v => `Cada día de cobro ≈ USD ${v} M de caja`)}</div></div>
+          <div class="sim-sl"><label>Días de stock (DIO) <span class="sv" id="sv-dio">0 d</span></label><input type="range" id="sl-dio" min="-20" max="20" step="1" value="0"><div class="sl-hint">${hint('Días de stock', 'd_fcff', 10, v => `Cada día de inventario ≈ USD ${v} M de caja`)}</div></div>
+          <div class="sim-sl"><label>Gastos de estructura fija <span class="sv" id="sv-est">0 %</span></label><input type="range" id="sl-est" min="-20" max="15" step="1" value="0"><div class="sl-hint">${hint('Estructura fija', 'd_eva', 1, v => `−10 % de estructura ≈ +USD ${v} M EVA`)}</div></div>
+          <div class="sim-sl"><label>Proveedores con interés (${iProv}) <span class="sv" id="sv-prov">0 %</span></label><input type="range" id="sl-prov" min="-50" max="20" step="5" value="0"><div class="sl-hint">Sustituir fondeo comercial caro</div></div>
           <div class="sim-sl"><label>Shock Riesgo País (EMBI) <span class="sv" id="sv-embi">0 bps</span></label><input type="range" id="sl-embi" min="-300" max="600" step="25" value="0"><div class="sl-hint">Afecta WACC, volatilidad σ_A y Merton</div></div>
         </div>
         <div class="sim-out" id="sim-out"></div>
@@ -462,7 +467,7 @@ window.T = (function () {
       <p class="bajada">En empresas cerradas de mercados emergentes no existe precio de acción diario. Adaptamos el modelo estructural de Merton (KMV + Damodaran + Pereiro + Manual JPR) estimando el valor económico de los activos <b>V<sub>A</sub></b>, la volatilidad de activos <b>σ<sub>A</sub></b> ajustada por riesgo país y comparando <b>dos barreras de default</b>: la lente bancaria tradicional frente a la <b>lente agro-integral</b> que incorpora el crédito comercial de proveedores.</p>
 
       <div class="nota-ed">
-        <b>El hallazgo crítico de solvencia (Lección Vicentin / Molinos Cañuelas):</b> Si sólo se mira la deuda bancaria (USD ${fmtN(u.d_banco, 2)} M), DESAB parece <b>${esc(mb.rating)}</b> (DD ${fmtN(mb.dd)}σ, PD ${fmtP2(mb.pd)}). Pero los proveedores financian <b>USD ${fmtN(u.d_prov_con + u.d_prov_sin, 1)} M</b> (73 % del fondeo, con USD ${fmtN(u.d_prov_con, 1)} M al 11,13 % USD). Al incluir la exigibilidad del crédito comercial en el punto de default KMV (F = USD ${fmtN(ma.F, 1)} M), la Distance-to-Default cae a <b>${fmtN(ma.dd)}σ</b> (PD 1 año <b>${fmtP2(ma.pd)}</b>, Rating <b>${esc(ma.rating)}</b>).
+        <b>El hallazgo crítico de solvencia (Lección Vicentin / Molinos Cañuelas):</b> Si sólo se mira la deuda bancaria (USD ${fmtN(u.d_banco, 2)} M), DESAB parece <b>${esc(mb.rating)}</b> (DD ${fmtN(mb.dd)}σ, PD ${fmtP2(mb.pd)}). Pero los proveedores financian <b>USD ${fmtN(u.d_prov_con + u.d_prov_sin, 1)} M</b> (${fmtN((u.d_prov_con + u.d_prov_sin) / Math.max(1, u.d_prov_con + u.d_prov_sin + u.d_banco + u.pn) * 100, 0)} % del fondeo, con USD ${fmtN(u.d_prov_con, 1)} M al ${fmtP(u.i_prov)} USD, costo efectivo medido). Al incluir la exigibilidad del crédito comercial en el punto de default KMV (F = USD ${fmtN(ma.F, 1)} M), la Distance-to-Default cae a <b>${fmtN(ma.dd)}σ</b> (PD 1 año <b>${fmtP2(ma.pd)}</b>, Rating <b>${esc(ma.rating)}</b>).
       </div>
 
       <div class="kpis k5">

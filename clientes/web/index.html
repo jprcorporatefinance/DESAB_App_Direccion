@@ -135,9 +135,14 @@ svg .eje{stroke:var(--borde);stroke-width:1}
 @keyframes g{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 footer{color:var(--muted);font-size:12.5px;padding-block:0 40px}
+/* Diseño editorial (24/11): misma gramática que el Tablero de la Dirección — papel blanco, tinta negra, azul para datos, una sola marca roja */
+:root,:root[data-theme="dark"]{color-scheme:light;--bosqueD:#0D0D0D;--bosque:#0D0D0D;--bosqueM:#006BA2;--bosqueL:#4F8FBF;--bosqueP:#EEF4F8;
+--papel:#FFFFFF;--arena:#F7F5F0;--linea:#E6E3DD;--tinta:#0D0D0D;--tinta2:#333333;--salvia:#666666;--bronce:#006BA2;--bronceL:#4F8FBF;--rojo:#C8102E;--rojoP:#FBEDEF;
+--fondo:#FFFFFF;--sup:#FFFFFF;--bloque:#F7F5F0;--txt:#0D0D0D;--txt2:#333333;--muted:#666666;--borde:#E6E3DD;--prim:#006BA2;--primM:#1E4E79;--suave:#EEF4F8;--cab:#FFFFFF;--cabTxt:#0D0D0D}
+header.cab{border-top:4px solid #E3120B;border-bottom:1px solid #0D0D0D}header.cab p{color:#333333}
 </style>
 
-<header class="cab"><div class="wrap">
+<script>document.documentElement.setAttribute("data-theme","light")</script><header class="cab"><div class="wrap">
  <div style="min-width:0"><div class="marca">JPR Consulting · DESAB · Comercial y crédito</div>
   <h1>Clientes DESAB</h1>
   <p>Cartera, calificación crediticia y cotizador conectados en vivo a la réplica del sistema. Todo en dólares; el costo de capital se arma con el mercado del día.</p></div>

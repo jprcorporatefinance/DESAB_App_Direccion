@@ -272,36 +272,132 @@
     ['manual-otras', 'Manual de la Dirección', app => window.MD.vista(app, { S, api, cache, D, nivelAsientos, nivelComprobante }, 'manual-otras')],
     ['manual-tablero', 'Manual de la Dirección', app => window.MD.vista(app, { S, api, cache, D, nivelAsientos, nivelComprobante }, 'manual-tablero')]
   ];
+  /* Navegación única (24/11): el relato de una consultoría — qué pasó, por qué, qué prevemos, qué prescribimos —
+     más control y cierre, gobierno y el manual. Las rutas «m/<id>» son pantallas de la plataforma dentro del Tablero
+     (marco con ?embed=1, estilo editorial). Sin duplicados: cada artefacto aparece una sola vez. */
+  const M = id => 'm/' + id;
   const GRUPOS = [
-    { id: '', tit: 'Portada', sub: [] },
-    { id: 'plan', tit: 'Plan de valor', sub: [['plan', 'Portada del plan'], ['plan-unidades', 'Unidades de negocio'], ['plan-presupuesto', 'Presupuesto óptimo EJ27'], ['plan-caja', 'Caja multiescala'], ['plan-valor', 'Valor y solvencia'], ['plan-eva', 'EVA positivo']] },
-    { id: 'trilema', tit: 'Trilema & Simulador', sub: [] },
-    { id: 'pentagono', tit: 'Rentabilidad & EVA', sub: [['spread', 'Spread y EVA (Dirección)'], ['pentagono', 'Pentágono (5 vértices)'], ['roic', 'ROIC repetible'], ['negocios', 'ROIC por negocio'], ['palancas', 'Palancas del ROIC'], ['resultados', 'Resultados'], ['presupuesto', 'Presupuesto']] },
-    { id: 'flujos', tit: 'Liquidez & 3 Flujos', sub: [['flujos', 'FCFF · FCFE · FCFD'], ['caja', 'Caja diaria (flujo directo)']] },
-    { id: 'merton', tit: 'Solvencia & Merton', sub: [] },
-    { id: 'cierre', tit: 'Cierre & RT 54', sub: [['cierre', 'Cierre mensual (38 pasos)'], ['eecc', 'Estados contables RT 54'], ['tradicional', 'Tablero tradicional'], ['bienes', 'Bienes de uso']] },
-    { id: 'organizacion', tit: 'Gobierno', sub: [] },
-    { id: 'manual', tit: 'Manual de la Dirección', sub: [['manual', 'Portada'], ['manual-macro', '1 · Variables macro'], ['manual-balance', '2 · Balance y monedas'], ['manual-remedicion', '3 · Remedición en pesos'], ['manual-cobertura', '4 · Cobertura'], ['manual-granos', '5 · Granos y canje'], ['manual-capital', '6 · Capital, IVA y bienes de uso'], ['manual-roic', '7 · ROIC, WACC, Ke y ROE'], ['manual-dinamica', '8 · RONIC, EVA y momentum'], ['manual-historia', '9 · Historia por ejercicio'], ['manual-riesgo', '10 · Riesgo y óptimo'], ['manual-otras', '11 · Otras variables'], ['manual-tablero', '12 · Tablero de fórmulas']] }
+    { id: '', tit: 'Síntesis', n: '', baj: 'La respuesta primero: la tesis en una página y los cinco vértices del valor.', secs: [
+      { t: 'La tesis', items: [['', 'Portada: la tesis del mes'], ['pentagono', 'Pentágono · 5 vértices'], ['spread', 'Spread y EVA']] }] },
+    { id: 'g-paso', tit: 'Qué pasó', n: '1', baj: 'La historia medida: rentabilidad, valor, flujos y estados.', secs: [
+      { t: 'Rentabilidad y valor', items: [['roic', 'ROIC repetible'], ['resultados', 'Resultados'], ['tradicional', 'Tablero tradicional'], [M('punto-equilibrio'), 'Punto de equilibrio']] },
+      { t: 'Flujos y balance', items: [['flujos', 'FCFF · FCFE · FCFD'], ['bienes', 'Bienes de uso'], [M('estados'), 'Estados de gestión']] },
+      { t: 'Valuación', items: [[M('valuacion-cfroi'), 'Valor por CFROI (Madden)'], [M('valuacion-apv'), 'Valor presente ajustado (APV)']] },
+      { t: 'Historia y costo', items: [['manual-historia', 'Historia por ejercicio'], [M('valor-historia'), 'Margen: precio, costo y volumen'], [M('costo-kardex'), 'Costo de ventas por kardex'], [M('costo-historia'), 'Kardex contra contable'], [M('costo-control'), 'Control cruzado del costo']] }] },
+    { id: 'g-porque', tit: 'Por qué pasó', n: '2', baj: 'Las causas, abiertas hasta la mínima unidad: negocio, plaza, cliente, proveedor y centro de costo.', secs: [
+      { t: 'Causas y negocios', items: [['plan-eva', 'Causas del ROIC y EVA'], ['negocios', 'ROIC por negocio'], ['plan-unidades', 'Unidades de negocio'], [M('costo-entidades'), 'Margen por entidad'], [M('analisis'), 'Análisis por entidad'], [M('informe-personal'), 'Estructura y personal']] },
+      { t: 'Región, plazas y centros', items: [['mapa', 'Mapa por zonas'], ['mapa-plazas', 'Mapa de plazas y clientes'], [M('campanas-plazas'), 'Plazas, clima y suelo'], [M('centros'), 'Centros de costo'], [M('centros-negocios'), 'Negocios especiales'], [M('centros-flota'), 'Flota y bienes'], [M('centros-fletes'), 'Fletes propios'], [M('centros-granos'), 'Costos de granos'], [M('centros-plan'), 'Plan de cuentas por centro'], [M('centros-contable'), 'Centros contables']] },
+      { t: 'Clientes y comercial', items: [[M('clientes'), 'Clientes'], [M('clientes-flujo'), 'Nuevos y perdidos'], [M('campanas-clientes'), 'Por qué se van'], [M('vendedores'), 'Vendedores'], [M('vendedor-ficha'), 'Ficha del vendedor'], [M('zonas-comerciales'), 'Zonas y vendedores'], [M('campanas'), 'Ventas por campaña'], [M('campanas-productos'), 'Precio, cantidad, productos'], [M('valor-precio'), 'Precio y elasticidades'], [M('valor-cobranza'), 'Cobranza contra condición'], [M('campanas-deudores'), 'Central de Deudores']] },
+      { t: 'Proveedores y stock', items: [[M('valor-proveedores'), 'Concentración y margen'], [M('valor-bonificaciones'), 'Bonificaciones'], [M('costo-nc'), 'NC y planes de proveedores'], [M('costo-stock'), 'Stock valuado y rotación']] },
+      { t: 'Granos', items: [['manual-granos', 'Granos y canje (manual)'], [M('granos'), 'Mercado de granos'], [M('granos/posiciones'), 'Posiciones'], [M('granos/coberturas'), 'Coberturas'], [M('granos/canje'), 'Canje y cosecha'], [M('informe-granos'), 'Informe de granos']] },
+      { t: 'Mercado y macro', items: [['manual-macro', 'Variables macro'], [M('mercado-tablero'), 'Tablero de la campaña'], [M('mercado-indicadores'), 'Indicadores'], [M('mercado-granos'), 'Insumo-producto'], [M('mercado-competencia'), 'Competencia'], [M('campanas-contexto'), 'Cosecha y mercados'], ['manual-otras', 'Otras variables']] }] },
+    { id: 'g-prevemos', tit: 'Qué prevemos', n: '3', baj: 'El presupuesto y la caja día por día, con su riesgo.', secs: [
+      { t: 'Presupuesto', items: [['plan-presupuesto', 'Presupuesto EJ27 contra real'], ['presupuesto', 'Presupuesto del Tablero'], [M('ppto-org'), 'Por organigrama'], [M('presupuesto/pyg'), 'Resultados por partida'], [M('presupuesto/estados'), 'Estados presupuestados'], [M('presupuesto/entidades'), 'Por entidad'], [M('presupuesto/supuestos'), 'Supuestos'], [M('presupuesto/riesgo'), 'Riesgo del presupuesto'], [M('presupuesto/versiones'), 'Versiones']] },
+      { t: 'Caja', items: [['caja', 'Caja diaria'], ['plan-caja', 'Caja multiescala'], [M('teso-proyeccion'), 'Proyección de tesorería'], [M('teso-planificador'), 'Planificador de caja']] },
+      { t: 'Riesgo y solvencia', items: [['trilema', 'Trilema y simulador'], ['merton', 'Merton y solvencia'], ['plan-valor', 'Valor y solvencia'], [M('equilibrio'), 'Equilibrio financiero'], ['manual-riesgo', 'Riesgo (Monte Carlo)']] }] },
+    { id: 'g-prescribimos', tit: 'Qué prescribimos', n: '4', baj: 'El plan de valor: palancas con responsable, caja liberada y decisiones para el Directorio.', secs: [
+      { t: 'Plan de valor', items: [['plan', 'Portada del plan'], ['palancas', 'Palancas del ROIC'], [M('presupuesto/reglas'), 'Reglas de decisión'], ['manual-cobertura', 'Cobertura cambiaria']] },
+      { t: 'Ejecución', items: [[M('agentes'), 'Mellizo digital'], [M('consejo'), 'Consejo CFO'], [M('imp-optimizador'), 'Optimizador impositivo'], [M('plan-semana'), 'Plan de la semana'], [M('plan-manuales'), 'Manuales y Gantt'], [M('consultoria'), 'Entregables']] }] },
+    { id: 'g-control', tit: 'Control y cierre', n: '5', baj: 'Plan contra real, cierre contable RT 54, impuestos, tesorería y bancos.', secs: [
+      { t: 'Plan contra real', items: [[M('metas'), 'Metas: plan contra real'], [M('control'), 'Control del presupuesto'], [M('teso-metas'), 'Caja: plan contra real'], [M('teso-real'), 'Proyectado contra real']] },
+      { t: 'Cierre contable', items: [['cierre', 'Estado del cierre'], ['eecc', 'Estados RT 54'], ['proceso', 'Proceso de cierre'], ['proceso-pos', 'Posiciones a pagar'], ['proceso-dif', 'Diferencias y qué hacer'], ['proceso-ctl', 'Controles cruzados'], ['proceso-con', 'Consistencia contable'], ['proceso-asi', 'Asientos propuestos'], ['proceso-dev', 'Devengamientos'], ['proceso-bas', 'Bases y drill-down'], ['proceso-eecc', 'Serie RT 54 mensual y trimestral'], [M('cierre-puente'), 'Puente gestión–contabilidad'], [M('cierre-cotejo'), 'Cotejo con libros'], [M('costo-cierre'), 'Cierre del costo']] },
+      { t: 'Impuestos', items: [['proceso-iibb', 'Ingresos Brutos y tasas'], ['proceso-age', 'Agentes de retención'], ['proceso-iva', 'IVA'], ['proceso-gan', 'Ganancias'], ['proceso-sel', 'Sellos'], ['proceso-prov', 'Impuestos provinciales'], ['proceso-ded', 'Deducciones ARCA'], ['proceso-arc', 'Presentaciones'], [M('imp-agenda'), 'Vencimientos']] },
+      { t: 'Reporting', items: [[M('reporting'), 'Cierre del mes'], [M('reporting/contabilidad'), 'Contabilidad'], [M('reporting/caja'), 'Caja y bancos'], [M('reporting/sucursales'), 'Sucursales y negocios'], [M('reporting/gestion'), 'Indicadores de gestión'], [M('reporting/operaciones'), 'Operaciones']] },
+      { t: 'Tesorería y bancos', items: [[M('teso-posicion'), 'Posición del día'], [M('teso-cfo'), 'Posición de caja (CFO)'], [M('teso-directo'), 'Cash flow directo'], [M('teso-sucursales'), 'Caja por sucursal'], [M('teso-planificacion'), 'Planificación de pagos'], [M('teso-conciliacion'), 'Conciliación de la proyección'], [M('bancos-posicion'), 'Posición bancaria'], [M('bancos-movimientos'), 'Movimientos'], [M('bancos-conciliacion'), 'Conciliación bancaria'], [M('bancos-config'), 'Conexión bancaria']] }] },
+    { id: 'g-gobierno', tit: 'Gobierno', n: '6', baj: 'Organización, responsables, accesos y reconversión.', secs: [
+      { t: 'Gobierno', items: [['organizacion', 'Gobierno y organización'], [M('org-mapa'), 'Organigrama'], [M('org-esquema'), 'Organigrama en esquema'], [M('org-manual'), 'Manual de organización'], [M('org-autorizaciones'), 'Autorizaciones'], [M('org-presupuesto'), 'Presupuesto por responsable'], [M('org-remuneraciones'), 'Costo laboral'], [M('org-fal'), 'FAL y estructura'], [M('org-mipuesto'), 'Mi puesto']] },
+      { t: 'Reconversión y herramientas', items: [[M('excelencia'), 'Excelencia y reconversión'], [M('plan-relevamiento'), 'Relevamiento de procesos'], [M('cotizador'), 'Cotizador'], [M('usuarios'), 'Usuarios y accesos']] }] },
+    { id: 'g-manual', tit: 'Manual', n: '', baj: 'El manual de la Dirección: cómo la macro entra en el balance, el resultado y el valor.', secs: [
+      { t: 'Manual de la Dirección', items: [['manual', 'Portada'], ['manual-macro', '1 · Variables macro'], ['manual-balance', '2 · Balance y monedas'], ['manual-remedicion', '3 · Remedición en pesos'], ['manual-cobertura', '4 · Cobertura'], ['manual-granos', '5 · Granos y canje'], ['manual-capital', '6 · Capital, IVA y bienes de uso'], ['manual-roic', '7 · ROIC, WACC, Ke y RONIC'], ['manual-dinamica', '8 · Dinámica del EVA'], ['manual-historia', '9 · Historia'], ['manual-riesgo', '10 · Riesgo'], ['manual-otras', '11 · Otras variables'], ['manual-tablero', '12 · Tablero de fórmulas']] }] }
   ];
-  $('#nav').innerHTML = GRUPOS.map(g => `<a href="#/${g.id}" data-g="${g.id}">${g.tit}</a>`).join('');
-  function pintarSubnav(r) {
-    const g = GRUPOS.find(x => x.id === r || x.sub.some(s => s[0] === r)) || GRUPOS[0];
-    $$('#nav a').forEach(a => a.classList.toggle('act', a.dataset.g === g.id));
-    const sn = $('#subnav');
-    if (sn) {
-      if (g.sub.length) {
-        sn.innerHTML = g.sub.map(([sr, st]) => `<a href="#/${sr}" class="${sr === r ? 'act' : ''}">${st}</a>`).join('');
-        sn.classList.add('on');
-      } else {
-        sn.innerHTML = '';
-        sn.classList.remove('on');
-      }
-    }
+  // mapa de la región (MapLibre; plazas, mercado, clientes, proveedores, zonas)
+  if (window.MAPA && !RUTAS.some(x => x[0] === 'mapa-plazas')) RUTAS.push(['mapa-plazas', 'Mapa de plazas y clientes', app => window.MAPA.vista(app, { S, api, cache, D })]);
+  // proceso de cierre contable e impositivo (app de cierre 8795 por el proxy /cierre-app, un solo ingreso)
+  if (window.CA) window.CA.RUTAS.forEach(([id, t, pest]) => { if (!RUTAS.some(x => x[0] === id)) RUTAS.push([id, t, app => window.CA.vista(app, { S }, pest)]); });
+  /* rutas que traen otros módulos (mapa, proceso de cierre): cada script se registra en window.RUTAS_EXTRA = [[id, título, fn(app, ctx)]] */
+  (window.RUTAS_EXTRA || []).forEach(([id, t, fn]) => { if (!RUTAS.some(x => x[0] === id)) RUTAS.push([id, t, app => fn(app, { S, api, cache, D, F, encab, kpi, graf, esc, nivelAsientos, nivelComprobante })]); });
+  (window.MENU_EXTRA || []).forEach(([gid, sec, items]) => { const g = GRUPOS.find(x => x.id === gid); if (!g) return; let s = g.secs.find(x => x.t === sec); if (!s) { s = { t: sec, items: [] }; g.secs.push(s); } items.forEach(it => { if (!s.items.some(y => y[0] === it[0])) s.items.push(it); }); });
+  // índice ruta → grupo, sección y título (la primera aparición manda: así el menú marca dónde vive cada pantalla)
+  const DONDE = {};
+  GRUPOS.forEach(g => g.secs.forEach(s => s.items.forEach(([r, t]) => { if (!(r in DONDE)) DONDE[r] = { g, s, t }; })));
+  // pantallas cuyo módulo todavía no está cargado (p. ej. el mapa): se esconden del menú en vez de dar error
+  GRUPOS.forEach(g => g.secs.forEach(s => { s.items = s.items.filter(([r]) => r.startsWith('m/') || RUTAS.some(x => x[0] === r)); }));
+  GRUPOS.forEach(g => { g.secs = g.secs.filter(s => s.items.length); });
+  const tituloDe = r => (DONDE[r] && DONDE[r].t) || (RUTAS.find(x => x[0] === r) || [])[1] || r;
+  const primera = g => g.secs[0].items[0][0];
+  $('#nav').innerHTML = GRUPOS.map(g => `<a href="#/${primera(g)}" data-g="${g.id}" aria-haspopup="true">${g.n ? `<span class="nv-n">${g.n}</span>` : ''}${g.tit}</a>`).join('') +
+    `<span class="nv-sp"></span><button type="button" class="nv-buscar" id="nv-buscar" title="Buscar una pantalla (tecla /)">⌕ Buscar</button>`;
+  // menú desplegable por secciones (mega-menú): al pasar el mouse o al tocar un grupo
+  const mega = document.createElement('div'); mega.id = 'mega'; mega.className = 'mega'; mega.setAttribute('role', 'menu');
+  $('#nav').after(mega);
+  let megaG = null, megaT = null;
+  const abrirMega = gid => {
+    const g = GRUPOS.find(x => x.id === gid); if (!g) return; megaG = gid; clearTimeout(megaT);
+    const r = location.hash.replace(/^#\/?/, '').split('?')[0];
+    mega.innerHTML = `<div class="mega-in"><div class="mega-cab"><div class="mega-t">${g.n ? g.n + ' · ' : ''}${g.tit}</div><p>${g.baj}</p></div>
+      <div class="mega-cols">${g.secs.map(s => `<div class="mega-sec"><div class="mega-st">${s.t}</div>${s.items.map(([sr, st]) => `<a href="#/${sr}" class="${sr === r ? 'act' : ''}">${st}</a>`).join('')}</div>`).join('')}</div></div>`;
+    mega.classList.add('on'); $$('#nav a').forEach(a => a.classList.toggle('abierto', a.dataset.g === gid));
+  };
+  const cerrarMega = ya => { clearTimeout(megaT); megaT = setTimeout(() => { mega.classList.remove('on'); megaG = null; $$('#nav a').forEach(a => a.classList.remove('abierto')); }, ya ? 0 : 180); };
+  $$('#nav a[data-g]').forEach(a => {
+    a.addEventListener('mouseenter', () => { if (matchMedia('(hover:hover)').matches) { clearTimeout(megaT); megaT = setTimeout(() => abrirMega(a.dataset.g), megaG ? 0 : 160); } });
+    a.addEventListener('mouseleave', () => cerrarMega());
+    a.addEventListener('click', e => { if (!matchMedia('(hover:hover)').matches && megaG !== a.dataset.g) { e.preventDefault(); abrirMega(a.dataset.g); } else cerrarMega(true); });
+  });
+  window.addEventListener('hashchange', () => cerrarMega(true));
+  mega.addEventListener('mouseenter', () => clearTimeout(megaT));
+  mega.addEventListener('mouseleave', () => cerrarMega());
+  mega.addEventListener('click', e => { if (e.target.closest('a')) cerrarMega(true); });
+  // buscador de pantallas (tecla /): todas las rutas del menú
+  const buscador = document.createElement('div'); buscador.className = 'nv-bus';
+  buscador.innerHTML = `<div class="nv-bus-in"><input type="search" id="nv-q" placeholder="Ir a… (caja, clientes, RT 54, Corteva, mapa)" autocomplete="off" aria-label="Buscar una pantalla"><div id="nv-res"></div></div>`;
+  document.body.append(buscador);
+  const TODAS = []; GRUPOS.forEach(g => g.secs.forEach(s => s.items.forEach(([r, t]) => TODAS.push({ r, t, d: `${g.n ? g.n + ' · ' : ''}${g.tit} › ${s.t}` }))));
+  const sinTilde = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  const cerrarBuscador = () => buscador.classList.remove('on');
+  function pintarRes(q) {
+    const w = sinTilde(q).split(/\s+/).filter(Boolean);
+    const res = TODAS.filter(x => w.every(p => sinTilde(x.t + ' ' + x.d).includes(p))).slice(0, 14);
+    $('#nv-res').innerHTML = res.map((x, i) => `<a href="#/${x.r}" class="${i ? '' : 'sel'}"><b>${x.t}</b><span>${x.d}</span></a>`).join('') || '<p class="nota">Nada con ese nombre.</p>';
   }
+  function abrirBuscador() { buscador.classList.add('on'); const q = $('#nv-q'); q.value = ''; pintarRes(''); setTimeout(() => q.focus(), 10); }
+  $('#nv-buscar').onclick = abrirBuscador;
+  buscador.addEventListener('click', e => { if (e.target === buscador || e.target.closest('a')) cerrarBuscador(); });
+  buscador.addEventListener('input', e => pintarRes(e.target.value));
+  buscador.addEventListener('keydown', e => { if (e.key === 'Enter') { const a = $('#nv-res a'); if (a) { location.hash = a.getAttribute('href'); cerrarBuscador(); } } });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { cerrarMega(true); cerrarBuscador(); }
+    if (e.key === '/' && !/input|textarea|select/i.test(e.target.tagName || '')) { e.preventDefault(); abrirBuscador(); }
+  });
+  function pintarSubnav(r) {
+    const w = DONDE[r] || DONDE[''];
+    const g = w.g;
+    $$('#nav a[data-g]').forEach(a => a.classList.toggle('act', a.dataset.g === g.id));
+    const sn = $('#subnav'); if (!sn) return;
+    // las otras secciones del grupo como pestañas y, debajo, las pantallas de esta sección
+    const secs = g.secs.length > 1 ? `<span class="sn-secs">${g.secs.map(s => `<a href="#/${s.items[0][0]}" class="sn-sec ${s === w.s ? 'act' : ''}">${s.t}</a>`).join('')}</span>` : '';
+    sn.innerHTML = `${secs}<span class="sn-items">${w.s.items.map(([sr, st]) => `<a href="#/${sr}" class="${sr === r ? 'act' : ''}">${st}</a>`).join('')}</span>`;
+    sn.classList.add('on');
+  }
+  /* Pantalla de la plataforma dentro del Tablero: marco que crece con el contenido y comparte el mes elegido */
+  async function vModulo(app, id) {
+    const w = DONDE[M(id)];
+    app.innerHTML = `${encab(w ? `${w.g.n ? w.g.n + ' · ' : ''}${w.g.tit} · ${w.s.t}` : 'Plataforma', esc(w ? w.t : id), '')}
+      <div class="mod-marco"><iframe id="mod-if" title="${esc(w ? w.t : id)}" src="/?embed=1&mes=${encodeURIComponent(S.mes || '')}#/${id}"></iframe></div>
+      <p class="nota mod-pie">Pantalla operativa de la plataforma, con las mismas fuentes que el Tablero. <a href="/?solo=1#/${id}" target="_blank" rel="noopener">Abrir sola ↗</a></p>`;
+  }
+  window.addEventListener('message', e => {
+    if (e.origin !== location.origin || !e.data || e.data.desab !== 'embed') return;
+    const f = $('#mod-if'); if (!f || e.source !== f.contentWindow) return;
+    if (e.data.altura) f.style.height = Math.max(480, e.data.altura + 8) + 'px';
+    const v = e.data.vista; if (v && ('#/m/' + v) !== location.hash && DONDE[M(v)]) { history.replaceState(null, '', '#/m/' + v); pintarSubnav(M(v)); }
+  });
   async function ruta() {
     const r = (location.hash.replace(/^#\/?/, '').split('?')[0]) || '';
-    const def = RUTAS.find(x => x[0] === r) || RUTAS[0];
-    pintarSubnav(def[0]);
+    const esMod = r.startsWith('m/');
+    const def = esMod ? [r, tituloDe(r), app => vModulo(app, r.slice(2))] : (RUTAS.find(x => x[0] === r) || RUTAS[0]);
+    pintarSubnav(DONDE[def[0]] ? def[0] : '');
+    document.title = `${def[0] ? tituloDe(def[0]) + ' · ' : ''}DESAB · Dirección y Valor`;
     const app = $('#app');
     app.innerHTML = '<div class="cargando">Leyendo…</div>';
     try { await def[2](app); ligar(app); } catch (e) { console.error(e); error(app, e); }
@@ -367,7 +463,7 @@
         ${kpi('② EVA Momentum', F.pp(f.momentum), `EVA 12 m ${F.mu(f.eva)} · hace un año ${F.mu(a && a.eva)}`, al('②'), '#/pentagono', 'Ec. 4.1: (EVA − EVA de hace 12 meses) ÷ ventas de hace 12 meses')}
         ${kpi('③ Ciclo de conversión', F.d(f.ccev), `Cobro ${F.d(f.d_cobro)} · stock ${F.d(f.d_inv)} · proveedores ${F.d(f.d_prov)}`, al('③'), '#/pentagono', 'Ec. 7.2, días de venta. Sector: 69 días.')}
         ${kpi('④ RONIC (3 años)', F.p(f.ronic3), `Repetible ${F.p(f.ronic_rep3)} contra WACC ${F.p(f.wacc)}`, al('④'), '#/pentagono', 'Ec. 5.3: ΔNOPAT ÷ ΔCapital en 36 meses')}
-        ${kpi('⑤ P(EVA < 0)', F.p(f.p_eva_neg), `Monte Carlo a 12 meses ${F.p(MC.p_eva_neg)} · calificación ${MC.calificacion}`, al('⑤'), '#/pentagono', 'Ec. 9.1: Φ(−spread ÷ σ); Monte Carlo de 10.000 iteraciones, semilla 2026')}
+        ${kpi('⑤ P(EVA < 0) · analítica', F.p(f.p_eva_neg), `Analítica Φ(−spread ÷ σ) sobre la historia · simulada (Monte Carlo de los próximos 12 meses) ${F.p(MC.p_eva_neg)} · calificación ${MC.calificacion}`, al('⑤'), '#/pentagono', 'Ec. 9.1: Φ(−spread ÷ σ); Monte Carlo de 10.000 iteraciones, semilla 2026')}
       </div>
       <div class="rejilla r3" style="margin-top:22px">
         ${graf('m-radar', 'El pentágono', 'Puntaje de cada vértice (0 a 1, Ec. 11.3). Índice del pentágono ' + F.x(f.ip) + ' (neutral 0,25)', '', '', ley([['Hoy', G.C.s[0]], ['Hace 12 meses', G.C.ant]]))}

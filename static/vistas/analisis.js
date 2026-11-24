@@ -12,6 +12,10 @@
   UI.vista({ id: "analisis", grupo: "Análisis", titulo: "Análisis por entidad", sub: "Elegí el consolidado o una plaza, negocio o área: presupuesto, real, historia y composición", icono: "lupa", filtros: ["version", "entidad", "escenario"],
     render: async root => {
       const d = await datos(), P = d.ppto, R = d.real, cer = d.cerrados, ms = d.meses.map(f.mes), area = d.tipo === "area";
+      // WACC del texto: el del Pentágono (cifras canónicas), no escrito a mano (auditoría 24/11/2026)
+      if (!cache.cif) cache.cif = await api("/api/pentagono/cifras").catch(() => ({}));
+      const EJC = (cache.cif || {}).ej_cerrado || {};
+      const txtWacc = EJC.wacc != null ? `el WACC de las fuentes con costo (${f.P(EJC.wacc_cc, 2)} anual en EJ${String(EJC.ej % 100).padStart(2, "0")}; ${f.P(EJC.wacc, 2)} con todas las fuentes)` : "el WACC de las fuentes con costo";
       const vP = suma(P.Ventas), vPc = suma(P.Ventas.slice(0, cer.length)), vR = R ? suma(R.Ventas) : null;
       const resP = suma(P.Resultado), resPc = suma(P.Resultado.slice(0, cer.length)), resR = R ? suma(R.Resultado) : null;
       const gastoP = -(suma(P["Sueldos y cargas"]) + suma(P["Gastos fijos"]) + suma(P["Gastos semifijos y no recurrentes"]) + suma(P["Gastos variables"]));
@@ -82,7 +86,7 @@
         root.append(f4);
         G.barras(g7, { alClic: (j, si) => UI.drill.abrir({ grupos: ["Ventas"], fuente: si === 1 ? "real" : "ppto", desde: d.meses[0], hasta: cer.at(-1) || d.meses[0], entidad: (C.entidad === "Consolidado" ? null : C.entidad), titulo: "Venta y costo" }), cats: rb, series: [{ n: "Presupuesto a la fecha", d: rb.map(r => (d.rubros.ppto_cerrado[r] || {}).venta || 0), slot: 0 }, { n: "Real", d: rb.map(r => (d.rubros.real[r] || {}).venta || 0), slot: 1 }],
           nota: j => { const r = rb[j], p = d.rubros.ppto_cerrado[r] || {}, q = d.rubros.real[r] || {}; return `Margen presupuestado ${p.venta ? f.P(p.margen / p.venta) : "–"} · real ${q.venta ? f.P(q.margen / q.venta) : "–"}`; } });
-        if (d.deudores) G.lineas(g8, { x: ms, series: [{ n: "Presupuesto", d: d.deudores.ppto, slot: 0 }, ...(d.deudores.real ? [{ n: "Real", d: d.meses.map((m, i) => i < d.deudores.real.length ? d.deudores.real[i] : null), slot: 1 }] : [])], nota: "Cada 10 días de cobro de más es capital que cuesta el WACC de las fuentes con costo (8,75 % anual en EJ26; 5,8 % con todas las fuentes)." });
+        if (d.deudores) G.lineas(g8, { x: ms, series: [{ n: "Presupuesto", d: d.deudores.ppto, slot: 0 }, ...(d.deudores.real ? [{ n: "Real", d: d.meses.map((m, i) => i < d.deudores.real.length ? d.deudores.real[i] : null), slot: 1 }] : [])], nota: `Cada 10 días de cobro de más es capital que cuesta ${txtWacc}.` });
         else g8.innerHTML = '<div class="vacio">Sin deudores para esta entidad.</div>';
       }
 

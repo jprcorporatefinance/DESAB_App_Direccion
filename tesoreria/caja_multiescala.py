@@ -1,7 +1,7 @@
 """Tesorería · Caja multiescala del EJ27 (fase 4 del plan de creación de valor, 22/11/2026).
 
-La caja de DESAB (bancos, caja, cajas de seguridad y fondos a rendir; sin la cartera de cheques de terceros, que es un medio
-de pago) día por día del 01/07/2026 al 30/06/2027, con los conceptos en las filas y cinco escalas de columnas: día, semana,
+El disponible de DESAB (bancos, caja, cajas de seguridad, fondos a rendir y fondos comunes de inversión —cuentas comitentes
+y de FCI, desde el 23/11/2026—; sin la cartera de cheques de terceros, que es un medio de pago) día por día del 01/07/2026 al 30/06/2027, con los conceptos en las filas y cinco escalas de columnas: día, semana,
 mes, trimestre y año del ejercicio. En cada período: lo real (mayor del ERP), lo proyectado y el desvío.
 
     python -X utf8 -m tesoreria.caja_multiescala            -> datos/tesoreria_multiescala/caja_multiescala.json
@@ -41,7 +41,10 @@ DIR_EST = RAIZ / "datos" / "tesoreria_estimaciones"
 EJ_INI, EJ_FIN = dt.date(2026, 7, 1), dt.date(2027, 6, 30)
 HIST_INI = dt.date(2025, 7, 1)        # un ejercicio atrás: claves de reparto (mismo mes del año anterior)
 CORTEVA = ("1", "37", "7678")         # financiamiento/medir.py
-CUENTAS_CAJA = ("1.1.01.01.001", "1.1.01.01.007", "1.1.01.02.001", "1.1.01.02.002", "1.1.01.03")
+# disponible = caja, bancos, fondos a rendir y FCI. Los FCI se suscriben y rescatan por las cuentas comitentes
+# (Galicia comitente 1.1.01.02.003.001: ≈ 24 M USD de movimiento jul–nov 2026); 1.1.02.01.000.001 es la cuenta de FCI del plan.
+CUENTAS_FCI = ("1.1.01.02.003", "1.1.01.02.004", "1.1.02.01.000.001")
+CUENTAS_CAJA = ("1.1.01.01.001", "1.1.01.01.007", "1.1.01.02.001", "1.1.01.02.002", "1.1.01.03") + CUENTAS_FCI
 
 # ------------------------------------------------------------------ filas
 FILAS = [
@@ -67,7 +70,8 @@ FILAS = [
     ("fin_capital_tasa0", "Bancos", "Préstamos a tasa 0 · capital"),
     ("fin_intereses", "Bancos", "Préstamos bancarios · intereses y gastos de financiación"),
     ("coberturas_a3", "Inversiones", "Coberturas A3 (márgenes y garantías)"),
-    ("inversiones", "Inversiones", "Inversiones (comitentes, FCI, plazos fijos)"),
+    ("rend_fci", "Inversiones", "Rendimiento de FCI y comitentes (resultado por tenencia y gastos)"),
+    ("inversiones", "Inversiones", "Otras inversiones (Wetpampean, LS, plazos fijos, bonos)"),
     ("otros", "Otros", "Otros movimientos"),
     ("internos", "Otros", "Movimientos entre cuentas propias y compra/venta de dólares (neto)"),
     ("dif_cambio", "Otros", "Diferencia de cambio sobre los saldos en pesos (BNA del día)"),
@@ -104,7 +108,14 @@ def _sql_real() -> str:
     if a not in q or b not in q:
         raise RuntimeError("La consulta directo_real cambió: revisar caja_multiescala._sql_real")
     q = q.replace(a, "a.Tipo<>'0' AND a.Concepto NOT LIKE 'APERTURA EJERCICIO%' AND i.Fecha>='{desde}'", 1)
-    return q.replace(b, "", 1)          # la primera aparición es la lista de cuentas propias (cbl): sin la cartera
+    q = q.replace(b, "", 1)             # la primera aparición es la lista de cuentas propias (cbl): sin la cartera
+    # los FCI (cuentas comitentes y de FCI) son disponible: cuentas propias y, como contrapartida, movimiento interno
+    fci = "".join(f" OR p.CodCuenta LIKE '{c}%'" for c in CUENTAS_FCI)
+    c1, c2 = "LIKE '1.1.01.03%')),", "LIKE '1.1.01.03%') THEN 'INT'"
+    if c1 not in q or c2 not in q:
+        raise RuntimeError("La consulta directo_real cambió: revisar caja_multiescala._sql_real (FCI)")
+    q = q.replace(c1, "LIKE '1.1.01.03%'" + fci + ")),", 1)
+    return q.replace(c2, "LIKE '1.1.01.03%'" + fci + ") THEN 'INT'", 1)
 
 
 SQL_TC = "SELECT DATE_FORMAT(Fecha_Cotiza,'%Y-%m-%d') f, Cotizacion tc FROM monedas_cotiza WHERE IdMoneda=2 AND Fecha_Cotiza>='{desde}' AND Fecha_Cotiza<='{hasta}'"
@@ -322,6 +333,8 @@ def real_diario(R: dict, hasta: dt.date) -> dict:
             continue
         usd = x["usd"] if _es_usd(x["cod"], plan) else x["ars"] / tc[f]
         fila = K.fila(x["fam"], x["sub"])
+        if x["cod"].startswith(CUENTAS_FCI) and x["fam"] in ("VTA", "GAS", "OTR"):
+            fila = "rend_fci"                # un FCI contra resultados (tenencia, comisiones): su rendimiento
         if fila == "fin_capital" and (f, x["sub"][1:]) in t0:
             fila = "fin_capital_tasa0"
         if fila == "UN":

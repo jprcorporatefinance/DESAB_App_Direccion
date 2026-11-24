@@ -117,7 +117,7 @@
         G.cascada(g3, [{ n: "Activos existentes", v: M(r.pv_ex), total: true, nota: `El flujo se apaga en ${R.RL} años y el capital de trabajo se libera por partes iguales` },
           { n: "Inversiones futuras", v: M(r.pv_fut), nota: "Reposición y crecimiento al CFROI pronosticado: si rinde menos que la tasa, resta" }, { n: "No operativos", v: M(r.nonop) },
           { n: "Valor de la firma", v: M(r.firma), total: true }, { n: "Deuda", v: M(-r.deuda), nota: "Proveedores con costo + bancos + alquileres" }, { n: "Patrimonio", v: M(r.equity), total: true },
-          { n: "Subsidio del proveedor", v: M(s), nota: "La deuda del proveedor a 6,5 % vale menos que su nominal (del APV)" }, { n: "Patrimonio con subsidio", v: M(r.equity + s), total: true }], { unidad: "M" }); };
+          { n: "Subsidio del proveedor", v: M(s), nota: "La deuda del proveedor, a la tasa medida plan por plan (financiamiento/medir.py), vale menos que su nominal (del APV)" }, { n: "Patrimonio con subsidio", v: M(r.equity + s), total: true }], { unidad: "M" }); };
       const c0 = R.C0, c5 = R.linea.cero, lin = []; for (let t = 1; t <= 40; t++) lin.push(t <= 5 ? c0 + (c5 - c0) * (t - 1) / 4 : lin[t - 2] + R.params.fade * (R.params.cfroi_largo - lin[t - 2]));
       G.lineas(g4, { x: Array.from({ length: 40 }, (_, i) => "C" + (i + 1)), unidad: "%", series: [{ n: "Tasa real", d: Array(40).fill(R.DR), color: col("--rt-baja") }, { n: "Línea para patrimonio cero", d: lin, color: col("--rt-baja"), punteada: true },
         { n: NM.plan, d: R.caminos.plan.c, color: col("--rt-rep") }, { n: NM.fade_holt, d: R.caminos.fade_holt.c, color: col("--rt-norep") }, { n: NM.igual, d: R.caminos.igual.c, color: col("--rt-gris") }] });

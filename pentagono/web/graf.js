@@ -238,14 +238,30 @@
       lineStyle: { width: x.ancho || 2.2, color: x.color || C.s[i % 8], type: x.punteada ? 'dashed' : 'solid', opacity: x.soloArea ? 0 : 1 }, itemStyle: { color: x.color || C.s[i % 8] },
       areaStyle: x.area || x.soloArea ? { color: x.color || C.s[i % 8], opacity: x.soloArea ? .22 : .12, origin: 0 } : undefined, silent: !!x.soloArea, z: x.z || 3, step: x.step || false,
       showSymbol: pocos && !x.soloArea, label: pocos && o.etiquetas !== false && !x.soloArea && !x.sinEtiqueta ? Object.assign({ show: true, position: 'top', distance: 4, formatter: p => p.value == null ? '' : cl(p.value) }, ETQ, { color: x.color || C.s[i % 8] }) : { show: false },
-      endLabel: !pocos && o.etiquetas !== false && !x.soloArea ? { show: true, formatter: p => p.value == null ? '' : (conNombre ? x.n + ' ' : '') + cl(p.value), color: x.color || C.s[i % 8], fontSize: 10.5, fontWeight: 600, distance: 4 } : { show: false },
+      endLabel: !pocos && o.etiquetas !== false && !x.soloArea && !x.sinEtiqueta ? { show: true, formatter: p => p.value == null ? '' : (conNombre ? x.n + ' ' : '') + cl(p.value), color: x.color || C.s[i % 8], fontSize: 10.5, fontWeight: 600, distance: 4 } : { show: false },
       labelLayout: pocos ? { hideOverlap: true } : { moveOverlap: 'shiftY' }
     }));
     if (o.cero) ser.push({ type: 'line', data: [], markLine: { silent: true, symbol: 'none', lineStyle: { color: C.tinta, width: 1 }, label: { show: false }, data: [{ yAxis: 0 }] } });
-    if (o.marcas) ser.push({ type: 'line', data: [], markLine: { silent: true, symbol: 'none', lineStyle: { color: C.gris, type: 'dotted' }, label: { color: C.gris, fontSize: 10, formatter: p => p.name }, data: o.marcas.map(m => ({ xAxis: m.x, name: m.n })) } });
+    // marcas verticales: si dos etiquetas se pisan, la segunda sube un renglón (nunca se superponen letras)
+    let renglones = 0;
+    if (o.marcas && o.marcas.length) {
+      const ancho = Math.max(200, (c.getWidth() || 800) - (conNombre ? Math.min(220, 14 + largo * 6.2) : 62) - 60), n = Math.max(1, s.x.length - 1);
+      const ms = o.marcas.map(m => { const i = s.x.indexOf(m.x); return Object.assign({}, m, { px: (i < 0 ? 0 : i) / n * ancho }); })
+        .filter((m, k, a) => a.findIndex(z => z.x === m.x && z.n === m.n) === k).sort((a, b) => a.px - b.px);
+      const fin = [];                                   // fin[r] = borde derecho de la última etiqueta del renglón r
+      ms.forEach(m => {
+        const w = (m.n || '').length * 5.6 + 8, ini = m.px - w / 2;
+        let r = 0; while (fin[r] != null && fin[r] > ini) r++;
+        fin[r] = m.px + w / 2; m.r = r;
+      });
+      renglones = fin.length;
+      ser.push({ type: 'line', data: [], markLine: { silent: true, symbol: 'none', lineStyle: { color: C.gris, type: 'dotted' },
+        label: { color: C.gris, fontSize: 10, formatter: p => p.name },
+        data: ms.map(m => ({ xAxis: m.x, name: m.n, label: { offset: [0, -13 * m.r] } })) } });
+    }
     if (o.umbral != null) ser.push({ type: 'line', data: [], markLine: { silent: true, symbol: 'none', lineStyle: { color: C.roja, type: 'dashed', width: 1 }, label: { color: C.roja, fontSize: 10, formatter: o.umbralTxt || '' }, data: [{ yAxis: o.umbral }] } });
     c.setOption(base({
-      grid: conNombre ? { left: 8, right: Math.min(220, 14 + largo * 6.2), top: 22, bottom: 26, containLabel: true } : undefined,
+      grid: conNombre || renglones > 1 ? { left: 8, right: conNombre ? Math.min(220, 14 + largo * 6.2) : 62, top: 22 + 13 * Math.max(0, renglones - 1), bottom: 26, containLabel: true } : undefined,
       xAxis: ejeX(s.x.map(o.xFmt || (v => v)), { boundaryGap: false }),
       yAxis: ejeY(u, Object.assign(conNombre ? { position: 'left' } : {}, o.min != null ? { min: o.min, max: o.max } : o.escala ? { scale: true } : {})),
       ...(o.min != null ? {} : {}),

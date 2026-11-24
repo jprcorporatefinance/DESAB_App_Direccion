@@ -24,12 +24,22 @@ window.PV = (function () {
     const r = await fetch('/api/pentagono/plan?parte=' + parte, { credentials: 'same-origin' });
     const j = await r.json();
     if (!r.ok || j.error) throw new Error(j.error || 'No se pudo leer el plan de valor');
+    const w = j.wacc ?? (j.presupuesto || {}).wacc;          // WACC del cálculo, no escrito a mano (auditoría 24/11/2026)
+    const uvj = (j.unidades || {}).ultima_ventana || ((j.unidad_12m || {}).ventanas || []).slice(-1)[0] || {};
+    if (uvj.wacc != null) FU_UN = FU_UN0 + ` WACC del Pentágono (costo efectivo medido): ${pc(uvj.wacc)} en los 12 meses a ${MES(uvj.ym)}` + (w != null ? `; ${pc(w)} en el último ejercicio cerrado (composición por factura).` : '.');
+    else if (w != null) FU_UN = FU_UN0 + ` WACC ${pc(w)} (costo efectivo medido, el del Pentágono).`;
+    const vu = uvj.ym;
+    if (vu) UV = MES(vu);                                     // ventana de los óptimos por unidad (plan_valor/datos/unidades.json)
+    AVISO_UN = (j.unidades || {}).aviso_vencido || j.aviso_vencido || AVISO_UN;
     return (cache[parte] = j);
   }
   const NOM = { fito: 'Fitosanitarios', fert: 'Fertilizantes', sem: 'Semillas', var: 'Varios', comb: 'Combustibles', gra: 'Granos', serv: 'Servicios' };
   const ORDEN = ['fito', 'fert', 'sem', 'var', 'comb', 'gra', 'serv'];
   const GRUPO = { servicio: 'Servicio al cliente', cobro: 'Cobro', stock: 'Stock', compra: 'Compra', financiacion: 'Financiación', precio: 'Precio', escala: 'Escala', riesgo: 'Riesgo' };
-  const FU_UN = 'Fuente: EVA oficial de cada unidad del pentágono (12 meses móviles, Σ = DESAB) y EVA por factura con costeo por actividad (motor de mix, EJ26), réplica de Clarion. WACC 4,97 % (costo efectivo medido el 20/11/2026).';
+  const FU_UN0 = 'Fuente: EVA oficial de cada unidad del pentágono (12 meses móviles, Σ = DESAB) y EVA por factura con costeo por actividad (motor de mix, EJ26), réplica de Clarion.';
+  let UV = 'la última ventana';
+  let AVISO_UN = null;   // óptimos por unidad armados con una ventana anterior al último mes del Pentágono
+  let FU_UN = FU_UN0 + ' WACC: costo efectivo medido (el del Pentágono).';
   const nav = (act) => `<div class="ctrl" style="margin:8px 0 2px">${[['plan', 'Portada del plan'], ['plan-unidades', 'Unidades de negocio'], ['plan-presupuesto', 'Presupuesto óptimo EJ27'], ['plan-caja', 'Caja multiescala'], ['plan-valor', 'Valor y solvencia'], ['plan-eva', 'EVA positivo']]
     .map(([h, t]) => `<a class="nota" href="#/${h}" style="margin-right:14px;${h === act ? 'font-weight:700;color:var(--tinta)' : ''}">${t}</a>`).join('')}</div>`;
 
@@ -55,7 +65,7 @@ window.PV = (function () {
     const palU = ORDEN.map(h => (op[h] || {}).eva_palancas_sin_doble_conteo || 0);
     const cajaLib = -(pr.palancas || []).reduce((a, p) => a + (p.capital_fin || 0), 0);
     const anual = pr.eva_palancas_anual_pleno;
-    app.innerHTML = `${encab('Plan de creación de valor · EJ27', 'Sin subir precios ni tomar deuda, DESAB puede dejar de destruir valor este ejercicio',
+    app.innerHTML = `${AVISO_UN ? `<div class="aviso">${esc(AVISO_UN)}</div>` : ''}${encab('Plan de creación de valor · EJ27', 'Sin subir precios ni tomar deuda, DESAB puede dejar de destruir valor este ejercicio',
       `Las palancas del plan suman ${mus(anual)} de EVA por año a régimen y liberan ${mu(cajaLib)} de capital. Con ellas la caja del EJ27 no se vuelve negativa: el mínimo pasa de ${mu(cj.base.minimo.usd_m)} a ${mu(cj.optimo.minimo.usd_m)}. Cifras en USD.`)}
       ${nav('plan')}
       <div class="kpis k6">${kpi('EVA de las unidades', mus(evaHoy), '12 meses a octubre de 2026', evaHoy >= 0 ? 'ok' : 'no')}
@@ -65,7 +75,7 @@ window.PV = (function () {
         ${kpi('Altman Z″', nf(sv.ej27_optimo && sv.ej27_optimo.z), 'EJ26 ' + nf(sv.ej26 && sv.ej26.z) + ' · base EJ27 ' + nf(sv.ej27_base && sv.ej27_base.z), 'ok')}
         ${kpi('Deuda bancaria nueva', 'USD 0', 'techo de Donaldson negativo', 'ok')}</div>
       <div class="rejilla r2" style="margin-top:14px">
-        ${graf('pv-casc', 'Del EVA de hoy al EVA con el plan', 'M USD por año, después de impuestos: EVA de las unidades (12 meses a oct-26) más cada palanca sin doble conteo', FU_UN, 'alto')}
+        ${graf('pv-casc', 'Del EVA de hoy al EVA con el plan', `M USD por año, después de impuestos: EVA de las unidades (12 meses a ${UV}) más cada palanca sin doble conteo`, FU_UN, 'alto')}
         ${graf('pv-un', 'Cada unidad hoy y con sus palancas', 'EVA en M USD por año; tocá una barra para abrir la unidad', FU_UN, 'alto')}</div>
       ${sec(1, 'Restricciones', 'El plan respeta cuatro límites')}
       <div class="tabla-env"><table class="t"><tbody>${Object.entries(P.restricciones || {}).map(([k, v]) => `<tr><td class="izq"><b>${esc(k[0].toUpperCase() + k.slice(1))}</b></td><td class="izq">${esc(v)}</td></tr>`).join('')}</tbody></table></div>
@@ -78,7 +88,7 @@ window.PV = (function () {
       <div class="recuadro"><p>${esc((P.valor.lectura || [])[0] || '')}</p></div>
       <p class="lead">${esc((P.valor.lectura || [])[1] || '')}</p>`;
     // cascada
-    const pasos = [{ n: 'EVA hoy', v: evaHoy, total: true, color: evaHoy >= 0 ? G.C.sube : G.C.baja, tip: G.tTip('EVA de las unidades · 12 meses a oct-26', ORDEN.map((h, i) => [NOM[h], mus(evaU[i])])) }];
+    const pasos = [{ n: 'EVA hoy', v: evaHoy, total: true, color: evaHoy >= 0 ? G.C.sube : G.C.baja, tip: G.tTip(`EVA de las unidades · 12 meses a ${UV}`, ORDEN.map((h, i) => [NOM[h], mus(evaU[i])])) }];
     const porG = {};
     ORDEN.forEach(h => ((op[h] || {}).palancas || []).forEach(p => { if (p.eva == null) return; const k = h + '|' + p.grupo; porG[k] = Math.max(porG[k] || 0, p.eva); }));
     const agg = {};
@@ -87,18 +97,18 @@ window.PV = (function () {
       tip: G.tTip(GRUPO[g] || g, ORDEN.filter(h => porG[h + '|' + g]).map(h => [NOM[h], mus(porG[h + '|' + g])]), 'Por unidad se toma la mayor palanca del grupo (sin doble conteo)') }));
     const fin = pasos.reduce((a, p) => a + (p.total ? p.v : p.v), 0);
     pasos.push({ n: 'Con el plan', v: fin, total: true, color: fin >= 0 ? G.C.sube : G.C.baja, tip: G.tTip('EVA con el plan', [['EVA hoy', mus(evaHoy)], ['+ palancas', mus(fin - evaHoy)], ['= EVA con el plan', mus(fin)]]) });
-    G.cascada('#pv-casc', pasos, { unidad: 'M', medida: 'EVA por año', periodo: '12 m a oct-26 → régimen', rot: 30 });
+    G.cascada('#pv-casc', pasos, { unidad: 'M', medida: 'EVA por año', periodo: `12 m a ${UV} → régimen`, rot: 30 });
     G.barras('#pv-un', { cats: ORDEN.map(h => NOM[h]), series: [
-      { n: 'EVA hoy (12 m)', d: evaU, tipo: 'real', tips: ORDEN.map((h, i) => G.tTip(NOM[h], [['EVA 12 m a oct-26', mus(evaU[i])], ['ROIC repetible', pc((op[h] || {}).roic_rep_12m)]])) },
+      { n: 'EVA hoy (12 m)', d: evaU, tipo: 'real', tips: ORDEN.map((h, i) => G.tTip(NOM[h], [[`EVA 12 m a ${UV}`, mus(evaU[i])], ['ROIC repetible', pc((op[h] || {}).roic_rep_12m)]])) },
       { n: 'Con palancas', d: evaU.map((v, i) => v + palU[i]), color: '#2B8A3E', tips: ORDEN.map((h, i) => G.tTip(NOM[h], [['EVA hoy', mus(evaU[i])], ['+ palancas sin doble conteo', mus(palU[i])], ['= con palancas', mus(evaU[i] + palU[i])]])) }] },
-      { unidad: 'M', medida: 'EVA por año', periodo: '12 m a oct-26 y con palancas', alClic: i => { sessionStorage.setItem('pv-u', ORDEN[i]); location.hash = '#/plan-unidades'; } });
+      { unidad: 'M', medida: 'EVA por año', periodo: `12 m a ${UV} y con palancas`, alClic: i => { sessionStorage.setItem('pv-u', ORDEN[i]); location.hash = '#/plan-unidades'; } });
   }
 
   // =================================================================== 2 · unidades
   async function vUnidades(app) {
     const U = await api('unidades');
     let h = sessionStorage.getItem('pv-u') || 'fito';
-    app.innerHTML = `${encab('Plan de valor · Unidades de negocio', 'Cada unidad, con sus productos, clientes y proveedores',
+    app.innerHTML = `${AVISO_UN ? `<div class="aviso">${esc(AVISO_UN)}</div>` : ''}${encab('Plan de valor · Unidades de negocio', 'Cada unidad, con sus productos, clientes y proveedores',
       'La historia de la operación desde EJ11, la composición de EJ26 con el costo de cada actividad y las palancas de cada unidad, con su EVA y su caja. Cifras en USD.')}
       ${nav('plan-unidades')}
       <div class="ctrl">Unidad ${seg('pu-u', ORDEN.map(x => [x, NOM[x]]), h)}</div><div id="pu-c"></div>`;
@@ -113,8 +123,8 @@ window.PV = (function () {
         var: 'Varios es chico: su palanca es el stock', comb: 'Combustibles es la unidad que mejor rinde y la más expuesta a un solo proveedor',
         gra: 'Granos gana con escala y servicio, no con el precio', serv: 'Servicios es recupero de logística: no es una unidad para crecer sola' }[h];
       $('#pu-c').innerHTML = `<h2 class="tit2">${tit}</h2>
-        <div class="kpis k6">${kpi('EVA de la unidad', mus(o.eva_unidad_12m), '12 meses a oct-26 (oficial)', (o.eva_unidad_12m || 0) >= 0 ? 'ok' : 'no')}
-          ${kpi('ROIC repetible', pc(o.roic_rep_12m), 'contra WACC ' + pc(U.wacc))}
+        <div class="kpis k6">${kpi('EVA de la unidad', mus(o.eva_unidad_12m), `12 meses a ${UV} (oficial)`, (o.eva_unidad_12m || 0) >= 0 ? 'ok' : 'no')}
+          ${kpi('ROIC repetible', pc(o.roic_rep_12m), 'contra WACC ' + pc((((U.unidad_12m || {}).ventanas || []).slice(-1)[0] || {}).wacc ?? U.wacc) + ' (mismos 12 meses)')}
           ${kpi('Palancas', mus(o.eva_palancas_sin_doble_conteo), 'EVA por año, sin doble conteo', 'ok')}
           ${kpi('Caja que liberan', mu(o.caja_palancas), 'capital de trabajo')}
           ${c ? kpi('Clientes que destruyen', cd.n + ' de ' + c.clientes.n, 'EVA ' + mus(cd.eva) + ' en EJ26', 'no') : kpi('Lectura', '—', '')}
@@ -324,7 +334,10 @@ window.PV = (function () {
       <div class="kpis k6">${kpi('Mínimo sin el plan', mu(cj.base.minimo.usd_m), cj.base.minimo.fecha, 'no')}${kpi('Mínimo con el plan', mu(cj.optimo.minimo.usd_m), cj.optimo.minimo.fecha, 'av')}
         ${kpi('Si el plan rinde la mitad', mu(cj.optimo_mitad.minimo.usd_m), cj.optimo_mitad.minimo.fecha, 'av')}${kpi('Días debajo del mínimo', String(cj.optimo.dias_bajo_minimo), 'base ' + cj.base.dias_bajo_minimo + ' días')}
         ${kpi('Caja mínima exigida', mu(cj.caja_minima), 'política de Tesorería')}${kpi('Renovaciones del EJ27', mu(cj.renovaciones.reduce((a, r) => a + r.usd_m, 0)), cj.renovaciones.length + ' préstamos, sin deuda nueva')}</div>
-      ${graf('pc-d', 'Saldo de caja y bancos, día por día', 'M USD; real hasta el último día cerrado y proyección; la línea punteada es la caja mínima', 'Fuente: tesorería · caja multiescala (mayor de Clarion al BNA del día) y palancas del plan.', 'xalto')}
+      ${graf('pc-d', 'Saldo de caja y bancos, día por día: lo real contra lo estimado y contra el plan', `M USD. Negra: lo real hasta el ${esc(cj.ultimo_real)}. Gris punteada: lo que se había estimado para cada día con la proyección congelada antes (existe desde el 08/11). Azul oscuro escalonada: el saldo de cada mes en el presupuesto EJ27 congelado el 27/10. Desde el último día real: sin el plan, con el plan y con la mitad del plan. Roja: caja mínima`, 'Fuente: tesorería · caja multiescala (mayor de Clarion al BNA del día, con FCI), proyecciones congeladas, meta del presupuesto EJ27 (27/10) y palancas del plan.', 'xalto')}
+      <div class="tabla-env" id="pc-rc"></div>
+      ${sec('·', 'El plan','En qué consiste el plan: nueve palancas y la renovación de la deuda, sin deuda nueva')}
+      <div id="pc-plan"><div class="cargando">Leyendo el plan…</div></div>
       ${graf('pc-mov', 'Movimiento de cada día y acumulado del ejercicio', 'M USD: barras = flujo neto del día con el plan; línea = acumulado desde el 1/7/2026', 'Fuente: caja multiescala y palancas del plan.', 'alto')}
       ${sec('A', 'Puntos clave', 'Dónde cada palanca libera caja, dónde la consume y qué vence')}
       <div class="tabla-env" id="pc-hit"></div>
@@ -334,6 +347,9 @@ window.PV = (function () {
         <b style="margin-left:12px">Comparar contra</b> <select id="pc-v"><option value="">Proyección congelada antes de cada día</option></select>
         <button type="button" id="pc-gv" class="btn-mes">Guardar una versión</button> <span id="pc-gvm" class="nota"></span>
         <span class="nota" style="margin-left:auto">En la escala diaria, tocá un día futuro de «Real o estimado» para cambiar la estimación. Cada cambio se guarda con su motivo.</span></div>
+      ${graf('pc-gb', 'Qué entra, qué sale y con cuánto se cierra cada período', 'M USD: barras = entradas (arriba) y salidas (abajo) por grupo; línea negra = saldo al cierre; línea roja = caja mínima. Columnas desde el último día real, estimadas', 'Fuente: caja multiescala (mayor de Clarion al BNA del día y proyección validada), caja base sin las palancas del plan.', 'alto')}
+      ${graf('pc-gc', 'Del saldo inicial al saldo final, grupo por grupo', 'M USD en todo el rango de la escala elegida. Tocá un grupo para abrirlo en sus conceptos', '', 'alto')}
+      <p class="nota" id="pc-gcn" style="margin-top:-6px"></p>
       <div class="tabla-env" id="pc-t"><div class="cargando">Leyendo la caja…</div></div>
       ${sec('B', 'Exactitud', 'Cómo se estima lo que todavía no tiene comprobante, y qué tan bien acierta')}
       <p class="lead">La caja tiene dos capas. Lo <b>registrado</b> en Clarion que impacta en el futuro entra tal cual: cheques propios y de terceros por su fecha, facturas abiertas con la curva real de pago de cada cliente y proveedor, la deuda por su cronograma y los granos. Lo <b>estimado</b> es lo que todavía no tiene comprobante. Para eso se probaron ocho métodos en cada cierre de mes desde 2013: cada uno pronosticó los 6 meses siguientes sólo con lo que se sabía a ese cierre, y se usa el que menos erró en cada familia.</p>
@@ -359,8 +375,78 @@ window.PV = (function () {
     const vistos = new Set();
     hitos.forEach(h => { if (h.dia > cj.ultimo_real && !vistos.has(h.mes + h.tipo)) { vistos.add(h.mes + h.tipo); marcas.push({ x: lbl(h.dia), n: h.tipo === 'vence' ? 'vence deuda' : h.tipo === 'libera' ? 'libera' : 'consume' }); } });
     marcas.push({ x: lbl(cj.base.minimo.fecha), n: 'mínimo sin plan' }, { x: lbl(cj.optimo.minimo.fecha), n: 'mínimo con plan' });
-    G.lineas('#pc-d', { x: xs, series: [{ n: 'Sin el plan', d: d.base, color: '#A7A9AC' }, { n: 'Con el plan', d: d.optimo, color: '#2B8A3E' }, { n: 'Mitad del plan', d: d.mitad, color: '#1F5FA8', punteada: true },
-      { n: 'Caja mínima', d: d.dias.map(() => cj.caja_minima), color: '#C8102E', punteada: true }] }, { unidad: 'M', marcas });
+    // real contra estimado y contra el plan: la curva real sólo hasta el último día; las proyecciones arrancan ese día (no pisan lo real)
+    const ur = cj.ultimo_real, iur = d.dias.indexOf(ur);
+    const desdeUR = a => a.map((v, i) => i >= iur ? v : null);
+    const real = d.base.map((v, i) => i <= iur ? v : null);
+    const dibujarSaldo = (est, meta, metaNom) => {
+      const series = [{ n: 'Real', d: real, color: '#1D1D1B', ancho: 2.8, z: 6, sinEtiqueta: true }];
+      if (est && est.some(v => v != null)) series.push({ n: 'Estimado antes de cada día', d: est, color: '#6B6B6B', punteada: true, ancho: 1.6, sinEtiqueta: true });
+      if (meta) series.push({ n: 'Presupuesto EJ27 (27/10)', d: meta, color: '#0B3C6E', punteada: true, ancho: 1.4, step: 'end' });
+      series.push({ n: 'Sin el plan', d: desdeUR(d.base), color: '#A7A9AC' }, { n: 'Con el plan', d: desdeUR(d.optimo), color: '#2B8A3E' }, { n: 'Mitad del plan', d: desdeUR(d.mitad), color: '#1F5FA8', punteada: true },
+        { n: 'Caja mínima', d: d.dias.map(() => cj.caja_minima), color: '#C8102E', punteada: true });
+      const tipS = i => G.tTip(d.dias[i], series.filter(s => s.d[i] != null).map(s => [s.n, mu(s.d[i])]).concat(real[i] != null && est && est[i] != null ? [['Real − estimado', mus(real[i] - est[i])]] : [])
+        .concat(real[i] != null && meta && meta[i] != null ? [['Real − presupuesto', mus(real[i] - meta[i])]] : []));
+      G.lineas('#pc-d', { x: xs, series }, { unidad: 'M', marcas, tip: tipS });
+      // cuadro mes a mes de lo ya pasado
+      const fm = {};
+      d.dias.forEach((x, i) => { if (i <= iur) fm[x.slice(0, 7)] = i; });
+      $('#pc-rc').innerHTML = `<table class="t"><thead><tr><th>Saldo al cierre (M USD)</th>${Object.keys(fm).map(m => `<th>${MES(m)}${fm[m] === iur && d.dias[iur].slice(8) !== String(new Date(+m.slice(0, 4), +m.slice(5, 7), 0).getDate()) ? ' (al ' + d.dias[iur].slice(8, 10) + ')' : ''}</th>`).join('')}</tr></thead><tbody>
+        <tr class="tot"><td class="izq">Real</td>${Object.values(fm).map(i => `<td class="${sg(real[i])}">${nf(real[i])}</td>`).join('')}</tr>
+        <tr><td class="izq">Estimado antes de cada día (proyección congelada)</td>${Object.values(fm).map(i => `<td class="nota">${est && est[i] != null ? nf(est[i]) : '–'}</td>`).join('')}</tr>
+        <tr><td class="izq">Real − estimado</td>${Object.values(fm).map(i => `<td class="${est && est[i] != null ? sg(real[i] - est[i]) : ''}">${est && est[i] != null ? nf(real[i] - est[i]) : ''}</td>`).join('')}</tr>
+        ${meta ? `<tr><td class="izq">Presupuesto EJ27 (meta congelada el 27/10)</td>${Object.values(fm).map(i => `<td class="nota">${nf(meta[i])}</td>`).join('')}</tr>
+        <tr><td class="izq">Real − presupuesto</td>${Object.values(fm).map(i => `<td class="${sg(real[i] - meta[i])}">${nf(real[i] - meta[i])}</td>`).join('')}</tr>` : ''}</tbody></table>
+        <p class="nota">Lo estimado antes de cada día es la proyección de caja congelada más reciente anterior a ese día; la primera se congeló el 07/11, así que de julio a octubre no hay una estimación diaria con la misma definición de caja. ${meta ? `El presupuesto es «${esc(metaNom)}»: su saldo de disponibilidades al cierre de cada mes ya supone financiamiento para no bajar de la caja mínima, por eso no baja de USD 2,95 M.` : 'No se pudo leer la meta del presupuesto.'} El plan de valor empieza a mover la caja después del último día real: para lo pasado, real y «sin el plan» son lo mismo.</p>`;
+    };
+    dibujarSaldo(null, null, '');
+    (async () => {
+      let est = null, meta = null, metaNom = '';
+      try {
+        // proyección congelada antes de cada día (caja multiescala): sólo existe desde la primera foto congelada
+        const r = await fetch('/api/tesoreria/multiescala?escala=dia&hasta=' + ur, { credentials: 'same-origin' }); const j = await r.json();
+        if (r.ok && !j.error) { const m = {}; (j.periodos || []).forEach((p, i) => { const s = (j.saldos || [])[i] || {}; if (s.saldo_final_proyectado != null && p.desde <= ur) m[p.desde] = s.saldo_final_proyectado / 1e6; });
+          est = d.dias.map(x => m[x] != null ? m[x] : null); }
+      } catch (e) { }
+      try {
+        const l = await (await fetch('/api/metas', { credentials: 'same-origin' })).json();
+        const lista = l.metas || l || [];
+        const pr = (Array.isArray(lista) ? lista : []).find(x => x.principal) || (Array.isArray(lista) ? lista[0] : null);
+        if (pr) {
+          const mt0 = await (await fetch('/api/metas/' + pr.id, { credentials: 'same-origin' })).json(), mt = mt0.meta || mt0;
+          const dat = mt.datos || mt, disp = ((dat.balance || {})['Disponibilidades']) || null, ms = dat.meses || [];
+          if (disp) { metaNom = mt.nombre || pr.nombre || 'Meta del presupuesto'; meta = d.dias.map(x => { const k = ms.indexOf(x.slice(0, 7)); return k < 0 ? null : disp[k] / 1e6; }); }
+        }
+      } catch (e) { }
+      dibujarSaldo(est, meta, metaNom);
+    })();
+    // en qué consiste el plan
+    (() => {
+      const T1 = 0.65;
+      const filasP = (P.palancas || []).map(p => {
+        const capFin = (p.capital_mes || []).slice(-1)[0] || 0, res = (p.pl_mes || []).reduce((a, v) => a + v, 0) * T1;
+        const k0 = (p.capital_mes || []).findIndex(v => Math.abs(v) > 1e-6), k1 = (p.pl_mes || []).findIndex(v => Math.abs(v) > 1e-6);
+        const ini = [k0, k1].filter(k => k >= 0).sort((a, b) => a - b)[0];
+        return { p, caja: -capFin + res, capital: -capFin, res, desde: ini != null && P.meses ? P.meses[ini] : null };
+      });
+      const totCaja = filasP.reduce((a, x) => a + x.caja, 0), totEva = filasP.reduce((a, x) => a + (x.p.eva_ej27 || 0), 0);
+      const ren = (cj.renovaciones || []).reduce((a, r) => a + r.usd_m, 0);
+      const COMO = { stock: 'Llevar el stock de cada rubro al cuartil favorable de su propia historia, con metas mensuales por sucursal. Libera el capital inmovilizado en mercadería.',
+        cobro: 'Bajar los días de cobro de 105 a 85 a junio de 2027: seguimiento de la cartera vencida, límites de crédito y cobro de las facturas en su fecha.',
+        atencion: 'Atender a cada segmento con su costo: pedido mínimo para los clientes chicos y canal de retiro, para no pagar la logística de pedidos que no la cubren.',
+        compra: 'Renegociar con los proveedores, o dejar de vender, los productos que hoy quedan debajo del margen mínimo.',
+        granos: 'Captar como cuota una parte de la cosecha de los clientes de insumos (canje y acopio), con el margen por tonelada que paga el negocio.',
+        z41: 'Negociar con Corteva un punto menos de tasa en el plan Z41 de financiación.',
+        backoffice: 'Centralizar la administración de las sucursales en la casa central: de 23 a 16 personas.',
+        plazas: 'Convertir Marcos Juárez, General Villegas y Teodelina a una estructura liviana: tres ejercicios seguidos con EVA negativo.' };
+      $('#pc-plan').innerHTML = `<p class="lead">El plan son nueve medidas del plan de creación de valor, cada una con su mes de arranque y su rampa, y la renovación de los préstamos que vencen en el EJ27 (propuesta 36) sin tomar deuda nueva. Dos liberan caja porque bajan el capital de trabajo (stock y cobro); las otras siete la generan con más resultado. En el EJ27 suman <b>${mus(totCaja)}</b> de caja y <b>${mus(totEva)}</b> de EVA; la renovación sostiene otros <b>${mu(ren)}</b> que, sin el plan, salen de la caja al vencer. «Mitad del plan» supone que todas rinden la mitad o tardan el doble.</p>
+        <table class="t"><thead><tr><th>Medida</th><th>En qué consiste</th><th>Desde</th><th>Capital que libera</th><th>Resultado después de impuestos</th><th>Caja en el EJ27</th><th>EVA en el EJ27</th></tr></thead><tbody>
+        ${filasP.sort((a, b) => b.caja - a.caja).map(x => `<tr><td class="izq"><b>${esc(x.p.t)}</b>${x.p.prop ? ` <span class="nota">(prop. ${x.p.prop})</span>` : ''}</td><td class="izq">${esc(COMO[x.p.id] || '')}</td><td>${x.desde ? MES(x.desde) : '–'}</td>
+          <td>${Math.abs(x.capital) > 1e-6 ? mus(x.capital) : '–'}</td><td>${Math.abs(x.res) > 1e-6 ? mus(x.res) : '–'}</td><td class="${sg(x.caja)}"><b>${mus(x.caja)}</b></td><td class="${sg(x.p.eva_ej27)}">${mus(x.p.eva_ej27)}</td></tr>`).join('')}
+        <tr class="tot"><td class="izq" colspan="5">Las nueve medidas</td><td>${mus(totCaja)}</td><td>${mus(totEva)}</td></tr>
+        <tr><td class="izq"><b>Renovar los vencimientos del EJ27</b> <span class="nota">(prop. 36)</span></td><td class="izq">${(cj.renovaciones || []).map(r => esc(r.acreedor) + ' ' + mu(r.usd_m) + ' (' + esc(r.vto) + ')').join(' · ')}</td><td>al vencer</td><td>–</td><td>–</td><td>${mus(ren)}</td><td>–</td></tr></tbody></table>
+        <p class="nota">M USD. Caja = capital que se libera a junio de 2027 + resultado del EJ27 después de impuestos (tasa 35 %; el impuesto se paga en el ejercicio siguiente). EVA = resultado después de impuestos − WACC × capital. Fuente: plan de creación de valor (plan_valor/presupuesto.py), palancas calibradas en unidades de negocio y causas y soluciones.</p>`;
+    })();
     const mov = d.optimo.map((v, i) => i ? v - d.optimo[i - 1] : 0);
     const acu = d.optimo.map(v => v - d.optimo[0]);
     G.barras('#pc-mov', { cats: xs, series: [{ n: 'Movimiento del día', d: mov, colores: mov.map(v => v >= 0 ? G.C.sube : G.C.baja),
@@ -386,6 +472,44 @@ window.PV = (function () {
             ${h.map(x => `<tr><td class="izq">${esc(x.creado.replace('T', ' '))}</td><td class="izq">${esc(x.usuario)}</td><td class="izq">${esc(NOMF[x.concepto] || x.concepto)}</td><td>${esc(x.dia)}</td><td>USD ${window.G.F.usd(x.anterior_usd)}</td><td><b>${x.borra ? 'volvió a la proyección' : 'USD ' + window.G.F.usd(x.valor_usd)}</b></td><td class="nota">USD ${window.G.F.usd(x.proyeccion_usd)}</td><td class="izq">${esc(x.motivo)}</td></tr>`).join('')}</tbody></table>`;
       } catch (e) { $('#pc-h').innerHTML = '<p class="nota">No se pudo leer el historial.</p>'; }
     }
+    // gráficos de la escala elegida: barras por grupo (entradas arriba, salidas abajo) con el saldo al cierre, y cascada con drill
+    const COLG = ['#1F5FA8', '#6A9BD1', '#2B8A3E', '#0B3C6E', '#9DB9DD', '#5B7FA6', '#8FBF9A', '#3E6E9E', '#B7C7D9', '#7A8FA6'];
+    function graficos(e, j, per, sal, filas) {
+      const M = v => v == null ? null : v / 1e6;
+      const etqG = p => e === 'mes' ? MES(p.clave) : e === 'semana' ? p.clave.slice(8, 10) + '/' + p.clave.slice(5, 7) : e === 'dia' ? p.clave.slice(8, 10) + '/' + p.clave.slice(5, 7) : e === 'anio' ? 'EJ27' : p.clave;
+      const cats = per.map(p => etqG(p) + (p.tipo === 'proyectado' ? '·e' : p.tipo === 'mixto' ? '·r/e' : ''));
+      const grupos = [];
+      filas.forEach(f => { let g = grupos.find(x => x.n === f.grupo); if (!g) grupos.push(g = { n: f.grupo, filas: [] }); g.filas.push(f); });
+      grupos.forEach(g => { g.d = per.map((_, i) => g.filas.reduce((a, f) => a + (f.celdas[i].valor || 0), 0)); g.tot = g.d.reduce((a, v) => a + v, 0); });
+      const gs = grupos.filter(g => g.d.some(v => Math.abs(v) >= 500));
+      const tip = i => G.tTip(per[i].desde + (per[i].hasta !== per[i].desde ? ' a ' + per[i].hasta : '') + ' · ' + (per[i].tipo === 'real' ? 'real' : per[i].tipo === 'mixto' ? 'real y estimado' : 'estimado'),
+        gs.map(g => [g.n, mus(M(g.d[i]))]).concat([['Movimiento neto', mus(M(sal[i].flujo_neto))], ['Saldo al cierre', mu(M(sal[i].saldo_final))], ['Saldo mínimo', mu(M(sal[i].saldo_minimo)) + ' (' + sal[i].fecha_minimo + ')'],
+          ['A financiar para la caja mínima', sal[i].faltante_max > 0 ? mu(M(sal[i].faltante_max)) : '—']]));
+      G.barras('#pc-gb', { cats, series: gs.map((g, k) => ({ n: g.n, d: g.d.map(M), apilado: true, color: COLG[k % COLG.length], tips: per.map((_, i) => tip(i)) })) },
+        { unidad: 'M', etiquetas: false, lineas: [{ n: 'Saldo al cierre', d: sal.map(s => M(s.saldo_final)), color: '#1D1D1B' }, { n: 'Caja mínima', d: sal.map(s => M(s.caja_minima)), color: '#C8102E', punteada: true }],
+          periodo: per.length ? per[0].desde + ' a ' + per[per.length - 1].hasta : '' });
+      const ini = sal.length ? sal[0].saldo_inicial : 0, fin = sal.length ? sal[sal.length - 1].saldo_final : 0;
+      const rango = per.length ? per[0].desde + ' a ' + per[per.length - 1].hasta : '';
+      const abrir = g => {
+        const pasos = [{ n: 'Saldo inicial', v: M(ini), total: true }];
+        if (g) {
+          const ant = gs.slice(0, gs.indexOf(g)).reduce((a, x) => a + x.tot, 0);
+          if (Math.abs(ant) >= 500) pasos.push({ n: 'Grupos anteriores', v: M(ant), color: '#B7C7D9' });
+          const cs = g.filas.map(f => ({ f, t: f.celdas.reduce((a, c) => a + (c.valor || 0), 0) }));
+          cs.filter(x => Math.abs(x.t) >= 500).forEach(x => pasos.push({ n: x.f.nombre.replace(/\s*\(.*\)$/, ''), v: M(x.t), tip: G.tTip(x.f.nombre, [['En el rango', mus(M(x.t))]]) }));
+          const chicos = cs.filter(x => Math.abs(x.t) < 500).reduce((a, x) => a + x.t, 0);
+          if (Math.abs(chicos) >= 1) pasos.push({ n: 'Resto del grupo', v: M(chicos), color: '#B7C7D9' });
+          const pos = gs.slice(gs.indexOf(g) + 1).reduce((a, x) => a + x.tot, 0);
+          if (Math.abs(pos) >= 500) pasos.push({ n: 'Grupos siguientes', v: M(pos), color: '#B7C7D9' });
+        } else gs.forEach(x => pasos.push({ n: x.n, v: M(x.tot), g: x.n, tip: G.tTip(x.n, [['En el rango', mus(M(x.tot))]].concat(x.filas.map(f => [f.nombre.replace(/\s*\(.*\)$/, ''), mus(M(f.celdas.reduce((a, c) => a + (c.valor || 0), 0)))]))) }));
+        const resto = fin - ini - gs.reduce((a, x) => a + x.tot, 0);       // grupos de menos de USD 500 en todos los períodos
+        if (Math.abs(resto) >= 500) pasos.push({ n: 'Otros menores', v: M(resto), color: '#B7C7D9' });
+        pasos.push({ n: 'Saldo final', v: M(fin), total: true });
+        G.cascada('#pc-gc', pasos, { unidad: 'M', periodo: rango, alClic: p => { if (!g && p.g) abrir(gs.find(x => x.n === p.g)); else if (g) abrir(null); } });
+        $('#pc-gcn').innerHTML = g ? `Abierto: <b>${esc(g.n)}</b>. Tocá cualquier escalón para volver a los grupos.` : '';
+      };
+      abrir(null);
+    }
     async function tabla(e) {
       escAct = e;
       const t = $('#pc-t');
@@ -399,6 +523,7 @@ window.PV = (function () {
         const per = j.periodos || [], sal = j.saldos || [];
         const filas = (j.filas || []).filter(f => f.celdas.some(c => c.valor || c.presupuestado));
         filas.forEach(f => NOMF[f.id] = f.nombre);
+        try { graficos(e, j, per, sal, filas); } catch (gErr) { console.error(gErr); }
         const u = x => x == null ? '–' : window.G.F.usd(x);
         const etq = p => e === 'mes' ? MES(p.clave) : e === 'semana' ? p.clave.slice(8, 10) + '/' + p.clave.slice(5, 7) : e === 'dia' ? p.clave.slice(8, 10) : p.clave;
         const sum = (f, k) => f.celdas.reduce((a, c) => a + (c[k] || 0), 0);

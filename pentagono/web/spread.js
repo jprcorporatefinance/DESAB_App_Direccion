@@ -128,6 +128,8 @@ window.SP = (function () {
     if (!f || f.roic == null || !wd) { app.innerHTML = '<div class="aviso">No hay datos del pentágono para ' + G.F.mesL(ym) + '.</div>'; return; }
     const MC = S.serie.montecarlo, a12 = fila((() => { const d = new Date(+ym.slice(0, 4), +ym.slice(5, 7) - 13, 1); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); })());
     const R = await cache('neg:' + ym, () => api('/api/pentagono/negocios?mes=' + ym));
+    const CIF = await cache('cifras', () => api('/api/pentagono/cifras').catch(() => ({})));   // Ku de la valuación (auditoría 24/11/2026)
+    const ku = (CIF.valuacion || {}).ku;
     const V = R.ventana, U = V.m12.unidades, RB = V.m12.rubros, PL = (V.plazas || []).filter(p => p.ventas > 0.2 && p.K > 0.05);
     const comps = componentes(wd), bd = banda(S, ym, wd), per = '12 meses a ' + G.F.mesL(ym);
     const K = f.K_p, nop = f.nopat, nopR = f.nopat_rep, w = f.wacc, ven = f.ventas;
@@ -159,7 +161,7 @@ window.SP = (function () {
       </div>
 
       ${sec('1', 'La foto', `El WACC de ${pc(w)} se come el ROIC de ${pc(f.roic)}; el costo más grande son los proveedores con interés`,
-        `Cada barra roja es lo que aporta una fuente al WACC (peso × tasa). El riesgo país consume ${pp(rp).replace('+', '')} y los proveedores con interés ${pp(comps[4].v).replace('+', '')}, el mayor costo: la financiación comercial pesa ${pc((wd.pesos || {})['Proveedores con interés'])} del capital. Las primas de tamaño e iliquidez no entran en este WACC —es el costo efectivo de las fuentes de DESAB—; sí entran en la tasa de 17,5 % con que se valúa la empresa.`)}
+        `Cada barra roja es lo que aporta una fuente al WACC (peso × tasa). El riesgo país consume ${pp(rp).replace('+', '')} y los proveedores con interés ${pp(comps[4].v).replace('+', '')}, el mayor costo: la financiación comercial pesa ${pc((wd.pesos || {})['Proveedores con interés'])} del capital. Las primas de tamaño e iliquidez no entran en este WACC —es el costo efectivo de las fuentes de DESAB—; sí entran en la tasa${ku != null ? ' de ' + pc(ku) : ''} con que se valúa la empresa (Ku).`)}
       <div class="rejilla r21">${graf('sp-foto', 'Del ROIC al spread, componente por componente', 'pp de ROIC, ' + per, 'Ke = Rf + β·(1 − R²)·ERP + EMBI; bancos y proveedores netos del 35 %. ' + FUENTE, 'alto')}
         ${graf('sp-mom', 'Por qué cambió el EVA', 'Identidad ΔEVA = (RONIC − WACC)·ΔCI − ΔWACC·CI, M USD contra hace 12 meses', FUENTE, 'alto')}</div>
 

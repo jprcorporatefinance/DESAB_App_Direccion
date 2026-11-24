@@ -11,7 +11,7 @@ serie del Pentágono, Rentabilidad, cierre RT 54, mercado y A3) y agrega lo que 
                 ajustes de A3 desde oct-24; renovación mensual contra una sola posición larga; REM contra tasa implícita.
 
 Cada capítulo queda en pentagono/datos/manual/<capitulo>.json. Se regenera con
-    python -m pentagono.manual [--capitulo macro|remedicion|cobertura] [--sin-base]
+    python -m pentagono.manual [--capitulo X] [--sin-base] [--auto]
 (--sin-base: no consulta Clarion y reusa la extracción guardada). Las series de FRED y del BCRA se bajan sin clave.
 """
 from __future__ import annotations
@@ -989,47 +989,201 @@ def riesgo(n: int = 10000, semilla: int = 26) -> dict:
                                "metodo": riesgo.__doc__})
 
 
-# ====================================================================== orquestación y rutas
-def generar(capitulos=None, sin_base=False, log=print) -> dict:
+# ====================================================================== orquestación, actualización automática y rutas
+import threading
+import time
+import traceback
+
+_lock = threading.Lock()
+_estado = {"corriendo": False, "capitulo": None, "ultimo": None, "motivo": None}
+ESTADO = DIR / "estado.json"
+DIARIA_H = 20          # fuentes que cambian todos los días (mercado, A3): se recalcula como mucho cada 20 horas
+CLARION = {"remedicion", "capital"}      # capítulos que consultan Clarion (necesitan la VPN)
+
+
+def _fuentes(cap: str) -> list:
+    """De qué archivos depende cada capítulo (y si la fuente es diaria). Cambia un archivo → el capítulo queda vencido."""
+    import nucleo as N
+    BI = _bi()
+    R = AQUI.parent
+    met = BI / "metricas" / "metricas_mensuales.csv"
+    rd = R / "rentabilidad" / "roic_descompuesto.json"
+    cf = R / "financiamiento" / "datos" / "costo_financiamiento.json"
+    merc = N.TRABAJO / "mercado.sqlite"
+    gra = N.TRABAJO / "granos.sqlite"
+    man = lambda c: DIR / f"{c}.json"
+    raw = sorted((N.TRABAJO / "cierre" / "raw").glob("mov_*.pkl"))
+    d = {"macro": [(met, False), (BI / "macro" / "inflacion_largo.csv", False), (BI / "macro" / "badlar_largo.csv", False), (merc, True)],
+         "remedicion": [(met, False), (BI / "costo" / "resultado_repetible.json", False)],
+         "cobertura": [(man("macro"), False), (gra, True)],
+         "balance": [(rd, False)] + [(x, False) for x in raw[-2:]],
+         "capital": [(rd, False), (cf, False), (BI / "metricas" / "metricas_anuales.csv", False), (AQUI / "datos" / "bienes_uso.json", False),
+                     (DIR / "parametros_bienes_uso.json", False)],
+         "roic": [(rd, False), (cf, False), (R / "valuacion" / "datos" / "valor_solvencia.json", False)],
+         "dinamica": [(rd, False), (AQUI / "datos" / "serie.json", False)],
+         "granos": [(BI / "costo" / "cosecha_canje.json", False), (gra, True), (rd, False)],
+         "otras": [(merc, True)],
+         "riesgo": [(man("macro"), False), (man("balance"), False), (man("cobertura"), False), (rd, False), (AQUI / "datos" / "palancas.json", False)]}
+    return d.get(cap, [])
+
+
+def vencidos() -> list:
+    """Capítulos cuyo JSON es más viejo que alguna de sus fuentes (las diarias, sólo si pasaron 20 horas)."""
+    out = []
+    for c in CAPITULOS:
+        p = DIR / f"{c}.json"
+        if not p.exists():
+            out.append(c)
+            continue
+        t = p.stat().st_mtime
+        edad_h = (time.time() - t) / 3600
+        for f, diaria in _fuentes(c):
+            if f.exists() and f.stat().st_mtime > t + 1 and (not diaria or edad_h > DIARIA_H):
+                out.append(c)
+                break
+    return out
+
+
+def _leer_estado() -> dict:
+    try:
+        return json.loads(ESTADO.read_text(encoding="utf-8"))
+    except Exception:
+        return {}
+
+
+def _grabar_estado(**k):
+    e = _leer_estado()
+    e.update(k)
+    DIR.mkdir(parents=True, exist_ok=True)
+    ESTADO.write_text(json.dumps(e, ensure_ascii=False, default=str), encoding="utf-8")
+
+
+def _ultimo_cerrado():
+    try:
+        from . import estado_cierre
+        e = estado_cierre()
+        ms = [m["mes"] for m in e["meses"] if m.get("estado") == "cerrado"] + ([e["cerrado_hasta"]] if e.get("cerrado_hasta") else [])
+        return max(ms) if ms else None
+    except Exception:
+        return None
+
+
+def generar(capitulos=None, sin_base=False, log=print, motivo: str = "manual") -> dict:
+    """Recalcula los capítulos pedidos en el orden de CAPITULOS (los que leen a otros van después). Uno que falla no frena al resto;
+    si un capítulo de Clarion no llega a la base, se rehace con la última extracción guardada."""
+    if not _lock.acquire(timeout=1):
+        return {"_": {"ok": False, "error": "Ya hay un recálculo del manual en curso."}}
     res = {}
-    for k in (capitulos or CAPITULOS):
-        t = dt.datetime.now()
+    try:
+        _estado.update(corriendo=True, motivo=motivo)
+        pedidos = [c for c in CAPITULOS if c in (capitulos or CAPITULOS)]
+        fns = {"macro": macro, "cobertura": cobertura, "balance": balance, "roic": roic, "dinamica": dinamica, "granos": granos, "otras": otras, "riesgo": riesgo}
+        for k in pedidos:
+            _estado["capitulo"] = k
+            t = dt.datetime.now()
+            try:
+                if k in CLARION:
+                    f = remedicion if k == "remedicion" else capital
+                    try:
+                        f(sin_base=sin_base)
+                    except Exception as e1:  # sin VPN: con lo último extraído
+                        if sin_base:
+                            raise
+                        log(f"  manual · {k}: sin la base ({type(e1).__name__}); se usa la última extracción")
+                        f(sin_base=True)
+                        res.setdefault("_avisos", []).append(f"{k}: sin acceso a Clarion, se usó la última extracción")
+                else:
+                    fns[k]()
+                res[k] = {"ok": True, "segundos": (dt.datetime.now() - t).seconds}
+            except Exception as e:  # noqa: BLE001
+                traceback.print_exc()
+                res[k] = {"ok": False, "error": f"{type(e).__name__}: {e}"}
+            log(f"  manual · {k}: {res[k]}")
+        _grabar_estado(ultima_corrida=dt.datetime.now().isoformat(timespec="seconds"), motivo=motivo, resultado=res)
+        _estado.update(ultimo=dt.datetime.now().isoformat(timespec="seconds"))
+        return res
+    finally:
+        _estado.update(corriendo=False, capitulo=None)
+        _lock.release()
+
+
+def automatico(log=print):
+    """Lo que corre solo: (1) si hay un mes cerrado nuevo (app de cierre o cierre formal), recalcula todo el manual consultando Clarion;
+    (2) si no, recalcula sólo los capítulos vencidos por sus fuentes, con la última extracción de Clarion."""
+    cerrado = _ultimo_cerrado()
+    previo = _leer_estado().get("cierre_procesado")
+    if cerrado and previo is None:          # primera vez: se toma el último cierre como ya procesado (el manual se generó a mano)
+        _grabar_estado(cierre_procesado=cerrado)
+        previo = cerrado
+    if cerrado and cerrado != previo:
+        r = generar(None, motivo=f"cierre de {cerrado}", log=log)
+        if all(v.get("ok") for k, v in r.items() if not k.startswith("_")):
+            _grabar_estado(cierre_procesado=cerrado, web_pendiente=cerrado)
+        else:
+            return r
+    pend = _leer_estado().get("web_pendiente")
+    if pend:                                   # versión web cifrada (Netlify): se publica después de cada cierre; si falla, se reintenta
         try:
-            if k == "macro":
-                macro()
-            elif k == "remedicion":
-                remedicion(sin_base=sin_base)
-            elif k == "cobertura":
-                cobertura()
-            elif k == "balance":
-                balance()
-            elif k == "capital":
-                capital(sin_base=sin_base)
-            elif k == "roic":
-                roic()
-            elif k == "dinamica":
-                dinamica()
-            elif k == "granos":
-                granos()
-            elif k == "otras":
-                otras()
-            elif k == "riesgo":
-                riesgo()
-            res[k] = {"ok": True, "segundos": (dt.datetime.now() - t).seconds}
+            from . import publicar_netlify as W
+            w = W.publicar(log=log, motivo=f"cierre de {pend}")
+            _grabar_estado(web_pendiente=None, web=w, web_error=None)
+            return {"web": w}
         except Exception as e:  # noqa: BLE001
-            res[k] = {"ok": False, "error": f"{type(e).__name__}: {e}"}
-        log(f"  manual · {k}: {res[k]}")
-    return res
+            traceback.print_exc()
+            _grabar_estado(web_error=f"{dt.datetime.now().isoformat(timespec='seconds')} · {type(e).__name__}: {e}")
+            return {"web_error": str(e)}
+    v = vencidos()
+    if v:
+        return generar(v, sin_base=True, motivo="fuentes actualizadas: " + ", ".join(v), log=log)
+    return None
+
+
+def programador():
+    """Hilo del servidor: a los 5 minutos del arranque y después cada 30 minutos mira si hay un cierre nuevo o fuentes nuevas.
+    DESAB_MANUAL_SIN_PROGRAMADOR=1 lo apaga."""
+    time.sleep(300)
+    while True:
+        try:
+            automatico(log=lambda t: None)
+        except Exception:
+            traceback.print_exc()
+        time.sleep(1800)
+
+
+def estado() -> dict:
+    caps = {}
+    for c in CAPITULOS:
+        p = DIR / f"{c}.json"
+        caps[c] = {"generado": dt.datetime.fromtimestamp(p.stat().st_mtime).isoformat(timespec="seconds") if p.exists() else None}
+    v = vencidos()
+    for c in v:
+        caps[c]["vencido"] = True
+    e = _leer_estado()
+    return {"capitulos": caps, "vencidos": v, "corriendo": _estado["corriendo"], "capitulo": _estado["capitulo"], "motivo": _estado["motivo"],
+            "ultima_corrida": e.get("ultima_corrida"), "ultimo_motivo": e.get("motivo"), "cierre_procesado": e.get("cierre_procesado"),
+            "resultado": e.get("resultado"), "web": e.get("web"), "web_pendiente": e.get("web_pendiente"), "web_error": e.get("web_error"),
+            "regla": "Se recalcula solo: todo el manual con cada mes cerrado (app de cierre o cierre formal) y, cada 30 minutos, los capítulos cuyas "
+                     "fuentes cambiaron (las de mercado y A3, como mucho una vez por día). También corre con «Actualizar todo». Después de cada cierre se vuelve a publicar la versión web cifrada."}
+
+
+_iniciado = {"ok": False}
 
 
 def rutas():
+    import os
     from starlette.routing import Route
     from starlette.responses import JSONResponse
-    from starlette.concurrency import run_in_threadpool
     import nucleo as N
+
+    if not _iniciado["ok"]:
+        _iniciado["ok"] = True
+        if os.environ.get("DESAB_MANUAL_SIN_PROGRAMADOR") != "1":
+            threading.Thread(target=programador, daemon=True, name="manual-direccion").start()
 
     async def h_cap(r):
         cap = r.path_params["cap"]
+        if cap == "estado":
+            return N.ok(**estado())
         if cap not in CAPITULOS:
             return JSONResponse({"error": "Capítulo desconocido."}, status_code=404)
         try:
@@ -1044,9 +1198,12 @@ def rutas():
             b = await r.json()
         except Exception:
             b = {}
+        if _estado["corriendo"]:
+            return N.ok(ya=True, **estado())
         caps = [c for c in (b.get("capitulos") or CAPITULOS) if c in CAPITULOS]
-        res = await run_in_threadpool(lambda: generar(caps, sin_base=bool(b.get("sin_base"))))
-        return N.ok(resultado=res)
+        threading.Thread(target=generar, kwargs={"capitulos": caps, "sin_base": bool(b.get("sin_base")), "motivo": "pedido de " + str(N.usuario(r)),
+                                                 "log": lambda t: None}, daemon=True).start()
+        return N.ok(iniciado=True, capitulos=caps)
 
     return [Route("/api/pentagono/manual/recalcular", h_recalcular, methods=["POST"]),
             Route("/api/pentagono/manual/{cap}", h_cap)]
@@ -1055,5 +1212,8 @@ def rutas():
 if __name__ == "__main__":
     sys.stdout.reconfigure(errors="replace")
     a = sys.argv[1:]
-    caps = [a[a.index("--capitulo") + 1]] if "--capitulo" in a else None
-    generar(caps, sin_base="--sin-base" in a)
+    if "--auto" in a:
+        print(automatico())
+    else:
+        caps = [a[a.index("--capitulo") + 1]] if "--capitulo" in a else None
+        generar(caps, sin_base="--sin-base" in a)

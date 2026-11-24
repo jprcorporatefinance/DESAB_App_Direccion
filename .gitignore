@@ -45,3 +45,21 @@ motor_proyeccion/modelos_hf/
 motor_proyeccion/.env
 motor_proyeccion/datos/*.duckdb*
 motor_proyeccion/datos/*.log
+datos/mapa_region.json
+
+# datos de la empresa de los módulos de la app integrada (se regeneran) y documentos del cliente
+datos/valor/
+datos/campanas/
+datos/comercial/
+datos/clientes/
+datos/estados/
+datos/organizacion/
+datos/logs/
+datos/_danada_*/
+datos/impuestos/historico.json
+datos/impuestos/agenda.json
+datos/impuestos/papeles/
+datos/centros_foto.json
+datos/equilibrio_plan.json
+motor_proyeccion/datos/
+static/presentacion/docs/*.pdf

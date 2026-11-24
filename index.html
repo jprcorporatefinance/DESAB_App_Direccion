@@ -10,6 +10,25 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..750&display=swap">
 <link rel="stylesheet" href="/static/app.css?v=5">
+<script>
+/* Dentro del Tablero de la Dirección (?embed=1): sin menú propio, estilo editorial, mes del Tablero,
+   y avisa al Tablero la altura y la pantalla para que el marco crezca y la dirección quede sincronizada. */
+(function () {
+  if (!/[?&]embed=1\b/.test(location.search)) return;
+  var h = document.documentElement; h.classList.add("embed"); h.setAttribute("data-theme", "light");
+  var l = document.createElement("link"); l.rel = "stylesheet"; l.href = "/static/embed_editorial.css?v=1"; document.head.appendChild(l);
+  var f = document.createElement("link"); f.rel = "stylesheet";
+  f.href = "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;0,6..72,700;1,6..72,400&display=swap";
+  document.head.appendChild(f);
+  var m = (location.search.match(/[?&]mes=(\d{4}-\d{2})/) || [])[1];
+  if (m) { try { var c = JSON.parse(localStorage.getItem("desab.ctx") || "{}"); c.mes = m; localStorage.setItem("desab.ctx", JSON.stringify(c)); } catch (e) {} }
+  var avisar = function () {
+    try { parent.postMessage({ desab: "embed", altura: Math.ceil(document.documentElement.scrollHeight), vista: location.hash.slice(2) }, location.origin); } catch (e) {}
+  };
+  window.addEventListener("load", function () { avisar(); if (window.ResizeObserver) new ResizeObserver(avisar).observe(document.body); });
+  window.addEventListener("hashchange", avisar);
+})();
+</script>
 <script src="/static/echarts.min.js"></script>
 <script src="/static/ui.js?v=9"></script>
 <script src="/static/drill.js?v=3"></script>
@@ -52,6 +71,12 @@
   const cargar = src => new Promise(ok => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = ok; document.head.append(s); });
   let mods = {}, v = Date.now();
   try { const p = await UI.api("/api/plataforma"); mods = p.modulos || {}; v = p.version || v; Object.assign(UI.yo, p); } catch (e) {}
+  /* Una sola app: quien puede ver el Tablero de la Dirección entra por él; las pantallas de la plataforma
+     se abren dentro del Tablero (#/m/<pantalla>). ?solo=1 abre la plataforma sola (enlace «Abrir sola»). */
+  if (!/[?&](embed|solo)=1\b/.test(location.search) && mods.pentagono && mods.pentagono.ok && UI.puede("pentagono")) {
+    const h = location.hash.replace(/^#\/?/, "");
+    location.replace("/pentagono/" + (h ? "#/m/" + h : "")); return;
+  }
   await cargar(`/static/vistas/presupuesto.js?v=${v}`);
   await cargar(`/static/vistas/ppto_pyg.js?v=${v}`);
   if (mods.metas && mods.metas.ok) await cargar(`/static/vistas/metas.js?v=${v}`);
