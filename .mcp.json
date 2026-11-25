@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "desab-cfo": {
+      "command": "C:\\Users\\j_p_r\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+      "args": [
+        "-X",
+        "utf8",
+        "C:\\Users\\j_p_r\\jpr\\DESAB_plataforma\\agentes\\mcp_cfo.py"
+      ]
+    }
+  }
+}

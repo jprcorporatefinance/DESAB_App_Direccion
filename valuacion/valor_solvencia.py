@@ -4,7 +4,9 @@ Dos tasas que no se mezclan:
   · Costo efectivo de las fuentes (WACC 4,97 % EJ26, serie de Rentabilidad): lo que DESAB efectivamente paga, con el crédito de
     proveedores a tasa 0. Mide el EVA del ejercicio.
   · Costo de oportunidad de mercado (Ku): lo que un inversor en USD exige por un activo con el riesgo operativo de DESAB.
-    Rf + EMBI + βu·(1 − R²)·ERP + tamaño + iliquidez (Pereiro, CAPM híbrido ajustado; primas en la tasa, sin DLOM).
+    Rf + EMBI + βpaís·βu·(1 − R²)·ERP + tamaño + iliquidez (Pereiro, CAPM híbrido ajustado; primas en la tasa, sin DLOM).
+    βpaís y R² medidos con datos de hoy en valuacion/beta_pais.py (R² = parte de la volatilidad de la bolsa argentina que explica
+    el riesgo país, no el R² del Merval contra el S&P 500).
     Valúa. El beneficio del crédito barato de proveedores entra como componente separado del APV (subsidio de Myers).
 
 Secciones (cada cifra lleva fórmula y fuente en el JSON):
@@ -47,7 +49,8 @@ F = {   # fuentes, citadas por clave en cada cifra
     "ltm": "pentagono/datos/serie.json, mes 2026-10 (12 meses móviles a oct-26, generado 20/11/2026)",
     "riesgo_pais": "desab_bi/datos/macro/riesgo_pais.csv (EMBI Argentina, JP Morgan, promedio mensual)",
     "web": "valuacion/datos/comparables_web.json (datos de mercado bajados el 22/11/2026, URL por fila)",
-    "pereiro": "Pereiro, Valuation of Companies in Emerging Markets (2002), Apéndice A: Argentina (1 − R²) = 0,56",
+    "pereiro": "Pereiro, Valuation of Companies in Emerging Markets (2002), ec. 3.10 (CAPM híbrido ajustado) y cap. 4 (beta total)",
+    "beta_pais": "valuacion/beta_pais.py → valuacion/datos/beta_pais.json: ARGT y S&P 500 mensuales en USD (Yahoo) y EMBI del BI",
     "altman_bre": "Altman, Hotchkiss y Wang (2019), cap. 9: medianas de Z″ por calificación (94 presentaciones 2010–2013)",
     "altman_pd": "Altman, Hotchkiss y Wang (2019), cap. 8: tasas de mortalidad acumuladas 1971–2017, años 1 y 5",
     "altman_costos": "Altman, Hotchkiss y Wang (2019), cap. 4: costos indirectos 10–20 %, directos hasta 43 % en pymes liquidadas",
@@ -123,11 +126,12 @@ def tasa_real_anual(tz_full) -> list:
         return []
     m = tz_full["mercado"]
     bu, r2, pr = m["beta_u"]["valor"], m["r2"]["valor"], m["tamano"]["valor"] + m["iliquidez"]["valor"]
+    bp = m["beta_pais"]["valor"]
     out = []
     for f_ in MA["anual"]:
         if None in (f_["rf"], f_["erp"], f_["embi"], f_["pi_esperada"]):
             continue
-        ku = f_["rf"] + f_["embi"] + bu * (1 - r2) * f_["erp"] + pr
+        ku = f_["rf"] + f_["embi"] + bp * bu * (1 - r2) * f_["erp"] + pr
         col = "/".join(f_["erp_columna"])
         out.append(dict(ej=f_["ej"], tasa_real=(1 + ku) / (1 + f_["pi_esperada"]) - 1, ku_nominal=ku, rf=f_["rf"], erp=f_["erp"], embi=f_["embi"],
                         pi_esperada=f_["pi_esperada"], en_curso=f_["en_curso"], n=f_["n"],
@@ -235,32 +239,44 @@ def tasas(I) -> dict:
     R = I["R"]; x = R[max(R)]; CF = I["CF"]
     mk = _mercado(I); cp = _comparables(I)
     rf, erp, embi = mk["rf"]["valor"], mk["erp"]["valor"], mk["embi"]["valor"]
-    r2 = 0.44; tam, ili = 0.03, 0.02
+    from valuacion import beta_pais as BP
+    bpj = BP.leer()
+    r2, bp = bpj["r2"], bpj["beta_pais"]
+    bp_src = bpj.get("fuente") or F["pereiro"]
+    tam, ili = 0.03, 0.02
     bu = cp["mediana"]; bu_src = "mediana de comparables cotizantes (" + F["web"] + ")"
     if bu is None:
         bu = 0.80; bu_src = "Damodaran ene-2026, Retail (Distributors), βu 0,80 (" + F["estudio_41"] + ")"
-    # correlación para la beta total
+    # correlación para la beta total: del MISMO universo que la βu (panel global de agro; su mediana ≈ βu Global Farming de
+    # Damodaran 0,465). Dividir una βu global por la ρ de EE.UU. mezcla dos universos.
     rho, rho_src = None, None
     dm = I["web"].get("damodaran") or {}
-    try:
-        tb = dm["beta_total"]["EEUU"]
-        rho = _f(tb["Farming/Agriculture"]["correlacion_mercado"]); rho_src = f"Damodaran totalbeta ene-2026, Farming/Agriculture EE.UU. ({tb['url']}): coherente con los comparables de EE.UU."
-    except (KeyError, TypeError):
-        pass
+    for univ in ("Global", "EEUU"):
+        try:
+            tb = dm["beta_total"][univ]
+            rho = _f(tb["Farming/Agriculture"]["correlacion_mercado"])
+            rho_src = (f"Damodaran {tb['url'].rsplit('/', 1)[-1]} ene-2026, Farming/Agriculture {univ} "
+                       f"(n {tb['Farming/Agriculture'].get('n_empresas')}, βu {tb['Farming/Agriculture'].get('beta_u')}): mismo universo que la βu del panel")
+            break
+        except (KeyError, TypeError):
+            continue
     if rho is None:
         rho = 1.0235 / 3.4117; rho_src = "implícita en el estudio 4.1: β 1,0235 / β total 3,4117 (" + F["estudio_41"] + ")"
     ban = CF["bancos"]["2026"]
     kd_costo = ban["tasa"] / (1 - ban["peso_tasa_cero"])
     Db, E, Dp = max(x["banco"], 0), x["patrimonio_fuente"], x["Dprov"] + x["prov_sin"]
     de = Db / E
-    ku = rf + embi + bu * (1 - r2) * erp + tam + ili
+    ku = rf + embi + bp * bu * (1 - r2) * erp + tam + ili
     bl = bu * (1 + (1 - T) * de)
-    ke = rf + embi + bl * (1 - r2) * erp + tam + ili
+    ke = rf + embi + bp * bl * (1 - r2) * erp + tam + ili
     wacc_b = ke * E / (E + Db) + kd_costo * (1 - T) * Db / (E + Db)
     V = E + Db + Dp
     wacc_todas = ke * E / V + kd_costo * (1 - T) * (Db + Dp) / V
     btot = bu / rho; btot_l = btot * (1 + (1 - T) * de)
-    ke_dueno = rf + embi + btot_l * (1 - r2) * erp + tam
+    # Pereiro (cap. 4): la β total armada con comparables grandes y cotizados sólo corrige iliquidez → se deja el tamaño, se saca la iliquidez
+    ke_dueno = rf + embi + bp * btot_l * (1 - r2) * erp + tam
+    # Damodaran (cap. 24): la β total ya captura todo el riesgo propio → sin tamaño ni (1 − R²) ni βpaís; la iliquidez va aparte
+    ke_dueno_dam = rf + embi + btot_l * erp
     prov = CF["proveedores"]["2026"]
     ip_ef = prov["tasa_efectiva"]
     MA = _mercado_anual()
@@ -281,18 +297,20 @@ def tasas(I) -> dict:
         ),
         mercado=dict(
             rf=mk["rf"], erp=mk["erp"], embi=mk["embi"],
-            r2=_cifra(r2, "(1 − R²) escala la prima de mercado, no el riesgo país: evita contar dos veces el riesgo argentino", F["pereiro"],
-                      nota="La serie de Rentabilidad usa 0,70 (R² 0,30). Acá se usa el valor publicado por Pereiro; con 0,30 el Ku sube 0,3 pp."),
+            r2=_cifra(r2, "R² = parte de la volatilidad de la bolsa argentina en USD que explica el riesgo país (retornos de ARGT contra la variación del EMBI). (1 − R²) escala la prima de mercado, no el riesgo país: evita contar dos veces el riesgo argentino", bp_src,
+                      nota="No es el R² del Merval contra el S&P 500. El libro (1994–2000) daba 0,44. La serie de Rentabilidad (EVA) usa 0,70 = (1 − R² 0,30) y no se toca."),
+            beta_pais=_cifra(bp, "βpaís = pendiente de los retornos mensuales en USD de la bolsa argentina (ARGT) contra el S&P 500", bp_src,
+                             nota="Lleva la βu de comparables globales al mercado argentino (Pereiro ec. 3.10). El MSCI Argentina pesa mucho MercadoLibre: puede sobrestimar la relación con el S&P 500."),
             beta_u=_cifra(bu, "βu bottom-up", bu_src),
             tamano=_cifra(tam, "prima por tamaño en la tasa", F["jpr"]),
             iliquidez=_cifra(ili, "prima por iliquidez en la tasa (por eso no hay DLOM)", F["jpr"]),
-            ku=_cifra(ku, "Ku = Rf + EMBI + βu·(1 − R²)·ERP + tamaño + iliquidez", "Pereiro (CAPM híbrido ajustado) con las cifras de arriba"),
+            ku=_cifra(ku, "Ku = Rf + EMBI + βpaís·βu·(1 − R²)·ERP + tamaño + iliquidez", "Pereiro (CAPM híbrido ajustado) con las cifras de arriba"),
             ku_real=_cifra((1 + ku) / (1 + pi_v) - 1, f"(1 + Ku) / (1 + π esperada de EE.UU.) − 1, π = break-even a 10 años {pi_v:.2%} ({pi_f})", MA_F),
             kd=_cifra(kd_costo, "tasa de los préstamos bancarios con costo EJ26 = 6,53 % ÷ (1 − 13,5 % del saldo a tasa 0)", F["costo"],
                       nota="Es el costo de reemplazo observado de una deuda en USD. El subsidio de los proveedores se mide contra esta tasa."),
             de=_cifra(de, "D/E con D = bancos (5,56) y E = patrimonio fuente (12,93) EJ26; los proveedores van por el APV", F["serie"]),
             beta_l=_cifra(bl, "βL = βu·[1 + (1 − T)·D/E], T = 35 %", "Hamada"),
-            ke=_cifra(ke, "Ke = Rf + EMBI + βL·(1 − R²)·ERP + tamaño + iliquidez", "Pereiro"),
+            ke=_cifra(ke, "Ke = Rf + EMBI + βpaís·βL·(1 − R²)·ERP + tamaño + iliquidez", "Pereiro"),
             wacc_bancos=_cifra(wacc_b, "Ke·E/(E + Db) + kd·(1 − T)·Db/(E + Db), proveedores fuera (van como subsidio en el APV)", "cálculo propio"),
             wacc_todas=_cifra(wacc_todas, "Ke·E/V + kd·(1 − T)·(Db + Dprov)/V: todas las fuentes valuadas a su costo de oportunidad", "cálculo propio"),
         ),
@@ -300,7 +318,9 @@ def tasas(I) -> dict:
             rho=_cifra(rho, "correlación de los comparables con el mercado", rho_src),
             beta_total_u=_cifra(btot, "β total = βu / ρ (Damodaran, dueño no diversificado)", "Damodaran, Investment Valuation cap. 24"),
             beta_total_l=_cifra(btot_l, "β total reapalancada con D/E bancario", "Hamada"),
-            ke_dueno=_cifra(ke_dueno, "Rf + EMBI + β total·(1 − R²)·ERP + tamaño (la β total ya reemplaza la prima de iliquidez)", "Pereiro cap. 4 / Damodaran"),
+            ke_dueno=_cifra(ke_dueno, "Rf + EMBI + βpaís·β total L·(1 − R²)·ERP + tamaño. La β total reemplaza la prima de iliquidez; el tamaño queda porque los comparables son grandes y cotizados", "Pereiro cap. 4 (método del Ku: no se mezcla con Damodaran)"),
+            ke_dueno_damodaran=_cifra(ke_dueno_dam, "Rf + EMBI + β total L·ERP, sin tamaño ni (1 − R²) ni βpaís; la iliquidez se descuenta aparte del valor", "Damodaran, Investment Valuation cap. 24",
+                                      nota="Sólo como contraste: la β total con la prima de tamaño, o con tamaño e iliquidez, cuenta dos veces el mismo riesgo."),
             lectura="Es el retorno que pediría un dueño con todo su patrimonio en DESAB. Sirve para decidir dividendos y venta, no para el EVA.",
         ),
         comparables=cp,
@@ -792,25 +812,28 @@ def calcular() -> dict:
 
 
 def sensibilidad(I, tz_full, B0, sendas) -> list:
-    """Patrimonio en marcha (status quo, plan, óptimo) ante otro EMBI, otro R² o sin las primas de tamaño e iliquidez."""
+    """Patrimonio en marcha (status quo, plan, óptimo) ante otro EMBI, otro R², el método anterior o sin las primas de tamaño e iliquidez."""
     m = tz_full["mercado"]
     rf, erp, embi, bu = m["rf"]["valor"], m["erp"]["valor"], m["embi"]["valor"], m["beta_u"]["valor"]
     kd = m["kd"]["valor"]
-    casos = [("Base", embi, 0.44, 0.05, bu)]
+    r2v, bpv = m["r2"]["valor"], (m.get("beta_pais") or {}).get("valor", 1.0)
+    # (nombre, EMBI, R², primas, βu, βpaís): mismo armado que el Ku vigente salvo lo que cambia el caso
+    casos = [("Base", embi, r2v, 0.05, bu, bpv)]
     sp = _mercado(I).get("embi_spot")
     if sp:
-        casos.append((f"EMBI diario {sp * 10000:.0f} pb (20/11, a confirmar)", sp, 0.44, 0.05, bu))
-    casos += [("EMBI 931 pb (19/11)", 0.0931, 0.44, 0.05, bu), ("R² 0,30 (el de la serie)", embi, 0.30, 0.05, bu),
-              ("βu 0,846 (Damodaran Farming/Agriculture EE.UU.)", embi, 0.44, 0.05, 0.846), ("Sin primas de tamaño ni iliquidez", embi, 0.44, 0.0, bu),
-              ("Ku al WACC efectivo 4,97 % (error: mezcla las tasas)", None, None, None, None)]
+        casos.append((f"EMBI diario {sp * 10000:.0f} pb (20/11, a confirmar)", sp, r2v, 0.05, bu, bpv))
+    casos += [("EMBI 931 pb (19/11)", 0.0931, r2v, 0.05, bu, bpv), ("R² 0,30 (el de la serie)", embi, 0.30, 0.05, bu, bpv),
+              ("Método anterior: R² 0,44 del libro y sin βpaís", embi, 0.44, 0.05, bu, 1.0),
+              ("βu 0,846 (Damodaran Farming/Agriculture EE.UU.)", embi, r2v, 0.05, 0.846, bpv), ("Sin primas de tamaño ni iliquidez", embi, r2v, 0.0, bu, bpv),
+              ("Ku al WACC efectivo 4,97 % (error: mezcla las tasas)", None, None, None, None, None)]
     out = []
     fila = dict(caso="Dificultades con la PD de Merton (no la del BRE de Altman)", ku=m["ku"]["valor"])
     for k, q in zip(("status_quo", "plan", "optimo"), sendas):
         if q:
             fila[k] = proyectar(B0, dict(ku=m["ku"]["valor"], kd=kd), {**q, "pd_merton": True})["E"]
     out.append(fila)
-    for nom, e, r2, pr, b in casos:
-        ku = (rf + e + b * (1 - r2) * erp + pr) if e is not None else I["R"][2026]["wacc"]
+    for nom, e, r2, pr, b, bp in casos:
+        ku = (rf + e + bp * b * (1 - r2) * erp + pr) if e is not None else I["R"][2026]["wacc"]
         tz = dict(ku=ku, kd=kd)
         fila = dict(caso=nom, ku=ku)
         for k, q in zip(("status_quo", "plan", "optimo"), sendas):

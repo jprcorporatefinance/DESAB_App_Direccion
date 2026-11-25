@@ -9,6 +9,7 @@ Rutas:
   GET  /pentagono/                         página (HTML propio, estilo editorial)
   GET  /api/pentagono/serie                pentágono mensual (12 m móviles) y anual, ROIC repetible/no repetible, alertas, Monte Carlo
   GET  /api/pentagono/cierre               estado del cierre de cada mes (app de cierre contable e impositivo + cierre formal)
+  GET  /api/pentagono/porque             por qué cambia el ROIC repetible entre ejercicios; macro de lo no repetible y cobertura
   GET  /api/pentagono/negocios?mes         ROIC repetible y no repetible por unidad de negocio (Insumos, Combustibles, Granos, Servicios),
                                            cada causa en margen × rotación, causa raíz por rubro y plaza, metas de la propia historia
   GET  /api/pentagono/causa?causa&desde&hasta        cuentas contables que forman una causa del ROIC en el período
@@ -503,6 +504,15 @@ async def api_rag(r: Request):
         return N.err(e)
 
 
+async def api_porque(r: Request):
+    """Por qué cambia el ROIC repetible entre ejercicios y qué de la macro explica lo no repetible (pentagono/porque.py)."""
+    try:
+        from . import porque
+        return N.ok(**(await _sync(porque.leer)))
+    except Exception as e:
+        return N.err(e)
+
+
 async def api_negocios(r: Request):
     try:
         from . import negocios
@@ -608,7 +618,7 @@ def rutas() -> list[Route]:
     from . import manual as MAN
     return MAN.rutas() + _rutas_cierre_app() + [Route("/pentagono", pagina), Route("/pentagono/", pagina), Route("/pentagono/web/{nombre}", estatico),
             Route("/api/pentagono/serie", api_serie), Route("/api/pentagono/regenerar", api_regenerar, methods=["POST"]),
-            Route("/api/pentagono/negocios", api_negocios), Route("/api/pentagono/plan", api_plan), Route("/api/pentagono/plan/caja", api_plan_caja), Route("/api/pentagono/plan/caja/ajuste", api_plan_caja_ajuste, methods=["POST"]), Route("/api/pentagono/plan/caja/historial", api_plan_caja_historial), Route("/api/pentagono/plan/recalcular", api_plan_recalcular, methods=["POST"]), Route("/api/pentagono/plan/versiones", api_plan_versiones), Route("/api/pentagono/plan/versiones/fijar", api_plan_version_fijar, methods=["POST"]),
+            Route("/api/pentagono/negocios", api_negocios), Route("/api/pentagono/porque", api_porque), Route("/api/pentagono/plan", api_plan), Route("/api/pentagono/plan/caja", api_plan_caja), Route("/api/pentagono/plan/caja/ajuste", api_plan_caja_ajuste, methods=["POST"]), Route("/api/pentagono/plan/caja/historial", api_plan_caja_historial), Route("/api/pentagono/plan/recalcular", api_plan_recalcular, methods=["POST"]), Route("/api/pentagono/plan/versiones", api_plan_versiones), Route("/api/pentagono/plan/versiones/fijar", api_plan_version_fijar, methods=["POST"]),
             Route("/api/pentagono/cifras", api_cifras),
             Route("/api/pentagono/trilema", api_trilema),
             Route("/api/pentagono/trilema/simular", api_trilema_simular, methods=["POST"]),

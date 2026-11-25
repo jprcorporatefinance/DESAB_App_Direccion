@@ -1,0 +1,239 @@
+"""CFO digital de DESAB dentro de Claude Code (plan Team de JPR, sin API): servidor MCP con las herramientas del mellizo.
+
+Razona Claude Code (los subagentes cfo-* de .claude/agents, con el modelo que elige /cfo según la dificultad); este servidor
+sólo da los datos y lleva el mismo registro de auditoría que el motor por API (SQLite «agentes»: corridas, pasos, propuestas).
+
+    claude mcp: definido en DESAB_plataforma/.mcp.json como «desab-cfo»
+    a mano:     python -X utf8 agentes/mcp_cfo.py   (stdio)
+
+Herramientas:
+  cfo_plantel      puestos del CFO con su nivel, jefe, subordinados y herramientas (para rutear)
+  cfo_abrir        abre la corrida de un puesto y devuelve su instrucción y sus herramientas con el esquema
+  cfo_herramienta  ejecuta una herramienta del puesto (controla que sea suya y que su perfil vea el módulo) y la registra
+  cfo_nota         registra un razonamiento o una consulta pendiente en la corrida
+  cfo_cerrar       cierra la corrida con el resultado
+  cfo_corrida      pasos de una corrida (resumidos), para ver qué se consultó
+  cfo_buscar       busca cifras o textos en las salidas de las herramientas de la corrida, para verificar
+"""
+from __future__ import annotations
+
+import contextlib
+import json
+import os
+import pathlib
+import sys
+
+RAIZ = pathlib.Path(__file__).resolve().parent.parent
+os.chdir(RAIZ)
+if str(RAIZ) not in sys.path:
+    sys.path.insert(0, str(RAIZ))
+
+from mcp.server.fastmcp import FastMCP  # noqa: E402
+
+USUARIO = os.environ.get("DESAB_CFO_USUARIO", "jpr")
+ETIQUETA = "claude-code (plan Team)"
+mcp = FastMCP("desab-cfo")
+if os.environ.get("DESAB_CFO_DEBUG"):
+    import faulthandler
+    faulthandler.dump_traceback_later(int(os.environ["DESAB_CFO_DEBUG"]), repeat=False, file=sys.stderr)
+
+
+@contextlib.contextmanager
+def _callado():
+    """Lo que impriman los módulos de la plataforma va a stderr: stdout es el canal del protocolo MCP."""
+    with contextlib.redirect_stdout(sys.stderr):
+        yield
+
+
+def _mods():
+    from agentes import almacen as A
+    from agentes import herramientas as H
+    from agentes import plantel as P
+    import organizacion
+    return A, H, P, organizacion
+
+
+def _ctx(cid: int) -> dict:
+    A, H, P, org = _mods()
+    c = A.filas("SELECT agente, usuario, modelo FROM corridas WHERE id=?", (cid,))
+    if not c:
+        raise ValueError(f"No existe la corrida {cid}.")
+    c = c[0]
+    doa = org.doa()
+    plan = P.plantel(doa)
+
+    def delegar(sub, t):
+        hija = A.nueva_corrida(sub, t, c["usuario"], cid, c["modelo"])
+        A.paso(hija, "tarea", sub, t)
+        return {"agente": sub, "corrida_hija": hija, "puesto": plan[sub]["puesto"],
+                "estado": "pendiente: el CFO (/cfo) corre al subordinado con esta corrida y te trae su resumen. "
+                          "Terminá tu parte con lo que ya tengas y dejá anotado qué esperás de él."}
+
+    return {"agente": plan[c["agente"]], "plantel": plan, "doa": doa, "corrida": cid, "usuario": c["usuario"], "delegar": delegar}
+
+
+@mcp.tool()
+def cfo_plantel() -> str:
+    """Puestos del CFO digital: id, puesto, nivel (1 Directorio … 6 asistente), tipo, jefe, subordinados, misión y herramientas."""
+    with _callado():
+        _, H, P, _ = _mods()
+        plan = P.plantel()
+        out = [{"id": k, "puesto": a["puesto"], "nivel": a["nivel"], "nivel_nombre": a["nivel_nombre"], "tipo": a["tipo"],
+                "jefe": a.get("jefe"), "subordinados": a.get("subordinados"), "mision": a.get("mision"),
+                "herramientas": H.permitidas(a)} for k, a in plan.items()]
+    return json.dumps(out, ensure_ascii=False)
+
+
+@mcp.tool()
+def cfo_abrir(agente: str, tarea: str, modelo: str, padre: int = 0, corrida: int = 0) -> str:
+    """Abre la corrida de un puesto (o retoma una corrida hija ya creada por «delegar», pasando su número en corrida).
+    modelo: haiku, sonnet u opus (el que está usando el subagente). Devuelve la instrucción del puesto y sus herramientas."""
+    with _callado():
+        A, H, P, org = _mods()
+        doa = org.doa()
+        plan = P.plantel(doa)
+        if agente not in plan:
+            return json.dumps({"error": f"Puesto desconocido: {agente}. Puestos: {', '.join(plan)}"}, ensure_ascii=False)
+        a = plan[agente]
+        etiqueta = f"{ETIQUETA} · {modelo}"
+        encargo = None
+        if corrida:
+            cid = int(corrida)
+            with A.con() as c:
+                c.execute("UPDATE corridas SET modelo=? WHERE id=?", (etiqueta, cid))
+            # al retomar una corrida hija, el encargo verdadero es el que escribió el jefe al delegar
+            f = A.filas("SELECT c.tarea, c.padre, p.agente jefe FROM corridas c LEFT JOIN corridas p ON p.id=c.padre WHERE c.id=?", (cid,))
+            if f:
+                encargo = {"tarea": f[0]["tarea"], "corrida_padre": f[0]["padre"], "encargada_por": f[0]["jefe"]}
+        else:
+            cid = A.nueva_corrida(agente, tarea, USUARIO, padre or None, etiqueta)
+            A.paso(cid, "tarea", agente, tarea)
+        esq = [{"nombre": e["name"], "descripcion": e["description"], "entrada": e["input_schema"]} for e in H.esquemas(a, plan, doa)]
+    return json.dumps({"corrida": cid, "agente": agente, "puesto": a["puesto"], "nivel": a["nivel"], "jefe": a.get("jefe"),
+                       "encargo_de_la_corrida": encargo,
+                       "subordinados": a.get("subordinados"), "conceptos_que_autoriza": a.get("conceptos"),
+                       "instruccion": a["sistema"], "herramientas": esq}, ensure_ascii=False)
+
+
+@mcp.tool()
+def cfo_herramienta(corrida: int, nombre: str, entrada: dict | None = None) -> str:
+    """Ejecuta una herramienta del puesto dueño de la corrida, con la entrada según su esquema, y la registra en la auditoría."""
+    with _callado():
+        A, H, _, _ = _mods()
+        ctx = _ctx(int(corrida))
+        A.paso(corrida, "herramienta", nombre, entrada or {})
+        salida, err = H.ejecutar(ctx, nombre, entrada or {})
+        A.paso(corrida, "resultado", nombre, None, salida)
+    return ("ERROR " if err else "") + salida
+
+
+@mcp.tool()
+def cfo_nota(corrida: int, texto: str) -> str:
+    """Registra en la corrida un razonamiento, un supuesto o lo que queda pendiente."""
+    with _callado():
+        A, *_ = _mods()
+        A.paso(int(corrida), "texto", "", None, texto)
+    return "ok"
+
+
+@mcp.tool()
+def cfo_cerrar(corrida: int, resultado: str, estado: str = "terminada") -> str:
+    """Cierra la corrida con el resultado (estado: terminada o error)."""
+    with _callado():
+        A, *_ = _mods()
+        A.cerrar_corrida(int(corrida), estado, resultado)
+    return "ok"
+
+
+@mcp.tool()
+def cfo_corrida(corrida: int, incluir_hijas: bool = True) -> str:
+    """Tarea, modelo, resultado y pasos de una corrida (y de sus hijas): lo que devolvió cada herramienta, para verificar una respuesta."""
+    with _callado():
+        A, *_ = _mods()
+        ids = [int(corrida)]
+        if incluir_hijas:
+            ids += [r["id"] for r in A.filas("SELECT id FROM corridas WHERE padre=?", (int(corrida),))]
+        out = []
+        for i in ids:
+            c = A.filas("SELECT id, padre, agente, tarea, modelo, estado, resultado FROM corridas WHERE id=?", (i,))
+            pasos = A.filas("SELECT tipo, nombre, substr(entrada, 1, 400) entrada, substr(salida, 1, 1500) salida FROM pasos WHERE corrida=? ORDER BY id", (i,))
+            if c:
+                out.append({**c[0], "pasos": pasos})
+    txt = json.dumps(out, ensure_ascii=False)
+    if len(txt) > 40000:
+        txt = txt[:40000] + ' … [recortado: para controlar cifras usá cfo_buscar]'
+    return txt
+
+
+def _candidatos(v: str) -> list[tuple[float, float]]:
+    """Valores numéricos que puede significar una cifra escrita en castellano: «2.783.790», «2,78 M», «17,8 mil», «4,97 %», «−1,44»."""
+    import re
+    t = str(v).lower().replace("−", "-").replace("u$s", "").replace("usd", "").replace("$", "").strip()
+    m = re.search(r"-?\d[\d.,]*", t)
+    if not m:
+        return []
+    n = m.group(0).rstrip(".,")
+    if "." in n and "," in n:
+        n = n.replace(".", "").replace(",", ".") if n.rfind(",") > n.rfind(".") else n.replace(",", "")
+    elif "," in n:
+        n = n.replace(",", "") if re.fullmatch(r"-?\d{1,3}(,\d{3})+", n) else n.replace(",", ".")
+    elif "." in n and re.fullmatch(r"-?\d{1,3}(\.\d{3})+", n):
+        n = n.replace(".", "")
+    try:
+        x = float(n)
+    except ValueError:
+        return []
+    dec = len(n.split(".")[1]) if "." in n else 0
+    tol = 0.5 * 10 ** -dec + 1e-9                     # media unidad del último dígito escrito
+    resto = t[m.end():]
+    c = [(x, tol)]
+    if re.match(r"\s*(m\b|mill|mm\b)", resto):
+        c.append((x * 1e6, tol * 1e6))
+    if re.match(r"\s*mil\b", resto):
+        c.append((x * 1e3, tol * 1e3))
+    if re.match(r"\s*(%|pp|puntos)", resto):
+        c.append((x / 100, tol / 100))
+    return c
+
+
+def _numeros(s: str) -> list[float]:
+    import re
+    return [float(z) for z in re.findall(r"-?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?", s or "")]
+
+
+@mcp.tool()
+def cfo_buscar(corrida: int, valores: list[str]) -> str:
+    """Verifica cifras contra lo que devolvieron las herramientas de la corrida (y sus hijas). Cada valor se interpreta como lo
+    escribe la respuesta («2.783.790», «2,78 M», «17,8 mil», «4,97 %») y se acepta si alguna salida trae ese número con
+    la precisión con que está escrito (media unidad del último dígito: «2,78 M» acepta de 2.775.000 a 2.785.000). Los valores sin número se buscan como texto. Devuelve, por valor, si aparece y dónde."""
+    with _callado():
+        A, *_ = _mods()
+        ids = [int(corrida)] + [r["id"] for r in A.filas("SELECT id FROM corridas WHERE padre=?", (int(corrida),))]
+        pasos = []
+        for i in ids:
+            pasos += A.filas("SELECT corrida, nombre, salida FROM pasos WHERE corrida=? AND tipo='resultado'", (i,))
+    nums = [(p, _numeros(p["salida"])) for p in pasos]
+    out = []
+    for v in valores:
+        cand, hits = _candidatos(v), []
+        for p, ns in nums:
+            if cand:
+                ok = next((o for o in ns for c, tl in cand if abs(abs(o) - abs(c)) <= tl), None)   # egresos vienen con signo
+                if ok is not None:
+                    hits.append({"corrida": p["corrida"], "herramienta": p["nombre"], "valor_en_salida": ok})
+            elif str(v).lower() in (p["salida"] or "").lower():
+                hits.append({"corrida": p["corrida"], "herramienta": p["nombre"]})
+            if len(hits) >= 2:
+                break
+        out.append({"valor": v, "aparece": bool(hits), "donde": hits})
+    return json.dumps(out, ensure_ascii=False)
+
+
+if __name__ == "__main__":
+    # Cargar la plataforma (numpy, pandas, organización) en el hilo principal ANTES de atender pedidos: en Windows,
+    # importar numpy por primera vez dentro de un pedido del servidor MCP queda colgado.
+    with _callado():
+        import numpy  # noqa: F401
+        import pandas  # noqa: F401
+        _mods()[2].plantel()
+    mcp.run()

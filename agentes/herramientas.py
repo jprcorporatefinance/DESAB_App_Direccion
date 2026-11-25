@@ -572,6 +572,147 @@ def proponer_plan_caja(ctx, claves: list, titulo: str, fundamento: str) -> dict:
             "siguiente": "Queda en la bandeja; al aprobarla se graban las acciones en el cash flow directo."}
 
 
+# ------------------------------------------------------------------ historia de DESAB (EJ13 en adelante)
+def _json(rel: str) -> dict:
+    import pathlib
+    p = pathlib.Path(__file__).resolve().parent.parent / rel
+    return json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
+
+
+def _porque() -> dict:
+    d = _json("pentagono/datos/porque.json")
+    if not d:
+        from pentagono import porque
+        d = porque.leer()
+    return d
+
+
+def _ejs(desde, hasta):
+    desde, hasta = int(desde or 2013), int(hasta or 2099)
+    return (desde + 2000 if desde < 100 else desde), (hasta + 2000 if hasta < 100 else hasta)
+
+
+def _r(x, n=4):
+    return round(x, n) if isinstance(x, (int, float)) else x
+
+
+def historia_ejercicios(ctx, desde: int = 2013, hasta: int = 2027) -> dict:
+    """Cada ejercicio cerrado (jul–jun) y los 12 meses del último mes."""
+    Q, V = _porque(), _json("valuacion/datos/valor_solvencia.json")
+    alt = {a["ej"]: a for a in ((V.get("altman") or {}).get("anual") or [])}
+    d0, d1 = _ejs(desde, hasta)
+    out = []
+    for f in Q.get("filas", []):
+        if not (d0 <= f["ej"] <= d1):
+            continue
+        V_ = f["ventas"] or 1
+        a = alt.get(f["ej"], {}) if f["clave"] != "12m" else {}
+        out.append({
+            "ejercicio": f["lbl"], "ventas": _r(f["ventas"], 2), "capital_K": _r(f["K"], 2),
+            "roic": _r(f.get("roic")), "roic_repetible": _r(f["roic_rep"]), "roic_no_repetible": _r(f.get("roic_norep")),
+            "wacc": _r(f.get("wacc")), "eva": _r(f.get("eva"), 2), "eva_repetible": _r(f.get("eva_rep"), 2),
+            "margen_repetible_sobre_venta": _r(f["margen_rep"]), "rotacion_venta_sobre_K": _r(f["rotacion"], 3),
+            "dias_capital_total": _r(f["dias_total"], 0), "dias_por_parte": {k: _r(v, 0) for k, v in (f.get("dias") or {}).items()},
+            "causas_musd": {k: _r(v, 3) for k, v in f["causas"].items()},
+            "causas_pct_venta": {k: _r(v / V_) for k, v in f["causas"].items()},
+            "venta_insumos": _r(f.get("ventas_insumos"), 2), "venta_granos": _r(f.get("ventas_granos"), 2),
+            "margen_insumos_sobre_su_venta": _r(f.get("tasa_margen_insumos")), "peso_insumos_en_venta": _r(f.get("mezcla_insumos")),
+            "margen_granos_sobre_su_venta": _r(f.get("tasa_margen_granos")),
+            "bonificaciones_proveedores": _r(f.get("bonificaciones"), 2), "provision_rebates_cierre": _r(f.get("provision"), 2),
+            "altman_z2": _r(a.get("z"), 2), "altman_calificacion": a.get("bre"), "merton_pd_1_anio": _r(a.get("merton_pd")),
+        })
+    return {"ejercicios": out, "unidad": "M USD; tasas en tanto por uno (0,084 = 8,4 %); días sobre la venta",
+            "nota": ("ROIC repetible = (1 − 35 %) × margen repetible × rotación. La provisión de rebates al cierre se trata como no "
+                     "repetible (efecto calendario). Para explicar un ejercicio contra otro usá porque_roic; para la macro, macro_historia."),
+            "fuente": "pentagono/datos/porque.json (serie del Pentágono del Valor) y valuacion/datos/valor_solvencia.json (Altman, Merton)"}
+
+
+def _puente(a: dict, b: dict, rep: list, t: float) -> dict:
+    """Mismo puente exacto que pentagono/porque.py (punto medio) entre dos filas cualesquiera."""
+    V0, V1, K0, K1 = a["ventas"], b["ventas"], a["K"], b["K"]
+    k0, k1 = K0 / V0, K1 / V1
+    M0, M1 = a["margen_rep"], b["margen_rep"]
+    inv = (1 / k0 + 1 / k1) / 2
+    ef = {k: (1 - t) * (b["causas"][k] / V1 - a["causas"][k] / V0) * inv for k in rep}
+    Mm = (M0 + M1) / 2
+    for p in ("deudores", "inventario", "bienes_uso", "estructura_mes"):
+        ef["K:" + p] = (1 - t) * Mm * (-(b["partes"][p] / V1 - a["partes"][p] / V0)) / (k0 * k1)
+    sub = None
+    if a.get("tasa_margen_insumos") is not None and b.get("tasa_margen_insumos") is not None:
+        ta, tb, xa, xb = a["tasa_margen_insumos"], b["tasa_margen_insumos"], a["mezcla_insumos"], b["mezcla_insumos"]
+        sub = {"tasa": (1 - t) * (tb - ta) * (xa + xb) / 2 * inv, "mezcla": (1 - t) * (xb - xa) * (ta + tb) / 2 * inv}
+    return {"desde": a["clave"], "hasta": b["clave"], "roic0": (1 - t) * M0 / k0, "roic1": (1 - t) * M1 / k1, "efectos": ef, "insumos": sub,
+            "margen": sum(v for k, v in ef.items() if not k.startswith("K:")), "capital": sum(v for k, v in ef.items() if k.startswith("K:"))}
+
+
+def porque_roic(ctx, ejercicio: str, contra: str = "anterior") -> dict:
+    """Puente exacto del ROIC repetible de un ejercicio contra el anterior o contra el mejor de la serie."""
+    Q = _porque()
+    norm = lambda x: str(x).upper().replace(" ", "").replace("EJ20", "EJ")  # noqa: E731
+    F = {norm(f["clave"]): f for f in Q.get("filas", [])}
+    b = F.get(norm(ejercicio)) or (F.get("12M") if str(ejercicio).lower().startswith("12") else None)
+    if not b:
+        return {"error": f"No hay ejercicio {ejercicio}. Hay: {', '.join(f['clave'] for f in Q.get('filas', []))}"}
+    if contra == "mejor":
+        pu = b.get("vs_mejor")
+    elif contra in ("anterior", "", None):
+        pu = b.get("vs")
+    else:
+        a0 = F.get(norm(contra)) or (F.get("12M") if str(contra).lower().startswith("12") else None)
+        if not a0:
+            return {"error": f"No hay ejercicio {contra}."}
+        pu = _puente(a0, b, Q.get("rep", []), Q.get("t", 0.35))
+    if not pu:
+        return {"error": f"{ejercicio} no tiene ejercicio de comparación ({contra})."}
+    a = F.get(norm(pu["desde"]))
+    ef = sorted(pu["efectos"].items(), key=lambda kv: -abs(kv[1]))
+    nom = {"K:deudores": "Crédito a clientes (días)", "K:inventario": "Stock (días)", "K:bienes_uso": "Bienes de uso",
+           "K:estructura_mes": "Un mes de estructura"}
+
+    def det(f):
+        return {"ejercicio": f["lbl"], "ventas": _r(f["ventas"], 2), "causas_pct_venta": {k: _r(v / f["ventas"]) for k, v in f["causas"].items()},
+                "dias_por_parte": {k: _r(v, 0) for k, v in f["dias"].items()}, "peso_insumos": _r(f.get("mezcla_insumos")),
+                "margen_insumos": _r(f.get("tasa_margen_insumos")), "margen_granos": _r(f.get("tasa_margen_granos")),
+                "bonificaciones": _r(f.get("bonificaciones"), 2), "provision_rebates": _r(f.get("provision"), 2)}
+    return {"desde": pu["desde"], "hasta": pu["hasta"], "roic_repetible_desde": _r(pu["roic0"]), "roic_repetible_hasta": _r(pu["roic1"]),
+            "variacion_pp": _r((pu["roic1"] - pu["roic0"]) * 100, 2), "por_margen_pp": _r(pu["margen"] * 100, 2),
+            "por_capital_pp": _r(pu["capital"] * 100, 2),
+            "efectos_pp": [{"causa": nom.get(k, k), "pp": _r(v * 100, 2)} for k, v in ef],
+            "margen_insumos_abierto_pp": {k: _r(v * 100, 2) for k, v in (pu.get("insumos") or {}).items()} or None,
+            "detalle_desde": det(a) if a else None, "detalle_hasta": det(b), "mejor_ejercicio": Q.get("mejor"),
+            "como_se_lee": ("Puntos de ROIC repetible después de impuestos; Σ efectos = variación exacta (punto medio). Margen: cada causa "
+                            "sobre la venta. Capital: días de cada parte (más días = menos rotación = resta)."),
+            "fuente": "pentagono/datos/porque.json (pantalla #/porque-roic)"}
+
+
+def macro_historia(ctx) -> dict:
+    """Macro de cada ejercicio, rentas no repetibles en % de la venta y correlaciones."""
+    Q = _porque()
+    var = {v[0]: {"nombre": v[1], "unidad": v[2], "mide": v[3]} for v in Q.get("variables", [])}
+    nr = Q.get("norep", [])
+    filas = [{"ejercicio": f["lbl"], **{k: _r(v) for k, v in (f.get("macro") or {}).items()},
+              **{"renta_" + k: _r(v / f["ventas"]) for k, v in f["causas"].items() if k in nr}}
+             for f in Q.get("filas", []) if f.get("macro")]
+    corr = {k: {vid: _r(x.get("r"), 2) for vid, x in d.items() if x.get("r") is not None} for k, d in (Q.get("correlaciones") or {}).items()}
+    return {"variables": var, "por_ejercicio": filas, "correlaciones_renta_vs_variable": corr,
+            "nota": "Rentas no repetibles en % de la venta. Correlaciones con 13 ejercicios: son pistas, no leyes.",
+            "fuente": "pentagono/datos/porque.json (FRED, datos.gob.ar, BCRA/BNA del BI)"}
+
+
+def historia_mensual(ctx, desde: str = "2012-06", hasta: str = "2099-12", campos: list | None = None) -> dict:
+    """Serie mensual de 12 meses móviles desde jun-2012."""
+    S = _json("pentagono/datos/serie.json")
+    ok = ["ventas", "roic", "roic_rep", "roic_norep", "wacc", "eva", "eva_rep", "nopat", "nopat_rep", "d_cobro", "d_inv", "d_prov", "spread", "rotacion"]
+    cs = [c for c in (campos or []) if c in ok] or ["ventas", "roic_rep", "roic", "wacc", "eva", "d_cobro", "d_inv"]
+    ms = [m for m in S.get("meses", []) if desde <= m["ym"] <= hasta]
+    paso = max(1, -(-len(ms) // 60))
+    filas = [{"mes": m["ym"], **{c: _r(m.get(c)) for c in cs}} for i, m in enumerate(ms) if i % paso == 0 or i == len(ms) - 1]
+    return {"meses": filas, "cada_meses": paso, "campos_posibles": ok,
+            "unidad": "M USD de 12 meses; tasas en tanto por uno; días",
+            "nota": "La serie mensual incluye la provisión de rebates dentro del ROIC repetible; para el repetible sin provisión usá historia_ejercicios.",
+            "fuente": "pentagono/datos/serie.json"}
+
+
 # ------------------------------------------------------------------ esquemas
 def _obj(props: dict, req: list[str]) -> dict:
     return {"type": "object", "properties": props, "required": req, "additionalProperties": False}
@@ -662,12 +803,29 @@ def esquemas(agente: dict, plantel: dict, doa: list[dict]) -> list[dict]:
                        "concepto), elevar (al nivel siguiente, con tu opinión) o rechazar.",
                        _obj({"propuesta": {"type": "integer"}, "dictamen": {"type": "string", "enum": ["recomendar_aprobar", "elevar", "rechazar"]},
                              "motivo": {"type": "string", "description": "Fundamento del dictamen con cifras."}}, ["propuesta", "dictamen", "motivo"])),
+        "historia_ejercicios": ("Historia de DESAB por ejercicio desde EJ13 (y los 12 meses del último mes): venta, capital, ROIC total, repetible y no repetible, "
+                                "WACC, EVA, causas en M USD y % de la venta, margen y rotación, mezcla y margen de insumos, bonificaciones y provisión, días, Altman Z″.",
+                                _obj({"desde": {"type": "integer", "description": "Ejercicio inicial (2013 = EJ13)."},
+                                      "hasta": {"type": "integer", "description": "Ejercicio final (2027 incluye los 12 meses del último mes)."}}, ["desde", "hasta"])),
+        "porque_roic": ("Por qué cambió el ROIC repetible de un ejercicio: puente exacto en puntos por causa de margen y por días de capital, "
+                        "contra el ejercicio anterior o contra el mejor de la serie, con el detalle de ambos.",
+                        _obj({"ejercicio": {"type": "string", "description": "EJ13 a EJ26, o 12m."},
+                              "contra": {"type": "string", "description": "anterior, mejor, u otro ejercicio (EJ13 a EJ26 o 12m) para comparar contra ése, p. ej. 12m contra EJ23."}},
+                             ["ejercicio", "contra"])),
+        "macro_historia": ("Macro de cada ejercicio (devaluación, inflación, TCR, brecha, BADLAR, riesgo país, Fed, inflación de EE. UU., soja, maíz, "
+                           "actividad y empleo agrícola, cosecha), las rentas no repetibles en % de la venta y sus correlaciones.", _obj({}, [])),
+        "historia_mensual": ("Serie mensual de 12 meses móviles desde jun-2012 (hasta ~60 filas): venta, ROIC, ROIC repetible, WACC, EVA, días.",
+                             _obj({"desde": {"type": "string", "description": "AAAA-MM."}, "hasta": {"type": "string", "description": "AAAA-MM."},
+                                   "campos": {"type": "array", "items": {"type": "string", "enum": ["ventas", "roic", "roic_rep", "roic_norep", "wacc", "eva", "eva_rep",
+                                              "nopat", "nopat_rep", "d_cobro", "d_inv", "d_prov", "spread", "rotacion"]}}}, ["desde", "hasta", "campos"])),
         "delegar": ("Encarga una tarea a un agente que te reporta y devuelve su resumen y las propuestas que registró.",
                     _obj({"agente": {"type": "string", "enum": agente["subordinados"] or ["-"],
                                      "description": "; ".join(f"{s}: {plantel[s]['puesto']}" for s in agente["subordinados"])},
                           "tarea": {"type": "string", "description": "Qué tiene que hacer, con el alcance y lo que esperás de vuelta."}}, ["agente", "tarea"])),
     }
     E.update(LEG_ESQUEMAS)
+    from . import conocimiento as _K
+    E.update({n: (d, _obj(props, req)) for n, (d, props, req) in _K.ESQUEMAS.items()})
     return [{"name": n, "description": E[n][0], "input_schema": E[n][1], "strict": True} for n in permitidas(agente)]
 
 
@@ -686,7 +844,13 @@ FUNCIONES = {"posicion_caja": (posicion_caja, "tesoreria"), "cartera_vencida": (
              "registrar_propuesta": (registrar_propuesta, None), "dictaminar": (dictaminar, None), "delegar": (delegar, None),
              "plan_caja": (plan_caja, None), "compromisos_caja": (compromisos_caja, None),
              "clasificar_compromisos": (clasificar_compromisos, None), "proponer_plan_caja": (proponer_plan_caja, None),
-             "temario_directorio": (temario_directorio, None), "simular_palancas": (simular_palancas, "causas"), "guardar_temario": (guardar_temario, None)}
+             "temario_directorio": (temario_directorio, None),
+             "historia_ejercicios": (historia_ejercicios, None), "porque_roic": (porque_roic, None),
+             "macro_historia": (macro_historia, None), "historia_mensual": (historia_mensual, None), "simular_palancas": (simular_palancas, "causas"), "guardar_temario": (guardar_temario, None)}
+
+# Conocimiento: datos reales del ERP, mercado y macro de hoy, proyecciones y la biblioteca RAG de JPR (agentes/conocimiento.py)
+from . import conocimiento as _K  # noqa: E402
+FUNCIONES.update({n: ((lambda f: (lambda ctx, **e: f(ctx, **e)))(fn), None) for n, fn in _K.FUNCIONES.items()})
 
 # Legislación oficial con cita e índices FACPCE (RAG desab-legislacion-mcp), para P08 cierre contable, impuestos y reporting.
 LEG_ESQUEMAS: dict = {}

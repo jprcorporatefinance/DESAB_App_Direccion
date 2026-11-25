@@ -1,0 +1,132 @@
+"""Modelo de posición financiera de DESAB, de punta a punta, para la pantalla #/modelo-posicion.
+
+    GET /api/tesoreria/modelo-posicion     (python -X utf8 -m tesoreria.modelo_posicion)
+
+Junta en un solo objeto lo que la Dirección necesita ver para entender por qué el CFO aconseja lo que aconseja:
+
+1. REGLAS DE CALCE (del balance de hoy, tesoreria/posicion_cambiaria):
+   R1  cuentas a cobrar en dólares ≥ cuentas a pagar en dólares a proveedores
+   R2  mercadería (precio en dólares) ≥ deuda financiera y otras deudas en dólares
+   R3  posición neta en pesos cubierta con dólares (caja a dólares + dólar futuro), en la medida que aconseje el modelo
+2. VARIABLES Y PONDERACIÓN: variables macro de hoy con su aporte al pronóstico de devaluación (coeficiente × valor), y las seis
+   fuentes del pronóstico con su peso (inversa del error histórico) — tesoreria/posicion_optima.
+3. DECISIÓN: mezcla óptima de la caja y cobertura del resto de la posición en pesos, con su costo y lo que evita en la cola.
+4. RESULTADO: ROIC de los 12 meses abierto en repetible y no repetible por causa (pentagono/porque.py), hoy y con la propuesta,
+   y la relación de cada causa no repetible con la macro (correlaciones de 13 ejercicios).
+   Propuesta (estimación, no medición):
+     no repetible: la remedición en pesos pasa a ser el costo esperado de la posición en pesos cubierta (anualizado) y se suma
+                   la mejora esperada de la caja; las otras rentas quedan como en los 12 meses.
+     repetible:    bonificaciones de proveedores a la meta de 6,5 % de la venta de insumos (plan de bonificaciones del 25/11).
+"""
+from __future__ import annotations
+
+import datetime as dt
+import json
+import pathlib
+import sys
+
+RAIZ = pathlib.Path(__file__).resolve().parent.parent
+if str(RAIZ) not in sys.path:
+    sys.path.insert(0, str(RAIZ))
+META_BONIF = 0.065
+
+
+def _suma(rubros, *nombres):
+    return sum(r["usd"] for r in rubros if r["rubro"] in nombres)
+
+
+def construir() -> dict:
+    from tesoreria import posicion_optima as PO
+    O = PO.leer()
+    CB = O.get("cobertura_balance") or {}
+    rub = CB.get("por_rubro") or []
+    cxc = _suma(rub, "Cuentas a cobrar en dólares", "Gestión judicial (cuentas en dólares)", "Previsión para incobrables (sobre cuentas en dólares)",
+                "Cobranzas con tipo de cambio ya fijado")
+    cxp = -_suma(rub, "Cuentas a pagar en dólares (proveedores)", "Pagos a proveedores con tipo de cambio (a imputar)")
+    deuda = -_suma(rub, "Préstamos en dólares", "Provisiones de granos y de canje (en dólares)", "Dividendos a pagar", "Otras deudas en dólares")
+    merc = CB.get("mercaderia_usd", 0)
+    caja_usd = _suma(rub, "Caja, bancos y comitentes en dólares", "Otros créditos en dólares")
+    pos_pesos = CB.get("posicion_pesos_neta_usd", 0)
+    caja_a_usd = CB.get("caja_que_pasa_a_dolares_usd", 0)
+    resto = CB.get("posicion_en_pesos_que_queda_usd", 0)
+    cub = {c["cubierto"]: c for c in CB.get("cubrir_con_futuro", [])}
+    reglas = [
+        {"id": "R1", "titulo": "Lo que nos deben en dólares cubre lo que debemos a proveedores en dólares",
+         "activo": {"n": "Cuentas a cobrar en USD (neto de previsión y cobranzas con cambio fijado)", "usd": round(cxc)},
+         "pasivo": {"n": "Cuentas a pagar en USD a proveedores (neto de pagos a imputar)", "usd": round(cxp)},
+         "holgura": round(cxc - cxp), "cumple": cxc >= cxp},
+        {"id": "R2", "titulo": "La mercadería cubre la deuda financiera en dólares",
+         "activo": {"n": "Mercadería con precio de lista en USD", "usd": round(merc)},
+         "pasivo": {"n": "Préstamos, provisiones de granos y canje y dividendos en USD", "usd": round(deuda)},
+         "holgura": round(merc - deuda), "cumple": merc >= deuda},
+        {"id": "R3", "titulo": "La posición neta en pesos se cubre con dólares según el modelo",
+         "activo": {"n": "Posición neta en pesos (cheques, créditos y caja en pesos − deudas en pesos)", "usd": round(pos_pesos)},
+         "pasivo": {"n": "Cubierta hoy (caja en USD asignada + futuros)", "usd": 0},
+         "holgura": round(-pos_pesos), "cumple": pos_pesos <= 0,
+         "propuesta": {"caja_a_dolares": round(caja_a_usd), "futuro_a3": round(resto),
+                       "cola_sin_cubrir": cub.get(0.0, {}).get("peor_5pct_usd"), "cola_cubierta": cub.get(1.0, {}).get("peor_5pct_usd"),
+                       "comision": cub.get(1.0, {}).get("costo_comision_usd"), "garantia": cub.get(1.0, {}).get("garantia_inmovilizada_usd")}},
+    ]
+    # ---- variables y ponderación
+    D = O["devaluacion"]
+    V, CO = O.get("variables_hoy", {}), D.get("coeficientes_modelo", {})
+    NOMV = {"brecha": "Brecha cambiaria", "embi_k": "Riesgo país", "d_embi3_k": "Cambio del riesgo país (3 m)", "tasa_real": "Tasa real en pesos",
+            "inflacion": "Inflación mensual", "desalineo_tcr": "Atraso cambiario (TCR)", "emae_yoy": "Actividad (EMAE)",
+            "eleccion_6m": "Elección en 6 meses", "dev_pasada3": "Devaluación últimos 3 m"}
+    variables = [{"id": k, "n": NOMV[k], "valor": V.get(k), "coef": CO.get(k), "aporte": (CO.get(k) or 0) * (V.get(k) or 0)} for k in NOMV]
+    fuentes = [{"id": k, "dev3": v["dev"], "peso": v["peso"]} for k, v in D["fuentes_a_3_meses"].items()]
+    # ---- ROIC de 12 meses, hoy y propuesta
+    Q = json.loads((RAIZ / "pentagono" / "datos" / "porque.json").read_text(encoding="utf-8"))
+    t = Q["t"]
+    f = [z for z in Q["filas"] if z["clave"] == "12m"][-1]
+    K, Vt = f["K"], f["ventas"]
+    pp = lambda c: (1 - t) * c / K  # noqa: E731   aporte al ROIC de una causa antes de impuesto (M USD)
+    rep_h = {k: f["causas"][k] for k in Q["rep"]}
+    nor_h = {k: f["causas"][k] for k in Q["norep"]}
+    dias = O["dias"]
+    costo_cub_anual = (cub.get(1.0, {}).get("esperado_usd", 0) or 0) * 365 / dias / 1e6
+    mejora_caja_anual = (O["optimizacion"].get("mejora_esperada_usd", 0) or 0) * 365 / dias / 1e6
+    meta_bonif = META_BONIF * f["ventas_insumos"] - f["bonificaciones"]
+    rep_p = dict(rep_h)
+    rep_p["Servicios y bonificaciones"] = rep_h["Servicios y bonificaciones"] + meta_bonif
+    nor_p = dict(nor_h)
+    nor_p["Remedición en pesos"] = costo_cub_anual
+    nor_p["Intereses en pesos"] = nor_h["Intereses en pesos"] + mejora_caja_anual
+
+    def roic(rep, nor):
+        r, n = sum(pp(v) for v in rep.values()), sum(pp(v) for v in nor.values())
+        return {"repetible": r, "no_repetible": n, "total": r + n, "eva_repetible": (r - f["wacc"]) * K, "eva": (r + n - f["wacc"]) * K,
+                "causas_rep": {k: {"musd": v, "pp": pp(v), "pct_venta": v / Vt} for k, v in rep.items()},
+                "causas_norep": {k: {"musd": v, "pp": pp(v), "pct_venta": v / Vt} for k, v in nor.items()}}
+    corr = {k: {vid: x["r"] for vid, x in d.items() if x.get("r") is not None} for k, d in Q["correlaciones"].items() if k in Q["norep"]}
+    varn = {v[0]: v[1] for v in Q["variables"]}
+    macro_ult = [z for z in Q["filas"] if z.get("macro")][-1]
+    out = {
+        "generado": dt.datetime.now().isoformat(timespec="seconds"), "hoy": O["hoy"], "hasta": O["hasta"], "dias": dias,
+        "tc": O["mercado"]["spot"], "reglas": reglas, "variables": variables, "fuentes": fuentes,
+        "devaluacion": {k: D[k] for k in ("media_3m_combinada", "prob_salto_3m", "prob_salto_historica_3m", "umbral_salto")},
+        "al_horizonte": {k: v for k, v in D["al_horizonte"].items() if k != "histograma"},
+        "mercado": O["mercado"], "reparto": O["reparto"], "optimizacion": O["optimizacion"],
+        "alternativas": O["alternativas_financieras"], "posicion": {"pesos": pos_pesos, "dolares_monetarios": CB.get("dolares_monetarios_netos_usd"),
+                                                                    "mercaderia": merc, "neta_dolares": CB.get("posicion_dolares_neta_usd"), "caja_usd": caja_usd},
+        "sensibilidad": CB.get("sensibilidad"), "historia_posicion": CB.get("historia"),
+        "roic": {"periodo": f["lbl"], "K": K, "ventas": Vt, "wacc": f["wacc"], "t": t, "hoy": roic(rep_h, nor_h), "propuesta": roic(rep_p, nor_p),
+                 "supuestos_propuesta": {
+                     "bonificaciones": f"Bonificaciones a la meta de {META_BONIF:.1%} de la venta de insumos: +{meta_bonif:.2f} M USD antes de impuesto (hoy {f['bonificaciones']:.2f} M = {f['bonificaciones'] / f['ventas_insumos']:.1%}).",
+                     "remedicion": f"Remedición = costo esperado de la posición en pesos cubierta, anualizado: {costo_cub_anual:.2f} M USD (hoy en 12 meses: {nor_h['Remedición en pesos']:.2f} M).",
+                     "caja": f"Caja excedente en dólares invertidos: +{mejora_caja_anual:.2f} M USD por año (mejora esperada de la mezcla óptima, anualizada).",
+                     "resto": "Tenencia de stock, licuación y provisión de rebates quedan como en los 12 meses: dependen de la macro, no de la posición."}},
+        "macro_correlaciones": corr, "macro_nombres": varn, "macro_ultimo_ejercicio": {"ejercicio": macro_ult["lbl"], **(macro_ult.get("macro") or {})},
+        "metodo": __doc__,
+    }
+    return out
+
+
+if __name__ == "__main__":
+    o = construir()
+    for r in o["reglas"]:
+        print(r["id"], r["activo"]["usd"], r["pasivo"]["usd"], r["holgura"], r["cumple"])
+    for k in ("hoy", "propuesta"):
+        z = o["roic"][k]
+        print(k, f"rep {z['repetible']:.2%} norep {z['no_repetible']:.2%} total {z['total']:.2%} eva_rep {z['eva_repetible']:.2f} eva {z['eva']:.2f}")
+    print(o["roic"]["supuestos_propuesta"])

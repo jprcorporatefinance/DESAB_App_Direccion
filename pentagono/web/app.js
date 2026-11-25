@@ -285,7 +285,7 @@
       { t: 'Valuación', items: [[M('valuacion-cfroi'), 'Valor por CFROI (Madden)'], [M('valuacion-apv'), 'Valor presente ajustado (APV)']] },
       { t: 'Historia y costo', items: [['manual-historia', 'Historia por ejercicio'], [M('valor-historia'), 'Margen: precio, costo y volumen'], [M('costo-kardex'), 'Costo de ventas por kardex'], [M('costo-historia'), 'Kardex contra contable'], [M('costo-control'), 'Control cruzado del costo']] }] },
     { id: 'g-porque', tit: 'Por qué pasó', n: '2', baj: 'Las causas, abiertas hasta la mínima unidad: negocio, plaza, cliente, proveedor y centro de costo.', secs: [
-      { t: 'Causas y negocios', items: [['plan-eva', 'Causas del ROIC y EVA'], ['negocios', 'ROIC por negocio'], ['plan-unidades', 'Unidades de negocio'], [M('costo-entidades'), 'Margen por entidad'], [M('analisis'), 'Análisis por entidad'], [M('informe-personal'), 'Estructura y personal']] },
+      { t: 'Causas y negocios', items: [['porque-roic', 'Por qué cambia el ROIC'], ['plan-eva', 'Causas del ROIC y EVA'], ['negocios', 'ROIC por negocio'], ['plan-unidades', 'Unidades de negocio'], [M('costo-entidades'), 'Margen por entidad'], [M('analisis'), 'Análisis por entidad'], [M('informe-personal'), 'Estructura y personal']] },
       { t: 'Región, plazas y centros', items: [['mapa', 'Mapa por zonas'], ['mapa-plazas', 'Mapa de plazas y clientes'], [M('campanas-plazas'), 'Plazas, clima y suelo'], [M('centros'), 'Centros de costo'], [M('centros-negocios'), 'Negocios especiales'], [M('centros-flota'), 'Flota y bienes'], [M('centros-fletes'), 'Fletes propios'], [M('centros-granos'), 'Costos de granos'], [M('centros-plan'), 'Plan de cuentas por centro'], [M('centros-contable'), 'Centros contables']] },
       { t: 'Clientes y comercial', items: [[M('clientes'), 'Clientes'], [M('clientes-flujo'), 'Nuevos y perdidos'], [M('campanas-clientes'), 'Por qué se van'], [M('vendedores'), 'Vendedores'], [M('vendedor-ficha'), 'Ficha del vendedor'], [M('zonas-comerciales'), 'Zonas y vendedores'], [M('campanas'), 'Ventas por campaña'], [M('campanas-productos'), 'Precio, cantidad, productos'], [M('valor-precio'), 'Precio y elasticidades'], [M('valor-cobranza'), 'Cobranza contra condición'], [M('campanas-deudores'), 'Central de Deudores']] },
       { t: 'Proveedores y stock', items: [[M('valor-proveedores'), 'Concentración y margen'], [M('valor-bonificaciones'), 'Bonificaciones'], [M('costo-nc'), 'NC y planes de proveedores'], [M('costo-stock'), 'Stock valuado y rotación']] },
@@ -297,7 +297,7 @@
       { t: 'Riesgo y solvencia', items: [['trilema', 'Trilema y simulador'], ['merton', 'Merton y solvencia'], ['plan-valor', 'Valor y solvencia'], [M('equilibrio'), 'Equilibrio financiero'], ['manual-riesgo', 'Riesgo (Monte Carlo)']] }] },
     { id: 'g-prescribimos', tit: 'Qué prescribimos', n: '4', baj: 'El plan de valor: palancas con responsable, caja liberada y decisiones para el Directorio.', secs: [
       { t: 'Plan de valor', items: [['plan', 'Portada del plan'], ['palancas', 'Palancas del ROIC'], [M('presupuesto/reglas'), 'Reglas de decisión'], ['manual-cobertura', 'Cobertura cambiaria']] },
-      { t: 'Ejecución', items: [[M('agentes'), 'Mellizo digital'], [M('consejo'), 'Consejo CFO'], [M('imp-optimizador'), 'Optimizador impositivo'], [M('plan-semana'), 'Plan de la semana'], [M('plan-manuales'), 'Manuales y Gantt'], [M('consultoria'), 'Entregables']] }] },
+      { t: 'Ejecución', items: [[M('consejo'), 'Consejo CFO'], [M('imp-optimizador'), 'Optimizador impositivo'], [M('plan-semana'), 'Plan de la semana'], [M('plan-manuales'), 'Manuales y Gantt'], [M('consultoria'), 'Entregables']] }] },
     { id: 'g-control', tit: 'Control y cierre', n: '5', baj: 'Plan contra real, cierre contable RT 54, impuestos, tesorería y bancos.', secs: [
       { t: 'Plan contra real', items: [[M('metas'), 'Metas: plan contra real'], [M('control'), 'Control del presupuesto'], [M('teso-metas'), 'Caja: plan contra real'], [M('teso-real'), 'Proyectado contra real']] },
       { t: 'Cierre contable', items: [['cierre', 'Estado del cierre'], ['eecc', 'Estados RT 54'], ['proceso', 'Proceso de cierre'], ['proceso-pos', 'Posiciones a pagar'], ['proceso-dif', 'Diferencias y qué hacer'], ['proceso-ctl', 'Controles cruzados'], ['proceso-con', 'Consistencia contable'], ['proceso-asi', 'Asientos propuestos'], ['proceso-dev', 'Devengamientos'], ['proceso-bas', 'Bases y drill-down'], ['proceso-eecc', 'Serie RT 54 mensual y trimestral'], [M('cierre-puente'), 'Puente gestión–contabilidad'], [M('cierre-cotejo'), 'Cotejo con libros'], [M('costo-cierre'), 'Cierre del costo']] },
@@ -316,6 +316,9 @@
   if (window.CA) window.CA.RUTAS.forEach(([id, t, pest]) => { if (!RUTAS.some(x => x[0] === id)) RUTAS.push([id, t, app => window.CA.vista(app, { S }, pest)]); });
   /* rutas que traen otros módulos (mapa, proceso de cierre): cada script se registra en window.RUTAS_EXTRA = [[id, título, fn(app, ctx)]] */
   (window.RUTAS_EXTRA || []).forEach(([id, t, fn]) => { if (!RUTAS.some(x => x[0] === id)) RUTAS.push([id, t, app => fn(app, { S, api, cache, D, F, encab, kpi, graf, esc, nivelAsientos, nivelComprobante })]); });
+  /* contexto del Tablero para los módulos que actúan en todas las pantallas (p. ej. «Preguntale al mellizo») */
+  window.TABLERO = { ctx: { S, api, cache, D, F, encab, kpi, graf, esc } };
+  if (window.MELLIZO) window.MELLIZO.boton(window.TABLERO.ctx);
   (window.MENU_EXTRA || []).forEach(([gid, sec, items]) => { const g = GRUPOS.find(x => x.id === gid); if (!g) return; let s = g.secs.find(x => x.t === sec); if (!s) { s = { t: sec, items: [] }; g.secs.push(s); } items.forEach(it => { if (!s.items.some(y => y[0] === it[0])) s.items.push(it); }); });
   // índice ruta → grupo, sección y título (la primera aparición manda: así el menú marca dónde vive cada pantalla)
   const DONDE = {};
@@ -647,22 +650,49 @@
     const s = S.serie, f = fila(S.mes), REP = s.rep, NOREP = s.norep, T = s.t;
     const colRep = [G.C.s[0], G.C.s[2], G.C.s[1], '#5A6E7A', '#7FA6C4'], colNo = [G.C.s[3], G.C.s[6], G.C.s[5], G.C.s[4]];
     const mesesHor = S.serie.meses.filter(x => x.mes && x.mes.causas && enHor(x.ym)).length;
-    let agr = mesesHor > 24 ? 'anual' : 'mensual';            // con mucha historia se lee por ejercicio; el detalle mensual queda a un clic
-    let modo = '12m', ejSel = ej(S.mes) - (S.mes.slice(5) === '06' ? 0 : 1);
+    let agr = mesesHor > 24 ? 'anual' : 'mensual', tUni = 'usd';            // con mucha historia se lee por ejercicio; el detalle mensual queda a un clic
+    let modo = '12m', ejSel = ej(S.mes) - (S.mes.slice(5) === '06' ? 0 : 1), uni = 'usd';
     const ejs = s.ejercicios.map(x => x.ej);
+    // apertura por negocio (pentagono/negocios.py): Σ partes = causa de la empresa al centavo
+    let NEG = null; try { NEG = await cache('neg:' + S.mes, () => api('/api/pentagono/negocios?mes=' + S.mes)); } catch (e) { NEG = null; }
+    const K_MG = 'Margen insumos a reposición', K_GR = 'Margen granos', K_SB = 'Servicios y bonificaciones';
+    const abierto = (modo, ejSel) => {           // {unidades} de la ventana elegida, o null si no hay apertura
+      if (!NEG) return null;
+      if (modo === '12m') return NEG.ventana && NEG.ventana.ym === S.mes ? NEG.ventana.m12 : null;
+      if (modo === 'mes') return NEG.ventana && NEG.ventana.ym === S.mes ? NEG.ventana.mes : null;
+      const e = (NEG.ejercicios || {})[String(ejSel)]; return e ? e.m12 : null;
+    };
+    // líneas del repetible: el margen se abre por negocio y servicios en sus tres orígenes
+    const lineasRep = (causas, w, ventas) => {
+      if (!w) return REP.map(k => ({ k, n: k, v: causas[k] || 0 }));
+      const U = w.unidades, r = x => x.raiz;
+      const bon = Object.values(U).reduce((a, x) => a + r(x).bonificaciones, 0), sc = U.serv ? r(U.serv).servicios_cobrados : 0;
+      const part = x => x.ventas / ventas;
+      return [
+        { k: K_MG, n: 'Margen insumos', v: U.ins.causas[K_MG], cuota: part(U.ins), ventaU: U.ins.ventas, neg: 'Insumos agrícolas: fitosanitarios, fertilizantes, semillas y varios' },
+        { k: K_MG, n: 'Margen combustibles', v: U.comb.causas[K_MG], cuota: part(U.comb), ventaU: U.comb.ventas, neg: 'Combustibles: gasoil y lubricantes de las estaciones y plantas' },
+        { k: K_GR, n: 'Margen granos', v: causas[K_GR] || 0, cuota: part(U.gra), ventaU: U.gra.ventas, neg: 'Granos: compraventa y consignación con su logística' },
+        { k: K_SB, n: 'Bonificaciones de proveedores', v: bon, que: 'Rebates de proveedores (fitosanitarios y semillas). Dependen del volumen comprado y de la negociación anual; no son venta.' },
+        { k: K_SB, n: 'Servicios cobrados', v: sc, cuota: sc / ventas, ventaU: sc, fuera: true, neg: 'Servicios: fletes cobrados al cliente, DESAT, drones y asesoramiento',
+          que: 'Ingresos por servicios. La empresa no los cuenta en la venta: la cifra es su tamaño contra la venta total. Su propia estructura (DESAT, fletes) va en Estructura.' },
+        { k: K_SB, n: 'Otros recuperos', v: (causas[K_SB] || 0) - bon - sc, que: 'Otros ingresos de las plazas y de la planta CPyD (recuperos de gastos y diferencias). Se reparten a insumos por su venta.' }
+      ].concat(REP.filter(k => ![K_MG, K_GR, K_SB].includes(k)).map(k => ({ k, n: k, v: causas[k] || 0 })));
+    };
     app.innerHTML = `${encab('Rentabilidad · ' + F.mesL(S.mes), 'ROIC repetible y no repetible', 'El repetible es lo que depende de DESAB: margen a costo de reposición, granos, servicios y bonificaciones, estructura al tipo de cambio real de hoy y la financiación de proveedores. El no repetible es lo que puso la macro: tenencia de stock, remedición en pesos, intereses en pesos y licuación de la estructura. Cada causa abre sus cuentas, sus asientos, el cliente o proveedor y el comprobante.')}
       ${provisorio()}
       <div class="ctrl">Período ${seg('r-m', [['12m', '12 meses a ' + F.mes(S.mes)], ['mes', 'Sólo ' + F.mes(S.mes)], ['ej', 'Ejercicio']], modo)}
-        <select id="r-ej" style="display:none">${ejs.map(e => `<option value="${e}" ${e === ejSel ? 'selected' : ''}>${F.ej(e)}</option>`).join('')}</select></div>
+        <select id="r-ej" style="display:none">${ejs.map(e => `<option value="${e}" ${e === ejSel ? 'selected' : ''}>${F.ej(e)}</option>`).join('')}</select>
+        <span id="r-uw">&nbsp;&nbsp;Unidad del gráfico ${seg('r-u', [['usd', 'Millones de USD'], ['pp', 'Puntos de ROIC']], uni)}</span></div>
       <div id="r-kpi"></div>
+      <div style="margin-top:14px">${graf('r-casc', 'Del ROIC repetible al spread', 'Cada escalón es una causa; tocá para abrirla hasta el comprobante', FUENTE, 'xalto')}</div>
       <div class="rejilla r12" style="margin-top:14px">
         <div id="r-expl"></div>
-        ${graf('r-casc', 'Del ROIC repetible al spread', 'Cada escalón es una causa; tocá para abrirla hasta el comprobante', FUENTE, 'xalto')}
+        <div id="r-como" class="nota" style="padding:4px 14px 12px;border-top:1px solid var(--tinta);font-size:13.5px;line-height:1.6"></div>
       </div>
       <p class="nota" style="margin-top:10px"><a href="#/negocios"><b>Abrir por negocio</b> — Insumos, Combustibles, Granos y Servicios: cada causa en margen × rotación, su causa raíz y qué modificar sin subir precios →</a></p>
       <div class="regla-roja"></div><div class="sobre">Causas del resultado · ${horTxt()}</div>
       <h2 class="tit2" style="margin-top:0" id="r-ctit">Las causas de cada ejercicio</h2>
-      <div class="ctrl">Ver ${seg('r-agr', [['anual', 'Por ejercicio'], ['mensual', 'Mes a mes']], agr)}<span class="nota">El horizonte se cambia arriba, en «Ver». Tocá una barra o una celda para abrir esa causa hasta el comprobante.</span></div>
+      <div class="ctrl">Ver ${seg('r-agr', [['anual', 'Por ejercicio'], ['mensual', 'Mes a mes']], agr)} &nbsp; Tabla en ${seg('r-tu', [['usd', 'M USD'], ['pv', '% de la venta']], tUni)}<span class="nota">El horizonte se cambia arriba, en «Ver». Tocá una barra o una celda para abrir esa causa hasta el comprobante.</span></div>
       <p class="lead" id="r-clead"></p>
       ${graf('r-mes', '', '', FUENTE, 'xalto', ley(REP.map((n, i) => [n, colRep[i]]).concat(NOREP.map((n, i) => [n, colNo[i]])).concat([['EVA', G.C.real, 'lin']])))}
       <div class="tabla-env" id="r-tab" style="margin-top:10px"></div>
@@ -682,18 +712,51 @@
       const rep = REP.reduce((a, k) => a + conv(causas[k] || 0), 0), nor = NOREP.reduce((a, k) => a + conv(causas[k] || 0), 0);
       const cargo = porcentaje ? wacc : wacc * K / 12;
       const tipC = k => G.tTip(k, [['Resultado (antes de impuesto)', F.mu(causas[k])], [porcentaje ? 'Aporte al ROIC' : 'Aporte al NOPAT', fu(conv(causas[k] || 0))], ['% de la venta', F.p((causas[k] || 0) / ventas)]], esc(s.explica[k] || '') + ' Tocá para ver las cuentas.');
-      const pasos = REP.map(k => ({ n: k.replace(' (TC real de EJ26)', ''), v: conv(causas[k] || 0), k, tip: tipC(k) }))
-        .concat([{ n: porcentaje ? 'ROIC repetible' : 'NOPAT repetible', v: rep, total: true, color: G.C.s[0] }])
-        .concat(NOREP.map(k => ({ n: k, v: conv(causas[k] || 0), k, tip: tipC(k) })))
-        .concat([{ n: porcentaje ? 'ROIC' : 'NOPAT', v: rep + nor, total: true }, { n: porcentaje ? 'WACC' : 'Cargo por capital', v: -cargo, tip: G.tTip('Costo del capital', [['WACC', F.p(wacc)], ['Capital', F.mu(K)], [porcentaje ? 'WACC' : 'WACC × K ÷ 12', fu(cargo)]]) },
-          { n: porcentaje ? 'Spread' : 'EVA del mes', v: rep + nor - cargo, total: true, color: rep + nor - cargo >= 0 ? G.C.sube : G.C.baja }]);
+      const LR = lineasRep(causas, abierto(modo, ejSel), ventas);
+      const tipL = L => L.n === L.k ? tipC(L.k) : G.tTip(L.n, [['Resultado (antes de impuesto)', F.mu(L.v)], [porcentaje ? 'Aporte al ROIC' : 'Aporte al NOPAT', fu(conv(L.v))]]
+          .concat(L.cuota != null ? [[L.fuera ? 'Tamaño contra la venta total' : 'Participación en la venta', F.p(L.cuota)], [L.fuera ? 'Ingresos' : 'Venta del negocio', F.mu(L.ventaU)], ['Margen sobre lo propio', F.p(L.v / L.ventaU)]] : [['% de la venta total', F.p(L.v / ventas)]])
+          .concat([['Parte de', L.k]]), esc((L.neg ? L.neg + '. ' : '') + (L.que || s.explica[L.k] || '')) + ' Tocá para ver las cuentas de la causa.');
+      // el gráfico: todas las barras en UNA unidad. USD = NOPAT del período (causa × (1 − t)); puntos = ese NOPAT ÷ capital promedio.
+      // 12 meses y ejercicio: flujo de 12 meses ÷ capital promedio de 12 meses = rendimiento anual, igual que el WACC anual.
+      const enPP = porcentaje && uni === 'pp', anual = modo !== 'mes';
+      const gv = v => enPP ? v * (1 - T) / K : v * (1 - T);                      // causa (antes de impuesto) → unidad del gráfico
+      const gu = enPP ? 'pp' : 'M', gf = enPP ? F.pp : F.mu;
+      const gRep = LR.reduce((a, L) => a + gv(L.v), 0), gNor = NOREP.reduce((a, k) => a + gv(causas[k] || 0), 0);
+      const gCargo = enPP ? wacc : wacc * K * (anual ? 1 : 1 / 12);
+      const corto2 = n => n.replace(' (TC real de EJ26)', '').replace('Estructura', 'Gastos de estructura');
+      const nomL = L => corto2(L.n);
+      const pesos = LR.filter(L => L.cuota != null).map(L => `${L.n.replace('Margen ', '')} <b>${F.p(L.cuota)}</b>${L.fuera ? ' (fuera de la venta)' : ''}`).join(' · ');
+      const pasos = LR.map(L => ({ n: nomL(L), v: gv(L.v), k: L.k, tip: tipL(L) }))
+        .concat([{ n: enPP ? 'ROIC repetible' : 'NOPAT repetible', v: gRep, total: true, color: G.C.s[0] }])
+        .concat(NOREP.map(k => ({ n: k, v: gv(causas[k] || 0), k, tip: tipC(k) })))
+        .concat([{ n: enPP ? 'ROIC' : 'NOPAT', v: gRep + gNor, total: true },
+          { n: enPP ? 'WACC' : 'Costo del capital', v: -gCargo, tip: G.tTip('Costo del capital', [['WACC anual', F.p(wacc)], ['Capital promedio', F.mu(K)], [enPP ? 'En puntos de ROIC' : anual ? 'WACC × capital (12 meses)' : 'WACC × capital ÷ 12 (un mes)', gf(gCargo)]]) },
+          { n: enPP ? 'Spread' : anual ? 'EVA' : 'EVA del mes', v: gRep + gNor - gCargo, total: true, color: gRep + gNor - gCargo >= 0 ? G.C.sube : G.C.baja }]);
+      const gtit = $('#r-casc').closest('.graf');
+      gtit.querySelector('h3').textContent = enPP ? 'Del ROIC repetible al spread, en puntos de ROIC' : (anual ? 'Del NOPAT repetible al EVA, en millones de USD' : 'Del NOPAT del mes al EVA del mes, en millones de USD');
+      gtit.querySelector('.sub').textContent = (enPP ? 'Cada barra = NOPAT de la causa ÷ capital promedio (' + F.mu(K) + '); se suman de izquierda a derecha' : 'Cada barra = resultado de la causa después del impuesto (NOPAT); se suman de izquierda a derecha') + '. Tocá una barra para abrirla hasta el comprobante.';
+      let pz = gtit.querySelector('.pesos'); if (!pz) { pz = document.createElement('p'); pz.className = 'pesos nota'; pz.style.cssText = 'margin:2px 0 6px;color:#1F4E79'; gtit.querySelector('.sub').after(pz); }
+      pz.innerHTML = pesos ? `Peso de cada negocio en la venta total (${F.mu(ventas)}): ${pesos}. Es contexto, no una barra.` : '';
+      $('#r-uw').style.display = porcentaje ? '' : 'none';
+      const ej_ = LR.find(L => L.cuota != null) || LR[0], est_ = causas['Estructura (TC real de EJ26)'] || 0;
+      const sumaPos = LR.filter(L => L.v > 0).reduce((a, L) => a + L.v, 0);
+      const mpp = v => F.pp(v * (1 - T) / K).replace('+', '');
+      $('#r-como').innerHTML = `<b>Cómo se lee.</b> Todas las barras están en la misma unidad, ${enPP ? '<b>puntos de ROIC</b>' : '<b>millones de USD de NOPAT</b>'}, y se suman de izquierda a derecha: las verdes suman, las rojas restan y las negras son los subtotales. ` +
+        `<b>Ejemplo:</b> ${esc(corto2(ej_.n).toLowerCase())} dejó ${F.mu(ej_.v)} antes de impuesto; × (1 − 35 %) = ${F.mu(ej_.v * (1 - T))} de NOPAT${porcentaje ? `; ÷ capital promedio ${F.mu(K)} = ${mpp(ej_.v)} de ROIC` : ''}. ` +
+        `<b>Gastos de estructura</b> (${F.mu(-est_)}: personal, plazas, administración, sistemas y amortizaciones, al tipo de cambio real de EJ26) es lo que cuesta operar: se resta de lo que dejan los márgenes, los servicios y las bonificaciones (${F.mu(sumaPos)} entre todos). ` +
+        `Lo que queda es el ${enPP ? 'ROIC' : 'NOPAT'} repetible${porcentaje ? ` (${F.mu(rep * K)} ÷ ${F.mu(K)} = ${F.p(rep)})` : ''}. ` +
+        (anual ? `<b>Unidad de tiempo:</b> los flujos son de 12 meses y el capital es su promedio de 12 meses, así que el ROIC es <b>anual</b>, la misma unidad que el WACC anual (${F.p(wacc)}); el costo del capital ${enPP ? 'resta ' + F.p(wacc) : 'es WACC × capital = ' + F.mu(wacc * K)}. Lo que sobra o falta es el ${enPP ? 'spread' : 'EVA'}.`
+               : `<b>Unidad de tiempo:</b> sólo el mes, sin anualizar: el flujo es de un mes y se le resta un doceavo del costo anual del capital (WACC ${F.p(wacc)} × ${F.mu(K)} ÷ 12 = ${F.mu(wacc * K / 12)}).`) +
+        (LR.some(L => L.cuota != null) ? ` Arriba del gráfico, en azul, el peso de cada negocio en la venta total (${F.mu(ventas)}), para ver cuánto representa y cuánto influye.` : '');
       $('#r-kpi').innerHTML = `<div class="kpis">${kpi(porcentaje ? 'ROIC' : 'NOPAT', fu(rep + nor), tit)}${kpi(porcentaje ? 'Repetible' : 'NOPAT repetible', fu(rep), 'depende de DESAB')}${kpi(porcentaje ? 'No repetible' : 'NOPAT de rentas', fu(nor), 'puso la macro')}${kpi('WACC', F.p(wacc), 'todas las fuentes')}${kpi(porcentaje ? 'Spread repetible' : 'EVA repetible', porcentaje ? F.pp(rep - wacc) : F.mu(rep - cargo), porcentaje ? 'lo que DESAB crea o destruye sin la macro' : 'del mes', (rep - cargo) >= 0 ? 'ok' : 'no')}</div>`;
       $('#r-expl').innerHTML = `<p class="lead" style="margin-top:6px"><b>${tit}.</b> ${porcentaje ? `De cada 100 dólares de capital, DESAB genera ${F.n(rep * 100 * 10) / 10 === 0 ? '0' : (rep * 100).toFixed(1).replace('.', ',')} por su operación repetible y ${(nor * 100).toFixed(1).replace('.', ',')} por la macro. El capital cuesta ${(wacc * 100).toFixed(1).replace('.', ',')}.` : `En el mes, la operación repetible dejó ${F.mu(rep)} de NOPAT y la macro ${F.mu(nor)}; el capital costó ${F.mu(cargo)}.`}</p>
         <p class="nota">Capital ${porcentaje ? 'promedio' : 'del mes'} ${F.mu(K)}: deudores + inventario + bienes de uso + un mes de estructura. NOPAT = (resultado + interés implícito de proveedores) × (1 − 35 %). ${modo === 'ej' ? 'Cifras oficiales de Rentabilidad.' : 'Conciliado al centavo con el anual oficial.'}</p>
-        <table class="alertas"><tbody>${REP.concat(NOREP).map(k => `<tr class="clic" data-k="${esc(k)}" style="cursor:pointer"><td>${REP.includes(k) ? '<span class="sem" style="background:' + G.C.s[0] + '"></span>' : '<span class="sem" style="background:' + G.C.s[3] + '"></span>'} ${esc(k)}</td><td class="${F.signo(causas[k])}" style="text-align:right">${F.mu(causas[k])}</td><td style="text-align:right">${fu(conv(causas[k] || 0))}</td></tr>`).join('')}</tbody></table>`;
+        <table class="alertas"><thead><tr><th style="text-align:left;font-size:11px">Causa</th><th style="text-align:right;font-size:11px">Resultado</th><th style="text-align:right;font-size:11px">${porcentaje ? 'ROIC' : 'NOPAT'}</th><th style="text-align:right;font-size:11px" title="Venta del negocio ÷ venta total de DESAB; en servicios, sus ingresos contra la venta total">Peso en la venta</th></tr></thead><tbody>${LR.map(L => [L, true]).concat(NOREP.map(k => [{ k, n: k, v: causas[k] || 0 }, false])).map(([L, rp]) => `<tr class="clic" data-k="${esc(L.k)}" style="cursor:pointer"><td>${'<span class="sem" style="background:' + (rp ? G.C.s[0] : G.C.s[3]) + '"></span>'} ${esc(L.n)}</td><td class="${F.signo(L.v)}" style="text-align:right">${F.mu(L.v)}</td><td style="text-align:right">${fu(conv(L.v))}</td><td style="text-align:right;color:#1F4E79;font-style:italic">${L.cuota != null ? F.p(L.cuota) : ''}</td></tr>`).join('')}</tbody></table>
+        ${LR.length > REP.length ? `<p class="nota">El margen se abre por negocio y «Servicios y bonificaciones» en sus tres orígenes (Rentabilidad por negocio; la suma da la causa de la empresa al centavo). En azul, el peso de cada negocio en la venta total (${F.mu(ventas)}): mide su representatividad e influencia. Los servicios no se cuentan en la venta; su cifra es su tamaño contra ella.</p>` : '<p class="nota">La apertura por negocio (insumos, combustibles, granos y servicios) existe desde julio de 2022, cuando empieza la venta por factura en el ERP; antes se ve la causa entera.</p>'}`;
       $$('#r-expl tr.clic').forEach(r => r.onclick = () => D.abrir(r.dataset.k, nivelCausa(r.dataset.k, desde, hasta)));
-      G.cascada('#r-casc', pasos, { unidad: u, rot: 35, alClic: p => p.k && D.abrir(p.k + ' · ' + tit, nivelCausa(p.k, desde, hasta)),
-        llave: [{ desde: 0, hasta: REP.length - 1, texto: 'Repetible ' + fu(rep), sub: 'depende de DESAB' }, { desde: REP.length + 1, hasta: REP.length + NOREP.length, texto: 'Macro ' + fu(nor), sub: 'no se repite' }] });
+      G.cascada('#r-casc', pasos, { unidad: gu, rot: 35, medida: enPP ? 'NOPAT de cada causa ÷ capital promedio' : 'NOPAT de cada causa', periodo: tit + (anual ? ' (anual)' : ' (un mes)'),
+        alClic: p => p.k && D.abrir(p.k + ' · ' + tit, nivelCausa(p.k, desde, hasta)),
+        llave: [{ desde: 0, hasta: LR.length - 1, texto: 'Repetible ' + gf(gRep), sub: 'depende de DESAB' }, { desde: LR.length + 1, hasta: LR.length + NOREP.length, texto: 'Macro ' + gf(gNor), sub: 'no se repite' }] });
     };
     // mes a mes: último ejercicio cerrado + ejercicio en curso
     // causas por ejercicio (suma de los meses) o mes a mes, dentro del horizonte elegido
@@ -708,11 +771,11 @@
           const sum = f => xs.reduce((a, x) => a + (f(x) || 0), 0), causas = {};
           REP.concat(NOREP).forEach(k => causas[k] = sum(x => x.mes.causas[k]));
           return { t: 'EJ' + String(e).slice(2) + (parcial ? '*' : ''), lbl: F.ej(+e) + (parcial ? ` · ${F.mes(d)} a ${F.mes(h)} (${xs.length} meses)` : ''), d, h, causas,
-            nopat: sum(x => x.mes.nopat), nopat_rep: sum(x => x.mes.nopat_rep), cargo: sum(x => x.mes.cargo), eva: sum(x => x.mes.eva), parcial };
+            nopat: sum(x => x.mes.nopat), nopat_rep: sum(x => x.mes.nopat_rep), cargo: sum(x => x.mes.cargo), eva: sum(x => x.mes.eva), ventas: sum(x => x.mes.ventas), parcial };
         });
         while (G0.length > 1 && G0[0].parcial) G0.shift();          // ejercicio inicial incompleto: fuera
       } else {
-        G0 = fm.map(x => ({ t: F.mes(x.ym), lbl: F.mesL(x.ym), d: x.ym, h: x.ym, causas: x.mes.causas, nopat: x.mes.nopat, nopat_rep: x.mes.nopat_rep, cargo: x.mes.cargo, eva: x.mes.eva }));
+        G0 = fm.map(x => ({ t: F.mes(x.ym), lbl: F.mesL(x.ym), d: x.ym, h: x.ym, causas: x.mes.causas, nopat: x.mes.nopat, nopat_rep: x.mes.nopat_rep, cargo: x.mes.cargo, eva: x.mes.eva, ventas: x.mes.ventas }));
       }
       const anual = agr === 'anual', hayParcial = G0.some(g => g.parcial);
       $('#r-ctit').textContent = anual ? 'Las causas de cada ejercicio' : 'Las causas de cada mes';
@@ -727,20 +790,30 @@
       G.barras('#r-mes', { cats: G0.map(g => g.t), series }, { unidad: 'M', ancho, medida: 'Resultado por causa y EVA', periodo: G0.length ? (G0[0].t.replace('*', '') + ' a ' + G0[n - 1].t.replace('*', '') + ' (' + n + (anual ? ' ejercicios' : ' meses') + ')') : '',
         lineas: [{ n: anual ? 'EVA del ejercicio' : 'EVA del mes', d: G0.map(g => g.eva), color: G.C.real }],
         alClic: (j, si) => { if (si < series.length) { const k = series[si].n, g = G0[j]; D.abrir(k + ' · ' + g.lbl, nivelCausa(k, g.d, g.h)); } } });
-      const tot = f => G0.reduce((a, g) => a + (f(g) || 0), 0);
-      $('#r-tab').innerHTML = `<table class="t"><thead><tr><th>Causa (M USD)</th>${G0.map(g => `<th title="${esc(g.lbl)}">${g.t}</th>`).join('')}<th>Total</th></tr></thead><tbody>
-        ${[['Repetible', REP], ['No repetible', NOREP]].map(([gr, ks]) => `<tr class="grupo"><td>${gr}</td>${G0.map(g => `<td>${F.m(ks.reduce((a, k) => a + (g.causas[k] || 0), 0))}</td>`).join('')}<td>${F.m(tot(g => ks.reduce((b, k) => b + (g.causas[k] || 0), 0)))}</td></tr>` +
-          ks.map(k => `<tr><td>${esc(k)}</td>${G0.map((g, j) => `<td class="clic ${F.signo(g.causas[k])}" data-k="${esc(k)}" data-j="${j}" style="cursor:pointer">${F.m(g.causas[k])}</td>`).join('')}<td>${F.m(tot(g => g.causas[k]))}</td></tr>`).join('')).join('')}
-        <tr class="tot"><td>EVA ${anual ? 'del ejercicio' : 'del mes'}</td>${G0.map(g => `<td class="${F.signo(g.eva)}">${F.m(g.eva)}</td>`).join('')}<td>${F.m(tot(g => g.eva))}</td></tr></tbody></table>`;
+      const tot = f => G0.reduce((a, g) => a + (f(g) || 0), 0), vTot = tot(g => g.ventas);
+      const pv = tUni === 'pv';
+      const cel = (v, vent) => pv ? (vent ? F.p(v / vent) : '–') : F.m(v);          // celda en M USD o en % de la venta de esa columna
+      const sumK = (g, ks) => ks.reduce((a, k) => a + (g.causas[k] || 0), 0);
+      const kE = 'Estructura (TC real de EJ26)';
+      $('#r-tab').innerHTML = `<table class="t"><thead><tr><th>Causa (${pv ? '% de la venta' : 'M USD'})</th>${G0.map(g => `<th title="${esc(g.lbl)}">${g.t}</th>`).join('')}<th>Total</th></tr></thead><tbody>
+        <tr class="grupo" style="background:#F2EFE8"><td>Venta (M USD)</td>${G0.map(g => `<td>${F.m(g.ventas)}</td>`).join('')}<td>${F.m(vTot)}</td></tr>
+        <tr><td style="font-style:italic">Variación de la venta</td>${G0.map((g, j) => `<td class="${j ? F.signo(g.ventas - G0[j - 1].ventas) : ''}" style="font-style:italic">${j && G0[j - 1].ventas && !g.parcial && !G0[j - 1].parcial ? F.p(g.ventas / G0[j - 1].ventas - 1) : ''}</td>`).join('')}<td></td></tr>
+        <tr><td style="font-style:italic">Estructura ÷ venta</td>${G0.map(g => `<td style="font-style:italic">${g.ventas ? F.p(-(g.causas[kE] || 0) / g.ventas) : '–'}</td>`).join('')}<td style="font-style:italic">${F.p(-tot(g => g.causas[kE]) / vTot)}</td></tr>
+        ${[['Repetible', REP], ['No repetible', NOREP]].map(([gr, ks]) => `<tr class="grupo"><td>${gr}</td>${G0.map(g => `<td>${cel(sumK(g, ks), g.ventas)}</td>`).join('')}<td>${cel(tot(g => sumK(g, ks)), vTot)}</td></tr>` +
+          ks.map(k => `<tr><td>${esc(k)}</td>${G0.map((g, j) => `<td class="clic ${F.signo(g.causas[k])}" data-k="${esc(k)}" data-j="${j}" style="cursor:pointer">${cel(g.causas[k], g.ventas)}</td>`).join('')}<td>${cel(tot(g => g.causas[k]), vTot)}</td></tr>`).join('')).join('')}
+        <tr class="tot"><td>EVA ${anual ? 'del ejercicio' : 'del mes'}</td>${G0.map(g => `<td class="${F.signo(g.eva)}">${cel(g.eva, g.ventas)}</td>`).join('')}<td>${cel(tot(g => g.eva), vTot)}</td></tr></tbody></table>
+        <p class="nota" style="margin-top:6px">${pv ? 'Cada causa dividida por la venta de su columna: se comparan ejercicios de distinto tamaño.' : 'Montos antes de impuesto, en M USD.'} La estructura sobre la venta muestra si el gasto acompaña o no a la venta. <a href="#/porque-roic"><b>Por qué cambia el ROIC repetible de un ejercicio a otro →</b></a></p>`;
       $$('#r-tab td.clic').forEach(td => td.onclick = () => { const g = G0[+td.dataset.j]; D.abrir(td.dataset.k + ' · ' + g.lbl, nivelCausa(td.dataset.k, g.d, g.h)); });
     };
     pintaCausas();
     onSeg('r-agr', v => { agr = v; pintaCausas(); });
+    onSeg('r-tu', v => { tUni = v; pintaCausas(); });
     const E = s.ejercicios.filter(x => x.ej >= 2013);
     G.barras('#r-hist', { cats: E.map(x => 'EJ' + String(x.ej).slice(2)), series: [{ n: 'Repetible', d: E.map(x => x.roic_rep), apilado: true, color: G.C.s[0] }, { n: 'No repetible', d: E.map(x => x.roic_norep), apilado: true, color: G.C.s[3] }] },
       { unidad: 'p', lineas: [{ n: 'WACC', d: E.map(x => x.wacc), color: G.C.roja, punteada: true }], alClic: j => { ejSel = E[j].ej; modo = 'ej'; $('#r-ej').value = ejSel; $$('#r-m button').forEach(b => b.classList.toggle('act', b.dataset.v === 'ej')); pinta(); window.scrollTo({ top: 0, behavior: 'smooth' }); } });
     pinta();
     onSeg('r-m', v => { modo = v; pinta(); });
+    onSeg('r-u', v => { uni = v; pinta(); });
     $('#r-ej').onchange = () => { ejSel = +$('#r-ej').value; pinta(); };
   }
 

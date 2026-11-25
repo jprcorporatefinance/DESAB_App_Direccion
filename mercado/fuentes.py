@@ -389,8 +389,63 @@ def bajar_a3() -> tuple[dict, str]:
     return {}, f"ajustes de A3 hasta {f} (los baja el módulo Granos los días hábiles después de las 17:30)"
 
 
+def bajar_pizarra() -> tuple[dict, str]:
+    """Pizarra de la Cámara Arbitral de Rosario del día ($/t y US$/t por grano): la historia se arma día a día."""
+    from mercado import publicas as PB
+    p = PB.pizarra_rosario(guardar=False)
+    if not p.get("fecha") or not p.get("precios"):
+        raise RuntimeError("la página de la Cámara Arbitral no trajo precios")
+    out = {}
+    for g, v in p["precios"].items():
+        k = g.replace("í", "i")
+        if v.get("usd_t") is not None:
+            out[f"cac_pizarra_usd:{k}"] = [(p["fecha"], v["usd_t"])]
+        if v.get("ars_t") is not None:
+            out[f"cac_pizarra_ars:{k}"] = [(p["fecha"], v["ars_t"])]
+    return out, f"pizarra del {p['fecha']} · TC BNA comprador {p.get('tc_bna_comprador')}"
+
+
+def bajar_gea() -> tuple[dict, str]:
+    """Estimaciones nacionales de producción GEA (Bolsa de Comercio de Rosario); se guardan en datos/mercado/gea.json."""
+    from mercado import publicas as PB
+    g = PB.gea_estimaciones()
+    inf = g.get("informe") or {}
+    return {}, f"{len(g.get('cultivos') or {})} cultivos · informe «{(inf.get('titulo') or '')[:60]}» ({inf.get('fecha')})"
+
+
+def bajar_boletin() -> tuple[dict, str]:
+    """Novedades del Boletín Oficial, normas de Buenos Aires y Rentas Córdoba (desab-legislacion-mcp/boletin.py)."""
+    import pathlib
+    import subprocess
+    import sys as _sys
+    leg = pathlib.Path(__file__).resolve().parent.parent.parent / "desab-legislacion-mcp"
+    r = subprocess.run([_sys.executable, "-X", "utf8", str(leg / "boletin.py")], cwd=leg, capture_output=True, text=True,
+                       timeout=900, stdin=subprocess.DEVNULL)
+    if r.returncode != 0:
+        raise RuntimeError((r.stderr or r.stdout)[-400:])
+    lin = [x for x in (r.stdout or "").splitlines() if x.startswith("Novedades relevantes")]
+    return {}, (lin[-1] if lin else "boletín leído")
+
+
+def correr_posicion_optima() -> tuple[dict, str]:
+    """Corrida diaria de la posición financiera óptima a 90 días (tesoreria/posicion_optima.py), con su seguimiento de errores."""
+    from tesoreria import posicion_historia as PH
+    from tesoreria import posicion_optima as PO
+    PH.construir()
+    o = PO.calcular()          # incluye la posición cambiaria del balance (tesoreria/posicion_cambiaria.py)
+    op = o["optimizacion"]
+    return {}, (f"óptimo a {o['hasta']}: {op['optimo']['mezcla']} · {op['recomendacion']} · "
+                f"devaluación esperada {o['devaluacion']['al_horizonte']['esperada']:.1%}, P(salto 3m) {o['devaluacion']['prob_salto_3m']:.0%}")
+
+
 # fuente -> (función, cada cuántas horas se refresca, periodicidad que se informa, nombre)
 FUENTES = {
+    "boletin": (bajar_boletin, 24, "diaria", "Boletín Oficial (1.ª sección), normas de Buenos Aires y Rentas Córdoba · novedades que tocan a DESAB",
+                "https://www.boletinoficial.gob.ar/seccion/primera"),
+    "pizarra": (bajar_pizarra, 12, "diaria", "Cámara Arbitral de Cereales de Rosario (BCR) · precios de pizarra",
+                "https://www.cac.bcr.com.ar/es/precios-de-pizarra"),
+    "gea": (bajar_gea, 72, "mensual", "Bolsa de Comercio de Rosario · GEA, estimaciones nacionales de producción",
+            "https://www.bcr.com.ar/es/mercados/gea/estimaciones-nacionales-de-produccion/estimaciones"),
     "bcra": (bajar_bcra, 4, "diaria", "BCRA · API de estadísticas v4.0 (variables monetarias y cambiarias)",
              "https://api.bcra.gob.ar/estadisticas/v4.0/monetarias"),
     "rem": (bajar_rem, 24, "mensual", "BCRA · Relevamiento de Expectativas de Mercado (REM): tipo de cambio esperado a 12 meses",
@@ -413,6 +468,9 @@ FUENTES = {
     "magyp": (bajar_magyp, 24 * 7, "por campaña", "MAGyP · Estimaciones agrícolas por departamento",
               "https://datos.magyp.gob.ar/dataset/estimaciones-agricolas"),
 }
+# va última: usa el dólar, las tasas y la curva que las fuentes de arriba acaban de bajar
+FUENTES["posicion_optima"] = (correr_posicion_optima, 24, "diaria", "Posición financiera óptima a 90 días (modelo propio; usa las demás fuentes)",
+                              "tesoreria/posicion_optima.py")
 
 
 def _hasta(datos: dict) -> str | None:

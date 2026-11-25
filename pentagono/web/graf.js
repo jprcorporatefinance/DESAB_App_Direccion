@@ -141,12 +141,12 @@
           const p0 = api.coord([i, lo]), p1 = api.coord([i, hi]), w = api.size([1, 0])[0] * 0.62;
           const d = datos[params.dataIndex], h = Math.max(Math.abs(p0[1] - p1[1]), 1);
           const maxAbs = Math.max(...datos.map(z => Math.abs(z.value[3]))) || 1;
-          let txt = Math.abs(v) < maxAbs * 0.012 && !d.p.total ? '' : (d.p.total || v < 0 ? '' : '+') + corto(u)(v);
+          let txt = Math.abs(v) < maxAbs * 0.012 && !d.p.total ? '' : (d.p.total || v < 0 || u === 'pp' ? '' : '+') + corto(u)(v);
           if (txt.length * 6.2 > w + 14) txt = '';         // no se achica: si no entra, la cifra queda en el tooltip
           return { type: 'group', children: [
             { type: 'rect', shape: { x: p1[0] - w / 2, y: p1[1], width: w, height: h }, style: { fill: d.col } },
             { type: 'text', style: { x: p1[0], y: (v >= 0 ? p1[1] - 4 : p0[1] + 13), text: txt, fill: d.p.total ? '#121212' : '#3D3D3D', font: (d.p.total ? '600 ' : '') + '10.5px Helvetica Neue,Arial', textAlign: 'center', textVerticalAlign: 'bottom' } }
-          ] };
+          ].concat(d.p.sub ? [{ type: 'text', style: { x: p1[0], y: (v >= 0 ? p1[1] - (txt ? 17 : 4) : p0[1] + (txt ? 26 : 13)), text: d.p.sub, fill: '#1F4E79', font: 'italic 600 10px Helvetica Neue,Arial', textAlign: 'center', textVerticalAlign: 'bottom' } }] : []) };
         }
       }, {
         type: 'custom', silent: true, data: conectores, z: 2,

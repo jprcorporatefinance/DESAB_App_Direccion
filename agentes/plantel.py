@@ -17,7 +17,10 @@ ESFUERZO = {1: "high", 2: "high", 3: "medium", 4: "medium", 5: "low", 6: "low"}
 
 # herramientas de lectura comunes y las de cada procedimiento (un agente recibe las de los procedimientos donde participa;
 # después se filtran por el perfil de acceso del puesto)
-LECTURA = ["causas_resumen", "plan_valor_unidad", "causas_roic", "escala_autorizaciones", "listar_propuestas"]
+LECTURA = ["causas_resumen", "plan_valor_unidad", "causas_roic", "escala_autorizaciones", "listar_propuestas",
+           "historia_ejercicios", "porque_roic", "macro_historia", "historia_mensual",   # historia EJ13→hoy: todos aprenden de ella
+           "caja_real", "mercado_dolar", "mercado_granos", "macro_hoy", "proyecciones", "conocimiento_jpr", "fuentes_publicas", "posicion_financiera",   # datos reales, mercado, modelos y biblioteca
+           "legislacion_buscar", "legislacion_leer", "legislacion_vigencia", "legislacion_indice_facpce", "legislacion_novedades"]   # normativa con cita
 HERR_PROC = {"P02": ["cartera_vencida", "ficha_cliente"], "P07": ["posicion_caja"],
              "P01": ["resumen_comercial", "politica_plazo", "calcular_recargo", "ficha_cliente", "cartera_vencida"],
              "P05": ["posicion_granos", "informe_granos", "politica_plazo"],
@@ -106,7 +109,7 @@ def _procs(ids):
 
 
 def _herramientas(a: dict) -> list[str]:
-    h = list(dict.fromkeys([t for pr in _def(a["puesto"]).get("procs", []) for t in HERR_PROC.get(pr, [])] + a.get("herramientas_extra", []))) + LECTURA
+    h = list(dict.fromkeys([t for pr in _def(a["puesto"]).get("procs", []) for t in HERR_PROC.get(pr, [])] + a.get("herramientas_extra", []) + LECTURA))
     h.append("registrar_propuesta")              # todos proponen; lo propio lo dictamina el jefe (cuatro ojos)
     if a["tipo"] == "decisional":
         h.append("dictaminar")

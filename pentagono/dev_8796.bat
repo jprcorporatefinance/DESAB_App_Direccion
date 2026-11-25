@@ -7,4 +7,6 @@ set DESAB_USUARIO_LOCAL=jpr
 set DESAB_APP_PUERTO=8796
 set DESAB_APP_HOST=127.0.0.1
 set DESAB_CONSULTORIA=%~dp0..\entregables
+rem clave de la API de Claude (mellizo digital): un archivo fuera del repositorio, igual que iniciar.bat
+set ANTHROPIC_API_KEY_FILE=%USERPROFILE%\.desab\anthropic_api_key.txt
 python servidor.py
