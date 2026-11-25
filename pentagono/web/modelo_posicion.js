@@ -41,7 +41,7 @@
 .mp-svg .arista{transition:opacity .15s, stroke-width .15s}
 .mp-svg.foco .nodo{opacity:.28}.mp-svg.foco .arista{opacity:.12}
 .mp-svg.foco .nodo.on,.mp-svg.foco .arista.on{opacity:1}
-.mp-svg .arista.sutil{opacity:.28}.mp-svg.foco .arista.sutil.on{opacity:1}
+.mp-svg .arista.sutil{opacity:0}.mp-svg.foco .arista.sutil.on{opacity:1}
 .mp-scroll{overflow-x:auto}.mp-scroll .mp-svg{min-width:1180px}
 .mp-tip{position:fixed;z-index:50;max-width:360px;background:#fff;border:1px solid ${TINTA};box-shadow:0 4px 18px rgba(0,0,0,.18);padding:10px 12px;font:12.5px/1.45 var(--sans);pointer-events:none;display:none}
 .mp-tip b{font-family:var(--serif);font-size:14px}
@@ -150,17 +150,17 @@
       const y = yV0 + i * dV, cx = C1 + 206, bw = Math.abs(v.aporte || 0) / maxA * 34, ap = v.aporte || 0; posV[v.id] = y + 19;
       const unid = ['brecha', 'tasa_real', 'inflacion', 'emae_yoy', 'dev_pasada3'].includes(v.id) ? fx.p(v.valor, 1) : v.id === 'embi_k' ? nf(v.valor * 1000) + ' pb' : nf(v.valor, 2);
       g += `<g class="nodo" data-id="v-${v.id}" data-tip="${tipA(v.n, [['Hoy', unid], ['Coeficiente (dev. 3 m por unidad)', nf(v.coef, 3)], ['Aporte hoy', fx.pp(v.aporte, 2)]], 'Aporte = coeficiente × valor de hoy. Positivo empuja a más devaluación.')}">
-        ${R(C1, y, CW1, 38, { f: SUAVE, s: '#DDD8CC', rx: 2 })}${T(C1 + 9, y + 16, v.n, { fs: 13, fw: 600 })}${T(C1 + 9, y + 32, unid, { fs: 12, c: GRIS })}
+        ${R(C1, y, CW1, 38, { f: 'transparent' })}<line x1="${C1}" y1="${y + 40}" x2="${C1 + CW1}" y2="${y + 40}" stroke="#ECE8DF"/>${T(C1 + 9, y + 16, v.n, { fs: 13, fw: 600 })}${T(C1 + 9, y + 32, unid, { fs: 12, c: GRIS })}
         <line x1="${cx}" y1="${y + 20}" x2="${cx}" y2="${y + 35}" stroke="#AAA"/>${R(ap >= 0 ? cx : cx - bw, y + 22, bw, 11, { f: col(ap) })}
         ${T(ap >= 0 ? cx + bw + 3 : cx - bw - 3, y + 32, fx.pp(ap, 1), { fs: 11.5, fw: 700, c: col(ap), a: ap >= 0 ? 'start' : 'end' })}</g>`;
     });
     const FU = D.fuentes, yF0 = yV0 + V.length * dV + 34, dF = 46, posF = {};
-    g += T(C1, yF0 - 10, 'FUENTES · peso = acierto histórico', { fs: 11.5, fw: 700, c: GRIS });
+    g += T(C1, yF0 - 10, 'FUENTES · se combinan por su peso (acierto)', { fs: 11.5, fw: 700, c: GRIS });
     FU.forEach((f, i) => {
       const y = yF0 + i * dF; posF[f.id] = y + 20;
       const cMk = f.id === 'futuro_A3' || f.id === 'REM' ? AZUL : f.id === 'modelo' ? ROJO : '#4A79A8';
       g += `<g class="nodo" data-id="f-${f.id}" data-tip="${tipA(FNOM[f.id], [['Devaluación a 3 meses', fx.p(f.dev3, 1)], ['Peso en la combinación', fx.p(f.peso, 1)]], f.id === 'modelo' ? 'Regresión entrenada con la historia 2014→hoy sobre las variables de arriba.' : f.id === 'futuro_A3' || f.id === 'REM' ? 'Sin historia larga para medir su error: entra con el peso de la paridad de tasas.' : 'Peso = inversa de su error cuadrático en 113 meses de prueba sin mirar el futuro.')}">
-        ${R(C1, y, CW1, 40, { f: '#fff', s: cMk, sw: 1.6, rx: 2 })}${T(C1 + 9, y + 17, FNOM[f.id], { fs: 13, fw: 700, c: cMk })}${T(C1 + 9, y + 33, 'devaluación 3 m ' + fx.p(f.dev3, 1), { fs: 12 })}
+        ${R(C1, y, CW1, 40, { f: '#FBFAF7' })}${R(C1, y, 4, 40, { f: cMk })}${T(C1 + 14, y + 17, FNOM[f.id], { fs: 13, fw: 700, c: cMk })}${T(C1 + 14, y + 33, 'devaluación 3 m ' + fx.p(f.dev3, 1), { fs: 12 })}
         ${R(C1 + 178, y + 24, f.peso * 380, 10, { f: cMk })}${T(C1 + 182 + f.peso * 380, y + 33, fx.p(f.peso, 0), { fs: 12, fw: 700, c: cMk })}</g>`;
     });
     // variables → modelo (sutiles: se encienden al pasar el mouse)
@@ -178,7 +178,8 @@
           `<line x1="${sc(AH.p5)}" y1="${y0}" x2="${sc(AH.p95)}" y2="${y0}" stroke="${AZUL2}" stroke-width="10"/><line x1="${sc(AH.p25)}" y1="${y0}" x2="${sc(AH.p75)}" y2="${y0}" stroke="${AZUL}" stroke-width="10"/>` +
           `<circle cx="${sc(AH.mediana)}" cy="${y0}" r="6" fill="${TINTA}"/><line x1="${sc(dev)}" y1="${y0 - 13}" x2="${sc(dev)}" y2="${y0 + 13}" stroke="${ROJO}" stroke-width="2.4" stroke-dasharray="3 2"/>` +
           T(x0, y0 + 30, '−10 %', { fs: 11, c: GRIS }) + T(x0 + w, y0 + 30, '+60 %', { fs: 11, c: GRIS, a: 'end' }) + T(x0 + w, y0 - 16, 'escenario ' + (dev >= 0 ? '+' : '') + nf(dev * 100) + ' %', { fs: 11.5, c: ROJO, fw: 700, a: 'end' }); })()}</g>`;
-    FU.forEach((f, i) => { g += curva(C1 + CW1, posF[f.id], C2, yP + 30 + i * 30, { c: f.id === 'futuro_A3' || f.id === 'REM' ? AZUL : f.id === 'modelo' ? ROJO : '#4A79A8', w: 1 + f.peso * 10, de: 'f-' + f.id, a: 'pron', mk: f.id === 'modelo' ? 'r' : 'a' }); });
+    FU.forEach((f, i) => { g += curva(C1 + CW1, posF[f.id], C2, yP + 110, { c: '#4A79A8', w: 1 + f.peso * 8, de: 'f-' + f.id, a: 'pron', mk: 'a', cl: 'sutil' }); });
+    { const yM = yF0 + FU.length * dF / 2 - 3; g += `<path class="arista" data-de="fuentes" data-a="pron" d="M${C1 + CW1 + 4},${yF0} L${C1 + CW1 + 12},${yF0} L${C1 + CW1 + 12},${yF0 + FU.length * dF - 6} L${C1 + CW1 + 4},${yF0 + FU.length * dF - 6}" fill="none" stroke="${AZUL}" stroke-width="1.6"/>` + curva(C1 + CW1 + 12, yM, C2, yP + 110, { c: AZUL, w: 3, de: 'fuentes', a: 'pron', mk: 'a' }); }
     const yS = yP + hP + 26, hS = 118, altoSalto = Dv.prob_salto_3m > Dv.prob_salto_historica_3m;
     g += `<g class="nodo" data-id="salto" data-tip="${tipA('Riesgo de salto (político y cambiario)', [['P(devaluación > ' + fx.p(Dv.umbral_salto, 0) + ' en 3 m) hoy', fx.p(Dv.prob_salto_3m, 0)], ['Histórica', fx.p(Dv.prob_salto_historica_3m, 0)]], 'Regresión logística sobre las mismas variables (brecha, riesgo país, atraso cambiario, elecciones…). Si está arriba de la histórica, los escenarios dan más peso a los saltos.')}">
       ${R(C2, yS, CW2, hS, { f: altoSalto ? '#FBEDEF' : '#EEF6EF', s: altoSalto ? ROJO : VERDE, sw: 1.8, rx: 2 })}
@@ -189,7 +190,7 @@
     const AL = D.alternativas, yC = yS + hS + 26, hC = 56 + AL.length * 30;
     const NOMA = { dolares_invertidos: 'USD invertidos', dolares_en_cuenta: 'USD en cuenta', pesos_plazo_fijo: '$ plazo fijo', dolar_sintetico: 'Dólar sintético', pesos_fci_dinero: '$ FCI de dinero', pesos_en_cuenta: '$ en cuenta' };
     g += `<g class="nodo" data-id="carry" data-tip="${tipA('Qué rinde cada lugar, en USD, hasta ' + D.hasta, AL.map(a => [NOMA[a.instrumento] || a.instrumento, 'esperado ' + fx.p(a.esperado, 2) + ' · peor 5 % ' + fx.p(a.cvar5, 0)]), 'Peor 5 % = CVaR: el promedio de los peores escenarios.')}">
-      ${R(C2, yC, CW2, hC, { f: '#fff', s: '#B5B5B5', rx: 2 })}${T(C2 + 14, yC + 22, 'Rinde en USD hasta ' + D.hasta.slice(5).split('-').reverse().join('/'), { fs: 14, fw: 700 })}
+      ${R(C2, yC, CW2, hC, { f: '#fff', s: '#E3E0D8', rx: 2 })}${T(C2 + 14, yC + 22, 'Rinde en USD hasta ' + D.hasta.slice(5).split('-').reverse().join('/'), { fs: 14, fw: 700 })}
       ${T(C2 + 132, yC + 40, 'esperado', { fs: 11, c: VERDE, fw: 700 })}${T(C2 + 200, yC + 40, 'peor 5 %', { fs: 11, c: ROJO, fw: 700 })}
       ${AL.map((a, i) => { const y = yC + 62 + i * 30, z = C2 + 172, w1 = Math.max(Math.min(a.esperado * 1000, 40), -40), w2 = Math.max(a.cvar5 * 90, -50);
         return T(C2 + 14, y, NOMA[a.instrumento] || a.instrumento, { fs: 12.5 }) + `<line x1="${z}" y1="${y - 14}" x2="${z}" y2="${y + 6}" stroke="#CCC"/>` +
@@ -205,7 +206,7 @@
       const a = Math.abs(r.activo.usd), mx = Math.max(a, Math.abs(r.pasivo.usd), cubP, 1), bwM = 210;
       const ok = r.id === 'R3' ? (modo === 'prop' || r.cumple) : r.cumple;
       return `<g class="nodo" data-id="${r.id}" data-tip="${tipA(TIT[r.id], [[r.activo.n, 'USD ' + fx.m(r.activo.usd)], [r.pasivo.n, 'USD ' + fx.m(r.pasivo.usd)], ['Holgura', 'USD ' + fx.m(r.holgura)]].concat(r.id === 'R3' ? [['Propuesta: caja a USD', 'USD ' + fx.m(pr.caja_a_dolares)], ['Propuesta: futuro A3', 'USD ' + fx.m(pr.futuro_a3)]] : []), r.id === 'R3' ? 'La devaluación le resta a la posición en pesos; con la propuesta se pasa la caja sobrante a dólares y el resto se cubre con dólar futuro.' : 'Calzado: lo que se debe en dólares está respaldado por algo que vale dólares; la devaluación no lo mueve.')}">
-        ${R(C3, y, CW3, h, { f: ok ? '#EEF6EF' : '#FBEDEF', s: ok ? VERDE : ROJO, sw: 2, rx: 3 })}
+        ${R(C3, y, CW3, h, { f: ok ? '#F6FAF6' : '#FDF5F6', s: ok ? '#9CC7A4' : '#E5A3AD', sw: 1.2, rx: 3 })}${R(C3, y, 5, h, { f: ok ? VERDE : ROJO })}
         ${T(C3 + 12, y + 22, TIT[r.id], { fs: 14, fw: 700 })}${T(C3 + CW3 - 12, y + 22, ok ? '✓ cumple' : '✗ no cumple', { fs: 13, fw: 700, c: ok ? VERDE : ROJO, a: 'end' })}
         ${T(C3 + 12, y + 48, r.id === 'R3' ? 'En pesos' : 'Cubre', { fs: 12, c: GRIS })}${R(C3 + 82, y + 38, a / mx * bwM, 13, { f: r.id === 'R3' ? ORO : AZUL })}${T(C3 + 88 + a / mx * bwM, y + 49, fx.m(r.activo.usd), { fs: 12.5, fw: 700 })}
         ${T(C3 + 12, y + 72, r.id === 'R3' ? 'Cubierto' : 'Debe', { fs: 12, c: GRIS })}${R(C3 + 82, y + 62, cubP / mx * bwM, 13, { f: r.id === 'R3' ? VERDE : '#5B5B5B' })}${T(C3 + 88 + cubP / mx * bwM, y + 73, r.id === 'R3' ? fx.m(cubP) : fx.m(-Math.abs(r.pasivo.usd)), { fs: 12.5, fw: 700 })}
@@ -217,7 +218,7 @@
     g += regla(R3, yR3, hR3, modo === 'prop' ? `aquí pega la devaluación · propuesta: caja ${fx.m(pr.caja_a_dolares)} a USD y futuro A3 por ${fx.m(pr.futuro_a3)}` : `aquí pega la devaluación: largo pesos, cada 10 % resta USD ${fx.m(pos * (1 - 1 / 1.1))}`);
     const yE = yR3 + hR3 + 24, hE = 150;
     g += `<g class="nodo" data-id="pos" data-tip="${tipA('Posición cambiaria del balance', [['Neta en pesos', 'USD ' + fx.m(pos)], ['Dólares monetarios netos', 'USD ' + fx.m(D.posicion.dolares_monetarios)], ['Mercadería (atada al dólar)', 'USD ' + fx.m(D.posicion.mercaderia)], ['Neta en dólares', 'USD ' + fx.m(D.posicion.neta_dolares)]].concat((D.sensibilidad || []).map(s => ['Devaluación ' + fx.p(s.devaluacion, 0), 'USD ' + fx.m(s.resultado_usd)])), 'Pesos fijos que no ganan interés: cheques de terceros, cuentas a cobrar en pesos, créditos fiscales y caja, menos deudas en pesos.')}">
-      ${R(C3, yE, CW3, hE, { f: '#fff', s: '#B5B5B5', rx: 2 })}${T(C3 + 12, yE + 24, 'Escenario: devaluación ' + (dev >= 0 ? '+' : '') + nf(dev * 100) + ' %', { fs: 14, fw: 700 })}
+      ${R(C3, yE, CW3, hE, { f: '#fff', s: '#E3E0D8', rx: 2 })}${T(C3 + 12, yE + 24, 'Escenario: devaluación ' + (dev >= 0 ? '+' : '') + nf(dev * 100) + ' %', { fs: 14, fw: 700 })}
       ${T(C3 + 12, yE + 52, 'Posición en pesos sin cubrir', { fs: 13 })}${T(C3 + CW3 - 12, yE + 52, 'USD ' + fx.m(sinCub), { fs: 15, fw: 700, a: 'end', c: col(-sinCub) })}
       ${T(C3 + 12, yE + 78, 'Con la propuesta', { fs: 13 })}${T(C3 + CW3 - 12, yE + 78, 'USD ' + fx.m(conCub), { fs: 15, fw: 700, a: 'end', c: col(-conCub) })}
       ${T(C3 + 12, yE + 104, 'ROIC no repetible por esto: ' + fx.pp(ppDe(sinCub / 1e6), 2) + ' → ' + fx.pp(ppDe(conCub / 1e6), 2), { fs: 13, fw: 700 })}
@@ -228,7 +229,7 @@
     if (HP.length) {
       const mx = Math.max(...HP.map(h => Math.abs(h.pesos_neta)), 1), bw = (CW3 - 40) / HP.length, z = yHi + 40 + (hHi - 76) / 2;
       g += `<g class="nodo" data-id="hist" data-tip="${tipA('La posición en pesos cambia con la estación', HP.map(h => [h.fecha, 'USD ' + fx.m(h.pesos_neta)]), 'Marzo: corta en pesos (la devaluación suma). Junio: larga por los cheques de la cosecha. Por eso se mide todas las semanas.')}">
-        ${R(C3, yHi, CW3, hHi, { f: SUAVE, s: '#DDD8CC', rx: 2 })}${T(C3 + 12, yHi + 24, 'Posición en pesos en el año (estacional)', { fs: 14, fw: 700 })}
+        ${R(C3, yHi, CW3, hHi, { f: '#FBFAF7', s: '#E3E0D8', rx: 2 })}${T(C3 + 12, yHi + 24, 'Posición en pesos en el año (estacional)', { fs: 14, fw: 700 })}
         <line x1="${C3 + 16}" y1="${z}" x2="${C3 + CW3 - 16}" y2="${z}" stroke="#888"/>
         ${HP.map((h, i) => { const v = h.pesos_neta / mx * ((hHi - 76) / 2 - 4), x = C3 + 24 + i * bw, bwi = bw - 22;
           return R(x, v >= 0 ? z - v : z, bwi, Math.abs(v), { f: v >= 0 ? ROJO : VERDE }) + T(x + bwi / 2, v >= 0 ? z - v - 5 : z - v + 15, fx.m(h.pesos_neta, 1), { fs: 11.5, fw: 700, a: 'middle' }) +
@@ -236,8 +237,8 @@
       g += curva(C3 + CW3 / 2, yE + hE, C3 + CW3 / 2, yHi, { c: '#B5B5B5', w: 1, da: '3 3', de: 'pos', a: 'hist', mk: 'g' });
     }
     g += curva(C2 + CW2, yP + 120, C3, yR3 + 60, { c: ROJO, w: 2.6, de: 'pron', a: 'R3', mk: 'r' });
-    g += curva(C2 + CW2, yP + 40, C3, yR1 + 58, { c: '#B5B5B5', w: 1.1, da: '4 4', de: 'pron', a: 'R1', mk: 'g' });
-    g += curva(C2 + CW2, yP + 80, C3, yR2 + 58, { c: '#B5B5B5', w: 1.1, da: '4 4', de: 'pron', a: 'R2', mk: 'g' });
+    g += curva(C2 + CW2, yP + 40, C3, yR1 + 58, { c: '#B5B5B5', w: 1.1, da: '4 4', de: 'pron', a: 'R1', mk: 'g', cl: 'sutil' });
+    g += curva(C2 + CW2, yP + 80, C3, yR2 + 58, { c: '#B5B5B5', w: 1.1, da: '4 4', de: 'pron', a: 'R2', mk: 'g', cl: 'sutil' });
 
     // ---------------------------------------------------------------- ④ decisión
     const RP = D.reparto, opt = OP.optimo;
@@ -256,9 +257,9 @@
     const yD0 = 82, hD = 118, dD = 134, posD = {};
     dec.forEach((d, i) => {
       const y = yD0 + i * dD; posD[d.id] = y + hD / 2;
-      g += `<g class="nodo" data-id="${d.id}" data-tip="${tipA(d.t, d.tip)}">${R(C4, y, CW4, hD, { f: '#fff', s: d.c, sw: 2.2, rx: 3 })}
-        ${T(C4 + 12, y + 22, d.t, { fs: 14, fw: 700, c: d.c })}${T(C4 + 12, y + 56, d.v, { fs: 26, fw: 700, ser: true })}
-        ${lineas(C4 + 12, y + 80, d.d, 36, { fs: 12, c: '#555' })}</g>`;
+      g += `<g class="nodo" data-id="${d.id}" data-tip="${tipA(d.t, d.tip)}">${R(C4, y, CW4, hD, { f: '#fff', s: '#DDD8CC', sw: 1, rx: 3 })}${R(C4, y, 5, hD, { f: d.c })}
+        ${T(C4 + 16, y + 22, d.t, { fs: 14, fw: 700, c: d.c })}${T(C4 + 16, y + 56, d.v, { fs: 26, fw: 700, ser: true })}
+        ${lineas(C4 + 16, y + 80, d.d, 35, { fs: 12, c: '#555' })}</g>`;
     });
     g += curva(C3 + CW3, yR3 + 50, C4, posD.d2, { c: AZUL, w: 2.4, de: 'R3', a: 'd2', mk: 'a' });
     g += curva(C3 + CW3, yR3 + 90, C4, posD.d3, { c: VERDE, w: 2.4, de: 'R3', a: 'd3', mk: 'v' });
@@ -280,7 +281,7 @@
       ${T(C5 + 12, yRes + 328, 'EVA (12 meses)', { fs: 13, fw: 700 })}${T(C5 + 12, yRes + 362, 'USD ' + fx.M(X.eva), { fs: 26, fw: 700, ser: true, c: X.eva >= 0 ? VERDE : ROJO })}</g>`;
     const yPal = yRes + hRes + 30, hPal = 210;
     g += `<g class="nodo" data-id="pal" data-tip="${tipA('Palanca del repetible (meta)', [['Bonificaciones de proveedores', RO.supuestos_propuesta.bonificaciones]], 'El repetible no se arregla con la caja: sale del negocio (bonificaciones, cobro, stock, margen).')}">
-      ${R(C5, yPal, CW5, hPal, { f: '#EEF6EF', s: VERDE, sw: 1.8, rx: 3 })}${lineas(C5 + 12, yPal + 24, 'El EVA positivo sale del negocio', 22, { fs: 14, fw: 700, c: VERDE }, 17)}
+      ${R(C5, yPal, CW5, hPal, { f: '#F6FAF6', s: '#9CC7A4', sw: 1.2, rx: 3 })}${R(C5, yPal, 5, hPal, { f: VERDE })}${lineas(C5 + 12, yPal + 24, 'El EVA positivo sale del negocio', 22, { fs: 14, fw: 700, c: VERDE }, 17)}
       ${lineas(C5 + 12, yPal + 70, 'Bonificaciones a 6,5 % de la venta de insumos:', 26, { fs: 12.5 })}
       ${T(C5 + 12, yPal + 112, fx.pp(P.repetible - H.repetible, 2), { fs: 24, fw: 700, ser: true, c: VERDE })}${T(C5 + 108, yPal + 110, 'de ROIC', { fs: 12, c: GRIS })}
       ${lineas(C5 + 12, yPal + 138, 'La caja suma ' + fx.pp(P.causas_norep['Intereses en pesos'].pp - H.causas_norep['Intereses en pesos'].pp, 2) + ' y la cobertura evita ' + fx.pp(P.causas_norep['Remedición en pesos'].pp - H.causas_norep['Remedición en pesos'].pp, 2) + ' de remedición (no repetible).', 27, { fs: 11.5, c: '#444' })}</g>`;
@@ -310,9 +311,9 @@
     const caja = (x, y, w, h, nombre, v, h0, p0, tipo, id, tip, alt) => {
       const cambia = Math.abs(p0 - h0) > 1e-6, otra = modo === 'hoy' ? p0 : h0;
       const mx = tipo === 'rep' ? mxR : mxN, zb = x + w - 150, bwM = 120, bw = Math.abs(v) / mx * bwM;
-      return `<g class="nodo" data-id="${id}" data-tip="${tip}">${R(x, y, w, h, { f: tipo === 'rep' && cambia ? '#EEF6EF' : '#fff', s: tipo === 'rep' ? (cambia ? VERDE : '#B5B5B5') : (v < 0 ? ROJO : VERDE), sw: cambia ? 2 : 1.4, rx: 3 })}
-        ${T(x + 12, y + 22, nombre, { fs: 14, fw: 700 })}${T(x + 12, y + 54, fx.pp(v), { fs: 26, fw: 700, ser: true, c: v < 0 ? ROJO : tipo === 'rep' ? AZUL : VERDE })}
-        ${T(x + 12, y + 76, cambia ? (modo === 'hoy' ? 'con la propuesta: ' : 'hoy: ') + fx.pp(otra) : alt, { fs: 12, c: cambia ? (tipo === 'rep' ? VERDE : '#555') : GRIS })}
+      return `<g class="nodo" data-id="${id}" data-tip="${tip}">${R(x, y, w, h, { f: tipo === 'rep' && cambia ? '#F6FAF6' : '#fff', s: '#DDD8CC', sw: 1, rx: 3 })}${R(x, y, 5, h, { f: v < 0 ? ROJO : tipo === 'rep' ? (cambia ? VERDE : AZUL) : VERDE })}
+        ${T(x + 16, y + 22, nombre, { fs: 14, fw: 700 })}${T(x + 16, y + 54, fx.pp(v), { fs: 26, fw: 700, ser: true, c: v < 0 ? ROJO : tipo === 'rep' ? AZUL : VERDE })}
+        ${T(x + 16, y + 76, cambia ? (modo === 'hoy' ? 'con la propuesta: ' : 'hoy: ') + fx.pp(otra) : alt, { fs: 12, c: cambia ? (tipo === 'rep' ? VERDE : '#555') : GRIS })}
         <line x1="${zb + (v < 0 ? bwM : 0)}" y1="${y + 34}" x2="${zb + (v < 0 ? bwM : 0)}" y2="${y + 66}" stroke="#AAA"/>
         ${R(v < 0 ? zb + bwM - bw : zb, y + 42, bw, 16, { f: v < 0 ? ROJO : tipo === 'rep' ? AZUL : VERDE })}</g>`;
     };
@@ -336,7 +337,7 @@
       const y = yB0 + i * dM; posM[k] = y + 22; const v = MU[k];
       const val = k === 'embi' ? nf(v) + ' pb' : v == null ? 's/d' : fx.p(v, 1);
       g2 += `<g class="nodo" data-id="m-${k}" data-tip="${tipA(VN[k] || k, [['Último ejercicio', val]].concat(NR.filter(c => CORR[c] && CORR[c][k] != null).map(c => [CORTO[c] || c, 'r = ' + nf(CORR[c][k], 2)])), 'Correlación entre la variable y la renta (en % de la venta) en 13 ejercicios: una pista, no una ley.')}">
-        ${R(A4, y, AW4, 44, { f: SUAVE, s: '#DDD8CC', rx: 2 })}${T(A4 + 12, y + 19, VN[k] || k, { fs: 13, fw: 600 })}${T(A4 + 12, y + 36, val, { fs: 12, c: GRIS })}</g>`;
+        ${R(A4, y, AW4, 44, { f: 'transparent' })}<line x1="${A4}" y1="${y + 47}" x2="${A4 + AW4}" y2="${y + 47}" stroke="#ECE8DF"/>${T(A4 + 12, y + 19, VN[k] || k, { fs: 13, fw: 600 })}${T(A4 + 12, y + 36, val, { fs: 12, c: GRIS })}</g>`;
     });
     NR.forEach((c, i) => {
       const y = yB0 + i * dB + hB / 2;
@@ -357,7 +358,7 @@
       ${T(A2 + 14, yT + 418, modo === 'hoy' ? 'Con la propuesta' : 'Hoy', { fs: 13, fw: 700, c: modo === 'hoy' ? VERDE : '#555' })}
       ${T(A2 + 14, yT + 444, 'ROIC ' + fx.p((modo === 'hoy' ? P : H).total, 2), { fs: 14 })}${T(A2 + 14, yT + 468, 'EVA USD ' + fx.M((modo === 'hoy' ? P : H).eva), { fs: 14, fw: 700, c: (modo === 'hoy' ? P : H).eva >= 0 ? VERDE : ROJO })}
       ${T(A2 + 14, yT + 496, 'cambiá con «Hoy / Propuesta»', { fs: 11.5, c: GRIS, it: true })}</g>`;
-    g2 += T(16, H2 - 14, 'Líneas de puntos: correlación de 13 ejercicios entre la variable y la renta (azul: se mueven juntas; dorado: en contra); grosor = fuerza. Sólo |r| ≥ 0,4; las de |r| < 0,6 se encienden al pasar el mouse.', { fs: 12, c: GRIS, it: true });
+    g2 += T(16, H2 - 14, 'Líneas de puntos: correlación de 13 ejercicios entre la variable y la renta (azul: se mueven juntas; dorado: en contra); grosor = fuerza. Se ven las de |r| ≥ 0,6; las de 0,4 a 0,6 aparecen al pasar el mouse.', { fs: 12, c: GRIS, it: true });
     const svg2 = `<div class="mp-scroll"><svg class="mp-svg" viewBox="0 0 ${W2} ${H2}" xmlns="http://www.w3.org/2000/svg">${defs}${g2}</svg></div>`;
 
     // ================================================================== conclusión redactada
