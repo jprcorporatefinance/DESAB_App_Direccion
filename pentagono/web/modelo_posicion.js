@@ -374,7 +374,7 @@
       <p class="mp-sup"><b>Supuestos de la propuesta (estimación, no medición):</b> ${esc(RO.supuestos_propuesta.bonificaciones)} ${esc(RO.supuestos_propuesta.remedicion)} ${esc(RO.supuestos_propuesta.caja)} ${esc(RO.supuestos_propuesta.resto)}</p></div>`;
 
     return tesis + barra + `<section class="mp-sec"><h3>El modelo, de las variables a la decisión</h3><p class="baj">Cada caja tiene sus números; las líneas llenas son el flujo del modelo y su grosor es el peso; las de puntos, el razonamiento que las une.</p>${svg1}</section>` +
-      conc + `<section class="mp-sec"><h3>El ROIC, abierto en repetible y no repetible, con la macro que lo mueve</h3><p class="baj">Cada causa en puntos de ROIC de los 12 meses, hoy y con la propuesta; a la izquierda, las variables de la macro que acompañan a cada renta no repetible.</p>${svg2}</section>` +
+      conc + `<section class="mp-sec"><h3>El ROIC, abierto en repetible y no repetible, con la macro que lo mueve</h3><p class="baj">Cada causa en puntos de ROIC de los 12 meses, hoy y con la propuesta; a la derecha, las variables de la macro que acompañan a cada renta no repetible.</p>${svg2}</section>` +
       `<p class="nota" style="margin-top:14px">Datos: balance de Clarion al ${D.hoy}, pronóstico y optimización de <a href="#/posicion-optima">Posición financiera óptima</a>, ROIC de <a href="#/porque-roic">Por qué cambia el ROIC</a>. Calculado ${D.generado.replace('T', ' ')}.</p>`;
   }
 
