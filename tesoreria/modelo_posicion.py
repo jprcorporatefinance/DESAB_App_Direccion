@@ -105,7 +105,7 @@ def construir() -> dict:
         "generado": dt.datetime.now().isoformat(timespec="seconds"), "hoy": O["hoy"], "hasta": O["hasta"], "dias": dias,
         "tc": O["mercado"]["spot"], "reglas": reglas, "variables": variables, "fuentes": fuentes,
         "devaluacion": {k: D[k] for k in ("media_3m_combinada", "prob_salto_3m", "prob_salto_historica_3m", "umbral_salto")},
-        "al_horizonte": {k: v for k, v in D["al_horizonte"].items() if k != "histograma"},
+        "al_horizonte": D["al_horizonte"],
         "mercado": O["mercado"], "reparto": O["reparto"], "optimizacion": O["optimizacion"],
         "alternativas": O["alternativas_financieras"], "posicion": {"pesos": pos_pesos, "dolares_monetarios": CB.get("dolares_monetarios_netos_usd"),
                                                                     "mercaderia": merc, "neta_dolares": CB.get("posicion_dolares_neta_usd"), "caja_usd": caja_usd},
