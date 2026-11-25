@@ -267,7 +267,7 @@
       </div>
       ${te.temarios.length ? `<div class="regla-roja"></div><div class="sobre">Directorio</div><h2 class="tit2" style="margin-top:0">${esc(te.temarios[0].titulo)}</h2><p class="lead">Temario armado por el agente del Directorio el ${esc(fecha(te.temarios[0].fecha))}. <a href="#/mellizo-directorio">Leerlo completo</a>.</p>` : ''}
       <p style="margin-top:22px"><button class="btn roja" id="mel-preg">Preguntale al mellizo</button> <button class="btn" id="mel-dir">Preparar el temario del Directorio</button></p>
-      <div class="fuente" style="font-size:11.5px;color:var(--gris);margin-top:14px">Modelo ${esc(EST.modelo)} · SDK ${esc(EST.sdk || 'no instalado')}. Las corridas, propuestas y decisiones quedan registradas en la base del mellizo.</div>`;
+      <div class="fuente" style="font-size:11.5px;color:var(--gris);margin-top:14px">${EST.modo && EST.modo.startsWith('abono') ? 'Corre con el abono de JPR (Claude Code, plan Team): /cfo con recepción, modelo por dificultad y verificador' : 'Modelo ' + esc(EST.modelo) + ' · SDK ' + esc(EST.sdk || 'no instalado')}. Las corridas, propuestas y decisiones quedan registradas en la base del mellizo.</div>`;
     $$('[data-p]', cuerpo).forEach(t => t.onclick = () => ficha(ctx, P.find(p => p.id === +t.dataset.p), () => ctx.ir ? ctx.ir() : vPortada(app, ctx)));
     $$('[data-c]', cuerpo).forEach(t => t.onclick = () => seguir(ctx, +t.dataset.c));
     $$('[data-ir]', cuerpo).forEach(x => x.onclick = () => location.hash = '#/' + x.dataset.ir);

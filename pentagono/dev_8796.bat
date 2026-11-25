@@ -9,4 +9,6 @@ set DESAB_APP_HOST=127.0.0.1
 set DESAB_CONSULTORIA=%~dp0..\entregables
 rem clave de la API de Claude (mellizo digital): un archivo fuera del repositorio, igual que iniciar.bat
 set ANTHROPIC_API_KEY_FILE=%USERPROFILE%\.desab\anthropic_api_key.txt
+rem el mellizo del Tablero usa el abono de JPR (Claude Code, plan Team) en esta PC; en un servidor compartido va por la API
+set DESAB_MELLIZO_MODO=abono
 python servidor.py

@@ -37,7 +37,8 @@ def ver_estado() -> dict:
         k = H.costo_capital()
     except Exception as e:  # noqa: BLE001
         k = {"error": str(e)}
-    return {"credencial": bool(M.credencial()), "sdk": ver, "modelo": P.MODELO, "modelo_operativo": P.MODELO_OPERATIVO,
+    from . import abono as AB
+    return {"credencial": bool(M.credencial()) or AB.disponible(), "modo": "abono (Claude Code, plan Team)" if AB.disponible() else "api", "sdk": ver, "modelo": P.MODELO, "modelo_operativo": P.MODELO_OPERATIVO,
             "sin_login": os.environ.get("DESAB_SIN_LOGIN") == "1", "costo_capital": k, "vigencia_costo_capital": H.VIGENCIA_COSTO_CAPITAL}
 
 
@@ -97,6 +98,9 @@ def rutas():
         aid, tarea = b.get("agente"), (b.get("tarea") or "").strip()
         if aid not in P.PILOTO or not tarea:
             raise ValueError("Falta el agente o la tarea.")
+        from . import abono as AB
+        if AB.disponible():                        # en esta computadora: el abono de JPR, sin API
+            return {"corrida": await run_in_threadpool(AB.lanzar, aid, tarea, N.usuario(r))}
         if not M.credencial():
             raise ValueError("Falta la credencial de la API de Claude (ANTHROPIC_API_KEY o ANTHROPIC_API_KEY_FILE en el servidor).")
         return {"corrida": await run_in_threadpool(M.lanzar, aid, tarea, N.usuario(r))}
@@ -133,9 +137,13 @@ def rutas():
         return {"lanzado": await run_in_threadpool(M.lanzar_escalamiento, N.usuario(r))}
 
     async def cfo_r(r):
+        from . import abono as AB
+        b = await r.json()
+        if AB.disponible():
+            extra = str(b.get("indicacion") or "").strip()[:500]
+            return {"corrida": await run_in_threadpool(AB.lanzar, "dir_ayf", "Posición de caja a 4 semanas y qué hacer" + (f" ({extra})" if extra else ""), N.usuario(r))}
         if not M.credencial():
             raise ValueError("Falta la credencial de la API de Claude.")
-        b = await r.json()
         return {"corrida": await run_in_threadpool(M.lanzar_cfo, N.usuario(r), str(b.get("indicacion") or "").strip()[:500])}
 
     async def est(r):
