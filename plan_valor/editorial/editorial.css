@@ -1,0 +1,105 @@
+/* JPR · diseño editorial (semanario de economía + revista neoyorquina)
+   Papel blanco, tinta negra, filetes finos, una sola marca roja por pieza; datos en azules, verde para lo especial.
+   Layout: columna de lectura de 62ch centrada en una caja de 1040px; figuras y tablas toman el ancho completo. */
+:root{
+  --papel:#ffffff; --tinta:#121212; --tinta-2:#3b3b3b; --gris:#6b6b6b; --filete:#d6d6d6; --velo:#f3f3f1;
+  --marca:#e3120b;                                  /* sólo la etiqueta roja y el filete del cabezal */
+  --dato:#1f4fa8; --dato-2:#6d8fcf; --dato-3:#b9c8e8; --especial:#1e7a4c; --negativo:#a8322b;
+  --titular:"Libre Caslon Display","Libre Caslon Text",Georgia,"Times New Roman",serif;
+  --texto:"Source Serif 4",Georgia,"Times New Roman",serif;
+  --rotulo:"IBM Plex Sans Condensed","Arial Narrow",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --papel:#141414; --tinta:#eeeeec; --tinta-2:#c9c9c6; --gris:#9a9a96; --filete:#3a3a38; --velo:#1d1d1c;
+  --marca:#ff4136; --dato:#7fa6ee; --dato-2:#4f74b8; --dato-3:#2c3f63; --especial:#4fbf87; --negativo:#e2827b; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --papel:#141414; --tinta:#eeeeec; --tinta-2:#c9c9c6; --gris:#9a9a96; --filete:#3a3a38; --velo:#1d1d1c;
+  --marca:#ff4136; --dato:#7fa6ee; --dato-2:#4f74b8; --dato-3:#2c3f63; --especial:#4fbf87; --negativo:#e2827b; color-scheme:dark}
+
+body{background:var(--papel);color:var(--tinta);font-family:var(--texto);font-size:18px;line-height:1.62;
+  font-optical-sizing:auto;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+.ed{max-width:1040px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 72px}
+.col{max-width:62ch;margin-left:auto;margin-right:auto}
+
+/* cabezal */
+.cabezal{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;align-items:baseline;border-top:4px solid var(--marca);
+  border-bottom:1px solid var(--tinta);padding:10px 0 8px;font-family:var(--rotulo);font-size:13px;letter-spacing:.06em;text-transform:uppercase}
+.cabezal b{font-weight:600}
+.cabezal span{color:var(--gris)}
+
+/* apertura */
+.apertura{padding:48px 0 28px;border-bottom:1px solid var(--filete)}
+.seccion{font-family:var(--rotulo);font-size:14px;font-weight:600;letter-spacing:.04em;color:var(--tinta);display:flex;gap:10px;align-items:center}
+.seccion::before{content:"";width:22px;height:9px;background:var(--marca);flex:none}
+.seccion i{font-style:normal;font-weight:400;color:var(--gris)}
+h1{font-family:var(--titular);font-weight:400;font-size:clamp(36px,6vw,62px);line-height:1.04;letter-spacing:-.01em;margin:14px 0 0;text-wrap:balance}
+.bajada{font-family:var(--texto);font-style:italic;font-size:clamp(20px,2.4vw,24px);line-height:1.4;color:var(--tinta-2);margin:18px 0 0;text-wrap:pretty}
+.firma{font-family:var(--rotulo);font-size:13px;color:var(--gris);margin-top:22px;letter-spacing:.02em}
+
+/* cuerpo */
+h2{font-family:var(--titular);font-weight:400;font-size:clamp(26px,3.4vw,34px);line-height:1.15;margin:56px 0 0;text-wrap:balance}
+h2 + p{margin-top:10px}
+h3{font-family:var(--rotulo);font-size:15px;font-weight:600;letter-spacing:.03em;text-transform:uppercase;margin:32px 0 0}
+p{margin:14px 0;text-wrap:pretty}
+.capitular::first-letter{font-family:var(--titular);float:left;font-size:4.1em;line-height:.82;padding:6px 10px 0 0;color:var(--tinta)}
+strong,b{font-weight:600}
+.n{font-family:var(--rotulo);font-variant-numeric:tabular-nums;letter-spacing:.01em}
+ul,ol{padding-left:1.2em}li{margin:6px 0}
+a{color:var(--dato);text-underline-offset:3px}
+hr{border:0;border-top:1px solid var(--filete);margin:40px 0}
+
+/* cifras: barra lateral «en cifras», sin tarjetas */
+.cifras{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:0 28px;border-top:1px solid var(--tinta);border-bottom:1px solid var(--filete);margin:28px 0}
+.cifras div{padding:14px 0 16px;border-bottom:1px solid var(--filete);min-width:0}
+.cifras b{display:block;font-family:var(--titular);font-weight:400;font-size:38px;line-height:1.05;color:var(--dato)}
+.cifras div.esp b{color:var(--especial)}
+.cifras span{display:block;font-family:var(--rotulo);font-size:14px;line-height:1.4;color:var(--tinta-2);margin-top:6px}
+
+/* recuadro: filetes arriba y abajo, sin fondo de color */
+.recuadro{border-top:2px solid var(--tinta);border-bottom:1px solid var(--filete);padding:14px 0 6px;margin:28px 0}
+.recuadro > h3:first-child{margin-top:0}
+.recuadro.especial{border-top-color:var(--especial)}
+.recuadro.alerta{border-top-color:var(--negativo)}
+.cita{font-family:var(--titular);font-size:clamp(24px,3vw,30px);line-height:1.25;text-align:left;margin:36px 0;padding:0;text-wrap:balance}
+
+/* figuras */
+figure{margin:36px 0;padding-top:10px;border-top:1px solid var(--tinta);position:relative}
+figure::before{content:"";position:absolute;top:-1px;left:0;width:22px;height:9px;background:var(--marca)}
+figcaption.t{font-family:var(--rotulo);font-weight:600;font-size:17px;margin-top:10px}
+figcaption.s{font-family:var(--rotulo);font-size:14px;color:var(--gris);margin-top:2px}
+figcaption.f{font-family:var(--rotulo);font-size:12px;color:var(--gris);margin-top:8px}
+.graf{position:relative;margin-top:10px}
+.graf svg{display:block;width:100%;height:auto;overflow:visible}
+.graf text{font-family:var(--rotulo);font-size:12px;fill:var(--gris)}
+.graf .et{fill:var(--tinta);font-size:12.5px}
+.graf .marca{cursor:pointer;transition:opacity .15s}
+.graf .marca:hover,.graf .marca:focus{opacity:.78;outline:none}
+.leyenda{display:flex;flex-wrap:wrap;gap:6px 18px;font-family:var(--rotulo);font-size:13px;color:var(--tinta-2);margin-top:6px}
+.leyenda i{display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-1px}
+.globo{position:absolute;z-index:5;pointer-events:none;background:var(--papel);color:var(--tinta);border:1px solid var(--tinta);
+  font-family:var(--rotulo);font-size:13px;line-height:1.45;padding:8px 10px;max-width:300px;box-shadow:0 2px 10px rgb(0 0 0 / .08)}
+.globo b{display:block;font-weight:600}
+.globo .op{color:var(--gris);font-variant-numeric:tabular-nums}
+
+/* tablas */
+.tabla{overflow-x:auto;margin:20px 0}
+table{border-collapse:collapse;width:100%;min-width:560px;font-family:var(--rotulo);font-size:15px;font-variant-numeric:tabular-nums}
+thead th{font-weight:600;font-size:13px;color:var(--gris);text-align:right;padding:6px 10px;border-bottom:1px solid var(--tinta);vertical-align:bottom}
+tbody td{padding:7px 10px;border-bottom:1px solid var(--filete);text-align:right}
+th:first-child,td:first-child{text-align:left;padding-left:0}
+tr.destacada td{font-weight:600;color:var(--especial)}
+.neg{color:var(--negativo)}.pos{color:var(--especial)}
+
+/* fórmulas */
+.formula{font-family:var(--rotulo);font-size:15px;line-height:1.7;border-left:1px solid var(--tinta);padding:2px 0 2px 16px;margin:18px 0;overflow-x:auto;white-space:pre}
+
+/* pasos y responsables */
+.pasos{list-style:none;padding:0;counter-reset:p}
+.pasos li{counter-increment:p;display:grid;grid-template-columns:2.2em minmax(0,1fr);gap:0 8px;padding:10px 0;border-bottom:1px solid var(--filete)}
+.pasos li::before{content:counter(p);font-family:var(--titular);font-size:24px;line-height:1;color:var(--gris)}
+.resp{font-family:var(--rotulo);font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--gris);display:block;margin-top:2px}
+
+.pie{margin-top:64px;padding-top:12px;border-top:1px solid var(--tinta);font-family:var(--rotulo);font-size:13px;color:var(--gris)}
+:focus-visible{outline:2px solid var(--dato);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media (max-width:560px){body{font-size:17px}.cifras b{font-size:32px}}

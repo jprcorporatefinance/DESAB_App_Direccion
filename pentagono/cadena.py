@@ -5,7 +5,7 @@ de una serie vieja, roic_causas con WACC 5,51 % cuando la serie dice 4,31 %, val
 Esta función los rearma en orden, sin Clarion (lee las réplicas locales de desab_bi), para que todos hablen de la misma serie:
 
     serie del Pentágono → negocios (unidades) → plan_valor/unidades → roic_causas (misma ventana que tenía) → eva_positivo
-    → valuacion/valor_solvencia → plan_valor/presupuesto y modelo
+    → valuacion/valor_solvencia → plan_valor/presupuesto y modelo → página «Cómo DESAB agrega valor»
 
     python -X utf8 -m pentagono.cadena
 Pensada para sumarse como paso de «Actualizar todo» (servidor._pasos_todo).
@@ -49,6 +49,8 @@ def regenerar(log=print) -> list[dict]:
     paso("Valor y solvencia (APV, Altman, Merton, Donaldson)", valor_solvencia.calcular)
     paso("Plan de valor: presupuesto óptimo EJ27", presupuesto.generar)
     paso("Plan de valor: estimación estadística EJ27", modelo.generar)
+    from plan_valor import agregar_valor
+    paso("Plan de valor: página «Cómo DESAB agrega valor»", agregar_valor.generar)
     return pasos
 
 

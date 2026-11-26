@@ -1,0 +1,786 @@
+<title>Cómo DESAB agrega valor</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<!--ED:CABEZA-->
+<style>
+/* Agregados de la pieza: índice fijo, pestañas, celdas resaltadas del presupuesto, mapa de interrelaciones y matriz de riesgo.
+   Todo con los tokens del diseño editorial; sin tarjetas ni fondos de color. */
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--papel)}
+.indice{position:sticky;top:env(safe-area-inset-top,0px);z-index:8;background:var(--papel);display:flex;gap:2px 18px;overflow-x:auto;
+  border-bottom:1px solid var(--filete);font-family:var(--rotulo);font-size:13px;letter-spacing:.03em;padding:9px 0;white-space:nowrap;scrollbar-width:thin}
+.indice a{color:var(--tinta-2);text-decoration:none}
+.indice a:hover{color:var(--dato)}
+.indice b{font-weight:600;color:var(--tinta)}
+section{scroll-margin-top:52px}
+.ancho{max-width:1040px}
+.dos{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 40px}
+@media (max-width:760px){.dos{grid-template-columns:minmax(0,1fr)}}
+.pestanas{display:flex;flex-wrap:wrap;gap:4px 18px;border-bottom:1px solid var(--filete);margin:18px 0 4px;font-family:var(--rotulo)}
+.pestanas button{font:inherit;font-size:14px;background:none;border:0;border-bottom:2px solid transparent;color:var(--gris);padding:8px 0 6px;cursor:pointer}
+.pestanas button[aria-selected="true"]{color:var(--tinta);border-bottom-color:var(--tinta);font-weight:600}
+.pestanas button:hover{color:var(--tinta)}
+.leer{font-family:var(--rotulo);font-size:14px;color:var(--tinta-2);line-height:1.5}
+.chip{font-family:var(--rotulo);font-size:12px;letter-spacing:.04em;text-transform:uppercase;display:inline-flex;align-items:center;gap:6px;color:var(--tinta-2)}
+.chip::before{content:"";width:9px;height:9px;background:var(--c,var(--dato))}
+.chip.alta{--c:var(--especial)}.chip.media{--c:var(--dato)}.chip.baja{--c:var(--negativo)}
+table.ppto{min-width:1080px;font-size:13.5px}
+table.ppto th:first-child,table.ppto td:first-child{position:sticky;left:0;background:var(--papel);text-align:left;z-index:1;min-width:210px}
+table.ppto thead th.r{color:var(--tinta)}
+table.ppto thead th small{display:block;font-weight:400;font-size:11px;letter-spacing:.04em}
+table.ppto td.ej,table.ppto th.ej{border-left:1px solid var(--tinta);font-weight:600}
+table.ppto tr.sub td{font-weight:600;border-bottom-color:var(--tinta-2)}
+table.ppto tr.grupo td{font-family:var(--rotulo);font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--gris);padding-top:16px;border-bottom:1px solid var(--tinta)}
+td.toca{color:var(--especial);font-weight:600;box-shadow:inset 0 -2px 0 var(--especial);cursor:pointer}
+td.toca:hover,td.toca:focus{outline:1px solid var(--especial);outline-offset:-1px}
+td.real{color:var(--tinta-2)}
+td.vacio{color:var(--filete)}
+td.clic{cursor:pointer;text-decoration:underline;text-decoration-color:var(--filete);text-underline-offset:3px}
+td.izq,th.izq{text-align:left}
+.leyenda-ppto{display:flex;flex-wrap:wrap;gap:6px 22px;font-family:var(--rotulo);font-size:13px;color:var(--tinta-2);margin:8px 0}
+.leyenda-ppto span::before{content:"";display:inline-block;width:18px;height:0;border-bottom:2px solid var(--c);margin-right:6px;vertical-align:3px}
+.drill{border-top:2px solid var(--tinta);border-bottom:1px solid var(--filete);padding:4px 0 10px;margin:14px 0}
+.drill h3{margin-top:12px}
+.cerrar{float:right;font-family:var(--rotulo);font-size:13px;background:none;border:0;color:var(--dato);cursor:pointer;padding:12px 0}
+details{border-bottom:1px solid var(--filete)}
+details > summary{cursor:pointer;list-style:none;padding:9px 0;font-family:var(--rotulo);font-size:14.5px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px}
+details > summary::-webkit-details-marker{display:none}
+details > summary::before{content:"+";position:absolute;margin-left:-16px;color:var(--gris)}
+details[open] > summary::before{content:"−"}
+details > summary b{font-weight:600}
+details .tabla{margin:4px 0 14px}
+.ops-lista{padding-left:16px}
+.pal-lista{border-top:1px solid var(--tinta);margin-top:18px}
+.pal-fila{display:grid;grid-template-columns:2.2em minmax(0,1fr) 6.5em 6.5em 7em;gap:4px 14px;align-items:baseline;padding:11px 0;border-bottom:1px solid var(--filete);
+  cursor:pointer;font-family:var(--rotulo);font-size:15px;background:none;border-left:0;border-right:0;border-top:0;width:100%;text-align:left;color:var(--tinta)}
+.pal-fila:hover .pal-t,.pal-fila[aria-expanded="true"] .pal-t{color:var(--dato)}
+.pal-fila .num{font-family:var(--titular);font-size:22px;color:var(--gris);line-height:1}
+.pal-fila .v{text-align:right;font-variant-numeric:tabular-nums}
+.pal-fila .pal-t{font-weight:600}
+.pal-cab{font-size:12px;color:var(--gris);cursor:default;letter-spacing:.04em;text-transform:uppercase}
+.pal-cab .pal-t{font-weight:400}
+@media (max-width:620px){.pal-fila{grid-template-columns:1.8em minmax(0,1fr) 5.5em}.pal-fila .v.ocu{display:none}}
+.ficha{padding:6px 0 20px 3.4em;border-bottom:1px solid var(--tinta)}
+@media (max-width:620px){.ficha{padding-left:0}}
+.ficha h3:first-child{margin-top:14px}
+.ficha ul{margin:6px 0}
+.ficha .formula{font-size:14px}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0 24px;border-top:1px solid var(--filete);margin:14px 0}
+.kv div{padding:8px 0;border-bottom:1px solid var(--filete);font-family:var(--rotulo);min-width:0}
+.kv b{display:block;font-family:var(--titular);font-weight:400;font-size:24px;color:var(--dato);line-height:1.1}
+.kv b.esp{color:var(--especial)}.kv b.ng{color:var(--negativo)}
+.kv span{font-size:13px;color:var(--tinta-2)}
+.mapa{overflow-x:auto;margin-top:8px}
+.mapa svg{display:block;width:100%;min-width:760px;height:auto}
+.mapa text{font-family:var(--rotulo);font-size:13px;fill:var(--tinta)}
+.mapa .t-g{fill:var(--gris);font-size:11.5px;letter-spacing:.05em}
+.mapa path{fill:none;stroke:var(--filete);stroke-width:1.4;transition:stroke .15s,opacity .15s}
+.mapa .nodo rect{fill:var(--papel);stroke:var(--tinta);stroke-width:1}
+.mapa .nodo.pal{cursor:pointer}
+.mapa .nodo.pal rect{stroke:var(--dato)}
+.mapa .nodo.fin rect{stroke:var(--especial);stroke-width:1.6}
+.mapa.foco path{opacity:.25}
+.mapa.foco path.on{opacity:1;stroke:var(--dato);stroke-width:2.2}
+.mapa.foco .nodo{opacity:.35}
+.mapa.foco .nodo.on{opacity:1}
+.matriz{overflow-x:auto}
+.matriz svg{display:block;width:100%;min-width:620px;height:auto}
+.matriz text{font-family:var(--rotulo);font-size:12.5px;fill:var(--tinta)}
+.matriz .eje{fill:var(--gris);font-size:12px}
+.lado{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.9fr) minmax(0,1.15fr) 4.5em;gap:0;border-top:1px solid var(--tinta);margin-top:18px;font-family:var(--rotulo);font-size:14.5px}
+.lado > div{padding:10px 12px 10px 0;border-bottom:1px solid var(--filete);min-width:0;line-height:1.45}
+.lado .h{font-size:12px;color:var(--gris);letter-spacing:.04em;text-transform:uppercase;border-bottom-color:var(--tinta)}
+.lado .pierde{color:var(--tinta)}
+.lado .cuanto{color:var(--negativo);font-variant-numeric:tabular-nums}
+.lado .accion{color:var(--tinta)}
+.lado .accion b{color:var(--especial);font-weight:600}
+.lado a{font-size:13px}
+@media (max-width:760px){.lado{grid-template-columns:minmax(0,1fr)}.lado .h{display:none}.lado > div{border-bottom:0;padding:4px 0}.lado > div.ir{border-bottom:1px solid var(--filete);padding-bottom:12px}}
+.comparar td.esp{color:var(--especial);font-weight:600}
+.nota{font-family:var(--rotulo);font-size:13px;color:var(--gris);line-height:1.5}
+.btn-esc{display:flex;flex-wrap:wrap;gap:4px 16px;font-family:var(--rotulo);font-size:13px;margin:4px 0}
+.btn-esc label{display:inline-flex;gap:6px;align-items:center;cursor:pointer;color:var(--tinta-2)}
+</style>
+<main class="ed">
+  <div class="cabezal"><b>DESAB · Plan de valor</b><span>Noviembre de 2026</span><span>Equipo JPR</span></div>
+  <nav class="indice" aria-label="Índice">
+    <a href="#tesis"><b>Síntesis</b></a><a href="#pierde">Dónde se pierde</a><a href="#palancas">Las ocho palancas</a><a href="#mapa">Interrelaciones</a>
+    <a href="#riesgo">Riesgo</a><a href="#presupuesto">Presupuesto</a><a href="#caja">Cash flow</a><a href="#valor">Del valor de uno al otro</a>
+    <a href="#real">Lo real</a><a href="#operaciones">Operaciones</a><a href="#metodo">Método</a>
+  </nav>
+
+  <section id="tesis">
+  <header class="apertura col">
+    <div class="seccion">Dirección <i>· cómo agregar valor</i></div>
+    <h1>DESAB crea valor cuando libera capital y cambia cómo atiende, no cuando vende más</h1>
+    <p class="bajada">Ocho palancas llevan el EVA repetible de −1,12 a +1,09 M USD por año y la caja de junio de 2027 de −4,03 a +15,03 M. El resultado del EJ27 sólo mejora 1,14 M: el resto de la diferencia es capital que hoy está parado.</p>
+    <div class="firma">Equipo JPR · para la Dirección · cifras en USD, real hasta oct-26 y presupuesto EJ27 (jul-26 a jun-27)</div>
+  </header>
+
+  <div class="col">
+    <div class="cifras" id="cifras"></div>
+    <p class="capitular">DESAB vende bien y gana poco. En los 12 meses a octubre de 2026 vendió 142,7 M USD, ganó un NOPAT de −0,88 M y usó 61,5 M de capital. El costo de ese capital, al 4,25 % efectivo, fue 2,62 M. El EVA, lo que queda después de pagarlo, fue −3,50 M. Sin las rentas y pérdidas de la macro, el EVA repetible fue −1,36 M.</p>
+    <p>El problema no es la venta. Es lo que cuesta atender cada venta y el capital que cada venta inmoviliza. Por eso las palancas de esta propuesta no suben precios donde la demanda es elástica ni toman deuda nueva. Actúan sobre tres cosas: cuánto stock y cuánto crédito a clientes sostiene DESAB, cuánto le cuesta atender un pedido chico, y cuánto margen deja cada producto y cada plaza.</p>
+    <p>Si DESAB sigue como hasta ahora, el presupuesto EJ27 cierra con un resultado de 0,05 M y la caja cae debajo del mínimo operativo (2,95 M) durante 221 días, hasta −4,09 M el 14 de junio de 2027. Con la propuesta el resultado es 1,19 M, la caja termina en 15,03 M y sólo 29 días quedan debajo del mínimo, en diciembre.</p>
+  </div>
+
+  <figure>
+    <figcaption class="t">Seguir así o avanzar: los dos caminos del EJ27</figcaption>
+    <figcaption class="s">Comparación de lo medido hoy, el presupuesto base y el presupuesto con las palancas. M USD salvo indicación</figcaption>
+    <div class="tabla"><table class="comparar" id="t-comparar"></table></div>
+    <figcaption class="f">Fuente: ERP de DESAB (réplica del sistema de gestión), presupuesto por organigrama EJ27, caja diaria validada al 21/11/2026; Equipo JPR. EVA repetible = sin tenencia, remedición, intereses en pesos ni licuación.</figcaption>
+  </figure>
+  </section>
+
+  <section id="pierde">
+  <div class="col">
+    <h2>Hoy el valor se pierde en la estructura y en el capital, no en el margen de los productos</h2>
+    <p>La cascada abre el resultado operativo de los últimos 12 meses por causa. El margen de insumos a costo de reposición y los servicios aportan 15,6 M. La estructura se lleva 16,4 M. Después, la macro resta: la remedición del capital de trabajo en pesos quitó 3,92 M. Al final se descuenta el costo del capital.</p>
+  </div>
+  <figure>
+    <figcaption class="t">Del margen al EVA: dónde se va cada dólar</figcaption>
+    <figcaption class="s">M USD, 12 meses móviles a octubre de 2026. Hacer clic en una barra abre su explicación</figcaption>
+    <div id="g-causas"></div>
+    <div id="d-causas"></div>
+    <figcaption class="f">Fuente: ERP de DESAB, serie mensual de rentabilidad; Equipo JPR. Causas antes de impuesto; impuesto al 35 %; cargo por capital = capital promedio 61,5 M × WACC efectivo 4,25 %.</figcaption>
+  </figure>
+  <div class="col">
+    <h2>Al lado de cada pérdida, una acción concreta</h2>
+    <p>Cada fila es una pérdida medida en las operaciones de DESAB y la acción que la corrige. El enlace abre la palanca con su razonamiento, su lugar en el presupuesto y las facturas que la justifican.</p>
+  </div>
+  <div class="lado" id="lado"></div>
+  <div class="col"><div class="recuadro alerta"><h3>Lo que no es palanca</h3><p class="leer" id="no-palanca"></p></div></div>
+  </section>
+
+  <section id="palancas">
+  <div class="col">
+    <h2>Ocho palancas, cada una con su acción, su razonamiento y su riesgo</h2>
+    <p>Las palancas se eligieron sin doble conteo: ninguna cuenta dos veces el mismo dólar. Dos mueven capital (stock y cobro) y seis mueven el resultado. Abrí cada una para ver qué se hace, por qué crea valor, con qué cuenta, qué puede salir mal y dónde toca el presupuesto.</p>
+  </div>
+  <div class="pal-lista" id="pal-lista"></div>
+  </section>
+
+  <section id="mapa">
+  <div class="col">
+    <h2>Todas las palancas llegan al valor por cuatro caminos</h2>
+    <p>El EVA es el NOPAT menos el costo del capital. Una palanca crea valor si sube el NOPAT (más margen, menos estructura, menos costo de las fuentes) o si baja el capital. Las de capital además liberan caja, y la caja es la que sostiene la solvencia: con un techo de deuda bancaria negativo, DESAB no puede reemplazar con bancos el crédito de los proveedores.</p>
+    <p class="leer">Pasá el cursor (o tocá) una palanca para ver por dónde llega al valor.</p>
+  </div>
+  <div class="mapa" id="mapa-svg"></div>
+  </section>
+
+  <section id="riesgo">
+  <div class="col">
+    <h2>El valor seguro está en el capital; el más incierto, en las plazas</h2>
+    <p>La matriz ubica cada palanca por su probabilidad de ejecución y por su EVA a régimen. El tamaño del punto es su valor presente. La probabilidad sale de la factibilidad: alta (decisión interna con evidencia en el ERP) 90 %, media (depende de clientes o de un tercero) 60 %, baja (decisión estructural del Directorio) 30 %.</p>
+  </div>
+  <figure>
+    <figcaption class="t">Probabilidad y valor de cada palanca</figcaption>
+    <figcaption class="s">EVA a régimen, M USD por año (eje vertical); probabilidad de ejecución, % (eje horizontal); tamaño = valor presente a Ku 17,7 %</figcaption>
+    <div class="matriz" id="matriz"></div>
+    <figcaption class="f">Fuente: plan de valor EJ27 y valuación de DESAB; Equipo JPR. Las probabilidades son supuestos declarados.</figcaption>
+  </figure>
+  <div class="col">
+    <div class="tabla"><table id="t-escenarios"></table></div>
+    <p class="nota">Con todas las palancas a la mitad el EVA queda en −0,02 M: la propuesta necesita que se ejecuten, no sólo que se anuncien. Las palancas de alta factibilidad solas no alcanzan; las de capital son condición necesaria, no suficiente.</p>
+  </div>
+  </section>
+
+  <section id="presupuesto">
+  <div class="col">
+    <h2>En el presupuesto la propuesta toca pocas líneas, y se ve en verde</h2>
+    <p>El presupuesto base es el que DESAB armó por organigrama: real hasta septiembre de 2026 y presupuesto partida por partida desde octubre. La propuesta es ese mismo presupuesto más las palancas, con su calendario. Las celdas en verde son las que cambian; el globo dice qué palanca las mueve y con qué cuenta, y el clic baja a las partidas del organigrama.</p>
+  </div>
+  <div class="pestanas" role="tablist" id="p-modo"></div>
+  <div class="leyenda-ppto"><span style="--c:var(--especial)">celda que mueve una palanca (clic: partidas)</span><span style="--c:var(--tinta-2)">jul–sep: real</span></div>
+  <div class="tabla"><table class="ppto" id="t-ppto"></table></div>
+  <div id="d-ppto"></div>
+  <p class="nota col">Resultado antes del impuesto a las ganancias, como lo presenta el presupuesto. Las palancas de stock y cobro no mueven el resultado: mueven el capital, en las dos filas del final. El impuesto de las palancas (35 %) se descuenta en la caja.</p>
+  <figure>
+    <figcaption class="t">Resultado mes a mes: base y propuesta</figcaption>
+    <figcaption class="s">Resultado antes de impuesto, M USD por mes, EJ27 (jul–sep real)</figcaption>
+    <div id="g-res"></div>
+    <div class="leyenda"><span><i style="background:var(--dato-3)"></i>Si seguimos así (base)</span><span><i style="background:var(--especial)"></i>Con la propuesta</span></div>
+    <figcaption class="f">Fuente: presupuesto por organigrama EJ27 y plan de valor; Equipo JPR.</figcaption>
+  </figure>
+  </section>
+
+  <section id="caja">
+  <div class="col">
+    <h2>La caja explica la diferencia: 1,1 M de resultado se vuelven 19,1 M de caja</h2>
+    <p>El cash flow compone la diferencia entre los dos presupuestos. Parte de la caja de cada mes si DESAB sigue así y le suma, en orden, el resultado de las palancas después de impuesto, el stock que deja de comprarse, los deudores que se cobran y los vencimientos bancarios que se renuevan en lugar de pagarse. Lo que suma cada fila es exactamente la distancia entre las dos cajas.</p>
+  </div>
+  <figure>
+    <figcaption class="t">Del saldo de caja base al saldo con la propuesta</figcaption>
+    <figcaption class="s">M USD, saldo disponible al 30 de junio de 2027</figcaption>
+    <div id="g-cascaja"></div>
+    <figcaption class="f">Fuente: caja diaria validada (real hasta el 21/11/2026 y proyección sin financiamiento), presupuesto EJ27; Equipo JPR.</figcaption>
+  </figure>
+  <div class="pestanas" role="tablist" id="c-modo"></div>
+  <div class="tabla"><table class="ppto" id="t-caja"></table></div>
+  <figure>
+    <figcaption class="t">Saldo de caja día a día, contra la caja mínima</figcaption>
+    <figcaption class="s">M USD, saldo disponible semanal y el día del mínimo de cada escenario, jul-26 a jun-27</figcaption>
+    <div id="g-diaria"></div>
+    <figcaption class="f">Fuente: caja diaria validada; Equipo JPR. «Mitad» = todas las palancas rinden el 50 %. Caja mínima operativa 2,95 M (tesorería).</figcaption>
+  </figure>
+  <div class="col">
+    <div class="recuadro especial"><h3>Cómo leerlo</h3>
+      <p class="leer">El resultado es devengado; la caja es lo que entra y sale. Bajar el stock 7,8 M no deja ganancia en el estado de resultados, pero deja 7,8 M en el banco. Por eso el resultado mejora 1,14 M y la caja 19,07 M. Los 2,83 M de vencimientos renovados no son valor: es deuda que se mantiene en lugar de cancelarse, para no cruzar la caja mínima en diciembre. La reserva y la cancelación de bancos vienen después, con la caja liberada.</p></div>
+  </div>
+  </section>
+
+  <section id="valor">
+  <div class="col">
+    <h2>Del valor de un camino al otro: 23,0 M de valor presente, 15,5 M ajustados por riesgo</h2>
+    <p>El valor se mide de dos formas que tienen que cerrar. La primera es el EVA repetible: cuánto gana DESAB por encima del costo efectivo de sus fuentes (4,31 % en la ventana a ago-26). La segunda es el valor presente de los flujos que agrega la propuesta, descontados al costo de oportunidad del negocio, Ku 17,72 %, que incluye riesgo país, tamaño e iliquidez.</p>
+  </div>
+  <figure>
+    <figcaption class="t">Puente del EVA repetible: de −1,12 a +1,09 M por año</figcaption>
+    <figcaption class="s">M USD por año a régimen, después de impuestos; 12 meses a agosto de 2026</figcaption>
+    <div id="g-puente"></div>
+    <figcaption class="f">Fuente: plan de valor, EVA con palancas; Equipo JPR. Con las palancas, ROIC repetible 6,6 % sobre 46,8 M de capital contra WACC 4,31 %.</figcaption>
+  </figure>
+  <figure>
+    <figcaption class="t">Valor presente que agrega cada palanca</figcaption>
+    <figcaption class="s">M USD a noviembre de 2026, descontado a Ku 17,72 %; flujos del EJ27 mes a mes y margen a perpetuidad sin crecimiento desde julio de 2027</figcaption>
+    <div id="g-vp"></div>
+    <figcaption class="f">Fuente: plan de valor y valuación de DESAB; Equipo JPR. Ajuste por riesgo = valor × probabilidad de ejecución (alta 90 %, media 60 %, baja 30 %).</figcaption>
+  </figure>
+  <div class="col">
+    <h3>Control cruzado con la valuación</h3>
+    <div class="tabla"><table id="t-apv"></table></div>
+    <p class="leer">El modelo de valuación (valor presente ajustado, APV) llega a una cifra comparable por otro camino. Seguir igual vale 13,7 M como empresa en marcha, y casi todo es el subsidio de los proveedores a tasa 0 y el escudo fiscal. Liberar capital sin tocar el margen lo lleva a 30,0 M: +16,3 M, frente a 14,5 M que da esta página por stock y cobro. El margen del plan de largo plazo lo lleva a 48,2 M. La deuda con proveedores y bancos (55,8 M) todavía es mayor que el APV: el patrimonio vale como una opción, 0,0 M hoy y 5,4 M con el óptimo.</p>
+    <div class="cifras" id="cifras-solv"></div>
+  </div>
+  </section>
+
+  <section id="real">
+  <div class="col">
+    <h2>Lo real de julio a octubre todavía es el camino base</h2>
+    <p>Las palancas arrancan en diciembre de 2026. De julio a octubre lo real es la línea base, y sirve de punto de partida para el control. La venta acumulada a octubre fue 53,0 M, 0,6 M menos que el presupuesto. El EVA informado fue −1,36 M y el repetible −0,77 M: la diferencia es macro (remedición del capital en pesos).</p>
+  </div>
+  <figure>
+    <figcaption class="t">Venta real contra presupuesto y contra el mismo mes del año anterior</figcaption>
+    <figcaption class="s">M USD por mes; jul–oct 2026 real, nov–jun presupuesto</figcaption>
+    <div id="g-real"></div>
+    <div class="leyenda"><span><i style="background:var(--dato-3)"></i>EJ26 real, mismo mes</span><span><i style="background:var(--dato)"></i>EJ27 real (jul–oct) y base</span><span><i style="background:var(--especial)"></i>EJ27 propuesta</span></div>
+    <figcaption class="f">Fuente: ERP de DESAB, serie mensual; presupuesto EJ27; Equipo JPR.</figcaption>
+  </figure>
+  <figure>
+    <figcaption class="t">EVA real de cada mes: informado y repetible</figcaption>
+    <figcaption class="s">M USD por mes, jul-25 a oct-26</figcaption>
+    <div id="g-eva-real"></div>
+    <figcaption class="f">Fuente: ERP de DESAB, serie mensual de rentabilidad; Equipo JPR. El EBIT de un mes agro no se anualiza: la estacionalidad es grande.</figcaption>
+  </figure>
+  <div class="col">
+    <h2>Cada palanca se controla con un indicador, su meta del mes y su responsable</h2>
+  </div>
+  <div class="tabla"><table class="ppto" id="t-control"></table></div>
+  <p class="nota col">Responsables: Cliente (área indicada) ejecuta; Equipo JPR mide cada mes contra la meta congelada y propone la corrección.</p>
+  </section>
+
+  <section id="operaciones">
+  <div class="col">
+    <h2>Cada movimiento se justifica hasta la factura</h2>
+    <p>Las tablas bajan de la palanca al cliente, al producto o a la partida, y de ahí a cada operación del ERP: número de comprobante, fecha, cliente (código), artículo, importe y días. Los clientes se identifican por código.</p>
+  </div>
+  <div class="pestanas" role="tablist" id="o-modo"></div>
+  <div id="o-cuerpo"></div>
+  </section>
+
+  <section id="metodo">
+  <div class="col">
+    <h2>Método y supuestos</h2>
+    <ul class="leer">
+      <li><b>EVA</b> = NOPAT − WACC × capital. NOPAT = (resultado operativo + interés implícito de proveedores) × (1 − 35 %). Capital bruto = deudores + stock + bienes de uso + caja operativa; los proveedores son una fuente con su costo medido plan por plan (cuenta corriente de Corteva 0 %, plan Z41 8,7 %).</li>
+      <li><b>WACC efectivo</b> 4,25 % (12 m a oct-26) y 4,31 % (ventana a ago-26 del puente): costo de las fuentes realmente pagado. <b>Ku</b> 17,72 %: costo de oportunidad para valuar (riesgo país, tamaño 3 pp, iliquidez 2 pp).</li>
+      <li><b>Sin doble conteo</b>: la palanca de cobro excluye el plazo de cosecha y canje (su recargo cubre el 107 % de su capital); la de atención incluye el flete no recuperado; Granos usa el EVA incremental de su propuesta.</li>
+      <li><b>Presupuesto base</b>: presupuesto por organigrama, real hasta sep-26. <b>Propuesta</b>: base + palancas con calendario mensual; no sube precios donde la demanda es elástica, no toma deuda bancaria nueva ni alarga el plazo de Corteva.</li>
+      <li><b>Caja</b>: saldo disponible diario, real hasta el 21/11/2026; proyección por familia con el método ganador de una prueba de 155 cierres de mes. Renovar los vencimientos del EJ27 sin deuda nueva es una decisión de la propuesta.</li>
+      <li><b>Solvencia</b>: Altman Z″ para mercados emergentes; techo de deuda de Donaldson con la recesión más probable.</li>
+      <li><b>Operaciones</b>: EVA por renglón de factura del EJ26 (jul-25 a jun-26) y EJ27 hasta el 17/10/2026, con días de stock del kardex y días de cobro reales de cada comprobante.</li>
+    </ul>
+  </div>
+  <div class="pie col">Responsables: Equipo JPR · Cliente. Montos en USD al dólar del Banco Nación del día de cada operación; saldos al dólar de cierre de cada mes. Texto escrito el 26 de noviembre de 2026; tablas y gráficos con los datos de la última actualización (<span id="generado"></span>).</div>
+  </section>
+</main>
+<!--ED:GRAFICOS-->
+<script>
+const D = /*DATOS*/null;
+const $ = s => document.querySelector(s);
+const F = (x, d = 2) => x == null || isNaN(x) ? "—" : ED.fmt(x, d);
+const S = (x, d = 2) => x == null || isNaN(x) ? "—" : ED.sig(x, d);
+const MES = ["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
+const fm = ym => MES[+ym.slice(5, 7) - 1] + "-" + ym.slice(2, 4);
+const M = D.meses, NM = M.length, T = 0.35;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const suma = a => a.reduce((x, y) => x + (y || 0), 0);
+const iReal = M.indexOf(D.cerrado);           // jul–sep real en el presupuesto
+$("#generado").textContent = D.generado.replace("T", " ");
+
+/* ---------------- palancas: texto de cada una ---------------- */
+const PAL = {
+  stock: {n: "Stock al cuartil favorable de su propia historia", area: "Compras y logística de abastecimiento", fact: "alta", ops: "stock",
+    acc: ["Meta mensual de días de stock por rubro: fertilizantes 84, fitosanitarios 53, semillas 31, varios 78 (cuartil favorable de EJ13–EJ26).",
+          "Comprar contra pedido confirmado los productos de baja rotación; reposición semanal en los de mayor venta.",
+          "Revisar cada mes los 30 artículos que concentran el 58 % del exceso (lista en Operaciones).",
+          "Stock de seguridad explícito para las campañas gruesa (sep–dic) y fina (abr–jun)."],
+    razon: "El stock es capital. Cada dólar parado cuesta el WACC y, sobre todo, ocupa caja que hoy falta: sin plan, la caja cruza el mínimo en abril de 2027. En EJ26 fertilizantes rotó a 139 días, fitosanitarios a 86 y semillas a 73. Volver al cuartil favorable de su propia historia no pide nada que DESAB no haya hecho antes.",
+    formula: "Capital liberado = costo anual × (días hoy − días meta) ÷ 365\n  medido en las operaciones del EJ26: 10,5 M; el presupuesto toma 7,8 M (conservador)\nEVA = capital liberado × WACC = 7,80 M × 4,31 % = 0,34 M por año",
+    riesgo: "Quiebre de stock en plena campaña: venta perdida y cliente que compra en otro lado.",
+    mitiga: "Metas mensuales (no un recorte de una vez), stock de seguridad en los productos de campaña y alerta semanal de cobertura.",
+    ppto: "No mueve el resultado; mueve el capital: −1,11 M por mes de diciembre a junio, −7,80 M al cierre.",
+    ind: "Días de stock por rubro (kardex, ponderados por costo)", base: "fert 139 · fito 86 · sem 73 d (EJ26)", meta: "84 · 53 · 31 d a jun-27"},
+  cobro: {n: "Plan de cobro: de 105 a 85 días a junio de 2027", area: "Créditos y cobranzas", fact: "media", ops: "cobro",
+    acc: ["Límite de crédito y plazo cargados en el ERP para cada cliente, con bloqueo al vencer.",
+          "Empezar por los 30 clientes que explican el 39 % del capital extra (lista en Operaciones).",
+          "No acortar el plazo pactado de cosecha y canje: su recargo ya cubre el 107 % de su capital. Se cobra lo vencido.",
+          "Seguimiento semanal de la cartera vencida por ejecutiva de cuenta."],
+    razon: "En EJ26, 915 de 1.944 clientes de insumos cobraron por encima de la mediana de su rubro, y ese exceso inmovilizó 9,9 M. Cada día de cobro de toda la cartera son unos 0,38 M de capital y 17 mil USD de EVA por año. Como el plazo de cosecha está bien cobrado, la palanca no es acortar plazos sino cobrar lo que vence.",
+    formula: "Capital liberado = ventas × días que se acortan ÷ 365 = 140,4 M × 20 ÷ 365 = 7,7 M\nEVA = 7,70 M × 4,31 % = 0,33 M por año",
+    riesgo: "Venta a plazo que se muda a la competencia.",
+    mitiga: "No se toca el plazo pactado; se actúa sobre la mora y sobre los clientes que cobran por encima de la mediana de su rubro.",
+    ppto: "No mueve el resultado; mueve el capital: −1,10 M por mes de diciembre a junio, −7,70 M al cierre.",
+    ind: "Días de cobro, 12 meses móviles", base: "101 d (12 m a oct-26)", meta: "85 d a jun-27"},
+  atencion: {n: "Atención por segmento: pedido mínimo, consolidación y retiro en planta", area: "Comercial y logística de las sucursales", fact: "media", ops: "pedidos",
+    acc: ["Pedido mínimo de 1.000 USD para la entrega en campo; por debajo, retiro en planta o cargo de 25 USD.",
+          "Consolidar los pedidos de la semana del mismo cliente en una entrega y una factura.",
+          "Canal de autoservicio para el cliente chico, sin visita del vendedor.",
+          "Cobrar el flete a quien lo genera: en EJ26 se recuperaron 3,77 M de 5,10 M de logística."],
+    razon: "El 54 % de las facturas de insumos del EJ26 (13.320 de 24.563) fue de menos de 1.000 USD, con 5,3 M de venta. Cada una consume las mismas actividades que una grande: tomar el pedido, preparar, entregar, facturar y cobrar. Esas actividades costaron 3,55 M y dejaron un EVA de −1,83 M. Echar a esos clientes ahorra sólo 0,11 M: lo que crea valor es cambiar cómo se los atiende.",
+    formula: "Escenario central: 50 % consolida, 35 % paga el cargo, 15 % se va\n(ahorro de actividades 0,52 + cargo 0,12 − margen perdido 0,13) × 0,65 + capital 0,01 = +0,34 M (EJ26)\nA régimen, con las sucursales del presupuesto: +0,47 M por año",
+    riesgo: "Clientes que se van: 15 % de los pedidos chicos en el escenario central, 30 % en el mínimo.",
+    mitiga: "Empezar por las sucursales con más pedidos chicos y medir la pérdida de clientes mes a mes; el retiro en planta conserva la venta.",
+    ppto: "Gastos variables de las sucursales (fletes, impuestos sobre ventas, incobrables): desde enero, +0,02 M por mes y +0,06 M desde abril.",
+    ind: "Facturas de menos de 1.000 USD, % del total", base: "54 % (EJ26)", meta: "≤ 35 % a jun-27"},
+  compra: {n: "Renegociar los productos que no pagan su capital", area: "Compras", fact: "media", ops: "compra",
+    acc: ["Para cada producto de la lista: mejor costo o más plazo con el proveedor, o precio al piso del cotizador.",
+          "Si no se mueve ni el costo ni el precio, dejar de tenerlo en stock y venderlo sólo contra pedido.",
+          "Prioridad: urea, nitrodoble, UAN y silobolsas, que concentran el EVA negativo (lista en Operaciones)."],
+    razon: "Un producto crea valor cuando su margen paga el capital que inmoviliza en stock y en días de cobro. Con el costo de actividades, 90 productos con 4,65 M de venta no llegan. Aun sin cargar actividades, 36 productos con 1,62 M de venta ya tienen EVA negativo en la operación misma: margen bajo y cobro largo, sobre todo fertilizantes a granel.",
+    formula: "Margen mínimo = margen que deja EVA = 0 = margen + (−EVA) ÷ (1 − t), sobre la venta\nUrea Profertil a granel: margen 4,6 % contra 26,6 % necesario (cobro de 141 a 301 días)\nEVA de la palanca en el presupuesto: +0,23 M por año",
+    riesgo: "El proveedor no acepta y el cliente se lleva toda la canasta a otro lado.",
+    mitiga: "Negociar por canasta y no por producto; mantener el producto pero contra pedido.",
+    ppto: "Costo de ventas de los rubros: −0,01 M en enero, −0,02 en febrero y −0,03 M por mes desde marzo.",
+    ind: "Productos con EVA negativo y su venta", base: "36 productos, 1,62 M (EJ26)", meta: "0 sin renegociar a jun-27"},
+  granos: {n: "Cuota de la cosecha de los clientes de insumos", area: "Granos", fact: "media", ops: "granos",
+    acc: ["Ofrecer a cada cliente de insumos la comercialización de su cosecha como servicio integral: comisión, logística y análisis.",
+          "Meta 26/27: 224 mil t (hoy 177 mil), con el 15 % de los 1.643 clientes que hoy no entregan.",
+          "Originación cubierta: precio calzado en el día. No arbitrar carry ni pronosticar spreads: 0 de 49 carries fueron positivos.",
+          "Cobrar la comisión de servicio, de 3,4 hacia 8,1 USD/t (equilibrio)."],
+    razon: "Granos hoy pierde 1,14 M de EVA con 1,96 M de estructura atribuible. Tiene escala ociosa: la misma estructura puede mover más toneladas. Tomar la cosecha de los clientes que ya compran insumos convierte el canje en un negocio y no en un riesgo.",
+    formula: "EVA 26/27 = 224 mil t × 5,60 USD/t − estructura 2,14 M, después de impuestos y capital = −0,77 M\nΔEVA contra hoy (−1,14 M) = +0,37 M; 27/28 +0,69 M; 28/29 +1,03 M",
+    riesgo: "Precio, si no se calza en el día; captación menor (a la mitad, −0,39 M de EVA).",
+    mitiga: "Regla escrita de no especular, cobertura en el día y comisión por servicio.",
+    ppto: "Ventas de Granos (margen): +0,085 M en dic y ene, +0,132 M por mes de abril a junio.",
+    ind: "Toneladas por campaña y USD/t directo", base: "177 mil t · 2,0 USD/t", meta: "224 mil t · 5,6 USD/t (26/27)"},
+  z41: {n: "Corteva plan Z41: un punto menos de tasa", area: "Dirección y Compras", fact: "media", ops: "partidas",
+    acc: ["Negociar con Corteva un punto menos de tasa en el plan Z41 (saldo equivalente 10,3 M al 8,7 %).",
+          "Nunca a cambio de perder la tasa 0 de la cuenta corriente.",
+          "No pagar antes ni reemplazar el plan con bancos."],
+    razon: "Los proveedores financian el 81 % del capital. La cuenta corriente de Corteva cuesta 0 %; el plan Z41, 8,7 %. Reemplazarlo con bancos no es posible: el techo de deuda de Donaldson es −6,3 M. Pagar antes resta 0,56 M de valor y perder la tasa 0 resta 3,46 M.",
+    formula: "Ahorro = saldo 10,3 M × 1 pp × (1 − 0,35) = 0,067 M por año",
+    riesgo: "Que Corteva no acepte o pida algo a cambio.",
+    mitiga: "Negociarlo dentro del acuerdo comercial anual, con el volumen de semillas (78 % de las compras del rubro).",
+    ppto: "Costo de ventas (interés implícito del plan): +0,009 M por mes desde marzo.",
+    ind: "Tasa implícita del plan Z41", base: "8,7 %", meta: "7,7 % desde mar-27"},
+  backoffice: {n: "Centralizar el back office de las sucursales", area: "Administración", fact: "media", ops: "partidas",
+    acc: ["Pasar facturación, cuentas corrientes y carga de comprobantes de las sucursales a un centro único: de 23 a 16 personas.",
+          "Reasignar sin despidos: las vacantes no se cubren y las personas pasan a cobranza y atención.",
+          "Procesos estándar y control en el ERP."],
+    razon: "La estructura es la mayor causa de la pérdida: 16,4 M en los 12 meses a oct-26, contra 15,6 M de margen y servicios. El back office repetido en cada sucursal es estructura que no vende.",
+    formula: "7 puestos × costo medio anual = 0,18 M antes de impuestos × 0,65 = 0,117 M por año",
+    riesgo: "Peor servicio en la sucursal durante la transición.",
+    mitiga: "Por etapas, sucursal por sucursal, con un indicador de demora de facturación.",
+    ppto: "Gastos fijos de administración de las sucursales: desde febrero, de 0,004 a 0,015 M por mes.",
+    ind: "Dotación administrativa de sucursales", base: "23 personas", meta: "16 a jun-27"},
+  plazas: {n: "Convertir Marcos Juárez, General Villegas y Teodelina en plazas livianas", area: "Dirección comercial", fact: "baja", ops: "plazas",
+    acc: ["Pasar las tres plazas a estructura liviana: vendedor y depósito de otra plaza o retiro.",
+          "Atender desde la plaza vecina a los clientes que crean valor.",
+          "Decidir en el Directorio con el EVA de cada plaza, no con su venta."],
+    razon: "Las tres plazas vendieron 25,3 M en EJ26 y destruyeron 0,34 M de EVA: no pagan su estructura ni su capital. Convertirlas conserva la venta que crea valor y saca la estructura fija.",
+    formula: "Ahorro de estructura fija a régimen = 0,45 M antes de impuestos × 0,65 = 0,29 M por año\nEscenario central: convertir (no cerrar) y retener el 90 % de la venta",
+    riesgo: "Pérdida de clientes y de presencia; es una decisión estructural.",
+    mitiga: "Convertir y no cerrar; medir la venta retenida plaza por plaza.",
+    ppto: "Gastos fijos de las tres plazas (sueldos y honorarios comerciales): desde marzo, de 0,009 a 0,037 M por mes.",
+    ind: "EVA por plaza y venta retenida", base: "−0,34 M (EJ26)", meta: "≥ 0 a régimen"}
+};
+const ORDEN = ["stock", "cobro", "atencion", "granos", "plazas", "compra", "backoffice", "z41"];
+const PP = Object.fromEntries(D.palancas_ppto.map(p => [p.id, p]));
+const REG = Object.fromEntries(D.eva.puente.filter(x => x.palanca).map(x => [x.palanca, x.usd_m]));
+const VP = D.vp.palancas;
+const PROB = D.vp.prob;
+
+/* ---------------- síntesis ---------------- */
+const cb = D.caja.esc.base, co = D.caja.esc.optimo;
+const fin = (e, m) => e.mensual[m].fin;
+$("#cifras").innerHTML = [
+  [S(-1.12), "EVA repetible por año hoy (12 m a ago-26)", ""], [S(D.eva.eva_con), "EVA repetible por año con las ocho palancas", "esp"],
+  [F(D.vp.total, 1) + " M", "valor presente que agrega la propuesta (Ku 17,72 %)", "esp"], [F(D.vp.ponderado, 1) + " M", "el mismo valor ajustado por probabilidad de ejecución", ""]
+].map(([b, s, c]) => `<div class="${c}"><b>${b}</b><span>${s}</span></div>`).join("");
+const L = D.ltm_oct, eb = D.eerr.base, eo = D.eerr.optimo;
+const res = e => Object.keys(e).filter(k => k !== "Impuesto a las ganancias").reduce((a, k) => a + suma(e[k]), 0);
+const filasComp = [
+  ["Ventas", F(L.ventas, 1), F(suma(eb.Ventas), 1), F(suma(eo.Ventas), 1), "—"],
+  ["Resultado antes de impuesto", F(L.rep + L.norep, 2), F(res(eb)), F(res(eo)), "—"],
+  ["EVA repetible por año", F(L.eva_rep), F(D.eva.empresa.eva_rep) + "<sup>a</sup>", F(D.eva.empresa.eva_rep + suma(D.palancas_ppto.map(p => p.eva_ej27))) + "<sup>b</sup>", F(D.eva.eva_con)],
+  ["ROIC repetible", F(L.roic_rep * 100, 1) + " %", F(D.eva.empresa.roic_rep * 100, 1) + " %", "—", F(D.eva.roic_con * 100, 1) + " %"],
+  ["Capital (K)", F(L.K_p, 1), F(D.eva.empresa.K, 1), F(D.eva.empresa.K - 15.5, 1), F(D.eva.K_con, 1)],
+  ["Caja disponible al 30/6/2027", "—", F(fin(cb, "2027-06")), F(fin(co, "2027-06")), "—"],
+  ["Mínimo de caja del ejercicio", "—", `${F(cb.minimo.usd_m)} (${cb.minimo.fecha.split("-").reverse().join("/")})`, `${F(co.minimo.usd_m)} (${co.minimo.fecha.split("-").reverse().join("/")})`, "—"],
+  ["Días debajo de la caja mínima (2,95 M)", "—", cb.dias_bajo_minimo, co.dias_bajo_minimo, "—"],
+  ["Altman Z″ (solvencia)", F(D.solvencia.ej26.z) + " (EJ26)", F(D.solvencia.ej27_base.z), F(D.solvencia.ej27_optimo.z), "—"]];
+$("#t-comparar").innerHTML = `<thead><tr><th class="izq">Indicador</th><th>Hoy<br><small>12 m a oct-26</small></th><th>EJ27 si seguimos así</th><th>EJ27 con la propuesta</th><th>A régimen<br><small>con las palancas</small></th></tr></thead><tbody>` +
+  filasComp.map(r => `<tr><td class="izq">${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td class="esp">${r[3]}</td><td class="esp">${r[4]}</td></tr>`).join("") +
+  `</tbody><tfoot><tr><td colspan="5" class="izq nota">a) 12 meses a ago-26: es lo que se repite si nada cambia. b) −1,12 + 1,00 que agregan las palancas dentro del EJ27: arrancan en diciembre y no rinden el año completo; a régimen agregan 2,21 M por año. Capital EJ27 con la propuesta = capital de la ventana menos 15,5 M de stock y deudores.</td></tr></tfoot>`;
+
+/* ---------------- causas: cascada del margen al EVA ---------------- */
+const C = L.causas12;
+const nopat = L.nopat, cargo = L.nopat - L.eva;
+const CAUSAS = [
+  {k: "Margen insumos a reposición", nombre: "Margen de insumos", x: "Margen de insumos medido a costo de reposición (kardex): lo que queda de vender fitosanitarios, semillas, fertilizantes y combustibles."},
+  {k: "Margen granos", nombre: "Margen de granos", x: "Comisiones y márgenes de Granos. Con su estructura propia, la unidad pierde: ver la palanca de cuota de cosecha."},
+  {k: "Servicios y bonificaciones", nombre: "Servicios y bonif.", x: "Recuperos de logística, marketing pagado por proveedores y bonificaciones. Servicios es casi todo recupero de logística."},
+  {k: "Estructura (TC real de EJ26)", nombre: "Estructura", x: "Gastos fijos, semifijos y variables de estructura al tipo de cambio real de EJ26. Es la causa mayor. Incluye no recurrentes: refundición de cuentas 0,56 M, impuesto a los débitos 0,17 M, ajustes de saldos 0,14 M y un siniestro 0,09 M."},
+  {k: "Financiación de proveedores", nombre: "Financ. proveedores", x: "Interés implícito de los planes de proveedores, que se suma al NOPAT porque los proveedores son una fuente con costo."},
+  {k: "Tenencia de stock", nombre: "Tenencia de stock", x: "No repetible: diferencia entre el costo histórico y el de reposición cuando el peso se devalúa entre la compra y la venta."},
+  {k: "Remedición en pesos", nombre: "Remedición en pesos", x: "No repetible: diferencias de cambio de clientes y proveedores en pesos remedidos en dólares. Insumos explica 3,98 de los 4,21 M de la ventana a ago-26."},
+  {k: "Intereses en pesos", nombre: "Intereses en pesos", x: "No repetible: intereses cobrados a clientes netos del costo financiero comercial, renta de la financiación en pesos con alta inflación."},
+  {k: "Licuación de estructura", nombre: "Licuación", x: "No repetible: gastos en pesos que en dólares cambian con el tipo de cambio real."}];
+const pasosC = CAUSAS.map(c => ({nombre: c.nombre, valor: C[c.k], op: `${c.k}: ${F(C[c.k])} M (12 m a oct-26)`}));
+const ebitC = suma(CAUSAS.map(c => C[c.k]));
+pasosC.push({nombre: "Resultado operativo", valor: ebitC, total: true, op: "Σ de las causas = " + F(ebitC)});
+pasosC.push({nombre: "Impuesto (35 %)", valor: nopat - ebitC, op: `${F(ebitC)} × 0,35 (con el interés implícito) → ${F(nopat - ebitC)}`});
+pasosC.push({nombre: "NOPAT", valor: nopat, total: true, op: `NOPAT 12 m = ${F(nopat)}`});
+pasosC.push({nombre: "Cargo por capital", valor: -cargo, op: `capital ${F(L.K_p, 1)} M × WACC ${F(L.wacc * 100)} % = ${F(cargo)}`});
+pasosC.push({nombre: "EVA", valor: L.eva, total: true, op: `NOPAT ${F(nopat)} − cargo ${F(cargo)} = ${F(L.eva)}`});
+ED.cascada($("#g-causas"), {pasos: pasosC, dec: 2, alto: 360, onDrill: i => {
+  const c = CAUSAS[i]; const el = $("#d-causas");
+  el.innerHTML = c ? `<div class="drill col"><button class="cerrar" onclick="this.parentNode.remove()">Cerrar</button><h3>${esc(c.nombre)} · ${S(C[c.k])} M</h3><p class="leer">${esc(c.x)}</p></div>`
+    : `<div class="drill col"><button class="cerrar" onclick="this.parentNode.remove()">Cerrar</button><h3>${esc(pasosC[i].nombre)}</h3><p class="leer">${esc(pasosC[i].op)}</p></div>`; }});
+
+/* ---------------- dónde se pierde → acción ---------------- */
+const P = D.ops.pedidos, CO = D.ops.cobro, ST = D.ops.stock, CP = D.ops.compra;
+const exStock = suma(ST.rubros.map(r => r.exceso)) / 1e6;
+const pl3 = D.mix.plazas.filter(p => ["Marcos Juárez", "General Villegas", "Teodelina"].includes(p.plaza));
+const LADO = [
+  ["Pedidos chicos", `${ED.fmt(P.n26, 0)} facturas de menos de 1.000 USD en EJ26 (${F(P.n26 / P.facturas26 * 100, 0)} % de las facturas de insumos) con ${F(P.venta26)} M de venta; sus actividades cuestan 3,55 M.`, "EVA −1,83 M/año",
+    "<b>Pedido mínimo</b> de 1.000 USD en campo, consolidación semanal, retiro en planta o cargo de 25 USD.", "atencion"],
+  ["Stock sobre su mejor historia", `En EJ26 fertilizantes rotó a ${F(ST.rubros.find(r => r.u === "fert").dias, 0)} días (meta 84), fitosanitarios a ${F(ST.rubros.find(r => r.u === "fito").dias, 0)} (53), semillas a ${F(ST.rubros.find(r => r.u === "sem").dias, 0)} (31).`, `${F(exStock, 1)} M de capital parado`,
+    "<b>Metas mensuales</b> de días de stock por rubro y compra contra pedido en baja rotación.", "stock"],
+  ["Cobro por encima de la mediana", `${ED.fmt(CO.n_sobre_mediana, 0)} de ${ED.fmt(CO.n_clientes, 0)} clientes de insumos cobraron después de la mediana de su rubro; 30 clientes explican el ${F(CO.conc_top30 * 100, 0)} %.`, `${F(CO.total_exceso, 1)} M de capital extra`,
+    "<b>Límite y plazo en el ERP</b> con bloqueo al vencer; seguimiento semanal de la mora. Sin acortar la cosecha.", "cobro"],
+  ["Granos sin escala", "177 mil t con 1,96 M de estructura atribuible; la comisión de hoy (3,4 USD/t) está lejos de la de equilibrio (8,1).", "EVA −1,14 M/año",
+    "<b>Cuota de cosecha</b> de los clientes de insumos, originación cubierta en el día y comisión de servicio.", "granos"],
+  ["Plazas que no pagan su estructura", pl3.map(p => `${p.plaza} ${F(p.ventas / 1e6, 1)} M de venta, EVA ${S(p.eva / 1e6)}`).join("; ") + " (EJ26).", `EVA ${S(suma(pl3.map(p => p.eva)) / 1e6)} M/año`,
+    "<b>Convertirlas</b> en plazas livianas, atendidas desde la plaza vecina.", "plazas"],
+  ["Productos que no pagan su capital", `${CP.n} productos con ${F(CP.venta)} M de venta tienen EVA negativo en la operación; con actividades son 90 y 4,65 M.`, "EVA −0,23 M/año (presupuesto)",
+    "<b>Renegociar</b> costo o plazo, precio al piso del cotizador, o venta sólo contra pedido.", "compra"],
+  ["Back office repetido", "Facturación, cuentas corrientes y carga de comprobantes hechos en cada sucursal: 23 personas.", "0,18 M/año antes de impuesto",
+    "<b>Centro único</b> de administración: 16 personas, reasignación sin despidos.", "backoffice"],
+  ["Plan financiado caro", "Plan Z41 de Corteva: saldo equivalente 10,3 M al 8,7 %, mientras la cuenta corriente está a 0 %.", "0,90 M/año de interés",
+    "<b>Negociar un punto menos</b> de tasa, sin pagar antes ni perder la tasa 0.", "z41"]];
+$("#lado").innerHTML = `<div class="h">Dónde se pierde hoy (medido)</div><div class="h">Cuánto</div><div class="h">Acción concreta</div><div class="h"></div>` +
+  LADO.map(r => `<div class="pierde"><b>${r[0]}.</b> ${r[1]}</div><div class="cuanto">${r[2]}</div><div class="accion">${r[3]}</div><div class="ir"><a href="#palancas" data-abre="${r[4]}">Ver palanca</a></div>`).join("");
+const np = D.eva.no_presupuestable;
+$("#no-palanca").innerHTML = `La macro mueve el resultado pero no se presupuesta como palanca: ${np.map(x => `${x.causa.toLowerCase()} ${S(x.usd)} M`).join(", ")} (ventana a ago-26). ` +
+  `Se gestiona con la política de posición en pesos y dólares, fuera de la suma. Tampoco son palanca los no recurrentes de estructura (refundición de cuentas 0,56 M, ajustes de saldos 0,14 M, siniestro 0,09 M): no se repiten, pero tampoco se ahorran.`;
+
+/* ---------------- palancas: lista y ficha ---------------- */
+function tablaPartidas(id, n = 12, mesI = null) {
+  const pa = (D.partidas[id] || []).slice().sort((a, b) => mesI == null ? Math.abs(b.regimen) - Math.abs(a.regimen) : Math.abs(b.mes[mesI]) - Math.abs(a.mes[mesI])).slice(0, n);
+  if (!pa.length) return `<p class="nota">Esta palanca no mueve partidas del resultado: mueve capital. Ver sus operaciones.</p>`;
+  return `<div class="tabla"><table><thead><tr><th class="izq">Área</th><th class="izq">Partida del presupuesto</th><th class="izq">Línea</th>${mesI != null ? `<th>${fm(M[mesI])}</th>` : ""}<th>EJ27</th><th>A régimen</th></tr></thead><tbody>` +
+    pa.map(p => `<tr><td class="izq">${esc(p.entidad)}</td><td class="izq">${esc(p.detalle)}</td><td class="izq">${esc(p.linea)}</td>${mesI != null ? `<td>${ED.fmt(p.mes[mesI], 0)}</td>` : ""}<td>${ED.fmt(p.ej27, 0)}</td><td>${ED.fmt(p.regimen, 0)}</td></tr>`).join("") +
+    `</tbody></table></div><p class="nota">USD de mejora de resultado antes de impuesto. Las ${(D.partidas[id] || []).length} partidas suman lo que la palanca mueve en su línea.</p>`;
+}
+function ficha(id) {
+  const p = PAL[id], pp = PP[id], v = VP[id];
+  const plEJ = suma(pp.pl_mes);
+  return `<div class="ficha">
+    <div class="kv"><div><b class="esp">${S(REG[id])}</b><span>EVA por año a régimen, M</span></div><div><b>${S(pp.eva_ej27)}</b><span>EVA dentro del EJ27, M</span></div>
+      <div><b>${pp.capital_fin ? F(-pp.capital_fin) : S(plEJ)}</b><span>${pp.capital_fin ? "capital liberado a jun-27, M" : "resultado EJ27 antes de impuesto, M"}</span></div>
+      <div><b>${F(v.total)}</b><span>valor presente, M (ajustado: ${F(v.ponderado)})</span></div></div>
+    <span class="chip ${p.fact}">factibilidad ${p.fact} · ${Math.round(PROB[p.fact] * 100)} %</span> <span class="chip" style="--c:var(--gris)">${esc(p.area)}</span>
+    <h3>Qué se hace</h3><ul>${p.acc.map(a => `<li>${esc(a)}</li>`).join("")}</ul>
+    <h3>Por qué crea valor</h3><p>${esc(p.razon)}</p>
+    <div class="formula">${esc(p.formula)}</div>
+    <h3>Riesgo y cómo se cubre</h3><p><b>Riesgo.</b> ${esc(p.riesgo)} <b>Cobertura.</b> ${esc(p.mitiga)}</p>
+    <h3>Dónde toca el presupuesto</h3><p>${esc(p.ppto)}</p>${tablaPartidas(id, 8)}
+    <h3>Cómo se controla</h3><p class="leer">${esc(p.ind)}: hoy ${esc(p.base)}; meta ${esc(p.meta)}.</p>
+    <p><a href="#operaciones" data-ops="${p.ops}">Ver las operaciones que lo justifican</a> · <a href="#presupuesto">Ver en el presupuesto</a></p></div>`;
+}
+$("#pal-lista").innerHTML = `<div class="pal-fila pal-cab"><span></span><span class="pal-t">Palanca</span><span class="v">EVA/año</span><span class="v">Valor pres.</span><span class="v ocu">Factibilidad</span></div>` +
+  ORDEN.map((id, i) => `<button class="pal-fila" id="pf-${id}" aria-expanded="false" data-id="${id}"><span class="num">${i + 1}</span><span class="pal-t">${esc(PAL[id].n)}<br><span class="nota">${esc(PAL[id].area)}</span></span>` +
+    `<span class="v">${S(REG[id])}</span><span class="v">${F(VP[id].total)}</span><span class="v ocu"><span class="chip ${PAL[id].fact}">${PAL[id].fact}</span></span></button><div id="pfi-${id}" hidden></div>`).join("") +
+  `<div class="pal-fila pal-cab" style="cursor:default"><span></span><span class="pal-t"><b>Total sin doble conteo</b></span><span class="v"><b>${S(suma(Object.values(REG)))}</b></span><span class="v"><b>${F(D.vp.total)}</b></span><span class="v ocu"></span></div>`;
+function abrirPal(id, scroll) {
+  const b = $("#pf-" + id), f = $("#pfi-" + id), abre = b.getAttribute("aria-expanded") !== "true";
+  if (abre && !f.innerHTML) f.innerHTML = ficha(id);
+  b.setAttribute("aria-expanded", abre); f.hidden = !abre;
+  if (scroll) b.scrollIntoView({behavior: "smooth", block: "start"});
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest(".pal-fila[data-id]"); if (b) abrirPal(b.dataset.id);
+  const a = e.target.closest("[data-abre]"); if (a) { e.preventDefault(); const id = a.dataset.abre; if ($("#pf-" + id).getAttribute("aria-expanded") !== "true") abrirPal(id); $("#pf-" + id).scrollIntoView({behavior: "smooth"}); }
+  const o = e.target.closest("[data-ops]"); if (o) { e.preventDefault(); verOps(o.dataset.ops); $("#operaciones").scrollIntoView({behavior: "smooth"}); }
+});
+
+/* ---------------- mapa de interrelaciones ---------------- */
+(function () {
+  const NS = "http://www.w3.org/2000/svg", W = 940, H = 470;
+  const col = [20, 300, 520, 690, 830];
+  const pals = ORDEN.map((id, i) => ({id, x: col[0], y: 20 + i * 54, w: 230, t: PAL[id].n.split(":")[0].replace("Convertir Marcos Juárez, General Villegas y Teodelina en plazas livianas", "Plazas livianas").replace("Renegociar los productos que no pagan su capital", "Productos bajo su margen").replace("Centralizar el back office de las sucursales", "Back office central").replace("Cuota de la cosecha de los clientes de insumos", "Cuota de cosecha").replace("Corteva plan Z41", "Corteva Z41").replace("Stock al cuartil favorable de su propia historia", "Stock al cuartil favorable"), cls: "pal"}));
+  const imp = [{id: "margen", t: "Margen (precio − costo)", y: 40}, {id: "estructura", t: "Gastos y estructura", y: 130}, {id: "fuentes", t: "Costo de las fuentes", y: 220}, {id: "capital", t: "Capital de trabajo", y: 330}].map(o => ({...o, x: col[1], w: 175}));
+  const med = [{id: "nopat", t: "NOPAT", y: 120}, {id: "K", t: "Capital (K)", y: 300}, {id: "caja", t: "Caja", y: 400}].map(o => ({...o, x: col[2], w: 120}));
+  const res = [{id: "eva", t: "EVA = NOPAT − WACC·K", y: 200, w: 175, x: col[3] - 30}, {id: "solv", t: "Solvencia (Z″, Donaldson)", y: 400, w: 175, x: col[3] - 30}];
+  const finl = [{id: "valor", t: "Valor", y: 290, w: 90, x: col[4] + 18, cls: "fin"}];
+  const usa = {stock: ["capital"], cobro: ["capital"], atencion: ["estructura", "margen"], granos: ["margen"], plazas: ["estructura"], compra: ["margen"], backoffice: ["estructura"], z41: ["fuentes"]};
+  const ej = [["margen", "nopat"], ["estructura", "nopat"], ["fuentes", "nopat"], ["capital", "K"], ["capital", "caja"], ["nopat", "eva"], ["K", "eva"], ["caja", "solv"], ["nopat", "caja"], ["eva", "valor"], ["solv", "valor"]];
+  const todos = [...pals, ...imp, ...med, ...res, ...finl]; const N = Object.fromEntries(todos.map(n => [n.id, n]));
+  const s = document.createElementNS(NS, "svg"); s.setAttribute("viewBox", `0 0 ${W} ${H}`); s.setAttribute("role", "img"); s.setAttribute("aria-label", "Mapa de cómo cada palanca llega al valor");
+  const mk = (t, a, p) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); (p || s).appendChild(e); return e; };
+  [["Palancas", col[0]], ["Impulsores", col[1]], ["Medidas", col[2]], ["Resultado", col[3] - 30], ["", col[4]]].forEach(([t, x]) => mk("text", {x, y: 10, class: "t-g"}).textContent = t.toUpperCase());
+  const linea = (a, b, cl) => { const A = N[a], B = N[b], x1 = A.x + A.w, y1 = A.y + 15, x2 = B.x, y2 = B.y + 15, m = (x1 + x2) / 2;
+    return mk("path", {d: `M${x1},${y1} C${m},${y1} ${m},${y2} ${x2},${y2}`, "data-r": cl}); };
+  const caminos = {};
+  ORDEN.forEach(id => usa[id].forEach(i => linea(id, i, id)));
+  ej.forEach(([a, b]) => linea(a, b, a + ">" + b));
+  ORDEN.forEach(id => { const r = new Set(); const q = [...usa[id]]; usa[id].forEach(x => r.add(id + "|" + x));
+    while (q.length) { const a = q.shift(); ej.filter(e => e[0] === a).forEach(e => { r.add(e[0] + ">" + e[1]); q.push(e[1]); }); }
+    caminos[id] = r; });
+  todos.forEach(n => { const g = mk("g", {class: "nodo " + (n.cls || ""), "data-id": n.id, tabindex: n.cls === "pal" ? 0 : -1});
+    mk("rect", {x: n.x, y: n.y, width: n.w, height: 30}, g); mk("text", {x: n.x + 10, y: n.y + 20}, g).textContent = n.t;
+    if (n.cls === "pal") mk("text", {x: n.x + n.w - 8, y: n.y + 20, "text-anchor": "end", style: "fill:var(--especial)"}, g).textContent = S(REG[n.id]); });
+  const box = $("#mapa-svg"); box.appendChild(s);
+  const nodosDe = id => { const r = new Set([id]); caminos[id].forEach(k => k.split(/[|>]/).forEach(x => r.add(x))); return r; };
+  const foco = id => { box.classList.toggle("foco", !!id); s.querySelectorAll("path").forEach(p => { const r = p.dataset.r; p.classList.toggle("on", !!id && (r === id || caminos[id].has(r))); });
+    const ns = id ? nodosDe(id) : new Set(); s.querySelectorAll(".nodo").forEach(g => g.classList.toggle("on", ns.has(g.dataset.id))); };
+  s.querySelectorAll(".nodo.pal").forEach(g => { ["mouseenter", "focus"].forEach(ev => g.addEventListener(ev, () => foco(g.dataset.id))); ["mouseleave", "blur"].forEach(ev => g.addEventListener(ev, () => foco(null)));
+    g.addEventListener("click", () => { foco(g.dataset.id); }); });
+  s.querySelectorAll("path").forEach(p => { const r = p.dataset.r; if (PAL[r]) p.dataset.r = r; });
+  // las aristas palanca→impulsor llevan data-r = id de la palanca; las demás, a>b
+  s.querySelectorAll("path").forEach(p => { if (PAL[p.dataset.r]) p.dataset.r = p.dataset.r; });
+  ORDEN.forEach(id => usa[id].forEach(i => caminos[id].add(id)));
+})();
+
+/* ---------------- matriz probabilidad × EVA ---------------- */
+(function () {
+  const W = 760, H = 380, L = 60, R = 20, Tp = 20, B = 46;
+  const X = p => L + (W - L - R) * (p - 20) / 80, Y = v => Tp + (H - Tp - B) * (0.55 - v) / 0.55;
+  let h = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Matriz de probabilidad y valor">`;
+  [0, 0.1, 0.2, 0.3, 0.4, 0.5].forEach(v => h += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" style="stroke:var(${v ? "--filete" : "--tinta"})"/><text x="${L - 8}" y="${Y(v) + 4}" text-anchor="end" class="eje">${F(v, 1)}</text>`);
+  [20, 40, 60, 80, 100].forEach(p => h += `<text x="${X(p)}" y="${H - 22}" text-anchor="middle" class="eje">${p} %</text>`);
+  h += `<line x1="${X(75)}" x2="${X(75)}" y1="${Tp}" y2="${H - B}" style="stroke:var(--filete);stroke-dasharray:3 3"/>`;
+  h += `<text x="${X(100)}" y="${Tp + 12}" text-anchor="end" class="eje">hacer ya</text><text x="${X(22)}" y="${Tp + 12}" class="eje">decisión del Directorio</text>`;
+  h += `<text x="${W - R}" y="${H - 4}" text-anchor="end" class="eje">probabilidad de ejecución</text>`;
+  const jit = {stock: [0, 0], cobro: [0, 0], atencion: [0, 0], granos: [-6, 0], compra: [-4, 0], backoffice: [5, 0], z41: [0, 0], plazas: [0, 0]};
+  const etq = {stock: "Stock", cobro: "Cobro", atencion: "Atención por segmento", granos: "Cuota de cosecha", compra: "Productos bajo margen", backoffice: "Back office", z41: "Corteva Z41", plazas: "Plazas livianas"};
+  const desp = {stock: [12, -10], cobro: [12, 4], atencion: [14, 4], granos: [-14, 4, "end"], compra: [12, 16], backoffice: [14, 4], z41: [12, 4], plazas: [14, 4]};
+  ORDEN.forEach(id => { const p = PROB[PAL[id].fact] * 100 + jit[id][0], v = REG[id], r = 5 + Math.sqrt(VP[id].total) * 5.2, cx = X(p), cy = Y(v);
+    h += `<circle cx="${cx}" cy="${cy}" r="${r}" style="fill:var(${PAL[id].fact === "alta" ? "--especial" : PAL[id].fact === "baja" ? "--negativo" : "--dato"});fill-opacity:.75"><title>${etq[id]}: EVA ${S(v)} M/año × probabilidad ${p.toFixed(0)} %; valor presente ${F(VP[id].total)} M</title></circle>`;
+    const d = desp[id]; h += `<text x="${cx + d[0] + (d[0] > 0 ? r - 6 : -r + 6)}" y="${cy + d[1]}" text-anchor="${d[2] || "start"}">${etq[id]}</text>`; });
+  $("#matriz").innerHTML = h + "</svg>";
+  const E = D.eva.escenarios;
+  $("#t-escenarios").innerHTML = `<thead><tr><th class="izq">Escenario de ejecución</th><th>NOPAT rep.</th><th>Capital</th><th>ROIC rep.</th><th>EVA rep. por año</th></tr></thead><tbody>` +
+    [["Hoy, sin palancas", D.eva.empresa.nopat_rep, D.eva.empresa.K, D.eva.empresa.roic_rep, D.eva.empresa.eva_rep], ["Sólo las de factibilidad alta", ...["nopat", "K", "roic", "eva"].map(k => E.solo_alta[k])],
+     ["Altas y medias", ...["nopat", "K", "roic", "eva"].map(k => E.alta_y_media[k])], ["Todas a la mitad", ...["nopat", "K", "roic", "eva"].map(k => E.todo_a_la_mitad[k])],
+     ["Todas", ...["nopat", "K", "roic", "eva"].map(k => E.todo[k])]]
+      .map((r, i) => `<tr class="${i === 4 ? "destacada" : ""}"><td class="izq">${r[0]}</td><td>${F(r[1])}</td><td>${F(r[2], 1)}</td><td>${F(r[3] * 100, 1)} %</td><td class="${r[4] < 0 ? "neg" : "pos"}">${S(r[4])}</td></tr>`).join("") + "</tbody>";
+})();
+
+/* ---------------- presupuesto mes a mes ---------------- */
+const LIN = [
+  ["Ventas", "Ventas"], ["Costo de ventas", "Costo de ventas"], ["Margen bruto", ["Ventas", "Costo de ventas"], "sub"],
+  ["Bonificaciones y recuperos", "Bonificaciones y recuperos"], ["Otros ingresos operativos", "Otros ingresos operativos"], ["Gastos variables", "Gastos: variable"],
+  ["Contribución marginal", ["Ventas", "Costo de ventas", "Bonificaciones y recuperos", "Otros ingresos operativos", "Gastos: variable"], "sub"],
+  ["Gastos fijos", "Gastos: fijo"], ["Gastos semifijos y no recurrentes", "Gastos: semifijo y no recurrente"],
+  ["EBITDA", ["Ventas", "Costo de ventas", "Bonificaciones y recuperos", "Otros ingresos operativos", "Gastos: variable", "Gastos: fijo", "Gastos: semifijo y no recurrente"], "sub"],
+  ["Amortizaciones", "Amortizaciones"], ["Resultados financieros", "Resultados financieros"],
+  ["Resultado antes de impuesto", ["Ventas", "Costo de ventas", "Bonificaciones y recuperos", "Otros ingresos operativos", "Gastos: variable", "Gastos: fijo", "Gastos: semifijo y no recurrente", "Amortizaciones", "Resultados financieros"], "sub"]];
+const val = (E, k, i) => Array.isArray(k) ? suma(k.map(x => E[x][i])) : E[k][i];
+const palsDeLinea = (k, i) => { const ks = Array.isArray(k) ? k : [k]; return D.palancas_ppto.filter(p => p.linea && ks.includes(p.linea) && Math.abs(p.pl_mes[i]) > 1e-6); };
+let modoP = "prop";
+const MODOS = [["prop", "Propuesta (lo que cambia, en verde)"], ["base", "Si seguimos así (base)"], ["dif", "Diferencia"], ["ej26", "Real del mismo mes EJ26"]];
+$("#p-modo").innerHTML = MODOS.map(([k, t]) => `<button role="tab" aria-selected="${k === modoP}" data-m="${k}">${t}</button>`).join("");
+$("#p-modo").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; modoP = b.dataset.m; $("#p-modo").querySelectorAll("button").forEach(x => x.setAttribute("aria-selected", x === b)); pintarPpto(); });
+function r26(k, i) { const r = D.real_ej26[M[i]]; if (!r) return null;
+  if (k === "Ventas") return r.ventas; if (k === "Costo de ventas") return r.cmv != null ? -r.cmv : null; if (Array.isArray(k) && k.length === 2) return r.ventas - r.cmv;
+  return null; }
+function pintarPpto() {
+  let h = `<thead><tr><th class="izq">M USD</th>${M.map((m, i) => `<th class="${i <= iReal ? "r" : ""}">${fm(m)}<small>${i <= iReal ? "real" : "ppto"}</small></th>`).join("")}<th class="ej">EJ27</th></tr></thead><tbody>`;
+  LIN.forEach(([t, k, cls]) => {
+    const fila = M.map((_, i) => modoP === "base" ? val(eb, k, i) : modoP === "prop" ? val(eo, k, i) : modoP === "dif" ? val(eo, k, i) - val(eb, k, i) : r26(k, i));
+    const tot = fila.every(x => x != null) ? suma(fila) : null;
+    h += `<tr class="${cls || ""}"><td>${t}</td>` + fila.map((x, i) => {
+      const d = val(eo, k, i) - val(eb, k, i), toca = (modoP === "prop" || modoP === "dif") && Math.abs(d) > 5e-4;
+      const ps = toca ? palsDeLinea(k, i) : [];
+      const tip = toca ? `${t}, ${fm(M[i])}: base ${F(val(eb, k, i), 3)} → propuesta ${F(val(eo, k, i), 3)} (${S(d, 3)}). ` + ps.map(p => `${PAL[p.id].n.split(":")[0]} ${S(p.pl_mes[i], 3)}`).join("; ") : "";
+      return `<td class="${toca ? "toca" : i <= iReal && modoP !== "ej26" ? "real" : ""} ${x == null ? "vacio" : ""}" ${toca ? `tabindex="0" title="${esc(tip)}" data-l="${esc(t)}" data-i="${i}"` : ""}>${x == null ? "—" : modoP === "dif" ? (Math.abs(x) < 5e-4 ? "·" : S(x)) : F(x)}</td>`;
+    }).join("") + `<td class="ej ${modoP !== "base" && Math.abs(suma(M.map((_, i) => val(eo, k, i) - val(eb, k, i)))) > 5e-4 && modoP !== "ej26" ? "toca" : ""}">${tot == null ? "—" : modoP === "dif" ? S(tot) : F(tot)}</td></tr>`;
+  });
+  if (modoP !== "ej26") {
+    h += `<tr class="grupo"><td colspan="${NM + 2}">Capital de trabajo: cambio acumulado contra la base</td></tr>`;
+    [["stock", "Stock"], ["cobro", "Deudores por ventas"]].forEach(([id, t]) => {
+      const c = PP[id].capital_mes;
+      h += `<tr><td>${t}</td>` + c.map((x, i) => modoP === "base" ? `<td class="vacio">·</td>` : `<td class="${Math.abs(x) > 1e-4 ? "toca clic" : ""}" ${Math.abs(x) > 1e-4 ? `tabindex="0" data-cap="${id}" title="${esc(PAL[id].n)}: ${F(x)} M acumulado a ${fm(M[i])}"` : ""}>${Math.abs(x) > 1e-4 ? F(x) : "·"}</td>`).join("") +
+        `<td class="ej">${modoP === "base" ? "·" : F(c[NM - 1])}</td></tr>`; });
+  }
+  $("#t-ppto").innerHTML = h + "</tbody>";
+}
+pintarPpto();
+$("#t-ppto").addEventListener("click", e => { const td = e.target.closest("td.toca"); if (!td) return; abrirDrillPpto(td); });
+$("#t-ppto").addEventListener("keydown", e => { if (e.key === "Enter") { const td = e.target.closest("td.toca"); if (td) abrirDrillPpto(td); } });
+function abrirDrillPpto(td) {
+  const el = $("#d-ppto");
+  if (td.dataset.cap) { verOps(PAL[td.dataset.cap].ops); el.innerHTML = `<div class="drill col"><button class="cerrar" onclick="this.parentNode.remove()">Cerrar</button><h3>${esc(PAL[td.dataset.cap].n)}</h3><p class="leer">${esc(PAL[td.dataset.cap].ppto)} Las operaciones que lo justifican están abiertas en la sección <a href="#operaciones">Operaciones</a>.</p></div>`; return; }
+  const i = +td.dataset.i, t = td.dataset.l, k = LIN.find(x => x[0] === t)[1], ps = palsDeLinea(k, i);
+  el.innerHTML = `<div class="drill"><button class="cerrar" onclick="this.parentNode.remove()">Cerrar</button><h3>${esc(t)} · ${fm(M[i])}: base ${F(val(eb, k, i), 3)} → propuesta ${F(val(eo, k, i), 3)} M</h3>` +
+    ps.map(p => `<p class="leer"><b>${esc(PAL[p.id].n)}</b> ${S(p.pl_mes[i], 3)} M en ${fm(M[i])}. ${esc(PAL[p.id].ppto)}</p>${tablaPartidas(p.id, 15, i)}`).join("") + `</div>`;
+  el.scrollIntoView({behavior: "smooth", block: "nearest"});
+}
+const RB = M.map((_, i) => val(eb, LIN[12][1], i)), RO = M.map((_, i) => val(eo, LIN[12][1], i));
+ED.barras($("#g-res"), {categorias: M.map(fm), series: [
+  {nombre: "Si seguimos así", valores: RB, color: "--dato-3", ops: RB.map((x, i) => `resultado base ${fm(M[i])} = ${F(x, 3)}`)},
+  {nombre: "Con la propuesta", valores: RO, color: "--especial", ops: RO.map((x, i) => `base ${F(RB[i], 3)} + palancas ${S(x - RB[i], 3)} = ${F(x, 3)}`)}], dec: 2, decEje: 1, alto: 300, etiquetas: false});
+
+/* ---------------- cash flow ---------------- */
+const RENOV = M.map(m => suma(D.caja.renovaciones.filter(r => r.vto.slice(0, 7) === m).map(r => r.usd_m)));
+const capD = id => PP[id].capital_mes.map((x, i) => -(x - (i ? PP[id].capital_mes[i - 1] : 0)));
+const plT = M.map((_, i) => suma(D.palancas_ppto.map(p => p.pl_mes[i])) * (1 - T));
+const dSt = capD("stock"), dCo = capD("cobro");
+const dMes = M.map((_, i) => plT[i] + dSt[i] + dCo[i] + RENOV[i]);
+const acum = dMes.map((_, i) => suma(dMes.slice(0, i + 1)));
+const cB = M.map(m => cb.mensual[m].fin), cO = M.map(m => co.mensual[m].fin);
+const mB = M.map(m => cb.mensual[m].min), mO = M.map(m => co.mensual[m].min);
+const cMit = M.map(m => D.caja.esc.optimo_mitad.mensual[m].fin);
+ED.cascada($("#g-cascaja"), {dec: 2, alto: 340, pasos: [
+  {nombre: "Caja si seguimos así", valor: cB[NM - 1], total: true, op: "saldo disponible base al 30/6/2027 = " + F(cB[NM - 1])},
+  {nombre: "Resultado de palancas", valor: suma(plT), op: `resultado ${F(suma(D.palancas_ppto.map(p => suma(p.pl_mes))), 3)} × (1 − 0,35) = ${F(suma(plT), 3)}`},
+  {nombre: "Stock que no se compra", valor: suma(dSt), op: "7 meses × 1,114 M = " + F(suma(dSt), 3)},
+  {nombre: "Deudores cobrados", valor: suma(dCo), op: "7 meses × 1,100 M = " + F(suma(dCo), 3)},
+  {nombre: "Vencimientos renovados", valor: suma(RENOV), op: D.caja.renovaciones.map(r => `${r.acreedor} ${F(r.usd_m, 3)} (${r.vto.split("-").reverse().join("/")})`).join(" + ")},
+  {nombre: "Caja con la propuesta", valor: cO[NM - 1], total: true, especial: true, op: `${F(cB[NM - 1])} + ${F(suma(dMes))} = ${F(cB[NM - 1] + suma(dMes))} (saldo del modelo ${F(cO[NM - 1])})`}]});
+let modoC = "mes";
+$("#c-modo").innerHTML = [["mes", "Mes a mes"], ["ej", "Ejercicio"]].map(([k, t]) => `<button role="tab" aria-selected="${k === modoC}" data-m="${k}">${t}</button>`).join("");
+$("#c-modo").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; modoC = b.dataset.m; $("#c-modo").querySelectorAll("button").forEach(x => x.setAttribute("aria-selected", x === b)); pintarCaja(); });
+function pintarCaja() {
+  const filas = [
+    ["Caja al cierre si seguimos así", cB, "", "ultimo", "saldo base del modelo de caja"],
+    ["+ Resultado de las palancas, después de impuesto", plT, "toca", "suma", "Σ palancas del mes × 0,65"],
+    ["+ Stock que no se compra", dSt, "toca", "suma", "baja del capital en stock del mes"],
+    ["+ Deudores que se cobran", dCo, "toca", "suma", "baja del capital en deudores del mes"],
+    ["+ Vencimientos renovados (no se cancelan)", RENOV, "toca", "suma", "deuda bancaria que vence y se renueva sin deuda nueva"],
+    ["= Diferencia de caja del mes", dMes, "sub", "suma", "suma de las cuatro filas"],
+    ["Diferencia acumulada", acum, "", "ultimo", "acumulado desde julio"],
+    ["Caja al cierre con la propuesta", cO, "sub", "ultimo", "base + diferencia acumulada"],
+    ["Mínimo del mes, base", mB, "", "min", "saldo diario más bajo del mes"],
+    ["Mínimo del mes, propuesta", mO, "", "min", "saldo diario más bajo del mes"],
+    ["Caja con palancas a la mitad", cMit, "", "ultimo", "todas las palancas rinden 50 %"]];
+  const ejV = (v, how) => how === "suma" ? suma(v) : how === "min" ? Math.min(...v) : v[NM - 1];
+  if (modoC === "ej") {
+    $("#t-caja").innerHTML = `<thead><tr><th class="izq">M USD</th><th>EJ27</th><th class="izq">Cómo se calcula</th></tr></thead><tbody>` +
+      filas.map(([t, v, c, how, op]) => `<tr class="${c === "sub" ? "sub" : ""}"><td>${t}</td><td class="${c === "toca" ? "toca" : ""} ${ejV(v, how) < D.caja.minima && how !== "suma" ? "neg" : ""}">${F(ejV(v, how))}</td><td class="izq nota">${op}${how === "min" ? " (el más bajo del ejercicio)" : how === "ultimo" ? " (al 30/6/2027)" : ""}</td></tr>`).join("") + "</tbody>";
+    $("#t-caja").style.minWidth = "560px"; return; }
+  $("#t-caja").style.minWidth = "";
+  $("#t-caja").innerHTML = `<thead><tr><th class="izq">M USD</th>${M.map((m, i) => `<th>${fm(m)}<small>${m <= D.caja.ultimo_real.slice(0, 7) ? (m === D.caja.ultimo_real.slice(0, 7) ? "real a 21/11" : "real") : "proy."}</small></th>`).join("")}<th class="ej">EJ27</th></tr></thead><tbody>` +
+    filas.map(([t, v, c, how, op]) => `<tr class="${c === "sub" ? "sub" : ""}"><td title="${esc(op)}">${t}</td>${v.map((x, i) => `<td class="${c === "toca" && Math.abs(x) > 5e-4 ? "toca" : ""} ${how !== "suma" && x < D.caja.minima ? "neg" : ""}" ${c === "toca" && Math.abs(x) > 5e-4 ? `title="${esc(t.replace("+ ", ""))} ${fm(M[i])}: ${F(x, 3)}"` : ""}>${Math.abs(x) < 5e-4 && how === "suma" ? "·" : F(x)}</td>`).join("")}<td class="ej">${F(ejV(v, how))}</td></tr>`).join("") +
+    `</tbody><tfoot><tr><td colspan="${NM + 2}" class="izq nota">En rojo oscuro, saldos debajo de la caja mínima de ${F(D.caja.minima)} M. Control: caja con la propuesta − base = diferencia acumulada (junio: ${F(cO[NM - 1] - cB[NM - 1], 3)} contra ${F(acum[NM - 1], 3)}).</td></tr></tfoot>`;
+}
+pintarCaja();
+const dd = D.caja.diario, fd = s => s.slice(8, 10) + "/" + s.slice(5, 7);
+ED.lineas($("#g-diaria"), {x: dd.dias.map(fd), dec: 2, decEje: 0, unidad: "", alto: 320, series: [
+  {nombre: "Base", valores: dd.base, color: "--negativo", ops: dd.dias.map((d, i) => `saldo base ${d.split("-").reverse().join("/")}`)},
+  {nombre: "Mitad", valores: dd.mitad, color: "--dato-2", ops: dd.dias.map(d => `palancas al 50 %, ${d.split("-").reverse().join("/")}`)},
+  {nombre: "Propuesta", valores: dd.optimo, color: "--especial", ops: dd.dias.map(d => `saldo con la propuesta ${d.split("-").reverse().join("/")}`)},
+  {nombre: "Mínimo 2,95", valores: dd.dias.map(() => D.caja.minima), color: "--gris", ops: dd.dias.map(() => "caja mínima operativa (tesorería)")}]});
+
+/* ---------------- valor ---------------- */
+const pu = D.eva.puente;
+ED.cascada($("#g-puente"), {dec: 2, alto: 380, pasos: pu.map((x, i) => ({nombre: x.total ? (i ? "EVA con palancas" : "EVA repetible hoy") : (PAL[x.palanca] ? PAL[x.palanca].n.split(":")[0].replace("Stock al cuartil favorable de su propia historia", "Stock").replace("Convertir Marcos Juárez, General Villegas y Teodelina en plazas livianas", "Plazas livianas").replace("Renegociar los productos que no pagan su capital", "Productos bajo margen").replace("Centralizar el back office de las sucursales", "Back office").replace("Cuota de la cosecha de los clientes de insumos", "Cuota de cosecha").replace("Plan de cobro", "Cobro") : x.t),
+  valor: x.usd_m, total: !!x.total, especial: !!x.total && i > 0, op: x.total ? (i ? `NOPAT ${F(D.eva.escenarios.todo.nopat)} − 4,31 % × ${F(D.eva.K_con, 1)} = ${F(x.usd_m, 3)}` : `NOPAT rep. ${F(D.eva.empresa.nopat_rep)} − 4,31 % × ${F(D.eva.empresa.K, 1)} = ${F(x.usd_m, 3)}`) : `${PAL[x.palanca].formula.split("\n").slice(-1)[0]} · factibilidad ${x.factibilidad}`})), onDrill: i => { const p = pu[i].palanca; if (p) { if ($("#pf-" + p).getAttribute("aria-expanded") !== "true") abrirPal(p); $("#pf-" + p).scrollIntoView({behavior: "smooth"}); } }});
+const vpOrd = ORDEN.slice().sort((a, b) => VP[b].total - VP[a].total);
+const corto = id => ({stock: "Stock", cobro: "Cobro", atencion: "Atención", granos: "Cosecha", plazas: "Plazas", compra: "Productos", backoffice: "Back office", z41: "Corteva Z41"})[id];
+ED.cascada($("#g-vp"), {dec: 2, alto: 360, pasos: [...vpOrd.map(id => ({nombre: corto(id), valor: VP[id].total,
+  op: VP[id].perpetuidad ? `EJ27 ${F(VP[id].ej27)} + ${F(VP[id].regimen, 3)} ÷ 17,72 % descontado 8 meses = ${F(VP[id].perpetuidad)}` : `capital liberado dic–jun descontado a 17,72 % = ${F(VP[id].ej27)}`})),
+  {nombre: "Valor presente", valor: D.vp.total, total: true, op: "Σ palancas = " + F(D.vp.total)},
+  {nombre: "Ajuste por riesgo", valor: D.vp.ponderado - D.vp.total, op: "Σ valor × (1 − probabilidad)"},
+  {nombre: "Ajustado por riesgo", valor: D.vp.ponderado, total: true, especial: true, op: "Σ valor × probabilidad = " + F(D.vp.ponderado)}]});
+const A = D.apv;
+$("#t-apv").innerHTML = `<thead><tr><th class="izq">Valor presente ajustado (APV), M USD</th><th>Seguir igual</th><th>Liberar capital sin margen</th><th>Óptimo con solvencia</th></tr></thead><tbody>` +
+  [["Valor del negocio sin deuda (Vu)", "Vu"], ["Valor terminal incluido", "pv_tv"], ["Escudo fiscal de la deuda", "TS"], ["Subsidio de proveedores a tasa 0", "SUB"], ["Costo esperado de dificultades", "CFD", -1], ["APV", "APV", 1, "sub"], ["Patrimonio como opción (Merton)", "E_valor"], ["Z″ mínimo de 5 años", "z_min"]]
+    .map(([t, k, sg, c]) => `<tr class="${c || ""}"><td class="izq">${t}</td>${["status_quo", "optimo_sin_margen", "optimo"].map((e, j) => `<td class="${j ? "pos" : ""}">${F((sg === -1 ? -1 : 1) * A[e][k])}</td>`).join("")}</tr>`).join("") + "</tbody>";
+$("#cifras-solv").innerHTML = [[F(D.solvencia.ej27_base.z) + " → " + F(D.solvencia.ej27_optimo.z), "Altman Z″ EJ27, base → propuesta", "esp"],
+  [cb.dias_bajo_minimo + " → " + co.dias_bajo_minimo, "días debajo de la caja mínima en el EJ27", "esp"], [F(D.donaldson.mas_probable_sin_renovacion, 1) + " M", "techo de deuda bancaria (Donaldson, recesión más probable): no se toma deuda nueva", ""]]
+  .map(([b, s, c]) => `<div class="${c}"><b>${b}</b><span>${s}</span></div>`).join("");
+
+/* ---------------- lo real ---------------- */
+const R27 = M.map(m => D.real_ej27[m] && D.real_ej27[m].ventas != null ? D.real_ej27[m] : null);
+const vReal = M.map((m, i) => R27[i] ? R27[i].ventas : eb.Ventas[i]);
+ED.barras($("#g-real"), {categorias: M.map(fm), sub: M.map((_, i) => R27[i] ? "real" : "ppto"), alto: 300, etiquetas: false, dec: 2, decEje: 0, series: [
+  {nombre: "EJ26 real", valores: M.map(m => D.real_ej26[m].ventas), color: "--dato-3", ops: M.map(m => `real ${fm(m.replace(/^(\d{4})/, y => y - 1))}`)},
+  {nombre: "EJ27 real / base", valores: vReal, color: "--dato", ops: M.map((m, i) => R27[i] ? `real ${fm(m)}; base ${F(eb.Ventas[i])}; desvío ${S(R27[i].ventas - eb.Ventas[i])}` : `presupuesto base ${fm(m)}`)},
+  {nombre: "EJ27 propuesta", valores: eo.Ventas, color: "--especial", ops: M.map((m, i) => `base ${F(eb.Ventas[i])} + granos ${S(eo.Ventas[i] - eb.Ventas[i], 3)}`)}]});
+const prevYm = m => (+m.slice(0, 4) - 1) + m.slice(4);
+const evM = [...M.map(m => ({ym: prevYm(m), r: D.real_ej26[m]})), ...M.filter(m => D.real_ej27[m] && D.real_ej27[m].eva != null).map(m => ({ym: m, r: D.real_ej27[m]}))];
+const S12 = evM.map(x => x.ym), ev = evM.map(x => x.r);
+ED.barras($("#g-eva-real"), {categorias: S12.map(fm), alto: 280, etiquetas: false, dec: 2, decEje: 1, series: [
+  {nombre: "EVA informado", valores: ev.map(r => r.eva), color: "--dato-3", ops: ev.map(r => `NOPAT ${F(r.nopat)} − cargo ${F(r.cargo)} = ${F(r.eva)}`)},
+  {nombre: "EVA repetible", valores: ev.map(r => r.eva_rep), color: "--dato", ops: ev.map(r => `NOPAT repetible ${F(r.nopat_rep)} − cargo ${F(r.cargo)} = ${F(r.eva_rep)}`)}]});
+const cobroMeta = M.map((m, i) => i < 5 ? null : 105 - 20 * (i - 4) / 7);
+const CTRL = [
+  ["stock", "Capital en stock: baja acumulada", PP.stock.capital_mes.map(x => x ? F(x) : "·"), "−7,80 M"],
+  ["cobro", "Días de cobro (meta)", cobroMeta.map(x => x == null ? "·" : F(x, 0)), "85 d"],
+  ["atencion", "Resultado de la palanca", PP.atencion.pl_mes.map(x => x ? S(x, 3) : "·"), S(suma(PP.atencion.pl_mes), 3)],
+  ["granos", "Margen de granos agregado", PP.granos.pl_mes.map(x => x ? S(x, 3) : "·"), S(suma(PP.granos.pl_mes), 3)],
+  ["compra", "Costo de ventas ahorrado", PP.compra.pl_mes.map(x => x ? S(x, 3) : "·"), S(suma(PP.compra.pl_mes), 3)],
+  ["plazas", "Gastos fijos de las tres plazas", PP.plazas.pl_mes.map(x => x ? S(x, 3) : "·"), S(suma(PP.plazas.pl_mes), 3)],
+  ["backoffice", "Gastos fijos de administración", PP.backoffice.pl_mes.map(x => x ? S(x, 3) : "·"), S(suma(PP.backoffice.pl_mes), 3)],
+  ["z41", "Interés del plan Z41", PP.z41.pl_mes.map(x => x ? S(x, 3) : "·"), S(suma(PP.z41.pl_mes), 3)]];
+$("#t-control").innerHTML = `<thead><tr><th class="izq">Palanca · meta del mes (M USD)</th><th class="izq">Responsable</th><th class="izq">Hoy (real)</th>${M.map(m => `<th>${fm(m)}</th>`).join("")}<th class="ej">EJ27</th></tr></thead><tbody>` +
+  CTRL.map(([id, t, v, tot]) => `<tr><td><a href="#palancas" data-abre="${id}">${esc(PAL[id].n.split(":")[0])}</a><br><span class="nota">${t}</span></td><td class="izq nota">Cliente · ${esc(PAL[id].area)}</td><td class="izq nota">${esc(PAL[id].base)}</td>${v.map(x => `<td>${x}</td>`).join("")}<td class="ej">${tot}</td></tr>`).join("") + "</tbody>";
+
+/* ---------------- operaciones ---------------- */
+const fc = s => s ? s.split("-").reverse().join("/") : "";
+const tb = (cab, filas) => `<div class="tabla"><table><thead><tr>${cab.map((c, i) => `<th class="${i === 0 || c.startsWith("·") ? "izq" : ""}">${c.replace(/^·/, "")}</th>`).join("")}</tr></thead><tbody>${filas.map(f => `<tr>${f.map((x, i) => `<td class="${i === 0 || (typeof x === "string" && isNaN(x.replace(/[.,−+ %]/g, ""))) ? "izq" : ""}">${x}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+const n0 = x => ED.fmt(Math.round(x), 0);
+const OPS = {
+  pedidos: ["Atención · pedidos chicos", () => {
+    const pm = P.meses;
+    setTimeout(() => ED.lineas($("#g-chicos"), {x: pm.map(r => fm(r.ym)), dec: 1, unidad: " %", alto: 240, series: [{nombre: "% chicas", valores: pm.map(r => r.pct * 100), color: "--dato", ops: pm.map(r => `${n0(r.n)} facturas < 1.000 USD ÷ facturas del mes`)}]}), 0);
+    return `<p class="leer col">EJ26: ${n0(P.n26)} de ${n0(P.facturas26)} facturas de insumos fueron de menos de 1.000 USD (${F(P.n26 / P.facturas26 * 100, 1)} %), con ${F(P.venta26)} M de venta. EJ27 hasta el 17/10: ${n0(P.n27)} de ${n0(P.facturas27)} (${F(P.n27 / P.facturas27 * 100, 1)} %). La palanca empieza a bajar esta proporción desde enero.</p>
+    <figure><figcaption class="t">Facturas de menos de 1.000 USD</figcaption><figcaption class="s">% de las facturas de insumos de cada mes, jul-25 a oct-26</figcaption><div id="g-chicos"></div><figcaption class="f">Fuente: ERP de DESAB, comprobantes de venta de insumos; Equipo JPR.</figcaption></figure>
+    <h3>Los 25 clientes con más pedidos chicos (EJ26)</h3>` + tb(["Cliente (código)", "Facturas < 1.000", "Venta USD", "Margen USD", "Venta por factura"], P.clientes.map(c => [c.id_cliente, n0(c.n), n0(c.venta), n0(c.margen), n0(c.venta / c.n)])) +
+      `<h3>Muestra de operaciones del EJ27 (las 40 más recientes)</h3>` + tb(["Comprobante", "Mes", "Cliente", "Renglones", "Venta USD", "Margen USD", "EVA operación USD"], P.muestra.map(o => [o.id_trans, fm(o.ym), o.id_cliente, o.renglones, n0(o.venta), n0(o.margen), n0(o.eva)])) +
+      `<p class="nota">El EVA de la operación no carga el costo de actividades (pedido, preparación, entrega, factura, cobro). Con actividades, cada factura chica cuesta en promedio ${n0(3554814 / P.n26)} USD contra ${n0(P.venta26 * 1e6 / P.n26)} USD de venta.</p>
+      <h3>Partidas del presupuesto que mueve</h3>${tablaPartidas("atencion", 20)}`; }],
+  stock: ["Stock", () => `<p class="leer col">Días de stock de cada venta del EJ26 según el kardex, ponderados por costo. El exceso es el capital por encima de la meta de cada rubro: ${F(exStock, 2)} M en las operaciones; los 30 artículos de la lista explican el ${F(ST.conc_top30 * 100, 0)} %. El presupuesto toma 7,80 M para dejar margen de seguridad.</p>` +
+    tb(["Rubro", "Costo vendido M USD", "Días hoy", "Días meta", "Capital en exceso M USD"], ST.rubros.map(r => [D.unidades[r.u].nombre, F(r.costo / 1e6), F(r.dias, 0), r.meta, F(r.exceso / 1e6)])) +
+    `<h3>Los 30 artículos con más capital en exceso: abrí cada uno para ver sus operaciones</h3>` +
+    ST.articulos.map(a => `<details><summary><span><b>${esc(a.articulo)}</b> · ${D.unidades[a.u].nombre} · ${F(a.dias, 0)} días contra ${a.meta}</span><span class="n">${n0(a.exceso)} USD</span></summary>` +
+      tb(["Comprobante", "Fecha", "Cliente", "Cantidad", "Costo USD", "Días de stock"], a.ops_det.map(o => [o.id_trans, fc(o.f_mov), o.id_cliente, F(o.cant, 1), n0(o.costo_usd), F(o.dias_stock, 0)])) +
+      `<p class="nota">Costo vendido EJ26 ${n0(a.costo)} USD en ${a.ops} comprobantes. Exceso = Σ costo × (días − ${a.meta}) ÷ 365.</p></details>`).join("")],
+  cobro: ["Cobro", () => `<p class="leer col">Días de cobro reales de cada comprobante del EJ26 contra la mediana de su rubro (fitosanitarios ${F(CO.mediana.fito, 0)}, fertilizantes ${F(CO.mediana.fert, 0)}, semillas ${F(CO.mediana.sem, 0)}). Capital extra = Σ venta × (días − mediana) ÷ 365 = ${F(CO.total_exceso, 2)} M. Abrí cada cliente para ver las facturas que más pesan.</p>` +
+    CO.clientes.map(c => `<details><summary><span><b>Cliente ${c.id_cliente}</b> · ${n0(c.facturas)} facturas · ${F(c.dias, 0)} días promedio · EVA ${n0(c.eva)} USD</span><span class="n">${n0(c.exceso)} USD</span></summary>` +
+      tb(["Comprobante", "Fecha", "·Artículo", "Venta USD", "Días de cobro", "Mediana", "Capital extra USD", "·Medio"], c.ops_det.map(o => [o.id_trans, fc(o.f_mov), esc(o.articulo), n0(o.venta_usd), F(o.dias_cobro, 0), F(o.med, 0), n0(o.exc), esc(o.modalidad || "")])) +
+      `<p class="nota">Venta EJ26 ${n0(c.venta)} USD.</p></details>`).join("")],
+  compra: ["Productos bajo margen", () => `<p class="leer col">Productos del EJ26 con más de 5.000 USD de venta cuyo margen no paga el cargo por su capital (EVA de la operación negativo): ${CP.n} productos, ${F(CP.venta)} M de venta, ${F(CP.falta, 3)} M de EVA que falta. Margen mínimo = margen que deja EVA = 0.</p>` +
+    CP.productos.map(p => `<details><summary><span><b>${esc(p.articulo)}</b> · ${D.unidades[p.u].nombre} · margen ${F(p.mpct * 100, 1)} % contra ${F(p.mmin * 100, 1)} % necesario</span><span class="n">${n0(p.eva)} USD</span></summary>` +
+      tb(["Comprobante", "Fecha", "Cliente", "Cantidad", "Venta USD", "Costo USD", "Margen USD", "Días de cobro", "EVA USD"], p.ops_det.map(o => [o.id_trans, fc(o.f_mov), o.id_cliente, F(o.cant, 1), n0(o.venta_usd), n0(o.costo_usd), n0(o.margen_usd), o.dias_cobro == null ? "—" : F(o.dias_cobro, 0), n0(o.eva_usd)])) +
+      `<p class="nota">Venta EJ26 ${n0(p.venta)} USD en ${n0(p.ops)} comprobantes a ${n0(p.clientes)} clientes.</p></details>`).join("") + `<h3>Partidas del presupuesto que mueve</h3>${tablaPartidas("compra", 20)}`],
+  granos: ["Cuota de cosecha", () => {
+    setTimeout(() => ED.cascada($("#g-granos"), {dec: 2, alto: 340, pasos: D.granos.puente.map((x, i) => ({nombre: x[0], valor: x[1], total: i === 0 || i === D.granos.puente.length - 1, especial: i === D.granos.puente.length - 1, op: `${x[0]}: ${S(x[1], 3)} M`}))}), 0);
+    return `<p class="leer col">Granos hoy: ${n0(D.granos.hoy.t)} t, ${F(D.granos.hoy.usd_t_directo)} USD/t directo, EBIT ${F(D.granos.hoy.ebit_M)} M, EVA ${F(D.granos.hoy.eva_M)} M. El plan de tres campañas sube toneladas y comisión con la misma estructura.</p>` +
+      tb(["Campaña", "Toneladas", "Nuevas", "USD/t directo", "Directo M", "Estructura M", "EBIT M", "EVA M", "ΔEVA contra hoy"], D.granos.plan.map(c => [c.campana, n0(c.t), n0(c.t_nuevos), F(c.usd_t_directo), F(c.directo_M), F(c.estructura_M), F(c.ebit_M), F(c.eva_M), S(c.delta_eva_M)])) +
+      `<figure><figcaption class="t">De hoy a la campaña 28/29</figcaption><figcaption class="s">EVA de Granos, M USD por año</figcaption><div id="g-granos"></div><figcaption class="f">Fuente: propuesta de Granos (16/11/2026) con datos del ERP; Equipo JPR.</figcaption></figure>
+      <h3>Partidas del presupuesto que mueve</h3>${tablaPartidas("granos", 28)}`; }],
+  plazas: ["Plazas", () => `<p class="leer col">EVA por plaza del EJ26 con su estructura y los servicios centrales asignados. Las tres plazas de la palanca están primero.</p>` +
+    tb(["Plaza", "Venta M", "Margen M", "Contribución M", "Servicios centrales M", "EBITA M", "Capital M", "EVA M"], D.mix.plazas.slice().sort((a, b) => a.eva - b.eva).map(p => [esc(p.plaza), F(p.ventas / 1e6), F(p.margen / 1e6), F(p.contribucion / 1e6), F(p.servicios_centrales / 1e6), F(p.ebita / 1e6), F(p.capital / 1e6), `<span class="${p.eva < 0 ? "neg" : "pos"}">${S(p.eva / 1e6, 3)}</span>`])) +
+    `<h3>Partidas del presupuesto que mueve</h3>${tablaPartidas("plazas", 25)}`],
+  partidas: ["Back office y Z41", () => `<h3>Back office: partidas que mueve</h3>${tablaPartidas("backoffice", 25)}<h3>Corteva Z41: partidas que mueve</h3>${tablaPartidas("z41", 25)}`]
+};
+let modoO = "pedidos";
+$("#o-modo").innerHTML = Object.entries(OPS).map(([k, [t]]) => `<button role="tab" aria-selected="${k === modoO}" data-m="${k}">${t}</button>`).join("");
+$("#o-modo").addEventListener("click", e => { const b = e.target.closest("button"); if (b) verOps(b.dataset.m); });
+function verOps(k) { modoO = k; $("#o-modo").querySelectorAll("button").forEach(x => x.setAttribute("aria-selected", x.dataset.m === k)); $("#o-cuerpo").innerHTML = OPS[k][1](); }
+verOps(modoO);
+</script>
