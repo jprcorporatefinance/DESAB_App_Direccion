@@ -76,6 +76,44 @@ def _negocio(f: dict, Q: dict) -> dict:
             "dias_total": f["dias_total"], "explica": {c: Q["explica"].get(c) for c in Q["rep"] + Q["norep"]}}
 
 
+GRUPOS_CAJA = [
+    ("cobros", "Cobros de clientes", ["cob_insumos", "cob_combustibles", "cob_servicios", "chq_terceros"]),
+    ("granos", "Granos (cobros y pagos, neto)", ["cob_granos", "gra_pagar"]),
+    ("prov", "Pagos a proveedores", ["prov_corteva", "prov_otros", "prov_cheques"]),
+    ("personal", "Sueldos y cargas", ["sueldos", "cargas"]),
+    ("imp", "Impuestos", ["imp_iva", "imp_ganancias", "imp_iibb_cm", "imp_iibb_agente", "imp_otros"]),
+    ("gastos", "Gastos y otros", ["gastos", "otros"]),
+    ("bancos", "Bancos (capital e intereses)", ["fin_capital", "fin_capital_tasa0", "fin_intereses"]),
+    ("inv", "Inversiones y movimientos internos", ["coberturas_a3", "rend_fci", "inversiones", "internos"]),
+    ("dif", "Diferencia de cambio registrada", ["dif_cambio"]),
+]
+
+
+def _caja(hoy: str, meses: int = 3) -> dict:
+    """Caja de la Dirección: real del mayor hasta el último día cargado y proyectado (caja por causa) después, día por día,
+    desde el primer día del mes de hoy hasta el fin del tercer mes siguiente. USD (la fuente guarda centavos)."""
+    J = json.loads((RAIZ / "datos" / "tesoreria_multiescala" / "caja_multiescala.json").read_text(encoding="utf-8"))
+    d0 = dt.date.fromisoformat(hoy).replace(day=1)
+    y, m = d0.year, d0.month + meses + 1
+    y, m = y + (m - 1) // 12, (m - 1) % 12 + 1
+    d1 = dt.date(y, m, 1) - dt.timedelta(days=1)
+    dias = [(d0 + dt.timedelta(days=i)).isoformat() for i in range((d1 - d0).days + 1)]
+    ur = J["ultimo_real"]
+    nombres = {f["id"]: f["nombre"] for f in J["filas_def"]}
+    filas = []
+    for gid, gn, ids in GRUPOS_CAJA:
+        sub = []
+        for i in ids:
+            v = [((J["real"] if d <= ur else J["proyectado"]).get(i, {}).get(d, 0) or 0) / 100 for d in dias]
+            sub.append({"id": i, "n": nombres.get(i, i), "v": [round(x, 2) for x in v]})
+        filas.append({"id": gid, "n": gn, "sub": sub, "v": [round(sum(x["v"][k] for x in sub), 2) for k in range(len(dias))]})
+    prev = (d0 - dt.timedelta(days=1)).isoformat()
+    SR = J["saldo_real"]
+    ini = (SR.get(prev) if prev in SR else SR[max(k for k in SR if k <= prev)]) / 100
+    return {"dias": dias, "ultimo_real": ur, "foto": J["foto"], "saldo_inicial": ini, "minima": J["caja_minima_cent"] / 100, "filas": filas,
+            "fuente": "Caja multiescala: real del mayor de Clarion (bancos, caja, fondos y comitentes, sin cartera de cheques) y proyección de la caja por causa"}
+
+
 def construir() -> dict:
     from tesoreria import posicion_optima as PO
     O = PO.leer()
@@ -160,6 +198,7 @@ def construir() -> dict:
                      "caja": f"Caja excedente en dólares invertidos: +{mejora_caja_anual:.2f} M USD por año (rendimiento esperado neto del costo de moverse, anualizado; la pérdida que evita ya sale de la remedición).",
                      "resto": "Tenencia de stock, licuación y provisión de rebates quedan como en los 12 meses: dependen de la macro, no de la posición."}},
         "negocio": _negocio(f, Q),
+        "caja": _caja(O["hoy"]),
         "macro_correlaciones": corr, "macro_nombres": varn, "macro_ultimo_ejercicio": {"ejercicio": macro_ult["lbl"], **(macro_ult.get("macro") or {})},
         "metodo": __doc__,
     }
