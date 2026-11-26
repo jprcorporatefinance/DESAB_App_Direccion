@@ -137,6 +137,33 @@
 .mp-mr{width:100%;height:auto;display:block;font-family:var(--sans)}
 .mp-mr text{font-size:11px;fill:#6B6B6B}.mp-mr text.ax{font-size:11.5px;fill:#333;font-weight:600}.mp-mr text.lb{font-size:12.5px;fill:var(--tinta);font-weight:600}
 .mp-mr text.cv{fill:#2B8A3E;font-weight:700;font-size:12px}.mp-mr text.cv2{fill:#2B8A3E;font-size:11.5px;font-style:italic}.mp-mr text.cv3{fill:#9B2335;font-size:11.5px;font-style:italic}
+.mp-cas-w{display:grid;grid-template-columns:minmax(120px,200px) 1fr;gap:0 10px;align-items:start}
+.mp-cas-n{padding-top:16px}.mp-cas-n div{height:26px;display:flex;align-items:center;font:500 12px/1.15 var(--sans);color:var(--tinta);cursor:pointer}
+.mp-cas-n div.tot{font-weight:700;cursor:default}
+.mp-cas{width:100%;height:auto;display:block;font-family:var(--sans)}.mp-cas text.ej{font-size:10px;fill:#8C8C8C}
+.mp-cas text.nn{font-size:12px;fill:var(--tinta)}.mp-cas text.nt{font-size:12px;fill:var(--tinta);font-weight:700}
+.mp-cas text.vv{font-size:11.5px;fill:var(--tinta);font-weight:600}.mp-cas text.vt{font-size:12.5px;fill:var(--tinta);font-weight:700}
+.mp-cas g[data-v]{cursor:pointer}.mp-cas g[data-v]:hover rect.b{opacity:.75}
+.mp-como{border-top:1px solid var(--tinta);padding-top:8px;font:14.5px/1.55 var(--serif);color:var(--tinta)}
+.mp-como h4{font:700 11px var(--sans);text-transform:uppercase;letter-spacing:.08em;margin:0 0 4px;color:var(--tinta2)}
+.mp-como p{margin:0 0 8px}.mp-como p.ul{color:var(--tinta2);border-top:1px solid var(--grilla);padding-top:8px}
+.mp-emp-h,.mp-emp>summary{display:grid;grid-template-columns:minmax(170px,1.4fr) 110px minmax(90px,1fr) 130px 150px;gap:6px 16px;align-items:center}
+.mp-emp-h{font:600 10.5px var(--sans);text-transform:uppercase;letter-spacing:.07em;color:var(--gris);border-bottom:1px solid var(--tinta);padding:20px 0 6px}
+.mp-emp{border-bottom:1px solid #ECE8DF}.mp-emp>summary{list-style:none;cursor:pointer;padding:9px 0}.mp-emp>summary::-webkit-details-marker{display:none}
+.mp-emp>summary:hover{background:#FAF9F6}
+.mp-emp .nm{font:600 13.5px var(--sans);color:var(--tinta)}.mp-emp .nm .hp{display:block;font:400 11.5px var(--sans);color:var(--gris);margin:1px 0 0 14px}
+.mp-emp .nm:before{content:"▸";display:inline-block;width:14px;color:var(--gris);font-size:11px;transition:transform .15s}
+.mp-emp[open] .nm:before{transform:rotate(90deg)}
+.mp-emp .em{font:400 22px/1 var(--serif);text-align:right;font-variant-numeric:tabular-nums}.mp-emp .em.mas{color:${AZUL}}.mp-emp .em.men{color:${AZUL2}}
+.mp-emp .em small,.mp-emp .ds small{display:block;font:400 10.5px var(--sans);color:var(--gris);margin-top:3px}
+.mp-emp .ds{font:600 13px var(--sans);text-align:right;font-variant-numeric:tabular-nums}.mp-emp .ds.neg{color:${NEG}}.mp-emp .ds.esp{color:${VERDE}}
+.mp-emp .qg{font:500 12px var(--sans);color:var(--tinta2)}
+.mp-emp .bd .fl-bar{display:block;width:100%;height:8px}
+.mp-emp .cu{padding:2px 0 12px 14px;max-width:880px;font:14.5px/1.6 var(--serif);color:var(--tinta)}.mp-emp .cu p{margin:0 0 7px}
+.mp-emp .cu p.op{font:12.5px/1.6 var(--sans);color:var(--tinta2);border-left:2px solid var(--grilla);padding-left:10px}
+.mp-emp.flash{background:#F3F6FA;transition:background 1.2s}
+@media(max-width:760px){.mp-emp-h{display:none}.mp-emp>summary{grid-template-columns:1fr auto}.mp-emp .bd,.mp-emp .qg{display:none}.mp-emp .ds{grid-column:2}
+ .mp-cas-w{grid-template-columns:1fr}.mp-cas-n{display:none}}
 .dr-miga-l{font-size:12.5px;color:var(--tinta2);margin:4px 0 10px}.dr-miga-l a{color:#1F4E79}
 .dr-niv{margin:0 0 14px}.dr-tit{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;margin-bottom:5px;font-size:13px}.dr-tit span{color:var(--tinta2)}
 .dr-v1{font:600 10.5px var(--sans);text-transform:uppercase;letter-spacing:.07em;color:var(--gris)}
@@ -285,16 +312,89 @@
     cont.onmouseleave = () => { tp.style.display = 'none'; };
   }
 
+  // ---------------------------------------------------------------- qué empuja al dólar: helpers y sección explicada
+  const vfmtV = (v, x) => x == null ? '–' : v.id === 'eleccion_6m' ? (x >= 0.999 ? 'sí' : x <= 0.001 ? 'no' : fx.p(x, 0) + ' de los meses')
+    : v.id === 'embi_k' ? nf(x * 1000) + ' pb' : v.id === 'd_embi3_k' ? (x > 0 ? '+' : x < 0 ? '−' : '') + nf(Math.abs(x) * 1000) + ' pb'
+    : v.id === 'desalineo_tcr' ? fx.ps(x, 1) : fx.p(x, 1);
+  const perEnt = MM => MM && MM.entrenamiento ? `${MM.entrenamiento.desde.slice(0, 4)}–${MM.entrenamiento.hasta.slice(0, 4)}` : 'histórico';
+  // USD con signo, en mil o M
+  const usdTxt = (v, sig = true) => { const a = Math.abs(v), t = a >= 95000 ? nf(a / 1e6, 2) + ' M' : nf(a / 1e3, 0) + ' mil'; return (sig ? (v < 0 ? '−' : v > 0 ? '+' : '') : '') + 'USD ' + t; };
+  // lo que pierde (o gana) DESAB por cada punto de devaluación: pesos sin cubrir × (1 − 1/1,01); en ROIC, después de impuesto sobre el capital
+  function unPunto(D, F) {
+    const expo = F ? F.sinCubrir : D.posicion.pesos, usd = expo * (1 - 1 / 1.01);
+    return { expo, usd, roic: usd / 1e6 * (1 - D.roic.t) / D.roic.K };
+  }
+  const QUE = {
+    brecha: ['La distancia entre el dólar libre y el oficial.', 'Cuando es grande, el mercado ya paga un dólar más caro y el oficial termina acercándose.'],
+    embi_k: ['Lo que paga Argentina por encima de los bonos de EE. UU.', 'El modelo lo lee junto con su cambio: un riesgo país alto pero quieto suele llegar después de que el dólar ya saltó. Lo que empuja es que suba (la fila del cambio), no el nivel.'],
+    d_embi3_k: ['Cuánto subió o bajó el riesgo país en los últimos 3 meses.', 'Si sube, salen capitales, se compran dólares y el peso se debilita.'],
+    tasa_real: ['La tasa en pesos menos la inflación de 12 meses.', 'En la historia, las tasas reales altas aparecieron como defensa ante corridas: el modelo las lee como señal de tensión, no como ancla.'],
+    inflacion: ['La inflación del mes.', 'El dólar acompaña a los precios: con más inflación hace falta más devaluación para que el peso no se encarezca.'],
+    desalineo_tcr: ['El tipo de cambio real contra su promedio de 5 años. Negativo = peso caro (atraso).', 'Un peso caro abarata importar y encarece exportar; tarde o temprano se corrige con devaluación.'],
+    emae_yoy: ['La actividad económica contra un año atrás.', 'Con la economía cayendo entran menos dólares y se piden menos pesos.'],
+    eleccion_6m: ['Si hay una elección nacional en los próximos 6 meses.', 'Antes de votar, empresas y familias se cubren comprando dólares.'],
+    dev_pasada3: ['Cuánto subió el dólar en los últimos 3 meses.', 'Si ya subió mucho, parte del ajuste está hecho y el modelo espera algo menos.']
+  };
+  const ART = { brecha: 'la', embi_k: 'el', d_embi3_k: 'el', tasa_real: 'la', inflacion: 'la', desalineo_tcr: 'el', emae_yoy: 'la', eleccion_6m: 'la', dev_pasada3: 'la' };
+  const conArt = (v, may) => { const t = `${ART[v.id] || 'la'} ${v.n.charAt(0).toLowerCase() + v.n.slice(1)}`.replace('(emae)', '(EMAE)').replace('(tcr)', '(TCR)'); return may ? t.charAt(0).toUpperCase() + t.slice(1) : t; };
+  function empujes(D, F, S) {
+    const MM = D.modelo_macro || {}, V = [...D.variables].sort((a, b) => (b.aporte || 0) - (a.aporte || 0)), un = unPunto(D, F);
+    const suma = V.reduce((s, v) => s + (v.aporte || 0), 0), per = perEnt(MM), maxV = Math.max(...V.map(z => Math.abs(z.aporte)), 0.01);
+    // cascada horizontal: trimestre normal → empujes → lo que ve el modelo
+    const pasos = [{ n: `Trimestre normal (${per})`, a: 0, b: MM.base, tot: true }];
+    let acc = MM.base; V.forEach(v => { pasos.push({ n: v.n, a: acc, b: acc + v.aporte, v, id: v.id }); acc += v.aporte; });
+    pasos.push({ n: 'Lo que ve el modelo', a: 0, b: MM.modelo_3m, tot: true, fin: true });
+    const xs = pasos.flatMap(p => [p.a, p.b]), lo = Math.min(0, ...xs), hi = Math.max(...xs) * 1.12, LB = 200, W = 430, h = 26;
+    const X = x => LB + (x - lo) / (hi - lo) * W;
+    const svg = `<svg class="mp-cas" viewBox="0 0 ${LB + W + 60} ${pasos.length * h + 20}" role="img" aria-label="Cascada de la devaluación a 3 meses">
+      ${[0, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3].filter(t => t <= hi).map(t => `<line x1="${X(t)}" x2="${X(t)}" y1="14" y2="${pasos.length * h + 14}" stroke="${t === 0 ? '#9A968E' : '#ECE8DF'}"/><text x="${X(t)}" y="10" text-anchor="middle" class="ej">${nf(t * 100)} %</text>`).join('')}
+      ${pasos.map((p, i) => { const y = 16 + i * h, a = Math.min(p.a, p.b), w = Math.max(Math.abs(p.b - p.a) / (hi - lo) * W, 1.5);
+        const c = p.tot ? (p.fin ? AZUL : '#5A5A5A') : (p.b >= p.a ? AZUL : AZUL2);
+        const op = p.tot ? (p.fin ? `${fx.p(MM.base, 1)} ${suma < 0 ? '−' : '+'} ${nf(Math.abs(suma) * 100, 1)} pp = ${fx.p(MM.modelo_3m, 1)}` : `Devaluación a 3 meses que espera el modelo con todas las variables en su promedio ${per}`)
+          : `${nf(p.v.coef, 3)} × (${vfmtV(p.v, p.v.valor)} − ${vfmtV(p.v, p.v.prom)}) = ${fx.pp(p.v.aporte, 1)}`;
+        return `<g ${p.id ? `data-v="${p.id}"` : ''} data-tip="${tip(p.n, [['Cuenta', op]].concat(p.v ? [['A DESAB, si se da', `${usdTxt(-p.v.aporte * 100 * un.usd)} · ${fx.pp(-p.v.aporte * 100 * un.roic, 2)} de ROIC`]] : []), p.v ? 'Tocá para ver qué significa.' : '')}">
+          <rect x="0" y="${y - 3}" width="${LB + W + 60}" height="${h}" fill="transparent"/>
+          <text x="0" y="${y + 13}" class="${p.tot ? 'nt' : 'nn'}">${esc(p.n)}</text>
+          <rect class="b" x="${X(a)}" y="${y + 2}" width="${w}" height="${h - 10}" fill="${c}"/>
+          ${!p.fin ? `<line x1="${X(p.b)}" x2="${X(p.b)}" y1="${y + h - 8}" y2="${y + h + 2}" stroke="#9A968E" stroke-dasharray="2 2"/>` : ''}
+          <text x="${X(Math.max(p.a, p.b)) + 6}" y="${y + 13}" class="${p.tot ? 'vt' : 'vv'}">${p.tot ? fx.p(p.b, 1) : fx.pp(p.v.aporte, 1)}</text></g>`; }).join('')}</svg>`;
+    const comb = D.devaluacion.media_3m_combinada;
+    const filas = V.map(v => {
+      const pos = v.aporte > 0, usd = -v.aporte * 100 * un.usd, roic = -v.aporte * 100 * un.roic, arriba = v.valor > v.prom, Q = QUE[v.id] || ['', ''];
+      const lee = `Hoy ${vfmtV(v, v.valor)} contra ${vfmtV(v, v.prom)} de promedio: ${Math.abs(v.aporte) < 0.002 ? 'casi lo normal, no mueve' : `${arriba ? 'más alto' : 'más bajo'} que lo normal, por eso ${pos ? 'suma' : 'resta'} ${nf(Math.abs(v.aporte) * 100, 1)} pp`}.`;
+      return `<details class="mp-emp" data-v="${v.id}"><summary>
+          <span class="nm">${esc(v.n)}<span class="hp">hoy ${vfmtV(v, v.valor)} · promedio ${vfmtV(v, v.prom)}</span></span>
+          <span class="em ${pos ? 'mas' : 'men'}">${fx.pp(v.aporte, 1)}<small>de devaluación</small></span>
+          <span class="bd">${barraDiv(v.aporte, maxV, pos ? AZUL : AZUL2)}</span>
+          <span class="ds ${usd < 0 ? 'neg' : 'esp'}">${usdTxt(usd)}<small>${fx.pp(roic, 2)} de ROIC</small></span>
+          <span class="qg">${pos ? 'A favor de los dólares' : 'A favor de los pesos'}</span></summary>
+        <div class="cu"><p><b>Qué mide.</b> ${Q[0]} <b>Por qué mueve al dólar.</b> ${Q[1]}</p><p>${lee}</p>
+          <p class="op">Cuenta: ${nf(v.coef, 3)} (cuánto movió el dólar, en ${per}, cada unidad de esta variable) × (${vfmtV(v, v.valor)} − ${vfmtV(v, v.prom)}) = <b>${fx.pp(v.aporte, 1)}</b> de devaluación a 3 meses.<br>
+          A DESAB, si ese empuje se da: USD ${fx.m(un.expo)} en pesos sin cubrir × ${nf(Math.abs(v.aporte) * 100, 1)} % ≈ <b>${usdTxt(usd)}</b>; después del impuesto (${fx.p(D.roic.t, 0)}) y sobre USD ${fx.M(D.roic.K, 1)} de capital empleado = <b>${fx.pp(roic, 2)}</b> de ROIC.</p>
+          <p>${pos ? '<b>Ganás</b> con dólares: caja en USD, futuro comprado, deudas en pesos. <b>Perdés</b> con pesos: cheques, cuentas a cobrar y caja en pesos valen menos dólares.' : '<b>Ganás</b> con pesos invertidos a tasa: rinden más de lo que sube el dólar. <b>Perdés</b> si te pasaste a dólares antes de tiempo o pagaste caro el futuro.'}</p></div></details>`; }).join('');
+    const sumUsd = -suma * 100 * un.usd, sumRoic = -suma * 100 * un.roic;
+    return `<div class="mp-dos"><div>
+        <div class="mp-graf-t">De un trimestre normal a lo que ve el modelo</div>
+        <div class="x" style="font-size:12px;color:var(--gris);margin-bottom:4px">Devaluación del peso a 3 meses, % · al ${D.hoy.split('-').reverse().join('/')}</div>
+        ${svg}
+        <div class="x" style="font-size:11.5px;color:var(--gris);margin-top:4px">Fuente: Equipo JPR con BCRA, INDEC, EMBI y dólar BNA; regresión de ${MM.entrenamiento ? MM.entrenamiento.meses : ''} meses (${per}). Pasá el mouse por una barra para ver la cuenta; tocala para abrir la variable.</div></div>
+      <div class="mp-como"><h4>Cómo leerlo</h4>
+        <p><b>Son puntos de devaluación del peso, no de ROIC.</b> «${fx.pp(V[0].aporte, 1)}» en ${esc(conArt(V[0]))} quiere decir que, por esa variable, el modelo espera que el dólar suba ${nf(V[0].aporte * 100, 1)} puntos más en 3 meses que en un trimestre normal.</p>
+        <p><b>Positivo (azul oscuro):</b> empuja el dólar hacia arriba. Gana quien tiene dólares; pierde quien tiene pesos. <b>Negativo (azul claro):</b> lo frena. Ahí conviene estar en pesos a tasa.</p>
+        <p><b>Para DESAB, 1 punto de devaluación</b> = USD ${fx.m(un.expo)} en pesos sin cubrir × 1 % ≈ <b>${usdTxt(un.usd, false)}</b>, o <b>${nf(un.roic * 100, 3)} pp de ROIC</b>. Todos los empujes juntos (${fx.pp(suma, 1)}) valen ${usdTxt(sumUsd)} y ${fx.pp(sumRoic, 2)} de ROIC${S && S.modo !== 'hoy' ? ', con la cobertura elegida' : ''}.</p>
+        <p class="ul">El modelo ve ${fx.p(MM.modelo_3m, 1)}, pero es una de seis miradas y pesa ${fx.p(MM.peso, 0)}: con el dólar futuro, el REM y las paridades, el pronóstico combinado es <b>${fx.p(comb, 1)}</b>.</p></div></div>
+      <div class="mp-emp-h"><span>Variable · tocá para abrir</span><span style="text-align:right">Empuje a 3 meses</span><span></span><span style="text-align:right">A DESAB, si se da</span><span>Juega</span></div>${filas}`;
+  }
+
   // ---------------------------------------------------------------- flujograma A: la macro y la cobertura
   function flujoA(D, MF, F, F0, dev, S) {
     const Dv = D.devaluacion, AH = D.al_horizonte, R1 = D.reglas[0], R2 = D.reglas[1], RP = D.reparto, pr = D.reglas[2].propuesta;
     const V = [...D.variables].sort((a, b) => Math.abs(b.aporte || 0) - Math.abs(a.aporte || 0)), maxA = Math.max(...V.map(v => Math.abs(v.aporte || 0)), 0.01);
-    const vfmt = v => ['brecha', 'tasa_real', 'inflacion', 'emae_yoy', 'dev_pasada3'].includes(v.id) ? fx.p(v.valor, 1) : v.id === 'embi_k' ? nf(v.valor * 1000) + ' pb' : nf(v.valor, 2);
-    const suma = V.reduce((s, v) => s + (v.aporte || 0), 0);
-    const c1 = col('1', 'Qué empuja al dólar', 'Nueve variables de la macro, hoy, y cuánto suben o bajan la devaluación que ve el modelo',
-      nodo('vars', V.map(v => `<div class="fl-r" data-tip="${tip(v.n, [['Hoy', vfmt(v)], ['Coeficiente', nf(v.coef, 3)], ['Aporte a 3 meses', 'coef × valor = ' + fx.pp(v.aporte, 1)]], (v.aporte || 0) > 0 ? 'Empuja a más devaluación.' : 'Empuja a menos devaluación.')}">
-        <span>${esc(v.n)} <span class="n2">${vfmt(v)}</span></span><span class="val">${fx.pp(v.aporte, 1)}</span>${barraDiv(v.aporte || 0, maxA, (v.aporte || 0) > 0 ? AZUL : AZUL2)}</div>`).join('') +
-        `<div class="x" style="margin-top:6px">Suman ${fx.pp(suma, 1)} a 3 meses. Azul oscuro: empuja a más devaluación; claro: a menos.</div>`));
+    const MM = D.modelo_macro || {}, suma = V.reduce((s, v) => s + (v.aporte || 0), 0), un = unPunto(D, F);
+    const c1 = col('1', 'Qué empuja al dólar', 'Puntos de devaluación del peso a 3 meses contra un trimestre normal. No son puntos de ROIC',
+      nodo('vars', V.map(v => `<div class="fl-r" data-tip="${tip(v.n, [['Hoy', vfmtV(v, v.valor)], ['Promedio ' + perEnt(MM), vfmtV(v, v.prom)], ['Empuje a 3 meses', `${nf(v.coef, 3)} × (hoy − promedio) = ${fx.pp(v.aporte, 1)}`], ['A DESAB, si se da', `${usdTxt(-v.aporte * 100 * un.usd)} · ${fx.pp(-v.aporte * 100 * un.roic, 2)} de ROIC`]], (v.aporte || 0) > 0 ? 'Empuja a más devaluación: juega a favor de los dólares y en contra de los pesos.' : 'Empuja a menos devaluación: juega a favor de los pesos.')}">
+        <span>${esc(v.n)} <span class="n2">${vfmtV(v, v.valor)}</span></span><span class="val">${fx.pp(v.aporte, 1)}</span>${barraDiv(v.aporte || 0, maxA, (v.aporte || 0) > 0 ? AZUL : AZUL2)}</div>`).join('') +
+        `<div class="x" style="margin-top:6px">Trimestre normal ${fx.p(MM.base, 1)} ${suma < 0 ? '−' : '+'} ${nf(Math.abs(suma) * 100, 1)} pp = <b>${fx.p(MM.modelo_3m, 1)}</b> que ve el modelo. Azul oscuro: empuja a más devaluación; claro: a menos. Cada punto le cuesta a DESAB ${usdTxt(un.usd, false)}.</div>`));
     const FU = [...D.fuentes].sort((a, b) => b.peso - a.peso), maxP = Math.max(...FU.map(f => f.peso));
     const c2 = col('2', 'Seis miradas del dólar', 'Cada una pesa según cuánto acertó en 113 meses de prueba',
       FU.map(f => nodo('f_' + f.id, `<div class="fl-r" style="grid-template-columns:1fr auto 52px"><span><b style="font-weight:600">${FNOM[f.id]}</b></span><span class="val">${fx.p(f.dev3, 1)}</span>${barra(f.peso, maxP, f.id === 'modelo' ? AZUL2 : AZUL)}</div>
@@ -562,7 +662,8 @@
   const DIAN = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
   const fecha = d => { const [y, m, dd] = d.split('-'); return `${+dd}/${+m}`; };
   // palancas que valen para «la propuesta»: las del usuario si movió algo; si está en «hoy», las de la propuesta
-  function palancasProp(S, OPT, MN) { return S.modo === 'hoy' ? { a: OPT.a, h: OPT.h, bon: MN.meta, dd: 0, nombre: 'Con la propuesta' } : { a: S.a, h: S.h, bon: S.bon, dd: S.dd, nombre: S.modo === 'prop' ? 'Con la propuesta' : 'Con tu escenario' }; }
+  const CAL_PROP = 30;   // corrimiento máximo de pagos a proveedores de la propuesta (días)
+  function palancasProp(S, OPT, MN) { return S.modo === 'hoy' ? { a: OPT.a, h: OPT.h, bon: MN.meta, dd: 0, cal: CAL_PROP, nombre: 'Con la propuesta' } : { a: S.a, h: S.h, bon: S.bon, dd: S.dd, cal: S.cal, nombre: S.modo === 'prop' ? 'Con la propuesta' : 'Con tu escenario' }; }
 
   function motorCaja(D, MF, MN) {
     const C = D.caja, n = C.dias.length, ix = d => C.dias.indexOf(d);
@@ -594,12 +695,43 @@
       if (P.dd > 0) R.push({ id: 'p_dd', n: `Cobrar insumos ${nf(P.dd)} días antes`, grupo: 'prop', v: lineal(P.dd * insU * 1e6 / 365, iHoy, n - 1), nota: `${nf(P.dd)} días × ${fx.M(insU / 365, 3)} de venta por día = ${fx.M(P.dd * insU / 365)} que entran antes, parejo en el período` });
       return R;
     }
+    // calendario de proveedores: las transferencias a proveedores de los días en que la caja queda bajo la mínima se corren hasta
+    // `cal` días; cada día se paga primero lo que vence y después, por orden de vencimiento, lo que entra sin bajar de la mínima.
+    // Los cheques propios ya emitidos no se tocan. Lo que vence después del último día queda pendiente (marzo).
+    const tasaProv = (D.negocio.wacc || {}).i_prov || 0.055;
+    function calendario(neto, cal) {
+      const fil = C.filas.find(f => f.id === 'prov'), tr = (fil ? fil.sub : []).filter(x => x.id === 'prov_corteva' || x.id === 'prov_otros');
+      const pago = new Array(n).fill(0); tr.forEach(x => x.v.forEach((v, i) => { if (v < 0) pago[i] += -v; }));
+      const out = new Array(n).fill(0), cola = []; let sal = C.saldo_inicial, costo = 0, tarde = 0, maxD = 0, corrido = 0;
+      for (let i = 0; i < n; i++) {
+        sal += neto[i];
+        if (i < iHoy) continue;
+        if (pago[i] > 0) { sal += pago[i]; out[i] += pago[i]; cola.push({ m: pago[i], o: i, lim: i + cal }); }
+        cola.sort((a, b) => a.lim - b.lim);
+        for (const c of cola) {
+          if (c.m <= 0) continue;
+          const pagar = c.lim <= i ? c.m : Math.min(c.m, Math.max(0, sal - C.minima)); if (pagar <= 0) continue;
+          sal -= pagar; out[i] -= pagar; c.m -= pagar;
+          if (i > c.o) { costo += pagar * (i - c.o) * tasaProv / 365; tarde += pagar; maxD = Math.max(maxD, i - c.o); }
+        }
+      }
+      const pend = cola.reduce((a, c) => a + c.m, 0);
+      cola.forEach(c => { if (c.m > 0) costo += c.m * (c.lim - c.o) * tasaProv / 365; });
+      corrido = tarde + pend;
+      return { v: out, costo, corrido, pend, maxD, tasa: tasaProv, cal };
+    }
     function armar(P, dev) {
       const base = C.filas.map(f => ({ ...f, grupo: 'base' }));
       const R = base.concat(extra(P, dev));
-      const neto = suma(...R.map(r => r.v));
+      let neto = suma(...R.map(r => r.v)), cal = null;
+      if (P.cal > 0) {
+        cal = calendario(neto, P.cal);
+        R.push({ id: 'p_cal', n: `Calendario de proveedores: pagos corridos hasta ${P.cal} días`, grupo: 'prop', v: cal.v,
+          nota: `transferencias a proveedores de los días bajo la caja mínima: se corren USD ${fx.m(cal.corrido)}${cal.pend > 500 ? ` (${fx.m(cal.pend)} pasan a marzo)` : ''}; interés implícito ${fx.p(cal.tasa, 1)} anual: USD ${nf(cal.costo)}` });
+        neto = suma(neto, cal.v);
+      }
       const saldo = []; let s = C.saldo_inicial; neto.forEach(x => { s += x; saldo.push(s); });
-      return { filas: R, neto, saldo };
+      return { filas: R, neto, saldo, cal };
     }
     return { C, n, iHoy, iFin, armar };
   }
@@ -703,6 +835,11 @@
       filas.push({ id: 'dd', q: `Cobrar los insumos ${nf(P.dd)} días antes`, cuando: 'política de crédito de la próxima campaña',
         mec: 'Menos crédito a clientes: el mismo negocio con menos capital.', caja: cajaDe(['p_dd']), cajaT: 'capital que se libera y entra a la caja',
         roic: B1.T.roic - B0.T.roic, roicT: `repetible: el capital baja ${fx.M(B0.T.K - B1.T.K)}` }); }
+    if (P.cal > 0 && B.cal) { const c = B.cal;
+      filas.push({ id: 'cal', q: `Correr hasta ${P.cal} días los pagos a proveedores cuando la caja está bajo la mínima`, cuando: 'desde esta semana · transferencias a Corteva y al resto; los cheques ya emitidos no se tocan',
+        mec: 'Cada día se paga primero lo que vence; lo demás, cuando la caja tiene lugar sobre la mínima. Se usa el plazo de los proveedores en vez de quedarse sin caja.',
+        caja: c.v.reduce((a, b) => a + b, 0), cajaT: `se corren ${fx.m(c.corrido)}${c.pend > 500 ? `; ${fx.m(c.pend)} pasan a marzo` : ''}`,
+        roic: -c.costo * (1 - t) / K / 1e6, roicT: `interés implícito ${fx.p(c.tasa, 1)} anual: USD ${nf(c.costo)}` }); }
     if (!filas.length) return { html: '<p class="nota">Con estas palancas no hay propuestas: movelas o tocá «Con la propuesta».</p>', ar: [] };
     const H = (c, k2, tit, sub) => `<div class="fl-h" style="grid-column:${c};grid-row:1"><span class="k">${k2}</span>${tit}<small>${sub}</small></div>`;
     let html = `<div class="fl c" id="mp-flP">${H(1, '1', 'Qué hacer', 'La acción, cuánto y cuándo')}${H(2, '2', 'Cómo funciona', 'El mecanismo, en una línea')}${H(3, '3', 'En la caja', 'Hasta fin de febrero, en el escenario elegido')}${H(4, '4', 'En el ROIC', 'Puntos por año')}`;
@@ -719,12 +856,13 @@
   }
 
   // ---------------------------------------------------------------- la línea: qué hacer para llegar al ROIC
-  function lineaPropuestas(D, MF, MN, P, roicT, eva) {
+  function lineaPropuestas(D, MF, MN, P, roicT, eva, cal) {
     const F = MF.fin(P.a, P.h), L = [];
     if (P.a > 0) L.push(`pasar <b>USD ${fx.m(P.a * MF.cajaP)}</b> de la caja en pesos a dólares invertidos esta semana`);
     if (P.h > 0) L.push(`cubrir <b>USD ${fx.m(F.hf)}</b> de cheques y créditos en pesos con dólar futuro de A3 al ${fecha(D.hasta)}`);
     if (P.bon > MN.bon0 + 1e-9) L.push(`negociar bonificaciones de <b>${fx.p(P.bon, 1)}</b> de la venta de insumos (hoy ${fx.p(MN.bon0, 1)}: ${fx.Ms((P.bon - MN.bon0) * D.negocio.ventas_insumos)} por año)`);
     if (P.dd > 0) L.push(`cobrar los insumos <b>${nf(P.dd)} días antes</b>`);
+    if (P.cal > 0 && cal) L.push(`correr hasta <b>${P.cal} días</b> los pagos a proveedores de las semanas en que la caja está bajo la mínima (USD ${fx.m(cal.corrido)}; interés ${fx.cj(cal.costo).replace('+', '')})`);
     if (!L.length) return '';
     return `<div class="mp-linea"><span class="k">Para llegar a un ROIC de ${fx.p(roicT, 1)} y un EVA de ${fx.Ms(eva, 1)}:</span> ${L.map((x, i) => `<span class="n">${'①②③④'[i]}</span> ${x}`).join('; ')}.</div>`;
   }
@@ -757,6 +895,9 @@
       <div class="mp-scroll"><div id="mp-flA-w"></div></div>
       <div class="mp-lee" id="mp-leeA"></div></section>`;
 
+    const secE = `<section class="mp-sec"><div class="mp-etq"><i></i>Qué empuja al dólar, explicado</div><h2 id="mp-h2E"></h2>
+      <p class="baj" id="mp-bajE"></p><div id="mp-emp"></div></section>`;
+
     const secB = `<section class="mp-sec"><div class="mp-etq"><i></i>Lo que se repite · el negocio, unidad por unidad</div>
       <h2 id="mp-h2B"></h2>
       <p class="baj">El ROIC repetible es lo que el negocio deja (NOPAT) sobre lo que usa (capital empleado). A la izquierda, de qué se compone cada uno; a la derecha, si alcanza para pagar el capital. Abajo, la misma cuenta por unidad de negocio y qué le falta a cada una.</p>
@@ -785,6 +926,8 @@
     const secD = `<section class="mp-sec"><div class="mp-etq"><i></i>La caja · hoy y con la propuesta</div><h2 id="mp-h2D"></h2>
       <p class="baj">Lo que pasó este mes y lo que viene hasta fin de febrero: real del mayor de Clarion hasta el ${fecha(D.caja.ultimo_real)}, proyectado después. Cada propuesta entra como una fila propia, en verde. Tocá un mes (en el gráfico o en la tabla) para abrirlo en semanas, y una semana para verla día por día.</p>
       <div class="mp-cifras" id="mp-cjc"></div>
+      <div class="mp-pal b" style="grid-template-columns:1fr"><div><div class="q">Calendario de proveedores: ¿hasta cuántos días se pueden correr los pagos cuando la caja está bajo la mínima?</div>
+        <div class="mp-chips" id="mp-cal">${[0, 15, 30, 45, 60].map(d => `<button class="mp-chip" data-d="${d}">${d ? d + ' días' : 'No correr'}</button>`).join('')}</div><div class="r" id="mp-cal-r"></div></div></div>
       <div class="mp-graf-t">Saldo de caja, día por día · M USD · azul: hoy; verde: con la propuesta</div><div id="mp-cjg"></div>
       <div class="mp-graf-t" style="margin-top:24px">Cómo cada propuesta llega a la caja y al ROIC</div><div class="mp-scroll"><div id="mp-flP-w"></div></div>
       <div class="mp-ver" style="margin-top:24px"><span class="mp-l">Ver</span><span class="mp-seg" id="mp-cjv"><button data-v="hoy">Hoy</button><button data-v="prop">Con la propuesta</button><button data-v="dif">Lo que cambia</button></span><span class="dr-miga-l" id="mp-cjm" style="margin:0"></span></div>
@@ -804,7 +947,7 @@
         <div class="mp-graf-t">Posición neta en pesos del balance · M USD · fechas de cierre</div><div id="mp-g4" class="mp-graf"></div>
         <div class="mp-leer">Estar <b>largo en pesos</b> es tener más pesos que deudas en pesos: si el dólar sube, se pierde. Estar <b>corto</b> es lo contrario. DESAB pasa de corta en marzo (deudas en pesos de la campaña) a larga en junio (entran los cheques de la cosecha).</div></details></section>`;
 
-    return encab('Qué prevemos · Caja', titular, bajada) + cifras + ver + secA + secB + secC + secD + det +
+    return encab('Qué prevemos · Caja', titular, bajada) + cifras + ver + secA + secE + secB + secC + secD + det +
       `<p class="nota" style="margin-top:14px">Fuente: balance de Clarion al ${D.hoy}; mercado (BCRA, A3, REM, FRED); pronóstico y optimización de <a href="#/posicion-optima">Posición financiera óptima</a>; ROIC por causa y unidad de <a href="#/porque-roic">Por qué cambia el ROIC</a>. Supuestos de la propuesta: ${esc(RO.supuestos_propuesta.bonificaciones)} ${esc(RO.supuestos_propuesta.remedicion)} ${esc(RO.supuestos_propuesta.caja)} ${esc(RO.supuestos_propuesta.resto)} Calculado ${D.generado.replace('T', ' ')}. Equipo JPR.</p>`;
   }
 
@@ -835,7 +978,7 @@
     catch (e) { app.innerHTML = `<p class="nota">No se pudo armar el modelo: ${esc(e.message || e)}</p>`; return; }
     const MF = motorFin(D), MN = motorNeg(D), OPT = MF.maximizar();
     const B0 = MN.calc(MN.bon0, 0), BP = MN.calc(MN.meta, 0);
-    const S = { modo: 'hoy', dev: Math.round((D.al_horizonte.mediana || 0.05) * 100) / 100, a: 0, h: 0, bon: MN.bon0, dd: 0 };
+    const S = { modo: 'hoy', dev: Math.round((D.al_horizonte.mediana || 0.05) * 100) / 100, a: 0, h: 0, bon: MN.bon0, dd: 0, cal: 0 };
     app.innerHTML = `<div id="mp-cuerpo">${pagina(D, ctx, MF, OPT)}</div><div class="mp-tip" id="mp-tip"></div>`;
     const AH = D.al_horizonte;
     const PRE = [['Lo más probable', AH.mediana], ['El promedio', AH.esperada], ['1 de cada 4', MF.cuantil(0.75)], ['1 de cada 10', MF.cuantil(0.90)], ['1 de cada 20', MF.cuantil(0.95)]];
@@ -843,8 +986,8 @@
     const dd = $('#mp-dd'); dd.min = Math.max(0, Math.round(MN.insDias - 90)); dd.max = Math.round(MN.insDias);
 
     function modoDe() {
-      if (S.a === 0 && S.h === 0 && Math.abs(S.bon - MN.bon0) < 1e-6 && S.dd === 0) return 'hoy';
-      if (Math.abs(S.a - OPT.a) < 1e-6 && Math.abs(S.h - OPT.h) < 1e-6 && Math.abs(S.bon - MN.meta) < 1e-6 && S.dd === 0) return 'prop';
+      if (S.a === 0 && S.h === 0 && Math.abs(S.bon - MN.bon0) < 1e-6 && S.dd === 0 && S.cal === 0) return 'hoy';
+      if (Math.abs(S.a - OPT.a) < 1e-6 && Math.abs(S.h - OPT.h) < 1e-6 && Math.abs(S.bon - MN.meta) < 1e-6 && S.dd === 0 && S.cal === CAL_PROP) return 'prop';
       return 'manual';
     }
     let tRes;
@@ -859,12 +1002,14 @@
       const cifraC = (n, v, d) => `<div class="mp-cifra"><div class="n">${n}</div><div class="v">${v}</div><div class="d">${d}</div></div>`;
       $('#mp-cjc').innerHTML = cifraC('Saldo real al ' + fecha(C.ultimo_real), fx.M(sr / 1e6), 'bancos, caja, fondos y comitentes, sin cheques en cartera')
         + cifraC('Punto más bajo', `${fx.cj(A.saldo[ia]).replace('+', '')} → <span class="esp">${fx.cj(Bc.saldo[ib]).replace('+', '')}</span>`, `hoy el ${fecha(C.dias[ia])}; ${P.nombre.toLowerCase()} el ${fecha(C.dias[ib])}`)
-        + cifraC('Días debajo de la mínima', `${bajo(A)} → <span class="esp">${bajo(Bc)}</span>`, `de ${C.dias.length - desde} días hasta el ${fecha(C.dias[nf_])} · mínima ${fx.M(C.minima / 1e6)}`)
+        + cifraC('Lo que más falta contra la mínima', `${fx.M(Math.max(0, C.minima - A.saldo[ia]) / 1e6)} → <span class="esp">${fx.M(Math.max(0, C.minima - Bc.saldo[ib]) / 1e6)}</span>`, `mínima ${fx.M(C.minima / 1e6)} · días debajo ${bajo(A)} → ${bajo(Bc)} de ${C.dias.length - desde}`)
         + cifraC('Saldo al ' + fecha(C.dias[nf_]), `${fx.M(A.saldo[nf_] / 1e6)} → <span class="esp">${fx.M(Bc.saldo[nf_] / 1e6)}</span>`, `${fx.ms(Bc.saldo[nf_] - A.saldo[nf_])} con ${P.nombre.toLowerCase().replace('con ', '')} en el escenario ${fx.ps(S.dev, 0)}`);
-      $('#mp-h2D').textContent = bajo(A) > 0 ? `La caja pasa ${bajo(A)} días debajo de la mínima y toca ${fx.M(A.saldo[ia] / 1e6)} el ${fecha(C.dias[ia])}; ${P.nombre.toLowerCase()} termina febrero con ${fx.Ms((Bc.saldo[nf_] - A.saldo[nf_]) / 1e6)}`
+      $('#mp-h2D').textContent = bajo(A) > 0 ? `La caja está debajo de la mínima y toca ${fx.M(A.saldo[ia] / 1e6)} el ${fecha(C.dias[ia])}; ${P.nombre.toLowerCase()} el faltante máximo baja de ${fx.M(Math.max(0, C.minima - A.saldo[ia]) / 1e6)} a ${fx.M(Math.max(0, C.minima - Bc.saldo[ib]) / 1e6)}`
         : `La caja se mantiene sobre la mínima; ${P.nombre.toLowerCase()} termina febrero con ${fx.Ms((Bc.saldo[nf_] - A.saldo[nf_]) / 1e6)}`;
       $('#mp-cjg').innerHTML = graficoCaja(D, MC, A, Bc, S.cn, P.nombre);
       $$('#mp-cjg .cj-mes').forEach(r => r.onclick = () => { S.cn = { tipo: 'semanas', mes: r.dataset.mes }; pintarCaja(); });
+      $$('#mp-cal .mp-chip').forEach(b => b.classList.toggle('on', +b.dataset.d === P.cal));
+      $('#mp-cal-r').innerHTML = Bc.cal ? `${P.nombre}: se corren <b>USD ${fx.m(Bc.cal.corrido)}</b> de transferencias a proveedores (el más largo, ${Bc.cal.maxD} días)${Bc.cal.pend > 500 ? `; <b>${fx.m(Bc.cal.pend)}</b> pasan a marzo` : ''}. Interés implícito al ${fx.p(Bc.cal.tasa, 1)} anual: USD ${nf(Bc.cal.costo)}. Días bajo la mínima: ${bajo(A)} → ${bajo(Bc)}.` : 'Sin correr pagos: la proyección paga a cada proveedor en la fecha prevista.';
       const fp = flujoProp(D, MF, MN, MC, A, Bc, P); $('#mp-flP-w').innerHTML = fp.html;
       const fl = $('#mp-flP'); if (fl) { conectar(fl, fp.ar); interaccion(fl); }
       $('#mp-cjt').innerHTML = tablaCaja(D, MC, A, Bc, S.cn, S.cv, S.cab); tipSimple($('#mp-cjt'));
@@ -877,7 +1022,7 @@
       $$('#mp-cjm a').forEach(a => a.onclick = ev => { ev.preventDefault(); S.cn = JSON.parse(a.dataset.cjn); pintarCaja(); });
       const sumF = (X, id) => { const r = X.filas.find(f => f.id === id); return r ? r.v.slice(desde).reduce((a, b) => a + b, 0) : 0; };
       $('#mp-leeD').innerHTML = `<div><h4>Qué estás viendo · hoy</h4>Desde hoy hasta el ${fecha(C.dias[nf_])} entran ${fx.m(sumF(A, 'cobros'))} de clientes y salen ${fx.m(-sumF(A, 'prov'))} a proveedores, ${fx.m(-sumF(A, 'personal'))} de sueldos y cargas y ${fx.m(-sumF(A, 'imp'))} de impuestos. El saldo baja hasta ${fx.M(A.saldo[ia] / 1e6)} el ${fecha(C.dias[ia])}, ${A.saldo[ia] < C.minima ? `${fx.M((C.minima - A.saldo[ia]) / 1e6)} debajo de la caja mínima` : 'sobre la caja mínima'}. Si el dólar sube ${fx.ps(S.dev, 0)}, los pesos sin cubrir restan ${fx.cj(-sumF(A, 'esc')).replace('+', '')}.</div>
-        <div class="esp"><h4>${P.nombre}</h4>${Bc.filas.filter(f => f.grupo === 'prop').map(f => `<b>${esc(f.n)}</b>: ${fx.cj(f.v.reduce((a, b) => a + b, 0))} (${esc(f.nota)})`).join('. ')}. La devaluación ahora resta ${fx.cj(-sumF(Bc, 'esc')).replace('+', '')}. Al ${fecha(C.dias[nf_])} la caja tiene ${fx.Ms((Bc.saldo[nf_] - A.saldo[nf_]) / 1e6)} más que hoy y ${bajo(Bc) < bajo(A) ? `pasa ${bajo(A) - bajo(Bc)} días menos debajo de la mínima` : 'los mismos días debajo de la mínima: la caja mínima se resuelve con el calendario de proveedores, no con la posición'}.</div>`;
+        <div class="esp"><h4>${P.nombre}</h4>${Bc.filas.filter(f => f.grupo === 'prop').map(f => `<b>${esc(f.n)}</b>: ${fx.cj(f.v.reduce((a, b) => a + b, 0))} (${esc(f.nota)})`).join('. ')}. La devaluación ahora resta ${fx.cj(-sumF(Bc, 'esc')).replace('+', '')}. Al ${fecha(C.dias[nf_])} la caja tiene ${fx.Ms((Bc.saldo[nf_] - A.saldo[nf_]) / 1e6)} más que hoy y ${bajo(Bc) < bajo(A) ? `pasa ${bajo(A) - bajo(Bc)} días menos debajo de la mínima` : `sigue debajo de la mínima todos los días, porque el saldo ya empieza debajo (${fx.M(sr / 1e6)} contra ${fx.M(C.minima / 1e6)}); lo que más falta baja de ${fx.M(Math.max(0, C.minima - A.saldo[ia]) / 1e6)} a ${fx.M(Math.max(0, C.minima - Bc.saldo[ib]) / 1e6)}, y eso es lo que queda por cubrir con cobranza o crédito`}.</div>`;
     }
     function pintarDrill(B) {
       const cont = $('#mp-drill'), A = arbolCapital(D, MN, B);
@@ -918,6 +1063,7 @@
       if (document.fonts && document.fonts.ready) document.fonts.ready.then(dib);
       $('#mp-uni').innerHTML = matriz(D, MN, B, B0);
       $('#mp-leeA').innerHTML = leeA(D, MF, F, S);
+      pintarEmpujes(F);
       $('#mp-leeB').innerHTML = leeB(D, MN, B, B0, BP);
       const T = B.T;
       $('#mp-h2B').textContent = T.roic >= MN.w ? `Con ${fx.p(S.bon, 1)} de bonificaciones el negocio rinde ${fx.p(T.roic, 1)} y paga su capital` : `El negocio rinde ${fx.p(T.roic, 1)} y no paga su capital: la estructura se come el margen y el capital está en crédito a clientes`;
@@ -928,9 +1074,19 @@
       { const Pp = palancasProp(S, OPT, MN), Bp = MN.calc(Pp.bon, Pp.dd), Fp = MF.fin(Pp.a, Pp.h), Hn2 = D.roic.hoy.causas_norep, nr2 = {};
         Object.keys(Hn2).forEach(c => nr2[c] = Hn2[c].musd); nr2['Remedición en pesos'] = Fp.remAnual; nr2['Intereses en pesos'] = Hn2['Intereses en pesos'].musd + Fp.cajaAnual;
         const rT = Bp.T.roic + Object.values(nr2).reduce((s2, v) => s2 + v, 0) * (1 - D.roic.t) / Bp.T.K;
-        $('#mp-linea').innerHTML = lineaPropuestas(D, MF, MN, Pp, rT, (rT - MN.w) * Bp.T.K); }
+        const calP = Pp.cal > 0 ? MC.armar(Pp, S.dev).cal : null, rT2 = rT - (calP ? calP.costo / 1e6 * (1 - D.roic.t) / Bp.T.K : 0);
+        $('#mp-linea').innerHTML = lineaPropuestas(D, MF, MN, Pp, rT2, (rT2 - MN.w) * Bp.T.K, calP); }
       pintarCaja();
       if (conGraficos) cascada(D, MN, B, B0, S);
+    }
+    function pintarEmpujes(F) {
+      const V = [...D.variables].sort((a, b) => b.aporte - a.aporte), mas = V[0], men = V[V.length - 1], un = unPunto(D, F), MM = D.modelo_macro || {};
+      $('#mp-h2E').textContent = `${conArt(mas, true)} empuja el dólar ${nf(mas.aporte * 100, 1)} puntos hacia arriba y ${conArt(men)} lo frena ${nf(-men.aporte * 100, 1)}; a DESAB cada punto le cuesta ${usdTxt(un.usd, false)}`;
+      $('#mp-bajE').textContent = `Las cifras son puntos de devaluación del peso a 3 meses contra un trimestre normal, no puntos de ROIC. Un trimestre normal (${perEnt(MM)}) trae ${fx.p(MM.base, 1)}; con las variables de hoy el modelo ve ${fx.p(MM.modelo_3m, 1)}. En DESAB, el punto de devaluación vale ${nf(un.roic * 100, 3)} pp de ROIC, porque tiene USD ${fx.m(un.expo)} en pesos sin cubrir.`;
+      const box = $('#mp-emp'); box.innerHTML = empujes(D, F, S); tipSimple(box);
+      box.querySelectorAll('[data-v]').forEach(g => { if (g.classList.contains('mp-emp')) return; g.onclick = () => {
+        const d = box.querySelector(`details.mp-emp[data-v="${g.dataset.v}"]`); if (!d) return; d.open = true; d.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        d.classList.add('flash'); setTimeout(() => d.classList.remove('flash'), 1400); }; });
     }
     function cascada(D, MN, B, B0, S) {
       const G = window.G; if (!G) return;
@@ -949,8 +1105,8 @@
     }
     // eventos
     $$('#mp-modo button').forEach(b => b.onclick = () => {
-      if (b.dataset.v === 'hoy') Object.assign(S, { a: 0, h: 0, bon: MN.bon0, dd: 0 });
-      if (b.dataset.v === 'prop') Object.assign(S, { a: OPT.a, h: OPT.h, bon: MN.meta, dd: 0 });
+      if (b.dataset.v === 'hoy') Object.assign(S, { a: 0, h: 0, bon: MN.bon0, dd: 0, cal: 0 });
+      if (b.dataset.v === 'prop') Object.assign(S, { a: OPT.a, h: OPT.h, bon: MN.meta, dd: 0, cal: CAL_PROP });
       actualizar();
     });
     $$('#mp-chips .mp-chip').forEach(c => c.onclick = () => { S.dev = PRE[+c.dataset.i][1]; actualizar(false); });
@@ -961,6 +1117,7 @@
     desliz('#mp-bon', v => S.bon = v / 100);
     desliz('#mp-dd', v => S.dd = Math.max(0, MN.insDias - v));
     $$('#mp-cjv button').forEach(b => b.onclick = () => { S.cv = b.dataset.v; pintarCaja(); });
+    $$('#mp-cal .mp-chip').forEach(b => b.onclick = () => { S.cal = +b.dataset.d; actualizar(false); });
     $('#mp-max').onclick = () => { S.a = OPT.a; S.h = OPT.h; actualizar(); };
     $('#mp-meta').onclick = () => { S.bon = MN.meta; actualizar(); };
     actualizar();
