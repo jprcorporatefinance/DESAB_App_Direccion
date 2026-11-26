@@ -35,6 +35,26 @@ def _suma(rubros, *nombres):
     return sum(r["usd"] for r in rubros if r["rubro"] in nombres)
 
 
+UNOM = {"ins": "Insumos", "comb": "Combustibles", "gra": "Granos", "serv": "Servicios"}
+CAPN = {"deudores": "Crédito a clientes", "inventario": "Stock", "bienes_uso": "Bienes de uso", "caja_op": "Caja operativa"}
+
+
+def _negocio(f: dict, Q: dict) -> dict:
+    """ROIC repetible abierto por unidad de negocio: NOPAT por causa y capital por parte (días de venta × venta diaria)."""
+    U = {}
+    for k, u in (f.get("unidades") or {}).items():
+        cap = {p: d * u["ventas"] / 365 for p, d in u["dias"].items()}
+        causas = {c: u["causas"].get(c, 0) for c in Q["rep"]}
+        if k == "ins":   # la provisión de rebates al cierre es no repetible: se saca de las bonificaciones de insumos
+            causas["Servicios y bonificaciones"] -= f.get("provision", 0)
+        U[k] = {"n": UNOM.get(k, k), "ventas": u["ventas"], "K": u["K"], "capital": cap, "dias": u["dias"],
+                "causas_rep": causas, "roic_rep": u["roic_rep"], "eva_rep": u["eva_rep"],
+                "margen_rep": u["margen_rep"], "rotacion": u["rotacion"], "bonificaciones": u.get("bonificaciones", 0)}
+    return {"unidades": U, "capital_nombres": CAPN, "ventas_insumos": f["ventas_insumos"], "ventas_insumos_unidad": U.get("ins", {}).get("ventas"),
+            "bonificaciones": f["bonificaciones"], "meta_bonif": META_BONIF, "margen_rep": f["margen_rep"], "rotacion": f["rotacion"],
+            "dias_total": f["dias_total"], "explica": {c: Q["explica"].get(c) for c in Q["rep"] + Q["norep"]}}
+
+
 def construir() -> dict:
     from tesoreria import posicion_optima as PO
     O = PO.leer()
@@ -85,7 +105,9 @@ def construir() -> dict:
     nor_h = {k: f["causas"][k] for k in Q["norep"]}
     dias = O["dias"]
     costo_cub_anual = (cub.get(1.0, {}).get("esperado_usd", 0) or 0) * 365 / dias / 1e6
-    mejora_caja_anual = (O["optimizacion"].get("mejora_esperada_usd", 0) or 0) * 365 / dias / 1e6
+    # rendimiento esperado de la caja excedente en dólares invertidos, neto del costo de moverse (lo que perdían los pesos de esa caja
+    # ya no está en la remedición de la propuesta: sumar la «mejora» lo contaría dos veces)
+    mejora_caja_anual = (O["optimizacion"].get("optimo", {}).get("esperado_usd", 0) or 0) * 365 / dias / 1e6
     meta_bonif = META_BONIF * f["ventas_insumos"] - f["bonificaciones"]
     rep_p = dict(rep_h)
     rep_p["Servicios y bonificaciones"] = rep_h["Servicios y bonificaciones"] + meta_bonif
@@ -114,8 +136,9 @@ def construir() -> dict:
                  "supuestos_propuesta": {
                      "bonificaciones": f"Bonificaciones a la meta de {META_BONIF:.1%} de la venta de insumos: +{meta_bonif:.2f} M USD antes de impuesto (hoy {f['bonificaciones']:.2f} M = {f['bonificaciones'] / f['ventas_insumos']:.1%}).",
                      "remedicion": f"Remedición = costo esperado de la posición en pesos cubierta, anualizado: {costo_cub_anual:.2f} M USD (hoy en 12 meses: {nor_h['Remedición en pesos']:.2f} M).",
-                     "caja": f"Caja excedente en dólares invertidos: +{mejora_caja_anual:.2f} M USD por año (mejora esperada de la mezcla óptima, anualizada).",
+                     "caja": f"Caja excedente en dólares invertidos: +{mejora_caja_anual:.2f} M USD por año (rendimiento esperado neto del costo de moverse, anualizado; la pérdida que evita ya sale de la remedición).",
                      "resto": "Tenencia de stock, licuación y provisión de rebates quedan como en los 12 meses: dependen de la macro, no de la posición."}},
+        "negocio": _negocio(f, Q),
         "macro_correlaciones": corr, "macro_nombres": varn, "macro_ultimo_ejercicio": {"ejercicio": macro_ult["lbl"], **(macro_ult.get("macro") or {})},
         "metodo": __doc__,
     }
