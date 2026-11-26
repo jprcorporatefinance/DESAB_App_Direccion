@@ -50,7 +50,28 @@ def _negocio(f: dict, Q: dict) -> dict:
         U[k] = {"n": UNOM.get(k, k), "ventas": u["ventas"], "K": u["K"], "capital": cap, "dias": u["dias"],
                 "causas_rep": causas, "roic_rep": u["roic_rep"], "eva_rep": u["eva_rep"],
                 "margen_rep": u["margen_rep"], "rotacion": u["rotacion"], "bonificaciones": u.get("bonificaciones", 0)}
-    return {"unidades": U, "capital_nombres": CAPN, "ventas_insumos": f["ventas_insumos"], "ventas_insumos_unidad": U.get("ins", {}).get("ventas"),
+    # apertura: rubros y plazas de insumos (pentagono/negocios.json, misma ventana de 12 meses), bienes de uso y crédito en el balance de hoy
+    rubros, plazas, bu = {}, [], {}
+    try:
+        NG = json.loads((RAIZ / "pentagono" / "datos" / "negocios.json").read_text(encoding="utf-8"))
+        V = next((v for v in NG["ventanas"] if v["ym"] == f["ym"]), NG["ventanas"][-1])
+        RN = {r["id"]: r["nombre"] for r in NG.get("rubros", [])}
+        for k, r in (V["m12"].get("rubros") or {}).items():
+            rubros[k] = {"n": RN.get(k, k), "ventas": r["ventas"], "capital": r["capital"], "rep": sum(r["causas"].get(c, 0) for c in Q["rep"])}
+        for p in V.get("plazas") or []:
+            plazas.append({"n": p["plaza"], "ventas": p["ventas"], "capital": p["capital"], "rep": sum(p["causas"].get(c, 0) for c in Q["rep"])})
+        bu = NG.get("bienes_uso") or {}
+    except Exception:
+        pass
+    S = json.loads((RAIZ / "pentagono" / "datos" / "serie.json").read_text(encoding="utf-8"))
+    W = (S.get("wacc_detalle") or {}).get(f["ym"]) or {}
+    mes = next((m for m in S["meses"] if m["ym"] == f["ym"]), {})
+    prov = mes.get("proveedores_p")
+    wp = W.get("pesos") or {}
+    tot = prov / ((wp.get("Proveedores con interés") or 0) + (wp.get("Proveedores sin costo") or 0)) if prov and wp else None
+    wacc = {**W, "fuentes_M": {k: v * tot for k, v in wp.items()} if tot else None, "financiacion_total_M": tot}
+    return {"rubros": rubros, "plazas": plazas, "bienes_uso": bu, "wacc": wacc,
+            "unidades": U, "capital_nombres": CAPN, "ventas_insumos": f["ventas_insumos"], "ventas_insumos_unidad": U.get("ins", {}).get("ventas"),
             "bonificaciones": f["bonificaciones"], "meta_bonif": META_BONIF, "margen_rep": f["margen_rep"], "rotacion": f["rotacion"],
             "dias_total": f["dias_total"], "explica": {c: Q["explica"].get(c) for c in Q["rep"] + Q["norep"]}}
 

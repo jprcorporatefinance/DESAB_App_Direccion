@@ -115,6 +115,37 @@
 .mp-dos{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}.mp-dos>div{min-width:0}@media(max-width:1000px){.mp-dos{grid-template-columns:minmax(0,1fr)}}
 .mp-sec,.mp-pal>div{min-width:0}.mp-graf{max-width:100%}
 .mp-det{margin:10px 0}.mp-det>summary{cursor:pointer;font:700 13.5px var(--sans);padding:8px 0;border-bottom:1px solid var(--grilla)}
+.fl.b2{grid-template-columns:1.45fr .95fr 1fr 1.1fr;row-gap:22px;align-items:stretch}
+.fl-cel{display:flex;flex-direction:column;gap:8px;min-width:0;position:relative;z-index:1}
+.fl-cel.mid{justify-content:center}
+.fl-eq{display:flex;align-items:flex-end;gap:8px;margin:6px 0 2px;font:400 16px var(--serif);color:var(--gris)}
+.fl-eq span{display:flex;flex-direction:column;align-items:center;font:500 10.5px var(--sans);color:var(--gris);text-transform:uppercase;letter-spacing:.04em}
+.fl-eq span b{font:400 19px var(--serif);color:var(--tinta);text-transform:none;letter-spacing:0}
+.mp-nota-eq{font:14px/1.55 var(--serif);color:var(--tinta2);max-width:1000px;margin:2px 0 6px}
+.mp-eq{border-collapse:collapse;width:100%;min-width:1100px;font-size:13px;margin:6px 0 4px}
+.mp-eq th{font:600 11px var(--sans);text-align:right;padding:6px 8px;border-bottom:1px solid var(--tinta);vertical-align:bottom;color:var(--tinta)}
+.mp-eq th small{display:block;font:italic 400 11.5px var(--serif);color:var(--gris);letter-spacing:0}
+.mp-eq td{padding:8px;text-align:right;border-bottom:1px solid #ECE8DF;font-variant-numeric:tabular-nums;vertical-align:top}
+.mp-eq td b{font:400 19px/1.1 var(--serif);color:#1F4E79}.mp-eq td.neg b{color:#9B2335}.mp-eq td.esp b{color:#2B8A3E}
+.mp-eq td .h{display:block;font-size:11px;color:var(--gris)}
+.mp-eq td.op{color:var(--gris);font:400 15px var(--serif);padding:8px 2px;white-space:nowrap}
+.mp-eq td.u{text-align:left;font:600 13px var(--sans);white-space:nowrap}.mp-eq td.vt{color:var(--tinta2)}
+.mp-eq tr.sub td{border-bottom-color:#F3F1EC;padding-top:4px;padding-bottom:4px}.mp-eq tr.sub td b{font-size:15px}.mp-eq tr.sub td.u{font-weight:400;color:var(--tinta2)}
+.mp-eq tr.tot td{border-top:1px solid var(--tinta);border-bottom:2px solid var(--tinta)}.mp-eq tr.tot td.u{font-weight:700}
+.mp-abre{border:0;background:none;color:#1F4E79;font:600 11px var(--sans);cursor:pointer;padding:0 0 0 8px}
+.mp-mr{width:100%;height:auto;display:block;font-family:var(--sans)}
+.mp-mr text{font-size:11px;fill:#6B6B6B}.mp-mr text.ax{font-size:11.5px;fill:#333;font-weight:600}.mp-mr text.lb{font-size:12.5px;fill:var(--tinta);font-weight:600}
+.mp-mr text.cv{fill:#2B8A3E;font-weight:700;font-size:12px}.mp-mr text.cv2{fill:#2B8A3E;font-size:11.5px;font-style:italic}.mp-mr text.cv3{fill:#9B2335;font-size:11.5px;font-style:italic}
+.dr-miga-l{font-size:12.5px;color:var(--tinta2);margin:4px 0 10px}.dr-miga-l a{color:#1F4E79}
+.dr-niv{margin:0 0 14px}.dr-tit{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;margin-bottom:5px;font-size:13px}.dr-tit span{color:var(--tinta2)}
+.dr-v1{font:600 10.5px var(--sans);text-transform:uppercase;letter-spacing:.07em;color:var(--gris)}
+.dr-vis button{padding:3px 10px;font-size:11px}
+.dr-bar{display:flex;height:46px;gap:2px}
+.dr-seg{position:relative;color:#fff;overflow:hidden;padding:5px 7px;font-size:11px;line-height:1.25;cursor:default;transition:opacity .15s;min-width:2px}
+.dr-seg.abre{cursor:pointer}.dr-seg.abre:hover{opacity:.85}
+.dr-seg span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dr-seg b{font:600 13px var(--sans)}
+.dr-bar:has(.sel) .dr-seg:not(.sel){opacity:.35}.dr-seg.sel{outline:2px solid var(--tinta);outline-offset:1px}
+.dr-t{max-width:760px}.dr-t a{color:#1F4E79;text-decoration:none}
 .mp-tip{position:fixed;z-index:50;max-width:360px;background:var(--papel);border:1px solid var(--tinta);box-shadow:0 4px 18px rgba(0,0,0,.14);padding:10px 12px;font:12.5px/1.45 var(--sans);pointer-events:none;display:none}
 .mp-tip b{font-family:var(--serif);font-size:14px}
 `;
@@ -169,6 +200,7 @@
       causas.forEach(x => T.c[x] = ORDEN.reduce((s, id) => s + (U[id].c[x] || 0), 0));
       partes.forEach(x => T.cap[x] = ORDEN.reduce((s, id) => s + (U[id].cap[x] || 0), 0));
       ORDEN.forEach(id => { T.ventas += U[id].ventas; T.antes += U[id].antes; T.nopat += U[id].nopat; T.K += U[id].K; });
+      T.ventas = D.roic.ventas || T.ventas;   // venta de la empresa (los servicios cobrados no son venta en el total oficial)
       T.roic = T.nopat / T.K; T.eva = T.nopat - w * T.K; T.margen = T.antes / T.ventas; T.rot = T.ventas / T.K;
       T.dias = Object.fromEntries(partes.map(x => [x, T.cap[x] / T.ventas * 365])); T.diasTot = T.K / T.ventas * 365;
       return { U, T, bon, dd, dBon };
@@ -188,10 +220,19 @@
     const R0 = cont.getBoundingClientRect(); if (!R0.width) return;
     const caja = id => { const e = cont.querySelector(`[data-id="${id}"]`); if (!e) return null; const r = e.getBoundingClientRect(); return { l: r.left - R0.left, r: r.right - R0.left, t: r.top - R0.top, b: r.bottom - R0.top }; };
     svg.setAttribute('viewBox', `0 0 ${R0.width} ${R0.height}`);
-    svg.innerHTML = `<defs><marker id="fl-m-${cont.id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9" fill="none" stroke="${GRIS}" stroke-width="1.4"/></marker></defs>` +
-      aristas.map(([de, a, o = {}]) => {
-        const A = caja(de), B = caja(a); if (!A || !B) return '';
-        const x1 = A.r + 3, y1 = o.y1 != null ? A.t + o.y1 : (A.t + A.b) / 2, x2 = B.l - 4, y2 = o.y2 != null ? B.t + o.y2 : (B.t + B.b) / 2, mx = (x1 + x2) / 2;
+    svg.innerHTML = `<defs><marker id="fl-m-${cont.id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,1.5 L8,5 L0,8.5" fill="none" stroke="${GRIS}" stroke-width="1.3"/></marker></defs>` +
+      (() => {
+        // varias flechas que llegan (o salen) de la misma caja se reparten a lo alto, en el orden de la otra punta
+        const L = aristas.map(([de, a, o = {}]) => ({ de, a, o, A: caja(de), B: caja(a) })).filter(e => e.A && e.B);
+        const reparte = (clave, punta, otra, campo) => {
+          const g = {}; L.forEach(e => (g[e[clave]] = g[e[clave]] || []).push(e));
+          Object.values(g).forEach(gr => { if (gr.length < 2) return; gr.sort((p, q) => (p[otra].t + p[otra].b) - (q[otra].t + q[otra].b));
+            gr.forEach((e, i) => { const R = e[punta], h = Math.min(R.b - R.t, 26 * gr.length); e[campo] = (R.t + R.b) / 2 - h / 2 + h * (i + 0.5) / gr.length; }); });
+        };
+        reparte('a', 'B', 'A', 'yB'); reparte('de', 'A', 'B', 'yA');
+        return L;
+      })().map(({ de, a, o, A, B, yA, yB }) => {
+        const x1 = A.r + 3, y1 = yA != null ? yA : (A.t + A.b) / 2, x2 = B.l - 4, y2 = yB != null ? yB : (B.t + B.b) / 2, mx = (x1 + x2) / 2;
         return `<path class="${o.cl || ''}" data-de="${de}" data-a="${a}" d="M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}" stroke="${o.c || LINEA}" stroke-width="${o.w || 1}"${o.da ? ` stroke-dasharray="${o.da}"` : ''} marker-end="url(#fl-m-${cont.id})"/>` +
           (o.lab ? `<text x="${mx}" y="${Math.min(y1, y2) + Math.abs(y2 - y1) / 2 - 5}" text-anchor="middle">${esc(o.lab)}</text>` : '');
       }).join('');
@@ -210,6 +251,13 @@
     };
     cont.onmousemove = e => { tp.style.left = Math.min(e.clientX + 14, window.innerWidth - 380) + 'px'; tp.style.top = Math.min(e.clientY + 14, window.innerHeight - 160) + 'px'; };
     cont.onmouseleave = limpiar;
+  }
+
+  function tipSimple(cont) {
+    const tp = $('#mp-tip');
+    cont.onmouseover = e => { const t = e.target.closest('[data-tip]'); if (t && cont.contains(t)) { tp.innerHTML = decodeURIComponent(t.getAttribute('data-tip')); tp.style.display = 'block'; } else tp.style.display = 'none'; };
+    cont.onmousemove = e => { tp.style.left = Math.min(e.clientX + 14, window.innerWidth - 380) + 'px'; tp.style.top = Math.min(e.clientY + 14, window.innerHeight - 160) + 'px'; };
+    cont.onmouseleave = () => { tp.style.display = 'none'; };
   }
 
   // ---------------------------------------------------------------- flujograma A: la macro y la cobertura
@@ -280,44 +328,179 @@
     return { html, ar };
   }
 
-  // ---------------------------------------------------------------- flujograma B: el negocio (ROIC repetible)
+  // ---------------------------------------------------------------- flujograma B: del negocio al EVA, con el WACC abierto
   function flujoB(D, MN, B, B0) {
-    const T = B.T, T0 = B0.T, w = MN.w, t = MN.t, EXP = D.negocio.explica;
-    const maxC = Math.max(...MN.causas.map(c => Math.abs(T.c[c])));
+    const T = B.T, T0 = B0.T, w = MN.w, t = MN.t, EXP = D.negocio.explica, W = D.negocio.wacc || {};
     const cambia = (a, b) => Math.abs(a - b) > 1e-6;
-    const causa = c => nodo('c_' + MN.causas.indexOf(c), `<div class="fl-r" style="grid-template-columns:1fr auto 64px"><span><b style="font-weight:600">${CORTO[c] || c}</b></span>
+    const maxC = Math.max(...MN.causas.map(c => Math.abs(T.c[c])));
+    const causa = (c, i) => nodo('c_' + i, `<div class="fl-r" style="grid-template-columns:1fr auto 64px"><span><b style="font-weight:600">${CORTO[c] || c}</b></span>
         <span class="val ${cambia(T.c[c], T0.c[c]) ? 'esp' : T.c[c] < 0 ? 'neg' : ''}">${fx.Ms(T.c[c])}</span>${barraDiv(T.c[c], maxC, T.c[c] < 0 ? NEG : cambia(T.c[c], T0.c[c]) ? VERDE : AZUL)}</div>
         <div class="x">${fx.p(T.c[c] / T.ventas, 1)} de la venta${cambia(T.c[c], T0.c[c]) ? ` · hoy ${fx.Ms(T0.c[c])}` : ''}</div>`, '',
       tip(CORTO[c] || c, MN.ORDEN.map(id => [B.U[id].n, fx.Ms(B.U[id].c[c] || 0)]).concat([['Total antes de impuesto', fx.Ms(T.c[c])], ['% de la venta', fx.p(T.c[c] / T.ventas, 2)]]), EXP[c]));
     const maxK = Math.max(...MN.partes.map(p => T.cap[p]));
     const parte = p => nodo('k_' + p, `<div class="fl-r" style="grid-template-columns:1fr auto 64px"><span><b style="font-weight:600">${MN.CAPN[p]}</b></span>
         <span class="val ${cambia(T.cap[p], T0.cap[p]) ? 'esp' : ''}">${fx.M(T.cap[p])}</span>${barra(T.cap[p], maxK, cambia(T.cap[p], T0.cap[p]) ? VERDE : AZUL)}</div><div class="x">${nf(T.dias[p])} días de venta${cambia(T.cap[p], T0.cap[p]) ? ` · hoy ${nf(T0.dias[p])}` : ''}</div>`, '',
-      tip(MN.CAPN[p], MN.ORDEN.map(id => [B.U[id].n, fx.M(B.U[id].cap[p] || 0) + ' · ' + nf(B.U[id].dias[p]) + ' días']).concat([['Total', fx.M(T.cap[p]) + ' = ' + nf(T.dias[p], 1) + ' días × ' + nf(T.ventas / 365, 3) + ' M por día']])));
-    const c1 = col('1', 'Por qué gana o pierde', 'Las causas del margen y lo que hay que financiar para vender',
-      `<div class="fl-sub">NOPAT repetible · M USD antes de impuesto, 12 meses</div>` + MN.causas.map(causa).join('') +
-      `<div class="fl-sub" style="margin-top:14px">Capital empleado · promedio de 12 meses</div>` + MN.partes.map(parte).join(''));
-    const c2 = col('2', 'Lo que deja y lo que usa', 'Después de impuesto, contra el capital',
-      nodo('nopat', `<div class="t">NOPAT repetible</div><div class="v ${T.nopat < 0 ? 'neg' : cambia(T.nopat, T0.nopat) ? 'esp' : ''}">${fx.M(T.nopat)}</div><div class="x">${fx.Ms(T.antes)} antes de impuesto × (1 − ${fx.p(t, 0)}) · margen ${fx.p(T.margen, 2)} de la venta${cambia(T.nopat, T0.nopat) ? ` · hoy ${fx.M(T0.nopat)}` : ''}</div>`, 'clave',
-        tip('NOPAT repetible', MN.causas.map(c => [CORTO[c] || c, fx.Ms(T.c[c])]).concat([['Antes de impuesto', fx.Ms(T.antes)], ['× (1 − t)', fx.M(T.nopat)]]))) +
-      nodo('cap', `<div class="t">Capital empleado</div><div class="v">${fx.M(T.K)}</div><div class="x">${nf(T.diasTot)} días de venta · rota ${nf(T.rot, 2)} veces por año${cambia(T.K, T0.K) ? ` · hoy ${fx.M(T0.K)}` : ''}</div>`, 'clave',
-        tip('Capital empleado', MN.partes.map(p => [MN.CAPN[p], fx.M(T.cap[p])]).concat([['Total', fx.M(T.K)], ['Rotación', fx.M(T.ventas, 1) + ' ÷ ' + fx.M(T.K, 1) + ' = ' + nf(T.rot, 2)]]))), 'centro');
-    const c3 = col('3', 'ROIC repetible', 'Lo que rinde el negocio por cada dólar invertido',
-      nodo('roic', `<div class="t">NOPAT ÷ capital</div><div class="v ${T.roic < w ? 'neg' : cambia(T.roic, T0.roic) ? 'esp' : ''}" style="font-size:34px">${fx.p(T.roic, 2)}</div>
-        <div class="x">= margen ${fx.p(T.margen, 2)} × rotación ${nf(T.rot, 2)} × (1 − ${fx.p(t, 0)})</div><div class="x" style="margin-top:6px">contra el costo del capital (WACC) <b style="color:var(--tinta)">${fx.p(w, 2)}</b></div>`, 'clave',
-        tip('ROIC repetible', [['NOPAT ÷ capital', fx.M(T.nopat) + ' ÷ ' + fx.M(T.K) + ' = ' + fx.p(T.roic, 2)], ['Margen × rotación × (1 − t)', fx.p(T.margen, 2) + ' × ' + nf(T.rot, 2) + ' × ' + nf(1 - t, 2)], ['WACC', fx.p(w, 2)], ['Hoy', fx.p(T0.roic, 2)]])), 'centro');
-    // qué falta para crear valor
+      tip(MN.CAPN[p], MN.ORDEN.map(id => [B.U[id].n, fx.M(B.U[id].cap[p] || 0) + ' · ' + nf(B.U[id].dias[p]) + ' días']).concat([['Total', fx.M(T.cap[p]) + ' = ' + nf(T.dias[p], 1) + ' días × ' + nf(T.ventas / 365, 3) + ' M por día']]), 'Abrilo hasta el detalle en «De qué está hecho el capital», más abajo.'));
+    const FW = ['Patrimonio neto', 'Bancos', 'Proveedores con interés', 'Proveedores sin costo'];
+    const pe = W.pesos || {}, ap = W.aporte || {}, maxW = Math.max(...FW.map(k => pe[k] || 0), 0.01);
+    const bpr = (W.ke || 0) - (W.rf || 0) - (W.embi || 0);
+    const costo = { 'Patrimonio neto': W.ke, 'Bancos': (W.kd || 0) * (1 - t), 'Proveedores con interés': (W.i_prov || 0) * (1 - t), 'Proveedores sin costo': 0 };
+    const expW = {
+      'Patrimonio neto': `Ke ${fx.p(W.ke, 1)} = libre de riesgo ${fx.p(W.rf, 1)} + β × prima ${fx.p(bpr, 1)} + riesgo país ${fx.p(W.embi, 1)}`,
+      'Bancos': `tasa ${fx.p(W.kd, 2)} × (1 − ${fx.p(t, 0)}) = ${fx.p(costo['Bancos'], 2)}`,
+      'Proveedores con interés': `interés implícito ${fx.p(W.i_prov, 2)} × (1 − ${fx.p(t, 0)}) = ${fx.p(costo['Proveedores con interés'], 2)}`,
+      'Proveedores sin costo': 'cuenta corriente sin interés: cuesta 0' };
+    const fuente = (k, i) => nodo('w_' + i, `<div class="fl-r" style="grid-template-columns:1fr auto 64px"><span><b style="font-weight:600">${k}</b></span><span class="val">${fx.p(pe[k], 0)}</span>${barra(pe[k] || 0, maxW, AZUL2)}</div>
+        <div class="x">${expW[k]} · aporta <b style="color:var(--tinta)">${fx.p(ap[k], 2)}</b></div>`, '',
+      tip(k, [['Peso en la financiación', fx.p(pe[k], 1) + (W.fuentes_M ? ' = ' + fx.M(W.fuentes_M[k]) : '')], ['Costo después de impuesto', fx.p(costo[k], 2)], ['Aporte al WACC', fx.p(pe[k], 1) + ' × ' + fx.p(costo[k], 2) + ' = ' + fx.p(ap[k], 2)]],
+        k === 'Patrimonio neto' ? 'β apalancada = β de la industria × (1 + (1 − t) × deuda/patrimonio); el riesgo país es el EMBI promedio de seis meses.' : ''));
+    const sp = T.roic - w, sp0 = T0.roic - w;
+    const cmp = (n, v, c) => `<div class="fl-par" style="grid-template-columns:70px 1fr 54px"><span>${n}</span>${barra(Math.max(v, 0), Math.max(T.roic, w, 0.01), c)}<span class="val">${fx.p(v, 2)}</span></div>`;
     const faltaN = (w * T.K - T.nopat) / (1 - t), faltaD = T.nopat > 0 ? (T.K - T.nopat / w) / (T.ventas / 365) : null;
-    const c4 = col('4', 'EVA repetible', 'Si el negocio crea o destruye valor',
-      nodo('eva', `<div class="t">(ROIC − WACC) × capital</div><div class="v ${T.eva < 0 ? 'neg' : 'esp'}" style="font-size:34px">${fx.Ms(T.eva)}</div><div class="x">${fx.pp(T.roic - w, 2)} × ${fx.M(T.K, 1)} · por año${cambia(T.eva, T0.eva) ? ` · hoy ${fx.Ms(T0.eva)}` : ''}</div>`, 'clave',
-        tip('EVA repetible', [['ROIC − WACC', fx.p(T.roic, 2) + ' − ' + fx.p(w, 2) + ' = ' + fx.pp(T.roic - w, 2)], ['× capital', fx.M(T.K)], ['EVA', fx.Ms(T.eva)]])) +
-      nodo('falta', T.eva >= 0 ? `<div class="t">El negocio crea valor</div><div class="d">Sobran ${fx.M(-faltaN)} antes de impuesto sobre el costo del capital. Lo que hay que cuidar: margen, bonificaciones y días de cobro.</div>`
-        : `<div class="t">Para cubrir el costo del capital falta</div><div class="v neg">${fx.M(faltaN)}</div><div class="x">de NOPAT antes de impuesto por año${faltaD != null && faltaD < T.dias.deudores ? `, o financiar ${nf(faltaD)} días menos de venta (hoy ${nf(T.diasTot)})` : ''}</div>`, '',
-        tip('Qué falta', [['NOPAT que pide el capital', fx.p(w, 2) + ' × ' + fx.M(T.K) + ' = ' + fx.M(w * T.K)], ['NOPAT que hay', fx.M(T.nopat)], ['Falta antes de impuesto', fx.M(faltaN) + ' = diferencia ÷ (1 − t)'], faltaD != null ? ['O días menos de capital', nf(faltaD, 1)] : null])), 'centro');
-    const html = `<div class="fl b" id="mp-flB">${c1}${c2}${c3}${c4}</div>`;
-    const ar = MN.causas.map((c, i) => ['c_' + i, 'nopat', { w: 0.8 + Math.abs(T.c[c]) / maxC * 3, c: T.c[c] < 0 ? '#D9B8BE' : '#C9D6E3' }])
-      .concat(MN.partes.map(p => ['k_' + p, 'cap', { w: 0.8 + T.cap[p] / maxK * 3, c: '#C9D6E3' }]))
-      .concat([['nopat', 'roic'], ['cap', 'roic'], ['roic', 'eva'], ['roic', 'falta', { da: '2 3' }]]);
+    const H = (k, tit, sub, c) => `<div class="fl-h" style="grid-column:${c};grid-row:1"><span class="k">${k}</span>${tit}<small>${sub}</small></div>`;
+    const html = `<div class="fl b2" id="mp-flB">
+      ${H('1', 'Las piezas', 'Lo que deja el negocio, lo que hay que financiar y quién lo financia', 1)}
+      ${H('2', 'Lo que deja, usa y cuesta', 'Después de impuesto', 2)}
+      ${H('3', 'ROIC repetible', 'Lo que rinde cada dólar de capital', 3)}
+      ${H('4', 'ROIC contra WACC', 'Si el negocio crea o destruye valor', 4)}
+      <div class="fl-cel" style="grid-column:1;grid-row:2"><div class="fl-sub">NOPAT repetible · M USD antes de impuesto, 12 meses</div>${MN.causas.map(causa).join('')}</div>
+      <div class="fl-cel mid" style="grid-column:2;grid-row:2">${nodo('nopat', `<div class="t">NOPAT repetible</div><div class="v ${T.nopat < 0 ? 'neg' : cambia(T.nopat, T0.nopat) ? 'esp' : ''}">${fx.M(T.nopat)}</div>
+        <div class="x">${fx.Ms(T.antes)} antes de impuesto × (1 − ${fx.p(t, 0)})</div><div class="x"><b style="color:var(--tinta)">Margen ${fx.p(T.margen, 2)}</b>: deja ${nf(T.margen * 100, 2)} de cada 100 de venta${cambia(T.nopat, T0.nopat) ? ` · hoy ${fx.M(T0.nopat)}` : ''}</div>`, 'clave',
+        tip('NOPAT repetible', MN.causas.map(c => [CORTO[c] || c, fx.Ms(T.c[c])]).concat([['Antes de impuesto', fx.Ms(T.antes)], ['× (1 − t)', fx.M(T.nopat)], ['Margen = antes de impuesto ÷ venta', fx.M(T.antes) + ' ÷ ' + fx.M(T.ventas, 1) + ' = ' + fx.p(T.margen, 2)]])))}</div>
+      <div class="fl-cel" style="grid-column:1;grid-row:3"><div class="fl-sub">Capital empleado · promedio de 12 meses</div>${MN.partes.map(parte).join('')}</div>
+      <div class="fl-cel mid" style="grid-column:2;grid-row:3">${nodo('cap', `<div class="t">Capital empleado</div><div class="v">${fx.M(T.K)}</div>
+        <div class="x">${nf(T.diasTot)} días de venta</div><div class="x"><b style="color:var(--tinta)">Rotación ${nf(T.rot, 2)} veces</b>: cada dólar de capital vende ${nf(T.rot, 2)} dólares por año (= 365 ÷ ${nf(T.diasTot)} días)${cambia(T.K, T0.K) ? ` · hoy ${fx.M(T0.K)}` : ''}</div>`, 'clave',
+        tip('Capital empleado', MN.partes.map(p => [MN.CAPN[p], fx.M(T.cap[p])]).concat([['Total', fx.M(T.K)], ['Rotación = venta ÷ capital', fx.M(T.ventas, 1) + ' ÷ ' + fx.M(T.K, 1) + ' = ' + nf(T.rot, 2)], ['= 365 ÷ días', '365 ÷ ' + nf(T.diasTot, 1) + ' = ' + nf(365 / T.diasTot, 2)]])))}</div>
+      <div class="fl-cel" style="grid-column:1;grid-row:4"><div class="fl-sub">Quién financia el capital · peso y costo</div>${FW.map(fuente).join('')}</div>
+      <div class="fl-cel mid" style="grid-column:2;grid-row:4">${nodo('wacc', `<div class="t">Costo del capital (WACC)</div><div class="v tin">${fx.p(w, 2)}</div>
+        <div class="x">= Σ peso × costo de cada fuente${W.revisado ? ' · revisado ' + W.revisado : ''}</div><div class="x">${fx.p((pe['Proveedores con interés'] || 0) + (pe['Proveedores sin costo'] || 0), 0)} lo ponen los proveedores, mucho a tasa cero: por eso es bajo</div>`, 'clave',
+        tip('WACC', FW.map(k => [k, fx.p(pe[k], 1) + ' × ' + fx.p(costo[k], 2) + ' = ' + fx.p(ap[k], 2)]).concat([['Total', fx.p(w, 2)]]), 'Costo efectivo de todas las fuentes. Para valuar la empresa se usa otra tasa (el costo de oportunidad, Ku).'))}</div>
+      <div class="fl-cel mid" style="grid-column:3;grid-row:2/4">${nodo('roic', `<div class="t">NOPAT ÷ capital</div><div class="v ${T.roic < w ? 'neg' : cambia(T.roic, T0.roic) ? 'esp' : ''}" style="font-size:36px">${fx.p(T.roic, 2)}</div>
+        <div class="fl-eq"><span><b>${fx.p(T.margen, 2)}</b>margen</span>×<span><b>${nf(T.rot, 2)}</b>rotación</span>×<span><b>${nf(1 - t, 2)}</b>1 − impuesto</span></div>${cambia(T.roic, T0.roic) ? `<div class="x">hoy ${fx.p(T0.roic, 2)}</div>` : ''}`, 'clave',
+        tip('ROIC repetible', [['NOPAT ÷ capital', fx.M(T.nopat) + ' ÷ ' + fx.M(T.K) + ' = ' + fx.p(T.roic, 2)], ['Margen × rotación × (1 − t)', fx.p(T.margen, 2) + ' × ' + nf(T.rot, 2) + ' × ' + nf(1 - t, 2) + ' = ' + fx.p(T.margen * T.rot * (1 - t), 2)], ['Hoy', fx.p(T0.roic, 2)]]))}</div>
+      <div class="fl-cel mid" style="grid-column:4;grid-row:2/5">
+        ${nodo('spread', `<div class="t">ROIC − WACC</div><div class="v ${sp < 0 ? 'neg' : 'esp'}" style="font-size:36px">${fx.pp(sp, 2)}</div>${cmp('ROIC rep.', T.roic, sp < 0 ? NEG : VERDE)}${cmp('WACC', w, GRIS)}${cambia(sp, sp0) ? `<div class="x">hoy ${fx.pp(sp0, 2)}</div>` : ''}`, 'clave',
+          tip('Diferencial', [['ROIC repetible', fx.p(T.roic, 2)], ['WACC', fx.p(w, 2)], ['Diferencia', fx.pp(sp, 2)]]))}
+        ${nodo('eva', `<div class="t">EVA repetible = diferencia × capital</div><div class="v ${T.eva < 0 ? 'neg' : 'esp'}" style="font-size:32px">${fx.Ms(T.eva)}</div><div class="x">${fx.pp(sp, 2)} × ${fx.M(T.K, 1)} · por año${cambia(T.eva, T0.eva) ? ` · hoy ${fx.Ms(T0.eva)}` : ''}</div>`, '',
+          tip('EVA repetible', [['(ROIC − WACC) × capital', fx.pp(sp, 2) + ' × ' + fx.M(T.K) + ' = ' + fx.Ms(T.eva)]]))}
+        ${nodo('falta', T.eva >= 0 ? `<div class="t">Crea valor</div><div class="d">Sobran ${fx.M(-faltaN)} antes de impuesto sobre el costo del capital. A cuidar: margen, bonificaciones y días de cobro.</div>`
+          : `<div class="t">Para cubrir el capital falta</div><div class="v neg">${fx.M(faltaN)}</div><div class="x">de NOPAT antes de impuesto por año${faltaD != null && faltaD < T.dias.deudores ? `, o financiar ${nf(faltaD)} días menos de venta (hoy ${nf(T.diasTot)})` : ''}</div>`, '',
+          tip('Qué falta', [['NOPAT que pide el capital', fx.p(w, 2) + ' × ' + fx.M(T.K) + ' = ' + fx.M(w * T.K)], ['NOPAT que hay', fx.M(T.nopat)], ['Falta antes de impuesto', fx.M(faltaN)], faltaD != null ? ['O días menos de capital', nf(faltaD, 1)] : null]))}</div>
+    </div>`;
+    const ar = MN.causas.map((c, i) => ['c_' + i, 'nopat', { w: 0.8 + Math.abs(T.c[c]) / maxC * 2.5, c: T.c[c] < 0 ? '#D9B8BE' : '#C9D6E3' }])
+      .concat(MN.partes.map(p => ['k_' + p, 'cap', { w: 0.8 + T.cap[p] / maxK * 2.5, c: '#C9D6E3' }]))
+      .concat(FW.map((k, i) => ['w_' + i, 'wacc', { w: 0.8 + (pe[k] || 0) / maxW * 2.5, c: '#D5D2CB' }]))
+      .concat([['nopat', 'roic'], ['cap', 'roic'], ['roic', 'spread'], ['wacc', 'spread', { da: '4 3' }]]);
     return { html, ar };
+  }
+
+  // ---------------------------------------------------------------- margen × rotación por unidad (con apertura de insumos)
+  function subUnidades(D, MN, B, B0, por) {
+    const L = por === 'plaza' ? D.negocio.plazas : Object.values(D.negocio.rubros || {});
+    const u0 = B0.U.ins, u = B.U.ins; if (!u0 || !L || !L.length) return [];
+    const sRep = L.reduce((s, x) => s + x.rep, 0), sK = L.reduce((s, x) => s + Object.values(x.capital).reduce((a, b) => a + b, 0), 0), vU = u0.ventas;
+    return L.map(x => {
+      const k0 = Object.values(x.capital).reduce((a, b) => a + b, 0) * u0.K / sK, a0 = x.rep * u0.antes / sRep;
+      const antes = a0 + B.dBon * x.ventas / vU, K = k0 - (u0.K - u.K) * x.ventas / vU;
+      const r = antes * (1 - MN.t) / K, r0 = a0 * (1 - MN.t) / k0;
+      return { n: x.n, ventas: x.ventas, antes, K, roic: r, eva: antes * (1 - MN.t) - MN.w * K, h: { antes: a0, K: k0, roic: r0, eva: a0 * (1 - MN.t) - MN.w * k0 } };
+    }).sort((a, b) => b.ventas - a.ventas);
+  }
+  function ecuacion(D, MN, B, B0, abre) {
+    const w = MN.w, t = MN.t;
+    const fil = (n, x, h, cls = '', extra = '') => {
+      const m = x.antes / x.ventas, r = x.ventas / x.K, m0 = h.antes / x.ventas, r0 = x.ventas / h.K, sp = x.roic - w, sp0 = h.roic - w;
+      const c = (v, v0, f, neg) => `<td class="${Math.abs(v - v0) > 1e-6 ? 'esp' : neg ? 'neg' : ''}"><b>${f(v)}</b>${Math.abs(v - v0) > 1e-6 ? `<span class="h">hoy ${f(v0)}</span>` : ''}</td>`;
+      return `<tr class="${cls}"><td class="u">${n}${extra}</td><td class="vt">${fx.M(x.ventas, 1)}</td>${c(m, m0, v => fx.p(v, 2), m < 0)}<td class="op">×</td>${c(r, r0, v => nf(v, 2), false)}<td class="op">× ${nf(1 - t, 2)} =</td>${c(x.roic, h.roic, v => fx.p(v, 1), x.roic < w)}
+        <td class="op">−</td><td>${fx.p(w, 2)}</td><td class="op">=</td>${c(sp, sp0, v => fx.pp(v, 1), sp < 0)}<td class="op">×</td>${c(x.K, h.K, v => fx.M(v, 1), false)}<td class="op">=</td>${c(x.eva, h.eva, v => fx.Ms(v, 2), x.eva < 0)}</tr>`;
+    };
+    const U = MN.ORDEN.map(id => fil(B.U[id].n + (id === 'ins' ? '' : ''), B.U[id], B0.U[id], id === 'ins' ? 'ins' : '',
+      id === 'ins' ? ` <button class="mp-abre" data-por="${abre === 'rubro' ? '' : 'rubro'}">${abre === 'rubro' ? '▾' : '▸'} por rubro</button><button class="mp-abre" data-por="${abre === 'plaza' ? '' : 'plaza'}">${abre === 'plaza' ? '▾' : '▸'} por plaza</button>` : ''));
+    const sub = abre ? subUnidades(D, MN, B, B0, abre).map(x => fil('&nbsp;&nbsp;&nbsp;' + esc(x.n), x, x.h, 'sub')).join('') : '';
+    U.splice(1, 0, sub);
+    return `<table class="mp-eq"><thead><tr><th></th><th>Venta</th><th>Margen<small>NOPAT antes de imp. ÷ venta</small></th><th></th><th>Rotación<small>venta ÷ capital (veces/año)</small></th><th></th><th>ROIC repetible</th><th></th><th>WACC</th><th></th><th>Diferencia</th><th></th><th>Capital</th><th></th><th>EVA repetible</th></tr></thead>
+      <tbody>${U.join('')}${fil('Total DESAB', B.T, B0.T, 'tot')}</tbody></table>`;
+  }
+
+  // ---------------------------------------------------------------- mapa margen × rotación con la curva del WACC
+  function mapaMR(D, MN, B, B0) {
+    const w = MN.w, t = MN.t, Wd = 1000, Hd = 360, L = 70, Rm = 20, Tp = 16, Bt = 40;
+    const P = MN.ORDEN.map(id => ({ id, n: B.U[id].n, x: B.U[id].ventas / B.U[id].K, y: B.U[id].antes / B.U[id].ventas, x0: B0.U[id].ventas / B0.U[id].K, y0: B0.U[id].antes / B0.U[id].ventas, K: B.U[id].K, roic: B.U[id].roic, roic0: B0.U[id].roic }));
+    P.push({ id: 'tot', n: 'Total DESAB', x: B.T.rot, y: B.T.margen, x0: B0.T.rot, y0: B0.T.margen, K: B.T.K, roic: B.T.roic, roic0: B0.T.roic, tot: true });
+    const lx0 = Math.log(0.8), lx1 = Math.log(80);
+    const ys = P.flatMap(p => [p.y, p.y0]), y0 = Math.min(-0.02, Math.floor(Math.min(...ys) * 50) / 50), y1 = Math.max(0.08, Math.ceil(Math.max(...ys) * 50) / 50);
+    const X = r => L + (Math.log(Math.max(r, 0.8)) - lx0) / (lx1 - lx0) * (Wd - L - Rm), Y = m => Tp + (y1 - m) / (y1 - y0) * (Hd - Tp - Bt);
+    let g = '';
+    for (let m = Math.ceil(y0 * 50) / 50; m <= y1 + 1e-9; m += 0.02) g += `<line x1="${L}" x2="${Wd - Rm}" y1="${Y(m)}" y2="${Y(m)}" stroke="${Math.abs(m) < 1e-9 ? '#6B6B6B' : '#ECE8DF'}" stroke-width="${Math.abs(m) < 1e-9 ? 1 : 0.8}"/><text x="${L - 8}" y="${Y(m) + 4}" text-anchor="end">${fx.p(m, 0)}</text>`;
+    [1, 2, 5, 10, 20, 50].forEach(r => g += `<line x1="${X(r)}" x2="${X(r)}" y1="${Tp}" y2="${Hd - Bt}" stroke="#F3F1EC"/><text x="${X(r)}" y="${Hd - Bt + 16}" text-anchor="middle">${r}</text>`);
+    g += `<text x="${(L + Wd - Rm) / 2}" y="${Hd - 6}" text-anchor="middle" class="ax">Rotación: veces por año que el capital vuelve en ventas (escala logarítmica)</text><text x="14" y="${(Tp + Hd - Bt) / 2}" transform="rotate(-90 14 ${(Tp + Hd - Bt) / 2})" text-anchor="middle" class="ax">Margen repetible antes de impuesto</text>`;
+    // curva ROIC = WACC: margen = WACC ÷ ((1 − t) × rotación)
+    let d = ''; for (let i = 0; i <= 80; i++) { const r = Math.exp(lx0 + (lx1 - lx0) * i / 80), m = w / ((1 - t) * r); if (m <= y1) d += (d ? 'L' : 'M') + X(r).toFixed(1) + ',' + Y(m).toFixed(1); }
+    g += `<path d="${d}" fill="none" stroke="${VERDE}" stroke-width="1.6" stroke-dasharray="6 4"/><text x="${X(1.15)}" y="${Y(w / ((1 - t) * 1.15)) - 8}" class="cv">ROIC = WACC (${fx.p(w, 2)})</text>
+      <text x="${X(30)}" y="${Y(w / ((1 - t) * 30)) - 30}" class="cv2">arriba de la curva crea valor</text><text x="${X(30)}" y="${Y(w / ((1 - t) * 30)) + 22}" class="cv3">abajo destruye</text>`;
+    const R = k => 5 + Math.sqrt(k) * 2.4;
+    P.forEach(p => {
+      const mov = Math.abs(p.x - p.x0) > 1e-6 || Math.abs(p.y - p.y0) > 1e-6;
+      const tp = tip(p.n, [['Margen', fx.p(p.y, 2) + (mov ? ' (hoy ' + fx.p(p.y0, 2) + ')' : '')], ['Rotación', nf(p.x, 2) + (mov ? ' (hoy ' + nf(p.x0, 2) + ')' : '')], ['ROIC = margen × rotación × (1 − t)', fx.p(p.y, 2) + ' × ' + nf(p.x, 2) + ' × ' + nf(1 - t, 2) + ' = ' + fx.p(p.roic, 2)], ['Capital (tamaño del círculo)', fx.M(p.K)]]);
+      if (mov) g += `<circle cx="${X(p.x0)}" cy="${Y(p.y0)}" r="${R(p.K)}" fill="none" stroke="#9A968E" stroke-dasharray="3 2"/><line x1="${X(p.x0)}" y1="${Y(p.y0)}" x2="${X(p.x)}" y2="${Y(p.y)}" stroke="${VERDE}" stroke-width="1.4" marker-end="url(#mp-mr-fl)"/>`;
+      const c = p.tot ? '#121212' : p.roic >= w ? VERDE : p.roic >= 0 ? AZUL : NEG;
+      g += `<g data-tip="${tp}" style="cursor:default"><circle cx="${X(p.x)}" cy="${Y(p.y)}" r="${R(p.K)}" fill="${c}" fill-opacity="${p.tot ? 0.08 : 0.16}" stroke="${c}" stroke-width="${p.tot ? 1.6 : 1.2}"/>
+        <text x="${X(p.x) + R(p.K) + 6}" y="${Y(p.y) + 4}" class="lb">${esc(p.n)} · ${fx.p(p.roic, 1)}</text></g>`;
+    });
+    return `<svg class="mp-mr" viewBox="0 0 ${Wd} ${Hd}"><defs><marker id="mp-mr-fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9" fill="none" stroke="${VERDE}" stroke-width="1.5"/></marker></defs>${g}</svg>`;
+  }
+
+  // ---------------------------------------------------------------- capital empleado: drill-down hasta el detalle
+  function arbolCapital(D, MN, B) {
+    const T = B.T, N = D.negocio;
+    const escala = (L, total, f) => { const s = L.reduce((a, x) => a + f(x), 0) || 1; return L.map(x => ({ ...x, v: f(x) * total / s })); };
+    const hijosUnidad = (p, id) => {
+      const u = B.U[id], v = u.cap[p] || 0; if (id !== 'ins' || v < 1e-6) return null;
+      const vistas = {};
+      const RB = Object.values(N.rubros || {}); if (RB.length) vistas['Por rubro'] = escala(RB, v, x => x.capital[p] || 0).map(x => ({ n: x.n, v: x.v, ventas: x.ventas }));
+      if ((N.plazas || []).length) vistas['Por plaza'] = escala(N.plazas, v, x => x.capital[p] || 0).map(x => ({ n: x.n, v: x.v, ventas: x.ventas })).sort((a, b) => b.v - a.v);
+      return vistas;
+    };
+    const partes = MN.partes.map(p => {
+      const vistas = { 'Por unidad de negocio': MN.ORDEN.map(id => ({ n: B.U[id].n, v: B.U[id].cap[p] || 0, ventas: B.U[id].ventas, vistas: hijosUnidad(p, id) })) };
+      if (p === 'bienes_uso' && N.bienes_uso && (N.bienes_uso.detalle || []).length) {
+        const det = N.bienes_uso.detalle, tot = N.bienes_uso.total_usd || det.reduce((a, x) => a + x.usd, 0);
+        vistas['Por bien (registro)'] = escala(det, T.cap[p], x => x.usd).map(x => ({ n: `${x.tipo} · ${x.sucursal}`, v: x.v, nota: `registro: USD ${nf(x.usd)}` })).sort((a, b) => b.v - a.v);
+        vistas['Por bien (registro)'].nota = `El registro suma USD ${fx.m(tot)} a valor de libros; el capital usa el promedio de 12 meses (${fx.M(T.cap[p])}) y se reparte en la misma proporción.`;
+      }
+      return { n: MN.CAPN[p], v: T.cap[p], ventas: T.ventas, vistas };
+    });
+    return { n: 'Capital empleado', v: T.K, ventas: T.ventas, vistas: { 'Por parte': partes } };
+  }
+  function drill(arbol, ruta) {
+    // ruta: [[vista, índice], ...]
+    let nodo = arbol; const niveles = [{ nodo, vista: null, i: null }];
+    for (const [vista, i] of ruta) {
+      const h = nodo.vistas && nodo.vistas[vista]; if (!h) break;
+      niveles[niveles.length - 1].vista = vista; if (i == null || !h[i]) break;
+      niveles[niveles.length - 1].i = i; nodo = h[i]; niveles.push({ nodo, vista: null, i: null });
+    }
+    const tonos = ['#1F4E79', '#3D6A96', '#5E87B1', '#86A8CA', '#AFC6DE', '#5B7FA6', '#2E5C88', '#7194BB', '#9AB6D4', '#C3D5E8', '#4A759F'];
+    const barraN = (n, k, vista, sel) => {
+      const L = n.vistas[vista], tot = L.reduce((a, x) => a + Math.max(x.v, 0), 0) || 1;
+      return `<div class="dr-bar">${L.map((x, j) => { const pc = Math.max(x.v, 0) / tot * 100;
+        return `<div class="dr-seg ${sel === j ? 'sel' : ''} ${x.vistas ? 'abre' : ''}" data-k="${k}" data-v="${esc(vista)}" data-j="${j}" style="width:${pc}%;background:${tonos[j % tonos.length]}" data-tip="${tip(x.n, [['M USD', fx.M(x.v)], ['% del nivel', fx.p(x.v / tot, 1)], x.ventas ? ['Días de su venta', nf(x.v / x.ventas * 365)] : null], x.vistas ? 'Clic para abrir.' : x.nota || '')}">${pc > 7 ? `<span>${esc(x.n.length > 22 ? x.n.slice(0, 21) + '…' : x.n)}</span><b>${fx.M(x.v, 1)}</b>` : ''}</div>`; }).join('')}</div>`;
+    };
+    let html = '';
+    niveles.forEach((lv, k) => {
+      const n = lv.nodo; if (!n.vistas) return;
+      const vistas = Object.keys(n.vistas), vista = lv.vista || vistas[0];
+      html += `<div class="dr-niv"><div class="dr-tit"><b>${esc(n.n)}</b> <span>${fx.M(n.v)}${n.ventas ? ' · ' + nf(n.v / n.ventas * 365) + ' días de venta' : ''}</span>
+        ${vistas.length > 1 ? `<span class="mp-seg dr-vis">${vistas.map(v => `<button data-k="${k}" data-v="${esc(v)}" class="${v === vista ? 'on' : ''}">${esc(v)}</button>`).join('')}</span>` : `<span class="dr-v1">${esc(vista)}</span>`}</div>
+        ${barraN(n, k, vista, lv.vista === vista ? lv.i : null)}${n.vistas[vista].nota ? `<div class="x">${esc(n.vistas[vista].nota)}</div>` : ''}</div>`;
+    });
+    // tabla del último nivel abierto
+    const ult = niveles[niveles.length - 1].nodo.vistas ? niveles[niveles.length - 1] : niveles[niveles.length - 2];
+    const vU = ult.vista || Object.keys(ult.nodo.vistas)[0], LU = ult.nodo.vistas[vU], tU = LU.reduce((a, x) => a + x.v, 0) || 1;
+    html += `<table class="mp-t dr-t"><thead><tr><th>${esc(ult.nodo.n)} · ${esc(vU.toLowerCase())}</th><th>M USD</th><th>% del nivel</th><th>Días de su venta</th></tr></thead><tbody>${LU.map((x, j) => `<tr><td>${x.vistas ? `<a href="#" class="dr-ir" data-k="${niveles.indexOf(ult)}" data-v="${esc(vU)}" data-j="${j}">${esc(x.n)} ›</a>` : esc(x.n)}</td><td>${fx.M(x.v)}</td><td>${fx.p(x.v / tU, 1)}</td><td>${x.ventas ? nf(x.v / x.ventas * 365) : '·'}</td></tr>`).join('')}
+      <tr class="tot"><td>Total</td><td>${fx.M(tU)}</td><td>100 %</td><td>${ult.nodo.ventas ? nf(tU / ult.nodo.ventas * 365) : '·'}</td></tr></tbody></table>`;
+    const miga = niveles.length < 2 ? '' : niveles.map((lv, k) => k < niveles.length - 1 ? `<a href="#" class="dr-miga" data-k="${k}">${esc(lv.nodo.n)}</a>` : `<b>${esc(lv.nodo.n)}</b>`).join(' › ');
+    return `<div class="dr-miga-l">${miga}</div>${html}`;
   }
 
   // ---------------------------------------------------------------- matriz por unidad de negocio
@@ -385,8 +568,17 @@
         <div><div class="q">Días de crédito a clientes de insumos</div><input type="range" id="mp-dd" step="1"><div class="r" id="mp-dd-r"></div></div>
         <div><button class="mp-btn" id="mp-meta">Llevar a la meta</button><div class="r" style="max-width:190px">Bonificaciones en ${fx.p(D.negocio.meta_bonif, 1)} de la venta de insumos (plan del 25/11).</div></div>
       </div>
+      <div class="mp-graf-t">Margen × rotación, por unidad de negocio · 12 meses a ${D.hoy.slice(0, 7)}</div>
+      <p class="mp-nota-eq">El ROIC repetible es <b>margen × rotación × (1 − impuesto)</b>. El <b>margen</b> es lo que deja cada 100 de venta. La <b>rotación</b> es cuántas veces por año el capital vuelve en ventas: venta ÷ capital, o 365 ÷ los días de venta que hay que financiar. Granos rota muchas veces con poco capital; insumos rota menos de dos veces porque financia el crédito de la campaña. En verde, lo que cambia con la propuesta o con tus palancas; abajo, en gris, el valor de hoy.</p>
+      <div class="mp-scroll" id="mp-eq"></div>
+      <div class="mp-graf-t" style="margin-top:22px">El mapa: dónde está cada unidad contra el costo del capital</div><div id="mp-mr"></div>
+      <div class="x" style="font-size:12px;color:var(--gris)">Cada círculo es una unidad (tamaño = capital). La curva verde marca las combinaciones de margen y rotación que dan un ROIC igual al WACC: para crear valor, o se sube el margen o se gira más rápido el capital. Las flechas van de hoy a la propuesta.</div>
+      <div class="mp-graf-t" style="margin-top:26px">Del negocio al EVA: el ROIC contra el costo del capital</div>
       <div class="mp-scroll"><div id="mp-flB-w"></div></div>
-      <div class="mp-graf-t" style="margin-top:22px">Por unidad de negocio</div><div class="mp-scroll" id="mp-uni"></div>
+      <div class="mp-graf-t" style="margin-top:26px">De qué está hecho el capital empleado</div>
+      <div class="x" style="font-size:12px;color:var(--gris);margin-bottom:6px">Promedio de 12 meses. Tocá una barra para abrirla: parte → unidad de negocio → rubro o plaza; los bienes de uso, hasta cada bien del registro.</div>
+      <div id="mp-drill"></div>
+      <details class="mp-det"><summary>Las causas por unidad y qué le falta a cada una</summary><div class="mp-scroll" id="mp-uni"></div></details>
       <div class="mp-lee" id="mp-leeB"></div></section>`;
 
     const secC = `<section class="mp-sec"><div class="mp-etq"><i></i>Del margen al EVA</div><h2 id="mp-h2C"></h2>
@@ -450,6 +642,16 @@
       return 'manual';
     }
     let tRes;
+    S.abre = null; S.ruta = [];
+    function pintarDrill(B) {
+      const cont = $('#mp-drill'), A = arbolCapital(D, MN, B);
+      cont.innerHTML = drill(A, S.ruta); tipSimple(cont);
+      const ir = (k, v, j) => { S.ruta = S.ruta.slice(0, k).concat([[v, j]]); pintarDrill(B); };
+      $$('.dr-seg.abre', cont).forEach(e => e.onclick = () => ir(+e.dataset.k, e.dataset.v, +e.dataset.j));
+      $$('.dr-ir', cont).forEach(e => e.onclick = ev => { ev.preventDefault(); ir(+e.dataset.k, e.dataset.v, +e.dataset.j); });
+      $$('.dr-vis button', cont).forEach(e => e.onclick = () => ir(+e.dataset.k, e.dataset.v, null));
+      $$('.dr-miga', cont).forEach(e => e.onclick = ev => { ev.preventDefault(); S.ruta = S.ruta.slice(0, +e.dataset.k); pintarDrill(B); });
+    }
     function actualizar(conGraficos = true) {
       S.modo = modoDe();
       $$('#mp-modo button').forEach(b => b.classList.toggle('on', b.dataset.v === S.modo));
@@ -470,6 +672,10 @@
       // flujogramas
       const A = flujoA(D, MF, F, OPT, S.dev, S); $('#mp-flA-w').innerHTML = A.html;
       const Bf = flujoB(D, MN, B, B0); $('#mp-flB-w').innerHTML = Bf.html;
+      $('#mp-eq').innerHTML = ecuacion(D, MN, B, B0, S.abre);
+      $$('#mp-eq .mp-abre').forEach(b => b.onclick = () => { S.abre = b.dataset.por || null; actualizar(false); });
+      $('#mp-mr').innerHTML = mapaMR(D, MN, B, B0); tipSimple($('#mp-mr')); tipSimple($('#mp-eq'));
+      pintarDrill(B);
       const dib = () => { const a = $('#mp-flA'), b = $('#mp-flB'); if (a) conectar(a, A.ar); if (b) conectar(b, Bf.ar); };
       dib(); interaccion($('#mp-flA')); interaccion($('#mp-flB'));
       window.removeEventListener('resize', window.__mpRes || (() => {})); window.__mpRes = () => { clearTimeout(tRes); tRes = setTimeout(dib, 120); }; window.addEventListener('resize', window.__mpRes);
