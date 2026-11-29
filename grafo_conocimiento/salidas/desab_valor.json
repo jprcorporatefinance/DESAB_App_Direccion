@@ -1,13 +1,13 @@
 {
- "generado": "2026-11-28T22:43:17",
+ "generado": "2026-11-29T17:03:08",
  "datos": {
   "nopat": 3.0389941806277285,
   "nopat_rep": 2.4651629779427284,
   "ic": 63.201541666666664,
-  "wacc_efectivo": 0.049679011453000146,
+  "wacc_efectivo": 0.05646033640542586,
   "g_term": 0.02,
-  "nop5": 2.036812,
-  "ronic_term": 0.0286334958306513,
+  "nop5": 2.8578,
+  "ronic_term": 0.04017494220617086,
   "n_expl": 5.0
  },
  "fuentes": {
@@ -22,18 +22,18 @@
  "valores": {
   "roic": 0.0480841780198304,
   "roic_rep": 0.03900479186005186,
-  "eva": -0.1007959316778708,
-  "eva_efectivo": -0.1007959316778708,
+  "eva": -0.5293861232138108,
+  "eva_efectivo": -0.5293861232138108,
   "eva_ku": -8.16268551718135,
-  "eva_rep": -0.6746271343628708,
-  "cargo_capital": -0.1007959316778706,
-  "reinversion": 0.6984826483740277,
-  "nop6": 2.07754824,
-  "fcf_term": 0.6264168431999998,
-  "vt_ku": 3.983891034601891,
-  "vt_efectivo": 21.10639177426772,
-  "vt": 3.983891034601891,
-  "vt_vp": 1.7619237750640404,
+  "eva_rep": -1.1032173258988107,
+  "cargo_capital": -0.5293861232138108,
+  "reinversion": 0.4978227447687032,
+  "nop6": 2.914956,
+  "fcf_term": 1.4638246032000002,
+  "vt_ku": 9.309643851731849,
+  "vt_efectivo": 40.14841187757556,
+  "vt": 9.309643851731849,
+  "vt_vp": 4.117302079117796,
   "ku": 0.17723744393591262,
   "rf": 0.0492
  },
@@ -52,26 +52,26 @@
   },
   {
    "nodo": "eva",
-   "app": -0.1007959316778706,
-   "grafo": -0.1007959316778708,
+   "app": -0.5293861232138108,
+   "grafo": -0.5293861232138108,
    "ok": true
   },
   {
    "nodo": "eva_rep",
-   "app": -0.6746271343628707,
-   "grafo": -0.6746271343628708,
+   "app": -1.103217325898811,
+   "grafo": -1.1032173258988107,
    "ok": true
   },
   {
    "nodo": "cargo_capital",
-   "app": -0.1007959316778706,
-   "grafo": -0.1007959316778706,
+   "app": -0.5293861232138108,
+   "grafo": -0.5293861232138108,
    "ok": true
   },
   {
    "nodo": "vt_vp",
-   "app": 1.761925,
-   "grafo": 1.7619237750640404,
+   "app": 4.117301,
+   "grafo": 4.117302079117796,
    "ok": true
   }
  ],
@@ -81,9 +81,9 @@
    "K": -0.8203000000000001,
    "roic": 1.386193670171343,
    "roic_rep": 0.8324628566214224,
-   "wacc": 0.07749314990016201,
-   "eva": -1.07352703677845,
-   "eva_rep": -0.61930165042345,
+   "wacc": 0.09084207339982052,
+   "eva": -1.0625769148316802,
+   "eva_rep": -0.6083515284766801,
    "eva_app": -1.137094667641553,
    "ok": false,
    "k_negativo": true
@@ -141,10 +141,10 @@
    "K": 23.877958333333332,
    "roic": 0.24570539065692756,
    "roic_rep": 0.07885373297611661,
-   "wacc": 0.05162680031851367,
-   "eva": 4.634200493492716,
-   "eva_rep": 0.6501235635427157,
-   "eva_app": 4.634200493492716,
+   "wacc": 0.06122464609927475,
+   "eva": 4.4050235318499436,
+   "eva_rep": 0.4209466018999435,
+   "eva_app": 4.4050235318499436,
    "ok": true,
    "k_negativo": false
   },
@@ -165,10 +165,10 @@
    "K": 16.645025,
    "roic": 0.07075584118401122,
    "roic_rep": 0.032404548941434234,
-   "wacc": 0.04249517050990969,
-   "eva": 0.4703995698871869,
-   "eva_rep": -0.16795864827281318,
-   "eva_app": 0.4703995698871868,
+   "wacc": 0.045644607251082,
+   "eva": 0.41797711659445524,
+   "eva_rep": -0.2203811015655448,
+   "eva_app": 0.41797711659445524,
    "ok": true,
    "k_negativo": false
   },
@@ -177,10 +177,10 @@
    "K": 32.832499999999996,
    "roic": 0.055811677074453274,
    "roic_rep": 0.003049290034325346,
-   "wacc": 0.048443868168867046,
-   "eva": 0.24190358589265978,
-   "eva_rep": -1.4904174866023403,
-   "eva_app": 0.24190358589265992,
+   "wacc": 0.05449706829713524,
+   "eva": 0.04316189268129426,
+   "eva_rep": -1.6891591798137058,
+   "eva_app": 0.04316189268129422,
    "ok": true,
    "k_negativo": false
   },
@@ -189,10 +189,10 @@
    "K": 34.625616666666666,
    "roic": 0.08073785498496124,
    "roic_rep": -0.03757400488246835,
-   "wacc": 0.06978063246253594,
-   "eva": 0.3794005867928648,
-   "eva_rep": -3.7172205200971358,
-   "eva_app": 0.3794005867928649,
+   "wacc": 0.07591510298352733,
+   "eva": 0.16699076208004995,
+   "eva_rep": -3.9296303448099508,
+   "eva_app": 0.16699076208004993,
    "ok": true,
    "k_negativo": false
   },
@@ -201,10 +201,10 @@
    "K": 29.28495,
    "roic": 0.09567162196617203,
    "roic_rep": -0.08418172895981557,
-   "wacc": 0.05703562089214953,
-   "eva": 1.1314533596526952,
-   "eva_rep": -4.135543029547305,
-   "eva_app": 1.131453359652695,
+   "wacc": 0.06311719101764769,
+   "eva": 0.9533548826059878,
+   "eva_rep": -4.313641506594013,
+   "eva_app": 0.9533548826059877,
    "ok": true,
    "k_negativo": false
   },
@@ -213,10 +213,10 @@
    "K": 41.75878333333334,
    "roic": 0.10892449969780651,
    "roic_rep": 0.02614279790752447,
-   "wacc": 0.058926503694310226,
-   "eva": 2.087855482210868,
-   "eva_rep": -1.3690076668141329,
-   "eva_app": 2.0878554822108675,
+   "wacc": 0.0660349565654937,
+   "eva": 1.7910151389279059,
+   "eva_rep": -1.665848010097095,
+   "eva_app": 1.7910151389279054,
    "ok": true,
    "k_negativo": false
   },
@@ -225,10 +225,10 @@
    "K": 41.28393333333333,
    "roic": 0.10659282036379766,
    "roic_rep": 0.054348410142387865,
-   "wacc": 0.08965106244128436,
-   "eva": 0.699422404622511,
-   "eva_rep": -1.4574323439974894,
-   "eva_app": 0.6994224046225113,
+   "wacc": 0.09378121990228032,
+   "eva": 0.5289132593465846,
+   "eva_rep": -1.6279414892734159,
+   "eva_app": 0.5289132593465848,
    "ok": true,
    "k_negativo": false
   },
@@ -237,10 +237,10 @@
    "K": 40.63848333333333,
    "roic": 0.19295031929771136,
    "roic_rep": 0.015729242376328573,
-   "wacc": 0.09721425509260878,
-   "eva": 3.8905684495979913,
-   "eva_rep": -3.311427331187008,
-   "eva_app": 3.8905684495979913,
+   "wacc": 0.10565635022097804,
+   "eva": 3.5474945074253426,
+   "eva_rep": -3.6545012733596565,
+   "eva_app": 3.547494507425343,
    "ok": true,
    "k_negativo": false
   },
@@ -249,10 +249,10 @@
    "K": 68.35285,
    "roic": 0.03988002119011491,
    "roic_rep": 0.0364993049114228,
-   "wacc": 0.04618038682467076,
-   "eva": -0.43064794716395066,
-   "eva_rep": -0.6617295398539507,
-   "eva_app": -0.43064794716395083,
+   "wacc": 0.052202486403833355,
+   "eva": -0.8422756163835148,
+   "eva_rep": -1.0733572090735148,
+   "eva_app": -0.8422756163835148,
    "ok": true,
    "k_negativo": false
   },
@@ -261,10 +261,10 @@
    "K": 63.201541666666664,
    "roic": 0.0480841780198304,
    "roic_rep": 0.03900479186005186,
-   "wacc": 0.049679011453000146,
-   "eva": -0.1007959316778708,
-   "eva_rep": -0.6746271343628708,
-   "eva_app": -0.1007959316778706,
+   "wacc": 0.05646033640542586,
+   "eva": -0.5293861232138108,
+   "eva_rep": -1.1032173258988107,
+   "eva_app": -0.5293861232138108,
    "ok": true,
    "k_negativo": false
   }
@@ -285,11 +285,11 @@
    "Provisión de rebates al cierre": -0.011205274647176989
   },
   "K": 63.201541666666664,
-  "wacc": 0.049679011453000146
+  "wacc": 0.05646033640542586
  },
  "grilla": {
   "ronic": [
-   0.0286,
+   0.0402,
    0.05,
    0.1,
    0.1772,
@@ -305,29 +305,29 @@
   ],
   "celdas": [
    {
-    "ronic": 0.0286,
+    "ronic": 0.0402,
     "g": 0.0,
     "multiplo": 5.642148621606112
    },
    {
-    "ronic": 0.0286,
+    "ronic": 0.0402,
     "g": 0.01,
-    "multiplo": 3.888780138249854
+    "multiplo": 4.492078827648268
    },
    {
-    "ronic": 0.0286,
+    "ronic": 0.0402,
     "g": 0.02,
-    "multiplo": 1.9123899064516767
+    "multiplo": 3.195724565414968
    },
    {
-    "ronic": 0.0286,
+    "ronic": 0.0402,
     "g": 0.03,
-    "multiplo": -0.3324633166842781
+    "multiplo": 1.7232800060969726
    },
    {
-    "ronic": 0.0286,
+    "ronic": 0.0402,
     "g": 0.04,
-    "multiplo": -2.90446533518606
+    "multiplo": 0.03625194579135941
    },
    {
     "ronic": 0.05,
@@ -468,8 +468,8 @@
    "vt",
    "vt_vp"
   ],
-  "vt_vp": 5.184123071716264,
-  "vt": 11.721835938636204,
+  "vt_vp": 7.273713486738461,
+  "vt": 16.446614977442465,
   "reinversion": 0.11284297243212225
  },
  "recalculo_ronic_20": {
@@ -483,13 +483,13 @@
    "vt",
    "vt_vp"
   ],
-  "vt_vp": 5.259171284857637,
-  "vt": 11.891527674299367,
+  "vt_vp": 7.379011758506016,
+  "vt": 16.684705209716327,
   "reinversion": 0.09999999999999999
  },
  "valuar_con_efectivo": {
-  "vt": 21.10639177426772,
-  "vt_vp": 9.33455587763448
+  "vt": 40.14841187757556,
+  "vt_vp": 17.756118529289235
  },
  "restricciones": [
   {
@@ -525,8 +525,8 @@
    "viola": true,
    "mensaje": "El WACC efectivo queda debajo del piso Rf + EMBI: mide el EVA (¿cubrió lo que pagó?), no el valor. Para valuar se usa el Ku y el subsidio de proveedores va aparte en el APV.",
    "valores": {
-    "wacc_efectivo": 0.049679011453000146,
-    "vt_efectivo": 21.10639177426772
+    "wacc_efectivo": 0.05646033640542586,
+    "vt_efectivo": 40.14841187757556
    },
    "cita": [
     {
@@ -1079,10 +1079,10 @@
    "nombre": "Crecer destruye valor",
    "tipo": "advertencia",
    "viola": true,
-   "mensaje": "Con RONIC menor que la tasa, cada peso reinvertido para crecer vale menos de un peso: crecer destruye valor.",
+   "mensaje": "Con RONIC menor que el costo del capital empleado, cada peso reinvertido para crecer rinde menos de lo que cuesta: crecer destruye valor. (Hasta el 29/11/2026 se comparaba con el Ku, que es la tasa para valuar, no la vara del RONIC: regla M2.)",
    "valores": {
-    "ronic_term": 0.0286334958306513,
-    "ku": 0.17723744393591262
+    "ronic_term": 0.04017494220617086,
+    "wacc_efectivo": 0.05646033640542586
    },
    "cita": [
     {
@@ -1093,9 +1093,9 @@
     }
    ],
    "clase": "libro",
-   "condicion": "ronic_term < ku",
-   "condicion_texto": "si el rendimiento del capital nuevo es menor que la tasa, crecer baja el valor",
-   "umbral": "Ku",
+   "condicion": "ronic_term < wacc_efectivo",
+   "condicion_texto": "si el rendimiento del capital nuevo es menor que el costo del capital empleado, crecer baja el valor",
+   "umbral": "costo efectivo del capital empleado (WACC efectivo)",
    "unidad": "tasa",
    "fuente": null,
    "dueno": "Director financiero",
@@ -1110,7 +1110,7 @@
    "viola": false,
    "mensaje": "",
    "valores": {
-    "reinversion": 0.6984826483740277
+    "reinversion": 0.4978227447687032
    },
    "cita": [
     {
@@ -1138,7 +1138,7 @@
    "viola": true,
    "mensaje": "El ROIC no cubre el costo efectivo del capital: el año destruyó valor.",
    "valores": {
-    "eva": -0.1007959316778708
+    "eva": -0.5293861232138108
    },
    "cita": [
     {
@@ -1165,8 +1165,8 @@
    "viola": true,
    "mensaje": "Sin las rentas de la macro (tenencia, remedición, intereses en pesos), el EVA es peor: parte del resultado no se repite.",
    "valores": {
-    "eva": -0.1007959316778708,
-    "eva_rep": -0.6746271343628708
+    "eva": -0.5293861232138108,
+    "eva_rep": -1.1032173258988107
    },
    "cita": [
     {
@@ -1255,10 +1255,10 @@
     },
     "wacc": {
      "nodo": "wacc_efectivo",
-     "valor": 0.049679011453000146
+     "valor": 0.05646033640542586
     }
    },
-   "valor": -0.1007959316778708,
+   "valor": -0.5293861232138108,
    "extra": null,
    "cita": [
     {
@@ -1491,7 +1491,7 @@
    "eleccion": "JPR.tasa_eva",
    "elegido": "tasa.wacc_efectivo",
    "de": "eva_efectivo",
-   "valor": -0.1007959316778708,
+   "valor": -0.5293861232138108,
    "texto": "El EVA oficial se mide con el costo efectivo del capital (préstamos reales y proveedores por plan, 4,97 % en EJ26).",
    "fuente": "rentabilidad/roic_descompuesto.json · método costo_efectivo_medido_20261120"
   }
@@ -1694,14 +1694,14 @@
    "entradas": {
     "x": {
      "nodo": "nop5",
-     "valor": 2.036812
+     "valor": 2.8578
     },
     "g": {
      "nodo": "g_term",
      "valor": 0.02
     }
    },
-   "valor": 2.07754824,
+   "valor": 2.914956,
    "extra": null,
    "cita": [
     {
@@ -1720,7 +1720,7 @@
    "entradas": {
     "nopat": {
      "nodo": "nop6",
-     "valor": 2.07754824
+     "valor": 2.914956
     },
     "g": {
      "nodo": "g_term",
@@ -1728,14 +1728,14 @@
     },
     "ronic": {
      "nodo": "ronic_term",
-     "valor": 0.0286334958306513
+     "valor": 0.04017494220617086
     },
     "wacc": {
      "nodo": "wacc_efectivo",
-     "valor": 0.049679011453000146
+     "valor": 0.05646033640542586
     }
    },
-   "valor": 21.10639177426772,
+   "valor": 40.14841187757556,
    "extra": null,
    "cita": [
     {
@@ -1759,7 +1759,7 @@
    "entradas": {
     "nopat": {
      "nodo": "nop6",
-     "valor": 2.07754824
+     "valor": 2.914956
     },
     "g": {
      "nodo": "g_term",
@@ -1767,14 +1767,14 @@
     },
     "ronic": {
      "nodo": "ronic_term",
-     "valor": 0.0286334958306513
+     "valor": 0.04017494220617086
     },
     "wacc": {
      "nodo": "ku",
      "valor": 0.17723744393591262
     }
    },
-   "valor": 3.983891034601891,
+   "valor": 9.309643851731849,
    "extra": null,
    "cita": [
     {
@@ -1795,7 +1795,7 @@
    "eleccion": "JPR.tasa_valor",
    "elegido": "tasa.ku",
    "de": "vt_ku",
-   "valor": 3.983891034601891,
+   "valor": 9.309643851731849,
    "texto": "Se valúa con el Ku (costo de oportunidad, 17,72 %). El costo efectivo medido (4,97 %, con proveedores a tasa 0) mide el EVA del año, pero no sirve para descontar flujos: con g de 2 % el valor explotaría.",
    "fuente": "valuacion/valor_solvencia.py y regla JPR (memoria «el EVA usa el efectivo y el valor usa el Ku»)"
   },
@@ -1807,7 +1807,7 @@
    "entradas": {
     "v": {
      "nodo": "vt",
-     "valor": 3.983891034601891
+     "valor": 9.309643851731849
     },
     "r": {
      "nodo": "ku",
@@ -1818,7 +1818,7 @@
      "valor": 5.0
     }
    },
-   "valor": 1.7619237750640404,
+   "valor": 4.117302079117796,
    "extra": null,
    "cita": [
     {

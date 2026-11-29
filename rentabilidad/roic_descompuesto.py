@@ -1,5 +1,8 @@
 """ROIC bruto descompuesto en repetible y no repetible, contra el WACC de todas las fuentes, por ejercicio (EJ11 a hoy).
 
+Parámetros únicos desde el 29/11/2026 (regla M1): el Ke sale de parametros_capital.py, la misma tabla que la valuación y la
+vara del costo de capital (βu 0,465, R² 0,48, βpaís 1,24, primas de tamaño 3 pp e iliquidez 2 pp en la tasa; antes βu 0,80 y
+R² 0,30 sin βpaís ni primas). Rf, ERP y EMBI siguen siendo el promedio de cada ejercicio.
 Metodología vigente desde el 20/11/2026: costo EFECTIVO de cada fuente medido en el ERP (financiamiento/medir.py).
   · Bancos: tasa ponderada de la cartera real de préstamos (pbi_deuda_financiera), con los préstamos a tasa 0 subsidiados por
     proveedores (Corteva vía Industrial y Nación, Atanor, Inzira) adentro. Sin cartera (antes de jun-2025): Rf + spread medido en EJ26.
@@ -18,6 +21,9 @@ Metodología del 09/11/2026 (reemplazó la «regla de la casa» con primas de ta
   WACC = Σ peso × costo × (1 − t si es deuda).   WACC de fuentes con costo = el mismo numerador ÷ (PN + bancos + proveedores con interés).
   Capital bruto K = deudores + inventario + bienes de uso + un mes de estructura (caja operativa): los proveedores son fuente, no se restan.
   ROIC = (resultado + interés implícito de proveedores) × (1 − t) ÷ K;  EVA = NOPAT − WACC × K.  (Ya no hay «subsidio»: cada proveedor está a su costo.)
+Provisión de rebates al cierre (25/11/2026): los renglones sin proveedor de 4.1.06.01 (provisión de fin de mes que se revierte el
+mes siguiente) salen de «Servicios y bonificaciones» y van a lo no repetible (calendario), desde jun-2018. La misma regla que el motor
+del Pentágono (pentagono/motor.py, provision_mensual), para que el ROIC repetible anual y el de 12 meses a junio coincidan.
 Riesgo país: EMBI Argentina mensual (ArgentinaDatos, la misma serie que usa el motor de BI; la API del BCRA no publica riesgo país), promedio julio–junio.
 """
 import json, os, pathlib
@@ -25,7 +31,11 @@ import pandas as pd
 
 D = os.environ.get("DESAB_BI_DATOS", r"C:/Users/j_p_r/jpr/desab-clarion-mcp/desab_bi/datos")
 OUT = os.environ.get("ROIC_SALIDA") or str(pathlib.Path(__file__).parent / "roic_descompuesto.json")
-T, BU, R2 = 0.35, 0.80, 0.30
+import sys as _s
+_s.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
+import parametros_capital as PC
+PAR = PC.valores()
+T, BU, R2 = PAR["T"], PAR["beta_u"], PAR["r2"]
 SPREAD_BANCO = 0.028          # 7,0 % de mercado (09/11/2026) − Rf de EJ26
 TASA_PROV_ANTERIOR = 0.111303  # regresión precio vs días del 30/10/2026 (inestable: sus variantes daban 30 % y 46 %); ya no se usa
 DE_MAX = 3.0
@@ -65,6 +75,19 @@ def costo_proveedores(ej):
         return p["peso_con_costo"], p["tasa_con_costo"], "planes de compra del ejercicio"
     return PESO_CON_PROM, TASA_CON_PROM, "promedio medido EJ22–EJ26"
 
+import sys
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
+from pentagono import motor as _PM
+_PV = _PM.provision_mensual()
+K_PROV = _PM.K_PROV
+
+
+def provision_ej(e):
+    """Provisión neta de rebates del ejercicio (M USD), julio a junio, desde PROV_DESDE."""
+    ms = [f"{e - 1}-{m:02d}" for m in range(7, 13)] + [f"{e}-{m:02d}" for m in range(1, 7)]
+    return sum(_PV.get(m, 0.0) for m in ms if m >= _PM.PROV_DESDE) / 1e6
+
+
 filas = []
 for ej, a in A.iterrows():
     r = R[ej]
@@ -80,18 +103,18 @@ for ej, a in A.iterrows():
     lic = r["licuacion"] or 0.0
     rep = {"Margen insumos a reposición": (a.ventas_insumos - a.costo_insumos) - r["tenencia"],
            "Margen granos": a.ventas_granos - a.costo_granos,
-           "Servicios y bonificaciones": a.servicios_y_bonif,
+           "Servicios y bonificaciones": a.servicios_y_bonif - provision_ej(ej),
            "Estructura (TC real de EJ26)": -(a.gastos_estructura + lic),
            "Financiación de proveedores": I}
     norep = {"Tenencia de stock": r["tenencia"], "Remedición en pesos": r["remedicion"],
-             "Intereses en pesos": r["intereses"], "Licuación de estructura": lic}
-    assert abs(sum(rep.values()) - I - r["repetible"]) < 1e-3, ej
+             "Intereses en pesos": r["intereses"], "Licuación de estructura": lic, K_PROV: provision_ej(ej)}
+    assert abs(sum(rep.values()) + norep[K_PROV] - I - r["repetible"]) < 1e-3, ej
 
     rf, erp, embi = RF[ej], ERP[ej], EMBI[ej]
     de = min(max(banco / pn, 0.0), DE_MAX) if pn > 0.5 else DE_MAX
-    bl = BU * (1 + (1 - T) * de)
-    ke = rf + bl * (1 - R2) * erp + embi
-    ku = rf + BU * (1 - R2) * erp + embi
+    bl = PC.beta_l(de, PAR)
+    ke = PC.ke(rf, erp, embi, de, PAR)
+    ku = PC.ku(rf, erp, embi, PAR)
     kd, fuente_kd = costo_bancos(ej, rf)
     pn_w = max(pn, 0.0)
     tot = pn_w + banco + prov_con + prov_sin
@@ -120,7 +143,8 @@ for ej, a in A.iterrows():
                       wacc=wacc, wacc_cc=wacc_cc, cargo=cargo, dk=(banco + prov_con) / tot if tot > 0.5 else None, subsidio=0.0,
                       nopat_aj=nop_rep + nop_norep, nopat_rep_aj=nop_rep,
                       eva=nop_rep + nop_norep - cargo, eva_rep=nop_rep - cargo, eva_norep=nop_norep, eva_sin_sub=nop_rep + nop_norep - cargo,
-                      metodo="costo_efectivo_medido_20261120"))
+                      metodo="costo_efectivo_medido_20261120+parametros_unicos_20261129",
+                      parametros={k: PAR[k] for k in ("beta_u", "r2", "beta_pais", "tam", "ili", "T")}, formula_ke=PC.FORMULA))
 
 json.dump(filas, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, indent=1, default=float)
 

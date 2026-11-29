@@ -1,5 +1,5 @@
 {
- "generado": "2026-11-28T22:43:16",
+ "generado": "2026-11-29T17:03:07",
  "datos": {
   "rf": 0.0492,
   "erp": 0.0441,
@@ -23,7 +23,7 @@
   "tabla_rating": "chicas_2000",
   "pi_us": 0.0215,
   "cero": 0.0,
-  "wacc_efectivo": 0.049679
+  "wacc_efectivo": 0.05646
  },
  "fuentes": {
   "rf": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2026/all?type=daily_treasury_yield_curve&field_tdr_date_value=2026&page&_format=csv (2026-11-20)",
@@ -51,18 +51,18 @@
  },
  "avisos_magnitud": [],
  "valores": {
-  "de": 0.42984,
   "T": 0.35,
+  "de": 0.42984,
   "beta_u": 0.464784,
   "r2": 0.477384,
-  "rf": 0.0492,
   "embi": 0.0648,
   "erp": 0.0441,
   "beta_pais": 1.235753,
+  "rf": 0.0492,
   "tam": 0.03,
   "ili": 0.02,
-  "mult_vol": 1.554496,
   "spread_pais": 0.059702,
+  "mult_vol": 1.554496,
   "lam": 1.0,
   "ebit": 2.5187,
   "intereses": 1.4536,
@@ -70,8 +70,8 @@
   "kd": 0.075544,
   "E": 12.93,
   "D": 5.5578312,
-  "cero": 0.0,
   "pi_us": 0.0215,
+  "cero": 0.0,
   "beta_l": 0.5946427904639999,
   "ku_pereiro_base": 0.12723744393591263,
   "crp_damodaran": 0.092806520192,
@@ -245,7 +245,7 @@
    "viola": true,
    "mensaje": "El WACC efectivo queda debajo del piso Rf + EMBI: mide el EVA (¿cubrió lo que pagó?), no el valor. Para valuar se usa el Ku y el subsidio de proveedores va aparte en el APV.",
    "valores": {
-    "wacc_efectivo": 0.049679,
+    "wacc_efectivo": 0.05646,
     "vt_efectivo": null
    },
    "cita": [
@@ -1157,7 +1157,7 @@
     "viola": true,
     "mensaje": "El WACC efectivo queda debajo del piso Rf + EMBI: mide el EVA (¿cubrió lo que pagó?), no el valor. Para valuar se usa el Ku y el subsidio de proveedores va aparte en el APV.",
     "valores": {
-     "wacc_efectivo": 0.049679,
+     "wacc_efectivo": 0.05646,
      "vt_efectivo": null
     },
     "cita": [
@@ -1320,18 +1320,18 @@
   "firma": "propuesta JPR 28/11/2026: a firmar por el dueño"
  },
  "orden": [
-  "de",
   "T",
+  "de",
   "beta_u",
   "r2",
-  "rf",
   "embi",
   "erp",
   "beta_pais",
+  "rf",
   "tam",
   "ili",
-  "mult_vol",
   "spread_pais",
+  "mult_vol",
   "lam",
   "ebit",
   "intereses",
@@ -1339,8 +1339,8 @@
   "kd",
   "E",
   "D",
-  "cero",
   "pi_us",
+  "cero",
   "beta_l",
   "ku_pereiro_base",
   "crp_damodaran",

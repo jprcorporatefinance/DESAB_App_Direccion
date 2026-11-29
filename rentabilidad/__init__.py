@@ -274,7 +274,137 @@ def regenerar():
     return {"ok": True}
 
 
-def plazas_meses(meses: list[str], ej_ref: int | None = None) -> dict:
+# ---------------------------------------------------------------- reparto por causa (29/11/2026, regla M7 del verificador)
+# Las bonificaciones de proveedores (4.1.06.01) se registraban en la sucursal donde se carga la nota de crédito: de −0,6 % a 8,6 %
+# de la venta según la plaza. Ahora se reparten entre las plazas por lo que cada una vendió (a costo) de cada proveedor que las paga
+# (Corteva ≈ 87 %, BASF ≈ 10 %); lo que el mayor no imputa a un proveedor (provisiones y reversos) sigue la misma proporción.
+# En la estructura central, Dirección y administración (antes por margen) y Tesorería (antes por venta) pasan a la actividad que
+# las consume: cantidad de facturas. Los demás centros ya tenían criterio causal (costo, deudores, sueldos, fertilizantes) y la
+# Planta de fertilizantes devuelve su margen a quien vende fertilizantes. Los pozos de Combustibles y Granos no cambian.
+# El total de la empresa no cambia: sólo se mueve qué plaza lleva cada parte.
+F_BONIF = AQUI / "bonif_proveedor.json"
+GRUPOS_BONIF = ("CORTEVA", "BASF")
+AREAS_ACTIVIDAD = {"Dirección y administración": "facturas", "Tesorería y servicios de SFC": "facturas"}
+
+
+def _grupo_prov(nombre: str) -> str:
+    n = (nombre or "").upper()
+    return next((g for g in GRUPOS_BONIF if g in n), "OTROS")
+
+
+def bonif_proveedor(refrescar: bool = False) -> dict:
+    """Bonificaciones de proveedores (cuenta 4.1.06.01) por mes y grupo de proveedor, del mayor (copia en rentabilidad/bonif_proveedor.json)."""
+    if F_BONIF.exists() and not refrescar:
+        return json.loads(F_BONIF.read_text(encoding="utf-8"))
+    try:
+        from db import Sesion
+        sql = """SELECT DATE_FORMAT(i.Fecha,'%Y-%m') ym, COALESCE(pr.Descripcion,'') prov, SUM(i.ImporteM2CR - i.ImporteM2DB) usd
+            FROM asientos_items i JOIN asientos a ON a.Id=i.IdAsiento
+            LEFT JOIN proveedores pr ON pr.IdProveedor = COALESCE(NULLIF(i.IdProveedor,0), a.IdProveedor)
+            WHERE a.IdStatus<>0 AND a.Tipo<>'0' AND i.Fecha>='2012-07-01' AND CAST(i.IdCuenta AS CHAR) LIKE '410601%'
+            GROUP BY ym, prov"""
+        with Sesion() as s:
+            filas = s.filas(sql)
+        o: dict = {}
+        for f in filas:
+            g = _grupo_prov(f["prov"]) if f["prov"] else "SIN"
+            o.setdefault(f["ym"], {}).setdefault(g, 0.0)
+            o[f["ym"]][g] += float(f["usd"] or 0)
+        import datetime as dt
+        d = {"meses": o, "fuente": f"mayor de Clarion, cuenta 4.1.06.01 por proveedor, leído el {dt.date.today():%d/%m/%Y}"}
+        F_BONIF.write_text(json.dumps(d, ensure_ascii=False, indent=1), encoding="utf-8")
+        return d
+    except Exception:
+        return json.loads(F_BONIF.read_text(encoding="utf-8")) if F_BONIF.exists() else {"meses": {}, "fuente": "sin datos"}
+
+
+def _actividad_plazas(M: list[str]) -> dict:
+    """Por plaza, en los meses M: costo de lo vendido por grupo de proveedor y cantidad de facturas (ventas del ERP)."""
+    import config as C
+    import numpy as np
+    from mercado import region as RG
+    k = ("A", tuple(M), (RG.RAW / "ventas.pkl").stat().st_mtime)
+    if k in _cache:
+        return _cache[k]
+    v = pd.read_pickle(RG.RAW / "ventas.pkl")
+    v = v[v.fecha.astype(str).str[:7].isin(M)]
+    v = v.assign(plaza=v.suc.astype(int).map(C.S2P)).dropna(subset=["plaza"])
+    a = pd.read_pickle(RG.RAW / "articulos.pkl")[["art", "compania"]]
+    v = v.merge(a, on="art", how="left")
+    v["grupo"] = v.compania.fillna("").map(_grupo_prov)
+    v["costo"] = v.costo_erp.fillna(0.0)
+    cg = v.groupby(["plaza", "grupo"]).costo.sum().unstack().fillna(0.0)
+    cg["TOTAL"] = cg.sum(axis=1)
+    o = {"costo": cg.clip(lower=0), "facturas": v.groupby("plaza").idtr.nunique().astype(float)}
+    _cache[k] = o
+    return o
+
+
+def _reparto_por_causa(filas: list[dict], d: pd.DataFrame, M: list[str], t: float, w: float, k_: float):
+    """Corrige en el lugar bonificaciones y estructura de las plazas (tipo «plaza») y deja el puente contra el registro anterior."""
+    import config as C
+    pl = [f for f in filas if f["tipo"] == "plaza"]
+    if not pl:
+        return None
+    A = _actividad_plazas(M)
+    cg, fa = A["costo"], A["facturas"]
+    nom = [f["entidad"] for f in pl]
+    # 1) bonificaciones de proveedores: el pozo de las plazas, por lo vendido de cada proveedor
+    b = d[(d.linea == "Bonificaciones y recuperos") & (d.detalle == "Bonificaciones de proveedores")].groupby("entidad").usd.sum()
+    reg = {e: float(b.get(e, 0.0)) for e in nom}
+    pozo = sum(reg.values())
+    BP = bonif_proveedor()["meses"]
+    pg = {g: sum((BP.get(m) or {}).get(g, 0.0) for m in M) for g in GRUPOS_BONIF + ("OTROS",)}
+    pos = {g: max(x, 0.0) for g, x in pg.items()}
+    sp = sum(pos.values())
+    peso = {g: x / sp for g, x in pos.items()} if sp > 0 else {"OTROS": 1.0}
+    nueva = {e: 0.0 for e in nom}
+    for g, wg in peso.items():
+        col = g if g in cg.columns else "TOTAL"
+        base = {e: float(cg.at[e, col]) if e in cg.index else 0.0 for e in nom}
+        if sum(base.values()) <= 0:
+            base = {e: float(cg.at[e, "TOTAL"]) if e in cg.index else 0.0 for e in nom}
+        sb = sum(base.values()) or 1
+        for e in nom:
+            nueva[e] += pozo * wg * base[e] / sb
+    # 2) estructura central: Dirección y Tesorería por facturas, dentro del pozo que ya llevaban las plazas
+    op = d[~d.linea.isin(["Resultados financieros", "Impuesto a las ganancias"])]
+    res = op.groupby(["entidad", "linea"]).usd.sum().unstack().fillna(0.0)
+    neg = [f["entidad"] for f in filas]
+    ven = {f["entidad"]: f["ventas"] for f in filas}
+    mar = {f["entidad"]: f["margen_bruto"] for f in filas}
+    drv_old = {"margen": mar, "ventas": ven}
+    dc = {e: 0.0 for e in nom}
+    for a, crit in AREAS_ACTIVIDAD.items():
+        if a not in res.index:
+            continue
+        x = float(res.loc[a].sum())
+        old = drv_old[C.AREAS[a]] if C.AREAS.get(a) in drv_old else ven
+        so = sum(max(v, 0) for v in old.values()) or 1
+        car_old = {e: x * max(old[e], 0) / so for e in neg}
+        pz = sum(car_old[e] for e in nom)
+        sf = sum(float(fa.get(e, 0.0)) for e in nom) or 1
+        for e in nom:
+            dc[e] += pz * float(fa.get(e, 0.0)) / sf - car_old[e]
+    for f in pl:
+        e = f["entidad"]
+        db_, dc_ = nueva[e] - reg[e], dc[e]
+        eva0 = f["eva"]
+        f["bonif_registro"], f["central_criterio_anterior"], f["eva_registro"] = f["bonif"], f["central"], eva0
+        f["bonif"] += db_
+        f["central"] += dc_
+        f["estructura_central"] = f["central"]
+        f["ebit"] += db_ + dc_
+        f["nopat"] = (f["ebit"] + f["intereses"]) * (1 - t)
+        f["eva"] = f["nopat"] - w * f["capital"] * k_ + f["subsidio"]
+        f["roic"] = f["nopat"] / k_ / f["capital"] if f["capital"] > 0 else None
+        f["facturas"] = float(fa.get(e, 0.0))
+        f["puente"] = {"eva_registro": eva0, "bonificaciones": db_ * (1 - t), "estructura": dc_ * (1 - t), "eva": f["eva"]}
+    return {"pesos_proveedor": peso, "bonif_por_grupo": pg, "pozo_bonif": pozo, "fuente_bonif": bonif_proveedor().get("fuente"),
+            "areas_actividad": AREAS_ACTIVIDAD}
+
+
+def plazas_meses(meses: list[str], ej_ref: int | None = None, reparto: str = "causa") -> dict:
     """EVA REAL por plaza y negocio en cualquier período (meses AAAA-MM), con la MISMA definición que el EVA de la empresa:
     EBIT de cada plaza con la estructura central repartida por su criterio (motor.eva_entidades); el capital invertido de la
     empresa (serie de rentabilidad del ejercicio de referencia) repartido: deudores propios del período; stock por costo de
@@ -332,9 +462,23 @@ def plazas_meses(meses: list[str], ej_ref: int | None = None) -> dict:
                       "mb": float(E.at[e, "margen_bruto"]), "bonif": g(e, "Bonificaciones y recuperos"), "gastos": g(e, "Gastos"),
                       "central": float(E.at[e, "estructura_central"]), "estructura_central": float(E.at[e, "estructura_central"]),
                       "intereses": fin_e, "ebit": ebit, "nopat": nop, "capital": cap, "deudores": f.get("deudores", 0) * 1e6 * max(deu[e], 0) / sd,
-                      "subsidio": sub, "cargo": w * cap * k_, "roic": nop / k_ / cap if cap > 0 else None, "eva": nop - w * cap * k_ + sub})
+                      "subsidio": sub, "cargo": w * cap * k_, "roic": nop / k_ / cap if cap > 0 else None, "eva": nop - w * cap * k_ + sub,
+                      # apertura del mismo capital (29/11/2026, pentagono/territorio.py): stock neto + bienes de uso + caja operativa;
+                      # los proveedores no se restan (son fuente del WACC): se informan como la parte del capital que financian
+                      "stock": (f.get("inventario", 0) - libres) * ci[e] / sc * 1e6, "bienes_uso": f.get("bienes_uso", 0) * ve[e] / sv * 1e6,
+                      "caja_op": caja_op * ve[e] / sv * 1e6, "proveedores": f.get("proveedores", 0) * ci[e] / sc * 1e6,
+                      "proveedores_con_costo": f.get("Dprov", 0) * ci[e] / sc * 1e6})
+    rc = None
+    if reparto == "causa":
+        try:
+            rc = _reparto_por_causa(filas, d, M, t, w, k_)
+        except Exception as ex:  # noqa: BLE001  sin ventas del ERP o sin mayor: queda el registro, y se avisa
+            rc = {"error": f"reparto por causa no aplicado: {ex}"}
     return {"meses": [M[0], M[-1]], "n_meses": n, "ej_ref": f.get("ej"), "wacc": w, "tasa": t, "plazas": N.limpio(filas),
-            "metodo": "EBIT real de cada plaza con la estructura central repartida por su criterio; capital invertido de la empresa repartido "
+            "reparto": reparto, "reparto_causa": N.limpio(rc),
+            "metodo": "EBIT real de cada plaza con la estructura central repartida por su criterio; desde 29/11/2026 las bonificaciones de "
+                      "proveedores van a la plaza que vendió lo de cada proveedor (no a la que cargó la nota de crédito) y Dirección y Tesorería "
+                      "se reparten por facturas; capital invertido de la empresa repartido "
                       "(deudores propios; stock por costo de insumos; bienes de uso y caja operativa por venta: capital bruto); NOPAT = (EBIT + "
                       "financiación de proveedores) × (1 − t); EVA = NOPAT − WACC de todas las fuentes × capital. Cierra con el EVA de la empresa "
                       "en cada ejercicio cerrado; la diferencia (rentas de la macro) queda sin asignar."}

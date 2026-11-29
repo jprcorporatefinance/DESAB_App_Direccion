@@ -1,61 +1,61 @@
 {
- "generado": "2026-11-28T22:43:19",
+ "generado": "2026-11-29T17:03:10",
  "datos": {
   "activos_brutos": 73.110344,
-  "flujo_bruto": 4.110802,
+  "flujo_bruto": 4.889812,
   "no_depreciables": 59.364041666666665,
   "vida": 12.0,
   "cfroi_largo": 0.06,
   "fade_holt": 0.1,
-  "fade_propio": 0.536209,
-  "pv_existentes": 46.154529,
-  "pv_futuras": -33.429242,
-  "reinv_simple": 1.565029,
+  "fade_propio": 0.456946,
+  "pv_existentes": 47.874286,
+  "pv_futuras": -31.460078,
+  "reinv_simple": 2.344039,
   "retiros": 1.145525,
   "de_madden": 1.694628
  },
  "valores": {
-  "cfroi": 0.043998393201921795,
-  "spread_cfroi": -0.1084611701225152,
-  "valor_creado": -7.929633458299608,
-  "cfroi_fade_holt": 0.050551211201802795,
-  "cfroi_fade_propio": 0.05965661985609421,
-  "cfroi_futuro": 0.050551211201802795,
-  "valor_madden": 12.725286999999994,
-  "pct_future": -2.626993167226799,
-  "deuda_sostenible": 0.7109032245120002,
-  "g_sostenible": 0.0157044764854107,
+  "cfroi": 0.0554369519668759,
+  "spread_cfroi": -0.0970226113575611,
+  "valor_creado": -7.093356492129598,
+  "cfroi_fade_holt": 0.057305565766920544,
+  "cfroi_fade_propio": 0.05978448866104253,
+  "cfroi_futuro": 0.057305565766920544,
+  "valor_madden": 16.414208,
+  "pct_future": -1.9166369769409528,
+  "deuda_sostenible": 2.031035382792,
+  "g_sostenible": 0.04621512105697679,
   "ku_real": 0.152459563324437
  },
  "reproduccion": [
   {
    "nodo": "cfroi",
-   "app": 0.043998,
-   "grafo": 0.043998393201921795,
+   "app": 0.055437,
+   "grafo": 0.0554369519668759,
    "ok": true
   },
   {
    "nodo": "pct_future",
-   "app": -2.626993,
-   "grafo": -2.626993167226799,
+   "app": -1.916637,
+   "grafo": -1.9166369769409528,
    "ok": true
   },
   {
    "nodo": "valor_madden",
-   "app": 12.725287000000002,
-   "grafo": 12.725286999999994,
+   "app": 16.414208,
+   "grafo": 16.414208,
    "ok": true
   },
   {
    "nodo": "deuda_sostenible",
-   "app": 0.710904,
-   "grafo": 0.7109032245120002,
+   "app": 2.031035,
+   "grafo": 2.031035382792,
    "ok": true
   },
   {
    "nodo": "g_sostenible",
-   "app": 0.015704,
-   "grafo": 0.0157044764854107,
+   "app": 0.046215,
+   "grafo": 0.04621512105697679,
    "ok": true
   }
  ],
@@ -123,204 +123,204 @@
   {
    "ej": 2018,
    "A": 23.210223,
-   "gcf": 2.389812,
+   "gcf": 1.229136,
    "nda": 15.869725,
-   "cfroi": 0.08697527560010962,
-   "cfroi_app": 0.086975,
+   "cfroi": 0.030769464018555744,
+   "cfroi_app": 0.030769,
    "tasa_real": 0.109689,
-   "valor_creado": -0.5271906084819967,
-   "valor_creado_app": -0.527201,
+   "valor_creado": -1.8317400291858448,
+   "valor_creado_app": -1.83175,
    "ok": true
   },
   {
    "ej": 2019,
    "A": 38.900113,
-   "gcf": 0.338745,
+   "gcf": 0.65777,
    "nda": 31.067299999999996,
-   "cfroi": -0.008909909618326217,
-   "cfroi_app": -0.00891,
+   "cfroi": 0.00014260590903392368,
+   "cfroi_app": 0.000143,
    "tasa_real": 0.14576,
-   "valor_creado": -6.016676961852676,
-   "valor_creado_app": -6.016678,
+   "valor_creado": -5.664533084904113,
+   "valor_creado_app": -5.664534,
    "ok": true
   },
   {
    "ej": 2020,
    "A": 39.867824,
-   "gcf": -1.240285,
+   "gcf": -0.607454,
    "nda": 32.880716666666665,
-   "cfroi": -0.05019350695403042,
-   "cfroi_app": -0.050194,
+   "cfroi": -0.032652425867011586,
+   "cfroi_app": -0.032652,
    "tasa_real": 0.298699,
-   "valor_creado": -13.90958506216206,
-   "valor_creado_app": -13.909581,
+   "valor_creado": -13.210260328615066,
+   "valor_creado_app": -13.210256,
    "ok": true
   },
   {
    "ej": 2021,
    "A": 35.821614,
-   "gcf": -1.722916,
+   "gcf": -1.837672,
    "nda": 27.607249999999997,
-   "cfroi": -0.07663092049193698,
-   "cfroi_app": -0.076631,
+   "cfroi": -0.08036428919575184,
+   "cfroi_app": -0.080364,
    "tasa_real": 0.211422,
-   "valor_creado": -10.318520529434856,
-   "valor_creado_app": -10.318525,
+   "valor_creado": -10.452255822062591,
+   "valor_creado_app": -10.452261,
    "ok": true
   },
   {
    "ej": 2022,
    "A": 48.172779,
-   "gcf": 1.320347,
+   "gcf": 2.268475,
    "nda": 39.09518333333334,
-   "cfroi": 0.012778692615237904,
-   "cfroi_app": 0.012779,
+   "cfroi": 0.034120458552748825,
+   "cfroi_app": 0.03412,
    "tasa_real": 0.231067,
-   "valor_creado": -10.515554389930212,
-   "valor_creado_app": -10.515541,
+   "valor_creado": -9.48746221595277,
+   "valor_creado_app": -9.487449,
    "ok": true
   },
   {
    "ej": 2023,
    "A": 49.228867,
-   "gcf": 5.850253,
+   "gcf": 4.387459,
    "nda": 38.29383333333333,
-   "cfroi": 0.10899886498412373,
-   "cfroi_app": 0.108999,
+   "cfroi": 0.07722472319375559,
+   "cfroi_app": 0.077225,
    "tasa_real": 0.303084,
-   "valor_creado": -9.554591298373618,
-   "valor_creado_app": -9.554602,
+   "valor_creado": -11.118796298610793,
+   "valor_creado_app": -11.118807,
    "ok": true
   },
   {
    "ej": 2024,
    "A": 49.719651,
-   "gcf": 1.754648,
+   "gcf": 1.933584,
    "nda": 38.386583333333334,
-   "cfroi": 0.01811482450268429,
-   "cfroi_app": 0.018115,
+   "cfroi": 0.022093808978898934,
+   "cfroi_app": 0.022094,
    "tasa_real": 0.261661,
-   "valor_creado": -12.109030848111287,
-   "valor_creado_app": -12.109023,
+   "valor_creado": -11.911197128619477,
+   "valor_creado_app": -11.911189,
    "ok": true
   },
   {
    "ej": 2025,
    "A": 77.275237,
-   "gcf": 4.347578,
+   "gcf": 4.547561,
    "nda": 64.45765,
-   "cfroi": 0.04556999757866809,
-   "cfroi_app": 0.04557,
+   "cfroi": 0.048326721998262406,
+   "cfroi_app": 0.048327,
    "tasa_real": 0.169005,
-   "valor_creado": -9.538469066203998,
-   "valor_creado_app": -9.538497,
+   "valor_creado": -9.325442533336158,
+   "valor_creado_app": -9.325471,
    "ok": true
   },
   {
    "ej": 2026,
    "A": 73.110344,
-   "gcf": 4.110802,
+   "gcf": 4.889812,
    "nda": 59.364041666666665,
-   "cfroi": 0.043998393201921795,
-   "cfroi_app": 0.043998,
+   "cfroi": 0.0554369519668759,
+   "cfroi_app": 0.055437,
    "tasa_real": 0.143152,
-   "valor_creado": -7.249154301848236,
-   "valor_creado_app": -7.249137,
+   "valor_creado": -6.4128773356782265,
+   "valor_creado_app": -6.41286,
    "ok": true
   }
  ],
  "fade": [
   {
    "t": 0,
-   "holt": 0.043998393201921795,
-   "propio": 0.043998393201921795
+   "holt": 0.0554369519668759,
+   "propio": 0.0554369519668759
   },
   {
    "t": 1,
-   "holt": 0.04559855388172961,
-   "propio": 0.05257859878151251
+   "holt": 0.055893256770188304,
+   "propio": 0.05752201851341982
   },
   {
    "t": 2,
-   "holt": 0.04703869849355665,
-   "propio": 0.05655802090747647
+   "holt": 0.056303931093169474,
+   "propio": 0.05865432224178669
   },
   {
    "t": 3,
-   "holt": 0.04833482864420099,
-   "propio": 0.05840364107469942
+   "holt": 0.05667353798385253,
+   "propio": 0.059269224310691225
   },
   {
    "t": 4,
-   "holt": 0.04950134577978089,
-   "propio": 0.05925962309767591
+   "holt": 0.057006184185467275,
+   "propio": 0.059603149338818114
   },
   {
    "t": 5,
-   "holt": 0.050551211201802795,
-   "propio": 0.05965661985609421
+   "holt": 0.057305565766920544,
+   "propio": 0.05978448866104253
   },
   {
    "t": 6,
-   "holt": 0.05149609008162252,
-   "propio": 0.05984074337967779
+   "holt": 0.05757500919022849,
+   "propio": 0.05988296570533379
   },
   {
    "t": 7,
-   "holt": 0.052346481073460266,
-   "propio": 0.05992613821280414
+   "holt": 0.057817508271205645,
+   "propio": 0.059936444058144335
   },
   {
    "t": 8,
-   "holt": 0.05311183296611424,
-   "propio": 0.05996574356785465
+   "holt": 0.05803575744408508,
+   "propio": 0.05996548569155151
   },
   {
    "t": 9,
-   "holt": 0.05380064966950281,
-   "propio": 0.059984112175078874
+   "holt": 0.05823218169967657,
+   "propio": 0.059981256866739815
   },
   {
    "t": 10,
-   "holt": 0.05442058470255253,
-   "propio": 0.05999263136979201
+   "holt": 0.05840896352970891,
+   "propio": 0.05998982146651052
   },
   {
    "t": 11,
-   "holt": 0.05497852623229728,
-   "propio": 0.0599965824956272
+   "holt": 0.05856806717673802,
+   "propio": 0.059994472506674404
   },
   {
    "t": 12,
-   "holt": 0.055480673609067555,
-   "propio": 0.05999841499222944
+   "holt": 0.05871126045906422,
+   "propio": 0.05999699827263956
   },
   {
    "t": 13,
-   "holt": 0.05593260624816079,
-   "propio": 0.05999926488766108
+   "holt": 0.058840134413157795,
+   "propio": 0.059998369899950006
   },
   {
    "t": 14,
-   "holt": 0.056339345623344715,
-   "propio": 0.05999965906151322
+   "holt": 0.05895612097184202,
+   "propio": 0.059999114767647445
   },
   {
    "t": 15,
-   "holt": 0.05670541106101024,
-   "propio": 0.05999984187579828
+   "holt": 0.059060508874657816,
+   "propio": 0.05999951927103002
   }
  ],
  "fade_spread_app": {
-  "coef": 0.854284,
+  "coef": 0.869634,
   "n": 13,
   "formula": "(CFROI − tasa real del año)_(t+1) = f·(CFROI − tasa real del año)_t, sin constante"
  },
  "linea": {
-  "cero": 0.140212,
-  "libros": 0.189963,
-  "cero_sub": 0.111484,
-  "libros_sub": 0.161493
+  "cero": 0.134148,
+  "libros": 0.183931,
+  "cero_sub": 0.105397,
+  "libros_sub": 0.155443
  },
  "restricciones": [
   {
@@ -356,8 +356,8 @@
    "viola": true,
    "mensaje": "El WACC efectivo queda debajo del piso Rf + EMBI: mide el EVA (¿cubrió lo que pagó?), no el valor. Para valuar se usa el Ku y el subsidio de proveedores va aparte en el APV.",
    "valores": {
-    "wacc_efectivo": 0.049679011453000146,
-    "vt_efectivo": 21.10639177426772
+    "wacc_efectivo": 0.05646033640542586,
+    "vt_efectivo": 40.14841187757556
    },
    "cita": [
     {
@@ -910,10 +910,10 @@
    "nombre": "Crecer destruye valor",
    "tipo": "advertencia",
    "viola": true,
-   "mensaje": "Con RONIC menor que la tasa, cada peso reinvertido para crecer vale menos de un peso: crecer destruye valor.",
+   "mensaje": "Con RONIC menor que el costo del capital empleado, cada peso reinvertido para crecer rinde menos de lo que cuesta: crecer destruye valor. (Hasta el 29/11/2026 se comparaba con el Ku, que es la tasa para valuar, no la vara del RONIC: regla M2.)",
    "valores": {
-    "ronic_term": 0.0286334958306513,
-    "ku": 0.17723744393591262
+    "ronic_term": 0.04017494220617086,
+    "wacc_efectivo": 0.05646033640542586
    },
    "cita": [
     {
@@ -924,9 +924,9 @@
     }
    ],
    "clase": "libro",
-   "condicion": "ronic_term < ku",
-   "condicion_texto": "si el rendimiento del capital nuevo es menor que la tasa, crecer baja el valor",
-   "umbral": "Ku",
+   "condicion": "ronic_term < wacc_efectivo",
+   "condicion_texto": "si el rendimiento del capital nuevo es menor que el costo del capital empleado, crecer baja el valor",
+   "umbral": "costo efectivo del capital empleado (WACC efectivo)",
    "unidad": "tasa",
    "fuente": null,
    "dueno": "Director financiero",
@@ -941,7 +941,7 @@
    "viola": false,
    "mensaje": "",
    "valores": {
-    "reinversion": 0.6984826483740277
+    "reinversion": 0.4978227447687032
    },
    "cita": [
     {
@@ -969,7 +969,7 @@
    "viola": true,
    "mensaje": "El ROIC no cubre el costo efectivo del capital: el año destruyó valor.",
    "valores": {
-    "eva": -0.1007959316778708
+    "eva": -0.5293861232138108
    },
    "cita": [
     {
@@ -996,8 +996,8 @@
    "viola": true,
    "mensaje": "Sin las rentas de la macro (tenencia, remedición, intereses en pesos), el EVA es peor: parte del resultado no se repite.",
    "valores": {
-    "eva": -0.1007959316778708,
-    "eva_rep": -0.6746271343628708
+    "eva": -0.5293861232138108,
+    "eva_rep": -1.1032173258988107
    },
    "cita": [
     {
@@ -1049,7 +1049,7 @@
    "viola": true,
    "mensaje": "El CFROI no cubre la tasa real: los activos brutos destruyen valor cada año.",
    "valores": {
-    "cfroi": 0.043998393201921795,
+    "cfroi": 0.0554369519668759,
     "ku_real": 0.152459563324437
    },
    "cita": [
@@ -1077,7 +1077,7 @@
    "viola": true,
    "mensaje": "Las inversiones futuras restan valor: con el fade HOLT, seguir invirtiendo al CFROI pronosticado destruye valor.",
    "valores": {
-    "pct_future": -2.626993167226799
+    "pct_future": -1.9166369769409528
    },
    "cita": [
     {
@@ -1132,7 +1132,7 @@
    "mensaje": "",
    "valores": {
     "fade_holt": 0.1,
-    "fade_propio": 0.536209
+    "fade_propio": 0.456946
    },
    "cita": [
     {
@@ -1159,7 +1159,7 @@
    "viola": true,
    "mensaje": "El CFROI de DESAB vuelve al promedio mucho más rápido que el 10 % anual de HOLT: las ventajas (o desventajas) duran poco.",
    "valores": {
-    "fade_propio": 0.536209,
+    "fade_propio": 0.456946,
     "fade_holt": 0.1
    },
    "cita": [
@@ -1192,7 +1192,7 @@
     },
     "gcf": {
      "nodo": "flujo_bruto",
-     "valor": 4.110802
+     "valor": 4.889812
     },
     "nda": {
      "nodo": "no_depreciables",
@@ -1203,7 +1203,7 @@
      "valor": 12.0
     }
    },
-   "valor": 0.043998393201921795,
+   "valor": 0.0554369519668759,
    "extra": null,
    "cita": [
     {
@@ -1446,14 +1446,14 @@
    "entradas": {
     "c": {
      "nodo": "cfroi",
-     "valor": 0.043998393201921795
+     "valor": 0.0554369519668759
     },
     "r": {
      "nodo": "ku_real",
      "valor": 0.152459563324437
     }
    },
-   "valor": -0.1084611701225152,
+   "valor": -0.0970226113575611,
    "extra": null,
    "cita": [
     {
@@ -1475,10 +1475,10 @@
     },
     "s": {
      "nodo": "spread_cfroi",
-     "valor": -0.1084611701225152
+     "valor": -0.0970226113575611
     }
    },
-   "valor": -7.929633458299608,
+   "valor": -7.093356492129598,
    "extra": null,
    "cita": [
     {
@@ -1499,14 +1499,14 @@
    "entradas": {
     "ex": {
      "nodo": "pv_existentes",
-     "valor": 46.154529
+     "valor": 47.874286
     },
     "fut": {
      "nodo": "pv_futuras",
-     "valor": -33.429242
+     "valor": -31.460078
     }
    },
-   "valor": 12.725286999999994,
+   "valor": 16.414208,
    "extra": null,
    "cita": [
     {
@@ -1525,14 +1525,14 @@
    "entradas": {
     "v": {
      "nodo": "valor_madden",
-     "valor": 12.725286999999994
+     "valor": 16.414208
     },
     "ex": {
      "nodo": "pv_existentes",
-     "valor": 46.154529
+     "valor": 47.874286
     }
    },
-   "valor": -2.626993167226799,
+   "valor": -1.9166369769409528,
    "extra": null,
    "cita": [
     {

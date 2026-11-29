@@ -20,7 +20,8 @@
    "Tenencia de stock": null,
    "Remedición en pesos": null,
    "Intereses en pesos": null,
-   "Licuación de estructura": null
+   "Licuación de estructura": null,
+   "Provisión de rebates al cierre": null
   },
   "roic_rep": null,
   "roic_norep": null,
@@ -37,10 +38,10 @@
   "erp": 0.052,
   "embi": 0.05945,
   "crp": 0.05945,
-  "beta": 1.1925997787422347,
+  "beta": 0.6928766194536634,
   "de": 0.7549995745042974,
-  "ke": 0.13366063194621736,
-  "ku": 0.11937,
+  "ke": 0.16351878063696915,
+  "ku": 0.15585877743010107,
   "kd": 0.05411271488236803,
   "i_prov": 0.06332898216199398,
   "fuente_kd": "Rf + spread medido en EJ26",
@@ -52,13 +53,13 @@
   "w_banco": 0.33754375285344695,
   "w_eq": 0.4470780703089332,
   "aporte": {
-   "Patrimonio neto": 0.05975673740678741,
+   "Patrimonio neto": 0.07310566090644592,
    "Bancos": 0.011872515758014,
    "Proveedores con interés": 0.005863896735360605,
    "Proveedores sin costo": 0.0
   },
-  "wacc": 0.07749314990016201,
-  "wacc_cc": 0.08358891808305875,
+  "wacc": 0.09084207339982052,
+  "wacc_cc": 0.09798789495195023,
   "cargo": 0.0,
   "dk": 0.4799963754107779,
   "subsidio": 0.0,
@@ -68,7 +69,16 @@
   "eva_rep": -0.6828692812865529,
   "eva_norep": -0.45422538635500004,
   "eva_sin_sub": -1.137094667641553,
-  "metodo": "costo_efectivo_medido_20261120"
+  "metodo": "costo_efectivo_medido_20261120+parametros_unicos_20261129",
+  "parametros": {
+   "beta_u": 0.464784,
+   "r2": 0.477384,
+   "beta_pais": 1.235753,
+   "tam": 0.03,
+   "ili": 0.02,
+   "T": 0.35
+  },
+  "formula_ke": "Ke = Rf + EMBI + βpaís·βL·(1 − R²)·ERP + tamaño + iliquidez; βL = βu·(1 + (1 − T)·D/E bancaria)"
  },
  {
   "ej": 2012,
@@ -91,7 +101,8 @@
    "Tenencia de stock": null,
    "Remedición en pesos": null,
    "Intereses en pesos": null,
-   "Licuación de estructura": null
+   "Licuación de estructura": null,
+   "Provisión de rebates al cierre": null
   },
   "roic_rep": null,
   "roic_norep": null,
@@ -108,10 +119,10 @@
   "erp": 0.0601,
   "embi": 0.09060833333333333,
   "crp": 0.09060833333333333,
-  "beta": 2.3600000000000003,
+  "beta": 1.3711128,
   "de": 3.0,
-  "ke": 0.21069353333333335,
-  "ku": 0.14506433333333332,
+  "ke": 0.21462676015005966,
+  "ku": 0.1794484780169694,
   "kd": 0.04411271488236803,
   "i_prov": 0.06332898216199398,
   "fuente_kd": "Rf + spread medido en EJ26",
@@ -139,7 +150,16 @@
   "eva_rep": -1.0843132974798202,
   "eva_norep": -0.10177297396500001,
   "eva_sin_sub": -1.1860862714448202,
-  "metodo": "costo_efectivo_medido_20261120"
+  "metodo": "costo_efectivo_medido_20261120+parametros_unicos_20261129",
+  "parametros": {
+   "beta_u": 0.464784,
+   "r2": 0.477384,
+   "beta_pais": 1.235753,
+   "tam": 0.03,
+   "ili": 0.02,
+   "T": 0.35
+  },
+  "formula_ke": "Ke = Rf + EMBI + βpaís·βL·(1 − R²)·ERP + tamaño + iliquidez; βL = βu·(1 + (1 − T)·D/E bancaria)"
  },
  {
   "ej": 2013,
@@ -162,7 +182,8 @@
    "Tenencia de stock": 0.07350174727441554,
    "Remedición en pesos": -0.026453369466036224,
    "Intereses en pesos": 0.0906756337895221,
-   "Licuación de estructura": 0.0
+   "Licuación de estructura": 0.0,
+   "Provisión de rebates al cierre": 0.0
   },
   "roic_rep": -0.05397049968375217,
   "roic_norep": 0.13772401159790143,
@@ -179,10 +200,10 @@
   "erp": 0.0578,
   "embi": 0.11253333333333333,
   "crp": 0.11253333333333333,
-  "beta": 2.3600000000000003,
+  "beta": 1.3711128,
   "de": 3.0,
-  "ke": 0.22621893333333332,
-  "ku": 0.16310133333333332,
+  "ke": 0.23191511486422822,
+  "ku": 0.19808308978448413,
   "kd": 0.04151271488236803,
   "i_prov": 0.06332898216199398,
   "fuente_kd": "Rf + spread medido en EJ26",
@@ -210,7 +231,16 @@
   "eva_rep": -1.010674119418488,
   "eva_norep": 1.71438046247,
   "eva_sin_sub": 0.703706343051512,
-  "metodo": "costo_efectivo_medido_20261120"
+  "metodo": "costo_efectivo_medido_20261120+parametros_unicos_20261129",
+  "parametros": {
+   "beta_u": 0.464784,
+   "r2": 0.477384,
+   "beta_pais": 1.235753,
+   "tam": 0.03,
+   "ili": 0.02,
+   "T": 0.35
+  },
+  "formula_ke": "Ke = Rf + EMBI + βpaís·βL·(1 − R²)·ERP + tamaño + iliquidez; βL = βu·(1 + (1 − T)·D/E bancaria)"
  },
  {
   "ej": 2014,
@@ -233,7 +263,8 @@
    "Tenencia de stock": 0.01553214805911451,
    "Remedición en pesos": -0.07488551327461934,
    "Intereses en pesos": 0.083957395501746,
-   "Licuación de estructura": 0.0
+   "Licuación de estructura": 0.0,
+   "Provisión de rebates al cierre": 0.0
   },
   "roic_rep": 0.012810889422004862,
   "roic_norep": 0.024604030286241158,
@@ -250,10 +281,10 @@
   "erp": 0.0496,
   "embi": 0.0913,
   "crp": 0.0913,
-  "beta": 2.3600000000000003,
+  "beta": 1.3711128,
   "de": 3.0,
-  "ke": 0.2003392,
-  "ku": 0.146176,
+  "ke": 0.21232069833793055,
+  "ku": 0.18328837231794254,
   "kd": 0.05041271488236803,
   "i_prov": 0.06332898216199398,
   "fuente_kd": "Rf + spread medido en EJ26",
@@ -281,7 +312,16 @@
   "eva_rep": -0.2619652436955636,
   "eva_norep": 0.4423060373550001,
   "eva_sin_sub": 0.18034079365943656,
-  "metodo": "costo_efectivo_medido_20261120"
+  "metodo": "costo_efectivo_medido_20261120+parametros_unicos_20261129",
+  "parametros": {
+   "beta_u": 0.464784,
+   "r2": 0.477384,
+   "beta_pais": 1.235753,
+   "tam": 0.03,
+   "ili": 0.02,
+   "T": 0.35
+  },
+  "formula_ke": "Ke = Rf + EMBI + βpaís·βL·(1 − R²)·ERP + tamaño + iliquidez; βL = βu·(1 + (1 − T)·D/E bancaria)"
  },
  {
   "ej": 2015,
@@ -304,7 +344,8 @@
    "Tenencia de stock": 0.013691985887783975,
    "Remedición en pesos": -0.032954542521698965,
    "Intereses en pesos": 0.05137669769774678,
-   "Licuación de estructura": 0.0
+   "Licuación de estructura": 0.0,
+   "Provisión de rebates al cierre": 0.0
   },
   "roic_rep": -0.0065180482123771005,
   "roic_norep": 0.0321141410638318,
@@ -321,10 +362,10 @@
   "erp": 0.0578,
   "embi": 0.06741666666666667,
   "crp": 0.06741666666666667,
-  "beta": 2.3600000000000003,
+  "beta": 1.3711128,
   "de": 3.0,
-  "ke": 0.18520226666666667,
-  "ku": 0.12208466666666666,
+  "ke": 0.19089844819756152,
+  "ku": 0.1570664231178175,
   "kd": 0.04561271488236803,
   "i_prov": 0.06332898216199398,
   "fuente_kd": "Rf + spread medido en EJ26",
@@ -352,7 +393,16 @@
   "eva_rep": -0.9841499776377587,
   "eva_norep": 0.933223290805,
   "eva_sin_sub": -0.050926686832758694,
-  "metodo": "costo_efectivo_medido_20261120"
+  "metodo": "costo_efectivo_medido_20261120+parametros_unicos_20261129",
+  "parametros": {
+   "beta_u": 0.464784,
+   "r2": 0.477384,
+   "beta_pais": 1.235753,
+   "tam": 0.03,
+   "ili": 0.02,
+   "T": 0.35
+  },
+  "formula_ke": "Ke = Rf + EMBI + βpaís·βL·(1 − R²)·ERP + tamaño + iliquidez; βL = βu·(1 + (1 − T)·D/E bancaria)"
  },
  {
   "ej": 2016,
@@ -375,7 +425,8 @@
    "Tenencia de stock": 0.19670848170436125,
    "Remedición en pesos": -0.1172822215746391,
    "Intereses en pesos": 0.08742539755108877,
-   "Licuación de estructura": 0.0
+   "Licuación de estructura": 0.0,
+   "Provisión de rebates al cierre": 0.0
   },
   "roic_rep": 0.07885373297611661,
   "roic_norep": 0.16685165768081095,
@@ -392,10 +443,10 @@
   "erp": 0.0612,
   "embi": 0.051658333333333334,
   "crp": 0.051658333333333334,
-  "beta": 0.8815918421721913,
+  "beta": 0.5121872284651996,
   "de": 0.1569073887926754,
-  "ke": 0.10962572785199001,
-  "ku": 0.10613033333333333,
+  "ke": 0.1421022500626098,
+  "ku": 0.14022866369337536,
   "kd": 0.043512714882368034,
   "i_prov": 0.06332898216199398,
   "fuente_kd": "Rf + spread medido en EJ26",
@@ -407,23 +458,32 @@
   "w_banco": 0.04637112649338936,
   "w_eq": 0.29553182198870426,
   "aporte": {
-   "Patrimonio neto": 0.032397891088936454,
+   "Patrimonio neto": 0.041995736869697535,
    "Bancos": 0.001311526843822698,
    "Proveedores con interés": 0.017917382385754514,
    "Proveedores sin costo": 0.0
   },
-  "wacc": 0.05162680031851367,
-  "wacc_cc": 0.06642897559913227,
-  "cargo": 1.2327425868887893,
+  "wacc": 0.06122464609927475,
+  "wacc_cc": 0.07877866721745584,
+  "cargo": 1.4619195485315615,
   "dk": 0.4816410886709031,
   "subsidio": 0.0,
   "nopat_aj": 5.866943080381505,
   "nopat_rep_aj": 1.882866150431505,
-  "eva": 4.634200493492716,
-  "eva_rep": 0.6501235635427156,
+  "eva": 4.4050235318499436,
+  "eva_rep": 0.4209466018999435,
   "eva_norep": 3.98407692995,
-  "eva_sin_sub": 4.634200493492716,
-  "metodo": "costo_efectivo_medido_20261120"
+  "eva_sin_sub": 4.4050235318499436,
+  "metodo": "costo_efectivo_medido_20261120+parametros_unicos_20261129",
+  "parametros": {
+   "beta_u": 0.464784,
+   "r2": 0.477384,
+   "beta_pais": 1.235753,
+   "tam": 0.03,
+   "ili": 0.02,
+   "T": 0.35
+  },
+  "formula_ke": "Ke = Rf + EMBI + βpaís·βL·(1 − R²)·ERP + tamaño + iliquidez; βL = βu·(1 + (1 − T)·D/E bancaria)"
  },
  {
   "ej": 2017,
@@ -446,7 +506,8 @@
    "Tenencia de stock": -0.030573390990266614,
    "Remedición en pesos": -0.025600931019889972,
    "Intereses en pesos": 0.06836965721540415,
-   "Licuación de estructura": -0.04647372021900127
+   "Licuación de estructura": -0.04647372021900127,
+   "Provisión de rebates al cierre": 0.0
   },
   "roic_rep": 0.030606838057219483,
   "roic_norep": -0.03427838501375371,
@@ -463,10 +524,10 @@
   "erp": 0.0569,
   "embi": 0.04563333333333333,
   "crp": 0.04563333333333333,
-  "beta": 2.3600000000000003,
+  "beta": 1.3711128,
   "de": 3.0,
-  "ke": 0.16063213333333334,
-  "ku": 0.09849733333333333,
+  "ke": 0.16701816670890285,
+  "ku": 0.13371293786742472,
   "kd": 0.04431271488236803,
   "i_prov": 0.06332898216199398,
   "fuente_kd": "Rf + spread medido en EJ26",
@@ -494,7 +555,16 @@
   "eva_rep": 0.06308296804910662,
   "eva_norep": -0.701998472825,
   "eva_sin_sub": -0.6389155047758934,
-  "metodo": "costo_efectivo_medido_20261120"
+  "metodo": "costo_efectivo_medido_20261120+parametros_unicos_20261129",
+  "parametros": {
+   "beta_u": 0.464784,
+   "r2": 0.477384,
+   "beta_pais": 1.235753,
+   "tam": 0.03,
+   "ili": 0.02,
+   "T": 0.35
+  },
+  "formula_ke": "Ke = Rf + EMBI + βpaís·βL·(1 − R²)·ERP + tamaño + iliquidez; βL = βu·(1 + (1 − T)·D/E bancaria)"
  },
  {
   "ej": 2018,
@@ -509,7 +579,7 @@
   "rep": {
    "Margen insumos a reposición": 0.26013834390996715,
    "Margen granos": -0.006056764708974639,
-   "Servicios y bonificaciones": 0.3044002637424696,
+   "Servicios y bonificaciones": 0.22848921885067763,
    "Estructura (TC real de EJ26)": -0.4716205722730966,
    "Financiación de proveedores": 0.021454323162860677
   },
@@ -517,12 +587,13 @@
    "Tenencia de stock": 0.1449229281518051,
    "Remedición en pesos": -0.14555760655210792,
    "Intereses en pesos": -0.008622396181441602,
-   "Licuación de estructura": -0.02830267806747061
+   "Licuación de estructura": -0.02830267806747061,
+   "Provisión de rebates al cierre": 0.075911044891792
   },
-  "roic_rep": 0.10831559383322614,
-  "roic_norep": -0.037559752649215,
-  "roic": 0.07075584118401113,
-  "margen_rep": 0.019882505414667146,
+  "roic_rep": 0.032404548941434234,
+  "roic_norep": 0.03835129224257699,
+  "roic": 0.07075584118401122,
+  "margen_rep": 0.005948207427823534,
   "rotacion": 5.447783947455771,
   "dias": {
    "cobro": 38.579624718097456,
@@ -534,10 +605,10 @@
   "erp": 0.0508,
   "embi": 0.04191666666666667,
   "crp": 0.04191666666666667,
-  "beta": 1.6804287002103437,
+  "beta": 0.9762954662482054,
   "de": 1.6931321157891224,
-  "ke": 0.12737271124614646,
-  "ku": 0.09606466666666667,
+  "ke": 0.14964684523618238,
+  "ku": 0.1328652415406885,
   "kd": 0.04901271488236803,
   "i_prov": 0.06332898216199398,
   "fuente_kd": "Rf + spread medido en EJ26",
@@ -549,23 +620,32 @@
   "w_banco": 0.23939931830842295,
   "w_eq": 0.14139435196812478,
   "aporte": {
-   "Patrimonio neto": 0.01800978196507196,
+   "Patrimonio neto": 0.02115921870624427,
    "Bancos": 0.007626846845334602,
    "Proveedores con interés": 0.016858541699503134,
    "Proveedores sin costo": 0.0
   },
-  "wacc": 0.04249517050990969,
-  "wacc_cc": 0.05376814365029168,
-  "cargo": 0.7073331755167096,
+  "wacc": 0.045644607251082,
+  "wacc_cc": 0.05775305217248175,
+  "cargo": 0.7597556288094411,
   "dk": 0.6489466868874945,
   "subsidio": 0.0,
-  "nopat_aj": 1.1777327454038948,
-  "nopat_rep_aj": 1.802915767243895,
-  "eva": 0.47039956988718523,
-  "eva_rep": 1.0955825917271853,
-  "eva_norep": -0.62518302184,
-  "eva_sin_sub": 0.47039956988718523,
-  "metodo": "costo_efectivo_medido_20261120"
+  "nopat_aj": 1.1777327454038964,
+  "nopat_rep_aj": 0.5393745272438963,
+  "eva": 0.41797711659445524,
+  "eva_rep": -0.2203811015655448,
+  "eva_norep": 0.63835821816,
+  "eva_sin_sub": 0.41797711659445524,
+  "metodo": "costo_efectivo_medido_20261120+parametros_unicos_20261129",
+  "parametros": {
+   "beta_u": 0.464784,
+   "r2": 0.477384,
+   "beta_pais": 1.235753,
+   "tam": 0.03,
+   "ili": 0.02,
+   "T": 0.35
+  },
+  "formula_ke": "Ke = Rf + EMBI + βpaís·βL·(1 − R²)·ERP + tamaño + iliquidez; βL = βu·(1 + (1 − T)·D/E bancaria)"
  },
  {
   "ej": 2019,
@@ -580,7 +660,7 @@
   "rep": {
    "Margen insumos a reposición": 0.1361771817015153,
    "Margen granos": 0.004454427777354714,
-   "Servicios y bonificaciones": 0.1503438665955989,
+   "Servicios y bonificaciones": 0.15867501414756724,
    "Estructura (TC real de EJ26)": -0.3197219460202544,
    "Financiación de proveedores": 0.023464612428142493
   },
@@ -588,12 +668,13 @@
    "Tenencia de stock": 0.0624962364055433,
    "Remedición en pesos": -0.048541384299093895,
    "Intereses en pesos": -0.024228127617452223,
-   "Licuación de estructura": 0.07136681010309909
+   "Licuación de estructura": 0.07136681010309909,
+   "Provisión de rebates al cierre": -0.008331147551968326
   },
-  "roic_rep": -0.005281857517643001,
-  "roic_norep": 0.06109353459209626,
-  "roic": 0.05581167707445326,
-  "margen_rep": -0.0018292966104077847,
+  "roic_rep": 0.003049290034325346,
+  "roic_norep": 0.05276238704012793,
+  "roic": 0.05581167707445328,
+  "margen_rep": 0.0010560784544659146,
   "rotacion": 2.8873707454503923,
   "dias": {
    "cobro": 80.30572913809762,
@@ -605,10 +686,10 @@
   "erp": 0.0596,
   "embi": 0.07536666666666667,
   "crp": 0.07536666666666667,
-  "beta": 0.9000195439739415,
+  "beta": 0.5228933546579805,
   "de": 0.19234527687296418,
-  "ke": 0.1403154820412595,
-  "ku": 0.13614266666666666,
+  "ke": 0.1728934215411851,
+  "ku": 0.17065672695193634,
   "kd": 0.05071271488236803,
   "i_prov": 0.06332898216199398,
   "fuente_kd": "Rf + spread medido en EJ26",
@@ -620,23 +701,32 @@
   "w_banco": 0.035739045271474784,
   "w_eq": 0.18580672139445822,
   "aporte": {
-   "Patrimonio neto": 0.02607155967896941,
+   "Patrimonio neto": 0.0321247598072376,
    "Bancos": 0.0011780756084632238,
    "Proveedores con interés": 0.021194232881434412,
    "Proveedores sin costo": 0.0
   },
-  "wacc": 0.048443868168867046,
-  "wacc_cc": 0.06578286196249897,
-  "cargo": 1.590533301654327,
+  "wacc": 0.05449706829713524,
+  "wacc_cc": 0.07400261904467915,
+  "cargo": 1.7892749948656927,
   "dk": 0.5506140837155958,
   "subsidio": 0.0,
-  "nopat_aj": 1.8324368875469865,
-  "nopat_rep_aj": -0.17341658694801382,
-  "eva": 0.24190358589265948,
-  "eva_rep": -1.7639498886023408,
-  "eva_norep": 2.0058534744950003,
-  "eva_sin_sub": 0.24190358589265948,
-  "metodo": "costo_efectivo_medido_20261120"
+  "nopat_aj": 1.832436887546987,
+  "nopat_rep_aj": 0.10011581505198691,
+  "eva": 0.04316189268129422,
+  "eva_rep": -1.6891591798137058,
+  "eva_norep": 1.732321072495,
+  "eva_sin_sub": 0.04316189268129422,
+  "metodo": "costo_efectivo_medido_20261120+parametros_unicos_20261129",
+  "parametros": {
+   "beta_u": 0.464784,
+   "r2": 0.477384,
+   "beta_pais": 1.235753,
+   "tam": 0.03,
+   "ili": 0.02,
+   "T": 0.35
+  },
+  "formula_ke": "Ke = Rf + EMBI + βpaís·βL·(1 − R²)·ERP + tamaño + iliquidez; βL = βu·(1 + (1 − T)·D/E bancaria)"
  },
  {
   "ej": 2020,
@@ -651,7 +741,7 @@
   "rep": {
    "Margen insumos a reposición": 0.1552225666911828,
    "Margen granos": 0.0016012711205624101,
-   "Servicios y bonificaciones": 0.17392470025804596,
+   "Servicios y bonificaciones": 0.19423180041077492,
    "Estructura (TC real de EJ26)": -0.4146502054496743,
    "Financiación de proveedores": 0.02602056234468588
   },
@@ -659,12 +749,13 @@
    "Tenencia de stock": -0.013790717342651419,
    "Remedición en pesos": 0.0100224929808711,
    "Intereses en pesos": 0.02518294499688814,
-   "Licuación de estructura": 0.11720423938505069
+   "Licuación de estructura": 0.11720423938505069,
+   "Provisión de rebates al cierre": -0.020307100152728932
   },
-  "roic_rep": -0.05788110503519726,
-  "roic_norep": 0.1386189600201585,
-  "roic": 0.08073785498496126,
-  "margen_rep": -0.01563879119519616,
+  "roic_rep": -0.03757400488246835,
+  "roic_norep": 0.11831185986742958,
+  "roic": 0.08073785498496122,
+  "margen_rep": -0.010152052493933542,
   "rotacion": 3.701123975168673,
   "dias": {
    "cobro": 65.03904296169365,
@@ -676,10 +767,10 @@
   "erp": 0.052,
   "embi": 0.2374,
   "crp": 0.2374,
-  "beta": 0.8035877566834562,
+  "beta": 0.4668684148779543,
   "de": 0.006899532083569278,
-  "ke": 0.2799505943432778,
-  "ku": 0.27982,
+  "ke": 0.3163787780495328,
+  "ku": 0.31630877743010105,
   "kd": 0.03661271488236803,
   "i_prov": 0.06332898216199398,
   "fuente_kd": "Rf + spread medido en EJ26",
@@ -691,23 +782,32 @@
   "w_banco": 0.0011618744573318543,
   "w_eq": 0.16839902231903114,
   "aporte": {
-   "Patrimonio neto": 0.04714340638503967,
+   "Patrimonio neto": 0.05327787690603107,
    "Bancos": 2.765059585300822e-05,
    "Proveedores con interés": 0.022609575481643246,
    "Proveedores sin costo": 0.0
   },
-  "wacc": 0.06978063246253594,
-  "wacc_cc": 0.09707676590254269,
-  "cargo": 2.416197430405325,
+  "wacc": 0.07591510298352733,
+  "wacc_cc": 0.10561086107604306,
+  "cargo": 2.62860725511814,
   "dk": 0.5504200670250669,
   "subsidio": 0.0,
-  "nopat_aj": 2.7955980171981905,
-  "nopat_rep_aj": -2.00416895519181,
-  "eva": 0.37940058679286537,
-  "eva_rep": -4.420366385597135,
-  "eva_norep": 4.7997669723900005,
-  "eva_sin_sub": 0.37940058679286537,
-  "metodo": "costo_efectivo_medido_20261120"
+  "nopat_aj": 2.79559801719819,
+  "nopat_rep_aj": -1.3010230896918107,
+  "eva": 0.16699076208004993,
+  "eva_rep": -3.9296303448099508,
+  "eva_norep": 4.096621106890001,
+  "eva_sin_sub": 0.16699076208004993,
+  "metodo": "costo_efectivo_medido_20261120+parametros_unicos_20261129",
+  "parametros": {
+   "beta_u": 0.464784,
+   "r2": 0.477384,
+   "beta_pais": 1.235753,
+   "tam": 0.03,
+   "ili": 0.02,
+   "T": 0.35
+  },
+  "formula_ke": "Ke = Rf + EMBI + βpaís·βL·(1 − R²)·ERP + tamaño + iliquidez; βL = βu·(1 + (1 − T)·D/E bancaria)"
  },
  {
   "ej": 2021,
@@ -722,7 +822,7 @@
   "rep": {
    "Margen insumos a reposición": 0.18521402718956334,
    "Margen granos": -0.00477651489929134,
-   "Servicios y bonificaciones": 0.23685698626769042,
+   "Servicios y bonificaciones": 0.2325029787484698,
    "Estructura (TC real de EJ26)": -0.5248061896040458,
    "Financiación de proveedores": 0.027683969605488377
   },
@@ -730,12 +830,13 @@
    "Tenencia de stock": -0.03042120698669453,
    "Remedición en pesos": 0.011628327861239306,
    "Intereses en pesos": 0.0352756279249239,
-   "Licuación de estructura": 0.1590165946072983
+   "Licuación de estructura": 0.1590165946072983,
+   "Provisión de rebates al cierre": 0.0043540075192206205
   },
-  "roic_rep": -0.07982772144059498,
-  "roic_norep": 0.17549934340676698,
-  "roic": 0.09567162196617199,
-  "margen_rep": -0.019417260869399208,
+  "roic_rep": -0.08418172895981557,
+  "roic_norep": 0.1798533509259876,
+  "roic": 0.09567162196617204,
+  "margen_rep": -0.02047632779881101,
   "rotacion": 4.111173145250376,
   "dias": {
    "cobro": 50.576217549659255,
@@ -747,10 +848,10 @@
   "erp": 0.0472,
   "embi": 0.15975,
   "crp": 0.15975,
-  "beta": 0.9508655661813974,
+  "beta": 0.5524338766400682,
   "de": 0.2901260888103795,
-  "ke": 0.20226659830663335,
-  "ku": 0.197282,
+  "ke": 0.23768979019845915,
+  "ku": 0.23501796720578405,
   "kd": 0.03441271488236803,
   "i_prov": 0.06332898216199398,
   "fuente_kd": "Rf + spread medido en EJ26",
@@ -762,23 +863,32 @@
   "w_banco": 0.049809801435312884,
   "w_eq": 0.17168328997764676,
   "aporte": {
-   "Patrimonio neto": 0.03472579504986993,
+   "Patrimonio neto": 0.04080736517536808,
    "Bancos": 0.0011141588218415122,
    "Proveedores con interés": 0.021195667020438097,
    "Proveedores sin costo": 0.0
   },
-  "wacc": 0.05703562089214953,
-  "wacc_cc": 0.077451644335968,
-  "cargo": 1.6702853060455543,
+  "wacc": 0.06311719101764769,
+  "wacc_cc": 0.08571012559726632,
+  "cargo": 1.8483837830922616,
   "dk": 0.5647196796577258,
   "subsidio": 0.0,
-  "nopat_aj": 2.8017386656982484,
-  "nopat_rep_aj": -2.337750831001752,
-  "eva": 1.1314533596526941,
-  "eva_rep": -4.0080361370473065,
-  "eva_norep": 5.1394894967,
-  "eva_sin_sub": 1.1314533596526941,
-  "metodo": "costo_efectivo_medido_20261120"
+  "nopat_aj": 2.8017386656982493,
+  "nopat_rep_aj": -2.4652577235017508,
+  "eva": 0.9533548826059877,
+  "eva_rep": -4.313641506594013,
+  "eva_norep": 5.2669963892,
+  "eva_sin_sub": 0.9533548826059877,
+  "metodo": "costo_efectivo_medido_20261120+parametros_unicos_20261129",
+  "parametros": {
+   "beta_u": 0.464784,
+   "r2": 0.477384,
+   "beta_pais": 1.235753,
+   "tam": 0.03,
+   "ili": 0.02,
+   "T": 0.35
+  },
+  "formula_ke": "Ke = Rf + EMBI + βpaís·βL·(1 − R²)·ERP + tamaño + iliquidez; βL = βu·(1 + (1 − T)·D/E bancaria)"
  },
  {
   "ej": 2022,
@@ -793,7 +903,7 @@
   "rep": {
    "Margen insumos a reposición": 0.16510543098968813,
    "Margen granos": 0.002429788224193985,
-   "Servicios y bonificaciones": 0.1731920669783243,
+   "Servicios y bonificaciones": 0.18948627724227277,
    "Estructura (TC real de EJ26)": -0.3413555263594445,
    "Financiación de proveedores": 0.010476827810814087
   },
@@ -801,12 +911,13 @@
    "Tenencia de stock": 0.022106560738998218,
    "Remedición en pesos": -0.0065998091419489785,
    "Intereses en pesos": 0.0292835399498788,
-   "Licuación de estructura": 0.05428562050730245
+   "Licuación de estructura": 0.05428562050730245,
+   "Provisión de rebates al cierre": -0.016294210263948464
   },
-  "roic_rep": 0.009848587643575987,
-  "roic_norep": 0.0990759120542305,
+  "roic_rep": 0.02614279790752447,
+  "roic_norep": 0.08278170179028203,
   "roic": 0.10892449969780649,
-  "margen_rep": 0.002662961023753285,
+  "margen_rep": 0.007068754871162301,
   "rotacion": 3.698359666449413,
   "dias": {
    "cobro": 58.905907834161056,
@@ -818,10 +929,10 @@
   "erp": 0.0424,
   "embi": 0.178575,
   "crp": 0.178575,
-  "beta": 1.1170538152610443,
+  "beta": 0.6489859255903614,
   "de": 0.609718875502008,
-  "ke": 0.2310291572369478,
-  "ku": 0.221619,
+  "ke": 0.2656461490794675,
+  "ku": 0.26060215698146705,
   "kd": 0.042612714882368036,
   "i_prov": 0.04811994857307691,
   "fuente_kd": "Rf + spread medido en EJ26",
@@ -833,23 +944,32 @@
   "w_banco": 0.12520319243491884,
   "w_eq": 0.20534577075678298,
   "aporte": {
-   "Patrimonio neto": 0.04744086036011105,
+   "Patrimonio neto": 0.05454931323129453,
    "Bancos": 0.003467911162034446,
    "Proveedores con interés": 0.008017732172164727,
    "Proveedores sin costo": 0.0
   },
-  "wacc": 0.058926503694310226,
-  "wacc_cc": 0.10040519707562559,
-  "cargo": 2.4606991003615675,
+  "wacc": 0.0660349565654937,
+  "wacc_cc": 0.11251732942164985,
+  "cargo": 2.7575394436445295,
   "dk": 0.3815412172735931,
   "subsidio": 0.0,
-  "nopat_aj": 4.548554582572434,
-  "nopat_rep_aj": 0.4112650375474336,
-  "eva": 2.0878554822108666,
-  "eva_rep": -2.049434062814134,
-  "eva_norep": 4.137289545025,
-  "eva_sin_sub": 2.0878554822108666,
-  "metodo": "costo_efectivo_medido_20261120"
+  "nopat_aj": 4.548554582572435,
+  "nopat_rep_aj": 1.0916914335474346,
+  "eva": 1.7910151389279054,
+  "eva_rep": -1.665848010097095,
+  "eva_norep": 3.456863149025,
+  "eva_sin_sub": 1.7910151389279054,
+  "metodo": "costo_efectivo_medido_20261120+parametros_unicos_20261129",
+  "parametros": {
+   "beta_u": 0.464784,
+   "r2": 0.477384,
+   "beta_pais": 1.235753,
+   "tam": 0.03,
+   "ili": 0.02,
+   "T": 0.35
+  },
+  "formula_ke": "Ke = Rf + EMBI + βpaís·βL·(1 − R²)·ERP + tamaño + iliquidez; βL = βu·(1 + (1 − T)·D/E bancaria)"
  },
  {
   "ej": 2023,
@@ -864,7 +984,7 @@
   "rep": {
    "Margen insumos a reposición": 0.1524878783332176,
    "Margen granos": 0.009312944987476911,
-   "Servicios y bonificaciones": 0.19381002133194672,
+   "Servicios y bonificaciones": 0.1615986386552315,
    "Estructura (TC real de EJ26)": -0.30384838759396315,
    "Financiación de proveedores": 0.03479733576042498
   },
@@ -872,12 +992,13 @@
    "Tenencia de stock": -0.03536047283729425,
    "Remedición en pesos": 0.00421326133330319,
    "Intereses en pesos": 0.034557874814899754,
-   "Licuación de estructura": 0.016622364233785863
+   "Licuación de estructura": 0.016622364233785863,
+   "Provisión de rebates al cierre": 0.032211382676715236
   },
-  "roic_rep": 0.08655979281910313,
-  "roic_norep": 0.020033027544694552,
-  "roic": 0.10659282036379769,
-  "margen_rep": 0.026774704053980535,
+  "roic_rep": 0.054348410142387865,
+  "roic_norep": 0.05224441022140979,
+  "roic": 0.10659282036379765,
+  "margen_rep": 0.016811068395321357,
   "rotacion": 3.2328944754940987,
   "dias": {
    "cobro": 71.60958996483015,
@@ -889,10 +1010,10 @@
   "erp": 0.0594,
   "embi": 0.23303333333333334,
   "crp": 0.23303333333333334,
-  "beta": 1.3597571762349803,
+  "beta": 0.7899917242489988,
   "de": 1.0764561081441923,
-  "ke": 0.3249720367211838,
-  "ku": 0.3016973333333334,
+  "ke": 0.3487389664846884,
+  "ku": 0.3362633598592565,
   "kd": 0.05871271488236803,
   "i_prov": 0.0717330172193758,
   "fuente_kd": "Rf + spread medido en EJ26",
@@ -904,23 +1025,32 @@
   "w_banco": 0.18706384336244367,
   "w_eq": 0.17377749259553302,
   "aporte": {
-   "Patrimonio neto": 0.056472825705070805,
+   "Patrimonio neto": 0.06060298316606677,
    "Bancos": 0.007138966965090421,
    "Proveedores con interés": 0.026039269771123138,
    "Proveedores sin costo": 0.0
   },
-  "wacc": 0.08965106244128436,
-  "wacc_cc": 0.09752028303966263,
-  "cargo": 3.701148485088487,
+  "wacc": 0.09378121990228032,
+  "wacc_cc": 0.10201296961388467,
+  "cargo": 3.8716576303644135,
   "dk": 0.745529339243975,
   "subsidio": 0.0,
   "nopat_aj": 4.400570889710998,
-  "nopat_rep_aj": 3.5735287160909985,
-  "eva": 0.6994224046225113,
-  "eva_rep": -0.1276197689974885,
-  "eva_norep": 0.8270421736200001,
-  "eva_sin_sub": 0.6994224046225113,
-  "metodo": "costo_efectivo_medido_20261120"
+  "nopat_rep_aj": 2.2437161410909976,
+  "eva": 0.5289132593465848,
+  "eva_rep": -1.6279414892734159,
+  "eva_norep": 2.1568547486200003,
+  "eva_sin_sub": 0.5289132593465848,
+  "metodo": "costo_efectivo_medido_20261120+parametros_unicos_20261129",
+  "parametros": {
+   "beta_u": 0.464784,
+   "r2": 0.477384,
+   "beta_pais": 1.235753,
+   "tam": 0.03,
+   "ili": 0.02,
+   "T": 0.35
+  },
+  "formula_ke": "Ke = Rf + EMBI + βpaís·βL·(1 − R²)·ERP + tamaño + iliquidez; βL = βu·(1 + (1 − T)·D/E bancaria)"
  },
  {
   "ej": 2024,
@@ -935,7 +1065,7 @@
   "rep": {
    "Margen insumos a reposición": 0.12544429974896534,
    "Margen granos": -0.0019305592523342922,
-   "Servicios y bonificaciones": 0.15310918345459906,
+   "Servicios y bonificaciones": 0.15571102423031702,
    "Estructura (TC real de EJ26)": -0.2936470741418336,
    "Financiación de proveedores": 0.0301515517912141
   },
@@ -943,12 +1073,13 @@
    "Tenencia de stock": 0.017377098195265655,
    "Remedición en pesos": 0.08911922155887543,
    "Intereses en pesos": 0.03748515877191939,
-   "Licuación de estructura": 0.03584143917104026
+   "Licuación de estructura": 0.03584143917104026,
+   "Provisión de rebates al cierre": -0.002601840775717929
   },
-  "roic_rep": 0.013127401600610607,
-  "roic_norep": 0.17982291769710076,
-  "roic": 0.19295031929771136,
-  "margen_rep": 0.00436441475664517,
+  "roic_rep": 0.015729242376328573,
+  "roic_norep": 0.1772210769213828,
+  "roic": 0.1929503192977114,
+  "margen_rep": 0.005229438363103315,
   "rotacion": 3.0078263255395443,
   "dias": {
    "cobro": 69.66543541664109,
@@ -960,10 +1091,10 @@
   "erp": 0.046,
   "embi": 0.18475833333333333,
   "crp": 0.18475833333333333,
-  "beta": 1.0942858310114638,
+  "beta": 0.6357581821010402,
   "de": 0.5659342904066609,
-  "ke": 0.26299433709190245,
-  "ku": 0.2535183333333333,
+  "ke": 0.29664538485097447,
+  "ku": 0.2915660979830381,
   "kd": 0.06631271488236803,
   "i_prov": 0.07283904129606705,
   "fuente_kd": "Rf + spread medido en EJ26",
@@ -975,23 +1106,32 @@
   "w_banco": 0.141976890295523,
   "w_eq": 0.2508716872298077,
   "aporte": {
-   "Patrimonio neto": 0.06597783307813036,
+   "Patrimonio neto": 0.07441992820649959,
    "Bancos": 0.006119667479933971,
    "Proveedores con interés": 0.025116754534544455,
    "Proveedores sin costo": 0.0
   },
-  "wacc": 0.09721425509260878,
-  "wacc_cc": 0.10528438125400295,
-  "cargo": 3.950639885343397,
+  "wacc": 0.10565635022097804,
+  "wacc_cc": 0.11442728690329354,
+  "cargo": 4.293713827516045,
   "dk": 0.6724775687066008,
   "subsidio": 0.0,
   "nopat_aj": 7.841208334941388,
-  "nopat_rep_aj": 0.5334776911563874,
-  "eva": 3.8905684495979913,
-  "eva_rep": -3.41716219418701,
-  "eva_norep": 7.307730643785001,
-  "eva_sin_sub": 3.8905684495979913,
-  "metodo": "costo_efectivo_medido_20261120"
+  "nopat_rep_aj": 0.6392125541563891,
+  "eva": 3.547494507425343,
+  "eva_rep": -3.6545012733596565,
+  "eva_norep": 7.2019957807849995,
+  "eva_sin_sub": 3.547494507425343,
+  "metodo": "costo_efectivo_medido_20261120+parametros_unicos_20261129",
+  "parametros": {
+   "beta_u": 0.464784,
+   "r2": 0.477384,
+   "beta_pais": 1.235753,
+   "tam": 0.03,
+   "ili": 0.02,
+   "T": 0.35
+  },
+  "formula_ke": "Ke = Rf + EMBI + βpaís·βL·(1 − R²)·ERP + tamaño + iliquidez; βL = βu·(1 + (1 − T)·D/E bancaria)"
  },
  {
   "ej": 2025,
@@ -1006,7 +1146,7 @@
   "rep": {
    "Margen insumos a reposición": 0.0657493554210981,
    "Margen granos": -5.2302135170709256e-05,
-   "Servicios y bonificaciones": 0.1210109746704051,
+   "Servicios y bonificaciones": 0.12367074355348752,
    "Estructura (TC real de EJ26)": -0.1685877795129976,
    "Financiación de proveedores": 0.0157192875850055
   },
@@ -1014,12 +1154,13 @@
    "Tenencia de stock": -0.015000118191048361,
    "Remedición en pesos": 0.012025687297603537,
    "Intereses en pesos": 0.015528979406125713,
-   "Licuación de estructura": -0.0065140633509063635
+   "Licuación de estructura": -0.0065140633509063635,
+   "Provisión de rebates al cierre": -0.002659768883082417
   },
-  "roic_rep": 0.03383953602834038,
-  "roic_norep": 0.006040485161774526,
+  "roic_rep": 0.0364993049114228,
+  "roic_norep": 0.0033807162786921095,
   "roic": 0.03988002119011491,
-  "margen_rep": 0.01814962963770828,
+  "margen_rep": 0.019576180525090952,
   "rotacion": 1.8644752925444952,
   "dias": {
    "cobro": 119.73248264703528,
@@ -1031,10 +1172,10 @@
   "erp": 0.0433,
   "embi": 0.090875,
   "crp": 0.090875,
-  "beta": 1.0393562276747919,
+  "beta": 0.6038451811545005,
   "de": 0.460300437836138,
-  "ke": 0.1649778872608229,
-  "ku": 0.157723,
+  "ke": 0.2003610424333706,
+  "ku": 0.19647230889852646,
   "kd": 0.06591271488236802,
   "i_prov": 0.06082499802607651,
   "fuente_kd": "Rf + spread medido en EJ26",
@@ -1046,23 +1187,32 @@
   "w_banco": 0.07834165889004775,
   "w_eq": 0.1701967942032168,
   "aporte": {
-   "Patrimonio neto": 0.028078707526211777,
+   "Patrimonio neto": 0.034100807105374366,
    "Bancos": 0.0033564124267904424,
    "Proveedores con interés": 0.014745266871668545,
    "Proveedores sin costo": 0.0
   },
-  "wacc": 0.04618038682467076,
-  "wacc_cc": 0.07430543181785228,
-  "cargo": 3.156561053568697,
+  "wacc": 0.052202486403833355,
+  "wacc_cc": 0.08399514514525841,
+  "cargo": 3.568188722788261,
   "dk": 0.4512972970749887,
   "subsidio": 0.0,
   "nopat_aj": 2.725913106404746,
-  "nopat_rep_aj": 2.313028730214746,
-  "eva": -0.43064794716395083,
-  "eva_rep": -0.8435323233539509,
-  "eva_norep": 0.41288437618999996,
-  "eva_sin_sub": -0.43064794716395083,
-  "metodo": "costo_efectivo_medido_20261120"
+  "nopat_rep_aj": 2.4948315137147463,
+  "eva": -0.8422756163835148,
+  "eva_rep": -1.0733572090735146,
+  "eva_norep": 0.23108159268999998,
+  "eva_sin_sub": -0.8422756163835148,
+  "metodo": "costo_efectivo_medido_20261120+parametros_unicos_20261129",
+  "parametros": {
+   "beta_u": 0.464784,
+   "r2": 0.477384,
+   "beta_pais": 1.235753,
+   "tam": 0.03,
+   "ili": 0.02,
+   "T": 0.35
+  },
+  "formula_ke": "Ke = Rf + EMBI + βpaís·βL·(1 − R²)·ERP + tamaño + iliquidez; βL = βu·(1 + (1 − T)·D/E bancaria)"
  },
  {
   "ej": 2026,
@@ -1077,7 +1227,7 @@
   "rep": {
    "Margen insumos a reposición": 0.0910415792570726,
    "Margen granos": 0.003518347719629751,
-   "Servicios y bonificaciones": 0.08773140423130502,
+   "Servicios y bonificaciones": 0.09893667887848201,
    "Estructura (TC real de EJ26)": -0.17667330108640547,
    "Financiación de proveedores": 0.02218148709127296
   },
@@ -1085,12 +1235,13 @@
    "Tenencia de stock": 0.009972333246380463,
    "Remedición en pesos": -0.0046373077660948414,
    "Intereses en pesos": 0.014949635326669907,
-   "Licuación de estructura": 0.0
+   "Licuación de estructura": 0.0,
+   "Provisión de rebates al cierre": -0.011205274647176989
   },
-  "roic_rep": 0.02779951721287486,
-  "roic_norep": 0.020284660806955526,
-  "roic": 0.048084178019830386,
-  "margen_rep": 0.01251478787879004,
+  "roic_rep": 0.03900479186005186,
+  "roic_norep": 0.009079386159778538,
+  "roic": 0.04808417801983039,
+  "margen_rep": 0.017559178911165894,
   "rotacion": 2.2213334722188343,
   "dias": {
    "cobro": 105.29286631617113,
@@ -1102,10 +1253,10 @@
   "erp": 0.042,
   "embi": 0.06523333333333334,
   "crp": 0.06523333333333334,
-  "beta": 1.023516781015292,
+  "beta": 0.5946427794342642,
   "de": 0.4298399634909462,
-  "ke": 0.13732472669518292,
-  "ku": 0.13075333333333333,
+  "ke": 0.1733627928644711,
+  "ku": 0.16984042279610728,
   "kd": 0.06531271488236803,
   "i_prov": 0.06312790569537365,
   "fuente_kd": "cartera real de préstamos",
@@ -1117,22 +1268,31 @@
   "w_banco": 0.08088348737355361,
   "w_eq": 0.1881711665817626,
   "aporte": {
-   "Patrimonio neto": 0.02584055402275429,
+   "Patrimonio neto": 0.03262187897518,
    "Bancos": 0.0034337680971883396,
    "Proveedores con interés": 0.02040468933305752,
    "Proveedores sin costo": 0.0
   },
-  "wacc": 0.049679011453000146,
-  "wacc_cc": 0.06482734086869149,
-  "cargo": 3.139790112305599,
+  "wacc": 0.05646033640542586,
+  "wacc_cc": 0.0736764554419187,
+  "cargo": 3.5683803038415394,
   "dk": 0.5781569102342454,
   "subsidio": 0.0,
-  "nopat_aj": 3.0389941806277276,
-  "nopat_rep_aj": 1.7569723454427275,
-  "eva": -0.10079593167787149,
-  "eva_rep": -1.3828177668628716,
-  "eva_norep": 1.282021835185,
-  "eva_sin_sub": -0.10079593167787149,
-  "metodo": "costo_efectivo_medido_20261120"
+  "nopat_aj": 3.0389941806277285,
+  "nopat_rep_aj": 2.4651629779427284,
+  "eva": -0.5293861232138108,
+  "eva_rep": -1.103217325898811,
+  "eva_norep": 0.5738312026849999,
+  "eva_sin_sub": -0.5293861232138108,
+  "metodo": "costo_efectivo_medido_20261120+parametros_unicos_20261129",
+  "parametros": {
+   "beta_u": 0.464784,
+   "r2": 0.477384,
+   "beta_pais": 1.235753,
+   "tam": 0.03,
+   "ili": 0.02,
+   "T": 0.35
+  },
+  "formula_ke": "Ke = Rf + EMBI + βpaís·βL·(1 − R²)·ERP + tamaño + iliquidez; βL = βu·(1 + (1 − T)·D/E bancaria)"
  }
 ]

@@ -1,5 +1,5 @@
 {
- "generado": "2026-11-28T22:43:16",
+ "generado": "2026-11-29T17:03:07",
  "datos": {
   "ta": 67.214,
   "pn": 12.5937,
@@ -44,18 +44,18 @@
   "plazo": "T = 1 año: todo el pasivo vence en el año (valor_solvencia.json · altman.merton.formula)"
  },
  "valores": {
-  "de": 0.42984,
   "T": 0.35,
+  "de": 0.42984,
   "beta_u": 0.464784,
   "r2": 0.477384,
-  "rf": 0.0492,
   "embi": 0.0648,
   "erp": 0.0441,
   "beta_pais": 1.235753,
+  "rf": 0.0492,
   "tam": 0.03,
   "ili": 0.02,
-  "mult_vol": 1.554496,
   "spread_pais": 0.059702,
+  "mult_vol": 1.554496,
   "lam": 1.0,
   "ebit": 2.5187,
   "intereses": 1.4536,
@@ -63,11 +63,11 @@
   "kd": 0.075544,
   "E": 12.93,
   "D": 5.5578312,
-  "cero": 0.0,
   "pi_us": 0.0215,
+  "cero": 0.0,
+  "ta": 67.214,
   "bu": 4.567,
   "pn": 12.5937,
-  "ta": 67.214,
   "ebit_rep": 0.546259,
   "pasivo": 54.6203,
   "uno": 1.0,
@@ -82,9 +82,9 @@
   "kdt": 0.049103600000000004,
   "we": 0.699378951491076,
   "wd": 0.30062104850892407,
+  "x3": 0.03747284791858839,
   "x1": 0.11942006129675366,
   "x2": 0.1873672151635076,
-  "x3": 0.03747284791858839,
   "x3_rep": 0.008127161008123308,
   "x4": 0.23056812210844685,
   "d1_merton": 1.140769186285692,
@@ -385,7 +385,7 @@
    "viola": true,
    "mensaje": "El WACC efectivo queda debajo del piso Rf + EMBI: mide el EVA (¿cubrió lo que pagó?), no el valor. Para valuar se usa el Ku y el subsidio de proveedores va aparte en el APV.",
    "valores": {
-    "wacc_efectivo": 0.049679,
+    "wacc_efectivo": 0.05646,
     "vt_efectivo": null
    },
    "cita": [

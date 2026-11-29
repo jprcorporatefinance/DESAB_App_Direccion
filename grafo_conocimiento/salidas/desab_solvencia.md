@@ -1,6 +1,6 @@
 # DESAB · solvencia desde el grafo (Altman y Merton)
 
-Generado 2026-11-28T22:43:16 por `desab.py` con `valuacion/datos/valor_solvencia.json` (EJ26).
+Generado 2026-11-29T17:03:07 por `desab.py` con `valuacion/datos/valor_solvencia.json` (EJ26).
 
 ## ¿Reproduce la app?
 

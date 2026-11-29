@@ -1332,13 +1332,13 @@
   {
    "id": "crecer_destruye_valor",
    "nombre": "Crecer destruye valor",
-   "condicion": "ronic_term < ku",
+   "condicion": "ronic_term < wacc_efectivo",
    "tipo": "advertencia",
    "aplica_a": [
     "ronic_term",
-    "ku"
+    "wacc_efectivo"
    ],
-   "mensaje": "Con RONIC menor que la tasa, cada peso reinvertido para crecer vale menos de un peso: crecer destruye valor.",
+   "mensaje": "Con RONIC menor que el costo del capital empleado, cada peso reinvertido para crecer rinde menos de lo que cuesta: crecer destruye valor. (Hasta el 29/11/2026 se comparaba con el Ku, que es la tasa para valuar, no la vara del RONIC: regla M2.)",
    "cita": [
     {
      "libro": "koller",
@@ -1348,8 +1348,8 @@
     }
    ],
    "clase": "libro",
-   "condicion_texto": "si el rendimiento del capital nuevo es menor que la tasa, crecer baja el valor",
-   "umbral": "Ku",
+   "condicion_texto": "si el rendimiento del capital nuevo es menor que el costo del capital empleado, crecer baja el valor",
+   "umbral": "costo efectivo del capital empleado (WACC efectivo)",
    "unidad": "tasa",
    "dueno": "Director financiero",
    "negociable": "no: se corrige subiendo el RONIC (precio, plazo, mezcla)",

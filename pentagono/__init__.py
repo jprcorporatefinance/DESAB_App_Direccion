@@ -10,6 +10,7 @@ Rutas:
   GET  /api/pentagono/serie                pentágono mensual (12 m móviles) y anual, ROIC repetible/no repetible, alertas, Monte Carlo
   GET  /api/pentagono/cierre               estado del cierre de cada mes (app de cierre contable e impositivo + cierre formal)
   GET  /api/pentagono/porque             por qué cambia el ROIC repetible entre ejercicios; macro de lo no repetible y cobertura
+  GET  /api/pentagono/neurosimbolica      finanzas neurosimbólicas: los 22 capítulos del libro de JPR aplicados a DESAB (?rehacer=1)
   GET  /api/pentagono/negocios?mes         ROIC repetible y no repetible por unidad de negocio (Insumos, Combustibles, Granos, Servicios),
                                            cada causa en margen × rotación, causa raíz por rubro y plaza, metas de la propia historia
   GET  /api/pentagono/causa?causa&desde&hasta        cuentas contables que forman una causa del ROIC en el período
@@ -513,6 +514,15 @@ async def api_porque(r: Request):
         return N.err(e)
 
 
+async def api_neurosimbolica(r: Request):
+    """Finanzas neurosimbólicas aplicadas a DESAB: los 22 capítulos del libro de JPR con datos reales (pentagono/neurosimbolica.py)."""
+    try:
+        from . import neurosimbolica
+        return N.ok(**(await _sync(neurosimbolica.leer, r.query_params.get("rehacer") == "1")))
+    except Exception as e:
+        return N.err(e)
+
+
 async def api_negocios(r: Request):
     try:
         from . import negocios
@@ -616,15 +626,44 @@ def _rutas_cierre_app() -> list[Route]:
 
 def rutas() -> list[Route]:
     from . import manual as MAN
-    _ll = []
-    try:   # motor de reglas tipo Logic-LM y grafo de conocimiento (28/11/2026, pentagono/logic_lm.py)
-        from . import logic_lm as LL
-        _ll = LL.rutas()
+    try:   # presupuesto y cash flow vivos (26/11/2026): editables, versiones, escenarios, sensibilidad y ciclo diario/semanal
+        from . import presupuesto_vivo as PV
+        _vivo = PV.rutas()
     except Exception:  # noqa: BLE001 — un módulo roto no tumba el Tablero
+        import traceback; traceback.print_exc(); _vivo = []
+    try:   # drill-down del WACC por categorías (27/11/2026): préstamos por banco y proveedores por plan, sólo lectura
+        from . import wacc_drill as WD
+        _vivo = _vivo + WD.rutas()
+    except Exception:  # noqa: BLE001
         import traceback; traceback.print_exc()
-    return _ll + MAN.rutas() + _rutas_cierre_app() + [Route("/pentagono", pagina), Route("/pentagono/", pagina), Route("/pentagono/web/{nombre}", estatico),
+    try:   # verificador de cifras: reglas de medición antes de emitir (29/11/2026, verificacion/verificador.py)
+        from verificacion import verificador as VF
+        _vivo = _vivo + VF.rutas()
+    except Exception:  # noqa: BLE001
+        import traceback; traceback.print_exc()
+    try:   # costo de capital: qué tasa se compara con qué y por qué rinde poco el capital, por unidad (29/11/2026, pentagono/costo_capital.py)
+        from . import costo_capital as CC
+        _vivo = _vivo + CC.rutas()
+    except Exception:  # noqa: BLE001
+        import traceback; traceback.print_exc()
+    try:   # motor de reglas tipo Logic-LM: pregunta → consulta formal → reglas → cálculo → respuesta verificada (28/11/2026, pentagono/logic_lm.py)
+        from . import logic_lm as LL
+        _vivo = _vivo + LL.rutas()
+    except Exception:  # noqa: BLE001
+        import traceback; traceback.print_exc()
+    try:   # valor por región, plaza, localidad y cliente con reglas y modelo (29/11/2026, pentagono/territorio.py)
+        from . import territorio as TE
+        _vivo = _vivo + TE.rutas()
+    except Exception:  # noqa: BLE001
+        import traceback; traceback.print_exc()
+    try:   # ¿se pagó bien o mal? efecto financiero y económico de cada pago a proveedores (27/11/2026, tesoreria/pago_proveedores.py)
+        from tesoreria import pago_proveedores as PP
+        _vivo = _vivo + PP.rutas()
+    except Exception:  # noqa: BLE001
+        import traceback; traceback.print_exc()
+    return _vivo + MAN.rutas() + _rutas_cierre_app() + [Route("/pentagono", pagina), Route("/pentagono/", pagina), Route("/pentagono/web/{nombre}", estatico),
             Route("/api/pentagono/serie", api_serie), Route("/api/pentagono/regenerar", api_regenerar, methods=["POST"]),
-            Route("/api/pentagono/negocios", api_negocios), Route("/api/pentagono/porque", api_porque), Route("/api/pentagono/plan", api_plan), Route("/api/pentagono/plan/caja", api_plan_caja), Route("/api/pentagono/plan/caja/ajuste", api_plan_caja_ajuste, methods=["POST"]), Route("/api/pentagono/plan/caja/historial", api_plan_caja_historial), Route("/api/pentagono/plan/recalcular", api_plan_recalcular, methods=["POST"]), Route("/api/pentagono/plan/versiones", api_plan_versiones), Route("/api/pentagono/plan/versiones/fijar", api_plan_version_fijar, methods=["POST"]),
+            Route("/api/pentagono/negocios", api_negocios), Route("/api/pentagono/porque", api_porque), Route("/api/pentagono/neurosimbolica", api_neurosimbolica), Route("/api/pentagono/plan", api_plan), Route("/api/pentagono/plan/caja", api_plan_caja), Route("/api/pentagono/plan/caja/ajuste", api_plan_caja_ajuste, methods=["POST"]), Route("/api/pentagono/plan/caja/historial", api_plan_caja_historial), Route("/api/pentagono/plan/recalcular", api_plan_recalcular, methods=["POST"]), Route("/api/pentagono/plan/versiones", api_plan_versiones), Route("/api/pentagono/plan/versiones/fijar", api_plan_version_fijar, methods=["POST"]),
             Route("/api/pentagono/cifras", api_cifras),
             Route("/api/pentagono/trilema", api_trilema),
             Route("/api/pentagono/trilema/simular", api_trilema_simular, methods=["POST"]),

@@ -1,6 +1,6 @@
 # DESAB · valor y EVA desde el grafo (Koller)
 
-Generado 2026-11-28T22:43:17 por `desab.py` (EJ26).
+Generado 2026-11-29T17:03:08 por `desab.py` (EJ26).
 
 ## ¿Reproduce la app?
 
@@ -8,15 +8,15 @@ Generado 2026-11-28T22:43:17 por `desab.py` (EJ26).
 |---|---|---|---|
 | roic | 0.048084 | 0.048084 | sí |
 | roic_rep | 0.039005 | 0.039005 | sí |
-| eva | -0.100796 | -0.100796 | sí |
-| eva_rep | -0.674627 | -0.674627 | sí |
-| cargo_capital | -0.100796 | -0.100796 | sí |
-| vt_vp | 1.761925 | 1.761924 | sí |
+| eva | -0.529386 | -0.529386 | sí |
+| eva_rep | -1.103217 | -1.103217 | sí |
+| cargo_capital | -0.529386 | -0.529386 | sí |
+| vt_vp | 4.117301 | 4.117302 | sí |
 
 EVA por ejercicio con el mismo grafo: 14 de 16 iguales a la app. Los que no: EJ11, EJ12, con capital invertido negativo (la app toma EVA = NOPAT, sin cargo por capital; el grafo lo marca con la restricción «capital negativo»).
 
-Valor de continuidad: 3.9839 M USD con el Ku (17,72 %) y 21.1064 con el costo efectivo (4,97 %). VP al Ku: 1.7619.
-Reinversión g/RONIC = 0.6985. Con RONIC = Ku el VP del valor de continuidad sería 5.1841; con RONIC 20 %, 5.2592.
+Valor de continuidad: 9.3096 M USD con el Ku (17,72 %) y 40.1484 con el costo efectivo (5,65 %). VP al Ku: 4.1173.
+Reinversión g/RONIC = 0.4978. Con RONIC = Ku el VP del valor de continuidad sería 7.2737; con RONIC 20 %, 7.3790.
 
 ## Restricciones
 
@@ -43,7 +43,7 @@ Reinversión g/RONIC = 0.6985. Con RONIC = Ku el VP del valor de continuidad ser
 | Kd de Merton contra el observado | no |  |
 | g menor que la tasa | no |  |
 | g no mayor que Rf | no |  |
-| Crecer destruye valor | sí | Con RONIC menor que la tasa, cada peso reinvertido para crecer vale menos de un peso: crecer destruye valor. |
+| Crecer destruye valor | sí | Con RONIC menor que el costo del capital empleado, cada peso reinvertido para crecer rinde menos de lo que cuesta: crecer destruye valor. (Hasta el 29/11/2026 se comparaba con el Ku, que es la tasa para valuar, no la vara del RONIC: regla M2.) |
 | Reinversión mayor al NOPAT | no |  |
 | EVA negativo | sí | El ROIC no cubre el costo efectivo del capital: el año destruyó valor. |
 | EVA repetible peor que el informado | sí | Sin las rentas de la macro (tenencia, remedición, intereses en pesos), el EVA es peor: parte del resultado no se repite. |

@@ -288,8 +288,8 @@ def tasas(I) -> dict:
         efectivo=dict(
             wacc=_cifra(x["wacc"], "Σ wᵢ·costoᵢ después de impuestos sobre todas las fuentes: PN a Ke, bancos a 6,53 %, proveedores con interés a 6,31 %, proveedores sin costo a 0", F["serie"]),
             wacc_con_costo=_cifra(x["wacc_cc"], "mismo cálculo sólo sobre las fuentes con costo", F["serie"]),
-            ke=_cifra(x["ke"], "Rf + βL·0,7·ERP + EMBI (βL con D = bancos)", F["serie"]),
-            ku=_cifra(x["ku"], "Rf + βu·0,7·ERP + EMBI, sin primas de tamaño ni iliquidez", F["serie"]),
+            ke=_cifra(x["ke"], "tabla única (parametros_capital.py, 29/11/2026): Rf + EMBI + βpaís·βL·(1 − R²)·ERP + tamaño + iliquidez, con Rf, ERP y EMBI promedio del ejercicio (βL con D = bancos)", F["serie"]),
+            ku=_cifra(x["ku"], "la misma fórmula con βu (tabla única), promedio del ejercicio", F["serie"]),
             kd_bancos=_cifra(x["kd"], "interés devengado ÷ saldo promedio de la cartera real de préstamos EJ26 (14 % del saldo a tasa 0)", F["costo"]),
             i_proveedores=_cifra(ip_ef, "interés de los planes de compra ÷ saldo equivalente de proveedores EJ26 (2,16 M sobre 50,2 M)", F["costo"]),
             pesos=dict(patrimonio=x["w_eq"], bancos=x["w_banco"], prov_con_costo=x["w_prov_con"], prov_sin_costo=x["w_prov_sin"]),
@@ -847,7 +847,7 @@ def sensibilidad(I, tz_full, B0, sendas) -> list:
 def _lectura(tz, CAM, DEC, DN, AM, CQ, CR) -> list:
     m = tz["mercado"]; e = tz["efectivo"]
     L = [f"Dos tasas: el costo efectivo de las fuentes es {e['wacc']['valor']:.2%} (mide el EVA); el costo de oportunidad del negocio es Ku {m['ku']['valor']:.2%} (valúa). "
-         f"La diferencia es el crédito de proveedores a tasa 0 y las primas de tamaño e iliquidez que el EVA no carga."]
+         f"La diferencia es el crédito de proveedores a 0–6 %: las dos tasas usan los mismos parámetros (tabla única desde el 29/11/2026) y el EVA ya carga las primas en el Ke."]
     sq, pl = CAM["status_quo"], CAM["plan"]; ke = CAM["ku_equilibrio"]; lq = CAM["liquidacion"]["quita_de_equilibrio"]
     L.append(f"Status quo: APV {sq['APV']:.1f} M (Vu {sq['Vu']:.1f} + escudo {sq['TS']:.1f} + subsidio de proveedores {sq['SUB']:.1f} − dificultades {sq['CFD']:.1f}) contra "
              f"{sq['deuda']:.1f} M de proveedores y bancos: el patrimonio en marcha es {sq['E']:.1f} M (como opción de Merton, {sq['E_opcion']:.1f}). "

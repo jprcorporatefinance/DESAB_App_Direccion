@@ -4,15 +4,18 @@ APV = Vu (FCFF a Ku) + escudo fiscal riesgoso (T × mín(intereses; EBIT) a ψ) 
 a Kd) − costos esperados de dificultades financieras (Σ supervivencia × PD × 25 % del valor a Ku). Patrimonio = APV + no operativos − deuda;
 si da negativo, con responsabilidad limitada vale como una opción de compra sobre la firma (Merton). Al final, descuento por falta de
 liquidez de Finnerty. Cinco años explícitos más perpetuidad por la fórmula de los generadores de valor (RONIC = ROIC del último año).
-Todo en millones de USD nominales. Ku sin la prima de iliquidez, que va en el DLOM para no contarla dos veces.
+Todo en millones de USD nominales. Desde el 29/11/2026 el Ku lleva las primas de tamaño e iliquidez (tabla única, parametros_capital.py) y no se descuenta un DLOM aparte: el Finnerty se informa sólo como referencia (regla M4: primas en la tasa o DLOM, nunca las dos).
 """
 from __future__ import annotations
 
 from math import erf, exp, log, sqrt
 
 T = 0.35
+import parametros_capital as PC
+_PC = PC.valores()
+# desde el 29/11/2026 los parámetros de tasa salen de la tabla única (antes: βu 0,80, R² 0,30, EMBI × 1,52, «regla de la casa»)
 DEF = dict(
-    rf=0.042, erp=0.042, embi=0.0652, beta_u=0.80, r2=0.30, lambda_vol=1.52, tamano=0.03, iliquidez=0.02, spread_pyme=0.03,
+    rf=_PC["rf"], erp=_PC["erp"], embi=_PC["embi"], beta_u=_PC["beta_u"], r2=_PC["r2"], beta_pais=_PC["beta_pais"], tamano=_PC["tam"], iliquidez=_PC["ili"], spread_pyme=0.03,
     g_ventas=0.03, g_term=0.03, i_banco=0.07, nonop=6.5, pn0=12.55, ajuste_ebit=1.0958,
     lgd=0.25, sigma_activos=0.245, anios_merton=1.0, anios_venta=2.0, sigma_tope=1.2,
     pd_liq_igual=0.081225, pd_liq_plan=0.0183,
@@ -23,7 +26,8 @@ N_ = lambda x: 0.5 * (1 + erf(x / sqrt(2)))
 
 
 def tasas(p):
-    ku = p["rf"] + p["beta_u"] * (1 - p["r2"]) * p["erp"] + p["embi"] * p["lambda_vol"] + p["tamano"]
+    P = {**_PC, "beta_u": p["beta_u"], "r2": p["r2"], "beta_pais": p.get("beta_pais", _PC["beta_pais"]), "tam": p["tamano"], "ili": p["iliquidez"]}
+    ku = PC.ku(p["rf"], p["erp"], p["embi"], P)          # Pereiro, riesgo país una sola vez, primas en la tasa (tabla única)
     kd = p["rf"] + p["embi"] + p["spread_pyme"]
     return ku, kd
 
@@ -120,7 +124,7 @@ def _nucleo(x0: dict, bal: dict, p: dict) -> dict:
         sigE = min(p["sigma_activos"] * lev, p["sigma_tope"])
         dlom = finnerty(sigE, p["anios_venta"])
         res[esc] = dict(Vu=Vu, pv_fcff=pv_fcff, pv_tv=pv_tv, TS=TS, SUB=SUB, CFD=CFD, APV=APV, D0=D0, nonop=p["nonop"], E=E, E_opcion=E_opt,
-                        E_valor=E_val, sigE=sigE, dlom=dlom, E_liq=E_val * (1 - dlom), dependencia_proveedor=SUB / APV if APV else None, yrs=filas)
+                        E_valor=E_val, sigE=sigE, dlom=0.0, dlom_finnerty_referencia=dlom, E_liq=E_val, dependencia_proveedor=SUB / APV if APV else None, yrs=filas)
     return res
 
 
@@ -136,4 +140,4 @@ def valuar(x0: dict, bal: dict, params: dict | None = None) -> dict:
             r = _nucleo(x0, bal, q)
             fila[f"{g:.2f}"] = {e: r[e]["E"] for e in r}
         sens.append(fila)
-    return dict(ku=ku, ku_plataforma=ku + p["iliquidez"], kd=kd, params=p, res=res, sens=sens, metodo=__doc__.strip())
+    return dict(ku=ku, ku_plataforma=ku, kd=kd, params=p, res=res, sens=sens, metodo=__doc__.strip())

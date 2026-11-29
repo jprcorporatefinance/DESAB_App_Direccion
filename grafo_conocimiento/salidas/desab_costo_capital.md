@@ -1,6 +1,6 @@
 # DESAB · costo de capital desde el grafo
 
-Generado 2026-11-28T22:43:16 por `desab.py` con `valuacion/datos/valor_solvencia.json`.
+Generado 2026-11-29T17:03:07 por `desab.py` con `valuacion/datos/valor_solvencia.json`.
 
 ## ¿Reproduce la app?
 
