@@ -230,6 +230,8 @@ def ejecutar(q: dict) -> dict:
     ex = g.extra.get(n) or {}
     out = {"consulta": {**q, "fijar": fij}, "nodo": n, "unidad": g.unidad[n], "valor": g.valor[n], "valor_base": base[n], "variante": g.eleccion["JPR.riesgo_pais"],
            "recalculados": sorted({r for c in cambios.values() for r in c["recalculados"]}), "traza": g.traza(n),
+           "cambios": {k: {"antes": base.get(k), "despues": g.valor.get(k), "unidad": g.unidad.get(k)} for c in cambios.values() for k in c["cambios"]
+                       if isinstance(base.get(k), (int, float)) and isinstance(g.valor.get(k), (int, float))},
            "restricciones_violadas": [r for r in g.restricciones() if r["viola"] and (r["tipo"] == "error" or set(r["valores"]) <= _nodos_traza(g, n))],
            "extra": ex if ex.get("rating") or ex.get("rating_damodaran") else None}
     out["sin_efecto"] = [k for k in fij if base.get(k) != g.valor.get(k)] if fij and g.valor[n] == base[n] else None  # el dato cambió y el resultado no
@@ -273,7 +275,7 @@ def verificar(texto: str, res: dict) -> dict:
     nums = re.findall(r"\d+(?:[.,]\d+)?", sin_grados.replace("Z″", "Z"))
     perm = numeros_permitidos(res) | {"1", "2", "0", "5"}
     fuera = [x for x in nums if x.replace(".", ",") not in perm]
-    return {"ok": not fuera, "cifras_fuera_del_calculo": fuera}
+    return {"ok": not fuera, "cifras_fuera_del_calculo": fuera, "cifras": [{"cifra": x, "ok": x.replace(".", ",") in perm} for x in nums]}
 
 
 def redactar(preg: str, res: dict) -> str:

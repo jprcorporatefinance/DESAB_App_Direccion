@@ -68,7 +68,36 @@
 .ll-oc span{font:700 9.5px var(--sans);text-transform:uppercase;letter-spacing:.06em;color:var(--gris);padding-top:2px}.ll-oc code{font-size:11px}.ll-ont-m{margin-top:5px;font:italic 13px/1.4 var(--serif);color:var(--tinta2)}
 .ll-mapa-dom{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 4px}.ll-mapa-dom button{border:1px solid var(--grilla);background:transparent;font:600 11.5px var(--sans);padding:4px 10px;cursor:pointer}.ll-mapa-dom button.on{border-color:var(--tinta);background:var(--tinta);color:#fff}
 .ll-mapa-ley{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--tinta2);margin:2px 0 6px}.ll-mapa-ley i{display:inline-block;width:10px;height:10px;margin-right:5px;vertical-align:-1px}
-.ll-dos{display:grid;grid-template-columns:1fr 1fr;gap:28px}@media(max-width:900px){.ll-dos{grid-template-columns:1fr}}
+.ll-dos{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.ll-p5{border-top:2px solid var(--tinta);margin:14px 0 6px}
+.ll-p5-cab{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline;font:12.5px var(--sans);color:var(--tinta2);padding:8px 0;border-bottom:1px solid var(--grilla)}
+.ll-p5-cab b{font:700 11px var(--sans);text-transform:uppercase;letter-spacing:.07em;color:var(--tinta)}
+.ll-p5-fila{display:grid;grid-template-columns:150px minmax(0,1fr);gap:0 22px;border-bottom:1px solid var(--grilla);padding:14px 0}
+.ll-p5-n{font:400 38px/1 var(--serif);color:${AZUL}}.ll-p5-t{font:700 12px var(--sans);text-transform:uppercase;letter-spacing:.07em;margin:6px 0 2px}
+.ll-p5-ok{font:600 11.5px var(--sans);color:${AZUL}}.ll-p5-ok.no{color:${NEG}}
+.ll-p5-d{font:13px/1.4 var(--serif);color:var(--tinta2);margin-top:4px}
+.ll-p5-q{font:italic 21px/1.35 var(--serif);margin:0 0 10px}
+.ll-chips{display:flex;flex-wrap:wrap;gap:8px}.ll-chip{border:1px solid var(--tinta);padding:4px 10px;font:13px/1.35 var(--sans);background:var(--papel)}
+.ll-chip i{font-style:normal;font:700 10px var(--sans);text-transform:uppercase;letter-spacing:.06em;color:var(--gris);display:block}
+.ll-chip.esp{border-color:${VERDE};border-width:2px}.ll-chip.ok{border-color:${AZUL};color:${AZUL}}.ll-chip.no{border-color:${NEG};color:${NEG}}
+.ll-p5-resp{font:19px/1.55 var(--serif);border-left:3px solid ${VERDE};padding:4px 0 4px 14px;margin:0}
+.ll-p5-resp mark{background:transparent;color:inherit;border-bottom:2px solid ${VERDE};font-weight:600;padding:0 1px}
+.ll-traza{display:flex;flex-wrap:wrap;align-items:stretch;gap:10px 0}
+.ll-tz{border-top:2px solid var(--tinta);padding:6px 10px 6px 0;width:190px;font-size:12.5px;line-height:1.35}
+.ll-tz.fin{border-top:3px solid ${VERDE}}.ll-tz b{font:700 13px var(--sans);display:block}.ll-tz .v{font:400 22px/1.15 var(--serif);color:${AZUL};margin:2px 0}
+.ll-tz.fin .v{color:${VERDE}}.ll-tz code{font-size:11px;color:var(--tinta2);display:block;word-break:break-word}.ll-tz .c{color:var(--gris);font-size:11.5px;margin-top:3px}
+.ll-tz-fl{align-self:center;font:22px var(--serif);color:var(--gris);padding:0 10px}
+@media(max-width:760px){.ll-p5-fila{grid-template-columns:1fr}.ll-tz{width:100%}.ll-tz-fl{display:none}}
+.ll-sctl{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px 18px;border-top:1px solid var(--tinta);border-bottom:1px solid var(--grilla);padding:10px 0 12px;margin:10px 0 4px;align-items:end}
+.ll-sctl label{display:block;font:700 10px var(--sans);text-transform:uppercase;letter-spacing:.07em;color:var(--gris);margin-bottom:3px}
+.ll-sctl select,.ll-sctl input{width:100%;box-sizing:border-box;font:15px var(--serif);border:0;border-bottom:1px solid var(--tinta);background:transparent;padding:4px 2px;color:var(--tinta)}
+.ll-sctl .ancho2{grid-column:span 2}
+.ll-sctl .cfo-bar,.ll-sctl .cfo-btn{display:none!important}
+@media(max-width:900px){.ll-sctl{grid-template-columns:1fr 1fr}.ll-sctl .ancho2{grid-column:span 2}}
+.ll-spres{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px}.ll-spres button{border:1px solid var(--grilla);background:transparent;font:600 11.5px var(--sans);padding:4px 10px;cursor:pointer}
+.ll-spres button:hover{border-color:var(--tinta)}
+.ll-sumb{list-style:none;padding:0;margin:6px 0 0;font:14px/1.45 var(--serif)}.ll-sumb li{border-top:1px solid var(--grilla);padding:5px 0}
+.ll-sumb b{font-family:var(--sans);font-size:12px}@media(max-width:900px){.ll-dos{grid-template-columns:1fr}}
 `;
     document.head.appendChild(s);
   }
@@ -176,6 +205,59 @@
         : `<tr><td><b>${esc(t.nodo)}</b></td><td style="font-family:var(--mono,monospace);font-size:11.5px">${esc(t.expresion)}<div style="font-family:var(--sans);color:var(--gris)">${esc(t.autor)}</div></td>
            <td style="font-size:11.5px">${Object.entries(t.entradas || {}).map(([k, x]) => `${esc(k)} = ${typeof x.valor === 'number' ? nf(x.valor, 4) : esc(x.valor)}`).join('; ')}${t.extra && t.extra.rating ? ` · rating ${esc(t.extra.rating)}` : ''}</td>
            <td class="n">${typeof t.valor === 'number' ? nf(t.valor, 4) : '–'}</td><td style="font-size:11.5px">${citaG(t.cita)}</td></tr>`).join('')}</tbody></table>`;
+  }
+  // ---------------------------------------------------------------- los cinco pasos de una pregunta al grafo, ejecutados y graficados
+  let p5n = 0;
+  const uGuess = (v, u) => u || (typeof v === 'number' && Math.abs(v) < 1 ? 'tasa' : '');
+  const vP = (v, u) => u === 'flujo' ? nf(v, 2) + ' M' : vMapa(v, u);
+  const difP = (a, b, u) => { const d = b - a; return pctU(u) ? sg(d) + nf(Math.abs(d) * 100, 2) + ' pp' : sg(d) + vP(Math.abs(d), u); };
+  const marcarCifras = t => esc(t).replace(/(\d+(?:[.,]\d+)?)/g, '<mark>$1</mark>');
+  function pasosGrafo(g) {
+    const r = g && g.resultado; if (!r) return bloqueGrafo(g);
+    const id = 'll-p5-' + (++p5n), F = g.formulacion || {}, q = F.consulta || {}, v = g.verificador || {}, cam = r.cambios || {};
+    const dom = ((g.motor || '').match(/\(([^)]+)\)/) || [])[1] || 'grafo';
+    const fij = Object.entries(q.fijar || {}).map(([k, x]) => { const c = cam[k] || {}; const u = c.unidad || uGuess(x);
+      return `<span class="ll-chip esp"><i>dato que se mueve</i>${esc(k)}: ${c.antes != null ? esc(vMapa(c.antes, u)) + ' → ' : ''}<b>${esc(vMapa(x, u))}</b></span>`; }).join('');
+    const valida = !(F.errores || []).length;
+    const cifras = v.cifras || [], nOk = cifras.filter(c => c.ok).length;
+    const ncam = Object.keys(cam).length;
+    const tz = (r.traza || []).map((t, i, a) => { const u = t.nodo === r.nodo ? r.unidad : (cam[t.nodo] || {}).unidad || uGuess(t.valor);
+      const cita = (t.cita || []).map(c => c.libro ? `${c.libro} DOC ${c.doc} pág. ${c.pag}` : (c.fuente || '')).filter(Boolean).join(' · ');
+      return `<div class="ll-tz${i === a.length - 1 ? ' fin' : ''}"><b>${esc(t.nodo)}</b><div class="v">${esc(typeof t.valor === 'number' ? vMapa(t.valor, u) : t.valor)}</div>` +
+        `<code>${esc(t.expresion || t.regla || t.formula || '')}</code><div class="c">${esc(t.autor || '')}${cita ? ' · ' + esc(cita) : ''}</div></div>` + (i < a.length - 1 ? '<span class="ll-tz-fl">→</span>' : ''); }).join('');
+    const fila = (n, t, ok, d, cuerpo) => `<div class="ll-p5-fila"><div><div class="ll-p5-n">${n}</div><div class="ll-p5-t">${t}</div><div class="ll-p5-ok${ok ? '' : ' no'}">${ok ? '✓ hecho' : '✗ con problemas'}</div><div class="ll-p5-d">${d}</div></div><div>${cuerpo}</div></div>`;
+    return `<div class="ll-p5" id="${id}">
+      <div class="ll-p5-cab"><b>La pregunta, paso a paso</b><span>grafo de ${esc(dom)}</span><span>${nf(g.segundos || 0, 1)} s en total</span><span>${esc(F.traductor || '')}</span></div>
+      ${fila(1, 'Traduce', valida, 'El modelo de lenguaje sólo convierte la pregunta en una consulta formal; no calcula.',
+        `<p class="ll-p5-q">«${esc(g.pregunta || '')}»</p><div class="ll-chips"><span class="ll-chip"><i>materia</i>${esc(q.tipo || '')}</span><span class="ll-chip"><i>cifra pedida</i>${esc(q.nodo || r.nodo)}</span>${fij}${q.variante ? `<span class="ll-chip"><i>variante</i>${esc(q.variante)}</span>` : ''}<span class="ll-chip ${valida ? 'ok' : 'no'}"><i>validación</i>${valida ? '✓ consulta válida' : '✗ ' + esc((F.errores || []).join('; '))}</span></div>`)}
+      ${fila(2, 'Calcula', true, `El grafo recalcula sólo lo que depende del dato: ${ncam ? ncam + ' nodos cambiaron' : 'sin datos movidos, valor de hoy'}.`,
+        ncam ? `<div class="lz" id="${id}-cal" style="height:${Math.max(160, ncam * 30 + 50)}px"></div><div class="fte" style="font-size:11.5px;color:var(--gris)">Barra: variación contra hoy, en % del valor de hoy. Rótulo: antes → después. En verde, la cifra pedida.</div>`
+          : `<div class="ll-chips"><span class="ll-chip esp"><i>${esc(r.nodo)}</i>${esc(vMapa(r.valor, r.unidad))}</span></div>`)}
+      ${fila(3, 'Redacta', !!g.respuesta, 'La respuesta se arma con los valores calculados; las cifras quedan subrayadas.',
+        `<p class="ll-p5-resp">${marcarCifras(g.respuesta || g.error || 'Sin respuesta verificada')}</p>`)}
+      ${fila(4, 'Verifica', !!v.ok, 'Cada número del texto se compara con los que calculó el grafo. Uno inventado rechaza la respuesta.',
+        `<div class="ll-chips">${cifras.map(c => `<span class="ll-chip ${c.ok ? 'ok' : 'no'}">${c.ok ? '✓' : '✗'} ${esc(c.cifra)}<i>${c.ok ? 'sale del grafo' : 'no la calculó el grafo'}</i></span>`).join('') || '<span class="ll-chip">sin cifras</span>'}</div>
+         <p style="font:15px var(--serif);margin:10px 0 0">${cifras.length ? `${nOk} de ${cifras.length} cifras salen del cálculo: ` : ''}<b class="${v.ok ? 'll-si' : 'll-no'}">${v.ok ? 'aprobado' : 'rechazado'}</b>.</p>`)}
+      ${fila(5, 'Traza', (r.traza || []).length > 0, `${(r.traza || []).length} fórmulas, de los datos a la cifra pedida, con su libro y página.`, `<div class="ll-traza">${tz}</div>`)}
+      <details style="margin-top:8px"><summary style="cursor:pointer;font:600 12px var(--sans)">Ver la respuesta técnica (consulta en JSON y tabla de la traza)</summary>${bloqueGrafo(g)}</details>
+    </div>`;
+  }
+  function pintarPasos(box, g) {
+    const r = g && g.resultado; if (!r || !r.cambios) return;
+    const el = box.querySelector('[id$="-cal"]'); if (!el) return;
+    const q = (g.formulacion || {}).consulta || {}, fij = Object.keys(q.fijar || {});
+    const filas = Object.entries(r.cambios).map(([k, c]) => ({ k, ...c, rel: c.antes ? (c.despues - c.antes) / Math.abs(c.antes) * 100 : 0 }))
+      .sort((a, b) => (b.k === r.nodo) - (a.k === r.nodo) || (fij.includes(b.k)) - (fij.includes(a.k)) || Math.abs(b.rel) - Math.abs(a.rel));
+    const c = echarts.init(el, null, { renderer: 'svg' }); charts.push(c);
+    const etq = f => `${vP(f.antes, f.unidad)} → ${vP(f.despues, f.unidad)}  (${difP(f.antes, f.despues, f.unidad)})`;
+    c.setOption({ animation: false, grid: { left: 150, right: 250, top: 8, bottom: 26 },
+      tooltip: { ...tip, trigger: 'item', formatter: p => { const f = filas[p.dataIndex]; return `<b>${esc(f.k)}</b><br>antes ${esc(vP(f.antes, f.unidad))} → después ${esc(vP(f.despues, f.unidad))}<br>${esc(difP(f.antes, f.despues, f.unidad))} · ${sg(f.rel)}${nf(Math.abs(f.rel), 1)} % del valor de hoy`; } },
+      xAxis: { type: 'value', axisLine: { show: false }, axisTick: { show: false }, splitLine: { lineStyle: { color: GRILLA } }, axisLabel: { fontSize: 10.5, color: '#3D3D3D', formatter: v => nf(v, 0) + ' %' } },
+      yAxis: [{ type: 'category', inverse: true, data: filas.map(f => f.k), axisTick: { show: false }, axisLine: { show: false }, axisLabel: { fontSize: 11.5, color: TINTA, fontWeight: 600 } },
+        { type: 'category', inverse: true, position: 'right', data: filas.map(etq), axisTick: { show: false }, axisLine: { show: false }, axisLabel: { fontSize: 11, color: '#333', margin: 14 } }],
+      series: [{ type: 'bar', barMaxWidth: 16, data: filas.map(f => ({ value: f.rel, itemStyle: { color: f.k === r.nodo ? VERDE : fij.includes(f.k) ? AZUL3 : f.rel < 0 ? NEG : AZUL } })),
+        label: { show: false },
+        markLine: { silent: true, symbol: 'none', lineStyle: { color: TINTA, width: 1 }, label: { show: false }, data: [{ xAxis: 0 }] } }] });
   }
   function bloqueGrafo(g) {
     if (!g) return '';
@@ -344,6 +426,129 @@
       } catch (e) { res.innerHTML = `<p class="ll-no">${esc(e.message)}</p>`; }
     };
     $('#ll-m-reset').onclick = () => { Mp = G.mapa; dibujar(); $('#ll-m-res').innerHTML = ''; mostrarHoy(); };
+  }
+  // ---------------------------------------------------------------- sensibilidad: una cifra contra un dato (y contra dos, en mapa de calor)
+  const pctU = u => u === 'tasa' || u === 'prop';
+  const aDisp = (v, u) => v == null ? '' : String(+Number(pctU(u) ? v * 100 : +v).toPrecision(4)).replace('.', ',');
+  const deDisp = (t, u) => { let q = String(t).trim(); q = q.includes(',') ? q.replace(/\./g, '').replace(',', '.') : q; const x = parseFloat(q); return isFinite(x) ? (pctU(u) ? x / 100 : x) : null; };
+  const NOMB = { embi: 'riesgo país (EMBI)', ku: 'Ku', ke: 'Ke', wacc: 'WACC para valuar', beta_pais: 'beta país', ebit: 'EBIT', cobertura_aw: 'cobertura de intereses', z2: 'Z″ de Altman', intereses: 'intereses',
+    sigma: 'volatilidad del activo', pd_merton: 'PD de Merton', kd_merton: 'Kd de Merton', dcob_aw: 'días de cobro', ciclo_caja: 'ciclo de caja', dpag_aw: 'días de proveedores', dinv_aw: 'días de stock',
+    caja_0: 'caja inicial', caja_recesion: 'caja en la recesión', nopat: 'NOPAT', eva: 'EVA', roic: 'ROIC', rf: 'tasa libre de riesgo', tam: 'prima de tamaño', ili: 'prima de iliquidez', erp: 'prima de mercado',
+    beta_u: 'beta desapalancada', r2: 'R² país', kd: 'Kd observado', ku_real: 'Ku real', techo_deuda: 'techo de deuda', pd_posterior: 'PD del banco', m_score: 'M-Score', cfroi: 'CFROI', valor_creado: 'valor creado (CFROI)' };
+  const nom = n => NOMB[n.id] || (n.nombre && n.nombre !== n.id ? n.nombre : n.id);
+  const ejeU = u => v => pctU(u) ? nf(v * 100, 1) + ' %' : u === 'monto' || u === 'flujo' ? nf(v, 1) + ' M' : u === 'dias' ? nf(v, 0) + ' d' : nf(v, Math.abs(v) < 10 ? 2 : 0);
+  const difU = (d, u) => d == null ? '–' : pctU(u) ? sg(d) + nf(Math.abs(d * 100), 2) + ' pp' : sg(d) + vMapa(Math.abs(d), u);
+  const S_PRES = [['embi', 'ku', 'wacc', 'beta_pais', 'Riesgo país → Ku y WACC'], ['ebit', 'cobertura_aw', 'z2', 'intereses', 'EBIT → cobertura y Z″'],
+    ['sigma', 'pd_merton', 'kd_merton', '', 'Volatilidad → PD de Merton'], ['dcob_aw', 'ciclo_caja', '', 'dpag_aw', 'Días de cobro → ciclo de caja'],
+    ['caja_0', 'caja_recesion', '', '', 'Caja inicial → caja en la recesión'], ['nopat', 'eva', 'roic', '', 'NOPAT → EVA y ROIC']];
+  function seccionSens(G) {
+    const Mp = G && G.mapa; if (!Mp || !Mp.nodos) return '';
+    const datos = Mp.nodos.filter(n => n.tipo === 'dato' && typeof n.valor === 'number');
+    const grupos = {}; datos.forEach(n => (grupos[n.dominio || 'otros'] = grupos[n.dominio || 'otros'] || []).push(n));
+    const opts = Object.entries(grupos).map(([d, l]) => `<optgroup label="${esc(DOM_N[d] || d)}">${l.sort((a, b) => a.id.localeCompare(b.id)).map(n => `<option value="${esc(n.id)}" data-u="${esc(n.unidad || '')}">${esc(nom(n))}${nom(n) !== n.id ? ' · ' + esc(n.id) : ''}</option>`).join('')}</optgroup>`).join('');
+    return `<div class="ll-sec" id="ll-sens"><div class="ll-kick"><i></i>Grafo de conocimiento · sensibilidad</div>
+      <h2 id="ll-s-tit">Cuánto se mueve una cifra cuando se mueve un dato</h2>
+      <p class="ll-porque"><b>Por qué este gráfico</b>Cada punto de la curva es el grafo entero recalculado con las mismas fórmulas, reglas de elección y restricciones que la cifra oficial; no es una aproximación lineal. La línea punteada vertical marca dónde se enciende o se apaga una regla; el punto verde es hoy. El mapa de calor cruza dos datos a la vez.</p>
+      <div class="ll-spres" id="ll-s-pres">${S_PRES.map((p, i) => `<button data-i="${i}">${esc(p[4])}</button>`).join('')}</div>
+      <div class="ll-sctl">
+        <div class="ancho2"><label>Mover el dato (X)</label><select id="ll-s-x">${opts}</select></div>
+        <div><label>Desde</label><input id="ll-s-de"></div><div><label>Hasta</label><input id="ll-s-ha"></div>
+        <div class="ancho2"><label>Mirar la cifra (Y)</label><select id="ll-s-y"></select></div>
+        <div class="ancho2"><label>Y además (eje derecho)</label><select id="ll-s-y2"></select></div>
+        <div class="ancho2"><label>Cruzar con otro dato (mapa de calor)</label><select id="ll-s-z"><option value="">— ninguno —</option>${opts}</select></div>
+        <div class="ancho2"><button class="ll-btn" id="ll-s-ir" style="width:100%">Calcular la sensibilidad</button></div>
+      </div>
+      <div class="ll-graf"><h3 id="ll-s-h3">Sensibilidad</h3><p class="sub" id="ll-s-sub"></p><div class="lz" id="ll-s-g" style="height:400px"></div>
+        <div class="fte">Fuente: grafo de conocimiento, recálculo punto por punto (motor.fijar); fórmulas con cita en la ficha de cada nodo.</div></div>
+      <div class="ll-cifras" id="ll-s-cif"></div>
+      <ul class="ll-sumb" id="ll-s-umb"></ul>
+      <div class="ll-graf" id="ll-s-hmbox" style="display:none"><h3 id="ll-s-hmh3"></h3><p class="sub" id="ll-s-hmsub"></p><div class="lz" id="ll-s-hm" style="height:420px"></div>
+        <div class="fte">Fuente: grafo de conocimiento; cada celda es el grafo recalculado con los dos datos fijados. El recuadro negro es hoy.</div></div></div>`;
+  }
+  function pintarSens(G, ctx) {
+    const sx = $('#ll-s-x'); if (!sx) return;
+    const sy = $('#ll-s-y'), sy2 = $('#ll-s-y2'), sz = $('#ll-s-z'), de = $('#ll-s-de'), ha = $('#ll-s-ha'), uX = () => sx.selectedOptions[0] ? sx.selectedOptions[0].dataset.u : '';
+    let cl = null, chm = null, pendY = null;
+    const post = (u, b) => fetch(u, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) }).then(r => r.json());
+    async function cargarY(y1, y2) {
+      const o = await fetch('/api/pentagono/grafo/sensibilidad/opciones?x=' + encodeURIComponent(sx.value)).then(r => r.json()).catch(() => null);
+      if (!o || !o.ok) { sy.innerHTML = '<option value="">(ninguna cifra depende de este dato)</option>'; sy2.innerHTML = ''; return; }
+      const op = o.afectados.map(n => `<option value="${esc(n.id)}">${esc(nom(n))}${nom(n) !== n.id ? ' · ' + esc(n.id) : ''}</option>`).join('');
+      sy.innerHTML = op; sy2.innerHTML = '<option value="">— ninguna —</option>' + op;
+      const tiene = id => o.afectados.some(n => n.id === id);
+      if (y1 && tiene(y1)) sy.value = y1; else { const pref = ['ku', 'eva', 'z2', 'pd_merton', 'caja_recesion', 'ciclo_caja', 'wacc']; const p = pref.find(tiene); if (p) sy.value = p; }
+      sy2.value = y2 && tiene(y2) ? y2 : '';
+      const x0 = o.x0, u = uX(); de.value = aDisp(x0 * (x0 >= 0 ? 0.5 : 1.5), u); ha.value = aDisp(x0 * (x0 >= 0 ? 1.5 : 0.5), u); if (x0 === 0) { de.value = 0; ha.value = aDisp(1, u); }
+    }
+    async function calcular() {
+      const u = uX(), ys = [sy.value, sy2.value].filter(Boolean); if (!ys.length) return;
+      $('#ll-s-sub').textContent = 'Recalculando el grafo punto por punto…';
+      const r = await post('/api/pentagono/grafo/sensibilidad', { x: sx.value, ys, desde: deDisp(de.value, u), hasta: deDisp(ha.value, u), n: 31, z: sz.value || null, nz: 13 }).catch(e => ({ ok: false, error: e.message }));
+      if (!r.ok) { $('#ll-s-sub').textContent = r.error || 'No se pudo calcular.'; return; }
+      dibujar(r);
+    }
+    function dibujar(r) {
+      const X = r.x, Y = r.ys[0], Y2 = r.ys[1], ux = X.unidad, uy = Y.unidad, fx = ejeU(ux), fy = ejeU(uy);
+      const nomX = nom(X), nomY = nom(Y);
+      // titular que afirma: cuánto mueve 1 unidad (o 1 pp) de X a Y, y la elasticidad
+      const paso = pctU(ux) ? 0.01 : (Math.abs(X.x0) >= 10 ? Math.pow(10, Math.floor(Math.log10(Math.abs(X.x0))) - 1) : 0.1);
+      const efecto = Y.pendiente != null ? Y.pendiente * paso : null;
+      const pasoT = pctU(ux) ? '1 pp' : vMapa(paso, ux);
+      $('#ll-s-tit').textContent = efecto == null ? `${nomY} contra ${nomX}` : `Cada ${pasoT} más de ${nomX} mueve ${nomY} ${difU(efecto, uy)}${Y.elasticidad != null ? `; elasticidad ${nf(Y.elasticidad, 2)}` : ''}`;
+      $('#ll-s-h3').textContent = `${nomY}${Y2 ? ' y ' + nom(Y2) : ''} según ${nomX}`;
+      $('#ll-s-sub').textContent = `eje horizontal: ${nomX} (${pctU(ux) ? '%' : ux || 'valor'}) · eje vertical: ${nomY}${Y2 ? ' (izquierda) y ' + nom(Y2) + ' (derecha, punteada)' : ''} · ${r.xs.length} recálculos del grafo · clic en un punto para ver su traza`;
+      const umb = r.umbrales || [], CIR = '①②③④⑤⑥⑦⑧⑨⑩';
+      const grupos = []; umb.forEach(m => { const g0 = grupos.find(g => Math.abs(g.x - m.x) < 1e-9); if (g0) g0.items.push(m); else grupos.push({ x: m.x, items: [m] }); });
+      grupos.forEach((g, i) => { g.n = CIR[i] || String(i + 1); g.items.forEach(m => m.n = g.n); });
+      const serie = (yy, color, eje, dash) => ({ type: 'line', name: nom(yy), yAxisIndex: eje, smooth: false, showSymbol: true, symbolSize: 4, lineStyle: { width: eje ? 2 : 3, color, type: dash ? 'dashed' : 'solid' }, itemStyle: { color },
+        data: r.xs.map((x, i) => [x, yy.valores[i]]),
+        markPoint: { symbol: 'circle', symbolSize: 12, itemStyle: { color: VERDE, borderColor: '#fff', borderWidth: 2 }, label: { show: !eje, position: 'top', formatter: `hoy ${vMapa(yy.y0, yy.unidad)}`, color: VERDE, fontWeight: 700, fontSize: 11 }, data: [{ coord: [X.x0, yy.y0] }] },
+        markLine: eje ? undefined : { silent: true, symbol: 'none', data: [{ xAxis: X.x0, lineStyle: { color: VERDE, type: 'dotted', width: 1 }, label: { show: false } },
+          ...grupos.map(g => ({ xAxis: g.x, lineStyle: { color: NEG, type: 'dashed', width: 1.4 }, label: { show: true, position: 'end', formatter: g.n, color: NEG, fontSize: 15, fontWeight: 700, rotate: 0 } }))] } });
+      const ser = [serie(Y, AZUL, 0, false)]; if (Y2) ser.push(serie(Y2, AZUL3, 1, true));
+      if (!cl) { cl = echarts.init($('#ll-s-g'), null, { renderer: 'svg' }); charts.push(cl); cl.on('click', () => { if (pendY) abrirTraza(ctx, `Traza de ${pendY.id} · sensibilidad`, pendY.traza); }); }
+      pendY = { id: Y.id, traza: r.traza };
+      cl.setOption({ animation: false, grid: { left: 70, right: Y2 ? 78 : 28, top: 48, bottom: 52 }, legend: Y2 ? { top: 0, right: 0, textStyle: { fontSize: 11.5 } } : undefined,
+        tooltip: { ...tip, trigger: 'axis', axisPointer: { type: 'line', lineStyle: { color: TINTA, width: 1 } }, formatter: ps => {
+          const x = ps[0].value[0]; return `<b>${esc(nomX)} = ${esc(vMapa(x, ux))}</b> <span style="color:#666">(hoy ${esc(vMapa(X.x0, ux))}; ${esc(difU(x - X.x0, ux))})</span>` +
+            ps.map((p, k) => { const yy = r.ys[k]; const v = p.value[1]; return `<br>${esc(nom(yy))}: <b>${esc(vMapa(v, yy.unidad))}</b> <span style="color:#666">(${esc(difU(v - yy.y0, yy.unidad))} contra hoy)</span>`; }).join('') +
+            '<div style="margin-top:4px;color:#555">grafo recalculado con ese valor; las demás cifras quedan como hoy</div>'; } },
+        xAxis: { type: 'value', min: r.xs[0], max: r.xs[r.xs.length - 1], axisLine: { lineStyle: { color: TINTA } }, axisTick: { show: false }, splitLine: { show: false }, axisLabel: { color: '#3D3D3D', fontSize: 11, formatter: fx }, name: nomX, nameLocation: 'middle', nameGap: 30, nameTextStyle: { color: '#3D3D3D', fontSize: 11.5, fontWeight: 600 } },
+        yAxis: [{ type: 'value', scale: true, axisLine: { show: false }, axisTick: { show: false }, splitLine: { lineStyle: { color: GRILLA } }, axisLabel: { color: '#3D3D3D', fontSize: 11, formatter: fy } },
+          ...(Y2 ? [{ type: 'value', scale: true, axisLine: { show: false }, axisTick: { show: false }, splitLine: { show: false }, axisLabel: { color: '#6B6B6B', fontSize: 11, formatter: ejeU(Y2.unidad) } }] : [])],
+        series: ser }, true);
+      // franja de cifras
+      const ymin = Math.min(...Y.valores.filter(v => v != null)), ymax = Math.max(...Y.valores.filter(v => v != null));
+      $('#ll-s-cif').innerHTML = [['Hoy', `${vMapa(X.x0, ux)} → ${vMapa(Y.y0, uy)}`, `${nomX} → ${nomY}`],
+        ['Efecto de ' + pasoT, efecto == null ? '–' : difU(efecto, uy), 'pendiente en el valor de hoy (diferencia central)'],
+        ['Elasticidad', Y.elasticidad == null ? '–' : nf(Y.elasticidad, 2), '1 % más de X mueve Y en ese %'],
+        ['Rango de Y', `${vMapa(ymin, uy)} a ${vMapa(ymax, uy)}`, `con X de ${vMapa(r.xs[0], ux)} a ${vMapa(r.xs[r.xs.length - 1], ux)}`]]
+        .map(([n, v, d]) => `<div class="ll-cifra"><div class="n">${esc(n)}</div><div class="v" style="font-size:24px">${esc(v)}</div><div class="d">${esc(d)}</div></div>`).join('');
+      $('#ll-s-umb').innerHTML = umb.length ? umb.map(m => `<li><b style="color:${NEG};font-size:15px">${m.n}</b> <b style="color:${NEG}">${m.se === 'enciende' ? 'Se enciende' : 'Se apaga'}</b> «${esc(m.nombre)}» con ${esc(nomX)} ≈ ${esc(vMapa(m.x, ux))}${m.hoy ? ' · hoy está encendida' : ''}.</li>`).join('')
+        : `<li>En este rango ninguna regla cambia de estado: ${esc(nomX)} puede moverse sin encender alertas nuevas.</li>`;
+      // mapa de calor
+      const box = $('#ll-s-hmbox'), H = r.mapa;
+      if (!H) { box.style.display = 'none'; return; }
+      box.style.display = '';
+      const Z = H.z, uz = Z.unidad, nomZ = nom(Z), vals = [];
+      H.grilla.forEach((fila, j) => fila.forEach((v, i) => vals.push([i, j, v])));
+      const nums = vals.map(v => v[2]).filter(v => v != null), lo = Math.min(...nums), hi = Math.max(...nums);
+      const iHoy = H.xs.reduce((b, x, i) => Math.abs(x - X.x0) < Math.abs(H.xs[b] - X.x0) ? i : b, 0), jHoy = H.zs.reduce((b, z, j) => Math.abs(z - Z.z0) < Math.abs(H.zs[b] - Z.z0) ? j : b, 0);
+      $('#ll-s-hmh3').textContent = `${nomY} cruzando ${nomX} y ${nomZ}`;
+      $('#ll-s-hmsub').textContent = `columnas: ${nomX} · filas: ${nomZ} · color: ${nomY} (más oscuro, más alto) · ${H.xs.length * H.zs.length} recálculos`;
+      if (!chm) { chm = echarts.init($('#ll-s-hm'), null, { renderer: 'svg' }); charts.push(chm); }
+      chm.setOption({ animation: false, grid: { left: 80, right: 90, top: 16, bottom: 56 },
+        tooltip: { ...tip, formatter: p => `<b>${esc(nomY)}: ${esc(vMapa(p.value[2], uy))}</b><br>${esc(nomX)} ${esc(vMapa(H.xs[p.value[0]], ux))} · ${esc(nomZ)} ${esc(vMapa(H.zs[p.value[1]], uz))}<div style="margin-top:4px;color:#555">${esc(difU(p.value[2] - Y.y0, uy))} contra hoy (${esc(vMapa(Y.y0, uy))})</div>` },
+        xAxis: { type: 'category', data: H.xs.map(fx), name: nomX, nameLocation: 'middle', nameGap: 34, nameTextStyle: { fontWeight: 600, color: '#3D3D3D' }, axisTick: { show: false }, axisLine: { lineStyle: { color: TINTA } }, axisLabel: { fontSize: 10.5, color: '#3D3D3D', interval: Math.ceil(H.xs.length / 9) - 1 } },
+        yAxis: { type: 'category', data: H.zs.map(ejeU(uz)), name: nomZ, nameLocation: 'middle', nameGap: 58, nameTextStyle: { fontWeight: 600, color: '#3D3D3D' }, axisTick: { show: false }, axisLine: { show: false }, axisLabel: { fontSize: 10.5, color: '#3D3D3D' } },
+        visualMap: { min: lo, max: hi, calculable: false, orient: 'vertical', right: 0, top: 'middle', itemHeight: 220, text: [vMapa(hi, uy), vMapa(lo, uy)], textStyle: { fontSize: 11 }, inRange: { color: ['#F4F1EA', AZUL3, AZUL2, AZUL, '#0E2A44'] } },
+        series: [{ type: 'heatmap', data: vals, itemStyle: { borderColor: '#fff', borderWidth: 1 }, label: { show: H.xs.length <= 11, fontSize: 9.5, formatter: p => fy(p.value[2]) },
+          markPoint: { symbol: 'rect', symbolSize: [Math.max(10, 700 / H.xs.length), Math.max(10, 340 / H.zs.length)], itemStyle: { color: 'transparent', borderColor: TINTA, borderWidth: 2.5 }, label: { show: false }, data: [{ coord: [iHoy, jHoy] }] } }] }, true);
+    }
+    sx.onchange = async () => { await cargarY(); };
+    $('#ll-s-ir').onclick = calcular;
+    $$('#ll-s-pres button').forEach(b => b.onclick = async () => { const p = S_PRES[+b.dataset.i]; sx.value = p[0]; await cargarY(p[1], p[2]); sz.value = p[3] || ''; await calcular(); });
+    (async () => { if (sx.querySelector('option[value="embi"]')) sx.value = 'embi'; await cargarY('ku', 'wacc'); sz.value = sz.querySelector('option[value="beta_pais"]') ? 'beta_pais' : ''; await calcular(); })();
   }
   function seccionGrafo(G) {
     if (!G || !G.desab || !G.verificacion) return '';
@@ -751,9 +956,11 @@
     c.on('click', abrirTraza);
     const irG = async () => { const q = $('#ll-gq').value.trim(); if (!q) return; const box = $('#ll-gvivo'); box.innerHTML = '<div class="cargando" style="padding:20px 0">Traduciendo, recalculando el grafo y verificando…</div>';
       try { const r = await fetch('/api/pentagono/grafo/preguntar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pregunta: q }) }).then(x => x.json());
-        if (!r.ok && !r.formulacion) throw new Error(r.error || 'error'); box.innerHTML = bloqueGrafo(r);
+        if (!r.ok && !r.formulacion) throw new Error(r.error || 'error'); box.innerHTML = pasosGrafo(r); pintarPasos(box, r);
       } catch (e) { box.innerHTML = `<p class="ll-no">${esc(e.message)}</p>`; } };
     $('#ll-gir').onclick = irG; $('#ll-gq').addEventListener('keydown', e => { if (e.key === 'Enter') irG(); });
+    { const mq = location.hash.match(/[?&]q=([^&]+)/);   // #/logic-lm?q=... (la presentación abre la pantalla con la pregunta lista)
+      if (mq) { $('#ll-gq').value = decodeURIComponent(mq[1].replace(/\+/g, ' ')); setTimeout(() => { $('#ll-gq').scrollIntoView({ block: 'center' }); irG(); }, 300); } }
   }
 
   // ---------------------------------------------------------------- vista
@@ -803,6 +1010,7 @@
         <p class="ll-porque">«¿Qué pasa si subimos precios 25 %?» La respuesta del volumen al precio sólo vale entre −10 % y +10 %. El validador rechaza la consulta y la devuelve con el motivo.</p>
         ${EJ.demo_autocorreccion.intentos.map(x => `<div style="font-size:12.5px">Intento ${x.intento} · ${esc(x.traductor)} · ${x.errores.length ? '<span class="ll-no">rechazado</span>: ' + x.errores.map(esc).join(' ') : '<span class="ll-si">válido</span>'}</div><pre class="ll-json">${esc(JSON.stringify(x.consulta.fijar))}</pre>`).join('')}</div>
       ${seccionMapa(G)}
+      ${seccionSens(G)}
       ${seccionGrafo(G)}
       ${seccionSolvencia(G)}
       ${seccionValor(G)}
@@ -829,6 +1037,7 @@
         { fmt: v => nf(v, 1), onClick: i => drillRegla(ctx, R.filter(r => r.decision === k)[i]) }); });
     EJ.ejemplos.forEach((e, i) => { try { pintarEjemplo(e, i, ctx); } catch (er) { console.error(er); } });
     try { pintarMapa(G, ctx); } catch (er) { console.error(er); }
+    try { pintarSens(G, ctx); } catch (er) { console.error(er); }
     try { pintarGrafo(G, ctx); } catch (er) { console.error(er); }
     try { pintarSolvencia(G, ctx); } catch (er) { console.error(er); }
     try { pintarValor(G, ctx); } catch (er) { console.error(er); }

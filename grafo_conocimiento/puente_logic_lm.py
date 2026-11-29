@@ -125,4 +125,23 @@ def rutas():
         except Exception as e:  # noqa: BLE001
             return JSONResponse({"ok": False, "error": str(e)}, status_code=500)
 
-    return [Route("/api/pentagono/grafo/mapa", api_mapa, methods=["POST"]), Route("/api/pentagono/grafo", api), Route("/api/pentagono/grafo/preguntar", api_preg, methods=["POST"])]
+    async def api_sens(r: Request):
+        try:
+            from . import sensibilidad as SE
+            b = await r.json()
+            f = lambda k: None if b.get(k) in (None, "") else float(b[k])  # noqa: E731
+            res = await asyncio.to_thread(SE.sensibilidad, str(b["x"]), [str(y) for y in (b.get("ys") or [])], f("desde"), f("hasta"), int(b.get("n") or 21),
+                                          (str(b["z"]) if b.get("z") else None), f("z_desde"), f("z_hasta"), int(b.get("nz") or 11))
+            return JSONResponse(json.loads(json.dumps({"ok": True, **res}, default=float)))
+        except Exception as e:  # noqa: BLE001
+            return JSONResponse({"ok": False, "error": str(e)}, status_code=400)
+
+    async def api_sens_op(r: Request):
+        try:
+            from . import sensibilidad as SE
+            return JSONResponse(json.loads(json.dumps({"ok": True, **(await asyncio.to_thread(SE.opciones, r.query_params.get("x", "embi")))}, default=float)))
+        except Exception as e:  # noqa: BLE001
+            return JSONResponse({"ok": False, "error": str(e)}, status_code=400)
+
+    return [Route("/api/pentagono/grafo/sensibilidad", api_sens, methods=["POST"]), Route("/api/pentagono/grafo/sensibilidad/opciones", api_sens_op),
+            Route("/api/pentagono/grafo/mapa", api_mapa, methods=["POST"]), Route("/api/pentagono/grafo", api), Route("/api/pentagono/grafo/preguntar", api_preg, methods=["POST"])]

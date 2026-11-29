@@ -279,7 +279,7 @@ body.guion .notas{display:block;width:100%;margin:3mm 0 0;font-size:10.5pt;line-
       <li><b>Traza.</b> Seis fórmulas con sus entradas y su libro: Damodaran DOC 551 pág. 264; Pereiro DOC 40 pág. 134 y 158; decisión JPR del 13/10/2026.</li>
     </ol>
   </div>
-  <div class="pie-l"><span class="izq"><span>Fuente: motor de reglas, consulta en vivo con el abono (unos 25 s).</span><button class="ir" data-r="logic-lm">Probarlo en la app ↗</button></span><span class="num"></span></div>
+  <div class="pie-l"><span class="izq"><span>Fuente: motor de reglas, consulta en vivo con el abono (unos 25 s).</span><button class="ir" data-r="logic-lm?q=%C2%BFcu%C3%A1nto%20da%20el%20Ku%20si%20el%20riesgo%20pa%C3%ADs%20sube%20a%201.070%20pb%3F">Ejecutarla en la app ↗</button></span><span class="num"></span></div>
 </section>
 <aside class="notas"><b>Qué decir</b>«Esto se puede hacer en vivo. La pregunta se escribe en castellano; la respuesta trae la cuenta y el libro. Si el modelo se equivoca, la consulta no valida y responde el traductor fijo.» · Propuesta: abrir la app y hacer la pregunta delante del Directorio.</aside>
 
@@ -774,7 +774,7 @@ let volverA=null;
 function abrir(r, t){ if (ARCHIVO) { window.open(url(r), "_blank", "noopener"); return; }
   volverA=document.activeElement;
   const nuevo=marco.cloneNode(false); nuevo.src=url(r); marco.replaceWith(nuevo); marco=nuevo;
-  $("v-tit").textContent=t||"Tablero"; $("v-ruta").textContent="#/"+r; visor.hidden=false; $("v-cerrar").focus(); }
+  $("v-tit").textContent=t||"Tablero"; $("v-ruta").textContent="#/"+decodeURIComponent(r); visor.hidden=false; $("v-cerrar").focus(); }
 function cerrar(){ visor.hidden=true; marco.src="about:blank"; if(volverA) volverA.focus(); }
 document.addEventListener("click",e=>{ const b=e.target.closest(".ir"); if(b) abrir(b.dataset.r, b.closest(".lamina").querySelector("h1,h2").textContent); });
 $("v-cerrar").onclick=cerrar;
