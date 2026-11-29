@@ -1,0 +1,1367 @@
+{
+ "generado": "2026-11-28T22:43:16",
+ "datos": {
+  "rf": 0.0492,
+  "erp": 0.0441,
+  "embi": 0.0648,
+  "r2": 0.477384,
+  "beta_pais": 1.235753,
+  "beta_u": 0.464784,
+  "tam": 0.03,
+  "ili": 0.02,
+  "dlom": 0.0,
+  "T": 0.35,
+  "de": 0.42984,
+  "E": 12.93,
+  "D": 5.5578312,
+  "kd": 0.075544,
+  "spread_pais": 0.059702,
+  "mult_vol": 1.554496,
+  "lam": 1.0,
+  "ebit": 2.5187,
+  "intereses": 1.4536,
+  "tabla_rating": "chicas_2000",
+  "pi_us": 0.0215,
+  "cero": 0.0,
+  "wacc_efectivo": 0.049679
+ },
+ "fuentes": {
+  "rf": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2026/all?type=daily_treasury_yield_curve&field_tdr_date_value=2026&page&_format=csv (2026-11-20)",
+  "erp": "https://pages.stern.nyu.edu/~adamodar/pc/implprem/ERPbymonth.xlsx (al 2026-11-01, flujo de 12 meses con payout ajustado)",
+  "embi": "desab_bi/datos/macro/riesgo_pais.csv (EMBI Argentina, JP Morgan, promedio mensual), 2026-10: 648 pb",
+  "r2": "Yahoo Finance mensual: ARGT y ^GSPC (precio ajustado); EMBI de C:\\Users\\j_p_r\\jpr\\desab-clarion-mcp\\desab_bi\\datos\\macro\\riesgo_pais.csv; 2011-04 a 2026-10, 187 meses",
+  "beta_pais": "Yahoo Finance mensual: ARGT y ^GSPC (precio ajustado); EMBI de C:\\Users\\j_p_r\\jpr\\desab-clarion-mcp\\desab_bi\\datos\\macro\\riesgo_pais.csv; 2011-04 a 2026-10, 187 meses",
+  "beta_u": "mediana de comparables cotizantes (valuacion/datos/comparables_web.json (datos de mercado bajados el 22/11/2026, URL por fila))",
+  "tam": "Decisión de JPR (13/10/2026): primas de tamaño 3 pp e iliquidez 2 pp en la tasa, sin DLOM aparte",
+  "ili": "Decisión de JPR (13/10/2026): primas de tamaño 3 pp e iliquidez 2 pp en la tasa, sin DLOM aparte",
+  "de": "rentabilidad/roic_descompuesto.json (método costo_efectivo_medido_20261120): ventas, K, fuentes, NOPAT, WACC por ejercicio",
+  "kd": "financiamiento/datos/costo_financiamiento.json (medir.py, 20/11/2026): préstamos reales y proveedores plan por plan",
+  "T": "valor_solvencia.json · t",
+  "E": "patrimonio fuente EJ26 12,93 M USD (tasas.mercado.de); D = E × D/E",
+  "D": "bancos EJ26 = E × D/E (5,56 M USD)",
+  "spread_pais": "Damodaran ctryprem julio 2026 (https://pages.stern.nyu.edu/~adamodar/pc/datasets/ctrypremJuly26.xlsx), Argentina Caa1",
+  "mult_vol": "Damodaran ctryprem julio 2026: σ acciones / σ bono",
+  "lam": "λ = 1: todas las empresas igual de expuestas (Damodaran, primera vía); DESAB vende todo en el país",
+  "ebit": "EBIT informado EJ26 (valor_solvencia.json · altman.anual)",
+  "intereses": "intereses EJ26 (valor_solvencia.json · calidad.anual)",
+  "tabla_rating": "tabla de empresas chicas (Damodaran ACF p. 196)",
+  "pi_us": "break-even a 10 años 2,15 % (FRED T10YIE, 20/11/2026; tasas.mercado.ku_real)",
+  "wacc_efectivo": "rentabilidad/roic_descompuesto.json (método costo_efectivo_medido_20261120): ventas, K, fuentes, NOPAT, WACC por ejercicio",
+  "dlom": "regla JPR: sin DLOM aparte"
+ },
+ "avisos_magnitud": [],
+ "valores": {
+  "de": 0.42984,
+  "T": 0.35,
+  "beta_u": 0.464784,
+  "r2": 0.477384,
+  "rf": 0.0492,
+  "embi": 0.0648,
+  "erp": 0.0441,
+  "beta_pais": 1.235753,
+  "tam": 0.03,
+  "ili": 0.02,
+  "mult_vol": 1.554496,
+  "spread_pais": 0.059702,
+  "lam": 1.0,
+  "ebit": 2.5187,
+  "intereses": 1.4536,
+  "tabla_rating": "chicas_2000",
+  "kd": 0.075544,
+  "E": 12.93,
+  "D": 5.5578312,
+  "cero": 0.0,
+  "pi_us": 0.0215,
+  "beta_l": 0.5946427904639999,
+  "ku_pereiro_base": 0.12723744393591263,
+  "crp_damodaran": 0.092806520192,
+  "icr": 1.7327325261419924,
+  "kdt": 0.049103600000000004,
+  "we": 0.699378951491076,
+  "wd": 0.30062104850892407,
+  "ke_pereiro_base": 0.13093593282183089,
+  "ku_pereiro": 0.17723744393591262,
+  "ku_damodaran_base": 0.162503494592,
+  "ke_damodaran_base": 0.1682302672514624,
+  "ke_damodaran_beta": 0.13061047519968683,
+  "spread_firma": 0.06,
+  "ke_pereiro": 0.18093593282183087,
+  "ku_damodaran": 0.212503494592,
+  "ke_damodaran": 0.21823026725146238,
+  "wacc_damodaran": 0.13241828363695407,
+  "kd_sintetico": 0.168902,
+  "ku": 0.17723744393591262,
+  "ke": 0.18093593282183087,
+  "ku_real": 0.152459563324437,
+  "wacc": 0.14130435870155464
+ },
+ "extra": {
+  "spread_firma": {
+   "rating": "B-",
+   "tabla": "chicas_2000"
+  },
+  "ku": {
+   "eleccion": "JPR.riesgo_pais",
+   "elegido": "riesgo_pais.pereiro",
+   "nodo": "ku_pereiro"
+  },
+  "ke": {
+   "eleccion": "JPR.riesgo_pais",
+   "elegido": "riesgo_pais.pereiro",
+   "nodo": "ke_pereiro"
+  }
+ },
+ "reproduccion": [
+  {
+   "nodo": "ku",
+   "app": 0.177237,
+   "grafo": 0.17723744393591262,
+   "diferencia": 4.439359126140463e-07,
+   "ok": true
+  },
+  {
+   "nodo": "ke",
+   "app": 0.180936,
+   "grafo": 0.18093593282183087,
+   "diferencia": -6.717816913859309e-08,
+   "ok": true
+  },
+  {
+   "nodo": "beta_l",
+   "app": 0.594643,
+   "grafo": 0.5946427904639999,
+   "diferencia": -2.0953600010642504e-07,
+   "ok": true
+  },
+  {
+   "nodo": "wacc",
+   "app": 0.141304,
+   "grafo": 0.14130435870155464,
+   "diferencia": 3.5870155462580655e-07,
+   "ok": true
+  },
+  {
+   "nodo": "ku_real",
+   "app": 0.15246,
+   "grafo": 0.152459563324437,
+   "diferencia": -4.366755630147434e-07,
+   "ok": true
+  }
+ ],
+ "variantes": [
+  {
+   "variante": "JPR · Pereiro (1 − R²) + tamaño 3 pp + iliquidez 2 pp",
+   "ku": 0.17723744393591262,
+   "ke": 0.18093593282183087,
+   "wacc": 0.14130435870155464,
+   "dku_pp": 0.0,
+   "dke_pp": 0.0,
+   "nota": "regla de elección: es la oficial de la app"
+  },
+  {
+   "variante": "Pereiro sin primas",
+   "ku": 0.12723744393591263,
+   "ke": 0.13093593282183089,
+   "wacc": null,
+   "dku_pp": -4.999999999999999,
+   "dke_pp": -4.999999999999999,
+   "nota": "sólo el CAPM híbrido ajustado"
+  },
+  {
+   "variante": "Damodaran λ = 1 + las mismas primas",
+   "ku": 0.212503494592,
+   "ke": 0.21823026725146238,
+   "wacc": 0.16738723121150786,
+   "dku_pp": 3.526605065608737,
+   "dke_pp": 3.729433442963151,
+   "nota": "cambia sólo la ruta del riesgo país"
+  },
+  {
+   "variante": "Damodaran puro: λ = 1, sin primas",
+   "ku": 0.162503494592,
+   "ke": 0.1682302672514624,
+   "wacc": 0.13241828363695407,
+   "dku_pp": -1.4733949343912616,
+   "dke_pp": -1.2705665570368478,
+   "nota": "Damodaran no admite la prima de tamaño; la iliquidez la llevaría a un DLOM en el valor (no calculado)"
+  },
+  {
+   "variante": "Damodaran λ = β (riesgo país proporcional a la beta), sin primas",
+   "ku": null,
+   "ke": 0.13061047519968683,
+   "wacc": null,
+   "dku_pp": null,
+   "dke_pp": -5.032545762214405,
+   "nota": "segunda vía del libro"
+  },
+  {
+   "variante": "Damodaran puro con el EMBI como spread (648 pb × 1,55)",
+   "ku": 0.17042831519999999,
+   "ke": 0.17615508785946238,
+   "wacc": 0.13796073636453196,
+   "dku_pp": -0.6809128735912634,
+   "dke_pp": -0.4780844962368497,
+   "nota": "mismo spread que usa Pereiro"
+  }
+ ],
+ "puente": {
+  "rf": 0.0492,
+  "beta_u_por_erp": 0.0204969744,
+  "pereiro_riesgo_pais_neto": 0.05754046953591264,
+  "damodaran_riesgo_pais": 0.092806520192,
+  "texto": "Ku sin primas = Rf 4,92 % + βu·ERP 2,05 % + riesgo país. Pereiro carga EMBI 6,48 % y corrige la prima por βpaís·(1 − R²) − 1 = -35,4 %: neto 5,75 %. Damodaran carga λ·spread·σ/σ = 1 × 5,97 % × 1,554 = 9,28 %. Diferencia +3,53 pp."
+ },
+ "restricciones": [
+  {
+   "id": "piso_usd_argentino",
+   "nombre": "Piso Rf + EMBI para tasas de valuación",
+   "tipo": "error",
+   "viola": false,
+   "mensaje": "",
+   "valores": {
+    "ku": 0.17723744393591262,
+    "ke": 0.18093593282183087
+   },
+   "cita": [
+    {
+     "fuente": "valuacion/datos/valor_solvencia.json · tasas.por_que_no_se_mezclan"
+    }
+   ],
+   "clase": "libro",
+   "condicion": "ku < rf + embi or ke < rf + embi",
+   "condicion_texto": "Ku y Ke en USD no pueden quedar por debajo de Rf + riesgo país: sería exigirle a DESAB menos que a un bono argentino",
+   "umbral": "rf + embi",
+   "unidad": "tasa",
+   "fuente": "regla JPR",
+   "dueno": "JPR (consultor)",
+   "negociable": "no: es un piso de coherencia",
+   "frecuencia": "en cada cálculo",
+   "firma": "propuesta JPR 28/11/2026: dueño, negociable y frecuencia a firmar"
+  },
+  {
+   "id": "wacc_efectivo_no_valua",
+   "nombre": "El WACC efectivo no sirve para descontar",
+   "tipo": "advertencia",
+   "viola": true,
+   "mensaje": "El WACC efectivo queda debajo del piso Rf + EMBI: mide el EVA (¿cubrió lo que pagó?), no el valor. Para valuar se usa el Ku y el subsidio de proveedores va aparte en el APV.",
+   "valores": {
+    "wacc_efectivo": 0.049679,
+    "vt_efectivo": null
+   },
+   "cita": [
+    {
+     "fuente": "valuacion/datos/valor_solvencia.json · tasas.por_que_no_se_mezclan"
+    }
+   ],
+   "clase": "política",
+   "condicion": "wacc_efectivo < rf + embi",
+   "condicion_texto": "el costo efectivo medido (tasa 0 de proveedores) sirve para el EVA, no para descontar flujos",
+   "umbral": "Rf + EMBI",
+   "unidad": "tasa",
+   "fuente": "regla JPR",
+   "dueno": "Director financiero",
+   "negociable": "con el Directorio, si cambia la política de medición del EVA",
+   "frecuencia": "en cada cierre mensual",
+   "firma": "propuesta JPR 28/11/2026: dueño, negociable y frecuencia a firmar"
+  },
+  {
+   "id": "kd_bajo_soberano",
+   "nombre": "Kd debajo del soberano",
+   "tipo": "advertencia",
+   "viola": true,
+   "mensaje": "La empresa se financia por debajo de lo que paga el país. Damodaran lo admite sólo si tiene ingresos en dólares o es más segura que el soberano; hay que poder explicarlo.",
+   "valores": {
+    "kd": 0.075544
+   },
+   "cita": [
+    {
+     "libro": "dam_iv",
+     "doc": 551,
+     "pag": 317
+    }
+   ],
+   "clase": "libro",
+   "condicion": "kd < rf + spread_pais",
+   "condicion_texto": "un Kd en USD menor que Rf + spread del país indica tasa subsidiada o deuda en pesos licuada",
+   "umbral": "Rf + spread país",
+   "unidad": "tasa",
+   "fuente": "dam_iv DOC 551 pág. 317",
+   "dueno": "Director financiero",
+   "negociable": "con los bancos: es el costo de reemplazo",
+   "frecuencia": "mensual",
+   "firma": "propuesta JPR 28/11/2026: dueño, negociable y frecuencia a firmar"
+  },
+  {
+   "id": "dlom_con_prima_iliquidez",
+   "nombre": "Iliquidez contada dos veces",
+   "tipo": "error",
+   "viola": false,
+   "mensaje": "",
+   "valores": {
+    "ili": 0.02,
+    "dlom": 0.0
+   },
+   "cita": [
+    {
+     "fuente": "Decisión de JPR (13/10/2026)"
+    },
+    {
+     "libro": "pereiro",
+     "doc": 40,
+     "pag": 158
+    }
+   ],
+   "clase": "política",
+   "condicion": "ili > 0 and dlom > 0",
+   "condicion_texto": "la iliquidez va en la tasa (2 pp) o como descuento DLOM, nunca las dos",
+   "umbral": "0",
+   "unidad": "prop",
+   "fuente": "pereiro DOC 40 pág. 158",
+   "dueno": "JPR (consultor)",
+   "negociable": "con el Directorio (regla JPR del 20/10/2026)",
+   "frecuencia": "en cada valuación",
+   "firma": "propuesta JPR 28/11/2026: dueño, negociable y frecuencia a firmar"
+  },
+  {
+   "id": "doble_conteo_pereiro",
+   "nombre": "Riesgo país sin el depresor (1 − R²)",
+   "tipo": "error",
+   "viola": false,
+   "mensaje": "",
+   "valores": {
+    "r2": 0.477384,
+    "embi": 0.0648
+   },
+   "cita": [
+    {
+     "libro": "pereiro",
+     "doc": 40,
+     "pag": 133
+    }
+   ],
+   "clase": "libro",
+   "condicion": "embi > 0 and r2 <= 0",
+   "condicion_texto": "si se suma el EMBI entero, la prima de mercado se achica con (1 − R²); con R² ≤ 0 se cuenta dos veces",
+   "umbral": "R² > 0",
+   "unidad": "prop",
+   "fuente": "pereiro DOC 40 pág. 133",
+   "dueno": "JPR (consultor)",
+   "negociable": "no: es la ecuación 3.10 de Pereiro",
+   "frecuencia": "cuando se reestima el R² (anual)",
+   "firma": "propuesta JPR 28/11/2026: dueño, negociable y frecuencia a firmar"
+  },
+  {
+   "id": "prima_tamano_damodaran",
+   "nombre": "Prima de tamaño: Damodaran no la admite",
+   "tipo": "escuela",
+   "viola": true,
+   "mensaje": "Damodaran rechaza la prima por tamaño (error estándar ≈ 2 pp, desaparece desde 1981); la regla JPR la mantiene en 3 pp. Se informa, no bloquea.",
+   "valores": {
+    "tam": 0.03
+   },
+   "cita": [
+    {
+     "libro": "dam_iv",
+     "doc": 551,
+     "pag": 312
+    }
+   ],
+   "clase": "escuela",
+   "condicion": "tam > 0",
+   "condicion_texto": "Damodaran no admite prima por tamaño; la regla JPR sí (3 pp): se avisa al comparar escuelas",
+   "umbral": "0",
+   "unidad": "tasa",
+   "fuente": "dam_iv DOC 551 pág. 312",
+   "dueno": "JPR (consultor)",
+   "negociable": "con el Directorio",
+   "frecuencia": "en cada valuación",
+   "firma": "propuesta JPR 28/11/2026: dueño, negociable y frecuencia a firmar"
+  },
+  {
+   "id": "r2_rango",
+   "nombre": "R² entre 0 y 1",
+   "tipo": "error",
+   "viola": false,
+   "mensaje": "",
+   "valores": {
+    "r2": 0.477384
+   },
+   "cita": [
+    {
+     "libro": "pereiro",
+     "doc": 40,
+     "pag": 134
+    }
+   ],
+   "clase": "control",
+   "condicion": "r2 < 0 or r2 > 1",
+   "condicion_texto": "el R² de la regresión es una proporción entre 0 y 1",
+   "umbral": "0 a 1",
+   "unidad": "prop",
+   "fuente": "pereiro DOC 40 pág. 134",
+   "dueno": "JPR (consultor)",
+   "negociable": "no: es aritmética",
+   "frecuencia": "en cada cálculo",
+   "firma": "propuesta JPR 28/11/2026: dueño, negociable y frecuencia a firmar"
+  },
+  {
+   "id": "lambda_rango",
+   "nombre": "Lambda razonable",
+   "tipo": "advertencia",
+   "viola": false,
+   "mensaje": "",
+   "valores": {
+    "lam": 1.0
+   },
+   "cita": [
+    {
+     "libro": "dam_iv",
+     "doc": 551,
+     "pag": 308
+    }
+   ],
+   "clase": "libro",
+   "condicion": "lam < 0 or lam > 2",
+   "condicion_texto": "la exposición λ al riesgo país suele ir de 0 a 2 (Damodaran)",
+   "umbral": "0 a 2",
+   "unidad": "coef",
+   "fuente": "dam_iv DOC 551 pág. 308",
+   "dueno": "JPR (consultor)",
+   "negociable": "no",
+   "frecuencia": "en cada valuación",
+   "firma": "propuesta JPR 28/11/2026: dueño, negociable y frecuencia a firmar"
+  },
+  {
+   "id": "pesos_suman_uno",
+   "nombre": "Los pesos suman 1",
+   "tipo": "advertencia",
+   "viola": false,
+   "mensaje": "",
+   "valores": {
+    "we": 0.699378951491076,
+    "wd": 0.30062104850892407
+   },
+   "cita": [
+    {
+     "libro": "dam_iv",
+     "doc": 551,
+     "pag": 324
+    }
+   ],
+   "clase": "control",
+   "condicion": "abs(we + wd - 1) > 0.001",
+   "condicion_texto": "E/V + D/V = 1",
+   "umbral": "0,001",
+   "unidad": "prop",
+   "fuente": "dam_iv DOC 551 pág. 324",
+   "dueno": "JPR (consultor)",
+   "negociable": "no: es aritmética",
+   "frecuencia": "en cada cálculo",
+   "firma": "propuesta JPR 28/11/2026: dueño, negociable y frecuencia a firmar"
+  },
+  {
+   "id": "ke_mayor_kd",
+   "nombre": "Ke mayor que Kd",
+   "tipo": "error",
+   "viola": false,
+   "mensaje": "",
+   "valores": {
+    "ke": 0.18093593282183087,
+    "kd": 0.075544
+   },
+   "cita": [
+    {
+     "libro": "dam_iv",
+     "doc": 551,
+     "pag": 324
+    }
+   ],
+   "clase": "libro",
+   "condicion": "ke <= kd",
+   "condicion_texto": "el accionista corre más riesgo que el banco: Ke > Kd",
+   "umbral": "Kd",
+   "unidad": "tasa",
+   "fuente": "dam_iv DOC 551 pág. 324",
+   "dueno": "JPR (consultor)",
+   "negociable": "no",
+   "frecuencia": "en cada cálculo",
+   "firma": "propuesta JPR 28/11/2026: dueño, negociable y frecuencia a firmar"
+  },
+  {
+   "id": "kd_observado_vs_sintetico",
+   "nombre": "Kd observado lejos del sintético",
+   "tipo": "advertencia",
+   "viola": true,
+   "mensaje": "El costo de los préstamos reales difiere más de 2 pp del que daría el rating sintético; el sintético es una cota, no reemplaza al observado.",
+   "valores": {
+    "kd": 0.075544,
+    "kd_sintetico": 0.168902
+   },
+   "cita": [
+    {
+     "libro": "dam_acf",
+     "doc": 1289,
+     "pag": 195
+    }
+   ],
+   "clase": "control",
+   "condicion": "abs(kd - kd_sintetico) > 0.02",
+   "condicion_texto": "si el Kd observado y el del rating sintético difieren más de 2 pp, hay que explicar por qué",
+   "umbral": "2 pp",
+   "unidad": "tasa",
+   "fuente": "dam_acf DOC 1289 pág. 195",
+   "dueno": "Director financiero",
+   "negociable": "con los bancos (si el observado está subsidiado)",
+   "frecuencia": "trimestral",
+   "firma": "propuesta JPR 28/11/2026: dueño, negociable y frecuencia a firmar"
+  },
+  {
+   "id": "rating_default",
+   "nombre": "Cobertura en zona de default",
+   "tipo": "advertencia",
+   "viola": false,
+   "mensaje": "",
+   "valores": {
+    "icr": 1.7327325261419924
+   },
+   "cita": [
+    {
+     "libro": "dam_acf",
+     "doc": 1289,
+     "pag": 196
+    }
+   ],
+   "clase": "libro",
+   "condicion": "icr < 1.25",
+   "condicion_texto": "cobertura de intereses menor a 1,25 veces equivale a rating de default en la tabla de Damodaran",
+   "umbral": "1,25",
+   "unidad": "veces",
+   "fuente": "dam_acf DOC 1289 pág. 196",
+   "dueno": "Director financiero",
+   "negociable": "con los bancos: es el covenant típico de cobertura",
+   "frecuencia": "trimestral",
+   "firma": "propuesta JPR 28/11/2026: dueño, negociable y frecuencia a firmar"
+  }
+ ],
+ "traza_ku": [
+  {
+   "nodo": "crp_damodaran",
+   "formula": "crp_spread_volatilidad",
+   "autor": "Damodaran",
+   "expresion": "spread*m",
+   "entradas": {
+    "spread": {
+     "nodo": "spread_pais",
+     "valor": 0.059702
+    },
+    "m": {
+     "nodo": "mult_vol",
+     "valor": 1.554496
+    }
+   },
+   "valor": 0.092806520192,
+   "extra": null,
+   "cita": [
+    {
+     "libro": "dam_iv",
+     "doc": 551,
+     "pag": 264
+    },
+    {
+     "libro": "dam_ds",
+     "doc": 20,
+     "pag": 190
+    }
+   ]
+  },
+  {
+   "nodo": "ku_damodaran_base",
+   "formula": "ke_damodaran_lambda",
+   "autor": "Damodaran",
+   "expresion": "rf + bL*erp + lam*crp",
+   "entradas": {
+    "rf": {
+     "nodo": "rf",
+     "valor": 0.0492
+    },
+    "bL": {
+     "nodo": "beta_u",
+     "valor": 0.464784
+    },
+    "erp": {
+     "nodo": "erp",
+     "valor": 0.0441
+    },
+    "lam": {
+     "nodo": "lam",
+     "valor": 1.0
+    },
+    "crp": {
+     "nodo": "crp_damodaran",
+     "valor": 0.092806520192
+    }
+   },
+   "valor": 0.162503494592,
+   "extra": null,
+   "cita": [
+    {
+     "libro": "dam_iv",
+     "doc": 551,
+     "pag": 266
+    },
+    {
+     "libro": "dam_iv",
+     "doc": 551,
+     "pag": 311
+    }
+   ]
+  },
+  {
+   "nodo": "ku_damodaran",
+   "formula": "primas_en_tasa",
+   "autor": "JPR sobre Pereiro (SPAM)",
+   "expresion": "kb + tam + ili",
+   "entradas": {
+    "kb": {
+     "nodo": "ku_damodaran_base",
+     "valor": 0.162503494592
+    },
+    "tam": {
+     "nodo": "tam",
+     "valor": 0.03
+    },
+    "ili": {
+     "nodo": "ili",
+     "valor": 0.02
+    }
+   },
+   "valor": 0.212503494592,
+   "extra": null,
+   "cita": [
+    {
+     "libro": "pereiro",
+     "doc": 40,
+     "pag": 158,
+     "ref": "SPAM: tamaño e iliquidez como riesgo no sistemático"
+    },
+    {
+     "fuente": "Decisión de JPR (13/10/2026): 3 pp + 2 pp en la tasa, sin DLOM aparte"
+    }
+   ]
+  },
+  {
+   "nodo": "ku_pereiro_base",
+   "formula": "capm_hibrido_ajustado",
+   "autor": "Pereiro",
+   "expresion": "rf + rc + bc*bg*erp*(1 - r2)",
+   "entradas": {
+    "rf": {
+     "nodo": "rf",
+     "valor": 0.0492
+    },
+    "rc": {
+     "nodo": "embi",
+     "valor": 0.0648
+    },
+    "bc": {
+     "nodo": "beta_pais",
+     "valor": 1.235753
+    },
+    "bg": {
+     "nodo": "beta_u",
+     "valor": 0.464784
+    },
+    "erp": {
+     "nodo": "erp",
+     "valor": 0.0441
+    },
+    "r2": {
+     "nodo": "r2",
+     "valor": 0.477384
+    }
+   },
+   "valor": 0.12723744393591263,
+   "extra": null,
+   "cita": [
+    {
+     "libro": "pereiro",
+     "doc": 40,
+     "pag": 134,
+     "ref": "ec. 3.10"
+    }
+   ]
+  },
+  {
+   "nodo": "ku_pereiro",
+   "formula": "primas_en_tasa",
+   "autor": "JPR sobre Pereiro (SPAM)",
+   "expresion": "kb + tam + ili",
+   "entradas": {
+    "kb": {
+     "nodo": "ku_pereiro_base",
+     "valor": 0.12723744393591263
+    },
+    "tam": {
+     "nodo": "tam",
+     "valor": 0.03
+    },
+    "ili": {
+     "nodo": "ili",
+     "valor": 0.02
+    }
+   },
+   "valor": 0.17723744393591262,
+   "extra": null,
+   "cita": [
+    {
+     "libro": "pereiro",
+     "doc": 40,
+     "pag": 158,
+     "ref": "SPAM: tamaño e iliquidez como riesgo no sistemático"
+    },
+    {
+     "fuente": "Decisión de JPR (13/10/2026): 3 pp + 2 pp en la tasa, sin DLOM aparte"
+    }
+   ]
+  },
+  {
+   "nodo": "ku",
+   "eleccion": "JPR.riesgo_pais",
+   "elegido": "riesgo_pais.pereiro",
+   "de": "ku_pereiro",
+   "valor": 0.17723744393591262,
+   "texto": "Riesgo país por la ruta de Pereiro, sin doble conteo; primas de tamaño 3 pp e iliquidez 2 pp en la tasa, sin DLOM aparte.",
+   "fuente": "Decisión de JPR (13/10/2026), repetida en valuacion/datos/valor_solvencia.json · tasas.mercado.tamano/iliquidez"
+  }
+ ],
+ "traza_wacc": [
+  {
+   "nodo": "kdt",
+   "formula": "kd_despues_impuestos",
+   "autor": "Damodaran y Pereiro",
+   "expresion": "kd*(1 - T)",
+   "entradas": {
+    "kd": {
+     "nodo": "kd",
+     "valor": 0.075544
+    },
+    "T": {
+     "nodo": "T",
+     "valor": 0.35
+    }
+   },
+   "valor": 0.049103600000000004,
+   "extra": null,
+   "cita": [
+    {
+     "libro": "dam_iv",
+     "doc": 551,
+     "pag": 316
+    }
+   ]
+  },
+  {
+   "nodo": "beta_l",
+   "formula": "hamada_reapalancar",
+   "autor": "Pereiro y Damodaran",
+   "expresion": "bu*(1 + (1 - T)*DE)",
+   "entradas": {
+    "bu": {
+     "nodo": "beta_u",
+     "valor": 0.464784
+    },
+    "T": {
+     "nodo": "T",
+     "valor": 0.35
+    },
+    "DE": {
+     "nodo": "de",
+     "valor": 0.42984
+    }
+   },
+   "valor": 0.5946427904639999,
+   "extra": null,
+   "cita": [
+    {
+     "libro": "pereiro",
+     "doc": 40,
+     "pag": 147,
+     "ref": "Ejemplo 3.4, paso 4"
+    },
+    {
+     "libro": "dam_iv",
+     "doc": 551,
+     "pag": 311,
+     "ref": "Illustration 8.10"
+    }
+   ]
+  },
+  {
+   "nodo": "crp_damodaran",
+   "formula": "crp_spread_volatilidad",
+   "autor": "Damodaran",
+   "expresion": "spread*m",
+   "entradas": {
+    "spread": {
+     "nodo": "spread_pais",
+     "valor": 0.059702
+    },
+    "m": {
+     "nodo": "mult_vol",
+     "valor": 1.554496
+    }
+   },
+   "valor": 0.092806520192,
+   "extra": null,
+   "cita": [
+    {
+     "libro": "dam_iv",
+     "doc": 551,
+     "pag": 264
+    },
+    {
+     "libro": "dam_ds",
+     "doc": 20,
+     "pag": 190
+    }
+   ]
+  },
+  {
+   "nodo": "ke_damodaran_base",
+   "formula": "ke_damodaran_lambda",
+   "autor": "Damodaran",
+   "expresion": "rf + bL*erp + lam*crp",
+   "entradas": {
+    "rf": {
+     "nodo": "rf",
+     "valor": 0.0492
+    },
+    "bL": {
+     "nodo": "beta_l",
+     "valor": 0.5946427904639999
+    },
+    "erp": {
+     "nodo": "erp",
+     "valor": 0.0441
+    },
+    "lam": {
+     "nodo": "lam",
+     "valor": 1.0
+    },
+    "crp": {
+     "nodo": "crp_damodaran",
+     "valor": 0.092806520192
+    }
+   },
+   "valor": 0.1682302672514624,
+   "extra": null,
+   "cita": [
+    {
+     "libro": "dam_iv",
+     "doc": 551,
+     "pag": 266
+    },
+    {
+     "libro": "dam_iv",
+     "doc": 551,
+     "pag": 311
+    }
+   ]
+  },
+  {
+   "nodo": "ke_damodaran",
+   "formula": "primas_en_tasa",
+   "autor": "JPR sobre Pereiro (SPAM)",
+   "expresion": "kb + tam + ili",
+   "entradas": {
+    "kb": {
+     "nodo": "ke_damodaran_base",
+     "valor": 0.1682302672514624
+    },
+    "tam": {
+     "nodo": "tam",
+     "valor": 0.03
+    },
+    "ili": {
+     "nodo": "ili",
+     "valor": 0.02
+    }
+   },
+   "valor": 0.21823026725146238,
+   "extra": null,
+   "cita": [
+    {
+     "libro": "pereiro",
+     "doc": 40,
+     "pag": 158,
+     "ref": "SPAM: tamaño e iliquidez como riesgo no sistemático"
+    },
+    {
+     "fuente": "Decisión de JPR (13/10/2026): 3 pp + 2 pp en la tasa, sin DLOM aparte"
+    }
+   ]
+  },
+  {
+   "nodo": "ke_pereiro_base",
+   "formula": "capm_hibrido_ajustado",
+   "autor": "Pereiro",
+   "expresion": "rf + rc + bc*bg*erp*(1 - r2)",
+   "entradas": {
+    "rf": {
+     "nodo": "rf",
+     "valor": 0.0492
+    },
+    "rc": {
+     "nodo": "embi",
+     "valor": 0.0648
+    },
+    "bc": {
+     "nodo": "beta_pais",
+     "valor": 1.235753
+    },
+    "bg": {
+     "nodo": "beta_l",
+     "valor": 0.5946427904639999
+    },
+    "erp": {
+     "nodo": "erp",
+     "valor": 0.0441
+    },
+    "r2": {
+     "nodo": "r2",
+     "valor": 0.477384
+    }
+   },
+   "valor": 0.13093593282183089,
+   "extra": null,
+   "cita": [
+    {
+     "libro": "pereiro",
+     "doc": 40,
+     "pag": 134,
+     "ref": "ec. 3.10"
+    }
+   ]
+  },
+  {
+   "nodo": "ke_pereiro",
+   "formula": "primas_en_tasa",
+   "autor": "JPR sobre Pereiro (SPAM)",
+   "expresion": "kb + tam + ili",
+   "entradas": {
+    "kb": {
+     "nodo": "ke_pereiro_base",
+     "valor": 0.13093593282183089
+    },
+    "tam": {
+     "nodo": "tam",
+     "valor": 0.03
+    },
+    "ili": {
+     "nodo": "ili",
+     "valor": 0.02
+    }
+   },
+   "valor": 0.18093593282183087,
+   "extra": null,
+   "cita": [
+    {
+     "libro": "pereiro",
+     "doc": 40,
+     "pag": 158,
+     "ref": "SPAM: tamaño e iliquidez como riesgo no sistemático"
+    },
+    {
+     "fuente": "Decisión de JPR (13/10/2026): 3 pp + 2 pp en la tasa, sin DLOM aparte"
+    }
+   ]
+  },
+  {
+   "nodo": "ke",
+   "eleccion": "JPR.riesgo_pais",
+   "elegido": "riesgo_pais.pereiro",
+   "de": "ke_pereiro",
+   "valor": 0.18093593282183087,
+   "texto": "Riesgo país por la ruta de Pereiro, sin doble conteo; primas de tamaño 3 pp e iliquidez 2 pp en la tasa, sin DLOM aparte.",
+   "fuente": "Decisión de JPR (13/10/2026), repetida en valuacion/datos/valor_solvencia.json · tasas.mercado.tamano/iliquidez"
+  },
+  {
+   "nodo": "wd",
+   "formula": "peso_capital",
+   "autor": "Damodaran",
+   "expresion": "x/(E + D)",
+   "entradas": {
+    "x": {
+     "nodo": "D",
+     "valor": 5.5578312
+    },
+    "E": {
+     "nodo": "E",
+     "valor": 12.93
+    },
+    "D": {
+     "nodo": "D",
+     "valor": 5.5578312
+    }
+   },
+   "valor": 0.30062104850892407,
+   "extra": null,
+   "cita": [
+    {
+     "libro": "dam_iv",
+     "doc": 551,
+     "pag": 324
+    }
+   ]
+  },
+  {
+   "nodo": "we",
+   "formula": "peso_capital",
+   "autor": "Damodaran",
+   "expresion": "x/(E + D)",
+   "entradas": {
+    "x": {
+     "nodo": "E",
+     "valor": 12.93
+    },
+    "E": {
+     "nodo": "E",
+     "valor": 12.93
+    },
+    "D": {
+     "nodo": "D",
+     "valor": 5.5578312
+    }
+   },
+   "valor": 0.699378951491076,
+   "extra": null,
+   "cita": [
+    {
+     "libro": "dam_iv",
+     "doc": 551,
+     "pag": 324
+    }
+   ]
+  },
+  {
+   "nodo": "wacc",
+   "formula": "wacc",
+   "autor": "Damodaran y Pereiro",
+   "expresion": "ke*we + kdt*wd",
+   "entradas": {
+    "ke": {
+     "nodo": "ke",
+     "valor": 0.18093593282183087
+    },
+    "we": {
+     "nodo": "we",
+     "valor": 0.699378951491076
+    },
+    "kdt": {
+     "nodo": "kdt",
+     "valor": 0.049103600000000004
+    },
+    "wd": {
+     "nodo": "wd",
+     "valor": 0.30062104850892407
+    }
+   },
+   "valor": 0.14130435870155464,
+   "extra": null,
+   "cita": [
+    {
+     "libro": "dam_iv",
+     "doc": 551,
+     "pag": 324
+    },
+    {
+     "libro": "pereiro",
+     "doc": 40,
+     "pag": 242,
+     "ref": "Exhibit 4.21"
+    }
+   ]
+  }
+ ],
+ "recalculo_embi": {
+  "dato": "embi 0,0648 → 0,107 (dato diario del 20/11/2026, Ámbito; la app lo deja como sensibilidad)",
+  "recalculados": [
+   "ku_pereiro_base",
+   "ke_pereiro_base",
+   "ku_pereiro",
+   "ke_pereiro",
+   "ku",
+   "ke",
+   "ku_real",
+   "wacc"
+  ],
+  "no_tocados": [
+   "beta_l",
+   "crp_damodaran",
+   "icr",
+   "kdt",
+   "we",
+   "wd",
+   "ku_damodaran_base",
+   "ke_damodaran_base",
+   "ke_damodaran_beta",
+   "spread_firma",
+   "ku_damodaran",
+   "ke_damodaran",
+   "wacc_damodaran",
+   "kd_sintetico"
+  ],
+  "cambios": {
+   "embi": {
+    "antes": 0.0648,
+    "despues": 0.107
+   },
+   "ku_pereiro_base": {
+    "antes": 0.12723744393591263,
+    "despues": 0.16943744393591265
+   },
+   "ke_pereiro_base": {
+    "antes": 0.13093593282183089,
+    "despues": 0.17313593282183087
+   },
+   "ku_pereiro": {
+    "antes": 0.17723744393591262,
+    "despues": 0.21943744393591263
+   },
+   "ke_pereiro": {
+    "antes": 0.18093593282183087,
+    "despues": 0.22313593282183086
+   },
+   "ku": {
+    "antes": 0.17723744393591262,
+    "despues": 0.21943744393591263
+   },
+   "ke": {
+    "antes": 0.18093593282183087,
+    "despues": 0.22313593282183086
+   },
+   "ku_real": {
+    "antes": 0.152459563324437,
+    "despues": 0.19377135970231274
+   },
+   "wacc": {
+    "antes": 0.14130435870155464,
+    "despues": 0.17081815045447804
+   }
+  },
+  "violadas": [
+   {
+    "id": "wacc_efectivo_no_valua",
+    "nombre": "El WACC efectivo no sirve para descontar",
+    "tipo": "advertencia",
+    "viola": true,
+    "mensaje": "El WACC efectivo queda debajo del piso Rf + EMBI: mide el EVA (¿cubrió lo que pagó?), no el valor. Para valuar se usa el Ku y el subsidio de proveedores va aparte en el APV.",
+    "valores": {
+     "wacc_efectivo": 0.049679,
+     "vt_efectivo": null
+    },
+    "cita": [
+     {
+      "fuente": "valuacion/datos/valor_solvencia.json · tasas.por_que_no_se_mezclan"
+     }
+    ],
+    "clase": "política",
+    "condicion": "wacc_efectivo < rf + embi",
+    "condicion_texto": "el costo efectivo medido (tasa 0 de proveedores) sirve para el EVA, no para descontar flujos",
+    "umbral": "Rf + EMBI",
+    "unidad": "tasa",
+    "fuente": "regla JPR",
+    "dueno": "Director financiero",
+    "negociable": "con el Directorio, si cambia la política de medición del EVA",
+    "frecuencia": "en cada cierre mensual",
+    "firma": "propuesta JPR 28/11/2026: dueño, negociable y frecuencia a firmar"
+   },
+   {
+    "id": "kd_bajo_soberano",
+    "nombre": "Kd debajo del soberano",
+    "tipo": "advertencia",
+    "viola": true,
+    "mensaje": "La empresa se financia por debajo de lo que paga el país. Damodaran lo admite sólo si tiene ingresos en dólares o es más segura que el soberano; hay que poder explicarlo.",
+    "valores": {
+     "kd": 0.075544
+    },
+    "cita": [
+     {
+      "libro": "dam_iv",
+      "doc": 551,
+      "pag": 317
+     }
+    ],
+    "clase": "libro",
+    "condicion": "kd < rf + spread_pais",
+    "condicion_texto": "un Kd en USD menor que Rf + spread del país indica tasa subsidiada o deuda en pesos licuada",
+    "umbral": "Rf + spread país",
+    "unidad": "tasa",
+    "fuente": "dam_iv DOC 551 pág. 317",
+    "dueno": "Director financiero",
+    "negociable": "con los bancos: es el costo de reemplazo",
+    "frecuencia": "mensual",
+    "firma": "propuesta JPR 28/11/2026: dueño, negociable y frecuencia a firmar"
+   },
+   {
+    "id": "prima_tamano_damodaran",
+    "nombre": "Prima de tamaño: Damodaran no la admite",
+    "tipo": "escuela",
+    "viola": true,
+    "mensaje": "Damodaran rechaza la prima por tamaño (error estándar ≈ 2 pp, desaparece desde 1981); la regla JPR la mantiene en 3 pp. Se informa, no bloquea.",
+    "valores": {
+     "tam": 0.03
+    },
+    "cita": [
+     {
+      "libro": "dam_iv",
+      "doc": 551,
+      "pag": 312
+     }
+    ],
+    "clase": "escuela",
+    "condicion": "tam > 0",
+    "condicion_texto": "Damodaran no admite prima por tamaño; la regla JPR sí (3 pp): se avisa al comparar escuelas",
+    "umbral": "0",
+    "unidad": "tasa",
+    "fuente": "dam_iv DOC 551 pág. 312",
+    "dueno": "JPR (consultor)",
+    "negociable": "con el Directorio",
+    "frecuencia": "en cada valuación",
+    "firma": "propuesta JPR 28/11/2026: dueño, negociable y frecuencia a firmar"
+   },
+   {
+    "id": "kd_observado_vs_sintetico",
+    "nombre": "Kd observado lejos del sintético",
+    "tipo": "advertencia",
+    "viola": true,
+    "mensaje": "El costo de los préstamos reales difiere más de 2 pp del que daría el rating sintético; el sintético es una cota, no reemplaza al observado.",
+    "valores": {
+     "kd": 0.075544,
+     "kd_sintetico": 0.168902
+    },
+    "cita": [
+     {
+      "libro": "dam_acf",
+      "doc": 1289,
+      "pag": 195
+     }
+    ],
+    "clase": "control",
+    "condicion": "abs(kd - kd_sintetico) > 0.02",
+    "condicion_texto": "si el Kd observado y el del rating sintético difieren más de 2 pp, hay que explicar por qué",
+    "umbral": "2 pp",
+    "unidad": "tasa",
+    "fuente": "dam_acf DOC 1289 pág. 195",
+    "dueno": "Director financiero",
+    "negociable": "con los bancos (si el observado está subsidiado)",
+    "frecuencia": "trimestral",
+    "firma": "propuesta JPR 28/11/2026: dueño, negociable y frecuencia a firmar"
+   }
+  ]
+ },
+ "sensibilidad": {
+  "ku": {
+   "beta_pais": 0.0107120467730304,
+   "beta_u": 0.028480851182296804,
+   "embi": 1.0,
+   "erp": 0.3001687967327129,
+   "ili": 1.0,
+   "r2": -0.025329197605723202,
+   "rf": 1.0,
+   "tam": 1.0
+  },
+  "ke": {
+   "T": -0.005689982901412688,
+   "beta_pais": 0.013704949793228,
+   "beta_u": 0.0364382870792258,
+   "de": 0.008604338558343213,
+   "embi": 1.0,
+   "erp": 0.3840347578646459,
+   "ili": 1.0,
+   "r2": -0.03240607409997184,
+   "rf": 1.0,
+   "tam": 1.0
+  },
+  "ku_damodaran_base": {
+   "beta_u": 0.0441,
+   "erp": 0.464784,
+   "lam": 0.092806520192,
+   "mult_vol": 0.059702,
+   "rf": 1.0,
+   "spread_pais": 1.554496
+  }
+ },
+ "simbolica": {
+  "ku": "beta_pais*beta_u*erp*(1 - r2) + embi + ili + rf + tam",
+  "ke": "beta_pais*beta_u*erp*(1 - r2)*(de*(1 - T) + 1) + embi + ili + rf + tam",
+  "ku_damodaran_base": "beta_u*erp + lam*mult_vol*spread_pais + rf",
+  "wacc": "D*kd*(1 - T)/(D + E) + E*(beta_pais*beta_u*erp*(1 - r2)*(de*(1 - T) + 1) + embi + ili + rf + tam)/(D + E)"
+ },
+ "regla": {
+  "id": "JPR.riesgo_pais",
+  "concepto": "riesgo_pais",
+  "elige": "riesgo_pais.pereiro",
+  "descarta": [
+   "riesgo_pais.damodaran"
+  ],
+  "texto": "Riesgo país por la ruta de Pereiro, sin doble conteo; primas de tamaño 3 pp e iliquidez 2 pp en la tasa, sin DLOM aparte.",
+  "parametros": {
+   "tam": 0.03,
+   "ili": 0.02,
+   "dlom": 0.0
+  },
+  "fuente": "Decisión de JPR (13/10/2026), repetida en valuacion/datos/valor_solvencia.json · tasas.mercado.tamano/iliquidez",
+  "por_que": "La ruta de Pereiro usa datos argentinos medidos (βpaís y R² de ARGT contra EMBI) y saca el doble conteo con (1 − R²). La de Damodaran queda como contraste: muestra cuánto pesa la elección.",
+  "clase": "política",
+  "dueno": "Director financiero",
+  "negociable": "con el Directorio (propuesta JPR, se revisa si cambia la escuela)",
+  "frecuencia": "en cada valuación; el EMBI, diario",
+  "firma": "propuesta JPR 28/11/2026: a firmar por el dueño"
+ },
+ "orden": [
+  "de",
+  "T",
+  "beta_u",
+  "r2",
+  "rf",
+  "embi",
+  "erp",
+  "beta_pais",
+  "tam",
+  "ili",
+  "mult_vol",
+  "spread_pais",
+  "lam",
+  "ebit",
+  "intereses",
+  "tabla_rating",
+  "kd",
+  "E",
+  "D",
+  "cero",
+  "pi_us",
+  "beta_l",
+  "ku_pereiro_base",
+  "crp_damodaran",
+  "icr",
+  "kdt",
+  "we",
+  "wd",
+  "ke_pereiro_base",
+  "ku_pereiro",
+  "ku_damodaran_base",
+  "ke_damodaran_base",
+  "ke_damodaran_beta",
+  "spread_firma",
+  "ke_pereiro",
+  "ku_damodaran",
+  "ke_damodaran",
+  "wacc_damodaran",
+  "kd_sintetico",
+  "ku",
+  "ke",
+  "ku_real",
+  "wacc"
+ ]
+}

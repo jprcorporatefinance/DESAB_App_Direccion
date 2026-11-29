@@ -1,0 +1,910 @@
+{
+ "generado": "2026-11-28T22:00:22",
+ "dominio": "solvencia",
+ "filas": [
+  {
+   "formula": "bre_altman",
+   "autor": "Altman (regla de la app)",
+   "ejemplo": "fig1019_med_2007",
+   "expresion": "primer grado con mediana ≤ Z″ (tabla 2013)",
+   "entradas": {
+    "z": 4.82
+   },
+   "esperado": null,
+   "esperado_rating": "B+",
+   "decimales": 2,
+   "valor": "B+",
+   "valor_cadena": "B+",
+   "rating": "B+",
+   "diferencia": null,
+   "unidad": "texto",
+   "estado": "OK",
+   "cita": "Wang, Corporate Financial Distress, Restructuring, and Bankruptcy (4.ª ed.) · DOC 1 p. 222 · Figure 10.19: mediana Z″ 2007 4,82 (B+)",
+   "nota": null
+  },
+  {
+   "formula": "bre_altman",
+   "autor": "Altman (regla de la app)",
+   "ejemplo": "fig1019_med_2012",
+   "expresion": "primer grado con mediana ≤ Z″ (tabla 2013)",
+   "entradas": {
+    "z": 4.63
+   },
+   "esperado": null,
+   "esperado_rating": "B",
+   "decimales": 2,
+   "valor": "B",
+   "valor_cadena": "B",
+   "rating": "B",
+   "diferencia": null,
+   "unidad": "texto",
+   "estado": "OK",
+   "cita": "Wang, Corporate Financial Distress, Restructuring, and Bankruptcy (4.ª ed.) · DOC 1 p. 222 · mediana Z″ 2012 4,63 (B)",
+   "nota": null
+  },
+  {
+   "formula": "bre_altman",
+   "autor": "Altman (regla de la app)",
+   "ejemplo": "fig1019_med_2014",
+   "expresion": "primer grado con mediana ≤ Z″ (tabla 2013)",
+   "entradas": {
+    "z": 4.74
+   },
+   "esperado": null,
+   "esperado_rating": "B+",
+   "decimales": 2,
+   "valor": "B",
+   "valor_cadena": "B",
+   "rating": "B",
+   "diferencia": null,
+   "unidad": "texto",
+   "estado": "a revisar",
+   "cita": "Wang, Corporate Financial Distress, Restructuring, and Bankruptcy (4.ª ed.) · DOC 1 p. 222 · mediana Z″ 2014 4,74 (B+)",
+   "nota": "con las medianas de 2013, 4,74 queda debajo de 4,81 (B+): el libro asigna por otra regla o con otra tabla"
+  },
+  {
+   "formula": "bre_altman",
+   "autor": "Altman (regla de la app)",
+   "ejemplo": "fig1019_prom_2007",
+   "expresion": "primer grado con mediana ≤ Z″ (tabla 2013)",
+   "entradas": {
+    "z": 4.68
+   },
+   "esperado": null,
+   "esperado_rating": "B+",
+   "decimales": 2,
+   "valor": "B",
+   "valor_cadena": "B",
+   "rating": "B",
+   "diferencia": null,
+   "unidad": "texto",
+   "estado": "a revisar",
+   "cita": "Wang, Corporate Financial Distress, Restructuring, and Bankruptcy (4.ª ed.) · DOC 1 p. 222 · promedio Z″ 2007 4,68 (B+)",
+   "nota": "ídem: 4,68 < 4,81"
+  },
+  {
+   "formula": "bre_altman",
+   "autor": "Altman (regla de la app)",
+   "ejemplo": "fig1019_prom_2012",
+   "expresion": "primer grado con mediana ≤ Z″ (tabla 2013)",
+   "entradas": {
+    "z": 4.54
+   },
+   "esperado": null,
+   "esperado_rating": "B",
+   "decimales": 2,
+   "valor": "B",
+   "valor_cadena": "B",
+   "rating": "B",
+   "diferencia": null,
+   "unidad": "texto",
+   "estado": "OK",
+   "cita": "Wang, Corporate Financial Distress, Restructuring, and Bankruptcy (4.ª ed.) · DOC 1 p. 222 · promedio Z″ 2012 4,54 (B)",
+   "nota": null
+  },
+  {
+   "formula": "bre_altman",
+   "autor": "Altman (regla de la app)",
+   "ejemplo": "fig1019_prom_2016",
+   "expresion": "primer grado con mediana ≤ Z″ (tabla 2013)",
+   "entradas": {
+    "z": 4.44
+   },
+   "esperado": null,
+   "esperado_rating": "B",
+   "decimales": 2,
+   "valor": "B",
+   "valor_cadena": "B",
+   "rating": "B",
+   "diferencia": null,
+   "unidad": "texto",
+   "estado": "OK",
+   "cita": "Wang, Corporate Financial Distress, Restructuring, and Bankruptcy (4.ª ed.) · DOC 1 p. 222 · promedio Z″ 3T 2016 4,44 (B)",
+   "nota": null
+  },
+  {
+   "formula": "bre_mas_cercano",
+   "autor": "Altman (variante)",
+   "ejemplo": "fig1019_med_2007_c",
+   "expresion": "grado con |Z″ − mediana| mínimo (tabla 2013)",
+   "entradas": {
+    "z": 4.82
+   },
+   "esperado": null,
+   "esperado_rating": "B+",
+   "decimales": 2,
+   "valor": "B+",
+   "valor_cadena": "B+",
+   "rating": "B+",
+   "diferencia": null,
+   "unidad": "texto",
+   "estado": "OK",
+   "cita": "Wang, Corporate Financial Distress, Restructuring, and Bankruptcy (4.ª ed.) · DOC 1 p. 222",
+   "nota": null
+  },
+  {
+   "formula": "bre_mas_cercano",
+   "autor": "Altman (variante)",
+   "ejemplo": "fig1019_med_2012_c",
+   "expresion": "grado con |Z″ − mediana| mínimo (tabla 2013)",
+   "entradas": {
+    "z": 4.63
+   },
+   "esperado": null,
+   "esperado_rating": "B",
+   "decimales": 2,
+   "valor": "B+",
+   "valor_cadena": "B+",
+   "rating": "B+",
+   "diferencia": null,
+   "unidad": "texto",
+   "estado": "a revisar",
+   "cita": "Wang, Corporate Financial Distress, Restructuring, and Bankruptcy (4.ª ed.) · DOC 1 p. 222",
+   "nota": null
+  },
+  {
+   "formula": "bre_mas_cercano",
+   "autor": "Altman (variante)",
+   "ejemplo": "fig1019_med_2014_c",
+   "expresion": "grado con |Z″ − mediana| mínimo (tabla 2013)",
+   "entradas": {
+    "z": 4.74
+   },
+   "esperado": null,
+   "esperado_rating": "B+",
+   "decimales": 2,
+   "valor": "B+",
+   "valor_cadena": "B+",
+   "rating": "B+",
+   "diferencia": null,
+   "unidad": "texto",
+   "estado": "OK",
+   "cita": "Wang, Corporate Financial Distress, Restructuring, and Bankruptcy (4.ª ed.) · DOC 1 p. 222",
+   "nota": null
+  },
+  {
+   "formula": "bre_mas_cercano",
+   "autor": "Altman (variante)",
+   "ejemplo": "fig1019_prom_2007_c",
+   "expresion": "grado con |Z″ − mediana| mínimo (tabla 2013)",
+   "entradas": {
+    "z": 4.68
+   },
+   "esperado": null,
+   "esperado_rating": "B+",
+   "decimales": 2,
+   "valor": "B+",
+   "valor_cadena": "B+",
+   "rating": "B+",
+   "diferencia": null,
+   "unidad": "texto",
+   "estado": "OK",
+   "cita": "Wang, Corporate Financial Distress, Restructuring, and Bankruptcy (4.ª ed.) · DOC 1 p. 222",
+   "nota": null
+  },
+  {
+   "formula": "bre_mas_cercano",
+   "autor": "Altman (variante)",
+   "ejemplo": "fig1019_prom_2012_c",
+   "expresion": "grado con |Z″ − mediana| mínimo (tabla 2013)",
+   "entradas": {
+    "z": 4.54
+   },
+   "esperado": null,
+   "esperado_rating": "B",
+   "decimales": 2,
+   "valor": "B+",
+   "valor_cadena": "B+",
+   "rating": "B+",
+   "diferencia": null,
+   "unidad": "texto",
+   "estado": "a revisar",
+   "cita": "Wang, Corporate Financial Distress, Restructuring, and Bankruptcy (4.ª ed.) · DOC 1 p. 222",
+   "nota": null
+  },
+  {
+   "formula": "bre_mas_cercano",
+   "autor": "Altman (variante)",
+   "ejemplo": "fig1019_prom_2016_c",
+   "expresion": "grado con |Z″ − mediana| mínimo (tabla 2013)",
+   "entradas": {
+    "z": 4.44
+   },
+   "esperado": null,
+   "esperado_rating": "B",
+   "decimales": 2,
+   "valor": "B+",
+   "valor_cadena": "B+",
+   "rating": "B+",
+   "diferencia": null,
+   "unidad": "texto",
+   "estado": "a revisar",
+   "cita": "Wang, Corporate Financial Distress, Restructuring, and Bankruptcy (4.ª ed.) · DOC 1 p. 222",
+   "nota": null
+  },
+  {
+   "formula": "mortalidad_acumulada",
+   "autor": "Altman",
+   "ejemplo": "bb_3_anios",
+   "expresion": "CMR = 1 − Π (1 − MMRt)",
+   "entradas": {
+    "marginales": [
+     0.0091,
+     0.0203,
+     0.0383
+    ]
+   },
+   "esperado": 0.0664,
+   "esperado_rating": null,
+   "decimales": 4,
+   "valor": 0.06639632515900007,
+   "valor_cadena": 0.06639632515900007,
+   "rating": null,
+   "diferencia": -3.674840999931539e-06,
+   "unidad": "prop",
+   "estado": "OK",
+   "cita": "Wang, Corporate Financial Distress, Restructuring, and Bankruptcy (4.ª ed.) · DOC 1 p. 211 · Figure 10.10: BB acumulada año 3 = 6,64 %",
+   "nota": null
+  },
+  {
+   "formula": "mortalidad_acumulada",
+   "autor": "Altman",
+   "ejemplo": "bb_5_anios",
+   "expresion": "CMR = 1 − Π (1 − MMRt)",
+   "entradas": {
+    "marginales": [
+     0.0091,
+     0.0203,
+     0.0383,
+     0.0196,
+     0.024
+    ]
+   },
+   "esperado": 0.1067,
+   "esperado_rating": null,
+   "decimales": 4,
+   "valor": 0.10666227821342245,
+   "valor_cadena": 0.10666227821342245,
+   "rating": null,
+   "diferencia": -3.772178657755754e-05,
+   "unidad": "prop",
+   "estado": "OK",
+   "cita": "Wang, Corporate Financial Distress, Restructuring, and Bankruptcy (4.ª ed.) · DOC 1 p. 211 · BB año 5 = 10,67 %",
+   "nota": null
+  },
+  {
+   "formula": "mortalidad_acumulada",
+   "autor": "Altman",
+   "ejemplo": "b_5_anios",
+   "expresion": "CMR = 1 − Π (1 − MMRt)",
+   "entradas": {
+    "marginales": [
+     0.0285,
+     0.0765,
+     0.0772,
+     0.0774,
+     0.0572
+    ]
+   },
+   "esperado": 0.2799,
+   "esperado_rating": null,
+   "decimales": 4,
+   "valor": 0.2798543947966814,
+   "valor_cadena": 0.2798543947966814,
+   "rating": null,
+   "diferencia": -4.5605203318588305e-05,
+   "unidad": "prop",
+   "estado": "OK",
+   "cita": "Wang, Corporate Financial Distress, Restructuring, and Bankruptcy (4.ª ed.) · DOC 1 p. 211 · B año 5 = 27,99 %",
+   "nota": null
+  },
+  {
+   "formula": "mortalidad_acumulada",
+   "autor": "Altman",
+   "ejemplo": "ccc_5_anios",
+   "expresion": "CMR = 1 − Π (1 − MMRt)",
+   "entradas": {
+    "marginales": [
+     0.0809,
+     0.124,
+     0.1771,
+     0.1622,
+     0.0488
+    ]
+   },
+   "esperado": 0.472,
+   "esperado_rating": null,
+   "decimales": 4,
+   "valor": 0.4720094710909737,
+   "valor_cadena": 0.4720094710909737,
+   "rating": null,
+   "diferencia": 9.471090973711682e-06,
+   "unidad": "prop",
+   "estado": "OK",
+   "cita": "Wang, Corporate Financial Distress, Restructuring, and Bankruptcy (4.ª ed.) · DOC 1 p. 211 · CCC año 5 = 47,20 %",
+   "nota": null
+  },
+  {
+   "formula": "mortalidad_acumulada",
+   "autor": "Altman",
+   "ejemplo": "bbb_5_anios",
+   "expresion": "CMR = 1 − Π (1 − MMRt)",
+   "entradas": {
+    "marginales": [
+     0.0031,
+     0.0234,
+     0.0123,
+     0.0097,
+     0.0048
+    ]
+   },
+   "esperado": 0.0523,
+   "esperado_rating": null,
+   "decimales": 4,
+   "valor": 0.052300795425339386,
+   "valor_cadena": 0.052300795425339386,
+   "rating": null,
+   "diferencia": 7.954253393865907e-07,
+   "unidad": "prop",
+   "estado": "OK",
+   "cita": "Wang, Corporate Financial Distress, Restructuring, and Bankruptcy (4.ª ed.) · DOC 1 p. 211 · BBB año 5 = 5,23 %",
+   "nota": null
+  },
+  {
+   "formula": "normal_acumulada",
+   "autor": "Merton",
+   "ejemplo": "jorion_Nd1",
+   "expresion": "(1 + erf(x/sqrt(2)))/2",
+   "entradas": {
+    "x": 0.6270731635074946
+   },
+   "esperado": 0.7347,
+   "esperado_rating": null,
+   "decimales": 4,
+   "valor": 0.7346943612374071,
+   "valor_cadena": 0.7346943612374071,
+   "rating": null,
+   "diferencia": -5.6387625929632534e-06,
+   "unidad": "prop",
+   "estado": "OK",
+   "cita": "Jorion, Financial Risk Manager Handbook (6.ª ed.) · DOC 1096 p. 534 · N(d1) = 0,7347",
+   "nota": null
+  },
+  {
+   "formula": "normal_acumulada",
+   "autor": "Merton",
+   "ejemplo": "jorion_Nd2",
+   "expresion": "(1 + erf(x/sqrt(2)))/2",
+   "entradas": {
+    "x": 0.4270731635074947
+   },
+   "esperado": 0.6653,
+   "esperado_rating": null,
+   "decimales": 4,
+   "valor": 0.6653369805295521,
+   "valor_cadena": 0.6653369805295521,
+   "rating": null,
+   "diferencia": 3.698052955214415e-05,
+   "unidad": "prop",
+   "estado": "OK",
+   "cita": "Jorion, Financial Risk Manager Handbook (6.ª ed.) · DOC 1096 p. 534 · N(d2) = 0,6653",
+   "nota": null
+  },
+  {
+   "formula": "normal_acumulada",
+   "autor": "Merton",
+   "ejemplo": "saunders_Nh2",
+   "expresion": "(1 + erf(x/sqrt(2)))/2",
+   "entradas": {
+    "x": 0.818
+   },
+   "esperado": 0.793323,
+   "esperado_rating": null,
+   "decimales": 4,
+   "valor": 0.7933214063624476,
+   "valor_cadena": 0.7933214063624476,
+   "rating": null,
+   "diferencia": -1.5936375523661894e-06,
+   "unidad": "prop",
+   "estado": "OK",
+   "cita": "Cornett, Financial Institutions Management (11.ª ed.) · DOC 2846 p. 347 · N(h2) = 0,793323",
+   "nota": null
+  },
+  {
+   "formula": "normal_acumulada",
+   "autor": "Merton",
+   "ejemplo": "saunders_Nh1",
+   "expresion": "(1 + erf(x/sqrt(2)))/2",
+   "entradas": {
+    "x": -0.938
+   },
+   "esperado": 0.17412,
+   "esperado_rating": null,
+   "decimales": 4,
+   "valor": 0.17412220505336468,
+   "valor_cadena": 0.17412220505336468,
+   "rating": null,
+   "diferencia": 2.2050533646789106e-06,
+   "unidad": "prop",
+   "estado": "OK",
+   "cita": "Cornett, Financial Institutions Management (11.ª ed.) · DOC 2846 p. 347 · N(h1) = 0,17412",
+   "nota": null
+  },
+  {
+   "formula": "merton_d1",
+   "autor": "Merton (1974)",
+   "ejemplo": "saunders_h1",
+   "expresion": "(log(V/D) + (r + s**2/2)*T)/(s*sqrt(T))",
+   "entradas": {
+    "V": 105692.158,
+    "D": 100000,
+    "r": 0.05,
+    "s": 0.12,
+    "T": 1
+   },
+   "esperado": 0.938,
+   "esperado_rating": null,
+   "decimales": 3,
+   "valor": 0.9380042752408164,
+   "valor_cadena": 0.9380042752408164,
+   "rating": null,
+   "diferencia": 4.2752408164759e-06,
+   "unidad": "puntaje",
+   "estado": "OK",
+   "cita": "Cornett, Financial Institutions Management (11.ª ed.) · DOC 2846 p. 347",
+   "nota": "Saunders llama h1 = −d1 = −0,938; V = B·e^(−iτ)/d con d = 0,9"
+  },
+  {
+   "formula": "merton_dd",
+   "autor": "Merton (1974)",
+   "ejemplo": "saunders_h2",
+   "expresion": "(log(V/D) + (r - s**2/2)*T)/(s*sqrt(T))",
+   "entradas": {
+    "V": 105692.158,
+    "D": 100000,
+    "r": 0.05,
+    "s": 0.12,
+    "T": 1
+   },
+   "esperado": 0.818,
+   "esperado_rating": null,
+   "decimales": 3,
+   "valor": 0.8180042752408164,
+   "valor_cadena": 0.8180042752408164,
+   "rating": null,
+   "diferencia": 4.2752408164759e-06,
+   "unidad": "puntaje",
+   "estado": "OK",
+   "cita": "Cornett, Financial Institutions Management (11.ª ed.) · DOC 2846 p. 347 · h2 = +0,818",
+   "nota": null
+  },
+  {
+   "formula": "merton_pd",
+   "autor": "Merton (1974)",
+   "ejemplo": "jorion_edf",
+   "expresion": "(1 + erf(-dd/sqrt(2)))/2",
+   "entradas": {
+    "dd": 0.4270731635074947
+   },
+   "esperado": 0.3347,
+   "esperado_rating": null,
+   "decimales": 4,
+   "valor": 0.3346630194704479,
+   "valor_cadena": 0.3346630194704479,
+   "rating": null,
+   "diferencia": -3.698052955208864e-05,
+   "unidad": "prop",
+   "estado": "OK",
+   "cita": "Jorion, Financial Risk Manager Handbook (6.ª ed.) · DOC 1096 p. 534 · EDF = N(−d2) = 33,47 %",
+   "nota": null
+  },
+  {
+   "formula": "kmv_dd",
+   "autor": "KMV (Jorion)",
+   "ejemplo": "jorion_kmv_dd",
+   "expresion": "(A - K)/sA",
+   "entradas": {
+    "A": 100,
+    "K": 80,
+    "sA": 10
+   },
+   "esperado": 2.0,
+   "esperado_rating": null,
+   "decimales": 2,
+   "valor": 2.0,
+   "valor_cadena": 2.0,
+   "rating": null,
+   "diferencia": 0.0,
+   "unidad": "puntaje",
+   "estado": "OK",
+   "cita": "Jorion, Financial Risk Manager Handbook (6.ª ed.) · DOC 1096 p. 620 · (100 − 80)/10 = 2",
+   "nota": null
+  },
+  {
+   "formula": "merton_pd",
+   "autor": "Merton (1974)",
+   "ejemplo": "jorion_kmv_pd",
+   "expresion": "(1 + erf(-dd/sqrt(2)))/2",
+   "entradas": {
+    "dd": 2.0
+   },
+   "esperado": 0.023,
+   "esperado_rating": null,
+   "decimales": 3,
+   "valor": 0.022750131948179264,
+   "valor_cadena": 0.022750131948179264,
+   "rating": null,
+   "diferencia": -0.0002498680518207355,
+   "unidad": "prop",
+   "estado": "OK",
+   "cita": "Jorion, Financial Risk Manager Handbook (6.ª ed.) · DOC 1096 p. 620 · z < −2 ≈ 2,3 %",
+   "nota": null
+  },
+  {
+   "formula": "merton_capital",
+   "autor": "Merton (1974)",
+   "ejemplo": "jorion_S",
+   "expresion": "V*(1 + erf(d1/sqrt(2)))/2 - D*exp(-r*T)*(1 + erf(d2/sqrt(2)))/2",
+   "entradas": {
+    "V": 100,
+    "D": 99.46,
+    "r": 0.1,
+    "T": 1,
+    "d1": 0.6270731635074946,
+    "d2": 0.4270731635074947
+   },
+   "esperado": 13.59,
+   "esperado_rating": null,
+   "decimales": 2,
+   "valor": 13.592348334737117,
+   "valor_cadena": 13.592348334737117,
+   "rating": null,
+   "diferencia": 0.0023483347371175967,
+   "unidad": "monto",
+   "estado": "OK",
+   "cita": "Jorion, Financial Risk Manager Handbook (6.ª ed.) · DOC 1096 p. 534 · S = 13,59",
+   "nota": null
+  },
+  {
+   "formula": "merton_deuda",
+   "autor": "Merton (1974)",
+   "ejemplo": "jorion_B",
+   "expresion": "D*exp(-r*T)*(1 + erf(d2/sqrt(2)))/2 + V*(1 + erf(-d1/sqrt(2)))/2",
+   "entradas": {
+    "V": 100,
+    "D": 99.46,
+    "r": 0.1,
+    "T": 1,
+    "d1": 0.6270731635074946,
+    "d2": 0.4270731635074947
+   },
+   "esperado": 86.41,
+   "esperado_rating": null,
+   "decimales": 2,
+   "valor": 86.40765166526288,
+   "valor_cadena": 86.40765166526288,
+   "rating": null,
+   "diferencia": -0.0023483347371211494,
+   "unidad": "monto",
+   "estado": "OK",
+   "cita": "Jorion, Financial Risk Manager Handbook (6.ª ed.) · DOC 1096 p. 534 · B = 86,41",
+   "nota": null
+  },
+  {
+   "formula": "merton_deuda",
+   "autor": "Merton (1974)",
+   "ejemplo": "saunders_L",
+   "expresion": "D*exp(-r*T)*(1 + erf(d2/sqrt(2)))/2 + V*(1 + erf(-d1/sqrt(2)))/2",
+   "entradas": {
+    "V": 105692.158,
+    "D": 100000,
+    "r": 0.05,
+    "T": 1,
+    "d1": 0.9380042752408164,
+    "d2": 0.8180042752408164
+   },
+   "esperado": 93866.18,
+   "esperado_rating": null,
+   "decimales": 2,
+   "valor": 93866.41808960366,
+   "valor_cadena": 93866.41808960366,
+   "rating": null,
+   "diferencia": 0.2380896036629565,
+   "unidad": "monto",
+   "estado": "a revisar",
+   "cita": "Cornett, Financial Institutions Management (11.ª ed.) · DOC 2846 p. 347 · L = 93.866,18",
+   "nota": "el libro redondea 1/d a 1,1111 y N(h) a seis decimales: da 24 centavos menos"
+  },
+  {
+   "formula": "merton_spread",
+   "autor": "Merton (1974)",
+   "ejemplo": "jorion_spread",
+   "expresion": "-log((1 + erf(d2/sqrt(2)))/2 + V/(D*exp(-r*T))*(1 + erf(-d1/sqrt(2)))/2)/T",
+   "entradas": {
+    "V": 100,
+    "D": 99.46,
+    "r": 0.1,
+    "T": 1,
+    "d1": 0.6270731635074946,
+    "d2": 0.4270731635074947
+   },
+   "esperado": 0.0407,
+   "esperado_rating": null,
+   "decimales": 4,
+   "valor": 0.04067932045732837,
+   "valor_cadena": 0.04067932045732837,
+   "rating": null,
+   "diferencia": -2.0679542671632467e-05,
+   "unidad": "tasa",
+   "estado": "OK",
+   "cita": "Jorion, Financial Risk Manager Handbook (6.ª ed.) · DOC 1096 p. 534 · spread 4,07 %",
+   "nota": null
+  },
+  {
+   "formula": "merton_spread",
+   "autor": "Merton (1974)",
+   "ejemplo": "saunders_spread",
+   "expresion": "-log((1 + erf(d2/sqrt(2)))/2 + V/(D*exp(-r*T))*(1 + erf(-d1/sqrt(2)))/2)/T",
+   "entradas": {
+    "V": 105692.158,
+    "D": 100000,
+    "r": 0.05,
+    "T": 1,
+    "d1": 0.9380042752408164,
+    "d2": 0.8180042752408164
+   },
+   "esperado": 0.0133,
+   "esperado_rating": null,
+   "decimales": 4,
+   "valor": 0.013297498568963121,
+   "valor_cadena": 0.013297498568963121,
+   "rating": null,
+   "diferencia": -2.5014310368783044e-06,
+   "unidad": "tasa",
+   "estado": "OK",
+   "cita": "Cornett, Financial Institutions Management (11.ª ed.) · DOC 2846 p. 347 · φ = 1,33 %",
+   "nota": null
+  },
+  {
+   "formula": "z_original",
+   "autor": "Altman (1968)",
+   "ejemplo": "—",
+   "expresion": "1.2*x1 + 1.4*x2 + 3.3*x3 + 0.6*x4 + 1.0*x5",
+   "estado": "sin ejemplo",
+   "cita": "Wang, Corporate Financial Distress, Restructuring, and Bankruptcy (4.ª ed.) · DOC 1 p. 203 · Figure 10.3",
+   "nota": "El caso GTI (p. 246) da Z = 0,38 sin imprimir los cinco cocientes; en el cap. 12 el peso de X5 figura como 0,999.",
+   "unidad": "puntaje"
+  },
+  {
+   "formula": "z_prima",
+   "autor": "Altman (1983)",
+   "ejemplo": "—",
+   "expresion": "0.717*x1 + 0.847*x2 + 3.107*x3 + 0.420*x4 + 0.998*x5",
+   "estado": "sin ejemplo",
+   "cita": "Wang, Corporate Financial Distress, Restructuring, and Bankruptcy (4.ª ed.) · DOC 1 p. 214 · Figure 10.13",
+   "nota": "el libro no trae un ejemplo numérico; se verifica con DESAB",
+   "unidad": "puntaje"
+  },
+  {
+   "formula": "z_doble_prima",
+   "autor": "Altman, Hartzell y Peck (1995)",
+   "ejemplo": "—",
+   "expresion": "3.25 + 6.56*x1 + 3.26*x2 + 6.72*x3 + 1.05*x4",
+   "estado": "sin ejemplo",
+   "cita": "Wang, Corporate Financial Distress, Restructuring, and Bankruptcy (4.ª ed.) · DOC 1 p. 215 · Figure 10.14",
+   "nota": "El libro no trae un Z″ calculado con sus cocientes; se verifica contra la app de DESAB.",
+   "unidad": "puntaje"
+  },
+  {
+   "formula": "cociente",
+   "autor": "Altman",
+   "ejemplo": "—",
+   "expresion": "a/b",
+   "estado": "sin ejemplo",
+   "cita": "Wang, Corporate Financial Distress, Restructuring, and Bankruptcy (4.ª ed.) · DOC 1 p. 215",
+   "nota": "el libro no trae un ejemplo numérico; se verifica con DESAB",
+   "unidad": "veces"
+  },
+  {
+   "formula": "x1_desab",
+   "autor": "adaptación de la app (valor_solvencia.py)",
+   "ejemplo": "—",
+   "expresion": "(pn - bu)/ta",
+   "estado": "sin ejemplo",
+   "cita": "valuacion/valor_solvencia.py · zpp(): activo corriente − pasivo, con todo el pasivo corriente, es PN − bienes de uso",
+   "nota": "el libro no trae un ejemplo numérico; se verifica con DESAB",
+   "unidad": "veces"
+  },
+  {
+   "formula": "pd_grado",
+   "autor": "Altman (regla de la app)",
+   "ejemplo": "—",
+   "expresion": null,
+   "estado": "sin ejemplo",
+   "cita": "Wang, Corporate Financial Distress, Restructuring, and Bankruptcy (4.ª ed.) · DOC 1 p. 211",
+   "nota": "el libro no trae un ejemplo numérico; se verifica con DESAB",
+   "unidad": "prop"
+  },
+  {
+   "formula": "rating_a_spread",
+   "autor": "JPR sobre Damodaran",
+   "ejemplo": "—",
+   "expresion": null,
+   "estado": "sin ejemplo",
+   "cita": "Damodaran, Investment Valuation (4.ª ed.) · DOC 551 p. 315 · Damodaran propone usar el Z para el rating sintético",
+   "nota": "el libro no trae un ejemplo numérico; se verifica con DESAB",
+   "unidad": "tasa"
+  },
+  {
+   "formula": "kmv_punto_default",
+   "autor": "KMV (Jorion)",
+   "ejemplo": "—",
+   "expresion": "pc + plp/2",
+   "estado": "sin ejemplo",
+   "cita": "Jorion, Financial Risk Manager Handbook (6.ª ed.) · DOC 1096 p. 620",
+   "nota": "el libro no trae un ejemplo numérico; se verifica con DESAB",
+   "unidad": "monto"
+  },
+  {
+   "formula": "kd_estructural",
+   "autor": "JPR sobre Merton y Damodaran",
+   "ejemplo": "—",
+   "expresion": "rf + spread",
+   "estado": "sin ejemplo",
+   "cita": "Damodaran, Investment Valuation (4.ª ed.) · DOC 551 p. 317",
+   "nota": "el libro no trae un ejemplo numérico; se verifica con DESAB",
+   "unidad": "tasa"
+  },
+  {
+   "formula": "kd_altman",
+   "autor": "JPR sobre Altman y Damodaran",
+   "ejemplo": "—",
+   "expresion": "rf + sp_pais + sp_firma",
+   "estado": "sin ejemplo",
+   "cita": "Damodaran, Investment Valuation (4.ª ed.) · DOC 551 p. 317",
+   "nota": "el libro no trae un ejemplo numérico; se verifica con DESAB",
+   "unidad": "tasa"
+  },
+  {
+   "formula": "merton_d1",
+   "autor": "Merton (1974)",
+   "ejemplo": "jorion_d1",
+   "expresion": "(log(V/D) + (r + s**2/2)*T)/(s*sqrt(T))",
+   "entradas": {
+    "V": 100,
+    "D": 99.46,
+    "r": 0.1,
+    "s": 0.2,
+    "T": 1
+   },
+   "esperado": null,
+   "esperado_rating": null,
+   "decimales": 4,
+   "valor": 0.6270731635074946,
+   "valor_cadena": 0.6270731635074946,
+   "rating": null,
+   "diferencia": null,
+   "unidad": "puntaje",
+   "estado": "paso intermedio",
+   "cita": "Jorion, Financial Risk Manager Handbook (6.ª ed.) · DOC 1096 p. 534",
+   "nota": "el libro imprime N(d1), no d1"
+  },
+  {
+   "formula": "merton_dd",
+   "autor": "Merton (1974)",
+   "ejemplo": "jorion_d2",
+   "expresion": "(log(V/D) + (r - s**2/2)*T)/(s*sqrt(T))",
+   "entradas": {
+    "V": 100,
+    "D": 99.46,
+    "r": 0.1,
+    "s": 0.2,
+    "T": 1
+   },
+   "esperado": null,
+   "esperado_rating": null,
+   "decimales": 4,
+   "valor": 0.4270731635074947,
+   "valor_cadena": 0.4270731635074947,
+   "rating": null,
+   "diferencia": null,
+   "unidad": "puntaje",
+   "estado": "paso intermedio",
+   "cita": "Jorion, Financial Risk Manager Handbook (6.ª ed.) · DOC 1096 p. 534",
+   "nota": null
+  }
+ ],
+ "unidades": [
+  {
+   "prueba": "tasa + veces",
+   "esperado": "rechazar",
+   "resultado": "rechazó",
+   "ok": true,
+   "mensaje": "suma de unidades distintas: adimensional + tasa en «DE + ke»"
+  },
+  {
+   "prueba": "monto + días",
+   "esperado": "rechazar",
+   "resultado": "rechazó",
+   "ok": true,
+   "mensaje": "suma de unidades distintas: dia + USD en «dias + ventas»"
+  },
+  {
+   "prueba": "1 + tasa sin declararlo factor",
+   "esperado": "rechazar",
+   "resultado": "rechazó",
+   "ok": true,
+   "mensaje": "número puro sumado a tasa en «k + 1»"
+  },
+  {
+   "prueba": "salida declarada mal (cobertura como tasa)",
+   "esperado": "rechazar",
+   "resultado": "rechazó",
+   "ok": true,
+   "mensaje": "mala4: da adimensional y la ficha dice tasa (tasa)"
+  },
+  {
+   "prueba": "capital de trabajo sin pasar días a años",
+   "esperado": "rechazar",
+   "resultado": "rechazó",
+   "ok": true,
+   "mensaje": "suma de unidades distintas: USD + dia·USD en «dias*ventas + stock»"
+  },
+  {
+   "prueba": "capital de trabajo con días/365",
+   "esperado": "aceptar",
+   "resultado": "aceptó",
+   "ok": true,
+   "mensaje": ""
+  },
+  {
+   "prueba": "Ku cargado en puntos",
+   "esperado": "rechazar",
+   "resultado": "rechazó",
+   "ok": true,
+   "mensaje": "«ku» = 17.72: una tasa en tanto por uno no pasa de 1; ¿se cargó en puntos (% como número)?"
+  },
+  {
+   "prueba": "R² cargado en %",
+   "esperado": "rechazar",
+   "resultado": "rechazó",
+   "ok": true,
+   "mensaje": "«r2» = 47.7: una proporción va entre 0 y 1"
+  },
+  {
+   "prueba": "Ku en tanto por uno",
+   "esperado": "aceptar",
+   "resultado": "aceptó",
+   "ok": true,
+   "mensaje": ""
+  }
+ ],
+ "resumen": {
+  "OK": 25,
+  "OK en cadena": 0,
+  "a revisar": 6,
+  "sin ejemplo": 10
+ },
+ "formulas_con_dimension_ok": 21,
+ "formulas": 21
+}

@@ -1,0 +1,31 @@
+{
+ "id": "cfroi",
+ "que": "CFROI de DESAB con Madden: TIR real sobre activos brutos, diferencial contra el Ku real del grafo de costo de capital, fade, % Future y crecimiento sostenible.",
+ "nodos_dato": {
+  "activos_brutos": {"unidad": "monto", "concepto": "activos_brutos"},
+  "flujo_bruto": {"unidad": "flujo", "concepto": "flujo_bruto"},
+  "no_depreciables": {"unidad": "monto", "concepto": "activos_brutos"},
+  "vida": {"unidad": "coef", "concepto": "vida_activos"},
+  "cfroi_largo": {"unidad": "tasa", "concepto": "fade"},
+  "fade_holt": {"unidad": "prop", "concepto": "fade"},
+  "fade_propio": {"unidad": "prop", "concepto": "fade"},
+  "n_fade": {"unidad": "coef", "concepto": "fade"},
+  "pv_existentes": {"unidad": "monto", "concepto": "pct_future"},
+  "pv_futuras": {"unidad": "monto", "concepto": "pct_future"},
+  "reinv_simple": {"unidad": "monto", "concepto": "crecimiento_sostenible"},
+  "retiros": {"unidad": "monto", "concepto": "crecimiento_sostenible"},
+  "de_madden": {"unidad": "veces", "concepto": "crecimiento_sostenible"}
+ },
+ "aplicaciones": [
+  {"id": "cfroi", "formula": "m_cfroi_tir", "enlaces": {"A": "activos_brutos", "gcf": "flujo_bruto", "nda": "no_depreciables", "L": "vida"}},
+  {"id": "spread_cfroi", "formula": "m_spread", "enlaces": {"c": "cfroi", "r": "ku_real"}},
+  {"id": "valor_creado", "formula": "m_valor_creado", "enlaces": {"a": "activos_brutos", "s": "spread_cfroi"}},
+  {"id": "cfroi_fade_holt", "formula": "m_fade_n", "enlaces": {"c": "cfroi", "largo": "cfroi_largo", "f": "fade_holt", "n": "n_fade"}},
+  {"id": "cfroi_fade_propio", "formula": "m_fade_n", "enlaces": {"c": "cfroi", "largo": "cfroi_largo", "f": "fade_propio", "n": "n_fade"}},
+  {"id": "cfroi_futuro", "eleccion": "JPR.fade", "opciones": {"fade.holt": "cfroi_fade_holt", "fade.propio": "cfroi_fade_propio"}, "unidad": "tasa"},
+  {"id": "valor_madden", "formula": "m_suma_valor", "enlaces": {"ex": "pv_existentes", "fut": "pv_futuras"}},
+  {"id": "pct_future", "formula": "m_pct_future", "enlaces": {"v": "valor_madden", "ex": "pv_existentes"}},
+  {"id": "deuda_sostenible", "formula": "m_deuda_sostenible", "enlaces": {"de": "de_madden", "p": "reinv_simple", "r": "retiros"}},
+  {"id": "g_sostenible", "formula": "m_g_sostenible", "enlaces": {"p": "reinv_simple", "r": "retiros", "dd": "deuda_sostenible", "a": "activos_brutos"}}
+ ]
+}

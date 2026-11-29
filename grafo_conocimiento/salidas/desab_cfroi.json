@@ -1,0 +1,1547 @@
+{
+ "generado": "2026-11-28T22:43:19",
+ "datos": {
+  "activos_brutos": 73.110344,
+  "flujo_bruto": 4.110802,
+  "no_depreciables": 59.364041666666665,
+  "vida": 12.0,
+  "cfroi_largo": 0.06,
+  "fade_holt": 0.1,
+  "fade_propio": 0.536209,
+  "pv_existentes": 46.154529,
+  "pv_futuras": -33.429242,
+  "reinv_simple": 1.565029,
+  "retiros": 1.145525,
+  "de_madden": 1.694628
+ },
+ "valores": {
+  "cfroi": 0.043998393201921795,
+  "spread_cfroi": -0.1084611701225152,
+  "valor_creado": -7.929633458299608,
+  "cfroi_fade_holt": 0.050551211201802795,
+  "cfroi_fade_propio": 0.05965661985609421,
+  "cfroi_futuro": 0.050551211201802795,
+  "valor_madden": 12.725286999999994,
+  "pct_future": -2.626993167226799,
+  "deuda_sostenible": 0.7109032245120002,
+  "g_sostenible": 0.0157044764854107,
+  "ku_real": 0.152459563324437
+ },
+ "reproduccion": [
+  {
+   "nodo": "cfroi",
+   "app": 0.043998,
+   "grafo": 0.043998393201921795,
+   "ok": true
+  },
+  {
+   "nodo": "pct_future",
+   "app": -2.626993,
+   "grafo": -2.626993167226799,
+   "ok": true
+  },
+  {
+   "nodo": "valor_madden",
+   "app": 12.725287000000002,
+   "grafo": 12.725286999999994,
+   "ok": true
+  },
+  {
+   "nodo": "deuda_sostenible",
+   "app": 0.710904,
+   "grafo": 0.7109032245120002,
+   "ok": true
+  },
+  {
+   "nodo": "g_sostenible",
+   "app": 0.015704,
+   "grafo": 0.0157044764854107,
+   "ok": true
+  }
+ ],
+ "historia": [
+  {
+   "ej": 2013,
+   "A": 17.030489,
+   "gcf": -0.226999,
+   "nda": 10.820841666666665,
+   "cfroi": -0.05376751698472676,
+   "cfroi_app": -0.053768,
+   "tasa_real": 0.1711,
+   "valor_creado": -3.8296037744657023,
+   "valor_creado_app": -3.829608,
+   "ok": true
+  },
+  {
+   "ej": 2014,
+   "A": 22.381478,
+   "gcf": 0.98033,
+   "nda": 15.918474999999999,
+   "cfroi": 0.022581385961123183,
+   "cfroi_app": 0.022581,
+   "tasa_real": 0.159013,
+   "valor_creado": -3.053541168115612,
+   "valor_creado_app": -3.053549,
+   "ok": true
+  },
+  {
+   "ej": 2015,
+   "A": 33.940363,
+   "gcf": 0.450547,
+   "nda": 27.410674999999998,
+   "cfroi": -0.003026185227772149,
+   "cfroi_app": -0.003026,
+   "tasa_real": 0.134953,
+   "valor_creado": -4.683063633074823,
+   "valor_creado_app": -4.683062,
+   "ok": true
+  },
+  {
+   "ej": 2016,
+   "A": 28.450169,
+   "gcf": 2.40288,
+   "nda": 22.731158333333333,
+   "cfroi": 0.07344795509494068,
+   "cfroi_app": 0.073448,
+   "tasa_real": 0.121702,
+   "valor_creado": -1.3728357324825269,
+   "valor_creado_app": -1.372822,
+   "ok": true
+  },
+  {
+   "ej": 2017,
+   "A": 25.81504,
+   "gcf": 1.438644,
+   "nda": 19.598133333333333,
+   "cfroi": 0.0396712327259507,
+   "cfroi_app": 0.039671,
+   "tasa_real": 0.110847,
+   "valor_creado": -1.8374052792102735,
+   "valor_creado_app": -1.837409,
+   "ok": true
+  },
+  {
+   "ej": 2018,
+   "A": 23.210223,
+   "gcf": 2.389812,
+   "nda": 15.869725,
+   "cfroi": 0.08697527560010962,
+   "cfroi_app": 0.086975,
+   "tasa_real": 0.109689,
+   "valor_creado": -0.5271906084819967,
+   "valor_creado_app": -0.527201,
+   "ok": true
+  },
+  {
+   "ej": 2019,
+   "A": 38.900113,
+   "gcf": 0.338745,
+   "nda": 31.067299999999996,
+   "cfroi": -0.008909909618326217,
+   "cfroi_app": -0.00891,
+   "tasa_real": 0.14576,
+   "valor_creado": -6.016676961852676,
+   "valor_creado_app": -6.016678,
+   "ok": true
+  },
+  {
+   "ej": 2020,
+   "A": 39.867824,
+   "gcf": -1.240285,
+   "nda": 32.880716666666665,
+   "cfroi": -0.05019350695403042,
+   "cfroi_app": -0.050194,
+   "tasa_real": 0.298699,
+   "valor_creado": -13.90958506216206,
+   "valor_creado_app": -13.909581,
+   "ok": true
+  },
+  {
+   "ej": 2021,
+   "A": 35.821614,
+   "gcf": -1.722916,
+   "nda": 27.607249999999997,
+   "cfroi": -0.07663092049193698,
+   "cfroi_app": -0.076631,
+   "tasa_real": 0.211422,
+   "valor_creado": -10.318520529434856,
+   "valor_creado_app": -10.318525,
+   "ok": true
+  },
+  {
+   "ej": 2022,
+   "A": 48.172779,
+   "gcf": 1.320347,
+   "nda": 39.09518333333334,
+   "cfroi": 0.012778692615237904,
+   "cfroi_app": 0.012779,
+   "tasa_real": 0.231067,
+   "valor_creado": -10.515554389930212,
+   "valor_creado_app": -10.515541,
+   "ok": true
+  },
+  {
+   "ej": 2023,
+   "A": 49.228867,
+   "gcf": 5.850253,
+   "nda": 38.29383333333333,
+   "cfroi": 0.10899886498412373,
+   "cfroi_app": 0.108999,
+   "tasa_real": 0.303084,
+   "valor_creado": -9.554591298373618,
+   "valor_creado_app": -9.554602,
+   "ok": true
+  },
+  {
+   "ej": 2024,
+   "A": 49.719651,
+   "gcf": 1.754648,
+   "nda": 38.386583333333334,
+   "cfroi": 0.01811482450268429,
+   "cfroi_app": 0.018115,
+   "tasa_real": 0.261661,
+   "valor_creado": -12.109030848111287,
+   "valor_creado_app": -12.109023,
+   "ok": true
+  },
+  {
+   "ej": 2025,
+   "A": 77.275237,
+   "gcf": 4.347578,
+   "nda": 64.45765,
+   "cfroi": 0.04556999757866809,
+   "cfroi_app": 0.04557,
+   "tasa_real": 0.169005,
+   "valor_creado": -9.538469066203998,
+   "valor_creado_app": -9.538497,
+   "ok": true
+  },
+  {
+   "ej": 2026,
+   "A": 73.110344,
+   "gcf": 4.110802,
+   "nda": 59.364041666666665,
+   "cfroi": 0.043998393201921795,
+   "cfroi_app": 0.043998,
+   "tasa_real": 0.143152,
+   "valor_creado": -7.249154301848236,
+   "valor_creado_app": -7.249137,
+   "ok": true
+  }
+ ],
+ "fade": [
+  {
+   "t": 0,
+   "holt": 0.043998393201921795,
+   "propio": 0.043998393201921795
+  },
+  {
+   "t": 1,
+   "holt": 0.04559855388172961,
+   "propio": 0.05257859878151251
+  },
+  {
+   "t": 2,
+   "holt": 0.04703869849355665,
+   "propio": 0.05655802090747647
+  },
+  {
+   "t": 3,
+   "holt": 0.04833482864420099,
+   "propio": 0.05840364107469942
+  },
+  {
+   "t": 4,
+   "holt": 0.04950134577978089,
+   "propio": 0.05925962309767591
+  },
+  {
+   "t": 5,
+   "holt": 0.050551211201802795,
+   "propio": 0.05965661985609421
+  },
+  {
+   "t": 6,
+   "holt": 0.05149609008162252,
+   "propio": 0.05984074337967779
+  },
+  {
+   "t": 7,
+   "holt": 0.052346481073460266,
+   "propio": 0.05992613821280414
+  },
+  {
+   "t": 8,
+   "holt": 0.05311183296611424,
+   "propio": 0.05996574356785465
+  },
+  {
+   "t": 9,
+   "holt": 0.05380064966950281,
+   "propio": 0.059984112175078874
+  },
+  {
+   "t": 10,
+   "holt": 0.05442058470255253,
+   "propio": 0.05999263136979201
+  },
+  {
+   "t": 11,
+   "holt": 0.05497852623229728,
+   "propio": 0.0599965824956272
+  },
+  {
+   "t": 12,
+   "holt": 0.055480673609067555,
+   "propio": 0.05999841499222944
+  },
+  {
+   "t": 13,
+   "holt": 0.05593260624816079,
+   "propio": 0.05999926488766108
+  },
+  {
+   "t": 14,
+   "holt": 0.056339345623344715,
+   "propio": 0.05999965906151322
+  },
+  {
+   "t": 15,
+   "holt": 0.05670541106101024,
+   "propio": 0.05999984187579828
+  }
+ ],
+ "fade_spread_app": {
+  "coef": 0.854284,
+  "n": 13,
+  "formula": "(CFROI − tasa real del año)_(t+1) = f·(CFROI − tasa real del año)_t, sin constante"
+ },
+ "linea": {
+  "cero": 0.140212,
+  "libros": 0.189963,
+  "cero_sub": 0.111484,
+  "libros_sub": 0.161493
+ },
+ "restricciones": [
+  {
+   "id": "piso_usd_argentino",
+   "nombre": "Piso Rf + EMBI para tasas de valuación",
+   "tipo": "error",
+   "viola": false,
+   "mensaje": "",
+   "valores": {
+    "ku": 0.17723744393591262,
+    "ke": 0.18093593282183087
+   },
+   "cita": [
+    {
+     "fuente": "valuacion/datos/valor_solvencia.json · tasas.por_que_no_se_mezclan"
+    }
+   ],
+   "clase": "libro",
+   "condicion": "ku < rf + embi or ke < rf + embi",
+   "condicion_texto": "Ku y Ke en USD no pueden quedar por debajo de Rf + riesgo país: sería exigirle a DESAB menos que a un bono argentino",
+   "umbral": "rf + embi",
+   "unidad": "tasa",
+   "fuente": "regla JPR",
+   "dueno": "JPR (consultor)",
+   "negociable": "no: es un piso de coherencia",
+   "frecuencia": "en cada cálculo",
+   "firma": "propuesta JPR 28/11/2026: dueño, negociable y frecuencia a firmar"
+  },
+  {
+   "id": "wacc_efectivo_no_valua",
+   "nombre": "El WACC efectivo no sirve para descontar",
+   "tipo": "advertencia",
+   "viola": true,
+   "mensaje": "El WACC efectivo queda debajo del piso Rf + EMBI: mide el EVA (¿cubrió lo que pagó?), no el valor. Para valuar se usa el Ku y el subsidio de proveedores va aparte en el APV.",
+   "valores": {
+    "wacc_efectivo": 0.049679011453000146,
+    "vt_efectivo": 21.10639177426772
+   },
+   "cita": [
+    {
+     "fuente": "valuacion/datos/valor_solvencia.json · tasas.por_que_no_se_mezclan"
+    }
+   ],
+   "clase": "política",
+   "condicion": "wacc_efectivo < rf + embi",
+   "condicion_texto": "el costo efectivo medido (tasa 0 de proveedores) sirve para el EVA, no para descontar flujos",
+   "umbral": "Rf + EMBI",
+   "unidad": "tasa",
+   "fuente": "regla JPR",
+   "dueno": "Director financiero",
+   "negociable": "con el Directorio, si cambia la política de medición del EVA",
+   "frecuencia": "en cada cierre mensual",
+   "firma": "propuesta JPR 28/11/2026: dueño, negociable y frecuencia a firmar"
+  },
+  {
+   "id": "kd_bajo_soberano",
+   "nombre": "Kd debajo del soberano",
+   "tipo": "advertencia",
+   "viola": true,
+   "mensaje": "La empresa se financia por debajo de lo que paga el país. Damodaran lo admite sólo si tiene ingresos en dólares o es más segura que el soberano; hay que poder explicarlo.",
+   "valores": {
+    "kd": 0.075544
+   },
+   "cita": [
+    {
+     "libro": "dam_iv",
+     "doc": 551,
+     "pag": 317
+    }
+   ],
+   "clase": "libro",
+   "condicion": "kd < rf + spread_pais",
+   "condicion_texto": "un Kd en USD menor que Rf + spread del país indica tasa subsidiada o deuda en pesos licuada",
+   "umbral": "Rf + spread país",
+   "unidad": "tasa",
+   "fuente": "dam_iv DOC 551 pág. 317",
+   "dueno": "Director financiero",
+   "negociable": "con los bancos: es el costo de reemplazo",
+   "frecuencia": "mensual",
+   "firma": "propuesta JPR 28/11/2026: dueño, negociable y frecuencia a firmar"
+  },
+  {
+   "id": "dlom_con_prima_iliquidez",
+   "nombre": "Iliquidez contada dos veces",
+   "tipo": "error",
+   "viola": false,
+   "mensaje": "",
+   "valores": {
+    "ili": 0.02,
+    "dlom": 0.0
+   },
+   "cita": [
+    {
+     "fuente": "Decisión de JPR (13/10/2026)"
+    },
+    {
+     "libro": "pereiro",
+     "doc": 40,
+     "pag": 158
+    }
+   ],
+   "clase": "política",
+   "condicion": "ili > 0 and dlom > 0",
+   "condicion_texto": "la iliquidez va en la tasa (2 pp) o como descuento DLOM, nunca las dos",
+   "umbral": "0",
+   "unidad": "prop",
+   "fuente": "pereiro DOC 40 pág. 158",
+   "dueno": "JPR (consultor)",
+   "negociable": "con el Directorio (regla JPR del 20/10/2026)",
+   "frecuencia": "en cada valuación",
+   "firma": "propuesta JPR 28/11/2026: dueño, negociable y frecuencia a firmar"
+  },
+  {
+   "id": "doble_conteo_pereiro",
+   "nombre": "Riesgo país sin el depresor (1 − R²)",
+   "tipo": "error",
+   "viola": false,
+   "mensaje": "",
+   "valores": {
+    "r2": 0.477384,
+    "embi": 0.0648
+   },
+   "cita": [
+    {
+     "libro": "pereiro",
+     "doc": 40,
+     "pag": 133
+    }
+   ],
+   "clase": "libro",
+   "condicion": "embi > 0 and r2 <= 0",
+   "condicion_texto": "si se suma el EMBI entero, la prima de mercado se achica con (1 − R²); con R² ≤ 0 se cuenta dos veces",
+   "umbral": "R² > 0",
+   "unidad": "prop",
+   "fuente": "pereiro DOC 40 pág. 133",
+   "dueno": "JPR (consultor)",
+   "negociable": "no: es la ecuación 3.10 de Pereiro",
+   "frecuencia": "cuando se reestima el R² (anual)",
+   "firma": "propuesta JPR 28/11/2026: dueño, negociable y frecuencia a firmar"
+  },
+  {
+   "id": "prima_tamano_damodaran",
+   "nombre": "Prima de tamaño: Damodaran no la admite",
+   "tipo": "escuela",
+   "viola": true,
+   "mensaje": "Damodaran rechaza la prima por tamaño (error estándar ≈ 2 pp, desaparece desde 1981); la regla JPR la mantiene en 3 pp. Se informa, no bloquea.",
+   "valores": {
+    "tam": 0.03
+   },
+   "cita": [
+    {
+     "libro": "dam_iv",
+     "doc": 551,
+     "pag": 312
+    }
+   ],
+   "clase": "escuela",
+   "condicion": "tam > 0",
+   "condicion_texto": "Damodaran no admite prima por tamaño; la regla JPR sí (3 pp): se avisa al comparar escuelas",
+   "umbral": "0",
+   "unidad": "tasa",
+   "fuente": "dam_iv DOC 551 pág. 312",
+   "dueno": "JPR (consultor)",
+   "negociable": "con el Directorio",
+   "frecuencia": "en cada valuación",
+   "firma": "propuesta JPR 28/11/2026: dueño, negociable y frecuencia a firmar"
+  },
+  {
+   "id": "r2_rango",
+   "nombre": "R² entre 0 y 1",
+   "tipo": "error",
+   "viola": false,
+   "mensaje": "",
+   "valores": {
+    "r2": 0.477384
+   },
+   "cita": [
+    {
+     "libro": "pereiro",
+     "doc": 40,
+     "pag": 134
+    }
+   ],
+   "clase": "control",
+   "condicion": "r2 < 0 or r2 > 1",
+   "condicion_texto": "el R² de la regresión es una proporción entre 0 y 1",
+   "umbral": "0 a 1",
+   "unidad": "prop",
+   "fuente": "pereiro DOC 40 pág. 134",
+   "dueno": "JPR (consultor)",
+   "negociable": "no: es aritmética",
+   "frecuencia": "en cada cálculo",
+   "firma": "propuesta JPR 28/11/2026: dueño, negociable y frecuencia a firmar"
+  },
+  {
+   "id": "lambda_rango",
+   "nombre": "Lambda razonable",
+   "tipo": "advertencia",
+   "viola": false,
+   "mensaje": "",
+   "valores": {
+    "lam": 1.0
+   },
+   "cita": [
+    {
+     "libro": "dam_iv",
+     "doc": 551,
+     "pag": 308
+    }
+   ],
+   "clase": "libro",
+   "condicion": "lam < 0 or lam > 2",
+   "condicion_texto": "la exposición λ al riesgo país suele ir de 0 a 2 (Damodaran)",
+   "umbral": "0 a 2",
+   "unidad": "coef",
+   "fuente": "dam_iv DOC 551 pág. 308",
+   "dueno": "JPR (consultor)",
+   "negociable": "no",
+   "frecuencia": "en cada valuación",
+   "firma": "propuesta JPR 28/11/2026: dueño, negociable y frecuencia a firmar"
+  },
+  {
+   "id": "pesos_suman_uno",
+   "nombre": "Los pesos suman 1",
+   "tipo": "advertencia",
+   "viola": false,
+   "mensaje": "",
+   "valores": {
+    "we": 0.699378951491076,
+    "wd": 0.30062104850892407
+   },
+   "cita": [
+    {
+     "libro": "dam_iv",
+     "doc": 551,
+     "pag": 324
+    }
+   ],
+   "clase": "control",
+   "condicion": "abs(we + wd - 1) > 0.001",
+   "condicion_texto": "E/V + D/V = 1",
+   "umbral": "0,001",
+   "unidad": "prop",
+   "fuente": "dam_iv DOC 551 pág. 324",
+   "dueno": "JPR (consultor)",
+   "negociable": "no: es aritmética",
+   "frecuencia": "en cada cálculo",
+   "firma": "propuesta JPR 28/11/2026: dueño, negociable y frecuencia a firmar"
+  },
+  {
+   "id": "ke_mayor_kd",
+   "nombre": "Ke mayor que Kd",
+   "tipo": "error",
+   "viola": false,
+   "mensaje": "",
+   "valores": {
+    "ke": 0.18093593282183087,
+    "kd": 0.075544
+   },
+   "cita": [
+    {
+     "libro": "dam_iv",
+     "doc": 551,
+     "pag": 324
+    }
+   ],
+   "clase": "libro",
+   "condicion": "ke <= kd",
+   "condicion_texto": "el accionista corre más riesgo que el banco: Ke > Kd",
+   "umbral": "Kd",
+   "unidad": "tasa",
+   "fuente": "dam_iv DOC 551 pág. 324",
+   "dueno": "JPR (consultor)",
+   "negociable": "no",
+   "frecuencia": "en cada cálculo",
+   "firma": "propuesta JPR 28/11/2026: dueño, negociable y frecuencia a firmar"
+  },
+  {
+   "id": "kd_observado_vs_sintetico",
+   "nombre": "Kd observado lejos del sintético",
+   "tipo": "advertencia",
+   "viola": true,
+   "mensaje": "El costo de los préstamos reales difiere más de 2 pp del que daría el rating sintético; el sintético es una cota, no reemplaza al observado.",
+   "valores": {
+    "kd": 0.075544,
+    "kd_sintetico": 0.168902
+   },
+   "cita": [
+    {
+     "libro": "dam_acf",
+     "doc": 1289,
+     "pag": 195
+    }
+   ],
+   "clase": "control",
+   "condicion": "abs(kd - kd_sintetico) > 0.02",
+   "condicion_texto": "si el Kd observado y el del rating sintético difieren más de 2 pp, hay que explicar por qué",
+   "umbral": "2 pp",
+   "unidad": "tasa",
+   "fuente": "dam_acf DOC 1289 pág. 195",
+   "dueno": "Director financiero",
+   "negociable": "con los bancos (si el observado está subsidiado)",
+   "frecuencia": "trimestral",
+   "firma": "propuesta JPR 28/11/2026: dueño, negociable y frecuencia a firmar"
+  },
+  {
+   "id": "rating_default",
+   "nombre": "Cobertura en zona de default",
+   "tipo": "advertencia",
+   "viola": false,
+   "mensaje": "",
+   "valores": {
+    "icr": 1.7327325261419924
+   },
+   "cita": [
+    {
+     "libro": "dam_acf",
+     "doc": 1289,
+     "pag": 196
+    }
+   ],
+   "clase": "libro",
+   "condicion": "icr < 1.25",
+   "condicion_texto": "cobertura de intereses menor a 1,25 veces equivale a rating de default en la tabla de Damodaran",
+   "umbral": "1,25",
+   "unidad": "veces",
+   "fuente": "dam_acf DOC 1289 pág. 196",
+   "dueno": "Director financiero",
+   "negociable": "con los bancos: es el covenant típico de cobertura",
+   "frecuencia": "trimestral",
+   "firma": "propuesta JPR 28/11/2026: dueño, negociable y frecuencia a firmar"
+  },
+  {
+   "id": "z_zona_distress_bre",
+   "nombre": "Z″ en grado B o peor",
+   "tipo": "advertencia",
+   "viola": false,
+   "mensaje": "",
+   "valores": {
+    "z2": 5.138126789766522
+   },
+   "cita": [
+    {
+     "libro": "altman",
+     "doc": 1,
+     "pag": 216
+    },
+    {
+     "fuente": "valor_solvencia.py · calibracion.alerta"
+    }
+   ],
+   "clase": "libro",
+   "condicion": "z2 < 4.81",
+   "condicion_texto": "Z″ por debajo de 4,81 (mediana BB 2013) es grado especulativo",
+   "umbral": "4,81",
+   "unidad": "puntaje",
+   "fuente": "altman DOC 1 pág. 216",
+   "dueno": "Director financiero",
+   "negociable": "no: es la tabla de Altman",
+   "frecuencia": "anual, con el balance",
+   "firma": "propuesta JPR 28/11/2026: dueño, negociable y frecuencia a firmar"
+  },
+  {
+   "id": "z_repetible_bajo_informado",
+   "nombre": "El Z″ repetible cae de grado",
+   "tipo": "advertencia",
+   "viola": true,
+   "mensaje": "Sin las rentas de la macro (EBIT repetible), el grado equivalente baja: parte de la solvencia informada no es repetible.",
+   "valores": {
+    "bre": "BB-",
+    "bre_rep": "B+"
+   },
+   "cita": [
+    {
+     "fuente": "valor_solvencia.py · adaptacion (Z″ repetible)"
+    }
+   ],
+   "clase": "control",
+   "condicion": "bre_rep != bre",
+   "condicion_texto": "si el grado con el EBIT repetible es peor que con el informado, la solvencia depende de rentas de la macro",
+   "umbral": "mismo grado",
+   "unidad": "texto",
+   "fuente": "regla JPR",
+   "dueno": "Director financiero",
+   "negociable": "no",
+   "frecuencia": "anual, con el balance",
+   "firma": "propuesta JPR 28/11/2026: dueño, negociable y frecuencia a firmar"
+  },
+  {
+   "id": "merton_activo_contable",
+   "nombre": "Merton con el activo contable",
+   "tipo": "escuela",
+   "viola": true,
+   "mensaje": "Merton pide el valor de mercado de los activos y su volatilidad, despejados de la acción; DESAB no cotiza y la app usa el activo contable con σ supuesta 24,5 %. La PD es una referencia, no una EDF calibrada.",
+   "valores": {
+    "ta": 67.214,
+    "sigma": 0.245
+   },
+   "cita": [
+    {
+     "libro": "christoffersen",
+     "doc": 1091,
+     "pag": 284
+    },
+    {
+     "libro": "jorion",
+     "doc": 1096,
+     "pag": 620
+    }
+   ],
+   "clase": "escuela",
+   "condicion": "ta > 0",
+   "condicion_texto": "Merton se calcula con el activo contable y una σ supuesta: referencia, no PD calibrada",
+   "umbral": "—",
+   "unidad": "texto",
+   "fuente": "christoffersen DOC 1091 pág. 284; jorion DOC 1096 pág. 620",
+   "dueno": "JPR (consultor)",
+   "negociable": "no",
+   "frecuencia": "en cada cálculo",
+   "firma": "propuesta JPR 28/11/2026: dueño, negociable y frecuencia a firmar"
+  },
+  {
+   "id": "merton_pd_alta",
+   "nombre": "PD de Merton mayor a 10 %",
+   "tipo": "advertencia",
+   "viola": true,
+   "mensaje": "La probabilidad de default neutral al riesgo a un año supera 10 %: los activos están a menos de 1,3 desvíos de la deuda.",
+   "valores": {
+    "pd_merton": 0.1851880251169986
+   },
+   "cita": [
+    {
+     "libro": "christoffersen",
+     "doc": 1091,
+     "pag": 285
+    }
+   ],
+   "clase": "política",
+   "condicion": "pd_merton > 0.10",
+   "condicion_texto": "PD de Merton a un año mayor a 10 % pide revisar la estructura de deuda",
+   "umbral": "10 %",
+   "unidad": "prop",
+   "fuente": "christoffersen DOC 1091 pág. 285",
+   "dueno": "Director financiero",
+   "negociable": "con el Directorio (umbral de alerta)",
+   "frecuencia": "trimestral",
+   "firma": "propuesta JPR 28/11/2026: dueño, negociable y frecuencia a firmar"
+  },
+  {
+   "id": "dos_tasas_libres",
+   "nombre": "Dos tasas libres de riesgo",
+   "tipo": "advertencia",
+   "viola": true,
+   "mensaje": "Merton usa una tasa libre de riesgo distinta de la del costo de capital: al unir los grafos aparecen dos Rf. Conviene que sea un solo nodo.",
+   "valores": {
+    "r_merton": 0.042,
+    "rf": 0.0492
+   },
+   "cita": [
+    {
+     "fuente": "valor_solvencia.py · merton(r=0,042) contra tasas.mercado.rf"
+    }
+   ],
+   "clase": "control",
+   "condicion": "abs(r_merton - rf) > 0.002",
+   "condicion_texto": "Merton y el costo de capital deben usar la misma tasa libre de riesgo",
+   "umbral": "0,2 pp",
+   "unidad": "tasa",
+   "fuente": "regla JPR",
+   "dueno": "JPR (consultor)",
+   "negociable": "no: es coherencia interna",
+   "frecuencia": "en cada cálculo",
+   "firma": "propuesta JPR 28/11/2026: dueño, negociable y frecuencia a firmar"
+  },
+  {
+   "id": "pd_altman_vs_merton",
+   "nombre": "Altman y Merton muy distintos",
+   "tipo": "advertencia",
+   "viola": true,
+   "mensaje": "La PD a un año de Merton y la de Altman (por el grado) difieren en más de 5 pp: una mira el balance, la otra la volatilidad; hay que explicar cuál se usa para qué.",
+   "valores": {
+    "pd_merton": 0.1851880251169986,
+    "pd1_altman": 0.0091
+   },
+   "cita": [
+    {
+     "libro": "altman",
+     "doc": 1,
+     "pag": 204
+    }
+   ],
+   "clase": "control",
+   "condicion": "abs(pd_merton - pd1_altman) > 0.05",
+   "condicion_texto": "si la PD de Altman y la de Merton difieren más de 5 pp, una de las dos está mal calibrada para DESAB",
+   "umbral": "5 pp",
+   "unidad": "prop",
+   "fuente": "altman DOC 1 pág. 204",
+   "dueno": "JPR (consultor)",
+   "negociable": "no",
+   "frecuencia": "anual",
+   "firma": "propuesta JPR 28/11/2026: dueño, negociable y frecuencia a firmar"
+  },
+  {
+   "id": "kd_estructural_vs_observado",
+   "nombre": "Kd de Merton contra el observado",
+   "tipo": "advertencia",
+   "viola": false,
+   "mensaje": "",
+   "valores": {
+    "kd_merton": 0.07167473310924179,
+    "kd": 0.075544
+   },
+   "cita": [
+    {
+     "libro": "saunders",
+     "doc": 2846,
+     "pag": 347
+    }
+   ],
+   "clase": "control",
+   "condicion": "abs(kd_merton - kd) > 0.02",
+   "condicion_texto": "si el Kd de Merton y el observado difieren más de 2 pp, el mercado no está pagando el riesgo que mide Merton",
+   "umbral": "2 pp",
+   "unidad": "tasa",
+   "fuente": "saunders DOC 2846 pág. 347",
+   "dueno": "Director financiero",
+   "negociable": "con los bancos",
+   "frecuencia": "trimestral",
+   "firma": "propuesta JPR 28/11/2026: dueño, negociable y frecuencia a firmar"
+  },
+  {
+   "id": "g_menor_tasa",
+   "nombre": "g menor que la tasa",
+   "tipo": "error",
+   "viola": false,
+   "mensaje": "",
+   "valores": {
+    "g_term": 0.02,
+    "ku": 0.17723744393591262
+   },
+   "cita": [
+    {
+     "libro": "koller",
+     "doc": 571,
+     "pag": 211
+    }
+   ],
+   "clase": "libro",
+   "condicion": "g_term >= ku",
+   "condicion_texto": "el crecimiento a perpetuidad tiene que ser menor que la tasa de valuación",
+   "umbral": "Ku",
+   "unidad": "tasa",
+   "fuente": null,
+   "dueno": "JPR (consultor)",
+   "negociable": "no: es aritmética",
+   "frecuencia": "en cada valuación",
+   "firma": null
+  },
+  {
+   "id": "g_bajo_rf",
+   "nombre": "g no mayor que Rf",
+   "tipo": "advertencia",
+   "viola": false,
+   "mensaje": "",
+   "valores": {
+    "g_term": 0.02,
+    "rf": 0.0492
+   },
+   "cita": [
+    {
+     "fuente": "valuacion/valor_solvencia.py · g = 2 % nominal (≤ Rf)"
+    }
+   ],
+   "clase": "política",
+   "condicion": "g_term > rf",
+   "condicion_texto": "g a perpetuidad no supera la tasa libre de riesgo",
+   "umbral": "Rf",
+   "unidad": "tasa",
+   "fuente": null,
+   "dueno": "Director financiero",
+   "negociable": "con el Directorio",
+   "frecuencia": "en cada valuación",
+   "firma": null
+  },
+  {
+   "id": "crecer_destruye_valor",
+   "nombre": "Crecer destruye valor",
+   "tipo": "advertencia",
+   "viola": true,
+   "mensaje": "Con RONIC menor que la tasa, cada peso reinvertido para crecer vale menos de un peso: crecer destruye valor.",
+   "valores": {
+    "ronic_term": 0.0286334958306513,
+    "ku": 0.17723744393591262
+   },
+   "cita": [
+    {
+     "libro": "koller",
+     "doc": 571,
+     "pag": 54,
+     "ref": "Exhibit 3.6"
+    }
+   ],
+   "clase": "libro",
+   "condicion": "ronic_term < ku",
+   "condicion_texto": "si el rendimiento del capital nuevo es menor que la tasa, crecer baja el valor",
+   "umbral": "Ku",
+   "unidad": "tasa",
+   "fuente": null,
+   "dueno": "Director financiero",
+   "negociable": "no: se corrige subiendo el RONIC (precio, plazo, mezcla)",
+   "frecuencia": "anual",
+   "firma": null
+  },
+  {
+   "id": "reinversion_mayor_uno",
+   "nombre": "Reinversión mayor al NOPAT",
+   "tipo": "error",
+   "viola": false,
+   "mensaje": "",
+   "valores": {
+    "reinversion": 0.6984826483740277
+   },
+   "cita": [
+    {
+     "libro": "koller",
+     "doc": 571,
+     "pag": 52,
+     "ref": "Exhibit 3.4"
+    }
+   ],
+   "clase": "libro",
+   "condicion": "reinversion > 1",
+   "condicion_texto": "g / RONIC no puede pasar de 1 en la perpetuidad",
+   "umbral": "1",
+   "unidad": "prop",
+   "fuente": null,
+   "dueno": "JPR (consultor)",
+   "negociable": "no",
+   "frecuencia": "en cada valuación",
+   "firma": null
+  },
+  {
+   "id": "eva_negativo",
+   "nombre": "EVA negativo",
+   "tipo": "advertencia",
+   "viola": true,
+   "mensaje": "El ROIC no cubre el costo efectivo del capital: el año destruyó valor.",
+   "valores": {
+    "eva": -0.1007959316778708
+   },
+   "cita": [
+    {
+     "libro": "koller",
+     "doc": 571,
+     "pag": 61
+    }
+   ],
+   "clase": "política",
+   "condicion": "eva < 0",
+   "condicion_texto": "ROIC por debajo del costo efectivo del capital",
+   "umbral": "0",
+   "unidad": "flujo",
+   "fuente": null,
+   "dueno": "Director financiero",
+   "negociable": "con el Directorio (es la meta del plan de valor)",
+   "frecuencia": "mensual, 12 meses móviles",
+   "firma": null
+  },
+  {
+   "id": "eva_repetible_peor",
+   "nombre": "EVA repetible peor que el informado",
+   "tipo": "advertencia",
+   "viola": true,
+   "mensaje": "Sin las rentas de la macro (tenencia, remedición, intereses en pesos), el EVA es peor: parte del resultado no se repite.",
+   "valores": {
+    "eva": -0.1007959316778708,
+    "eva_rep": -0.6746271343628708
+   },
+   "cita": [
+    {
+     "fuente": "rentabilidad/roic_descompuesto.json · rep / norep"
+    }
+   ],
+   "clase": "control",
+   "condicion": "eva_rep < eva",
+   "condicion_texto": "el EVA sin rentas de la macro queda por debajo del informado",
+   "umbral": "EVA informado",
+   "unidad": "flujo",
+   "fuente": null,
+   "dueno": "Director financiero",
+   "negociable": "no",
+   "frecuencia": "mensual",
+   "firma": null
+  },
+  {
+   "id": "capital_negativo",
+   "nombre": "Capital invertido negativo",
+   "tipo": "error",
+   "viola": false,
+   "mensaje": "",
+   "valores": {
+    "ic": 63.201541666666664
+   },
+   "cita": [
+    {
+     "libro": "koller",
+     "doc": 571,
+     "pag": 208
+    }
+   ],
+   "clase": "control",
+   "condicion": "ic <= 0",
+   "condicion_texto": "el ROIC y el cargo por capital sólo tienen sentido con capital invertido positivo",
+   "umbral": "0",
+   "unidad": "monto",
+   "fuente": null,
+   "dueno": "JPR (consultor)",
+   "negociable": "no: es definición",
+   "frecuencia": "en cada cierre",
+   "firma": null
+  },
+  {
+   "id": "cfroi_bajo_tasa",
+   "nombre": "CFROI por debajo de la tasa real",
+   "tipo": "advertencia",
+   "viola": true,
+   "mensaje": "El CFROI no cubre la tasa real: los activos brutos destruyen valor cada año.",
+   "valores": {
+    "cfroi": 0.043998393201921795,
+    "ku_real": 0.152459563324437
+   },
+   "cita": [
+    {
+     "libro": "madden",
+     "doc": 27,
+     "pag": 110
+    }
+   ],
+   "clase": "libro",
+   "condicion": "cfroi < ku_real",
+   "condicion_texto": "el rendimiento de caja real de los activos es menor que la tasa real de descuento",
+   "umbral": "Ku real",
+   "unidad": "tasa",
+   "fuente": null,
+   "dueno": "Director financiero",
+   "negociable": "no: se corrige subiendo el flujo o bajando los activos",
+   "frecuencia": "anual",
+   "firma": null
+  },
+  {
+   "id": "pct_future_negativo",
+   "nombre": "% Future negativo",
+   "tipo": "advertencia",
+   "viola": true,
+   "mensaje": "Las inversiones futuras restan valor: con el fade HOLT, seguir invirtiendo al CFROI pronosticado destruye valor.",
+   "valores": {
+    "pct_future": -2.626993167226799
+   },
+   "cita": [
+    {
+     "libro": "madden",
+     "doc": 27,
+     "pag": 165
+    }
+   ],
+   "clase": "libro",
+   "condicion": "pct_future < 0",
+   "condicion_texto": "el valor de las inversiones futuras es negativo",
+   "umbral": "0",
+   "unidad": "prop",
+   "fuente": null,
+   "dueno": "Director financiero",
+   "negociable": "con el Directorio (plan de inversiones)",
+   "frecuencia": "en cada valuación",
+   "firma": null
+  },
+  {
+   "id": "vida_rango",
+   "nombre": "Vida fuera de rango",
+   "tipo": "error",
+   "viola": false,
+   "mensaje": "",
+   "valores": {
+    "vida": 12.0
+   },
+   "cita": [
+    {
+     "libro": "madden",
+     "doc": 27,
+     "pag": 132
+    }
+   ],
+   "clase": "control",
+   "condicion": "vida < 3 or vida > 40",
+   "condicion_texto": "la vida de los activos va entre 3 y 40 años",
+   "umbral": "3 a 40",
+   "unidad": "anios",
+   "fuente": null,
+   "dueno": "JPR (consultor)",
+   "negociable": "no",
+   "frecuencia": "anual",
+   "firma": null
+  },
+  {
+   "id": "fade_rango",
+   "nombre": "Fade fuera de rango",
+   "tipo": "error",
+   "viola": false,
+   "mensaje": "",
+   "valores": {
+    "fade_holt": 0.1,
+    "fade_propio": 0.536209
+   },
+   "cita": [
+    {
+     "libro": "madden",
+     "doc": 27,
+     "pag": 193
+    }
+   ],
+   "clase": "control",
+   "condicion": "fade_holt < 0 or fade_holt > 1 or fade_propio < 0 or fade_propio > 1",
+   "condicion_texto": "el fade es una proporción",
+   "umbral": "0 a 1",
+   "unidad": "prop",
+   "fuente": null,
+   "dueno": "JPR (consultor)",
+   "negociable": "no",
+   "frecuencia": "en cada valuación",
+   "firma": null
+  },
+  {
+   "id": "fade_propio_rapido",
+   "nombre": "DESAB converge más rápido que HOLT",
+   "tipo": "escuela",
+   "viola": true,
+   "mensaje": "El CFROI de DESAB vuelve al promedio mucho más rápido que el 10 % anual de HOLT: las ventajas (o desventajas) duran poco.",
+   "valores": {
+    "fade_propio": 0.536209,
+    "fade_holt": 0.1
+   },
+   "cita": [
+    {
+     "fuente": "valor_solvencia.json · cfroi.fade_propio"
+    }
+   ],
+   "clase": "escuela",
+   "condicion": "fade_propio > 2*fade_holt",
+   "condicion_texto": "el fade medido en DESAB es más del doble del estándar HOLT",
+   "umbral": "2 × 10 %",
+   "unidad": "prop",
+   "fuente": null,
+   "dueno": "JPR (consultor)",
+   "negociable": "no",
+   "frecuencia": "anual",
+   "firma": null
+  }
+ ],
+ "traza_cfroi": [
+  {
+   "nodo": "cfroi",
+   "formula": "m_cfroi_tir",
+   "autor": "Madden",
+   "expresion": "0 = −A + gcf·[1 − (1+c)^−L]/c + nda/(1+c)^L",
+   "entradas": {
+    "A": {
+     "nodo": "activos_brutos",
+     "valor": 73.110344
+    },
+    "gcf": {
+     "nodo": "flujo_bruto",
+     "valor": 4.110802
+    },
+    "nda": {
+     "nodo": "no_depreciables",
+     "valor": 59.364041666666665
+    },
+    "L": {
+     "nodo": "vida",
+     "valor": 12.0
+    }
+   },
+   "valor": 0.043998393201921795,
+   "extra": null,
+   "cita": [
+    {
+     "libro": "madden",
+     "doc": 530,
+     "pag": 16,
+     "ref": "Fig. 3.15"
+    },
+    {
+     "libro": "madden",
+     "doc": 27,
+     "pag": 130,
+     "ref": "Fig. 5.3"
+    }
+   ]
+  },
+  {
+   "nodo": "crp_damodaran",
+   "formula": "crp_spread_volatilidad",
+   "autor": "Damodaran",
+   "expresion": "spread*m",
+   "entradas": {
+    "spread": {
+     "nodo": "spread_pais",
+     "valor": 0.059702
+    },
+    "m": {
+     "nodo": "mult_vol",
+     "valor": 1.554496
+    }
+   },
+   "valor": 0.092806520192,
+   "extra": null,
+   "cita": [
+    {
+     "libro": "dam_iv",
+     "doc": 551,
+     "pag": 264
+    },
+    {
+     "libro": "dam_ds",
+     "doc": 20,
+     "pag": 190
+    }
+   ]
+  },
+  {
+   "nodo": "ku_damodaran_base",
+   "formula": "ke_damodaran_lambda",
+   "autor": "Damodaran",
+   "expresion": "rf + bL*erp + lam*crp",
+   "entradas": {
+    "rf": {
+     "nodo": "rf",
+     "valor": 0.0492
+    },
+    "bL": {
+     "nodo": "beta_u",
+     "valor": 0.464784
+    },
+    "erp": {
+     "nodo": "erp",
+     "valor": 0.0441
+    },
+    "lam": {
+     "nodo": "lam",
+     "valor": 1.0
+    },
+    "crp": {
+     "nodo": "crp_damodaran",
+     "valor": 0.092806520192
+    }
+   },
+   "valor": 0.162503494592,
+   "extra": null,
+   "cita": [
+    {
+     "libro": "dam_iv",
+     "doc": 551,
+     "pag": 266
+    },
+    {
+     "libro": "dam_iv",
+     "doc": 551,
+     "pag": 311
+    }
+   ]
+  },
+  {
+   "nodo": "ku_damodaran",
+   "formula": "primas_en_tasa",
+   "autor": "JPR sobre Pereiro (SPAM)",
+   "expresion": "kb + tam + ili",
+   "entradas": {
+    "kb": {
+     "nodo": "ku_damodaran_base",
+     "valor": 0.162503494592
+    },
+    "tam": {
+     "nodo": "tam",
+     "valor": 0.03
+    },
+    "ili": {
+     "nodo": "ili",
+     "valor": 0.02
+    }
+   },
+   "valor": 0.212503494592,
+   "extra": null,
+   "cita": [
+    {
+     "libro": "pereiro",
+     "doc": 40,
+     "pag": 158,
+     "ref": "SPAM: tamaño e iliquidez como riesgo no sistemático"
+    },
+    {
+     "fuente": "Decisión de JPR (13/10/2026): 3 pp + 2 pp en la tasa, sin DLOM aparte"
+    }
+   ]
+  },
+  {
+   "nodo": "ku_pereiro_base",
+   "formula": "capm_hibrido_ajustado",
+   "autor": "Pereiro",
+   "expresion": "rf + rc + bc*bg*erp*(1 - r2)",
+   "entradas": {
+    "rf": {
+     "nodo": "rf",
+     "valor": 0.0492
+    },
+    "rc": {
+     "nodo": "embi",
+     "valor": 0.0648
+    },
+    "bc": {
+     "nodo": "beta_pais",
+     "valor": 1.235753
+    },
+    "bg": {
+     "nodo": "beta_u",
+     "valor": 0.464784
+    },
+    "erp": {
+     "nodo": "erp",
+     "valor": 0.0441
+    },
+    "r2": {
+     "nodo": "r2",
+     "valor": 0.477384
+    }
+   },
+   "valor": 0.12723744393591263,
+   "extra": null,
+   "cita": [
+    {
+     "libro": "pereiro",
+     "doc": 40,
+     "pag": 134,
+     "ref": "ec. 3.10"
+    }
+   ]
+  },
+  {
+   "nodo": "ku_pereiro",
+   "formula": "primas_en_tasa",
+   "autor": "JPR sobre Pereiro (SPAM)",
+   "expresion": "kb + tam + ili",
+   "entradas": {
+    "kb": {
+     "nodo": "ku_pereiro_base",
+     "valor": 0.12723744393591263
+    },
+    "tam": {
+     "nodo": "tam",
+     "valor": 0.03
+    },
+    "ili": {
+     "nodo": "ili",
+     "valor": 0.02
+    }
+   },
+   "valor": 0.17723744393591262,
+   "extra": null,
+   "cita": [
+    {
+     "libro": "pereiro",
+     "doc": 40,
+     "pag": 158,
+     "ref": "SPAM: tamaño e iliquidez como riesgo no sistemático"
+    },
+    {
+     "fuente": "Decisión de JPR (13/10/2026): 3 pp + 2 pp en la tasa, sin DLOM aparte"
+    }
+   ]
+  },
+  {
+   "nodo": "ku",
+   "eleccion": "JPR.riesgo_pais",
+   "elegido": "riesgo_pais.pereiro",
+   "de": "ku_pereiro",
+   "valor": 0.17723744393591262,
+   "texto": "Riesgo país por la ruta de Pereiro, sin doble conteo; primas de tamaño 3 pp e iliquidez 2 pp en la tasa, sin DLOM aparte.",
+   "fuente": "Decisión de JPR (13/10/2026), repetida en valuacion/datos/valor_solvencia.json · tasas.mercado.tamano/iliquidez"
+  },
+  {
+   "nodo": "ku_real",
+   "formula": "fisher_moneda",
+   "autor": "Damodaran",
+   "expresion": "(1 + k)*(1 + pi_l)/(1 + pi_u) - 1",
+   "entradas": {
+    "k": {
+     "nodo": "ku",
+     "valor": 0.17723744393591262
+    },
+    "pi_l": {
+     "nodo": "cero",
+     "valor": 0.0
+    },
+    "pi_u": {
+     "nodo": "pi_us",
+     "valor": 0.0215
+    }
+   },
+   "valor": 0.152459563324437,
+   "extra": null,
+   "cita": [
+    {
+     "libro": "dam_iv",
+     "doc": 551,
+     "pag": 265
+    }
+   ]
+  },
+  {
+   "nodo": "spread_cfroi",
+   "formula": "m_spread",
+   "autor": "Madden",
+   "expresion": "c - r",
+   "entradas": {
+    "c": {
+     "nodo": "cfroi",
+     "valor": 0.043998393201921795
+    },
+    "r": {
+     "nodo": "ku_real",
+     "valor": 0.152459563324437
+    }
+   },
+   "valor": -0.1084611701225152,
+   "extra": null,
+   "cita": [
+    {
+     "libro": "madden",
+     "doc": 27,
+     "pag": 110
+    }
+   ]
+  },
+  {
+   "nodo": "valor_creado",
+   "formula": "m_valor_creado",
+   "autor": "Madden",
+   "expresion": "a*s",
+   "entradas": {
+    "a": {
+     "nodo": "activos_brutos",
+     "valor": 73.110344
+    },
+    "s": {
+     "nodo": "spread_cfroi",
+     "valor": -0.1084611701225152
+    }
+   },
+   "valor": -7.929633458299608,
+   "extra": null,
+   "cita": [
+    {
+     "libro": "madden",
+     "doc": 27,
+     "pag": 237,
+     "ref": "cap. 8: ingreso residual con CFROI"
+    }
+   ]
+  }
+ ],
+ "traza_pct": [
+  {
+   "nodo": "valor_madden",
+   "formula": "m_suma_valor",
+   "autor": "Madden",
+   "expresion": "ex + fut",
+   "entradas": {
+    "ex": {
+     "nodo": "pv_existentes",
+     "valor": 46.154529
+    },
+    "fut": {
+     "nodo": "pv_futuras",
+     "valor": -33.429242
+    }
+   },
+   "valor": 12.725286999999994,
+   "extra": null,
+   "cita": [
+    {
+     "libro": "madden",
+     "doc": 27,
+     "pag": 200,
+     "ref": "Fig. 7.13"
+    }
+   ]
+  },
+  {
+   "nodo": "pct_future",
+   "formula": "m_pct_future",
+   "autor": "Madden",
+   "expresion": "(v - ex)/v",
+   "entradas": {
+    "v": {
+     "nodo": "valor_madden",
+     "valor": 12.725286999999994
+    },
+    "ex": {
+     "nodo": "pv_existentes",
+     "valor": 46.154529
+    }
+   },
+   "valor": -2.626993167226799,
+   "extra": null,
+   "cita": [
+    {
+     "libro": "madden",
+     "doc": 27,
+     "pag": 165,
+     "ref": "Fig. 6.1"
+    }
+   ]
+  }
+ ]
+}

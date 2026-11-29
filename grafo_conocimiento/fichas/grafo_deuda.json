@@ -1,0 +1,35 @@
+{
+ "id": "deuda",
+ "que": "Capacidad de deuda de DESAB: recesión de Donaldson (caja, servicio y techo) y decisión de crédito de van Frederikslust (discriminante, Bayes con la PD de Altman como a priori y regla de préstamo).",
+ "nodos_dato": {
+  "caja_0": {"unidad": "monto", "concepto": "flujo_recesion"},
+  "ncf_mpa": {"unidad": "monto", "concepto": "flujo_recesion"},
+  "ncf_mal": {"unidad": "monto", "concepto": "flujo_recesion"},
+  "deuda_banc": {"unidad": "monto", "concepto": "servicio_deuda"},
+  "i_banco_d": {"unidad": "prop", "concepto": "servicio_deuda"},
+  "renueva_u": {"unidad": "prop", "concepto": "servicio_deuda"},
+  "u_techo": {"unidad": "prop", "concepto": "capacidad_deuda"},
+  "caja_min": {"unidad": "monto", "concepto": "flujo_recesion"},
+  "caja_vf": {"unidad": "monto", "concepto": "discriminante"},
+  "ganancia_ret": {"unidad": "monto", "concepto": "discriminante"},
+  "deuda_cp": {"unidad": "monto", "concepto": "discriminante"},
+  "pn_ant": {"unidad": "monto", "concepto": "discriminante"},
+  "l_obs_s2": {"unidad": "prop", "concepto": "bayes_credito"},
+  "l_obs_s1": {"unidad": "prop", "concepto": "bayes_credito"},
+  "i_prestamo_vf": {"unidad": "prop", "concepto": "decision_prestamo"},
+  "i_libre_vf": {"unidad": "prop", "concepto": "decision_prestamo"}
+ },
+ "aplicaciones": [
+  {"id": "ncf_recesion", "eleccion": "JPR.recesion", "opciones": {"recesion.mas_probable": "ncf_mpa", "recesion.maxima_adversa": "ncf_mal"}, "unidad": "monto"},
+  {"id": "servicio_recesion", "formula": "d_servicio_recesion", "enlaces": {"d": "deuda_banc", "i": "i_banco_d", "u": "renueva_u"}},
+  {"id": "caja_recesion", "formula": "d_caja_recesion", "enlaces": {"cb0": "caja_0", "ncf": "ncf_recesion", "serv": "servicio_recesion"}},
+  {"id": "techo_deuda", "formula": "d_techo", "enlaces": {"cb0": "caja_0", "ncf": "ncf_recesion", "cmin": "caja_min", "i": "i_banco_d", "u": "u_techo"}},
+  {"id": "x1_vf", "formula": "v_cobertura_interna", "enlaces": {"cb": "caja_vf", "er": "ganancia_ret", "sd": "deuda_cp"}},
+  {"id": "x2_vf", "formula": "v_rent_patrimonio", "enlaces": {"er": "ganancia_ret", "pn": "pn_ant"}},
+  {"id": "y_vf", "formula": "v_discriminante", "enlaces": {"x1": "x1_vf", "x2": "x2_vf"}},
+  {"id": "pd_posterior", "formula": "v_bayes", "enlaces": {"p": "pd1_altman", "l2": "l_obs_s2", "l1": "l_obs_s1"}},
+  {"id": "lr_vf", "formula": "v_razon_verosimilitud", "enlaces": {"l2": "l_obs_s2", "l1": "l_obs_s1"}},
+  {"id": "razon_perdidas", "formula": "v_razon_perdidas", "enlaces": {"i1": "i_prestamo_vf", "i2": "i_libre_vf"}},
+  {"id": "critico_vf", "formula": "v_valor_critico", "enlaces": {"p": "pd1_altman", "r": "razon_perdidas"}}
+ ]
+}

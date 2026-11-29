@@ -1,0 +1,454 @@
+{
+ "generado": "2026-11-28T22:35:24",
+ "dominio": "deuda",
+ "filas": [
+  {
+   "formula": "d_servicio_anual",
+   "autor": "Donaldson",
+   "ejemplo": "d01_10a",
+   "expresion": "d*i + d/n",
+   "entradas": {
+    "d": 1000000,
+    "i": 0.04,
+    "n": 10
+   },
+   "esperado": 140000,
+   "esperado_rating": null,
+   "decimales": 0,
+   "valor": 140000.0,
+   "valor_cadena": 140000.0,
+   "rating": null,
+   "diferencia": 0.0,
+   "unidad": "flujo",
+   "estado": "OK",
+   "cita": "Donaldson, Corporate Debt Capacity · DOC 38 p. 127 · 140.000 a 10 años",
+   "nota": null
+  },
+  {
+   "formula": "d_servicio_anual",
+   "autor": "Donaldson",
+   "ejemplo": "d01_20a",
+   "expresion": "d*i + d/n",
+   "entradas": {
+    "d": 1000000,
+    "i": 0.04,
+    "n": 20
+   },
+   "esperado": 90000,
+   "esperado_rating": null,
+   "decimales": 0,
+   "valor": 90000.0,
+   "valor_cadena": 90000.0,
+   "rating": null,
+   "diferencia": 0.0,
+   "unidad": "flujo",
+   "estado": "OK",
+   "cita": "Donaldson, Corporate Debt Capacity · DOC 38 p. 128 · 90.000 a 20 años",
+   "nota": null
+  },
+  {
+   "formula": "d_covenant",
+   "autor": "Donaldson",
+   "ejemplo": "d02",
+   "expresion": "1/k",
+   "entradas": {
+    "k": 2.75
+   },
+   "esperado": 0.36,
+   "esperado_rating": null,
+   "decimales": 2,
+   "valor": 0.36363636363636365,
+   "valor_cadena": 0.36363636363636365,
+   "rating": null,
+   "diferencia": 0.0036363636363636598,
+   "unidad": "prop",
+   "estado": "OK",
+   "cita": "Donaldson, Corporate Debt Capacity · DOC 38 p. 137 · 275 % equivale a 36 %",
+   "nota": null
+  },
+  {
+   "formula": "d_caja_recesion",
+   "autor": "Donaldson",
+   "ejemplo": "compania_a_fila1",
+   "expresion": "cb0 + ncf - serv",
+   "entradas": {
+    "cb0": 1.5,
+    "ncf": -4.97,
+    "serv": 0
+   },
+   "esperado": -3.47,
+   "esperado_rating": null,
+   "decimales": 2,
+   "valor": -3.4699999999999998,
+   "valor_cadena": -3.4699999999999998,
+   "rating": null,
+   "diferencia": 4.440892098500626e-16,
+   "unidad": "monto",
+   "estado": "OK",
+   "cita": "Donaldson, Corporate Debt Capacity · DOC 38 p. 217 · Exhibit 8, Compañía «A», fila 1: −3,47",
+   "nota": "El servicio de la deuda ya está dentro del flujo del Exhibit 6."
+  },
+  {
+   "formula": "d_caja_recesion",
+   "autor": "Donaldson",
+   "ejemplo": "compania_a_fila10",
+   "expresion": "cb0 + ncf - serv",
+   "entradas": {
+    "cb0": 1.6,
+    "ncf": 20.4,
+    "serv": 0
+   },
+   "esperado": 22.0,
+   "esperado_rating": null,
+   "decimales": 2,
+   "valor": 22.0,
+   "valor_cadena": 22.0,
+   "rating": null,
+   "diferencia": 0.0,
+   "unidad": "monto",
+   "estado": "OK",
+   "cita": "Donaldson, Corporate Debt Capacity · DOC 38 p. 217 · Exhibit 8, fila 10: 22,00",
+   "nota": null
+  },
+  {
+   "formula": "v_bayes",
+   "autor": "van Frederikslust",
+   "ejemplo": "bayes_z2",
+   "expresion": "p*l2/(p*l2 + (1 - p)*l1)",
+   "entradas": {
+    "p": 0.05,
+    "l2": 0.889,
+    "l1": 0.056
+   },
+   "esperado": 0.454,
+   "esperado_rating": null,
+   "decimales": 2,
+   "valor": 0.4551971326164875,
+   "valor_cadena": 0.4551971326164875,
+   "rating": null,
+   "diferencia": 0.0011971326164874618,
+   "unidad": "prop",
+   "estado": "OK",
+   "cita": "Frederikslust, Predictability of Corporate Failure · DOC 39 p. 87 · Tabla 7.4, puntaje bajo el corte: 0,454",
+   "nota": "El libro divide productos ya redondeados (0,044/0,097); con las verosimilitudes impresas da 0,455."
+  },
+  {
+   "formula": "v_bayes",
+   "autor": "van Frederikslust",
+   "ejemplo": "bayes_z1",
+   "expresion": "p*l2/(p*l2 + (1 - p)*l1)",
+   "entradas": {
+    "p": 0.05,
+    "l2": 0.111,
+    "l1": 0.944
+   },
+   "esperado": 0.007,
+   "esperado_rating": null,
+   "decimales": 2,
+   "valor": 0.006150606749044163,
+   "valor_cadena": 0.006150606749044163,
+   "rating": null,
+   "diferencia": -0.0008493932509558372,
+   "unidad": "prop",
+   "estado": "OK",
+   "cita": "Frederikslust, Predictability of Corporate Failure · DOC 39 p. 87 · Tabla 7.4, puntaje sobre el corte: 0,007",
+   "nota": null
+  },
+  {
+   "formula": "v_razon_verosimilitud",
+   "autor": "van Frederikslust",
+   "ejemplo": "lr_z2",
+   "expresion": "l2/l1",
+   "entradas": {
+    "l2": 0.889,
+    "l1": 0.056
+   },
+   "esperado": 16,
+   "esperado_rating": null,
+   "decimales": 0,
+   "valor": 15.875,
+   "valor_cadena": 15.875,
+   "rating": null,
+   "diferencia": -0.125,
+   "unidad": "veces",
+   "estado": "OK",
+   "cita": "Frederikslust, Predictability of Corporate Failure · DOC 39 p. 92 · razón de verosimilitud 16",
+   "nota": null
+  },
+  {
+   "formula": "v_valor_critico",
+   "autor": "van Frederikslust",
+   "ejemplo": "critico_5",
+   "expresion": "(1 - p)/p*r",
+   "entradas": {
+    "p": 0.05,
+    "r": 0.2
+   },
+   "esperado": 3.8,
+   "esperado_rating": null,
+   "decimales": 1,
+   "valor": 3.8,
+   "valor_cadena": 3.8,
+   "rating": null,
+   "diferencia": 0.0,
+   "unidad": "veces",
+   "estado": "OK",
+   "cita": "Frederikslust, Predictability of Corporate Failure · DOC 39 p. 92 · 95/5 × 1/5 = 3,8",
+   "nota": null
+  },
+  {
+   "formula": "v_valor_critico",
+   "autor": "van Frederikslust",
+   "ejemplo": "critico_2",
+   "expresion": "(1 - p)/p*r",
+   "entradas": {
+    "p": 0.02,
+    "r": 0.2
+   },
+   "esperado": 9.8,
+   "esperado_rating": null,
+   "decimales": 1,
+   "valor": 9.8,
+   "valor_cadena": 9.8,
+   "rating": null,
+   "diferencia": 0.0,
+   "unidad": "veces",
+   "estado": "OK",
+   "cita": "Frederikslust, Predictability of Corporate Failure · DOC 39 p. 92 · Tabla 7.7: 9,8",
+   "nota": null
+  },
+  {
+   "formula": "v_valor_critico",
+   "autor": "van Frederikslust",
+   "ejemplo": "critico_1",
+   "expresion": "(1 - p)/p*r",
+   "entradas": {
+    "p": 0.01,
+    "r": 0.2
+   },
+   "esperado": 19.8,
+   "esperado_rating": null,
+   "decimales": 1,
+   "valor": 19.8,
+   "valor_cadena": 19.8,
+   "rating": null,
+   "diferencia": 0.0,
+   "unidad": "veces",
+   "estado": "OK",
+   "cita": "Frederikslust, Predictability of Corporate Failure · DOC 39 p. 92 · Tabla 7.7: 19,8",
+   "nota": null
+  },
+  {
+   "formula": "v_razon_perdidas",
+   "autor": "van Frederikslust",
+   "ejemplo": "perdidas_ej",
+   "expresion": "(i1 - i2)/(1 + i2)",
+   "entradas": {
+    "i1": 0.1,
+    "i2": 0.08
+   },
+   "esperado": 0.0185,
+   "esperado_rating": null,
+   "decimales": 4,
+   "valor": 0.01851851851851852,
+   "valor_cadena": 0.01851851851851852,
+   "rating": null,
+   "diferencia": 1.8518518518521876e-05,
+   "unidad": "prop",
+   "estado": "OK",
+   "cita": "Frederikslust, Predictability of Corporate Failure · DOC 39 p. 98 · C21 = 2.000 y C12 = 108.000",
+   "nota": null
+  },
+  {
+   "formula": "v_perdida_sin_info",
+   "autor": "van Frederikslust",
+   "ejemplo": "sin_info",
+   "expresion": "Min(p*c12, (1 - p)*c21)",
+   "entradas": {
+    "p": 0.05,
+    "c12": 108,
+    "c21": 2
+   },
+   "esperado": 1.9,
+   "esperado_rating": null,
+   "decimales": 1,
+   "valor": 1.9,
+   "valor_cadena": 1.9,
+   "rating": null,
+   "diferencia": 0.0,
+   "unidad": "monto",
+   "estado": "OK",
+   "cita": "Frederikslust, Predictability of Corporate Failure · DOC 39 p. 99 · 1,9 mil",
+   "nota": null
+  },
+  {
+   "formula": "v_perdida_modelo",
+   "autor": "van Frederikslust",
+   "ejemplo": "con_modelo",
+   "expresion": "Min(a*c12, b*c21) + Min(c*c12, e*c21)",
+   "entradas": {
+    "a": 0.006,
+    "b": 0.897,
+    "c": 0.044,
+    "e": 0.053,
+    "c12": 108,
+    "c21": 2
+   },
+   "esperado": 0.754,
+   "esperado_rating": null,
+   "decimales": 3,
+   "valor": 0.754,
+   "valor_cadena": 0.754,
+   "rating": null,
+   "diferencia": 0.0,
+   "unidad": "monto",
+   "estado": "OK",
+   "cita": "Frederikslust, Predictability of Corporate Failure · DOC 39 p. 99 · E(L_D) = 0,754 mil",
+   "nota": null
+  },
+  {
+   "formula": "v_valor_info",
+   "autor": "van Frederikslust",
+   "ejemplo": "voi",
+   "expresion": "lm - ld",
+   "entradas": {
+    "lm": 1.9,
+    "ld": 0.754
+   },
+   "esperado": 1.15,
+   "esperado_rating": null,
+   "decimales": 2,
+   "valor": 1.146,
+   "valor_cadena": 1.146,
+   "rating": null,
+   "diferencia": -0.0040000000000000036,
+   "unidad": "monto",
+   "estado": "OK",
+   "cita": "Frederikslust, Predictability of Corporate Failure · DOC 39 p. 99 · 1,9 − 0,754 = 1,15 mil",
+   "nota": null
+  },
+  {
+   "formula": "d_servicio_recesion",
+   "autor": "Donaldson (app)",
+   "ejemplo": "—",
+   "expresion": "d*(i + u)",
+   "estado": "sin ejemplo",
+   "cita": "Donaldson, Corporate Debt Capacity · DOC 38 p. 245",
+   "nota": "así lo calcula la app (valor_solvencia.py · donaldson); el libro lo expresa con el plazo de amortización",
+   "unidad": "monto"
+  },
+  {
+   "formula": "d_techo",
+   "autor": "Donaldson (app)",
+   "ejemplo": "—",
+   "expresion": "(cb0 + ncf - cmin)/(i + u)",
+   "estado": "sin ejemplo",
+   "cita": "Donaldson, Corporate Debt Capacity · DOC 38 p. 245",
+   "nota": "despeje de CB_r = caja mínima; se verifica con la app",
+   "unidad": "monto"
+  },
+  {
+   "formula": "v_discriminante",
+   "autor": "van Frederikslust",
+   "ejemplo": "—",
+   "expresion": "0.5293 + 0.4488*x1 + 0.2863*x2",
+   "estado": "sin ejemplo",
+   "cita": "Frederikslust, Predictability of Corporate Failure · DOC 39 p. 57 · ec. 4.5 y Tabla 4.3",
+   "nota": "el libro no puntúa ninguna empresa; corte 0,50",
+   "unidad": "puntaje"
+  },
+  {
+   "formula": "v_cobertura_interna",
+   "autor": "van Frederikslust",
+   "ejemplo": "—",
+   "expresion": "(cb + er)/sd",
+   "estado": "sin ejemplo",
+   "cita": "Frederikslust, Predictability of Corporate Failure · DOC 39 p. 46",
+   "nota": "definición sin ejemplo numérico",
+   "unidad": "prop"
+  },
+  {
+   "formula": "v_rent_patrimonio",
+   "autor": "van Frederikslust",
+   "ejemplo": "—",
+   "expresion": "er/pn",
+   "estado": "sin ejemplo",
+   "cita": "Frederikslust, Predictability of Corporate Failure · DOC 39 p. 50",
+   "nota": "definición sin ejemplo numérico",
+   "unidad": "prop"
+  }
+ ],
+ "unidades": [
+  {
+   "prueba": "tasa + veces",
+   "esperado": "rechazar",
+   "resultado": "rechazó",
+   "ok": true,
+   "mensaje": "suma de unidades distintas: adimensional + tasa en «DE + ke»"
+  },
+  {
+   "prueba": "monto + días",
+   "esperado": "rechazar",
+   "resultado": "rechazó",
+   "ok": true,
+   "mensaje": "suma de unidades distintas: dia + USD en «dias + ventas»"
+  },
+  {
+   "prueba": "1 + tasa sin declararlo factor",
+   "esperado": "rechazar",
+   "resultado": "rechazó",
+   "ok": true,
+   "mensaje": "número puro sumado a tasa en «k + 1»"
+  },
+  {
+   "prueba": "salida declarada mal (cobertura como tasa)",
+   "esperado": "rechazar",
+   "resultado": "rechazó",
+   "ok": true,
+   "mensaje": "mala4: da adimensional y la ficha dice tasa (tasa)"
+  },
+  {
+   "prueba": "capital de trabajo sin pasar días a años",
+   "esperado": "rechazar",
+   "resultado": "rechazó",
+   "ok": true,
+   "mensaje": "suma de unidades distintas: USD + dia·USD en «dias*ventas + stock»"
+  },
+  {
+   "prueba": "capital de trabajo con días/365",
+   "esperado": "aceptar",
+   "resultado": "aceptó",
+   "ok": true,
+   "mensaje": ""
+  },
+  {
+   "prueba": "Ku cargado en puntos",
+   "esperado": "rechazar",
+   "resultado": "rechazó",
+   "ok": true,
+   "mensaje": "«ku» = 17.72: una tasa en tanto por uno no pasa de 1; ¿se cargó en puntos (% como número)?"
+  },
+  {
+   "prueba": "R² cargado en %",
+   "esperado": "rechazar",
+   "resultado": "rechazó",
+   "ok": true,
+   "mensaje": "«r2» = 47.7: una proporción va entre 0 y 1"
+  },
+  {
+   "prueba": "Ku en tanto por uno",
+   "esperado": "aceptar",
+   "resultado": "aceptó",
+   "ok": true,
+   "mensaje": ""
+  }
+ ],
+ "resumen": {
+  "OK": 15,
+  "OK en cadena": 0,
+  "a revisar": 0,
+  "sin ejemplo": 5
+ },
+ "formulas_con_dimension_ok": 15,
+ "formulas": 15
+}

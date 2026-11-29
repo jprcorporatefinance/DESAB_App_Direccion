@@ -1,0 +1,30 @@
+{
+ "id": "valor",
+ "que": "Valor y EVA de DESAB con Koller: ROIC, beneficio económico con el costo efectivo y valor de continuidad con el Ku. Se une al grafo del costo de capital por ku, rf y wacc_efectivo.",
+ "nodos_dato": {
+  "nopat": {"unidad": "flujo", "concepto": "nopat"},
+  "nopat_rep": {"unidad": "flujo", "concepto": "nopat"},
+  "ic": {"unidad": "monto", "concepto": "capital_invertido"},
+  "wacc_efectivo": {"unidad": "tasa", "concepto": "costo_efectivo_capital"},
+  "g_term": {"unidad": "tasa", "concepto": "crecimiento_terminal"},
+  "nop5": {"unidad": "flujo", "concepto": "nopat"},
+  "ronic_term": {"unidad": "tasa", "concepto": "ronic"},
+  "n_expl": {"unidad": "coef", "concepto": "horizonte"}
+ },
+ "aplicaciones": [
+  {"id": "roic", "formula": "k_roic", "enlaces": {"nopat": "nopat", "ic": "ic"}},
+  {"id": "roic_rep", "formula": "k_roic", "enlaces": {"nopat": "nopat_rep", "ic": "ic"}},
+  {"id": "eva_efectivo", "formula": "k_ep_spread", "enlaces": {"ic": "ic", "roic": "roic", "wacc": "wacc_efectivo"}},
+  {"id": "eva_ku", "formula": "k_ep_spread", "enlaces": {"ic": "ic", "roic": "roic", "wacc": "ku"}},
+  {"id": "eva", "eleccion": "JPR.tasa_eva", "opciones": {"tasa.wacc_efectivo": "eva_efectivo", "tasa.ku": "eva_ku"}, "unidad": "flujo"},
+  {"id": "eva_rep", "formula": "k_ep_spread", "enlaces": {"ic": "ic", "roic": "roic_rep", "wacc": "wacc_efectivo"}},
+  {"id": "cargo_capital", "formula": "k_ep_cargo", "enlaces": {"nopat": "nopat", "ic": "ic", "wacc": "wacc_efectivo"}},
+  {"id": "reinversion", "formula": "k_tasa_inversion", "enlaces": {"g": "g_term", "ronic": "ronic_term"}},
+  {"id": "nop6", "formula": "k_crecer", "enlaces": {"x": "nop5", "g": "g_term"}},
+  {"id": "fcf_term", "formula": "k_fcf_impulsores", "enlaces": {"nopat": "nop6", "g": "g_term", "ronic": "ronic_term"}},
+  {"id": "vt_ku", "formula": "k_valor_impulsores", "enlaces": {"nopat": "nop6", "g": "g_term", "ronic": "ronic_term", "wacc": "ku"}},
+  {"id": "vt_efectivo", "formula": "k_valor_impulsores", "enlaces": {"nopat": "nop6", "g": "g_term", "ronic": "ronic_term", "wacc": "wacc_efectivo"}},
+  {"id": "vt", "eleccion": "JPR.tasa_valor", "opciones": {"tasa.ku": "vt_ku", "tasa.wacc_efectivo": "vt_efectivo"}, "unidad": "monto"},
+  {"id": "vt_vp", "formula": "k_descontar", "enlaces": {"v": "vt", "r": "ku", "n": "n_expl"}}
+ ]
+}

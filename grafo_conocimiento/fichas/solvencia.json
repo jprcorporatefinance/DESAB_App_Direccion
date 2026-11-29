@@ -1,0 +1,2020 @@
+{
+ "dominio": "solvencia",
+ "version": "0.1 piloto · 28/11/2026",
+ "esquema": "el mismo de costo_capital.json",
+ "libros": {
+  "altman": {
+   "titulo": "Corporate Financial Distress, Restructuring, and Bankruptcy (4.ª ed.)",
+   "autor": "Edward I. Altman, Edith Hotchkiss y Wei Wang",
+   "anio": 2019,
+   "doc": 1
+  },
+  "jorion": {
+   "titulo": "Financial Risk Manager Handbook (6.ª ed.)",
+   "autor": "Philippe Jorion",
+   "anio": 2010,
+   "doc": 1096
+  },
+  "saunders": {
+   "titulo": "Financial Institutions Management (11.ª ed.)",
+   "autor": "Anthony Saunders y Marcia Millon Cornett",
+   "anio": 2024,
+   "doc": 2846
+  },
+  "christoffersen": {
+   "titulo": "Elements of Financial Risk Management (2.ª ed.)",
+   "autor": "Peter Christoffersen",
+   "anio": 2012,
+   "doc": 1091
+  }
+ },
+ "conceptos": [
+  {
+   "id": "z_score",
+   "nombre": "Z-Score de Altman",
+   "sinonimos": [
+    "Z",
+    "Z′",
+    "Z″",
+    "puntaje de quiebra"
+   ],
+   "definicion": "Puntaje discriminante que combina liquidez, ganancias retenidas, rentabilidad, estructura y (en el original) rotación. Tres versiones con autor y año: Z (1968, cotizantes manufactureras), Z′ (privadas, patrimonio contable) y Z″ (1995, no manufactureras y emergentes, sin ventas y con constante 3,25).",
+   "variantes": [
+    "z_original",
+    "z_prima",
+    "z_doble_prima"
+   ],
+   "cita": [
+    {
+     "libro": "altman",
+     "doc": 1,
+     "pag": 203
+    },
+    {
+     "libro": "altman",
+     "doc": 1,
+     "pag": 214
+    },
+    {
+     "libro": "altman",
+     "doc": 1,
+     "pag": 215
+    }
+   ]
+  },
+  {
+   "id": "bre",
+   "nombre": "Calificación equivalente (BRE)",
+   "sinonimos": [
+    "bond rating equivalent",
+    "grado equivalente"
+   ],
+   "definicion": "Grado de calificación que corresponde a un Z″ según las medianas del Z″ de las empresas calificadas por S&P en cada grado (1996, 2006 y 2013).",
+   "cita": [
+    {
+     "libro": "altman",
+     "doc": 1,
+     "pag": 216,
+     "ref": "Figure 10.15"
+    }
+   ]
+  },
+  {
+   "id": "mortalidad",
+   "nombre": "Tasa de mortalidad por calificación",
+   "sinonimos": [
+    "MMR",
+    "CMR",
+    "marginal / cumulative mortality rate",
+    "PD por grado"
+   ],
+   "definicion": "Probabilidad de default por año desde la emisión según la calificación original; la acumulada es 1 − Π(1 − marginal).",
+   "cita": [
+    {
+     "libro": "altman",
+     "doc": 1,
+     "pag": 210,
+     "ref": "Figure 10.9"
+    },
+    {
+     "libro": "altman",
+     "doc": 1,
+     "pag": 211,
+     "ref": "Figure 10.10"
+    }
+   ]
+  },
+  {
+   "id": "merton",
+   "nombre": "Modelo estructural de Merton",
+   "sinonimos": [
+    "Merton (1974)",
+    "contingent claims",
+    "el capital es un call sobre los activos"
+   ],
+   "definicion": "El capital es una opción de compra sobre los activos con precio de ejercicio igual a la deuda; el default ocurre si al vencimiento los activos valen menos que la deuda.",
+   "cita": [
+    {
+     "libro": "christoffersen",
+     "doc": 1091,
+     "pag": 282
+    },
+    {
+     "libro": "jorion",
+     "doc": 1096,
+     "pag": 534
+    }
+   ]
+  },
+  {
+   "id": "distancia_default",
+   "nombre": "Distancia al default",
+   "sinonimos": [
+    "DD",
+    "d2",
+    "distance to default"
+   ],
+   "definicion": "Cantidad de desvíos que tienen que caer los activos para que la empresa no pague: [ln(V/D) + (r − σ²/2)T] / (σ√T).",
+   "cita": [
+    {
+     "libro": "christoffersen",
+     "doc": 1091,
+     "pag": 285
+    }
+   ]
+  },
+  {
+   "id": "pd_merton",
+   "nombre": "Probabilidad de default de Merton",
+   "sinonimos": [
+    "EDF",
+    "PD neutral al riesgo",
+    "N(−d2)"
+   ],
+   "definicion": "N(−DD). Es neutral al riesgo: los activos crecen a la tasa libre de riesgo; la probabilidad real puede ser distinta.",
+   "cita": [
+    {
+     "libro": "christoffersen",
+     "doc": 1091,
+     "pag": 285
+    },
+    {
+     "libro": "jorion",
+     "doc": 1096,
+     "pag": 534
+    }
+   ]
+  },
+  {
+   "id": "kmv",
+   "nombre": "KMV (Moody's)",
+   "sinonimos": [
+    "EDF de KMV",
+    "punto de default"
+   ],
+   "definicion": "Versión comercial de Merton: punto de default = pasivo de corto + mitad del de largo; DD normalizada = (A − K)/σA en dinero; la EDF se calibra con defaults reales.",
+   "cita": [
+    {
+     "libro": "jorion",
+     "doc": 1096,
+     "pag": 620
+    }
+   ]
+  },
+  {
+   "id": "spread_credito",
+   "nombre": "Spread de crédito estructural",
+   "sinonimos": [
+    "credit spread",
+    "prima de default"
+   ],
+   "definicion": "Rendimiento de la deuda riesgosa menos la tasa libre de riesgo que implica el modelo de Merton.",
+   "cita": [
+    {
+     "libro": "jorion",
+     "doc": 1096,
+     "pag": 534
+    },
+    {
+     "libro": "saunders",
+     "doc": 2846,
+     "pag": 346
+    }
+   ]
+  },
+  {
+   "id": "valor_activos",
+   "nombre": "Valor de los activos",
+   "sinonimos": [
+    "V",
+    "A"
+   ],
+   "definicion": "Valor de mercado de los activos; en una empresa que no cotiza se aproxima con el activo contable, con la advertencia que eso implica.",
+   "cita": [
+    {
+     "libro": "christoffersen",
+     "doc": 1091,
+     "pag": 284
+    }
+   ]
+  },
+  {
+   "id": "volatilidad_activos",
+   "nombre": "Volatilidad de los activos",
+   "sinonimos": [
+    "σV",
+    "σA"
+   ],
+   "definicion": "Desvío anual del rendimiento de los activos; no se observa: se despeja de la acción (σE·E = N(d1)·σA·A) o se supone.",
+   "cita": [
+    {
+     "libro": "christoffersen",
+     "doc": 1091,
+     "pag": 285
+    }
+   ]
+  }
+ ],
+ "formulas": [
+  {
+   "id": "z_original",
+   "concepto": "z_score",
+   "autor": "Altman (1968)",
+   "nombre": "Z-Score original",
+   "expresion": "1.2*x1 + 1.4*x2 + 3.3*x3 + 0.6*x4 + 1.0*x5",
+   "salida": {
+    "simbolo": "z",
+    "unidad": "puntaje"
+   },
+   "variables": {
+    "x1": {
+     "unidad": "veces",
+     "que": "capital de trabajo / activo"
+    },
+    "x2": {
+     "unidad": "veces",
+     "que": "ganancias retenidas / activo"
+    },
+    "x3": {
+     "unidad": "veces",
+     "que": "EBIT / activo"
+    },
+    "x4": {
+     "unidad": "veces",
+     "que": "valor de mercado del capital / pasivo"
+    },
+    "x5": {
+     "unidad": "veces",
+     "que": "ventas / activo"
+    }
+   },
+   "cita": [
+    {
+     "libro": "altman",
+     "doc": 1,
+     "pag": 203,
+     "ref": "Figure 10.3"
+    }
+   ],
+   "ejemplos": [],
+   "nota": "El caso GTI (p. 246) da Z = 0,38 sin imprimir los cinco cocientes; en el cap. 12 el peso de X5 figura como 0,999."
+  },
+  {
+   "id": "z_prima",
+   "concepto": "z_score",
+   "autor": "Altman (1983)",
+   "nombre": "Z′ para empresas privadas",
+   "expresion": "0.717*x1 + 0.847*x2 + 3.107*x3 + 0.420*x4 + 0.998*x5",
+   "salida": {
+    "simbolo": "z",
+    "unidad": "puntaje"
+   },
+   "variables": {
+    "x1": {
+     "unidad": "veces",
+     "que": "capital de trabajo / activo"
+    },
+    "x2": {
+     "unidad": "veces",
+     "que": "ganancias retenidas / activo"
+    },
+    "x3": {
+     "unidad": "veces",
+     "que": "EBIT / activo"
+    },
+    "x4": {
+     "unidad": "veces",
+     "que": "patrimonio contable / pasivo"
+    },
+    "x5": {
+     "unidad": "veces",
+     "que": "ventas / activo"
+    }
+   },
+   "cita": [
+    {
+     "libro": "altman",
+     "doc": 1,
+     "pag": 214,
+     "ref": "Figure 10.13"
+    }
+   ],
+   "ejemplos": []
+  },
+  {
+   "id": "z_doble_prima",
+   "concepto": "z_score",
+   "autor": "Altman, Hartzell y Peck (1995)",
+   "nombre": "Z″ para no manufactureras y emergentes",
+   "expresion": "3.25 + 6.56*x1 + 3.26*x2 + 6.72*x3 + 1.05*x4",
+   "salida": {
+    "simbolo": "z",
+    "unidad": "puntaje"
+   },
+   "variables": {
+    "x1": {
+     "unidad": "veces",
+     "que": "capital de trabajo / activo"
+    },
+    "x2": {
+     "unidad": "veces",
+     "que": "ganancias retenidas / activo"
+    },
+    "x3": {
+     "unidad": "veces",
+     "que": "EBIT / activo"
+    },
+    "x4": {
+     "unidad": "veces",
+     "que": "patrimonio contable / pasivo"
+    }
+   },
+   "cita": [
+    {
+     "libro": "altman",
+     "doc": 1,
+     "pag": 215,
+     "ref": "Figure 10.14"
+    }
+   ],
+   "ejemplos": [],
+   "nota": "El libro no trae un Z″ calculado con sus cocientes; se verifica contra la app de DESAB."
+  },
+  {
+   "id": "cociente",
+   "concepto": "z_score",
+   "autor": "Altman",
+   "nombre": "Cociente sobre el activo o el pasivo",
+   "expresion": "a/b",
+   "salida": {
+    "simbolo": "x",
+    "unidad": "veces"
+   },
+   "variables": {
+    "a": {
+     "unidad": "monto",
+     "que": "numerador"
+    },
+    "b": {
+     "unidad": "monto",
+     "que": "activo total o pasivo total"
+    }
+   },
+   "cita": [
+    {
+     "libro": "altman",
+     "doc": 1,
+     "pag": 215
+    }
+   ],
+   "ejemplos": []
+  },
+  {
+   "id": "x1_desab",
+   "concepto": "z_score",
+   "autor": "adaptación de la app (valor_solvencia.py)",
+   "nombre": "X1 con todo el pasivo corriente: (PN − bienes de uso) / activo",
+   "expresion": "(pn - bu)/ta",
+   "salida": {
+    "simbolo": "x1",
+    "unidad": "veces"
+   },
+   "variables": {
+    "pn": {
+     "unidad": "monto",
+     "que": "patrimonio neto"
+    },
+    "bu": {
+     "unidad": "monto",
+     "que": "bienes de uso"
+    },
+    "ta": {
+     "unidad": "monto",
+     "que": "activo total"
+    }
+   },
+   "cita": [
+    {
+     "fuente": "valuacion/valor_solvencia.py · zpp(): activo corriente − pasivo, con todo el pasivo corriente, es PN − bienes de uso"
+    }
+   ],
+   "ejemplos": []
+  },
+  {
+   "id": "bre_altman",
+   "concepto": "bre",
+   "autor": "Altman (regla de la app)",
+   "nombre": "Grado equivalente: el primer grado cuya mediana no supera el Z″",
+   "funcion_python": "bre_altman",
+   "expresion_texto": "primer grado con mediana ≤ Z″ (tabla 2013)",
+   "salida": {
+    "simbolo": "bre",
+    "unidad": "texto"
+   },
+   "variables": {
+    "z": {
+     "unidad": "puntaje",
+     "que": "Z″"
+    }
+   },
+   "cita": [
+    {
+     "libro": "altman",
+     "doc": 1,
+     "pag": 216
+    }
+   ],
+   "ejemplos": [
+    {
+     "id": "fig1019_med_2007",
+     "entradas": {
+      "z": 4.82
+     },
+     "esperado": null,
+     "esperado_rating": "B+",
+     "decimales": 2,
+     "cita": {
+      "libro": "altman",
+      "doc": 1,
+      "pag": 222,
+      "ref": "Figure 10.19: mediana Z″ 2007 4,82 (B+)"
+     }
+    },
+    {
+     "id": "fig1019_med_2012",
+     "entradas": {
+      "z": 4.63
+     },
+     "esperado": null,
+     "esperado_rating": "B",
+     "decimales": 2,
+     "cita": {
+      "libro": "altman",
+      "doc": 1,
+      "pag": 222,
+      "ref": "mediana Z″ 2012 4,63 (B)"
+     }
+    },
+    {
+     "id": "fig1019_med_2014",
+     "entradas": {
+      "z": 4.74
+     },
+     "esperado": null,
+     "esperado_rating": "B+",
+     "decimales": 2,
+     "nota": "con las medianas de 2013, 4,74 queda debajo de 4,81 (B+): el libro asigna por otra regla o con otra tabla",
+     "cita": {
+      "libro": "altman",
+      "doc": 1,
+      "pag": 222,
+      "ref": "mediana Z″ 2014 4,74 (B+)"
+     }
+    },
+    {
+     "id": "fig1019_prom_2007",
+     "entradas": {
+      "z": 4.68
+     },
+     "esperado": null,
+     "esperado_rating": "B+",
+     "decimales": 2,
+     "nota": "ídem: 4,68 < 4,81",
+     "cita": {
+      "libro": "altman",
+      "doc": 1,
+      "pag": 222,
+      "ref": "promedio Z″ 2007 4,68 (B+)"
+     }
+    },
+    {
+     "id": "fig1019_prom_2012",
+     "entradas": {
+      "z": 4.54
+     },
+     "esperado": null,
+     "esperado_rating": "B",
+     "decimales": 2,
+     "cita": {
+      "libro": "altman",
+      "doc": 1,
+      "pag": 222,
+      "ref": "promedio Z″ 2012 4,54 (B)"
+     }
+    },
+    {
+     "id": "fig1019_prom_2016",
+     "entradas": {
+      "z": 4.44
+     },
+     "esperado": null,
+     "esperado_rating": "B",
+     "decimales": 2,
+     "cita": {
+      "libro": "altman",
+      "doc": 1,
+      "pag": 222,
+      "ref": "promedio Z″ 3T 2016 4,44 (B)"
+     }
+    }
+   ]
+  },
+  {
+   "id": "bre_mas_cercano",
+   "concepto": "bre",
+   "autor": "Altman (variante)",
+   "nombre": "Grado equivalente: la mediana más cercana",
+   "funcion_python": "bre_mas_cercano",
+   "expresion_texto": "grado con |Z″ − mediana| mínimo (tabla 2013)",
+   "salida": {
+    "simbolo": "bre",
+    "unidad": "texto"
+   },
+   "variables": {
+    "z": {
+     "unidad": "puntaje",
+     "que": "Z″"
+    }
+   },
+   "cita": [
+    {
+     "libro": "altman",
+     "doc": 1,
+     "pag": 216
+    }
+   ],
+   "ejemplos": [
+    {
+     "id": "fig1019_med_2007_c",
+     "entradas": {
+      "z": 4.82
+     },
+     "esperado": null,
+     "esperado_rating": "B+",
+     "decimales": 2,
+     "cita": {
+      "libro": "altman",
+      "doc": 1,
+      "pag": 222
+     }
+    },
+    {
+     "id": "fig1019_med_2012_c",
+     "entradas": {
+      "z": 4.63
+     },
+     "esperado": null,
+     "esperado_rating": "B",
+     "decimales": 2,
+     "cita": {
+      "libro": "altman",
+      "doc": 1,
+      "pag": 222
+     }
+    },
+    {
+     "id": "fig1019_med_2014_c",
+     "entradas": {
+      "z": 4.74
+     },
+     "esperado": null,
+     "esperado_rating": "B+",
+     "decimales": 2,
+     "cita": {
+      "libro": "altman",
+      "doc": 1,
+      "pag": 222
+     }
+    },
+    {
+     "id": "fig1019_prom_2007_c",
+     "entradas": {
+      "z": 4.68
+     },
+     "esperado": null,
+     "esperado_rating": "B+",
+     "decimales": 2,
+     "cita": {
+      "libro": "altman",
+      "doc": 1,
+      "pag": 222
+     }
+    },
+    {
+     "id": "fig1019_prom_2012_c",
+     "entradas": {
+      "z": 4.54
+     },
+     "esperado": null,
+     "esperado_rating": "B",
+     "decimales": 2,
+     "cita": {
+      "libro": "altman",
+      "doc": 1,
+      "pag": 222
+     }
+    },
+    {
+     "id": "fig1019_prom_2016_c",
+     "entradas": {
+      "z": 4.44
+     },
+     "esperado": null,
+     "esperado_rating": "B",
+     "decimales": 2,
+     "cita": {
+      "libro": "altman",
+      "doc": 1,
+      "pag": 222
+     }
+    }
+   ]
+  },
+  {
+   "id": "mortalidad_acumulada",
+   "concepto": "mortalidad",
+   "autor": "Altman",
+   "nombre": "Mortalidad acumulada",
+   "funcion_python": "mortalidad_acumulada",
+   "expresion_texto": "CMR = 1 − Π (1 − MMRt)",
+   "salida": {
+    "simbolo": "cmr",
+    "unidad": "prop"
+   },
+   "variables": {
+    "marginales": {
+     "unidad": "lista",
+     "que": "tasas marginales por año"
+    }
+   },
+   "cita": [
+    {
+     "libro": "altman",
+     "doc": 1,
+     "pag": 210,
+     "ref": "Figure 10.9"
+    }
+   ],
+   "ejemplos": [
+    {
+     "id": "bb_3_anios",
+     "entradas": {
+      "marginales": [
+       0.0091,
+       0.0203,
+       0.0383
+      ]
+     },
+     "esperado": 0.0664,
+     "decimales": 4,
+     "cita": {
+      "libro": "altman",
+      "doc": 1,
+      "pag": 211,
+      "ref": "Figure 10.10: BB acumulada año 3 = 6,64 %"
+     }
+    },
+    {
+     "id": "bb_5_anios",
+     "entradas": {
+      "marginales": [
+       0.0091,
+       0.0203,
+       0.0383,
+       0.0196,
+       0.024
+      ]
+     },
+     "esperado": 0.1067,
+     "decimales": 4,
+     "cita": {
+      "libro": "altman",
+      "doc": 1,
+      "pag": 211,
+      "ref": "BB año 5 = 10,67 %"
+     }
+    },
+    {
+     "id": "b_5_anios",
+     "entradas": {
+      "marginales": [
+       0.0285,
+       0.0765,
+       0.0772,
+       0.0774,
+       0.0572
+      ]
+     },
+     "esperado": 0.2799,
+     "decimales": 4,
+     "cita": {
+      "libro": "altman",
+      "doc": 1,
+      "pag": 211,
+      "ref": "B año 5 = 27,99 %"
+     }
+    },
+    {
+     "id": "ccc_5_anios",
+     "entradas": {
+      "marginales": [
+       0.0809,
+       0.124,
+       0.1771,
+       0.1622,
+       0.0488
+      ]
+     },
+     "esperado": 0.472,
+     "decimales": 4,
+     "cita": {
+      "libro": "altman",
+      "doc": 1,
+      "pag": 211,
+      "ref": "CCC año 5 = 47,20 %"
+     }
+    },
+    {
+     "id": "bbb_5_anios",
+     "entradas": {
+      "marginales": [
+       0.0031,
+       0.0234,
+       0.0123,
+       0.0097,
+       0.0048
+      ]
+     },
+     "esperado": 0.0523,
+     "decimales": 4,
+     "cita": {
+      "libro": "altman",
+      "doc": 1,
+      "pag": 211,
+      "ref": "BBB año 5 = 5,23 %"
+     }
+    }
+   ]
+  },
+  {
+   "id": "pd_grado",
+   "concepto": "mortalidad",
+   "autor": "Altman (regla de la app)",
+   "nombre": "PD acumulada del grado",
+   "funcion_python": "pd_grado",
+   "expresion_texto": "tabla de mortalidad acumulada (grado, año); sobre BBB, BBB como techo",
+   "salida": {
+    "simbolo": "pd",
+    "unidad": "prop"
+   },
+   "variables": {
+    "rating": {
+     "unidad": "texto",
+     "que": "grado BRE"
+    },
+    "anio": {
+     "unidad": "coef",
+     "que": "1 o 5"
+    }
+   },
+   "cita": [
+    {
+     "libro": "altman",
+     "doc": 1,
+     "pag": 211
+    }
+   ],
+   "ejemplos": []
+  },
+  {
+   "id": "rating_a_spread",
+   "concepto": "bre",
+   "autor": "JPR sobre Damodaran",
+   "nombre": "Del grado de Altman al spread de Damodaran",
+   "funcion_python": "rating_a_spread",
+   "expresion_texto": "tabla de Damodaran por grado (BB− → B+)",
+   "salida": {
+    "simbolo": "spread",
+    "unidad": "tasa"
+   },
+   "variables": {
+    "rating": {
+     "unidad": "texto",
+     "que": "grado BRE"
+    },
+    "tabla": {
+     "unidad": "texto",
+     "que": "grandes_2024 | chicas_2000"
+    }
+   },
+   "cita": [
+    {
+     "libro": "dam_iv",
+     "doc": 551,
+     "pag": 315,
+     "ref": "Damodaran propone usar el Z para el rating sintético"
+    }
+   ],
+   "ejemplos": []
+  },
+  {
+   "id": "normal_acumulada",
+   "concepto": "pd_merton",
+   "autor": "Merton",
+   "nombre": "Normal acumulada N(x)",
+   "expresion": "(1 + erf(x/sqrt(2)))/2",
+   "salida": {
+    "simbolo": "N",
+    "unidad": "prop"
+   },
+   "variables": {
+    "x": {
+     "unidad": "puntaje",
+     "que": "cantidad de desvíos"
+    }
+   },
+   "cita": [
+    {
+     "libro": "christoffersen",
+     "doc": 1091,
+     "pag": 285
+    }
+   ],
+   "ejemplos": [
+    {
+     "id": "jorion_Nd1",
+     "entradas": {},
+     "entradas_de": {
+      "x": "jorion_d1"
+     },
+     "esperado": 0.7347,
+     "decimales": 4,
+     "cita": {
+      "libro": "jorion",
+      "doc": 1096,
+      "pag": 534,
+      "ref": "N(d1) = 0,7347"
+     }
+    },
+    {
+     "id": "jorion_Nd2",
+     "entradas": {},
+     "entradas_de": {
+      "x": "jorion_d2"
+     },
+     "esperado": 0.6653,
+     "decimales": 4,
+     "cita": {
+      "libro": "jorion",
+      "doc": 1096,
+      "pag": 534,
+      "ref": "N(d2) = 0,6653"
+     }
+    },
+    {
+     "id": "saunders_Nh2",
+     "entradas": {
+      "x": 0.818
+     },
+     "esperado": 0.793323,
+     "decimales": 4,
+     "cita": {
+      "libro": "saunders",
+      "doc": 2846,
+      "pag": 347,
+      "ref": "N(h2) = 0,793323"
+     }
+    },
+    {
+     "id": "saunders_Nh1",
+     "entradas": {
+      "x": -0.938
+     },
+     "esperado": 0.17412,
+     "decimales": 4,
+     "cita": {
+      "libro": "saunders",
+      "doc": 2846,
+      "pag": 347,
+      "ref": "N(h1) = 0,17412"
+     }
+    }
+   ]
+  },
+  {
+   "id": "merton_d1",
+   "concepto": "merton",
+   "autor": "Merton (1974)",
+   "nombre": "d1",
+   "expresion": "(log(V/D) + (r + s**2/2)*T)/(s*sqrt(T))",
+   "salida": {
+    "simbolo": "d1",
+    "unidad": "puntaje"
+   },
+   "variables": {
+    "V": {
+     "unidad": "monto",
+     "que": "valor de los activos"
+    },
+    "D": {
+     "unidad": "monto",
+     "que": "valor nominal de la deuda"
+    },
+    "r": {
+     "unidad": "tasa",
+     "que": "tasa libre de riesgo continua"
+    },
+    "s": {
+     "unidad": "vol",
+     "que": "volatilidad de los activos"
+    },
+    "T": {
+     "unidad": "anios",
+     "que": "plazo"
+    }
+   },
+   "cita": [
+    {
+     "libro": "christoffersen",
+     "doc": 1091,
+     "pag": 284
+    }
+   ],
+   "ejemplos": [
+    {
+     "id": "jorion_d1",
+     "entradas": {
+      "V": 100,
+      "D": 99.46,
+      "r": 0.1,
+      "s": 0.2,
+      "T": 1
+     },
+     "esperado": null,
+     "decimales": 4,
+     "nota": "el libro imprime N(d1), no d1",
+     "cita": {
+      "libro": "jorion",
+      "doc": 1096,
+      "pag": 534
+     }
+    },
+    {
+     "id": "saunders_h1",
+     "entradas": {
+      "V": 105692.158,
+      "D": 100000,
+      "r": 0.05,
+      "s": 0.12,
+      "T": 1
+     },
+     "esperado": 0.938,
+     "decimales": 3,
+     "nota": "Saunders llama h1 = −d1 = −0,938; V = B·e^(−iτ)/d con d = 0,9",
+     "cita": {
+      "libro": "saunders",
+      "doc": 2846,
+      "pag": 347
+     }
+    }
+   ]
+  },
+  {
+   "id": "merton_dd",
+   "concepto": "distancia_default",
+   "autor": "Merton (1974)",
+   "nombre": "Distancia al default (d2)",
+   "expresion": "(log(V/D) + (r - s**2/2)*T)/(s*sqrt(T))",
+   "salida": {
+    "simbolo": "dd",
+    "unidad": "puntaje"
+   },
+   "variables": {
+    "V": {
+     "unidad": "monto",
+     "que": "valor de los activos"
+    },
+    "D": {
+     "unidad": "monto",
+     "que": "deuda"
+    },
+    "r": {
+     "unidad": "tasa",
+     "que": "tasa libre de riesgo continua"
+    },
+    "s": {
+     "unidad": "vol",
+     "que": "volatilidad de los activos"
+    },
+    "T": {
+     "unidad": "anios",
+     "que": "plazo"
+    }
+   },
+   "cita": [
+    {
+     "libro": "christoffersen",
+     "doc": 1091,
+     "pag": 285
+    }
+   ],
+   "ejemplos": [
+    {
+     "id": "jorion_d2",
+     "entradas": {
+      "V": 100,
+      "D": 99.46,
+      "r": 0.1,
+      "s": 0.2,
+      "T": 1
+     },
+     "esperado": null,
+     "decimales": 4,
+     "cita": {
+      "libro": "jorion",
+      "doc": 1096,
+      "pag": 534
+     }
+    },
+    {
+     "id": "saunders_h2",
+     "entradas": {
+      "V": 105692.158,
+      "D": 100000,
+      "r": 0.05,
+      "s": 0.12,
+      "T": 1
+     },
+     "esperado": 0.818,
+     "decimales": 3,
+     "cita": {
+      "libro": "saunders",
+      "doc": 2846,
+      "pag": 347,
+      "ref": "h2 = +0,818"
+     }
+    }
+   ]
+  },
+  {
+   "id": "merton_pd",
+   "concepto": "pd_merton",
+   "autor": "Merton (1974)",
+   "nombre": "PD = N(−DD)",
+   "expresion": "(1 + erf(-dd/sqrt(2)))/2",
+   "salida": {
+    "simbolo": "pd",
+    "unidad": "prop"
+   },
+   "variables": {
+    "dd": {
+     "unidad": "puntaje",
+     "que": "distancia al default"
+    }
+   },
+   "cita": [
+    {
+     "libro": "christoffersen",
+     "doc": 1091,
+     "pag": 285
+    }
+   ],
+   "ejemplos": [
+    {
+     "id": "jorion_edf",
+     "entradas": {},
+     "entradas_de": {
+      "dd": "jorion_d2"
+     },
+     "esperado": 0.3347,
+     "decimales": 4,
+     "cita": {
+      "libro": "jorion",
+      "doc": 1096,
+      "pag": 534,
+      "ref": "EDF = N(−d2) = 33,47 %"
+     }
+    },
+    {
+     "id": "jorion_kmv_pd",
+     "entradas": {},
+     "entradas_de": {
+      "dd": "jorion_kmv_dd"
+     },
+     "esperado": 0.023,
+     "decimales": 3,
+     "cita": {
+      "libro": "jorion",
+      "doc": 1096,
+      "pag": 620,
+      "ref": "z < −2 ≈ 2,3 %"
+     }
+    }
+   ]
+  },
+  {
+   "id": "merton_capital",
+   "concepto": "merton",
+   "autor": "Merton (1974)",
+   "nombre": "Capital = call sobre los activos",
+   "expresion": "V*(1 + erf(d1/sqrt(2)))/2 - D*exp(-r*T)*(1 + erf(d2/sqrt(2)))/2",
+   "salida": {
+    "simbolo": "E",
+    "unidad": "monto"
+   },
+   "variables": {
+    "V": {
+     "unidad": "monto",
+     "que": "activos"
+    },
+    "D": {
+     "unidad": "monto",
+     "que": "deuda"
+    },
+    "r": {
+     "unidad": "tasa",
+     "que": "tasa libre de riesgo"
+    },
+    "T": {
+     "unidad": "anios",
+     "que": "plazo"
+    },
+    "d1": {
+     "unidad": "puntaje",
+     "que": "d1"
+    },
+    "d2": {
+     "unidad": "puntaje",
+     "que": "d2"
+    }
+   },
+   "cita": [
+    {
+     "libro": "christoffersen",
+     "doc": 1091,
+     "pag": 282
+    }
+   ],
+   "ejemplos": [
+    {
+     "id": "jorion_S",
+     "entradas": {
+      "V": 100,
+      "D": 99.46,
+      "r": 0.1,
+      "T": 1
+     },
+     "entradas_de": {
+      "d1": "jorion_d1",
+      "d2": "jorion_d2"
+     },
+     "esperado": 13.59,
+     "decimales": 2,
+     "cita": {
+      "libro": "jorion",
+      "doc": 1096,
+      "pag": 534,
+      "ref": "S = 13,59"
+     }
+    }
+   ]
+  },
+  {
+   "id": "merton_deuda",
+   "concepto": "merton",
+   "autor": "Merton (1974)",
+   "nombre": "Deuda riesgosa = deuda sin riesgo − put",
+   "expresion": "D*exp(-r*T)*(1 + erf(d2/sqrt(2)))/2 + V*(1 + erf(-d1/sqrt(2)))/2",
+   "salida": {
+    "simbolo": "B",
+    "unidad": "monto"
+   },
+   "variables": {
+    "V": {
+     "unidad": "monto",
+     "que": "activos"
+    },
+    "D": {
+     "unidad": "monto",
+     "que": "deuda"
+    },
+    "r": {
+     "unidad": "tasa",
+     "que": "tasa libre de riesgo"
+    },
+    "T": {
+     "unidad": "anios",
+     "que": "plazo"
+    },
+    "d1": {
+     "unidad": "puntaje",
+     "que": "d1"
+    },
+    "d2": {
+     "unidad": "puntaje",
+     "que": "d2"
+    }
+   },
+   "cita": [
+    {
+     "libro": "christoffersen",
+     "doc": 1091,
+     "pag": 284
+    },
+    {
+     "libro": "saunders",
+     "doc": 2846,
+     "pag": 346,
+     "ref": "ec. 6"
+    }
+   ],
+   "ejemplos": [
+    {
+     "id": "jorion_B",
+     "entradas": {
+      "V": 100,
+      "D": 99.46,
+      "r": 0.1,
+      "T": 1
+     },
+     "entradas_de": {
+      "d1": "jorion_d1",
+      "d2": "jorion_d2"
+     },
+     "esperado": 86.41,
+     "decimales": 2,
+     "cita": {
+      "libro": "jorion",
+      "doc": 1096,
+      "pag": 534,
+      "ref": "B = 86,41"
+     }
+    },
+    {
+     "id": "saunders_L",
+     "entradas": {
+      "V": 105692.158,
+      "D": 100000,
+      "r": 0.05,
+      "T": 1
+     },
+     "entradas_de": {
+      "d1": "saunders_h1",
+      "d2": "saunders_h2"
+     },
+     "esperado": 93866.18,
+     "decimales": 2,
+     "nota": "el libro redondea 1/d a 1,1111 y N(h) a seis decimales: da 24 centavos menos",
+     "cita": {
+      "libro": "saunders",
+      "doc": 2846,
+      "pag": 347,
+      "ref": "L = 93.866,18"
+     }
+    }
+   ]
+  },
+  {
+   "id": "merton_spread",
+   "concepto": "spread_credito",
+   "autor": "Merton (1974)",
+   "nombre": "Spread de crédito",
+   "expresion": "-log((1 + erf(d2/sqrt(2)))/2 + V/(D*exp(-r*T))*(1 + erf(-d1/sqrt(2)))/2)/T",
+   "salida": {
+    "simbolo": "spread",
+    "unidad": "tasa"
+   },
+   "variables": {
+    "V": {
+     "unidad": "monto",
+     "que": "activos"
+    },
+    "D": {
+     "unidad": "monto",
+     "que": "deuda"
+    },
+    "r": {
+     "unidad": "tasa",
+     "que": "tasa libre de riesgo"
+    },
+    "T": {
+     "unidad": "anios",
+     "que": "plazo"
+    },
+    "d1": {
+     "unidad": "puntaje",
+     "que": "d1"
+    },
+    "d2": {
+     "unidad": "puntaje",
+     "que": "d2"
+    }
+   },
+   "cita": [
+    {
+     "libro": "saunders",
+     "doc": 2846,
+     "pag": 346
+    },
+    {
+     "libro": "jorion",
+     "doc": 1096,
+     "pag": 534
+    }
+   ],
+   "ejemplos": [
+    {
+     "id": "jorion_spread",
+     "entradas": {
+      "V": 100,
+      "D": 99.46,
+      "r": 0.1,
+      "T": 1
+     },
+     "entradas_de": {
+      "d1": "jorion_d1",
+      "d2": "jorion_d2"
+     },
+     "esperado": 0.0407,
+     "decimales": 4,
+     "cita": {
+      "libro": "jorion",
+      "doc": 1096,
+      "pag": 534,
+      "ref": "spread 4,07 %"
+     }
+    },
+    {
+     "id": "saunders_spread",
+     "entradas": {
+      "V": 105692.158,
+      "D": 100000,
+      "r": 0.05,
+      "T": 1
+     },
+     "entradas_de": {
+      "d1": "saunders_h1",
+      "d2": "saunders_h2"
+     },
+     "esperado": 0.0133,
+     "decimales": 4,
+     "cita": {
+      "libro": "saunders",
+      "doc": 2846,
+      "pag": 347,
+      "ref": "φ = 1,33 %"
+     }
+    }
+   ]
+  },
+  {
+   "id": "kmv_dd",
+   "concepto": "kmv",
+   "autor": "KMV (Jorion)",
+   "nombre": "Distancia al default normalizada de KMV",
+   "expresion": "(A - K)/sA",
+   "salida": {
+    "simbolo": "dd",
+    "unidad": "puntaje"
+   },
+   "variables": {
+    "A": {
+     "unidad": "monto",
+     "que": "valor de los activos"
+    },
+    "K": {
+     "unidad": "monto",
+     "que": "punto de default"
+    },
+    "sA": {
+     "unidad": "monto",
+     "que": "desvío de los activos en dinero"
+    }
+   },
+   "cita": [
+    {
+     "libro": "jorion",
+     "doc": 1096,
+     "pag": 620,
+     "ref": "ec. 24.14"
+    }
+   ],
+   "ejemplos": [
+    {
+     "id": "jorion_kmv_dd",
+     "entradas": {
+      "A": 100,
+      "K": 80,
+      "sA": 10
+     },
+     "esperado": 2.0,
+     "decimales": 2,
+     "cita": {
+      "libro": "jorion",
+      "doc": 1096,
+      "pag": 620,
+      "ref": "(100 − 80)/10 = 2"
+     }
+    }
+   ]
+  },
+  {
+   "id": "kmv_punto_default",
+   "concepto": "kmv",
+   "autor": "KMV (Jorion)",
+   "nombre": "Punto de default de KMV",
+   "expresion": "pc + plp/2",
+   "salida": {
+    "simbolo": "K",
+    "unidad": "monto"
+   },
+   "variables": {
+    "pc": {
+     "unidad": "monto",
+     "que": "pasivo a un año o menos"
+    },
+    "plp": {
+     "unidad": "monto",
+     "que": "deuda de largo plazo"
+    }
+   },
+   "cita": [
+    {
+     "libro": "jorion",
+     "doc": 1096,
+     "pag": 620
+    }
+   ],
+   "ejemplos": []
+  },
+  {
+   "id": "kd_estructural",
+   "concepto": "spread_credito",
+   "autor": "JPR sobre Merton y Damodaran",
+   "nombre": "Kd = Rf + spread",
+   "expresion": "rf + spread",
+   "salida": {
+    "simbolo": "kd",
+    "unidad": "tasa"
+   },
+   "variables": {
+    "rf": {
+     "unidad": "tasa",
+     "que": "tasa libre de riesgo"
+    },
+    "spread": {
+     "unidad": "tasa",
+     "que": "spread de crédito"
+    }
+   },
+   "cita": [
+    {
+     "libro": "dam_iv",
+     "doc": 551,
+     "pag": 317
+    }
+   ],
+   "ejemplos": []
+  },
+  {
+   "id": "kd_altman",
+   "concepto": "bre",
+   "autor": "JPR sobre Altman y Damodaran",
+   "nombre": "Kd = Rf + spread del país + spread del grado de Altman",
+   "expresion": "rf + sp_pais + sp_firma",
+   "salida": {
+    "simbolo": "kd",
+    "unidad": "tasa"
+   },
+   "variables": {
+    "rf": {
+     "unidad": "tasa",
+     "que": "tasa libre de riesgo"
+    },
+    "sp_pais": {
+     "unidad": "tasa",
+     "que": "spread del país"
+    },
+    "sp_firma": {
+     "unidad": "tasa",
+     "que": "spread del grado"
+    }
+   },
+   "cita": [
+    {
+     "libro": "dam_iv",
+     "doc": 551,
+     "pag": 317
+    }
+   ],
+   "ejemplos": []
+  }
+ ],
+ "parametros": [
+  {
+   "id": "altman.bre_2013",
+   "concepto": "bre",
+   "autor": "Altman",
+   "unidad": "tabla",
+   "fecha": "2013 (medianas del Z″ por grado S&P; CC/D sobre 94 Chapter 11 de 2010–2013)",
+   "mercado": "EE.UU.",
+   "valor": [
+    [
+     "AAA/AA+",
+     8.8
+    ],
+    [
+     "AA/AA-",
+     8.4
+    ],
+    [
+     "A+",
+     8.22
+    ],
+    [
+     "A",
+     6.94
+    ],
+    [
+     "A-",
+     6.12
+    ],
+    [
+     "BBB+",
+     5.8
+    ],
+    [
+     "BBB",
+     5.75
+    ],
+    [
+     "BBB-",
+     5.7
+    ],
+    [
+     "BB+",
+     5.65
+    ],
+    [
+     "BB",
+     5.52
+    ],
+    [
+     "BB-",
+     5.07
+    ],
+    [
+     "B+",
+     4.81
+    ],
+    [
+     "B",
+     4.03
+    ],
+    [
+     "B-",
+     3.74
+    ],
+    [
+     "CCC+",
+     2.84
+    ],
+    [
+     "CCC",
+     2.57
+    ],
+    [
+     "CCC-",
+     1.72
+    ],
+    [
+     "CC/D",
+     0.05
+    ]
+   ],
+   "fuente": "Figure 10.15, columna 2013 (también hay 1996 y 2006)",
+   "cita": [
+    {
+     "libro": "altman",
+     "doc": 1,
+     "pag": 216
+    }
+   ]
+  },
+  {
+   "id": "altman.mortalidad_1971_2017",
+   "concepto": "mortalidad",
+   "autor": "Altman",
+   "unidad": "tabla",
+   "fecha": "1971–2017, 3.359 emisiones",
+   "mercado": "EE.UU., bonos calificados por S&P al emitir",
+   "valor": {
+    "BBB": {
+     "1": 0.0031,
+     "5": 0.0523
+    },
+    "BB": {
+     "1": 0.0091,
+     "5": 0.1067
+    },
+    "B": {
+     "1": 0.0285,
+     "5": 0.2799
+    },
+    "CCC": {
+     "1": 0.0809,
+     "5": 0.472
+    }
+   },
+   "fuente": "Figure 10.10 (acumuladas, años 1 y 5)",
+   "cita": [
+    {
+     "libro": "altman",
+     "doc": 1,
+     "pag": 211
+    }
+   ]
+  },
+  {
+   "id": "altman.zonas_z_original",
+   "concepto": "z_score",
+   "autor": "Altman",
+   "valor": {
+    "segura": 2.99,
+    "distress": 1.81
+   },
+   "unidad": "puntaje",
+   "fuente": "zonas del Z original (1968)",
+   "fecha": "1968",
+   "mercado": "EE.UU., manufactureras cotizantes",
+   "cita": [
+    {
+     "libro": "altman",
+     "doc": 1,
+     "pag": 205,
+     "ref": "Figure 10.4"
+    }
+   ]
+  },
+  {
+   "id": "desab.sigma_activos",
+   "concepto": "volatilidad_activos",
+   "autor": "app",
+   "valor": 0.245,
+   "rango": [
+    0.15,
+    0.35
+   ],
+   "unidad": "vol",
+   "fuente": "valuacion/motor_apv.py DEF: σ de los activos 24,5 % («Cuánto vale»); la app muestra 15 % y 35 % como sensibilidad",
+   "fecha": "2026",
+   "mercado": "DESAB"
+  }
+ ],
+ "restricciones": [
+  {
+   "id": "z_zona_distress_bre",
+   "nombre": "Z″ en grado B o peor",
+   "condicion": "z2 < 4.81",
+   "tipo": "advertencia",
+   "aplica_a": [
+    "z2"
+   ],
+   "mensaje": "Con Z″ debajo de 4,81 el grado equivalente es B o peor: alerta de Altman.",
+   "cita": [
+    {
+     "libro": "altman",
+     "doc": 1,
+     "pag": 216
+    },
+    {
+     "fuente": "valor_solvencia.py · calibracion.alerta"
+    }
+   ],
+   "clase": "libro",
+   "condicion_texto": "Z″ por debajo de 4,81 (mediana BB 2013) es grado especulativo",
+   "umbral": "4,81",
+   "unidad": "puntaje",
+   "dueno": "Director financiero",
+   "negociable": "no: es la tabla de Altman",
+   "frecuencia": "anual, con el balance",
+   "fuente": "altman DOC 1 pág. 216",
+   "firma": "propuesta JPR 28/11/2026: dueño, negociable y frecuencia a firmar"
+  },
+  {
+   "id": "z_repetible_bajo_informado",
+   "nombre": "El Z″ repetible cae de grado",
+   "condicion": "bre_rep != bre",
+   "tipo": "advertencia",
+   "aplica_a": [
+    "bre",
+    "bre_rep"
+   ],
+   "mensaje": "Sin las rentas de la macro (EBIT repetible), el grado equivalente baja: parte de la solvencia informada no es repetible.",
+   "cita": [
+    {
+     "fuente": "valor_solvencia.py · adaptacion (Z″ repetible)"
+    }
+   ],
+   "clase": "control",
+   "condicion_texto": "si el grado con el EBIT repetible es peor que con el informado, la solvencia depende de rentas de la macro",
+   "umbral": "mismo grado",
+   "unidad": "texto",
+   "dueno": "Director financiero",
+   "negociable": "no",
+   "frecuencia": "anual, con el balance",
+   "fuente": "regla JPR",
+   "firma": "propuesta JPR 28/11/2026: dueño, negociable y frecuencia a firmar"
+  },
+  {
+   "id": "merton_activo_contable",
+   "nombre": "Merton con el activo contable",
+   "condicion": "ta > 0",
+   "tipo": "escuela",
+   "aplica_a": [
+    "ta",
+    "sigma"
+   ],
+   "mensaje": "Merton pide el valor de mercado de los activos y su volatilidad, despejados de la acción; DESAB no cotiza y la app usa el activo contable con σ supuesta 24,5 %. La PD es una referencia, no una EDF calibrada.",
+   "cita": [
+    {
+     "libro": "christoffersen",
+     "doc": 1091,
+     "pag": 284
+    },
+    {
+     "libro": "jorion",
+     "doc": 1096,
+     "pag": 620
+    }
+   ],
+   "clase": "escuela",
+   "condicion_texto": "Merton se calcula con el activo contable y una σ supuesta: referencia, no PD calibrada",
+   "umbral": "—",
+   "unidad": "texto",
+   "dueno": "JPR (consultor)",
+   "negociable": "no",
+   "frecuencia": "en cada cálculo",
+   "fuente": "christoffersen DOC 1091 pág. 284; jorion DOC 1096 pág. 620",
+   "firma": "propuesta JPR 28/11/2026: dueño, negociable y frecuencia a firmar"
+  },
+  {
+   "id": "merton_pd_alta",
+   "nombre": "PD de Merton mayor a 10 %",
+   "condicion": "pd_merton > 0.10",
+   "tipo": "advertencia",
+   "aplica_a": [
+    "pd_merton"
+   ],
+   "mensaje": "La probabilidad de default neutral al riesgo a un año supera 10 %: los activos están a menos de 1,3 desvíos de la deuda.",
+   "cita": [
+    {
+     "libro": "christoffersen",
+     "doc": 1091,
+     "pag": 285
+    }
+   ],
+   "clase": "política",
+   "condicion_texto": "PD de Merton a un año mayor a 10 % pide revisar la estructura de deuda",
+   "umbral": "10 %",
+   "unidad": "prop",
+   "dueno": "Director financiero",
+   "negociable": "con el Directorio (umbral de alerta)",
+   "frecuencia": "trimestral",
+   "fuente": "christoffersen DOC 1091 pág. 285",
+   "firma": "propuesta JPR 28/11/2026: dueño, negociable y frecuencia a firmar"
+  },
+  {
+   "id": "dos_tasas_libres",
+   "nombre": "Dos tasas libres de riesgo",
+   "condicion": "abs(r_merton - rf) > 0.002",
+   "tipo": "advertencia",
+   "aplica_a": [
+    "r_merton",
+    "rf"
+   ],
+   "mensaje": "Merton usa una tasa libre de riesgo distinta de la del costo de capital: al unir los grafos aparecen dos Rf. Conviene que sea un solo nodo.",
+   "cita": [
+    {
+     "fuente": "valor_solvencia.py · merton(r=0,042) contra tasas.mercado.rf"
+    }
+   ],
+   "clase": "control",
+   "condicion_texto": "Merton y el costo de capital deben usar la misma tasa libre de riesgo",
+   "umbral": "0,2 pp",
+   "unidad": "tasa",
+   "dueno": "JPR (consultor)",
+   "negociable": "no: es coherencia interna",
+   "frecuencia": "en cada cálculo",
+   "fuente": "regla JPR",
+   "firma": "propuesta JPR 28/11/2026: dueño, negociable y frecuencia a firmar"
+  },
+  {
+   "id": "pd_altman_vs_merton",
+   "nombre": "Altman y Merton muy distintos",
+   "condicion": "abs(pd_merton - pd1_altman) > 0.05",
+   "tipo": "advertencia",
+   "aplica_a": [
+    "pd_merton",
+    "pd1_altman"
+   ],
+   "mensaje": "La PD a un año de Merton y la de Altman (por el grado) difieren en más de 5 pp: una mira el balance, la otra la volatilidad; hay que explicar cuál se usa para qué.",
+   "cita": [
+    {
+     "libro": "altman",
+     "doc": 1,
+     "pag": 204
+    }
+   ],
+   "clase": "control",
+   "condicion_texto": "si la PD de Altman y la de Merton difieren más de 5 pp, una de las dos está mal calibrada para DESAB",
+   "umbral": "5 pp",
+   "unidad": "prop",
+   "dueno": "JPR (consultor)",
+   "negociable": "no",
+   "frecuencia": "anual",
+   "fuente": "altman DOC 1 pág. 204",
+   "firma": "propuesta JPR 28/11/2026: dueño, negociable y frecuencia a firmar"
+  },
+  {
+   "id": "kd_estructural_vs_observado",
+   "nombre": "Kd de Merton contra el observado",
+   "condicion": "abs(kd_merton - kd) > 0.02",
+   "tipo": "advertencia",
+   "aplica_a": [
+    "kd_merton",
+    "kd"
+   ],
+   "mensaje": "El Kd que implica Merton difiere más de 2 pp del costo de los préstamos reales.",
+   "cita": [
+    {
+     "libro": "saunders",
+     "doc": 2846,
+     "pag": 347
+    }
+   ],
+   "clase": "control",
+   "condicion_texto": "si el Kd de Merton y el observado difieren más de 2 pp, el mercado no está pagando el riesgo que mide Merton",
+   "umbral": "2 pp",
+   "unidad": "tasa",
+   "dueno": "Director financiero",
+   "negociable": "con los bancos",
+   "frecuencia": "trimestral",
+   "fuente": "saunders DOC 2846 pág. 347",
+   "firma": "propuesta JPR 28/11/2026: dueño, negociable y frecuencia a firmar"
+  }
+ ],
+ "relaciones": [
+  {
+   "de": "z_original",
+   "tipo": "es_variante_de",
+   "a": "z_score"
+  },
+  {
+   "de": "z_prima",
+   "tipo": "es_variante_de",
+   "a": "z_score",
+   "nota": "patrimonio contable en X4"
+  },
+  {
+   "de": "z_doble_prima",
+   "tipo": "es_variante_de",
+   "a": "z_score",
+   "nota": "sin ventas, con constante: emergentes y no manufactureras"
+  },
+  {
+   "de": "x1_desab",
+   "tipo": "es_variante_de",
+   "a": "cociente",
+   "nota": "adaptación de la app: todo el pasivo es corriente"
+  },
+  {
+   "de": "z_score",
+   "tipo": "alimenta",
+   "a": "bre"
+  },
+  {
+   "de": "bre",
+   "tipo": "alimenta",
+   "a": "mortalidad"
+  },
+  {
+   "de": "bre",
+   "tipo": "alimenta",
+   "a": "rating_sintetico",
+   "nota": "Damodaran: el Z puede reemplazar a la cobertura para el rating sintético",
+   "cita": [
+    {
+     "libro": "dam_iv",
+     "doc": 551,
+     "pag": 315
+    }
+   ]
+  },
+  {
+   "de": "bre_altman",
+   "tipo": "es_variante_de",
+   "a": "bre_mas_cercano",
+   "nota": "dos reglas para leer la tabla de medianas"
+  },
+  {
+   "de": "valor_activos",
+   "tipo": "alimenta",
+   "a": "distancia_default"
+  },
+  {
+   "de": "volatilidad_activos",
+   "tipo": "alimenta",
+   "a": "distancia_default"
+  },
+  {
+   "de": "distancia_default",
+   "tipo": "alimenta",
+   "a": "pd_merton"
+  },
+  {
+   "de": "kmv",
+   "tipo": "es_variante_de",
+   "a": "merton",
+   "nota": "punto de default y EDF calibrada"
+  },
+  {
+   "de": "merton",
+   "tipo": "alimenta",
+   "a": "spread_credito"
+  },
+  {
+   "de": "spread_credito",
+   "tipo": "alimenta",
+   "a": "costo_deuda",
+   "nota": "tercera vía del Kd, junto al observado y al sintético"
+  },
+  {
+   "de": "pd_merton",
+   "tipo": "contradice",
+   "a": "mortalidad",
+   "nota": "neutral al riesgo contra frecuencia histórica por grado: no se promedian"
+  },
+  {
+   "de": "z_score",
+   "tipo": "contradice",
+   "a": "merton",
+   "nota": "Altman (p. 204): los estudios no son concluyentes sobre cuál predice mejor"
+  }
+ ],
+ "reglas_eleccion": [
+  {
+   "id": "JPR.bre",
+   "concepto": "bre",
+   "elige": "bre_altman",
+   "descarta": [
+    "bre_mas_cercano"
+   ],
+   "texto": "Grado equivalente por umbral: el primer grado cuya mediana de 2013 no supera el Z″ (es lo que hace la app).",
+   "fuente": "valuacion/valor_solvencia.py · bre()",
+   "por_que": "Es conservador: un Z″ apenas debajo de una mediana baja de grado. Ninguna de las dos reglas reproduce toda la Figure 10.19.",
+   "clase": "política",
+   "dueno": "JPR (consultor)",
+   "negociable": "no, salvo que Altman publique otra lectura de la tabla",
+   "frecuencia": "anual",
+   "firma": "propuesta JPR 28/11/2026: a firmar por el dueño"
+  },
+  {
+   "id": "JPR.z_desab",
+   "concepto": "z_score",
+   "elige": "z_doble_prima",
+   "descarta": [
+    "z_original",
+    "z_prima"
+   ],
+   "texto": "Z″ para DESAB: no cotiza (no hay valor de mercado para X4) y es comercial, no manufacturera (las ventas sobre activo distorsionan).",
+   "fuente": "Altman p. 215; valor_solvencia.py",
+   "por_que": "Es la versión que Altman recomienda para emergentes y no manufactureras.",
+   "clase": "política",
+   "dueno": "JPR (consultor)",
+   "negociable": "no, mientras DESAB no cotice",
+   "frecuencia": "anual",
+   "firma": "propuesta JPR 28/11/2026: a firmar por el dueño"
+  }
+ ]
+}

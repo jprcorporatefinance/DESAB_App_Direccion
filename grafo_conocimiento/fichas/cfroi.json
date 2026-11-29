@@ -1,0 +1,94 @@
+{
+ "dominio": "cfroi",
+ "version": "2026-11-28",
+ "esquema": "mismo que costo_capital.json",
+ "libros": {
+  "madden": {"titulo": "CFROI Valuation: A Total System Approach to Valuing the Firm", "autor": "Bartley J. Madden (HOLT)", "anio": 1999, "doc": 27, "nota": "DOC 530 trae el capítulo 3 (firma modelo); DOC 531 = DOC 27 + 2 páginas; DOC 27 = DOC 530 + 82"}
+ },
+ "conceptos": [
+  {"id": "cfroi", "nombre": "CFROI", "sinonimos": ["cash flow return on investment", "rendimiento de caja sobre la inversión"], "definicion": "TIR real que iguala los activos brutos ajustados por inflación con el flujo de caja bruto durante la vida de los activos más la liberación de los no depreciables.", "cita": [{"libro": "madden", "doc": 530, "pag": 16, "ref": "Fig. 3.15"}]},
+  {"id": "activos_brutos", "nombre": "Activos brutos ajustados por inflación", "sinonimos": ["gross investment", "inflation-adjusted gross assets"], "definicion": "Planta bruta en moneda corriente + leasing capitalizado + activos no depreciables.", "cita": [{"libro": "madden", "doc": 27, "pag": 130, "ref": "Fig. 5.3"}]},
+  {"id": "flujo_bruto", "nombre": "Flujo de caja bruto", "sinonimos": ["gross cash flow"], "definicion": "Resultado + amortizaciones + interés + alquileres ± ajustes monetarios, en moneda constante.", "cita": [{"libro": "madden", "doc": 27, "pag": 156, "ref": "Fig. 5.15"}]},
+  {"id": "vida_activos", "nombre": "Vida de los activos", "sinonimos": ["asset life"], "definicion": "Planta bruta depreciable sobre la depreciación anual.", "cita": [{"libro": "madden", "doc": 27, "pag": 132}]},
+  {"id": "fade", "nombre": "Fade", "sinonimos": ["convergencia", "decaimiento competitivo"], "definicion": "El CFROI converge hacia el promedio de largo plazo (6 % real): HOLT elimina el 10 % del diferencial por año.", "cita": [{"libro": "madden", "doc": 27, "pag": 193}]},
+  {"id": "pct_future", "nombre": "% Future", "sinonimos": ["porcentaje futuro"], "definicion": "Parte del valor que depende de inversiones futuras: (valor total − valor de los activos existentes) / valor total.", "cita": [{"libro": "madden", "doc": 27, "pag": 165, "ref": "Fig. 6.1"}]},
+  {"id": "crecimiento_sostenible", "nombre": "Crecimiento sostenible", "sinonimos": ["sustainable growth"], "definicion": "Crecimiento de los activos que se financia con la reinversión simple menos los retiros, más la deuda que mantiene el apalancamiento.", "cita": [{"libro": "madden", "doc": 27, "pag": 189, "ref": "Fig. 7.6"}]}
+ ],
+ "formulas": [
+  {"id": "m_cfroi_tir", "concepto": "cfroi", "autor": "Madden", "nombre": "CFROI: TIR real sobre activos brutos", "funcion_python": "cfroi_tir",
+   "expresion_texto": "0 = −A + gcf·[1 − (1+c)^−L]/c + nda/(1+c)^L",
+   "salida": {"simbolo": "CFROI", "unidad": "tasa"}, "variables": {"A": {"unidad": "monto", "que": "activos brutos ajustados por inflación"}, "gcf": {"unidad": "flujo", "que": "flujo de caja bruto"}, "nda": {"unidad": "monto", "que": "activos no depreciables que se liberan al final"}, "L": {"unidad": "coef", "que": "vida de los activos en años"}},
+   "cita": [{"libro": "madden", "doc": 530, "pag": 16, "ref": "Fig. 3.15"}, {"libro": "madden", "doc": 27, "pag": 130, "ref": "Fig. 5.3"}],
+   "ejemplos": [
+    {"id": "firma_modelo_proyecto", "entradas": {"A": 100, "gcf": 42, "nda": 20, "L": 3}, "esperado": 0.20, "decimales": 2, "cita": {"libro": "madden", "doc": 530, "pag": 8, "ref": "Fig. 3.6: proyecto de 100 con flujos de 42 → 20 %"}},
+    {"id": "firma_modelo_anio4", "entradas": {"A": 331, "gcf": 138.9, "nda": 66.2, "L": 3}, "esperado": 0.200, "decimales": 3, "cita": {"libro": "madden", "doc": 530, "pag": 16, "ref": "Fig. 3.15: CFROI de la firma, año 4 = 20,0 %"}},
+    {"id": "hershey_1993", "entradas": {"A": 3789.53, "gcf": 424.49, "nda": 593.30, "L": 18}, "esperado": 0.092, "decimales": 3, "cita": {"libro": "madden", "doc": 27, "pag": 130, "ref": "Hershey 1993: 9,2 %"}, "nota": "Con el flujo de 423 de las Figs. 5.3 y 5.4 da 9,15 %; con 424,49 de la Fig. 5.15, 9,20 %. Las dos redondean a 9,2 %."},
+    {"id": "donaldson_c1", "entradas": {"A": 651, "gcf": 85, "nda": 202, "L": 14}, "esperado": 0.107, "decimales": 3, "cita": {"libro": "madden", "doc": 27, "pag": 197, "ref": "Fig. 7.10: C+1 = 10,7 %"}},
+    {"id": "donaldson_c2", "entradas": {"A": 713, "gcf": 90, "nda": 221, "L": 14}, "esperado": 0.102, "decimales": 3, "cita": {"libro": "madden", "doc": 27, "pag": 197, "ref": "Fig. 7.10: C+2 = 10,2 %"}},
+    {"id": "donaldson_c3", "entradas": {"A": 776, "gcf": 95, "nda": 241, "L": 14}, "esperado": 0.097, "decimales": 3, "cita": {"libro": "madden", "doc": 27, "pag": 197, "ref": "Fig. 7.10: C+3 = 9,7 %"}},
+    {"id": "donaldson_c3_boy", "entradas": {"A": 713, "gcf": 95, "nda": 221, "L": 14}, "esperado": 0.110, "decimales": 3, "cita": {"libro": "madden", "doc": 27, "pag": 197, "ref": "Fig. 7.10: C+3 con activos al inicio del año = 11,0 %"}}]},
+  {"id": "m_vida", "concepto": "vida_activos", "autor": "Madden", "nombre": "Vida = planta bruta depreciable / depreciación", "expresion": "planta/dep",
+   "salida": {"simbolo": "L", "unidad": "anios"}, "variables": {"planta": {"unidad": "monto", "que": "planta bruta sin terrenos ni obras en curso"}, "dep": {"unidad": "flujo", "que": "depreciación de la planta bruta"}},
+   "cita": [{"libro": "madden", "doc": 27, "pag": 132}],
+   "ejemplos": [{"id": "hershey_vida", "entradas": {"planta": 1822.42, "dep": 100.12}, "esperado": 18.20, "decimales": 2, "cita": {"libro": "madden", "doc": 27, "pag": 133, "ref": "Fig. 5.5: 18,20 → 18 años"}}]},
+  {"id": "m_fade_n", "concepto": "fade", "autor": "Madden", "nombre": "Fade: CFROI en n períodos", "expresion": "largo + (c - largo)*(1 - f)**n",
+   "salida": {"simbolo": "CFROI_n", "unidad": "tasa"}, "variables": {"c": {"unidad": "tasa", "que": "CFROI de hoy"}, "largo": {"unidad": "tasa", "que": "promedio de largo plazo"}, "f": {"unidad": "prop", "que": "parte del diferencial que se elimina por período"}, "n": {"unidad": "coef", "que": "períodos"}},
+   "cita": [{"libro": "madden", "doc": 27, "pag": 110}, {"libro": "madden", "doc": 27, "pag": 193}],
+   "ejemplos": [
+    {"id": "fade_empirico", "entradas": {"c": 0.11, "largo": 0.06, "f": 0.40, "n": 1}, "esperado": 0.09, "decimales": 2, "cita": {"libro": "madden", "doc": 27, "pag": 111, "ref": "de 11 % pierde 40 % del diferencial en cuatro años: 9 %"}},
+    {"id": "fade_holt_c6", "entradas": {"c": 0.0875, "largo": 0.06, "f": 0.10, "n": 1}, "esperado": 0.085, "decimales": 3, "cita": {"libro": "madden", "doc": 27, "pag": 199, "ref": "Fig. 7.12: C+6 = 8,5 %"}, "nota": "La serie arranca en C+5 = 8,75 % (el 8,8 % impreso está redondeado)."},
+    {"id": "fade_holt_c8", "entradas": {"c": 0.0875, "largo": 0.06, "f": 0.10, "n": 3}, "esperado": 0.080, "decimales": 3, "cita": {"libro": "madden", "doc": 27, "pag": 199, "ref": "Fig. 7.12: C+8 = 8,0 %"}}]},
+  {"id": "m_suma_valor", "concepto": "pct_future", "autor": "Madden", "nombre": "Valor de las operaciones = activos existentes + inversiones futuras", "expresion": "ex + fut",
+   "salida": {"simbolo": "V", "unidad": "monto"}, "variables": {"ex": {"unidad": "monto", "que": "valor de los activos existentes"}, "fut": {"unidad": "monto", "que": "valor de las inversiones futuras"}},
+   "cita": [{"libro": "madden", "doc": 27, "pag": 200, "ref": "Fig. 7.13"}],
+   "ejemplos": [{"id": "donaldson_valor", "entradas": {"ex": 642, "fut": 450}, "esperado": 1092, "decimales": 0, "cita": {"libro": "madden", "doc": 27, "pag": 200, "ref": "Fig. 7.13: 642 + 450 = 1.092"}}]},
+  {"id": "m_pct_future", "concepto": "pct_future", "autor": "Madden", "nombre": "% Future", "expresion": "(v - ex)/v",
+   "salida": {"simbolo": "%F", "unidad": "prop"}, "variables": {"v": {"unidad": "monto", "que": "valor total"}, "ex": {"unidad": "monto", "que": "valor de los activos existentes"}},
+   "cita": [{"libro": "madden", "doc": 27, "pag": 165, "ref": "Fig. 6.1"}],
+   "ejemplos": [
+    {"id": "agregado_usa_2000", "entradas": {"v": 9.43, "ex": 6.16}, "esperado": 0.35, "decimales": 2, "cita": {"libro": "madden", "doc": 27, "pag": 166, "ref": "agregado EE.UU.: 35 %"}},
+    {"id": "maquinaria", "entradas": {"v": 142, "ex": 118}, "esperado": 0.17, "decimales": 2, "cita": {"libro": "madden", "doc": 27, "pag": 170, "ref": "maquinaria: 17 %"}},
+    {"id": "donaldson_pct", "entradas": {"v": 23.64, "ex": 12.98}, "esperado": 0.45, "decimales": 2, "cita": {"libro": "madden", "doc": 27, "pag": 264, "ref": "nota 7: Donaldson 45 %"}},
+    {"id": "dover_pct", "entradas": {"v": 41, "ex": 21}, "esperado": 0.48, "decimales": 2, "cita": {"libro": "madden", "doc": 27, "pag": 165, "ref": "Fig. 6.1: Dover 48 %"}, "nota": "Con las cifras por acción redondeadas (36 + 5 y 21) da 48,8 %; el libro calcula con cifras sin redondear."}]},
+  {"id": "m_deuda_sostenible", "concepto": "crecimiento_sostenible", "autor": "Madden", "nombre": "Deuda nueva que mantiene el apalancamiento: ΔD = D/E × (P − R)", "expresion": "de*(p - r)",
+   "salida": {"simbolo": "ΔD", "unidad": "monto"}, "variables": {"de": {"unidad": "veces", "que": "deuda / patrimonio"}, "p": {"unidad": "monto", "que": "reinversión simple (flujo bruto − pagos a los proveedores de capital)"}, "r": {"unidad": "monto", "que": "retiros de planta"}},
+   "cita": [{"libro": "madden", "doc": 27, "pag": 190, "ref": "Fig. 7.7"}],
+   "ejemplos": [{"id": "sostenible_ej", "entradas": {"de": 0.25, "p": 0.30, "r": 0}, "esperado": 0.075, "decimales": 3, "cita": {"libro": "madden", "doc": 27, "pag": 190, "ref": "ΔD = 0,25 × 0,30 = 0,075"}}]},
+  {"id": "m_g_sostenible", "concepto": "crecimiento_sostenible", "autor": "Madden", "nombre": "Crecimiento sostenible de los activos", "expresion": "(p - r + dd)/(a - (p - r + dd))",
+   "salida": {"simbolo": "g", "unidad": "prop"}, "variables": {"p": {"unidad": "monto", "que": "reinversión simple"}, "r": {"unidad": "monto", "que": "retiros"}, "dd": {"unidad": "monto", "que": "deuda nueva"}, "a": {"unidad": "monto", "que": "activos brutos al cierre"}},
+   "cita": [{"libro": "madden", "doc": 27, "pag": 189, "ref": "Fig. 7.6"}],
+   "nota": "el libro deriva la fórmula y muestra el balance (1,375 = 0,275 + 1,10), pero no imprime la tasa g; se verifica con la app"},
+  {"id": "m_spread", "concepto": "cfroi", "autor": "Madden", "nombre": "Diferencial: CFROI − tasa real", "expresion": "c - r",
+   "salida": {"simbolo": "spread", "unidad": "tasa"}, "variables": {"c": {"unidad": "tasa", "que": "CFROI"}, "r": {"unidad": "tasa", "que": "tasa real de descuento"}},
+   "cita": [{"libro": "madden", "doc": 27, "pag": 110}], "nota": "resta; se verifica con la app"},
+  {"id": "m_valor_creado", "concepto": "cfroi", "autor": "Madden", "nombre": "Valor creado en el año: activos brutos × (CFROI − tasa real)", "expresion": "a*s",
+   "salida": {"simbolo": "VC", "unidad": "flujo"}, "variables": {"a": {"unidad": "monto", "que": "activos brutos"}, "s": {"unidad": "tasa", "que": "diferencial CFROI − tasa real"}},
+   "cita": [{"libro": "madden", "doc": 27, "pag": 237, "ref": "cap. 8: ingreso residual con CFROI"}], "nota": "el libro la presenta como ingreso residual sin ejemplo numérico; se verifica con la app (valor_creado)"}
+ ],
+ "parametros": [
+  {"id": "holt.cfroi_largo", "concepto": "fade", "autor": "Madden", "valor": 0.06, "unidad": "tasa", "fuente": "Madden, DOC 27 p. 193: promedio de largo plazo 6 % real", "fecha": "1999", "mercado": "EE.UU."},
+  {"id": "holt.fade", "concepto": "fade", "autor": "Madden", "valor": 0.10, "unidad": "prop", "fuente": "Madden, DOC 27 p. 193: se elimina el 10 % del diferencial por año", "fecha": "1999", "mercado": "EE.UU."},
+  {"id": "desab.fade_propio", "concepto": "fade", "autor": "app", "valor": 0.536209, "unidad": "prop", "fuente": "valor_solvencia.json · cfroi.fade_propio (regresión EJ13–EJ26 hacia 6 %: retiene 46 %, elimina 54 % por año)", "fecha": "2026", "mercado": "DESAB"}
+ ],
+ "restricciones": [
+  {"id": "cfroi_bajo_tasa", "nombre": "CFROI por debajo de la tasa real", "condicion": "cfroi < ku_real", "tipo": "advertencia", "aplica_a": ["cfroi", "ku_real"], "mensaje": "El CFROI no cubre la tasa real: los activos brutos destruyen valor cada año.", "cita": [{"libro": "madden", "doc": 27, "pag": 110}],
+   "clase": "libro", "condicion_texto": "el rendimiento de caja real de los activos es menor que la tasa real de descuento", "umbral": "Ku real", "unidad": "tasa", "dueno": "Director financiero", "negociable": "no: se corrige subiendo el flujo o bajando los activos", "frecuencia": "anual"},
+  {"id": "pct_future_negativo", "nombre": "% Future negativo", "condicion": "pct_future < 0", "tipo": "advertencia", "aplica_a": ["pct_future"], "mensaje": "Las inversiones futuras restan valor: con el fade HOLT, seguir invirtiendo al CFROI pronosticado destruye valor.", "cita": [{"libro": "madden", "doc": 27, "pag": 165}],
+   "clase": "libro", "condicion_texto": "el valor de las inversiones futuras es negativo", "umbral": "0", "unidad": "prop", "dueno": "Director financiero", "negociable": "con el Directorio (plan de inversiones)", "frecuencia": "en cada valuación"},
+  {"id": "vida_rango", "nombre": "Vida fuera de rango", "condicion": "vida < 3 or vida > 40", "tipo": "error", "aplica_a": ["vida"], "mensaje": "Una vida de activos menor a 3 años o mayor a 40 suele ser un error de datos.", "cita": [{"libro": "madden", "doc": 27, "pag": 132}],
+   "clase": "control", "condicion_texto": "la vida de los activos va entre 3 y 40 años", "umbral": "3 a 40", "unidad": "anios", "dueno": "JPR (consultor)", "negociable": "no", "frecuencia": "anual"},
+  {"id": "fade_rango", "nombre": "Fade fuera de rango", "condicion": "fade_holt < 0 or fade_holt > 1 or fade_propio < 0 or fade_propio > 1", "tipo": "error", "aplica_a": ["fade_holt", "fade_propio"], "mensaje": "La parte del diferencial que se elimina por año va entre 0 y 1.", "cita": [{"libro": "madden", "doc": 27, "pag": 193}],
+   "clase": "control", "condicion_texto": "el fade es una proporción", "umbral": "0 a 1", "unidad": "prop", "dueno": "JPR (consultor)", "negociable": "no", "frecuencia": "en cada valuación"},
+  {"id": "fade_propio_rapido", "nombre": "DESAB converge más rápido que HOLT", "condicion": "fade_propio > 2*fade_holt", "tipo": "escuela", "aplica_a": ["fade_propio", "fade_holt"], "mensaje": "El CFROI de DESAB vuelve al promedio mucho más rápido que el 10 % anual de HOLT: las ventajas (o desventajas) duran poco.", "cita": [{"fuente": "valor_solvencia.json · cfroi.fade_propio"}],
+   "clase": "escuela", "condicion_texto": "el fade medido en DESAB es más del doble del estándar HOLT", "umbral": "2 × 10 %", "unidad": "prop", "dueno": "JPR (consultor)", "negociable": "no", "frecuencia": "anual"}
+ ],
+ "relaciones": [
+  {"de": "cfroi", "tipo": "compara_con", "a": "costo_capital.ku_real"},
+  {"de": "m_valor_creado", "tipo": "equivale_a", "a": "k_ep_spread"},
+  {"de": "cfroi", "tipo": "variante_de", "a": "valor.roic"}
+ ],
+ "reglas_eleccion": [
+  {"id": "JPR.fade", "concepto": "fade", "elige": "fade.holt", "descarta": ["fade.propio"], "texto": "El CFROI pronosticado converge con el fade estándar de HOLT (10 % del diferencial por año hacia 6 %), como hace la app. El fade medido en DESAB (54 % por año) queda como sensibilidad.", "fuente": "valuacion/motor_cfroi.py DEF fade = 0,10; Madden, DOC 27 p. 193", "por_que": "Trece observaciones no alcanzan para reemplazar el patrón que HOLT midió sobre miles de firmas.",
+   "clase": "política", "dueno": "JPR (consultor)", "negociable": "con el Directorio", "frecuencia": "anual", "firma": "propuesta JPR 28/11/2026: a firmar por el dueño"}
+ ]
+}

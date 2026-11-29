@@ -1,0 +1,3250 @@
+{
+ "dominio": "costo_de_capital",
+ "version": "0.1 piloto · 28/11/2026",
+ "esquema": {
+  "concepto": "id, nombre, sinonimos, definicion, cita[]",
+  "formula": "id, concepto, autor, nombre, expresion (SymPy) o funcion_python, salida {simbolo, unidad}, variables {simbolo: {unidad, que}}, ejemplos[] {id, entradas, esperado, decimales, cita, entradas_de?}, cita[]",
+  "parametro": "id, concepto, autor, valor o rango, unidad, fuente, fecha, mercado, cita[]",
+  "restriccion": "id, nombre, condicion (sobre nodos del grafo; True = se viola), tipo (error | advertencia | escuela), umbral, mensaje, cita[]",
+  "relacion": "de, tipo (alimenta | restringe | contradice | es_variante_de), a, nota, cita[]",
+  "regla_eleccion": "id, concepto, elige, descarta, texto, parametros, fuente",
+  "unidades": "tasa = tanto por uno por año (0,1772, no 17,72); prop = proporción 0–1 (R², T, pesos); coef = coeficiente (β, λ); veces = cociente (D/E, cobertura, σ/σ); monto = M USD; dias = días"
+ },
+ "libros": {
+  "pereiro": {
+   "titulo": "Valuation of Companies in Emerging Markets",
+   "autor": "Luis E. Pereiro",
+   "anio": 2002,
+   "doc": 40
+  },
+  "dam_iv": {
+   "titulo": "Investment Valuation (4.ª ed.)",
+   "autor": "Aswath Damodaran",
+   "anio": 2025,
+   "doc": 551,
+   "nota": "DOC 1338 es otra copia del mismo libro en el RAG"
+  },
+  "dam_ds": {
+   "titulo": "The Dark Side of Valuation (2.ª ed.)",
+   "autor": "Aswath Damodaran",
+   "anio": 2009,
+   "doc": 20
+  },
+  "dam_acf": {
+   "titulo": "Applied Corporate Finance: A User's Manual",
+   "autor": "Aswath Damodaran",
+   "anio": 2001,
+   "doc": 1289
+  }
+ },
+ "conceptos": [
+  {
+   "id": "tasa_libre_riesgo",
+   "nombre": "Tasa libre de riesgo",
+   "sinonimos": [
+    "Rf",
+    "RfG",
+    "riskless rate",
+    "Treasury bond rate"
+   ],
+   "definicion": "Rendimiento de un bono sin riesgo de default en la moneda del flujo; en USD, el Treasury de EE.UU. a 10 años.",
+   "cita": [
+    {
+     "libro": "pereiro",
+     "doc": 40,
+     "pag": 131,
+     "ref": "ec. 3.8"
+    },
+    {
+     "libro": "dam_iv",
+     "doc": 551,
+     "pag": 265
+    }
+   ]
+  },
+  {
+   "id": "prima_mercado",
+   "nombre": "Prima de riesgo de mercado",
+   "sinonimos": [
+    "ERP",
+    "RM − Rf",
+    "equity risk premium",
+    "mature market premium"
+   ],
+   "definicion": "Exceso de retorno que se exige a la bolsa sobre la tasa libre de riesgo; Damodaran usa la de un mercado maduro (EE.UU.), Pereiro la global o la local.",
+   "cita": [
+    {
+     "libro": "pereiro",
+     "doc": 40,
+     "pag": 143
+    },
+    {
+     "libro": "dam_iv",
+     "doc": 551,
+     "pag": 264
+    }
+   ]
+  },
+  {
+   "id": "riesgo_pais",
+   "nombre": "Riesgo país",
+   "sinonimos": [
+    "RC",
+    "CRP",
+    "country risk premium",
+    "EMBI",
+    "spread soberano"
+   ],
+   "definicion": "Prima por el riesgo de operar en un país emergente. Un solo concepto con dos variantes de escuela: Pereiro suma el spread soberano y deprime la prima de mercado con (1 − R²); Damodaran escala el spread por la volatilidad relativa y lo pondera con λ.",
+   "variantes": [
+    "riesgo_pais.pereiro",
+    "riesgo_pais.damodaran"
+   ],
+   "cita": [
+    {
+     "libro": "pereiro",
+     "doc": 40,
+     "pag": 133
+    },
+    {
+     "libro": "dam_iv",
+     "doc": 551,
+     "pag": 266
+    }
+   ]
+  },
+  {
+   "id": "riesgo_pais.pereiro",
+   "nombre": "Riesgo país por la ruta de Pereiro",
+   "autor": "Pereiro",
+   "sinonimos": [
+    "CAPM híbrido ajustado",
+    "adjusted hybrid CAPM",
+    "(1 − R²)"
+   ],
+   "definicion": "Ke = RfG + RC + βpaís·βG·(RMG − RfG)·(1 − R²). El spread soberano se suma entero y la prima de mercado se achica en la parte de la volatilidad de la bolsa local que ya explica el riesgo país, para no contarlo dos veces.",
+   "cita": [
+    {
+     "libro": "pereiro",
+     "doc": 40,
+     "pag": 134,
+     "ref": "ec. 3.10"
+    },
+    {
+     "libro": "pereiro",
+     "doc": 40,
+     "pag": 133,
+     "ref": "doble conteo"
+    }
+   ]
+  },
+  {
+   "id": "riesgo_pais.damodaran",
+   "nombre": "Riesgo país por la ruta de Damodaran",
+   "autor": "Damodaran",
+   "sinonimos": [
+    "lambda",
+    "λ",
+    "CRP",
+    "melded approach"
+   ],
+   "definicion": "Ke = Rf + β·ERP madura + λ·CRP, con CRP = spread de default del país × σ acciones / σ bono soberano y λ la exposición de la empresa al país (λ = 1: todas iguales; λ = β: proporcional; λ propio: por ingresos o regresión).",
+   "cita": [
+    {
+     "libro": "dam_iv",
+     "doc": 551,
+     "pag": 264
+    },
+    {
+     "libro": "dam_iv",
+     "doc": 551,
+     "pag": 266
+    },
+    {
+     "libro": "dam_iv",
+     "doc": 551,
+     "pag": 308
+    }
+   ]
+  },
+  {
+   "id": "beta_desapalancada",
+   "nombre": "Beta desapalancada",
+   "sinonimos": [
+    "βu",
+    "unlevered beta",
+    "beta de los activos",
+    "bottom-up beta"
+   ],
+   "definicion": "Riesgo sistemático del negocio sin deuda; se obtiene de comparables desapalancando con su D/E.",
+   "cita": [
+    {
+     "libro": "pereiro",
+     "doc": 40,
+     "pag": 147
+    },
+    {
+     "libro": "dam_iv",
+     "doc": 551,
+     "pag": 308
+    }
+   ]
+  },
+  {
+   "id": "beta_apalancada",
+   "nombre": "Beta apalancada",
+   "sinonimos": [
+    "βL",
+    "levered beta",
+    "relevered beta"
+   ],
+   "definicion": "Beta del accionista con la estructura de capital de la empresa valuada (Hamada).",
+   "cita": [
+    {
+     "libro": "pereiro",
+     "doc": 40,
+     "pag": 147
+    },
+    {
+     "libro": "dam_iv",
+     "doc": 551,
+     "pag": 311
+    }
+   ]
+  },
+  {
+   "id": "beta_pais",
+   "nombre": "Beta país",
+   "sinonimos": [
+    "BCLG",
+    "country beta"
+   ],
+   "definicion": "Pendiente de la regresión del índice de la bolsa local contra el global; lleva la prima global al mercado local.",
+   "autor": "Pereiro",
+   "cita": [
+    {
+     "libro": "pereiro",
+     "doc": 40,
+     "pag": 134
+    },
+    {
+     "libro": "pereiro",
+     "doc": 40,
+     "pag": 144
+    }
+   ]
+  },
+  {
+   "id": "r2_riesgo_pais",
+   "nombre": "R² bolsa local contra riesgo país",
+   "sinonimos": [
+    "R²",
+    "Ri²",
+    "coeficiente de determinación"
+   ],
+   "definicion": "Parte de la volatilidad de la bolsa local que explica la variación del riesgo país; (1 − R²) deprime la prima de mercado.",
+   "autor": "Pereiro",
+   "cita": [
+    {
+     "libro": "pereiro",
+     "doc": 40,
+     "pag": 133,
+     "ref": "ec. 3.9"
+    },
+    {
+     "libro": "pereiro",
+     "doc": 40,
+     "pag": 144
+    }
+   ]
+  },
+  {
+   "id": "lambda",
+   "nombre": "Lambda (exposición al riesgo país)",
+   "sinonimos": [
+    "λ",
+    "country risk exposure"
+   ],
+   "definicion": "Cuánto del riesgo país carga la empresa: proporción de ingresos en el país sobre la de la empresa promedio, o pendiente contra el bono soberano.",
+   "autor": "Damodaran",
+   "cita": [
+    {
+     "libro": "dam_iv",
+     "doc": 551,
+     "pag": 308
+    }
+   ]
+  },
+  {
+   "id": "costo_equity",
+   "nombre": "Costo del capital propio",
+   "sinonimos": [
+    "Ke",
+    "CE",
+    "cost of equity"
+   ],
+   "definicion": "Retorno que exige el accionista; con D/E = 0 es el Ku (costo del capital desapalancado) que se usa para valuar con APV.",
+   "cita": [
+    {
+     "libro": "pereiro",
+     "doc": 40,
+     "pag": 242
+    },
+    {
+     "libro": "dam_iv",
+     "doc": 551,
+     "pag": 311
+    }
+   ]
+  },
+  {
+   "id": "ku",
+   "nombre": "Costo del capital desapalancado",
+   "sinonimos": [
+    "Ku",
+    "unlevered cost of equity",
+    "costo de los activos"
+   ],
+   "definicion": "Ke con βu: la tasa del negocio sin deuda. En DESAB es la tasa para valuar el flujo operativo (APV).",
+   "cita": [
+    {
+     "libro": "pereiro",
+     "doc": 40,
+     "pag": 134
+    }
+   ]
+  },
+  {
+   "id": "cobertura_intereses",
+   "nombre": "Cobertura de intereses",
+   "sinonimos": [
+    "ICR",
+    "interest coverage ratio",
+    "EBIT / intereses"
+   ],
+   "definicion": "Resultado operativo sobre intereses; es la entrada del rating sintético.",
+   "cita": [
+    {
+     "libro": "dam_iv",
+     "doc": 551,
+     "pag": 315
+    },
+    {
+     "libro": "dam_acf",
+     "doc": 1289,
+     "pag": 196
+    }
+   ]
+  },
+  {
+   "id": "rating_sintetico",
+   "nombre": "Rating sintético",
+   "sinonimos": [
+    "synthetic rating"
+   ],
+   "definicion": "Calificación que se le asigna a una empresa sin rating por su cobertura de intereses, y su spread de default asociado.",
+   "cita": [
+    {
+     "libro": "dam_acf",
+     "doc": 1289,
+     "pag": 195
+    },
+    {
+     "libro": "dam_iv",
+     "doc": 551,
+     "pag": 315
+    }
+   ]
+  },
+  {
+   "id": "costo_deuda",
+   "nombre": "Costo de la deuda",
+   "sinonimos": [
+    "Kd",
+    "cost of debt"
+   ],
+   "definicion": "Tasa a la que la empresa se endeuda a largo plazo; sin rating, por la historia reciente de préstamos o por el rating sintético.",
+   "cita": [
+    {
+     "libro": "dam_acf",
+     "doc": 1289,
+     "pag": 195
+    },
+    {
+     "libro": "dam_iv",
+     "doc": 551,
+     "pag": 317
+    }
+   ]
+  },
+  {
+   "id": "tasa_impositiva",
+   "nombre": "Tasa impositiva marginal",
+   "sinonimos": [
+    "T",
+    "marginal tax rate"
+   ],
+   "definicion": "Tasa sobre el último peso de ganancia; es la que ahorra el interés.",
+   "cita": [
+    {
+     "libro": "dam_iv",
+     "doc": 551,
+     "pag": 316
+    }
+   ]
+  },
+  {
+   "id": "estructura_capital",
+   "nombre": "Estructura de capital",
+   "sinonimos": [
+    "D/E",
+    "pesos E/V y D/V"
+   ],
+   "definicion": "Proporción de deuda y capital propio, a valores de mercado cuando existen.",
+   "cita": [
+    {
+     "libro": "dam_iv",
+     "doc": 551,
+     "pag": 324
+    }
+   ]
+  },
+  {
+   "id": "wacc",
+   "nombre": "Costo promedio ponderado del capital",
+   "sinonimos": [
+    "WACC",
+    "cost of capital",
+    "CPPC"
+   ],
+   "definicion": "Ke·E/V + Kd·(1 − T)·D/V.",
+   "cita": [
+    {
+     "libro": "dam_iv",
+     "doc": 551,
+     "pag": 324
+    },
+    {
+     "libro": "pereiro",
+     "doc": 40,
+     "pag": 242,
+     "ref": "Exhibit 4.21"
+    }
+   ]
+  },
+  {
+   "id": "prima_tamano",
+   "nombre": "Prima por tamaño",
+   "sinonimos": [
+    "small firm premium",
+    "size premium"
+   ],
+   "definicion": "Puntos que se suman al Ke de una empresa chica. Pereiro la trata como riesgo no sistemático; Damodaran la describe y la rechaza.",
+   "cita": [
+    {
+     "libro": "pereiro",
+     "doc": 40,
+     "pag": 158
+    },
+    {
+     "libro": "dam_iv",
+     "doc": 551,
+     "pag": 312
+    }
+   ]
+  },
+  {
+   "id": "prima_iliquidez",
+   "nombre": "Prima por iliquidez",
+   "sinonimos": [
+    "illiquidity premium"
+   ],
+   "definicion": "Puntos en la tasa por no poder vender la participación; es la alternativa al DLOM en el valor, no un complemento.",
+   "cita": [
+    {
+     "libro": "pereiro",
+     "doc": 40,
+     "pag": 158
+    }
+   ]
+  },
+  {
+   "id": "dlom",
+   "nombre": "Descuento por falta de mercado",
+   "sinonimos": [
+    "DLOM",
+    "illiquidity discount"
+   ],
+   "definicion": "Descuento sobre el valor del capital por iliquidez; Pereiro lo aplica en forma multiplicativa junto con tamaño y control.",
+   "cita": [
+    {
+     "libro": "pereiro",
+     "doc": 40,
+     "pag": 158
+    },
+    {
+     "libro": "pereiro",
+     "doc": 40,
+     "pag": 243
+    }
+   ]
+  },
+  {
+   "id": "ajuste_no_sistematico",
+   "nombre": "Ajuste por riesgo no sistemático",
+   "sinonimos": [
+    "SPAM",
+    "stackable premiums and adjustments"
+   ],
+   "definicion": "Factor multiplicativo sobre el valor del capital: (1 − iliquidez)(1 + control)(1 − tamaño).",
+   "autor": "Pereiro",
+   "cita": [
+    {
+     "libro": "pereiro",
+     "doc": 40,
+     "pag": 158
+    }
+   ]
+  },
+  {
+   "id": "conversion_moneda",
+   "nombre": "Conversión de la tasa entre monedas",
+   "sinonimos": [
+    "Fisher",
+    "inflación diferencial",
+    "tasa real"
+   ],
+   "definicion": "(1 + k$)·(1 + π local)/(1 + π EE.UU.) − 1; con π local = 0 da la tasa real en USD.",
+   "cita": [
+    {
+     "libro": "dam_iv",
+     "doc": 551,
+     "pag": 265
+    }
+   ]
+  },
+  {
+   "id": "wacc_efectivo",
+   "nombre": "WACC efectivo de DESAB",
+   "sinonimos": [
+    "costo efectivo medido"
+   ],
+   "definicion": "Costo de las fuentes que DESAB consiguió (préstamos reales y proveedores plan por plan). Mide el EVA; no sirve para valuar.",
+   "cita": [
+    {
+     "fuente": "valuacion/datos/valor_solvencia.json · tasas.efectivo y tasas.por_que_no_se_mezclan"
+    }
+   ]
+  }
+ ],
+ "formulas": [
+  {
+   "id": "hamada_reapalancar",
+   "concepto": "beta_apalancada",
+   "autor": "Pereiro y Damodaran",
+   "nombre": "Hamada: reapalancar la beta",
+   "expresion": "bu*(1 + (1 - T)*DE)",
+   "salida": {
+    "simbolo": "bL",
+    "unidad": "coef"
+   },
+   "variables": {
+    "bu": {
+     "unidad": "coef",
+     "que": "beta desapalancada"
+    },
+    "T": {
+     "unidad": "prop",
+     "que": "tasa impositiva marginal"
+    },
+    "DE": {
+     "unidad": "veces",
+     "que": "deuda / capital propio"
+    }
+   },
+   "cita": [
+    {
+     "libro": "pereiro",
+     "doc": 40,
+     "pag": 147,
+     "ref": "Ejemplo 3.4, paso 4"
+    },
+    {
+     "libro": "dam_iv",
+     "doc": 551,
+     "pag": 311,
+     "ref": "Illustration 8.10"
+    }
+   ],
+   "ejemplos": [
+    {
+     "id": "pereiro_ej34_relever",
+     "entradas": {
+      "bu": 0.4,
+      "T": 0.36,
+      "DE": 1.0
+     },
+     "esperado": 0.66,
+     "decimales": 2,
+     "cita": {
+      "libro": "pereiro",
+      "doc": 40,
+      "pag": 147,
+      "ref": "Ejemplo 3.4: 0,40 × [1 + (1 − 0,36) × 1] = 0,66"
+     }
+    },
+    {
+     "id": "pereiro_ej35_relever",
+     "entradas": {
+      "bu": 0.3919,
+      "T": 0.36,
+      "DE": 1.0
+     },
+     "esperado": 0.64,
+     "decimales": 2,
+     "cita": {
+      "libro": "pereiro",
+      "doc": 40,
+      "pag": 148,
+      "ref": "Ejemplo 3.5: 0,3919 × 1,64 = 0,64"
+     }
+    },
+    {
+     "id": "embraer_bL",
+     "entradas": {
+      "bu": 0.75,
+      "T": 0.34,
+      "DE": 0.2684
+     },
+     "esperado": 0.88,
+     "decimales": 2,
+     "cita": {
+      "libro": "dam_iv",
+      "doc": 551,
+      "pag": 311,
+      "ref": "Illustration 8.10: Embraer 0,75 × [1 + 0,66 × 0,2684] = 0,88"
+     }
+    },
+    {
+     "id": "embraer_bL_deuda_neta",
+     "entradas": {
+      "bu": 0.75,
+      "T": 0.34,
+      "DE": -0.1117
+     },
+     "esperado": 0.695,
+     "decimales": 3,
+     "cita": {
+      "libro": "dam_iv",
+      "doc": 551,
+      "pag": 324,
+      "ref": "Illustration 8.18: deuda neta negativa, 0,695"
+     }
+    }
+   ]
+  },
+  {
+   "id": "hamada_desapalancar",
+   "concepto": "beta_desapalancada",
+   "autor": "Pereiro y Damodaran",
+   "nombre": "Hamada: desapalancar la beta",
+   "expresion": "bL/(1 + (1 - T)*DE)",
+   "salida": {
+    "simbolo": "bu",
+    "unidad": "coef"
+   },
+   "variables": {
+    "bL": {
+     "unidad": "coef",
+     "que": "beta apalancada del comparable"
+    },
+    "T": {
+     "unidad": "prop",
+     "que": "tasa impositiva del comparable"
+    },
+    "DE": {
+     "unidad": "veces",
+     "que": "D/E del comparable"
+    }
+   },
+   "cita": [
+    {
+     "libro": "pereiro",
+     "doc": 40,
+     "pag": 147,
+     "ref": "Ejemplo 3.4, paso 3"
+    }
+   ],
+   "ejemplos": [
+    {
+     "id": "pereiro_ej34_unlever",
+     "entradas": {
+      "bL": 0.55,
+      "T": 0.35,
+      "DE": 0.58
+     },
+     "esperado": 0.4,
+     "decimales": 2,
+     "cita": {
+      "libro": "pereiro",
+      "doc": 40,
+      "pag": 147,
+      "ref": "Ejemplo 3.4: Molinos 0,55 / [1 + 0,65 × 0,58] = 0,40"
+     }
+    }
+   ]
+  },
+  {
+   "id": "beta_ponderada_capitalizacion",
+   "concepto": "beta_desapalancada",
+   "autor": "Pereiro",
+   "nombre": "Beta sectorial ponderada por capitalización",
+   "funcion_python": "beta_ponderada",
+   "expresion_texto": "Σ βi·Ci / Σ Ci",
+   "salida": {
+    "simbolo": "bu",
+    "unidad": "coef"
+   },
+   "variables": {
+    "betas": {
+     "unidad": "coef",
+     "que": "betas desapalancadas (lista)"
+    },
+    "caps": {
+     "unidad": "monto",
+     "que": "capitalizaciones (lista)"
+    }
+   },
+   "cita": [
+    {
+     "libro": "pereiro",
+     "doc": 40,
+     "pag": 148,
+     "ref": "Ejemplo 3.5"
+    }
+   ],
+   "ejemplos": [
+    {
+     "id": "pereiro_ej35_sector",
+     "entradas": {
+      "betas": [
+       0.4,
+       0.4,
+       0.19,
+       0.38
+      ],
+      "caps": [
+       4.2,
+       385.57,
+       2.65,
+       221.29
+      ]
+     },
+     "esperado": 0.3919,
+     "decimales": 4,
+     "cita": {
+      "libro": "pereiro",
+      "doc": 40,
+      "pag": 148,
+      "ref": "Ejemplo 3.5: sector alimentos, 0,3919"
+     }
+    }
+   ]
+  },
+  {
+   "id": "capm_global",
+   "concepto": "costo_equity",
+   "autor": "Pereiro",
+   "nombre": "CAPM global",
+   "expresion": "rf + b*erp",
+   "salida": {
+    "simbolo": "ke",
+    "unidad": "tasa"
+   },
+   "variables": {
+    "rf": {
+     "unidad": "tasa",
+     "que": "tasa libre de riesgo global"
+    },
+    "b": {
+     "unidad": "coef",
+     "que": "beta contra el índice global"
+    },
+    "erp": {
+     "unidad": "tasa",
+     "que": "prima de mercado global"
+    }
+   },
+   "cita": [
+    {
+     "libro": "pereiro",
+     "doc": 40,
+     "pag": 242,
+     "ref": "Exhibit 4.20, columna Global CAPM"
+    }
+   ],
+   "ejemplos": [
+    {
+     "id": "qds_ke_global",
+     "entradas": {
+      "rf": 0.066,
+      "b": 0.41,
+      "erp": 0.04
+     },
+     "esperado": 0.082,
+     "decimales": 3,
+     "cita": {
+      "libro": "pereiro",
+      "doc": 40,
+      "pag": 242,
+      "ref": "Químicos del Sur: 8,2 %"
+     }
+    }
+   ]
+  },
+  {
+   "id": "capm_local",
+   "concepto": "costo_equity",
+   "autor": "Pereiro",
+   "nombre": "CAPM local",
+   "expresion": "rf + rc + bLL*erpL",
+   "salida": {
+    "simbolo": "ke",
+    "unidad": "tasa"
+   },
+   "variables": {
+    "rf": {
+     "unidad": "tasa",
+     "que": "tasa libre de riesgo global"
+    },
+    "rc": {
+     "unidad": "tasa",
+     "que": "riesgo país"
+    },
+    "bLL": {
+     "unidad": "coef",
+     "que": "beta contra el índice local"
+    },
+    "erpL": {
+     "unidad": "tasa",
+     "que": "prima del mercado local"
+    }
+   },
+   "cita": [
+    {
+     "libro": "pereiro",
+     "doc": 40,
+     "pag": 131,
+     "ref": "ec. 3.7 y 3.8"
+    }
+   ],
+   "ejemplos": [
+    {
+     "id": "qds_ke_local",
+     "entradas": {
+      "rf": 0.066,
+      "rc": 0.057,
+      "bLL": 0.55,
+      "erpL": 0.1
+     },
+     "esperado": 0.178,
+     "decimales": 3,
+     "cita": {
+      "libro": "pereiro",
+      "doc": 40,
+      "pag": 242,
+      "ref": "Químicos del Sur: 17,8 %"
+     }
+    }
+   ]
+  },
+  {
+   "id": "capm_local_ajustado",
+   "concepto": "costo_equity",
+   "autor": "Pereiro",
+   "nombre": "CAPM local ajustado",
+   "expresion": "rf + rc + bLL*erpL*(1 - r2)",
+   "salida": {
+    "simbolo": "ke",
+    "unidad": "tasa"
+   },
+   "variables": {
+    "rf": {
+     "unidad": "tasa",
+     "que": "tasa libre de riesgo global"
+    },
+    "rc": {
+     "unidad": "tasa",
+     "que": "riesgo país"
+    },
+    "bLL": {
+     "unidad": "coef",
+     "que": "beta local"
+    },
+    "erpL": {
+     "unidad": "tasa",
+     "que": "prima local"
+    },
+    "r2": {
+     "unidad": "prop",
+     "que": "R² empresa contra riesgo país"
+    }
+   },
+   "cita": [
+    {
+     "libro": "pereiro",
+     "doc": 40,
+     "pag": 133,
+     "ref": "ec. 3.9"
+    }
+   ],
+   "ejemplos": [
+    {
+     "id": "qds_ke_local_aj",
+     "entradas": {
+      "rf": 0.066,
+      "rc": 0.057,
+      "bLL": 0.55,
+      "erpL": 0.1,
+      "r2": 0.33
+     },
+     "esperado": 0.16,
+     "decimales": 3,
+     "cita": {
+      "libro": "pereiro",
+      "doc": 40,
+      "pag": 242,
+      "ref": "Químicos del Sur: (1 − R²) empresa 0,67 → 16,0 %"
+     }
+    }
+   ]
+  },
+  {
+   "id": "capm_hibrido_ajustado",
+   "concepto": "riesgo_pais.pereiro",
+   "autor": "Pereiro",
+   "nombre": "CAPM híbrido ajustado",
+   "expresion": "rf + rc + bc*bg*erp*(1 - r2)",
+   "salida": {
+    "simbolo": "ke",
+    "unidad": "tasa"
+   },
+   "variables": {
+    "rf": {
+     "unidad": "tasa",
+     "que": "tasa libre de riesgo global"
+    },
+    "rc": {
+     "unidad": "tasa",
+     "que": "riesgo país (spread soberano)"
+    },
+    "bc": {
+     "unidad": "coef",
+     "que": "beta país"
+    },
+    "bg": {
+     "unidad": "coef",
+     "que": "beta de comparables globales (βu para Ku, βL para Ke)"
+    },
+    "erp": {
+     "unidad": "tasa",
+     "que": "prima de mercado global"
+    },
+    "r2": {
+     "unidad": "prop",
+     "que": "R² bolsa local contra riesgo país"
+    }
+   },
+   "cita": [
+    {
+     "libro": "pereiro",
+     "doc": 40,
+     "pag": 134,
+     "ref": "ec. 3.10"
+    }
+   ],
+   "ejemplos": [
+    {
+     "id": "qds_ke_hibrido",
+     "entradas": {
+      "rf": 0.066,
+      "rc": 0.057,
+      "bc": 0.91,
+      "bg": 0.59,
+      "erp": 0.04,
+      "r2": 0.44
+     },
+     "esperado": 0.135,
+     "decimales": 3,
+     "cita": {
+      "libro": "pereiro",
+      "doc": 40,
+      "pag": 242,
+      "ref": "Químicos del Sur: 6,6 + 5,7 + 0,91 × 0,59 × 4,0 × 0,56 = 13,5 %"
+     }
+    }
+   ]
+  },
+  {
+   "id": "primas_en_tasa",
+   "concepto": "prima_tamano",
+   "autor": "JPR sobre Pereiro (SPAM)",
+   "nombre": "Primas de tamaño e iliquidez en la tasa",
+   "expresion": "kb + tam + ili",
+   "salida": {
+    "simbolo": "k",
+    "unidad": "tasa"
+   },
+   "variables": {
+    "kb": {
+     "unidad": "tasa",
+     "que": "costo sin primas"
+    },
+    "tam": {
+     "unidad": "tasa",
+     "que": "prima por tamaño"
+    },
+    "ili": {
+     "unidad": "tasa",
+     "que": "prima por iliquidez"
+    }
+   },
+   "cita": [
+    {
+     "libro": "pereiro",
+     "doc": 40,
+     "pag": 158,
+     "ref": "SPAM: tamaño e iliquidez como riesgo no sistemático"
+    },
+    {
+     "fuente": "Decisión de JPR (13/10/2026): 3 pp + 2 pp en la tasa, sin DLOM aparte"
+    }
+   ],
+   "ejemplos": []
+  },
+  {
+   "id": "capm_con_prima_tamano",
+   "concepto": "prima_tamano",
+   "autor": "Damodaran (la describe y la rechaza)",
+   "nombre": "CAPM con prima por tamaño",
+   "expresion": "rf + b*erp + tam",
+   "salida": {
+    "simbolo": "ke",
+    "unidad": "tasa"
+   },
+   "variables": {
+    "rf": {
+     "unidad": "tasa",
+     "que": "tasa libre de riesgo"
+    },
+    "b": {
+     "unidad": "coef",
+     "que": "beta"
+    },
+    "erp": {
+     "unidad": "tasa",
+     "que": "prima de mercado"
+    },
+    "tam": {
+     "unidad": "tasa",
+     "que": "prima por tamaño"
+    }
+   },
+   "cita": [
+    {
+     "libro": "dam_iv",
+     "doc": 551,
+     "pag": 312
+    }
+   ],
+   "ejemplos": [
+    {
+     "id": "dam_small_cap",
+     "entradas": {
+      "rf": 0.045,
+      "b": 1.2,
+      "erp": 0.0425,
+      "tam": 0.031
+     },
+     "esperado": 0.127,
+     "decimales": 3,
+     "cita": {
+      "libro": "dam_iv",
+      "doc": 551,
+      "pag": 312,
+      "ref": "4,5 % + 1,2 × 4,25 % + 3,1 % = 12,7 %"
+     }
+    }
+   ]
+  },
+  {
+   "id": "ajuste_no_sistematico_multiplicativo",
+   "concepto": "ajuste_no_sistematico",
+   "autor": "Pereiro",
+   "nombre": "Ajuste multiplicativo por riesgo no sistemático (en el valor)",
+   "expresion": "(1 - dili)*(1 + pctrl)*(1 - dtam)",
+   "salida": {
+    "simbolo": "f",
+    "unidad": "prop"
+   },
+   "variables": {
+    "dili": {
+     "unidad": "prop",
+     "que": "descuento por iliquidez"
+    },
+    "pctrl": {
+     "unidad": "prop",
+     "que": "prima de control"
+    },
+    "dtam": {
+     "unidad": "prop",
+     "que": "descuento por tamaño"
+    }
+   },
+   "cita": [
+    {
+     "libro": "pereiro",
+     "doc": 40,
+     "pag": 158,
+     "ref": "Exhibit 3.1"
+    }
+   ],
+   "ejemplos": [
+    {
+     "id": "pereiro_spam_044",
+     "entradas": {
+      "dili": 0.349,
+      "pctrl": 0.387,
+      "dtam": 0.513
+     },
+     "esperado": 0.44,
+     "decimales": 2,
+     "cita": {
+      "libro": "pereiro",
+      "doc": 40,
+      "pag": 158,
+      "ref": "(1 − 34,9 %)(1 + 38,7 %)(1 − 51,3 %) = 44 %"
+     }
+    }
+   ]
+  },
+  {
+   "id": "multiplicador_volatilidad",
+   "concepto": "riesgo_pais.damodaran",
+   "autor": "Damodaran",
+   "nombre": "Volatilidad relativa acciones / bono soberano",
+   "expresion": "sig_e/sig_b",
+   "salida": {
+    "simbolo": "m",
+    "unidad": "veces"
+   },
+   "variables": {
+    "sig_e": {
+     "unidad": "tasa",
+     "que": "desvío anual de la bolsa local"
+    },
+    "sig_b": {
+     "unidad": "tasa",
+     "que": "desvío anual del bono soberano en USD"
+    }
+   },
+   "cita": [
+    {
+     "libro": "dam_iv",
+     "doc": 551,
+     "pag": 264
+    }
+   ],
+   "ejemplos": [
+    {
+     "id": "brasil_2024_mult",
+     "entradas": {
+      "sig_e": 0.1621,
+      "sig_b": 0.1332
+     },
+     "esperado": 1.217,
+     "decimales": 3,
+     "nota": "el libro no imprime el cociente; se deriva de sus dos desvíos",
+     "cita": {
+      "libro": "dam_iv",
+      "doc": 551,
+      "pag": 264
+     }
+    }
+   ]
+  },
+  {
+   "id": "crp_spread_volatilidad",
+   "concepto": "riesgo_pais.damodaran",
+   "autor": "Damodaran",
+   "nombre": "Prima de riesgo país: spread × volatilidad relativa",
+   "expresion": "spread*m",
+   "salida": {
+    "simbolo": "crp",
+    "unidad": "tasa"
+   },
+   "variables": {
+    "spread": {
+     "unidad": "tasa",
+     "que": "spread de default del país"
+    },
+    "m": {
+     "unidad": "veces",
+     "que": "σ acciones / σ bono"
+    }
+   },
+   "cita": [
+    {
+     "libro": "dam_iv",
+     "doc": 551,
+     "pag": 264
+    },
+    {
+     "libro": "dam_ds",
+     "doc": 20,
+     "pag": 190
+    }
+   ],
+   "ejemplos": [
+    {
+     "id": "brasil_2024_crp",
+     "entradas": {
+      "spread": 0.0328
+     },
+     "entradas_de": {
+      "m": "brasil_2024_mult"
+     },
+     "esperado": 0.0399,
+     "decimales": 4,
+     "cita": {
+      "libro": "dam_iv",
+      "doc": 551,
+      "pag": 264,
+      "ref": "3,28 % × 16,21/13,32 = 3,99 %"
+     }
+    },
+    {
+     "id": "brasil_2008_crp",
+     "entradas": {
+      "spread": 0.0215,
+      "m": 2.058167
+     },
+     "esperado": 0.0443,
+     "decimales": 4,
+     "nota": "m = 25,83/12,55",
+     "cita": {
+      "libro": "dam_ds",
+      "doc": 20,
+      "pag": 190,
+      "ref": "2,15 % × 25,83/12,55 = 4,43 %"
+     }
+    },
+    {
+     "id": "embraer_crp",
+     "entradas": {
+      "spread": 0.02,
+      "m": 1.83
+     },
+     "esperado": 0.0366,
+     "decimales": 4,
+     "cita": {
+      "libro": "dam_iv",
+      "doc": 551,
+      "pag": 311,
+      "ref": "2,00 % × 1,83 = 3,66 %"
+     }
+    }
+   ]
+  },
+  {
+   "id": "erp_volatilidad_relativa",
+   "concepto": "prima_mercado",
+   "autor": "Damodaran",
+   "nombre": "Prima total del país por volatilidad relativa de las bolsas",
+   "expresion": "erp_us*sig_x/sig_us",
+   "salida": {
+    "simbolo": "erp_x",
+    "unidad": "tasa"
+   },
+   "variables": {
+    "erp_us": {
+     "unidad": "tasa",
+     "que": "prima de EE.UU."
+    },
+    "sig_x": {
+     "unidad": "tasa",
+     "que": "desvío de la bolsa del país"
+    },
+    "sig_us": {
+     "unidad": "tasa",
+     "que": "desvío del S&P 500"
+    }
+   },
+   "cita": [
+    {
+     "libro": "dam_ds",
+     "doc": 20,
+     "pag": 190
+    }
+   ],
+   "ejemplos": [
+    {
+     "id": "brasil_2008_erp_rel",
+     "entradas": {
+      "erp_us": 0.0479,
+      "sig_x": 0.2583,
+      "sig_us": 0.1527
+     },
+     "esperado": 0.081,
+     "decimales": 4,
+     "cita": {
+      "libro": "dam_ds",
+      "doc": 20,
+      "pag": 190,
+      "ref": "4,79 % × 25,83/15,27 = 8,10 %"
+     }
+    }
+   ]
+  },
+  {
+   "id": "crp_por_diferencia",
+   "concepto": "riesgo_pais.damodaran",
+   "autor": "Damodaran",
+   "nombre": "Prima de riesgo país como diferencia de primas",
+   "expresion": "erp_x - erp_us",
+   "salida": {
+    "simbolo": "crp",
+    "unidad": "tasa"
+   },
+   "variables": {
+    "erp_x": {
+     "unidad": "tasa",
+     "que": "prima total del país"
+    },
+    "erp_us": {
+     "unidad": "tasa",
+     "que": "prima madura"
+    }
+   },
+   "cita": [
+    {
+     "libro": "dam_ds",
+     "doc": 20,
+     "pag": 190
+    }
+   ],
+   "ejemplos": [
+    {
+     "id": "brasil_2008_crp_dif",
+     "entradas": {
+      "erp_us": 0.0479
+     },
+     "entradas_de": {
+      "erp_x": "brasil_2008_erp_rel"
+     },
+     "esperado": 0.0331,
+     "decimales": 4,
+     "cita": {
+      "libro": "dam_ds",
+      "doc": 20,
+      "pag": 190,
+      "ref": "8,10 % − 4,79 % = 3,31 %"
+     }
+    }
+   ]
+  },
+  {
+   "id": "pereiro_spread_soberano",
+   "concepto": "prima_mercado",
+   "autor": "Pereiro",
+   "nombre": "Prima local por el spread soberano (ec. 3.16)",
+   "expresion": "lsbs*lmv/lsbv",
+   "salida": {
+    "simbolo": "lmrs",
+    "unidad": "tasa"
+   },
+   "variables": {
+    "lsbs": {
+     "unidad": "tasa",
+     "que": "spread del bono soberano local"
+    },
+    "lmv": {
+     "unidad": "tasa",
+     "que": "volatilidad de la bolsa local"
+    },
+    "lsbv": {
+     "unidad": "tasa",
+     "que": "volatilidad del bono soberano"
+    }
+   },
+   "cita": [
+    {
+     "libro": "pereiro",
+     "doc": 40,
+     "pag": 143,
+     "ref": "ec. 3.15 y 3.16"
+    }
+   ],
+   "ejemplos": [],
+   "nota": "Misma forma que crp_spread_volatilidad de Damodaran: es_variante_de. El libro muestra los resultados en el Exhibit 3.34 sin las entradas."
+  },
+  {
+   "id": "ke_damodaran_lambda",
+   "concepto": "riesgo_pais.damodaran",
+   "autor": "Damodaran",
+   "nombre": "Ke con lambda",
+   "expresion": "rf + bL*erp + lam*crp",
+   "salida": {
+    "simbolo": "ke",
+    "unidad": "tasa"
+   },
+   "variables": {
+    "rf": {
+     "unidad": "tasa",
+     "que": "tasa libre de riesgo"
+    },
+    "bL": {
+     "unidad": "coef",
+     "que": "beta (βu para Ku, βL para Ke)"
+    },
+    "erp": {
+     "unidad": "tasa",
+     "que": "prima madura"
+    },
+    "lam": {
+     "unidad": "coef",
+     "que": "exposición al país"
+    },
+    "crp": {
+     "unidad": "tasa",
+     "que": "prima de riesgo país"
+    }
+   },
+   "cita": [
+    {
+     "libro": "dam_iv",
+     "doc": 551,
+     "pag": 266
+    },
+    {
+     "libro": "dam_iv",
+     "doc": 551,
+     "pag": 311
+    }
+   ],
+   "ejemplos": [
+    {
+     "id": "embraer_ke_lambda",
+     "entradas": {
+      "rf": 0.038,
+      "bL": 0.88,
+      "erp": 0.04,
+      "lam": 0.27,
+      "crp": 0.0366
+     },
+     "esperado": 0.0831,
+     "decimales": 4,
+     "cita": {
+      "libro": "dam_iv",
+      "doc": 551,
+      "pag": 311,
+      "ref": "3,8 % + 0,88 × 4 % + 0,27 × 3,66 % = 8,31 %"
+     }
+    },
+    {
+     "id": "embraer_ke_lambda_reales",
+     "entradas": {
+      "rf": 0.08,
+      "bL": 0.88,
+      "erp": 0.04,
+      "lam": 0.27,
+      "crp": 0.0366
+     },
+     "esperado": 0.1251,
+     "decimales": 4,
+     "cita": {
+      "libro": "dam_iv",
+      "doc": 551,
+      "pag": 312,
+      "ref": "Rf en reales 8 % → 12,51 %"
+     }
+    },
+    {
+     "id": "embraer_ke_lambda_real",
+     "entradas": {
+      "rf": 0.015,
+      "bL": 0.88,
+      "erp": 0.04,
+      "lam": 0.27,
+      "crp": 0.0366
+     },
+     "esperado": 0.0601,
+     "decimales": 4,
+     "cita": {
+      "libro": "dam_iv",
+      "doc": 551,
+      "pag": 312,
+      "ref": "TIPS 1,5 % → 6,01 %"
+     }
+    },
+    {
+     "id": "petrobras_ke_lambda",
+     "entradas": {
+      "rf": 0.04,
+      "bL": 0.8,
+      "erp": 0.046,
+      "lam": 0.5,
+      "crp": 0.0399
+     },
+     "esperado": 0.0968,
+     "decimales": 4,
+     "cita": {
+      "libro": "dam_iv",
+      "doc": 551,
+      "pag": 266,
+      "ref": "4 % + 0,80 × 4,60 % + 0,50 × 3,99 % = 9,68 %"
+     }
+    },
+    {
+     "id": "embraer_ke_deuda_neta",
+     "entradas": {
+      "rf": 0.038,
+      "erp": 0.04,
+      "lam": 0.27,
+      "crp": 0.0366
+     },
+     "entradas_de": {
+      "bL": "embraer_bL_deuda_neta"
+     },
+     "esperado": 0.0757,
+     "decimales": 4,
+     "cita": {
+      "libro": "dam_iv",
+      "doc": 551,
+      "pag": 325,
+      "ref": "3,8 % + 0,695 × 4 % + 0,27 × 3,66 % = 7,57 %"
+     }
+    }
+   ]
+  },
+  {
+   "id": "ke_damodaran_beta",
+   "concepto": "riesgo_pais.damodaran",
+   "autor": "Damodaran",
+   "nombre": "Ke con riesgo país proporcional a la beta (λ = β)",
+   "expresion": "rf + bL*(erp + crp)",
+   "salida": {
+    "simbolo": "ke",
+    "unidad": "tasa"
+   },
+   "variables": {
+    "rf": {
+     "unidad": "tasa",
+     "que": "tasa libre de riesgo"
+    },
+    "bL": {
+     "unidad": "coef",
+     "que": "beta"
+    },
+    "erp": {
+     "unidad": "tasa",
+     "que": "prima madura"
+    },
+    "crp": {
+     "unidad": "tasa",
+     "que": "prima de riesgo país"
+    }
+   },
+   "cita": [
+    {
+     "libro": "dam_iv",
+     "doc": 551,
+     "pag": 265
+    }
+   ],
+   "ejemplos": [
+    {
+     "id": "embraer_ke_beta",
+     "entradas": {
+      "rf": 0.038,
+      "bL": 0.88,
+      "erp": 0.04,
+      "crp": 0.0366
+     },
+     "esperado": 0.1054,
+     "decimales": 4,
+     "cita": {
+      "libro": "dam_iv",
+      "doc": 551,
+      "pag": 311,
+      "ref": "3,8 % + 0,88 × (4,00 % + 3,66 %) = 10,54 %"
+     }
+    },
+    {
+     "id": "petrobras_ke_beta",
+     "entradas": {
+      "rf": 0.04,
+      "bL": 0.8,
+      "erp": 0.046,
+      "crp": 0.0399
+     },
+     "esperado": 0.1087,
+     "decimales": 4,
+     "cita": {
+      "libro": "dam_iv",
+      "doc": 551,
+      "pag": 265,
+      "ref": "4 % + 0,80 × (4,60 % + 3,99 %) = 10,87 %"
+     }
+    }
+   ]
+  },
+  {
+   "id": "ke_damodaran_igual",
+   "concepto": "riesgo_pais.damodaran",
+   "autor": "Damodaran",
+   "nombre": "Ke con el mismo riesgo país para todas (λ = 1)",
+   "expresion": "rf + b*erp + crp",
+   "salida": {
+    "simbolo": "ke",
+    "unidad": "tasa"
+   },
+   "variables": {
+    "rf": {
+     "unidad": "tasa",
+     "que": "tasa libre de riesgo"
+    },
+    "b": {
+     "unidad": "coef",
+     "que": "beta"
+    },
+    "erp": {
+     "unidad": "tasa",
+     "que": "prima madura"
+    },
+    "crp": {
+     "unidad": "tasa",
+     "que": "prima de riesgo país"
+    }
+   },
+   "cita": [
+    {
+     "libro": "dam_iv",
+     "doc": 551,
+     "pag": 265
+    }
+   ],
+   "ejemplos": [
+    {
+     "id": "petrobras_ke_igual",
+     "entradas": {
+      "rf": 0.04,
+      "b": 0.8,
+      "erp": 0.046,
+      "crp": 0.0399
+     },
+     "esperado": 0.1167,
+     "decimales": 4,
+     "cita": {
+      "libro": "dam_iv",
+      "doc": 551,
+      "pag": 265,
+      "ref": "4 % + 0,80 × 4,60 % + 3,99 % = 11,67 %"
+     }
+    }
+   ]
+  },
+  {
+   "id": "lambda_ingresos",
+   "concepto": "lambda",
+   "autor": "Damodaran",
+   "nombre": "Lambda por proporción de ingresos",
+   "expresion": "pf/pm",
+   "salida": {
+    "simbolo": "lam",
+    "unidad": "coef"
+   },
+   "variables": {
+    "pf": {
+     "unidad": "prop",
+     "que": "ingresos en el país / ingresos de la empresa"
+    },
+    "pm": {
+     "unidad": "prop",
+     "que": "lo mismo para la empresa promedio del país"
+    }
+   },
+   "cita": [
+    {
+     "libro": "dam_iv",
+     "doc": 551,
+     "pag": 308
+    }
+   ],
+   "ejemplos": [
+    {
+     "id": "embraer_lambda_ingresos",
+     "entradas": {
+      "pf": 0.09,
+      "pm": 0.6
+     },
+     "esperado": 0.15,
+     "decimales": 2,
+     "cita": {
+      "libro": "dam_iv",
+      "doc": 551,
+      "pag": 308,
+      "ref": "0,09 / 0,60 = 0,15"
+     }
+    }
+   ]
+  },
+  {
+   "id": "fisher_moneda",
+   "concepto": "conversion_moneda",
+   "autor": "Damodaran",
+   "nombre": "Conversión por inflación diferencial",
+   "expresion": "(1 + k)*(1 + pi_l)/(1 + pi_u) - 1",
+   "factor": true,
+   "salida": {
+    "simbolo": "k_l",
+    "unidad": "tasa"
+   },
+   "variables": {
+    "k": {
+     "unidad": "tasa",
+     "que": "tasa en USD"
+    },
+    "pi_l": {
+     "unidad": "tasa",
+     "que": "inflación esperada local (0 para tasa real)"
+    },
+    "pi_u": {
+     "unidad": "tasa",
+     "que": "inflación esperada de EE.UU."
+    }
+   },
+   "cita": [
+    {
+     "libro": "dam_iv",
+     "doc": 551,
+     "pag": 265
+    }
+   ],
+   "ejemplos": [
+    {
+     "id": "petrobras_ke_reales",
+     "entradas": {
+      "k": 0.1167,
+      "pi_l": 0.06,
+      "pi_u": 0.02
+     },
+     "esperado": 0.1605,
+     "decimales": 4,
+     "cita": {
+      "libro": "dam_iv",
+      "doc": 551,
+      "pag": 265,
+      "ref": "1,1167 × 1,06/1,02 − 1 = 16,05 %"
+     }
+    },
+    {
+     "id": "embraer_ke_reales_fisher",
+     "entradas": {
+      "pi_l": 0.06,
+      "pi_u": 0.02
+     },
+     "entradas_de": {
+      "k": "embraer_ke_lambda"
+     },
+     "esperado": 0.1256,
+     "decimales": 4,
+     "cita": {
+      "libro": "dam_iv",
+      "doc": 551,
+      "pag": 311,
+      "ref": "1,083 × 1,06/1,02 − 1 = 12,56 %"
+     }
+    },
+    {
+     "id": "embraer_wacc_reales",
+     "entradas": {
+      "pi_l": 0.06,
+      "pi_u": 0.02
+     },
+     "entradas_de": {
+      "k": "embraer_wacc"
+     },
+     "esperado": 0.1188,
+     "decimales": 4,
+     "cita": {
+      "libro": "dam_iv",
+      "doc": 551,
+      "pag": 324,
+      "ref": "1,0766 × 1,06/1,02 − 1 = 11,88 %"
+     }
+    }
+   ]
+  },
+  {
+   "id": "cobertura_intereses",
+   "concepto": "cobertura_intereses",
+   "autor": "Damodaran",
+   "nombre": "Cobertura de intereses",
+   "expresion": "ebit/intereses",
+   "salida": {
+    "simbolo": "icr",
+    "unidad": "veces"
+   },
+   "variables": {
+    "ebit": {
+     "unidad": "monto",
+     "que": "resultado operativo"
+    },
+    "intereses": {
+     "unidad": "monto",
+     "que": "intereses del período"
+    }
+   },
+   "cita": [
+    {
+     "libro": "dam_iv",
+     "doc": 551,
+     "pag": 317
+    }
+   ],
+   "ejemplos": [
+    {
+     "id": "embraer_icr",
+     "entradas": {
+      "ebit": 527,
+      "intereses": 176
+     },
+     "esperado": 2.99,
+     "decimales": 2,
+     "cita": {
+      "libro": "dam_iv",
+      "doc": 551,
+      "pag": 317,
+      "ref": "527 / 176 = 2,99"
+     }
+    },
+    {
+     "id": "acf_privada_icr",
+     "entradas": {
+      "ebit": 10,
+      "intereses": 3
+     },
+     "esperado": 3.33,
+     "decimales": 2,
+     "cita": {
+      "libro": "dam_acf",
+      "doc": 1289,
+      "pag": 196,
+      "ref": "10 / 3 = 3,33"
+     }
+    }
+   ]
+  },
+  {
+   "id": "rating_sintetico",
+   "concepto": "rating_sintetico",
+   "autor": "Damodaran",
+   "nombre": "Rating sintético por cobertura",
+   "funcion_python": "rating_sintetico",
+   "expresion_texto": "tabla(cobertura) → (rating, spread)",
+   "salida": {
+    "simbolo": "spread_firma",
+    "unidad": "tasa"
+   },
+   "variables": {
+    "icr": {
+     "unidad": "veces",
+     "que": "cobertura de intereses"
+    },
+    "tabla": {
+     "unidad": "texto",
+     "que": "grandes_2024 | chicas_2000"
+    }
+   },
+   "cita": [
+    {
+     "libro": "dam_iv",
+     "doc": 551,
+     "pag": 315,
+     "ref": "Table 8.6"
+    },
+    {
+     "libro": "dam_acf",
+     "doc": 1289,
+     "pag": 196,
+     "ref": "Table 4.12"
+    }
+   ],
+   "ejemplos": [
+    {
+     "id": "acf_privada_rating",
+     "entradas": {
+      "tabla": "chicas_2000"
+     },
+     "entradas_de": {
+      "icr": "acf_privada_icr"
+     },
+     "esperado": 0.025,
+     "esperado_rating": "BB",
+     "decimales": 4,
+     "cita": {
+      "libro": "dam_acf",
+      "doc": 1289,
+      "pag": 196,
+      "ref": "cobertura 3,33 → BB, 2,50 %"
+     }
+    },
+    {
+     "id": "embraer_rating",
+     "entradas": {
+      "tabla": "grandes_2024"
+     },
+     "entradas_de": {
+      "icr": "embraer_icr"
+     },
+     "esperado": null,
+     "esperado_rating": "BBB",
+     "decimales": 4,
+     "nota": "el libro usa el spread BBB de 2008 (1,50 %); con la tabla 2024 el rating coincide y el spread es 1,47 %",
+     "cita": {
+      "libro": "dam_iv",
+      "doc": 551,
+      "pag": 317,
+      "ref": "cobertura 2,99 → BBB"
+     }
+    }
+   ]
+  },
+  {
+   "id": "kd_damodaran",
+   "concepto": "costo_deuda",
+   "autor": "Damodaran",
+   "nombre": "Kd = Rf + spread del país + spread de la empresa",
+   "expresion": "rf + sp_pais + sp_firma",
+   "salida": {
+    "simbolo": "kd",
+    "unidad": "tasa"
+   },
+   "variables": {
+    "rf": {
+     "unidad": "tasa",
+     "que": "tasa libre de riesgo"
+    },
+    "sp_pais": {
+     "unidad": "tasa",
+     "que": "spread de default del país"
+    },
+    "sp_firma": {
+     "unidad": "tasa",
+     "que": "spread del rating (sintético)"
+    }
+   },
+   "cita": [
+    {
+     "libro": "dam_iv",
+     "doc": 551,
+     "pag": 317
+    }
+   ],
+   "ejemplos": [
+    {
+     "id": "embraer_kd",
+     "entradas": {
+      "rf": 0.038,
+      "sp_pais": 0.02,
+      "sp_firma": 0.015
+     },
+     "esperado": 0.073,
+     "decimales": 4,
+     "cita": {
+      "libro": "dam_iv",
+      "doc": 551,
+      "pag": 317,
+      "ref": "3,8 % + 2,00 % + 1,50 % = 7,30 %"
+     }
+    }
+   ]
+  },
+  {
+   "id": "kd_despues_impuestos",
+   "concepto": "costo_deuda",
+   "autor": "Damodaran y Pereiro",
+   "nombre": "Kd después de impuestos",
+   "expresion": "kd*(1 - T)",
+   "salida": {
+    "simbolo": "kdt",
+    "unidad": "tasa"
+   },
+   "variables": {
+    "kd": {
+     "unidad": "tasa",
+     "que": "costo de la deuda antes de impuestos"
+    },
+    "T": {
+     "unidad": "prop",
+     "que": "tasa impositiva marginal"
+    }
+   },
+   "cita": [
+    {
+     "libro": "dam_iv",
+     "doc": 551,
+     "pag": 316
+    }
+   ],
+   "ejemplos": [
+    {
+     "id": "embraer_kdt",
+     "entradas": {
+      "T": 0.34
+     },
+     "entradas_de": {
+      "kd": "embraer_kd"
+     },
+     "esperado": 0.0482,
+     "decimales": 4,
+     "cita": {
+      "libro": "dam_iv",
+      "doc": 551,
+      "pag": 317,
+      "ref": "7,30 % × 0,66 = 4,82 %"
+     }
+    },
+    {
+     "id": "microsoft_kdt",
+     "entradas": {
+      "kd": 0.0509,
+      "T": 0.25
+     },
+     "esperado": 0.0382,
+     "decimales": 4,
+     "cita": {
+      "libro": "dam_iv",
+      "doc": 551,
+      "pag": 316,
+      "ref": "5,09 % × 0,75 = 3,82 %"
+     }
+    },
+    {
+     "id": "qds_kdt",
+     "entradas": {
+      "kd": 0.12,
+      "T": 0.35
+     },
+     "esperado": 0.078,
+     "decimales": 3,
+     "nota": "el libro no imprime este paso; es el que usa el Exhibit 4.21",
+     "cita": {
+      "libro": "pereiro",
+      "doc": 40,
+      "pag": 242
+     }
+    }
+   ]
+  },
+  {
+   "id": "peso_capital",
+   "concepto": "estructura_capital",
+   "autor": "Damodaran",
+   "nombre": "Peso de una fuente en el capital",
+   "expresion": "x/(E + D)",
+   "salida": {
+    "simbolo": "w",
+    "unidad": "prop"
+   },
+   "variables": {
+    "x": {
+     "unidad": "monto",
+     "que": "la fuente (E o D)"
+    },
+    "E": {
+     "unidad": "monto",
+     "que": "capital propio"
+    },
+    "D": {
+     "unidad": "monto",
+     "que": "deuda"
+    }
+   },
+   "cita": [
+    {
+     "libro": "dam_iv",
+     "doc": 551,
+     "pag": 324
+    }
+   ],
+   "ejemplos": [
+    {
+     "id": "embraer_we",
+     "entradas": {
+      "x": 12729,
+      "E": 12729,
+      "D": 2915
+     },
+     "esperado": 0.8137,
+     "decimales": 4,
+     "nota": "el libro no imprime el peso; sale de sus montos",
+     "cita": {
+      "libro": "dam_iv",
+      "doc": 551,
+      "pag": 324
+     }
+    },
+    {
+     "id": "embraer_wd",
+     "entradas": {
+      "x": 2915,
+      "E": 12729,
+      "D": 2915
+     },
+     "esperado": 0.1863,
+     "decimales": 4,
+     "cita": {
+      "libro": "dam_iv",
+      "doc": 551,
+      "pag": 324
+     }
+    },
+    {
+     "id": "embraer_we_neta",
+     "entradas": {
+      "x": 12729,
+      "E": 12729,
+      "D": -1422
+     },
+     "esperado": 1.1257,
+     "decimales": 4,
+     "nota": "12.729 / 11.307 = 1,125763: el libro trunca (112,576 % → 112,57 %) en vez de redondear",
+     "cita": {
+      "libro": "dam_iv",
+      "doc": 551,
+      "pag": 325,
+      "ref": "112,57 %"
+     }
+    },
+    {
+     "id": "embraer_wd_neta",
+     "entradas": {
+      "x": -1422,
+      "E": 12729,
+      "D": -1422
+     },
+     "esperado": -0.1257,
+     "decimales": 4,
+     "nota": "−1.422 / 11.307 = −0,125763: el libro trunca",
+     "cita": {
+      "libro": "dam_iv",
+      "doc": 551,
+      "pag": 325,
+      "ref": "−12,57 %"
+     }
+    }
+   ]
+  },
+  {
+   "id": "wacc",
+   "concepto": "wacc",
+   "autor": "Damodaran y Pereiro",
+   "nombre": "WACC",
+   "expresion": "ke*we + kdt*wd",
+   "salida": {
+    "simbolo": "wacc",
+    "unidad": "tasa"
+   },
+   "variables": {
+    "ke": {
+     "unidad": "tasa",
+     "que": "costo del capital propio"
+    },
+    "we": {
+     "unidad": "prop",
+     "que": "peso del capital propio"
+    },
+    "kdt": {
+     "unidad": "tasa",
+     "que": "Kd después de impuestos"
+    },
+    "wd": {
+     "unidad": "prop",
+     "que": "peso de la deuda"
+    }
+   },
+   "cita": [
+    {
+     "libro": "dam_iv",
+     "doc": 551,
+     "pag": 324
+    },
+    {
+     "libro": "pereiro",
+     "doc": 40,
+     "pag": 242,
+     "ref": "Exhibit 4.21"
+    }
+   ],
+   "ejemplos": [
+    {
+     "id": "embraer_wacc",
+     "entradas": {
+      "ke": 0.0831,
+      "kdt": 0.0482
+     },
+     "entradas_de": {
+      "we": "embraer_we",
+      "wd": "embraer_wd"
+     },
+     "esperado": 0.0766,
+     "decimales": 4,
+     "cita": {
+      "libro": "dam_iv",
+      "doc": 551,
+      "pag": 324,
+      "ref": "Illustration 8.18: 7,66 %"
+     }
+    },
+    {
+     "id": "embraer_wacc_deuda_neta",
+     "entradas": {
+      "ke": 0.0757,
+      "kdt": 0.0482
+     },
+     "entradas_de_cadena": {
+      "ke": "embraer_ke_deuda_neta"
+     },
+     "entradas_de": {
+      "we": "embraer_we_neta",
+      "wd": "embraer_wd_neta"
+     },
+     "esperado": 0.0791,
+     "decimales": 4,
+     "cita": {
+      "libro": "dam_iv",
+      "doc": 551,
+      "pag": 325,
+      "ref": "7,57 % × 1,1257 + 4,82 % × (−0,1257) = 7,91 %"
+     }
+    },
+    {
+     "id": "microsoft_wacc",
+     "entradas": {
+      "ke": 0.1089,
+      "kdt": 0.0382,
+      "we": 0.9693,
+      "wd": 0.0307
+     },
+     "esperado": 0.1065,
+     "decimales": 4,
+     "nota": "con los datos impresos da 10,67 %; el Ke de 10,89 % viene de la Illustration 8.9, que no se extrajo: falta ver si allí el Ke sin redondear es menor",
+     "cita": {
+      "libro": "dam_iv",
+      "doc": 551,
+      "pag": 324,
+      "ref": "Illustration 8.17: 10,89 % × 0,9693 + 3,82 % × 0,0307 = 10,65 %"
+     }
+    },
+    {
+     "id": "qds_wacc_hibrido",
+     "entradas": {
+      "we": 0.597,
+      "wd": 0.307
+     },
+     "entradas_de": {
+      "ke": "qds_ke_hibrido",
+      "kdt": "qds_kdt"
+     },
+     "esperado": 0.105,
+     "decimales": 3,
+     "cita": {
+      "libro": "pereiro",
+      "doc": 40,
+      "pag": 242,
+      "ref": "Exhibit 4.21: 10,5 %"
+     }
+    },
+    {
+     "id": "qds_wacc_global",
+     "entradas": {
+      "we": 0.597,
+      "wd": 0.307
+     },
+     "entradas_de": {
+      "ke": "qds_ke_global",
+      "kdt": "qds_kdt"
+     },
+     "esperado": 0.073,
+     "decimales": 3,
+     "cita": {
+      "libro": "pereiro",
+      "doc": 40,
+      "pag": 242,
+      "ref": "Exhibit 4.21: 7,3 %"
+     }
+    },
+    {
+     "id": "qds_wacc_local",
+     "entradas": {
+      "we": 0.597,
+      "wd": 0.307
+     },
+     "entradas_de": {
+      "ke": "qds_ke_local",
+      "kdt": "qds_kdt"
+     },
+     "esperado": 0.13,
+     "decimales": 3,
+     "cita": {
+      "libro": "pereiro",
+      "doc": 40,
+      "pag": 242,
+      "ref": "Exhibit 4.21: 13,0 %"
+     }
+    },
+    {
+     "id": "qds_wacc_local_aj",
+     "entradas": {
+      "we": 0.597,
+      "wd": 0.307
+     },
+     "entradas_de": {
+      "ke": "qds_ke_local_aj",
+      "kdt": "qds_kdt"
+     },
+     "esperado": 0.119,
+     "decimales": 3,
+     "cita": {
+      "libro": "pereiro",
+      "doc": 40,
+      "pag": 242,
+      "ref": "Exhibit 4.21: 11,9 %"
+     }
+    }
+   ]
+  }
+ ],
+ "parametros": [
+  {
+   "id": "pereiro.r2_argentina",
+   "concepto": "r2_riesgo_pais",
+   "autor": "Pereiro",
+   "valor": 0.44,
+   "unidad": "prop",
+   "fuente": "(1 − R²) a nivel país = 0,56 en el caso Químicos del Sur",
+   "fecha": "datos 1994–2000",
+   "mercado": "Argentina (Burcap contra EMBI)",
+   "cita": [
+    {
+     "libro": "pereiro",
+     "doc": 40,
+     "pag": 242
+    }
+   ]
+  },
+  {
+   "id": "pereiro.beta_pais_arg",
+   "concepto": "beta_pais",
+   "autor": "Pereiro",
+   "valor": 0.91,
+   "rango": [
+    0.91,
+    1.96
+   ],
+   "unidad": "coef",
+   "fuente": "Exhibit 4.20 (0,91); estudios citados: 1,96 (1990–1995) y 1,70 (1993–1999)",
+   "fecha": "2000",
+   "mercado": "Argentina contra EE.UU.",
+   "cita": [
+    {
+     "libro": "pereiro",
+     "doc": 40,
+     "pag": 242
+    },
+    {
+     "libro": "pereiro",
+     "doc": 40,
+     "pag": 144
+    }
+   ]
+  },
+  {
+   "id": "pereiro.erp_argentina_practica",
+   "concepto": "prima_mercado",
+   "autor": "Pereiro",
+   "rango": [
+    0.06,
+    0.085
+   ],
+   "unidad": "tasa",
+   "fuente": "encuesta: empresas 6–7 %, asesores y fondos 7,5–8,5 %",
+   "fecha": "2000",
+   "mercado": "Argentina",
+   "cita": [
+    {
+     "libro": "pereiro",
+     "doc": 40,
+     "pag": 143
+    }
+   ]
+  },
+  {
+   "id": "pereiro.rc_qds",
+   "concepto": "riesgo_pais",
+   "autor": "Pereiro",
+   "valor": 0.057,
+   "unidad": "tasa",
+   "fuente": "riesgo país mediano",
+   "fecha": "2000",
+   "mercado": "Argentina",
+   "cita": [
+    {
+     "libro": "pereiro",
+     "doc": 40,
+     "pag": 242
+    }
+   ]
+  },
+  {
+   "id": "damodaran.erp_madura_2024",
+   "concepto": "prima_mercado",
+   "autor": "Damodaran",
+   "valor": 0.046,
+   "unidad": "tasa",
+   "fuente": "prima madura (EE.UU.)",
+   "fecha": "enero 2024",
+   "mercado": "EE.UU.",
+   "cita": [
+    {
+     "libro": "dam_iv",
+     "doc": 551,
+     "pag": 264
+    }
+   ]
+  },
+  {
+   "id": "damodaran.prima_chicas",
+   "concepto": "prima_tamano",
+   "autor": "Damodaran",
+   "valor": 0.031,
+   "unidad": "tasa",
+   "error_estandar": 0.02,
+   "fuente": "exceso histórico de las chicas sobre las grandes 1927–2023; desaparece en 1981–2023",
+   "fecha": "2023",
+   "mercado": "EE.UU.",
+   "cita": [
+    {
+     "libro": "dam_iv",
+     "doc": 551,
+     "pag": 312
+    }
+   ]
+  },
+  {
+   "id": "damodaran.brasil_2024",
+   "concepto": "riesgo_pais.damodaran",
+   "autor": "Damodaran",
+   "valor": {
+    "spread": 0.0328,
+    "sig_e": 0.1621,
+    "sig_b": 0.1332,
+    "rating": "Baa2"
+   },
+   "unidad": "tasa",
+   "fuente": "Moody's y desvíos anuales",
+   "fecha": "enero 2024",
+   "mercado": "Brasil",
+   "cita": [
+    {
+     "libro": "dam_iv",
+     "doc": 551,
+     "pag": 264
+    }
+   ]
+  },
+  {
+   "id": "damodaran.lambda_embraer",
+   "concepto": "lambda",
+   "autor": "Damodaran",
+   "valor": 0.27,
+   "rango": [
+    0.15,
+    0.27
+   ],
+   "unidad": "coef",
+   "fuente": "regresión contra el bono soberano 2006–2008 (0,27); por ingresos (0,15)",
+   "fecha": "2008",
+   "mercado": "Brasil",
+   "cita": [
+    {
+     "libro": "dam_iv",
+     "doc": 551,
+     "pag": 308
+    }
+   ]
+  },
+  {
+   "id": "damodaran.tabla_grandes_2024",
+   "concepto": "rating_sintetico",
+   "autor": "Damodaran",
+   "unidad": "tabla",
+   "fecha": "2024",
+   "mercado": "EE.UU., capitalización grande",
+   "valor": [
+    [
+     8.5,
+     "AAA",
+     0.0059
+    ],
+    [
+     6.5,
+     "AA",
+     0.007
+    ],
+    [
+     5.5,
+     "A+",
+     0.0092
+    ],
+    [
+     4.25,
+     "A",
+     0.0107
+    ],
+    [
+     3.0,
+     "A-",
+     0.0121
+    ],
+    [
+     2.5,
+     "BBB",
+     0.0147
+    ],
+    [
+     2.25,
+     "BB+",
+     0.0174
+    ],
+    [
+     2.0,
+     "BB",
+     0.0221
+    ],
+    [
+     1.75,
+     "B+",
+     0.0314
+    ],
+    [
+     1.5,
+     "B",
+     0.0361
+    ],
+    [
+     1.25,
+     "B-",
+     0.0524
+    ],
+    [
+     0.8,
+     "CCC",
+     0.0851
+    ],
+    [
+     0.65,
+     "CC",
+     0.1178
+    ],
+    [
+     0.2,
+     "C",
+     0.17
+    ],
+    [
+     -1000000000.0,
+     "D",
+     0.2
+    ]
+   ],
+   "fuente": "Table 8.6 (fila: cobertura mínima, rating, spread)",
+   "cita": [
+    {
+     "libro": "dam_iv",
+     "doc": 551,
+     "pag": 315
+    }
+   ]
+  },
+  {
+   "id": "damodaran.tabla_chicas_2000",
+   "concepto": "rating_sintetico",
+   "autor": "Damodaran",
+   "unidad": "tabla",
+   "fecha": "2000",
+   "mercado": "EE.UU., capitalización menor a 2.000 M",
+   "valor": [
+    [
+     12.5,
+     "AAA",
+     0.0035
+    ],
+    [
+     9.5,
+     "AA",
+     0.005
+    ],
+    [
+     7.5,
+     "A+",
+     0.007
+    ],
+    [
+     6.0,
+     "A",
+     0.0085
+    ],
+    [
+     4.5,
+     "A-",
+     0.01
+    ],
+    [
+     4.0,
+     "BBB",
+     0.015
+    ],
+    [
+     3.5,
+     "BB+",
+     0.02
+    ],
+    [
+     3.0,
+     "BB",
+     0.025
+    ],
+    [
+     2.5,
+     "B+",
+     0.0325
+    ],
+    [
+     2.0,
+     "B",
+     0.04
+    ],
+    [
+     1.5,
+     "B-",
+     0.06
+    ],
+    [
+     1.25,
+     "CCC",
+     0.08
+    ],
+    [
+     0.8,
+     "CC",
+     0.1
+    ],
+    [
+     0.5,
+     "C",
+     0.12
+    ],
+    [
+     -1000000000.0,
+     "D",
+     0.2
+    ]
+   ],
+   "fuente": "Table 4.12 (fila: cobertura mínima, rating, spread)",
+   "cita": [
+    {
+     "libro": "dam_acf",
+     "doc": 1289,
+     "pag": 196
+    }
+   ],
+   "nota": "Spreads de 2000: sirven para clasificar, no como spread vigente"
+  }
+ ],
+ "restricciones": [
+  {
+   "id": "piso_usd_argentino",
+   "nombre": "Piso Rf + EMBI para tasas de valuación",
+   "condicion": "ku < rf + embi or ke < rf + embi",
+   "tipo": "error",
+   "umbral": "rf + embi",
+   "aplica_a": [
+    "ku",
+    "ke"
+   ],
+   "mensaje": "Ninguna tasa en USD de riesgo argentino para valuar puede quedar debajo de Rf + EMBI.",
+   "cita": [
+    {
+     "fuente": "valuacion/datos/valor_solvencia.json · tasas.por_que_no_se_mezclan"
+    }
+   ],
+   "clase": "libro",
+   "condicion_texto": "Ku y Ke en USD no pueden quedar por debajo de Rf + riesgo país: sería exigirle a DESAB menos que a un bono argentino",
+   "unidad": "tasa",
+   "dueno": "JPR (consultor)",
+   "negociable": "no: es un piso de coherencia",
+   "frecuencia": "en cada cálculo",
+   "fuente": "regla JPR",
+   "firma": "propuesta JPR 28/11/2026: dueño, negociable y frecuencia a firmar"
+  },
+  {
+   "id": "wacc_efectivo_no_valua",
+   "nombre": "El WACC efectivo no sirve para descontar",
+   "condicion": "wacc_efectivo < rf + embi",
+   "tipo": "advertencia",
+   "aplica_a": [
+    "wacc_efectivo",
+    "vt_efectivo"
+   ],
+   "mensaje": "El WACC efectivo queda debajo del piso Rf + EMBI: mide el EVA (¿cubrió lo que pagó?), no el valor. Para valuar se usa el Ku y el subsidio de proveedores va aparte en el APV.",
+   "cita": [
+    {
+     "fuente": "valuacion/datos/valor_solvencia.json · tasas.por_que_no_se_mezclan"
+    }
+   ],
+   "clase": "política",
+   "condicion_texto": "el costo efectivo medido (tasa 0 de proveedores) sirve para el EVA, no para descontar flujos",
+   "umbral": "Rf + EMBI",
+   "unidad": "tasa",
+   "dueno": "Director financiero",
+   "negociable": "con el Directorio, si cambia la política de medición del EVA",
+   "frecuencia": "en cada cierre mensual",
+   "fuente": "regla JPR",
+   "firma": "propuesta JPR 28/11/2026: dueño, negociable y frecuencia a firmar"
+  },
+  {
+   "id": "kd_bajo_soberano",
+   "nombre": "Kd debajo del soberano",
+   "condicion": "kd < rf + spread_pais",
+   "tipo": "advertencia",
+   "aplica_a": [
+    "kd"
+   ],
+   "mensaje": "La empresa se financia por debajo de lo que paga el país. Damodaran lo admite sólo si tiene ingresos en dólares o es más segura que el soberano; hay que poder explicarlo.",
+   "cita": [
+    {
+     "libro": "dam_iv",
+     "doc": 551,
+     "pag": 317
+    }
+   ],
+   "clase": "libro",
+   "condicion_texto": "un Kd en USD menor que Rf + spread del país indica tasa subsidiada o deuda en pesos licuada",
+   "umbral": "Rf + spread país",
+   "unidad": "tasa",
+   "dueno": "Director financiero",
+   "negociable": "con los bancos: es el costo de reemplazo",
+   "frecuencia": "mensual",
+   "fuente": "dam_iv DOC 551 pág. 317",
+   "firma": "propuesta JPR 28/11/2026: dueño, negociable y frecuencia a firmar"
+  },
+  {
+   "id": "dlom_con_prima_iliquidez",
+   "nombre": "Iliquidez contada dos veces",
+   "condicion": "ili > 0 and dlom > 0",
+   "tipo": "error",
+   "aplica_a": [
+    "ili",
+    "dlom"
+   ],
+   "mensaje": "Si la iliquidez va como prima en la tasa no puede ir también como DLOM en el valor (regla de elección JPR).",
+   "cita": [
+    {
+     "fuente": "Decisión de JPR (13/10/2026)"
+    },
+    {
+     "libro": "pereiro",
+     "doc": 40,
+     "pag": 158
+    }
+   ],
+   "clase": "política",
+   "condicion_texto": "la iliquidez va en la tasa (2 pp) o como descuento DLOM, nunca las dos",
+   "umbral": "0",
+   "unidad": "prop",
+   "dueno": "JPR (consultor)",
+   "negociable": "con el Directorio (regla JPR del 20/10/2026)",
+   "frecuencia": "en cada valuación",
+   "fuente": "pereiro DOC 40 pág. 158",
+   "firma": "propuesta JPR 28/11/2026: dueño, negociable y frecuencia a firmar"
+  },
+  {
+   "id": "doble_conteo_pereiro",
+   "nombre": "Riesgo país sin el depresor (1 − R²)",
+   "condicion": "embi > 0 and r2 <= 0",
+   "tipo": "error",
+   "aplica_a": [
+    "r2",
+    "embi"
+   ],
+   "mensaje": "Sumar el riesgo país sin achicar la prima de mercado cuenta dos veces el riesgo argentino.",
+   "cita": [
+    {
+     "libro": "pereiro",
+     "doc": 40,
+     "pag": 133
+    }
+   ],
+   "clase": "libro",
+   "condicion_texto": "si se suma el EMBI entero, la prima de mercado se achica con (1 − R²); con R² ≤ 0 se cuenta dos veces",
+   "umbral": "R² > 0",
+   "unidad": "prop",
+   "dueno": "JPR (consultor)",
+   "negociable": "no: es la ecuación 3.10 de Pereiro",
+   "frecuencia": "cuando se reestima el R² (anual)",
+   "fuente": "pereiro DOC 40 pág. 133",
+   "firma": "propuesta JPR 28/11/2026: dueño, negociable y frecuencia a firmar"
+  },
+  {
+   "id": "prima_tamano_damodaran",
+   "nombre": "Prima de tamaño: Damodaran no la admite",
+   "condicion": "tam > 0",
+   "tipo": "escuela",
+   "aplica_a": [
+    "tam"
+   ],
+   "mensaje": "Damodaran rechaza la prima por tamaño (error estándar ≈ 2 pp, desaparece desde 1981); la regla JPR la mantiene en 3 pp. Se informa, no bloquea.",
+   "cita": [
+    {
+     "libro": "dam_iv",
+     "doc": 551,
+     "pag": 312
+    }
+   ],
+   "clase": "escuela",
+   "condicion_texto": "Damodaran no admite prima por tamaño; la regla JPR sí (3 pp): se avisa al comparar escuelas",
+   "umbral": "0",
+   "unidad": "tasa",
+   "dueno": "JPR (consultor)",
+   "negociable": "con el Directorio",
+   "frecuencia": "en cada valuación",
+   "fuente": "dam_iv DOC 551 pág. 312",
+   "firma": "propuesta JPR 28/11/2026: dueño, negociable y frecuencia a firmar"
+  },
+  {
+   "id": "r2_rango",
+   "nombre": "R² entre 0 y 1",
+   "condicion": "r2 < 0 or r2 > 1",
+   "tipo": "error",
+   "aplica_a": [
+    "r2"
+   ],
+   "mensaje": "El R² es una proporción.",
+   "cita": [
+    {
+     "libro": "pereiro",
+     "doc": 40,
+     "pag": 134
+    }
+   ],
+   "clase": "control",
+   "condicion_texto": "el R² de la regresión es una proporción entre 0 y 1",
+   "umbral": "0 a 1",
+   "unidad": "prop",
+   "dueno": "JPR (consultor)",
+   "negociable": "no: es aritmética",
+   "frecuencia": "en cada cálculo",
+   "fuente": "pereiro DOC 40 pág. 134",
+   "firma": "propuesta JPR 28/11/2026: dueño, negociable y frecuencia a firmar"
+  },
+  {
+   "id": "lambda_rango",
+   "nombre": "Lambda razonable",
+   "condicion": "lam < 0 or lam > 2",
+   "tipo": "advertencia",
+   "aplica_a": [
+    "lam"
+   ],
+   "mensaje": "Una λ fuera de 0–2 no tiene respaldo en los ejemplos del libro.",
+   "cita": [
+    {
+     "libro": "dam_iv",
+     "doc": 551,
+     "pag": 308
+    }
+   ],
+   "clase": "libro",
+   "condicion_texto": "la exposición λ al riesgo país suele ir de 0 a 2 (Damodaran)",
+   "umbral": "0 a 2",
+   "unidad": "coef",
+   "dueno": "JPR (consultor)",
+   "negociable": "no",
+   "frecuencia": "en cada valuación",
+   "fuente": "dam_iv DOC 551 pág. 308",
+   "firma": "propuesta JPR 28/11/2026: dueño, negociable y frecuencia a firmar"
+  },
+  {
+   "id": "pesos_suman_uno",
+   "nombre": "Los pesos suman 1",
+   "condicion": "abs(we + wd - 1) > 0.001",
+   "tipo": "advertencia",
+   "aplica_a": [
+    "we",
+    "wd"
+   ],
+   "mensaje": "Los pesos del WACC no suman 100 %: queda una parte del capital sin costo asignado.",
+   "cita": [
+    {
+     "libro": "dam_iv",
+     "doc": 551,
+     "pag": 324
+    }
+   ],
+   "clase": "control",
+   "condicion_texto": "E/V + D/V = 1",
+   "umbral": "0,001",
+   "unidad": "prop",
+   "dueno": "JPR (consultor)",
+   "negociable": "no: es aritmética",
+   "frecuencia": "en cada cálculo",
+   "fuente": "dam_iv DOC 551 pág. 324",
+   "firma": "propuesta JPR 28/11/2026: dueño, negociable y frecuencia a firmar"
+  },
+  {
+   "id": "ke_mayor_kd",
+   "nombre": "Ke mayor que Kd",
+   "condicion": "ke <= kd",
+   "tipo": "error",
+   "aplica_a": [
+    "ke",
+    "kd"
+   ],
+   "mensaje": "El accionista cobra después que el acreedor: su costo no puede ser menor.",
+   "cita": [
+    {
+     "libro": "dam_iv",
+     "doc": 551,
+     "pag": 324
+    }
+   ],
+   "clase": "libro",
+   "condicion_texto": "el accionista corre más riesgo que el banco: Ke > Kd",
+   "umbral": "Kd",
+   "unidad": "tasa",
+   "dueno": "JPR (consultor)",
+   "negociable": "no",
+   "frecuencia": "en cada cálculo",
+   "fuente": "dam_iv DOC 551 pág. 324",
+   "firma": "propuesta JPR 28/11/2026: dueño, negociable y frecuencia a firmar"
+  },
+  {
+   "id": "kd_observado_vs_sintetico",
+   "nombre": "Kd observado lejos del sintético",
+   "condicion": "abs(kd - kd_sintetico) > 0.02",
+   "tipo": "advertencia",
+   "aplica_a": [
+    "kd",
+    "kd_sintetico"
+   ],
+   "mensaje": "El costo de los préstamos reales difiere más de 2 pp del que daría el rating sintético; el sintético es una cota, no reemplaza al observado.",
+   "cita": [
+    {
+     "libro": "dam_acf",
+     "doc": 1289,
+     "pag": 195
+    }
+   ],
+   "clase": "control",
+   "condicion_texto": "si el Kd observado y el del rating sintético difieren más de 2 pp, hay que explicar por qué",
+   "umbral": "2 pp",
+   "unidad": "tasa",
+   "dueno": "Director financiero",
+   "negociable": "con los bancos (si el observado está subsidiado)",
+   "frecuencia": "trimestral",
+   "fuente": "dam_acf DOC 1289 pág. 195",
+   "firma": "propuesta JPR 28/11/2026: dueño, negociable y frecuencia a firmar"
+  },
+  {
+   "id": "rating_default",
+   "nombre": "Cobertura en zona de default",
+   "condicion": "icr < 1.25",
+   "tipo": "advertencia",
+   "aplica_a": [
+    "icr"
+   ],
+   "mensaje": "Con cobertura menor a 1,25 el rating sintético es CCC o peor.",
+   "cita": [
+    {
+     "libro": "dam_acf",
+     "doc": 1289,
+     "pag": 196
+    }
+   ],
+   "clase": "libro",
+   "condicion_texto": "cobertura de intereses menor a 1,25 veces equivale a rating de default en la tabla de Damodaran",
+   "umbral": "1,25",
+   "unidad": "veces",
+   "dueno": "Director financiero",
+   "negociable": "con los bancos: es el covenant típico de cobertura",
+   "frecuencia": "trimestral",
+   "fuente": "dam_acf DOC 1289 pág. 196",
+   "firma": "propuesta JPR 28/11/2026: dueño, negociable y frecuencia a firmar"
+  }
+ ],
+ "relaciones": [
+  {
+   "de": "beta_desapalancada",
+   "tipo": "alimenta",
+   "a": "beta_apalancada",
+   "nota": "Hamada",
+   "cita": [
+    {
+     "libro": "pereiro",
+     "doc": 40,
+     "pag": 147
+    }
+   ]
+  },
+  {
+   "de": "estructura_capital",
+   "tipo": "alimenta",
+   "a": "beta_apalancada",
+   "cita": [
+    {
+     "libro": "dam_iv",
+     "doc": 551,
+     "pag": 311
+    }
+   ]
+  },
+  {
+   "de": "tasa_impositiva",
+   "tipo": "alimenta",
+   "a": "beta_apalancada"
+  },
+  {
+   "de": "beta_apalancada",
+   "tipo": "alimenta",
+   "a": "costo_equity"
+  },
+  {
+   "de": "beta_desapalancada",
+   "tipo": "alimenta",
+   "a": "ku"
+  },
+  {
+   "de": "tasa_libre_riesgo",
+   "tipo": "alimenta",
+   "a": "costo_equity"
+  },
+  {
+   "de": "prima_mercado",
+   "tipo": "alimenta",
+   "a": "costo_equity"
+  },
+  {
+   "de": "riesgo_pais",
+   "tipo": "alimenta",
+   "a": "costo_equity"
+  },
+  {
+   "de": "beta_pais",
+   "tipo": "alimenta",
+   "a": "riesgo_pais.pereiro",
+   "cita": [
+    {
+     "libro": "pereiro",
+     "doc": 40,
+     "pag": 134
+    }
+   ]
+  },
+  {
+   "de": "r2_riesgo_pais",
+   "tipo": "restringe",
+   "a": "prima_mercado",
+   "nota": "(1 − R²) deprime la prima para no contar dos veces el riesgo país",
+   "cita": [
+    {
+     "libro": "pereiro",
+     "doc": 40,
+     "pag": 134
+    }
+   ]
+  },
+  {
+   "de": "lambda",
+   "tipo": "alimenta",
+   "a": "riesgo_pais.damodaran",
+   "cita": [
+    {
+     "libro": "dam_iv",
+     "doc": 551,
+     "pag": 266
+    }
+   ]
+  },
+  {
+   "de": "riesgo_pais.pereiro",
+   "tipo": "es_variante_de",
+   "a": "riesgo_pais"
+  },
+  {
+   "de": "riesgo_pais.damodaran",
+   "tipo": "es_variante_de",
+   "a": "riesgo_pais"
+  },
+  {
+   "de": "riesgo_pais.pereiro",
+   "tipo": "restringe",
+   "a": "riesgo_pais.damodaran",
+   "nota": "no se combinan en un mismo Ke: λ·CRP sobre un Ke con (1 − R²) cuenta el país una vez y media"
+  },
+  {
+   "de": "pereiro_spread_soberano",
+   "tipo": "es_variante_de",
+   "a": "crp_spread_volatilidad",
+   "nota": "misma forma: spread × σ acciones / σ bono (Pereiro ec. 3.16 la cita para la prima local)",
+   "cita": [
+    {
+     "libro": "pereiro",
+     "doc": 40,
+     "pag": 143
+    },
+    {
+     "libro": "dam_iv",
+     "doc": 551,
+     "pag": 264
+    }
+   ]
+  },
+  {
+   "de": "ke_damodaran_igual",
+   "tipo": "es_variante_de",
+   "a": "ke_damodaran_lambda",
+   "nota": "λ = 1"
+  },
+  {
+   "de": "ke_damodaran_beta",
+   "tipo": "es_variante_de",
+   "a": "ke_damodaran_lambda",
+   "nota": "λ = β"
+  },
+  {
+   "de": "cobertura_intereses",
+   "tipo": "alimenta",
+   "a": "rating_sintetico"
+  },
+  {
+   "de": "rating_sintetico",
+   "tipo": "alimenta",
+   "a": "costo_deuda"
+  },
+  {
+   "de": "costo_deuda",
+   "tipo": "alimenta",
+   "a": "wacc"
+  },
+  {
+   "de": "costo_equity",
+   "tipo": "alimenta",
+   "a": "wacc"
+  },
+  {
+   "de": "estructura_capital",
+   "tipo": "alimenta",
+   "a": "wacc"
+  },
+  {
+   "de": "prima_tamano",
+   "tipo": "alimenta",
+   "a": "costo_equity",
+   "nota": "regla JPR"
+  },
+  {
+   "de": "prima_iliquidez",
+   "tipo": "alimenta",
+   "a": "costo_equity",
+   "nota": "regla JPR"
+  },
+  {
+   "de": "prima_tamano",
+   "tipo": "contradice",
+   "a": "riesgo_pais.damodaran",
+   "nota": "Damodaran rechaza la prima de tamaño",
+   "cita": [
+    {
+     "libro": "dam_iv",
+     "doc": 551,
+     "pag": 312
+    }
+   ]
+  },
+  {
+   "de": "prima_iliquidez",
+   "tipo": "contradice",
+   "a": "dlom",
+   "nota": "una u otra, no las dos"
+  },
+  {
+   "de": "ajuste_no_sistematico",
+   "tipo": "es_variante_de",
+   "a": "prima_tamano",
+   "nota": "el mismo riesgo en el valor (Pereiro) o en la tasa (JPR)"
+  },
+  {
+   "de": "wacc_efectivo",
+   "tipo": "contradice",
+   "a": "ku",
+   "nota": "para valuar: el efectivo mide el EVA, el Ku descuenta el flujo"
+  },
+  {
+   "de": "conversion_moneda",
+   "tipo": "alimenta",
+   "a": "ku",
+   "nota": "Ku real"
+  }
+ ],
+ "reglas_eleccion": [
+  {
+   "id": "JPR.riesgo_pais",
+   "concepto": "riesgo_pais",
+   "elige": "riesgo_pais.pereiro",
+   "descarta": [
+    "riesgo_pais.damodaran"
+   ],
+   "texto": "Riesgo país por la ruta de Pereiro, sin doble conteo; primas de tamaño 3 pp e iliquidez 2 pp en la tasa, sin DLOM aparte.",
+   "parametros": {
+    "tam": 0.03,
+    "ili": 0.02,
+    "dlom": 0.0
+   },
+   "fuente": "Decisión de JPR (13/10/2026), repetida en valuacion/datos/valor_solvencia.json · tasas.mercado.tamano/iliquidez",
+   "por_que": "La ruta de Pereiro usa datos argentinos medidos (βpaís y R² de ARGT contra EMBI) y saca el doble conteo con (1 − R²). La de Damodaran queda como contraste: muestra cuánto pesa la elección.",
+   "clase": "política",
+   "dueno": "Director financiero",
+   "negociable": "con el Directorio (propuesta JPR, se revisa si cambia la escuela)",
+   "frecuencia": "en cada valuación; el EMBI, diario",
+   "firma": "propuesta JPR 28/11/2026: a firmar por el dueño"
+  },
+  {
+   "id": "JPR.kd",
+   "concepto": "costo_deuda",
+   "elige": "kd_observado",
+   "descarta": [
+    "kd_sintetico"
+   ],
+   "texto": "Kd = costo de reemplazo observado de los préstamos bancarios; el rating sintético queda como control.",
+   "fuente": "Damodaran ACF p. 195: sin rating, primero la historia reciente de préstamos; valor_solvencia.json · tasas.mercado.kd",
+   "por_que": "DESAB tiene préstamos reales en USD medidos plan por plan.",
+   "clase": "política",
+   "dueno": "Director financiero",
+   "negociable": "con los bancos: el Kd es el costo de reemplazo observado",
+   "frecuencia": "mensual",
+   "firma": "propuesta JPR 28/11/2026: a firmar por el dueño"
+  }
+ ]
+}

@@ -1,0 +1,70 @@
+{
+ "dominio": "finanzas",
+ "version": "2026-11-28",
+ "esquema": "mismo que costo_capital.json",
+ "libros": {"asquith": {"titulo": "Lessons in Corporate Finance", "autor": "Paul Asquith y Lawrence A. Weiss", "anio": 2016, "doc": 8, "nota": "DOC 1342 es otra edición"}},
+ "conceptos": [
+  {"id": "ciclo_caja", "nombre": "Ciclo de caja", "sinonimos": ["cash conversion cycle"], "definicion": "Días de inventario + días de cobro − días de pago: los días de capital de trabajo que hay que financiar.", "cita": [{"libro": "asquith", "doc": 8, "pag": 41}]},
+  {"id": "crecimiento_sostenible_aw", "nombre": "Crecimiento sostenible (ROE × retención)", "sinonimos": ["sustainable growth"], "definicion": "Crecimiento que se financia sin capital externo ni cambiar el apalancamiento: ROE × (1 − payout).", "cita": [{"libro": "asquith", "doc": 8, "pag": 100}]},
+  {"id": "cobertura_intereses", "nombre": "Cobertura de intereses", "sinonimos": ["times interest earned", "TIE"], "definicion": "EBIT / intereses.", "cita": [{"libro": "asquith", "doc": 8, "pag": 36}]},
+  {"id": "colateral", "nombre": "Valor de liquidación del colateral", "sinonimos": ["borrowing base"], "definicion": "Caja + 80 % de créditos + 60 % de inventario + 85 % de bienes de uso; se compara con el préstamo.", "cita": [{"libro": "asquith", "doc": 8, "pag": 62}]},
+  {"id": "capm_aw", "nombre": "CAPM, betas y WACC del caso Sungreen", "sinonimos": [], "definicion": "Beta desapalancada y reapalancada (sin impuestos, deuda sin riesgo), Ke por CAPM y WACC.", "cita": [{"libro": "asquith", "doc": 8, "pag": 346}]}
+ ],
+ "formulas": [
+  {"id": "a_ciclo_caja", "concepto": "ciclo_caja", "autor": "Asquith y Weiss", "nombre": "Ciclo de caja = días de inventario + días de cobro − días de pago", "expresion": "dinv + dcob - dpag",
+   "salida": {"simbolo": "CCC", "unidad": "dias"}, "variables": {"dinv": {"unidad": "dias", "que": "días de inventario"}, "dcob": {"unidad": "dias", "que": "días de cobro"}, "dpag": {"unidad": "dias", "que": "días de pago"}},
+   "cita": [{"libro": "asquith", "doc": 8, "pag": 41}],
+   "ejemplos": [{"id": "pipes_ccc", "entradas": {"dinv": 90, "dcob": 35, "dpag": 46}, "esperado": 79, "decimales": 0, "cita": {"libro": "asquith", "doc": 8, "pag": 42, "ref": "PIPES: 90 + 35 − 46 = 79 días"}}]},
+  {"id": "a_g_sostenible", "concepto": "crecimiento_sostenible_aw", "autor": "Asquith y Weiss", "nombre": "g sostenible = ROE × (1 − payout)", "expresion": "roe*(1 - payout)",
+   "salida": {"simbolo": "g", "unidad": "prop"}, "variables": {"roe": {"unidad": "prop", "que": "rentabilidad del patrimonio"}, "payout": {"unidad": "prop", "que": "dividendos / resultado"}},
+   "cita": [{"libro": "asquith", "doc": 8, "pag": 100}],
+   "ejemplos": [
+    {"id": "g_20_50", "entradas": {"roe": 0.20, "payout": 0.50}, "esperado": 0.10, "decimales": 2, "cita": {"libro": "asquith", "doc": 8, "pag": 101, "ref": "20 % × 50 % = 10 %"}},
+    {"id": "att_g", "entradas": {"roe": 0.131, "payout": 0.62}, "esperado": 0.0498, "decimales": 4, "cita": {"libro": "asquith", "doc": 8, "pag": 188, "ref": "AT&T: 13,1 % × (1 − 0,62) = 4,98 %"}}]},
+  {"id": "a_cobertura", "concepto": "cobertura_intereses", "autor": "Asquith y Weiss", "nombre": "Cobertura = EBIT / intereses", "expresion": "ebit/i",
+   "salida": {"simbolo": "TIE", "unidad": "veces"}, "variables": {"ebit": {"unidad": "monto", "que": "EBIT"}, "i": {"unidad": "monto", "que": "intereses"}},
+   "cita": [{"libro": "asquith", "doc": 8, "pag": 215}],
+   "ejemplos": [
+    {"id": "att_cobertura", "entradas": {"ebit": 6715, "i": 1180}, "esperado": 5.69, "decimales": 2, "cita": {"libro": "asquith", "doc": 8, "pag": 216, "ref": "AT&T 1984: 5,69 veces"}},
+    {"id": "pipes_tie", "entradas": {"ebit": 161, "i": 34}, "esperado": 4.74, "decimales": 2, "cita": {"libro": "asquith", "doc": 8, "pag": 36, "ref": "PIPES: TIE 474 %"}}]},
+  {"id": "a_colateral", "concepto": "colateral", "autor": "Asquith y Weiss", "nombre": "Colateral = caja + 80 % créditos + 60 % inventario + 85 % bienes de uso", "expresion": "caja + 0.8*cred + 0.6*inv + 0.85*bu",
+   "salida": {"simbolo": "colateral", "unidad": "monto"}, "variables": {"caja": {"unidad": "monto", "que": "caja"}, "cred": {"unidad": "monto", "que": "créditos"}, "inv": {"unidad": "monto", "que": "inventario"}, "bu": {"unidad": "monto", "que": "bienes de uso"}},
+   "cita": [{"libro": "asquith", "doc": 8, "pag": 62}],
+   "ejemplos": [{"id": "pipes_colateral", "entradas": {"caja": 45, "cred": 261, "inv": 512, "bu": 368}, "esperado": 874, "decimales": 0, "cita": {"libro": "asquith", "doc": 8, "pag": 63, "ref": "PIPES 2013: 874"}}]},
+  {"id": "a_cobertura_colateral", "concepto": "colateral", "autor": "Asquith y Weiss", "nombre": "Cobertura del colateral = colateral / deuda", "expresion": "col/d",
+   "salida": {"simbolo": "col/D", "unidad": "veces"}, "variables": {"col": {"unidad": "monto", "que": "colateral"}, "d": {"unidad": "monto", "que": "préstamo o deuda total"}},
+   "cita": [{"libro": "asquith", "doc": 8, "pag": 63}],
+   "ejemplos": [
+    {"id": "pipes_col_prestamo", "entradas": {"col": 873.8, "d": 557}, "esperado": 1.57, "decimales": 2, "cita": {"libro": "asquith", "doc": 8, "pag": 63, "ref": "colateral / préstamo 157 %"}},
+    {"id": "pipes_col_deuda", "entradas": {"col": 873.8, "d": 647}, "esperado": 1.35, "decimales": 2, "cita": {"libro": "asquith", "doc": 8, "pag": 63, "ref": "colateral / deuda total 135 %"}}]},
+  {"id": "a_saldo_dias", "concepto": "ciclo_caja", "autor": "Asquith y Weiss", "nombre": "Saldo a partir de los días: flujo anual × días / 365", "expresion": "f*d/365",
+   "salida": {"simbolo": "saldo", "unidad": "monto"}, "variables": {"f": {"unidad": "monto", "que": "ventas o costo del año"}, "d": {"unidad": "coef", "que": "días"}},
+   "cita": [{"libro": "asquith", "doc": 8, "pag": 38}],
+   "ejemplos": [{"id": "pipes_creditos", "entradas": {"f": 2200, "d": 35.007}, "esperado": 211, "decimales": 0, "cita": {"libro": "asquith", "doc": 8, "pag": 39, "ref": "211 / (2.200 / 365) = 35,01 días"}}]},
+  {"id": "a_beta_u", "concepto": "capm_aw", "autor": "Asquith y Weiss", "nombre": "Beta desapalancada = βL × E/(D + E)", "expresion": "bl*e/(d + e)",
+   "salida": {"simbolo": "βu", "unidad": "coef"}, "variables": {"bl": {"unidad": "coef", "que": "beta apalancada"}, "d": {"unidad": "prop", "que": "deuda (peso)"}, "e": {"unidad": "prop", "que": "capital (peso)"}},
+   "cita": [{"libro": "asquith", "doc": 8, "pag": 346}],
+   "ejemplos": [
+    {"id": "sungreen_bu1", "entradas": {"bl": 1.38, "d": 0.8, "e": 3.2}, "esperado": 1.10, "decimales": 2, "cita": {"libro": "asquith", "doc": 8, "pag": 347, "ref": "1,38 × 3,2/4 = 1,10"}},
+    {"id": "sungreen_bu2", "entradas": {"bl": 1.55, "d": 1.0, "e": 3.0}, "esperado": 1.16, "decimales": 2, "cita": {"libro": "asquith", "doc": 8, "pag": 347, "ref": "1,16"}}]},
+  {"id": "a_ke", "concepto": "capm_aw", "autor": "Asquith y Weiss", "nombre": "Ke = Rf + β × prima", "expresion": "rf + b*prima",
+   "salida": {"simbolo": "Ke", "unidad": "tasa"}, "variables": {"rf": {"unidad": "tasa", "que": "tasa libre (bono a 20 años − 1 %)"}, "b": {"unidad": "coef", "que": "beta"}, "prima": {"unidad": "tasa", "que": "prima de mercado"}},
+   "cita": [{"libro": "asquith", "doc": 8, "pag": 348}],
+   "ejemplos": [{"id": "sungreen_ke", "entradas": {"rf": 0.0388, "b": 1.46, "prima": 0.06}, "esperado": 0.1264, "decimales": 4, "cita": {"libro": "asquith", "doc": 8, "pag": 350, "ref": "3,88 % + 1,46 × 6 % = 12,64 %"}}]},
+  {"id": "a_wacc", "concepto": "capm_aw", "autor": "Asquith y Weiss", "nombre": "WACC", "expresion": "dv*kd*(1 - t) + ev*ke",
+   "salida": {"simbolo": "WACC", "unidad": "tasa"}, "variables": {"dv": {"unidad": "prop", "que": "D/V"}, "kd": {"unidad": "tasa", "que": "Kd"}, "t": {"unidad": "prop", "que": "impuesto"}, "ev": {"unidad": "prop", "que": "E/V"}, "ke": {"unidad": "tasa", "que": "Ke"}},
+   "cita": [{"libro": "asquith", "doc": 8, "pag": 351}],
+   "ejemplos": [{"id": "sungreen_wacc", "entradas": {"dv": 0.225, "kd": 0.061, "t": 0.35, "ev": 0.775, "ke": 0.1264}, "esperado": 0.1069, "decimales": 4, "cita": {"libro": "asquith", "doc": 8, "pag": 351, "ref": "10,69 %"}}]}
+ ],
+ "parametros": [{"id": "asquith.anticipos", "concepto": "colateral", "autor": "Asquith y Weiss", "valor": [1.0, 0.8, 0.6, 0.85], "unidad": "lista", "fuente": "DOC 8 p. 62: caja, créditos, inventario y bienes de uso", "fecha": "2016", "mercado": "EE.UU."}],
+ "restricciones": [
+  {"id": "cobertura_baja", "nombre": "Cobertura de intereses baja", "condicion": "cobertura_aw < 2", "tipo": "advertencia", "aplica_a": ["cobertura_aw"], "mensaje": "El EBIT paga los intereses menos de dos veces.", "cita": [{"libro": "asquith", "doc": 8, "pag": 215}],
+   "clase": "política", "condicion_texto": "EBIT / intereses menor a 2 veces", "umbral": "2", "unidad": "veces", "dueno": "Director financiero", "negociable": "con los bancos (covenant)", "frecuencia": "trimestral"},
+  {"id": "colateral_no_cubre_pasivo", "nombre": "El colateral no cubre todo el pasivo", "condicion": "cob_colateral_total < 1", "tipo": "advertencia", "aplica_a": ["cob_colateral_total"], "mensaje": "Liquidando a los porcentajes del libro, los activos no alcanzan para todo el pasivo: los bancos están cubiertos, los proveedores no del todo.", "cita": [{"libro": "asquith", "doc": 8, "pag": 63}],
+   "clase": "libro", "condicion_texto": "colateral menor que el pasivo total", "umbral": "1", "unidad": "veces", "dueno": "Director financiero", "negociable": "con los proveedores (garantías)", "frecuencia": "trimestral"},
+  {"id": "crecer_mas_que_sostenible", "nombre": "Crece más que lo sostenible", "condicion": "g_ventas_aw > g_sost_aw", "tipo": "advertencia", "aplica_a": ["g_ventas_aw", "g_sost_aw"], "mensaje": "Las ventas crecen más que lo que el patrimonio puede financiar sin deuda nueva ni capital externo.", "cita": [{"libro": "asquith", "doc": 8, "pag": 186}],
+   "clase": "libro", "condicion_texto": "el crecimiento de las ventas supera ROE × retención", "umbral": "g sostenible", "unidad": "prop", "dueno": "Director financiero", "negociable": "con el Directorio (plan comercial y dividendos)", "frecuencia": "anual"}
+ ],
+ "relaciones": [{"de": "a_g_sostenible", "tipo": "variante_de", "a": "cfroi.m_g_sostenible"}, {"de": "a_wacc", "tipo": "equivale_a", "a": "valor.k_wacc"}],
+ "reglas_eleccion": []
+}

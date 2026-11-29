@@ -1,0 +1,34 @@
+{
+ "id": "manipulacion",
+ "que": "M-Score de Beneish para DESAB, EJ26 contra EJ25.",
+ "nodos_dato": {
+  "dcobro_1": {"unidad": "dias", "concepto": "indices_beneish"}, "dcobro_0": {"unidad": "dias", "concepto": "indices_beneish"},
+  "ventas_1": {"unidad": "flujo", "concepto": "indices_beneish"}, "ventas_0": {"unidad": "flujo", "concepto": "indices_beneish"},
+  "cmv_1": {"unidad": "flujo", "concepto": "indices_beneish"}, "cmv_0": {"unidad": "flujo", "concepto": "indices_beneish"},
+  "aqi": {"unidad": "veces", "concepto": "indices_beneish"},
+  "sga_1": {"unidad": "monto", "concepto": "indices_beneish"}, "sga_0": {"unidad": "monto", "concepto": "indices_beneish"},
+  "ventas_m1": {"unidad": "monto", "concepto": "indices_beneish"}, "ventas_m0": {"unidad": "monto", "concepto": "indices_beneish"},
+  "dep_1": {"unidad": "monto", "concepto": "indices_beneish"}, "dep_0": {"unidad": "monto", "concepto": "indices_beneish"},
+  "depbu_1": {"unidad": "monto", "concepto": "indices_beneish"}, "depbu_0": {"unidad": "monto", "concepto": "indices_beneish"},
+  "pasivo_1": {"unidad": "monto", "concepto": "indices_beneish"}, "pasivo_0": {"unidad": "monto", "concepto": "indices_beneish"},
+  "activo_1": {"unidad": "monto", "concepto": "indices_beneish"}, "activo_0": {"unidad": "monto", "concepto": "indices_beneish"},
+  "devengado_1": {"unidad": "monto", "concepto": "indices_beneish"}
+ },
+ "aplicaciones": [
+  {"id": "dsri", "formula": "b_cociente_dias", "enlaces": {"d1": "dcobro_1", "d0": "dcobro_0"}},
+  {"id": "gmi", "formula": "b_gmi", "enlaces": {"v0": "ventas_0", "c0": "cmv_0", "v1": "ventas_1", "c1": "cmv_1"}},
+  {"id": "sgi", "formula": "b_sgi", "enlaces": {"v1": "ventas_1", "v0": "ventas_0"}},
+  {"id": "sga_v1", "formula": "b_tasa", "enlaces": {"a": "sga_1", "b": "ventas_m1"}},
+  {"id": "sga_v0", "formula": "b_tasa", "enlaces": {"a": "sga_0", "b": "ventas_m0"}},
+  {"id": "sgai", "formula": "b_cociente", "enlaces": {"x1": "sga_v1", "x0": "sga_v0"}},
+  {"id": "tdep_1", "formula": "b_tasa", "enlaces": {"a": "dep_1", "b": "depbu_1"}},
+  {"id": "tdep_0", "formula": "b_tasa", "enlaces": {"a": "dep_0", "b": "depbu_0"}},
+  {"id": "depi", "formula": "b_cociente", "enlaces": {"x1": "tdep_0", "x0": "tdep_1"}},
+  {"id": "lev_1", "formula": "b_tasa", "enlaces": {"a": "pasivo_1", "b": "activo_1"}},
+  {"id": "lev_0", "formula": "b_tasa", "enlaces": {"a": "pasivo_0", "b": "activo_0"}},
+  {"id": "lvgi", "formula": "b_cociente", "enlaces": {"x1": "lev_1", "x0": "lev_0"}},
+  {"id": "tata", "formula": "b_tasa", "enlaces": {"a": "devengado_1", "b": "activo_1"}},
+  {"id": "m_score", "formula": "b_mscore", "enlaces": {"dsri": "dsri", "gmi": "gmi", "aqi": "aqi", "sgi": "sgi", "depi": "depi", "sgai": "sgai", "tata": "tata", "lvgi": "lvgi"}},
+  {"id": "prob_manipulacion", "formula": "b_probabilidad", "enlaces": {"m": "m_score"}}
+ ]
+}

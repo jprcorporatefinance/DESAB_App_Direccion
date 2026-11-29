@@ -1,0 +1,58 @@
+{
+ "dominio": "manipulacion",
+ "version": "2026-11-28",
+ "esquema": "mismo que costo_capital.json",
+ "libros": {"beneish": {"titulo": "The Detection of Earnings Manipulation", "autor": "Messod D. Beneish (Financial Analysts Journal)", "anio": 1999, "doc": 2}},
+ "conceptos": [
+  {"id": "m_score", "nombre": "M-Score de Beneish", "sinonimos": ["probit de manipulación"], "definicion": "Combinación probit de ocho índices año contra año; sobre −1,78 (probabilidad 3,76 %) se clasifica como posible manipulador con costos de error de 20:1 o 30:1.", "cita": [{"libro": "beneish", "doc": 2, "pag": 7}]},
+  {"id": "indices_beneish", "nombre": "Índices de Beneish", "sinonimos": ["DSRI", "GMI", "AQI", "SGI", "DEPI", "SGAI", "LVGI", "TATA"], "definicion": "Cocientes del año t contra t−1 que capturan créditos que crecen más que las ventas, márgenes que caen, activos blandos, crecimiento, depreciación más lenta, gastos, apalancamiento y devengamientos.", "cita": [{"libro": "beneish", "doc": 2, "pag": 5, "ref": "notas de la Tabla 2"}]},
+  {"id": "prob_manipulacion", "nombre": "Probabilidad de manipulación", "sinonimos": ["Φ(M)"], "definicion": "Normal estándar acumulada del M-Score.", "cita": [{"libro": "beneish", "doc": 2, "pag": 10}]}
+ ],
+ "formulas": [
+  {"id": "b_cociente_dias", "concepto": "indices_beneish", "autor": "Beneish", "nombre": "DSRI: días de cobro de t sobre los de t−1", "expresion": "d1/d0",
+   "salida": {"simbolo": "DSRI", "unidad": "veces"}, "variables": {"d1": {"unidad": "dias", "que": "días de cobro del año t"}, "d0": {"unidad": "dias", "que": "días de cobro del año t−1"}},
+   "cita": [{"libro": "beneish", "doc": 2, "pag": 4}], "nota": "(Créditos/Ventas)_t ÷ (Créditos/Ventas)_t−1 es lo mismo que el cociente de los días de cobro; el artículo no trae una empresa calculada"},
+  {"id": "b_gmi", "concepto": "indices_beneish", "autor": "Beneish", "nombre": "GMI: margen bruto de t−1 sobre el de t", "expresion": "((v0 - c0)/v0)/((v1 - c1)/v1)",
+   "salida": {"simbolo": "GMI", "unidad": "veces"}, "variables": {"v0": {"unidad": "flujo", "que": "ventas t−1"}, "c0": {"unidad": "flujo", "que": "costo de ventas t−1"}, "v1": {"unidad": "flujo", "que": "ventas t"}, "c1": {"unidad": "flujo", "que": "costo de ventas t"}},
+   "cita": [{"libro": "beneish", "doc": 2, "pag": 4}], "nota": "definición sin ejemplo numérico"},
+  {"id": "b_cociente", "concepto": "indices_beneish", "autor": "Beneish", "nombre": "Índice año contra año: x_t / x_t−1 (SGI, SGAI, LVGI, DEPI)", "expresion": "x1/x0",
+   "salida": {"simbolo": "índice", "unidad": "veces"}, "variables": {"x1": {"unidad": "prop", "que": "cociente del año t"}, "x0": {"unidad": "prop", "que": "cociente del año t−1"}},
+   "cita": [{"libro": "beneish", "doc": 2, "pag": 5}], "nota": "definición sin ejemplo numérico"},
+  {"id": "b_sgi", "concepto": "indices_beneish", "autor": "Beneish", "nombre": "SGI: ventas de t sobre ventas de t−1", "expresion": "v1/v0",
+   "salida": {"simbolo": "SGI", "unidad": "veces"}, "variables": {"v1": {"unidad": "flujo", "que": "ventas t"}, "v0": {"unidad": "flujo", "que": "ventas t−1"}},
+   "cita": [{"libro": "beneish", "doc": 2, "pag": 5}], "nota": "definición sin ejemplo numérico"},
+  {"id": "b_tasa", "concepto": "indices_beneish", "autor": "Beneish", "nombre": "Cociente de un año: a / b (SGA/ventas, pasivo/activo, depreciación/(depreciación + bienes de uso), devengamientos/activo)", "expresion": "a/b",
+   "salida": {"simbolo": "cociente", "unidad": "prop"}, "variables": {"a": {"unidad": "monto", "que": "numerador"}, "b": {"unidad": "monto", "que": "denominador"}},
+   "cita": [{"libro": "beneish", "doc": 2, "pag": 5}], "nota": "paso aritmético"},
+  {"id": "b_mscore", "concepto": "m_score", "autor": "Beneish", "nombre": "M-Score de 8 variables (probit sin ponderar)", "expresion": "-4.84 + 0.92*dsri + 0.528*gmi + 0.404*aqi + 0.892*sgi + 0.115*depi - 0.172*sgai + 4.679*tata - 0.327*lvgi",
+   "salida": {"simbolo": "M", "unidad": "puntaje"}, "variables": {"dsri": {"unidad": "veces", "que": "DSRI"}, "gmi": {"unidad": "veces", "que": "GMI"}, "aqi": {"unidad": "veces", "que": "AQI"}, "sgi": {"unidad": "veces", "que": "SGI"}, "depi": {"unidad": "veces", "que": "DEPI"}, "sgai": {"unidad": "veces", "que": "SGAI"}, "tata": {"unidad": "prop", "que": "devengamientos / activo"}, "lvgi": {"unidad": "veces", "que": "LVGI"}},
+   "cita": [{"libro": "beneish", "doc": 2, "pag": 7, "ref": "Tabla 3, panel A"}],
+   "nota": "coeficientes impresos; el artículo no calcula el M de ninguna empresa. Con las medias de la Tabla 2 da −1,196 (manipuladores) y −2,246 (no manipuladores): cálculo del inventario, no impreso"},
+  {"id": "b_probabilidad", "concepto": "prob_manipulacion", "autor": "Beneish", "nombre": "Probabilidad = Φ(M)", "expresion": "(1 + erf(m/sqrt(2)))/2",
+   "salida": {"simbolo": "P", "unidad": "prop"}, "variables": {"m": {"unidad": "puntaje", "que": "M-Score"}},
+   "cita": [{"libro": "beneish", "doc": 2, "pag": 10}],
+   "ejemplos": [
+    {"id": "corte_178", "entradas": {"m": -1.78}, "esperado": 0.0376, "decimales": 3, "cita": {"libro": "beneish", "doc": 2, "pag": 10, "ref": "0,0376 ↔ −1,78"}},
+    {"id": "corte_149", "entradas": {"m": -1.49}, "esperado": 0.0685, "decimales": 3, "cita": {"libro": "beneish", "doc": 2, "pag": 10, "ref": "0,0685 ↔ −1,49"}}]},
+  {"id": "b_prior", "concepto": "prob_manipulacion", "autor": "Beneish", "nombre": "Probabilidad a priori = manipuladores / población", "expresion": "m/n",
+   "salida": {"simbolo": "P(M)", "unidad": "prop"}, "variables": {"m": {"unidad": "coef", "que": "manipuladores"}, "n": {"unidad": "coef", "que": "población"}},
+   "cita": [{"libro": "beneish", "doc": 2, "pag": 4}],
+   "ejemplos": [
+    {"id": "prior_wesml", "entradas": {"m": 50, "n": 7231}, "esperado": 0.0069, "decimales": 4, "cita": {"libro": "beneish", "doc": 2, "pag": 4, "ref": "50/7.231 = 0,0069"}},
+    {"id": "prior_probit", "entradas": {"m": 50, "n": 1758}, "esperado": 0.0284, "decimales": 4, "cita": {"libro": "beneish", "doc": 2, "pag": 8, "ref": "50/1.758"}}]}
+ ],
+ "parametros": [
+  {"id": "beneish.corte", "concepto": "m_score", "autor": "Beneish", "valor": -1.78, "unidad": "puntaje", "fuente": "DOC 2 p. 10: probabilidad 0,0376 (costos 20:1 y 30:1)", "fecha": "1999", "mercado": "EE.UU."},
+  {"id": "beneish.aqi_cero", "concepto": "indices_beneish", "autor": "Beneish", "valor": 1, "unidad": "veces", "fuente": "DOC 2 p. 6: si el denominador del AQI es 0, AQI = 1", "fecha": "1999", "mercado": "EE.UU."}
+ ],
+ "restricciones": [
+  {"id": "m_sobre_corte", "nombre": "M-Score sobre el corte", "condicion": "m_score > -1.78", "tipo": "advertencia", "aplica_a": ["m_score"], "mensaje": "El perfil se parece al de las empresas que manipularon: revisar créditos, márgenes y devengamientos antes de usar el resultado.", "cita": [{"libro": "beneish", "doc": 2, "pag": 10}],
+   "clase": "libro", "condicion_texto": "M mayor que −1,78 (probabilidad sobre 3,76 %)", "umbral": "−1,78", "unidad": "puntaje", "dueno": "auditor externo y JPR", "negociable": "no", "frecuencia": "anual, con el balance"},
+  {"id": "beneish_fuera_muestra", "nombre": "Beneish fuera de muestra", "condicion": "m_score < 100", "tipo": "escuela", "aplica_a": ["m_score"], "mensaje": "El modelo se estimó con cotizantes de EE.UU. (1982–1992) y DESAB es una distribuidora agro argentina con devengamientos medidos como variación del capital (proxy): es una señal, no un diagnóstico.", "cita": [{"libro": "beneish", "doc": 2, "pag": 4}],
+   "clase": "escuela", "condicion_texto": "aplicar el probit a una empresa fuera de la muestra", "umbral": "—", "unidad": "texto", "dueno": "JPR (consultor)", "negociable": "no", "frecuencia": "anual"},
+  {"id": "ventas_crecen_creditos_no", "nombre": "Ventas suben y créditos bajan", "condicion": "sgi > 1 and dsri < 1", "tipo": "escuela", "aplica_a": ["sgi", "dsri"], "mensaje": "Las ventas crecen con menos días de cobro: lo contrario del patrón de manipulación.", "cita": [{"libro": "beneish", "doc": 2, "pag": 4}],
+   "clase": "libro", "condicion_texto": "SGI mayor a 1 con DSRI menor a 1", "umbral": "1", "unidad": "veces", "dueno": "JPR (consultor)", "negociable": "no", "frecuencia": "anual"}
+ ],
+ "relaciones": [{"de": "m_score", "tipo": "complementa", "a": "solvencia.z_score"}],
+ "reglas_eleccion": []
+}

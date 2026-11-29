@@ -1,0 +1,487 @@
+{
+ "generado": "2026-11-28T22:29:18",
+ "dominio": "cfroi",
+ "filas": [
+  {
+   "formula": "m_cfroi_tir",
+   "autor": "Madden",
+   "ejemplo": "firma_modelo_proyecto",
+   "expresion": "0 = −A + gcf·[1 − (1+c)^−L]/c + nda/(1+c)^L",
+   "entradas": {
+    "A": 100,
+    "gcf": 42,
+    "nda": 20,
+    "L": 3
+   },
+   "esperado": 0.2,
+   "esperado_rating": null,
+   "decimales": 2,
+   "valor": 0.20027654107484766,
+   "valor_cadena": 0.20027654107484766,
+   "rating": null,
+   "diferencia": 0.0002765410748476471,
+   "unidad": "tasa",
+   "estado": "OK",
+   "cita": "(HOLT), CFROI Valuation: A Total System Approach to Valuing the Firm · DOC 530 p. 8 · Fig. 3.6: proyecto de 100 con flujos de 42 → 20 %",
+   "nota": null
+  },
+  {
+   "formula": "m_cfroi_tir",
+   "autor": "Madden",
+   "ejemplo": "firma_modelo_anio4",
+   "expresion": "0 = −A + gcf·[1 − (1+c)^−L]/c + nda/(1+c)^L",
+   "entradas": {
+    "A": 331,
+    "gcf": 138.9,
+    "nda": 66.2,
+    "L": 3
+   },
+   "esperado": 0.2,
+   "esperado_rating": null,
+   "decimales": 3,
+   "valor": 0.19982036007639586,
+   "valor_cadena": 0.19982036007639586,
+   "rating": null,
+   "diferencia": -0.00017963992360414682,
+   "unidad": "tasa",
+   "estado": "OK",
+   "cita": "(HOLT), CFROI Valuation: A Total System Approach to Valuing the Firm · DOC 530 p. 16 · Fig. 3.15: CFROI de la firma, año 4 = 20,0 %",
+   "nota": null
+  },
+  {
+   "formula": "m_cfroi_tir",
+   "autor": "Madden",
+   "ejemplo": "hershey_1993",
+   "expresion": "0 = −A + gcf·[1 − (1+c)^−L]/c + nda/(1+c)^L",
+   "entradas": {
+    "A": 3789.53,
+    "gcf": 424.49,
+    "nda": 593.3,
+    "L": 18
+   },
+   "esperado": 0.092,
+   "esperado_rating": null,
+   "decimales": 3,
+   "valor": 0.0919920345939256,
+   "valor_cadena": 0.0919920345939256,
+   "rating": null,
+   "diferencia": -7.965406074394998e-06,
+   "unidad": "tasa",
+   "estado": "OK",
+   "cita": "(HOLT), CFROI Valuation: A Total System Approach to Valuing the Firm · DOC 27 p. 130 · Hershey 1993: 9,2 %",
+   "nota": "Con el flujo de 423 de las Figs. 5.3 y 5.4 da 9,15 %; con 424,49 de la Fig. 5.15, 9,20 %. Las dos redondean a 9,2 %."
+  },
+  {
+   "formula": "m_cfroi_tir",
+   "autor": "Madden",
+   "ejemplo": "donaldson_c1",
+   "expresion": "0 = −A + gcf·[1 − (1+c)^−L]/c + nda/(1+c)^L",
+   "entradas": {
+    "A": 651,
+    "gcf": 85,
+    "nda": 202,
+    "L": 14
+   },
+   "esperado": 0.107,
+   "esperado_rating": null,
+   "decimales": 3,
+   "valor": 0.10717074240386743,
+   "valor_cadena": 0.10717074240386743,
+   "rating": null,
+   "diferencia": 0.00017074240386742712,
+   "unidad": "tasa",
+   "estado": "OK",
+   "cita": "(HOLT), CFROI Valuation: A Total System Approach to Valuing the Firm · DOC 27 p. 197 · Fig. 7.10: C+1 = 10,7 %",
+   "nota": null
+  },
+  {
+   "formula": "m_cfroi_tir",
+   "autor": "Madden",
+   "ejemplo": "donaldson_c2",
+   "expresion": "0 = −A + gcf·[1 − (1+c)^−L]/c + nda/(1+c)^L",
+   "entradas": {
+    "A": 713,
+    "gcf": 90,
+    "nda": 221,
+    "L": 14
+   },
+   "esperado": 0.102,
+   "esperado_rating": null,
+   "decimales": 3,
+   "valor": 0.10189969401293023,
+   "valor_cadena": 0.10189969401293023,
+   "rating": null,
+   "diferencia": -0.00010030598706976812,
+   "unidad": "tasa",
+   "estado": "OK",
+   "cita": "(HOLT), CFROI Valuation: A Total System Approach to Valuing the Firm · DOC 27 p. 197 · Fig. 7.10: C+2 = 10,2 %",
+   "nota": null
+  },
+  {
+   "formula": "m_cfroi_tir",
+   "autor": "Madden",
+   "ejemplo": "donaldson_c3",
+   "expresion": "0 = −A + gcf·[1 − (1+c)^−L]/c + nda/(1+c)^L",
+   "entradas": {
+    "A": 776,
+    "gcf": 95,
+    "nda": 241,
+    "L": 14
+   },
+   "esperado": 0.097,
+   "esperado_rating": null,
+   "decimales": 3,
+   "valor": 0.0972872666541107,
+   "valor_cadena": 0.0972872666541107,
+   "rating": null,
+   "diferencia": 0.0002872666541106905,
+   "unidad": "tasa",
+   "estado": "OK",
+   "cita": "(HOLT), CFROI Valuation: A Total System Approach to Valuing the Firm · DOC 27 p. 197 · Fig. 7.10: C+3 = 9,7 %",
+   "nota": null
+  },
+  {
+   "formula": "m_cfroi_tir",
+   "autor": "Madden",
+   "ejemplo": "donaldson_c3_boy",
+   "expresion": "0 = −A + gcf·[1 − (1+c)^−L]/c + nda/(1+c)^L",
+   "entradas": {
+    "A": 713,
+    "gcf": 95,
+    "nda": 221,
+    "L": 14
+   },
+   "esperado": 0.11,
+   "esperado_rating": null,
+   "decimales": 3,
+   "valor": 0.11037372206207816,
+   "valor_cadena": 0.11037372206207816,
+   "rating": null,
+   "diferencia": 0.00037372206207815506,
+   "unidad": "tasa",
+   "estado": "OK",
+   "cita": "(HOLT), CFROI Valuation: A Total System Approach to Valuing the Firm · DOC 27 p. 197 · Fig. 7.10: C+3 con activos al inicio del año = 11,0 %",
+   "nota": null
+  },
+  {
+   "formula": "m_vida",
+   "autor": "Madden",
+   "ejemplo": "hershey_vida",
+   "expresion": "planta/dep",
+   "entradas": {
+    "planta": 1822.42,
+    "dep": 100.12
+   },
+   "esperado": 18.2,
+   "esperado_rating": null,
+   "decimales": 2,
+   "valor": 18.202357171394326,
+   "valor_cadena": 18.202357171394326,
+   "rating": null,
+   "diferencia": 0.0023571713943262296,
+   "unidad": "anios",
+   "estado": "OK",
+   "cita": "(HOLT), CFROI Valuation: A Total System Approach to Valuing the Firm · DOC 27 p. 133 · Fig. 5.5: 18,20 → 18 años",
+   "nota": null
+  },
+  {
+   "formula": "m_fade_n",
+   "autor": "Madden",
+   "ejemplo": "fade_empirico",
+   "expresion": "largo + (c - largo)*(1 - f)**n",
+   "entradas": {
+    "c": 0.11,
+    "largo": 0.06,
+    "f": 0.4,
+    "n": 1
+   },
+   "esperado": 0.09,
+   "esperado_rating": null,
+   "decimales": 2,
+   "valor": 0.09,
+   "valor_cadena": 0.09,
+   "rating": null,
+   "diferencia": 0.0,
+   "unidad": "tasa",
+   "estado": "OK",
+   "cita": "(HOLT), CFROI Valuation: A Total System Approach to Valuing the Firm · DOC 27 p. 111 · de 11 % pierde 40 % del diferencial en cuatro años: 9 %",
+   "nota": null
+  },
+  {
+   "formula": "m_fade_n",
+   "autor": "Madden",
+   "ejemplo": "fade_holt_c6",
+   "expresion": "largo + (c - largo)*(1 - f)**n",
+   "entradas": {
+    "c": 0.0875,
+    "largo": 0.06,
+    "f": 0.1,
+    "n": 1
+   },
+   "esperado": 0.085,
+   "esperado_rating": null,
+   "decimales": 3,
+   "valor": 0.08474999999999999,
+   "valor_cadena": 0.08474999999999999,
+   "rating": null,
+   "diferencia": -0.0002500000000000141,
+   "unidad": "tasa",
+   "estado": "OK",
+   "cita": "(HOLT), CFROI Valuation: A Total System Approach to Valuing the Firm · DOC 27 p. 199 · Fig. 7.12: C+6 = 8,5 %",
+   "nota": "La serie arranca en C+5 = 8,75 % (el 8,8 % impreso está redondeado)."
+  },
+  {
+   "formula": "m_fade_n",
+   "autor": "Madden",
+   "ejemplo": "fade_holt_c8",
+   "expresion": "largo + (c - largo)*(1 - f)**n",
+   "entradas": {
+    "c": 0.0875,
+    "largo": 0.06,
+    "f": 0.1,
+    "n": 3
+   },
+   "esperado": 0.08,
+   "esperado_rating": null,
+   "decimales": 3,
+   "valor": 0.0800475,
+   "valor_cadena": 0.0800475,
+   "rating": null,
+   "diferencia": 4.749999999999199e-05,
+   "unidad": "tasa",
+   "estado": "OK",
+   "cita": "(HOLT), CFROI Valuation: A Total System Approach to Valuing the Firm · DOC 27 p. 199 · Fig. 7.12: C+8 = 8,0 %",
+   "nota": null
+  },
+  {
+   "formula": "m_suma_valor",
+   "autor": "Madden",
+   "ejemplo": "donaldson_valor",
+   "expresion": "ex + fut",
+   "entradas": {
+    "ex": 642,
+    "fut": 450
+   },
+   "esperado": 1092,
+   "esperado_rating": null,
+   "decimales": 0,
+   "valor": 1092.0,
+   "valor_cadena": 1092.0,
+   "rating": null,
+   "diferencia": 0.0,
+   "unidad": "monto",
+   "estado": "OK",
+   "cita": "(HOLT), CFROI Valuation: A Total System Approach to Valuing the Firm · DOC 27 p. 200 · Fig. 7.13: 642 + 450 = 1.092",
+   "nota": null
+  },
+  {
+   "formula": "m_pct_future",
+   "autor": "Madden",
+   "ejemplo": "agregado_usa_2000",
+   "expresion": "(v - ex)/v",
+   "entradas": {
+    "v": 9.43,
+    "ex": 6.16
+   },
+   "esperado": 0.35,
+   "esperado_rating": null,
+   "decimales": 2,
+   "valor": 0.34676564156945916,
+   "valor_cadena": 0.34676564156945916,
+   "rating": null,
+   "diferencia": -0.003234358430540818,
+   "unidad": "prop",
+   "estado": "OK",
+   "cita": "(HOLT), CFROI Valuation: A Total System Approach to Valuing the Firm · DOC 27 p. 166 · agregado EE.UU.: 35 %",
+   "nota": null
+  },
+  {
+   "formula": "m_pct_future",
+   "autor": "Madden",
+   "ejemplo": "maquinaria",
+   "expresion": "(v - ex)/v",
+   "entradas": {
+    "v": 142,
+    "ex": 118
+   },
+   "esperado": 0.17,
+   "esperado_rating": null,
+   "decimales": 2,
+   "valor": 0.16901408450704225,
+   "valor_cadena": 0.16901408450704225,
+   "rating": null,
+   "diferencia": -0.0009859154929577618,
+   "unidad": "prop",
+   "estado": "OK",
+   "cita": "(HOLT), CFROI Valuation: A Total System Approach to Valuing the Firm · DOC 27 p. 170 · maquinaria: 17 %",
+   "nota": null
+  },
+  {
+   "formula": "m_pct_future",
+   "autor": "Madden",
+   "ejemplo": "donaldson_pct",
+   "expresion": "(v - ex)/v",
+   "entradas": {
+    "v": 23.64,
+    "ex": 12.98
+   },
+   "esperado": 0.45,
+   "esperado_rating": null,
+   "decimales": 2,
+   "valor": 0.4509306260575296,
+   "valor_cadena": 0.4509306260575296,
+   "rating": null,
+   "diferencia": 0.0009306260575295822,
+   "unidad": "prop",
+   "estado": "OK",
+   "cita": "(HOLT), CFROI Valuation: A Total System Approach to Valuing the Firm · DOC 27 p. 264 · nota 7: Donaldson 45 %",
+   "nota": null
+  },
+  {
+   "formula": "m_pct_future",
+   "autor": "Madden",
+   "ejemplo": "dover_pct",
+   "expresion": "(v - ex)/v",
+   "entradas": {
+    "v": 41,
+    "ex": 21
+   },
+   "esperado": 0.48,
+   "esperado_rating": null,
+   "decimales": 2,
+   "valor": 0.4878048780487805,
+   "valor_cadena": 0.4878048780487805,
+   "rating": null,
+   "diferencia": 0.007804878048780495,
+   "unidad": "prop",
+   "estado": "a revisar",
+   "cita": "(HOLT), CFROI Valuation: A Total System Approach to Valuing the Firm · DOC 27 p. 165 · Fig. 6.1: Dover 48 %",
+   "nota": "Con las cifras por acción redondeadas (36 + 5 y 21) da 48,8 %; el libro calcula con cifras sin redondear."
+  },
+  {
+   "formula": "m_deuda_sostenible",
+   "autor": "Madden",
+   "ejemplo": "sostenible_ej",
+   "expresion": "de*(p - r)",
+   "entradas": {
+    "de": 0.25,
+    "p": 0.3,
+    "r": 0
+   },
+   "esperado": 0.075,
+   "esperado_rating": null,
+   "decimales": 3,
+   "valor": 0.075,
+   "valor_cadena": 0.075,
+   "rating": null,
+   "diferencia": 0.0,
+   "unidad": "monto",
+   "estado": "OK",
+   "cita": "(HOLT), CFROI Valuation: A Total System Approach to Valuing the Firm · DOC 27 p. 190 · ΔD = 0,25 × 0,30 = 0,075",
+   "nota": null
+  },
+  {
+   "formula": "m_g_sostenible",
+   "autor": "Madden",
+   "ejemplo": "—",
+   "expresion": "(p - r + dd)/(a - (p - r + dd))",
+   "estado": "sin ejemplo",
+   "cita": "(HOLT), CFROI Valuation: A Total System Approach to Valuing the Firm · DOC 27 p. 189 · Fig. 7.6",
+   "nota": "el libro deriva la fórmula y muestra el balance (1,375 = 0,275 + 1,10), pero no imprime la tasa g; se verifica con la app",
+   "unidad": "prop"
+  },
+  {
+   "formula": "m_spread",
+   "autor": "Madden",
+   "ejemplo": "—",
+   "expresion": "c - r",
+   "estado": "sin ejemplo",
+   "cita": "(HOLT), CFROI Valuation: A Total System Approach to Valuing the Firm · DOC 27 p. 110",
+   "nota": "resta; se verifica con la app",
+   "unidad": "tasa"
+  },
+  {
+   "formula": "m_valor_creado",
+   "autor": "Madden",
+   "ejemplo": "—",
+   "expresion": "a*s",
+   "estado": "sin ejemplo",
+   "cita": "(HOLT), CFROI Valuation: A Total System Approach to Valuing the Firm · DOC 27 p. 237 · cap. 8: ingreso residual con CFROI",
+   "nota": "el libro la presenta como ingreso residual sin ejemplo numérico; se verifica con la app (valor_creado)",
+   "unidad": "flujo"
+  }
+ ],
+ "unidades": [
+  {
+   "prueba": "tasa + veces",
+   "esperado": "rechazar",
+   "resultado": "rechazó",
+   "ok": true,
+   "mensaje": "suma de unidades distintas: adimensional + tasa en «DE + ke»"
+  },
+  {
+   "prueba": "monto + días",
+   "esperado": "rechazar",
+   "resultado": "rechazó",
+   "ok": true,
+   "mensaje": "suma de unidades distintas: dia + USD en «dias + ventas»"
+  },
+  {
+   "prueba": "1 + tasa sin declararlo factor",
+   "esperado": "rechazar",
+   "resultado": "rechazó",
+   "ok": true,
+   "mensaje": "número puro sumado a tasa en «k + 1»"
+  },
+  {
+   "prueba": "salida declarada mal (cobertura como tasa)",
+   "esperado": "rechazar",
+   "resultado": "rechazó",
+   "ok": true,
+   "mensaje": "mala4: da adimensional y la ficha dice tasa (tasa)"
+  },
+  {
+   "prueba": "capital de trabajo sin pasar días a años",
+   "esperado": "rechazar",
+   "resultado": "rechazó",
+   "ok": true,
+   "mensaje": "suma de unidades distintas: USD + dia·USD en «dias*ventas + stock»"
+  },
+  {
+   "prueba": "capital de trabajo con días/365",
+   "esperado": "aceptar",
+   "resultado": "aceptó",
+   "ok": true,
+   "mensaje": ""
+  },
+  {
+   "prueba": "Ku cargado en puntos",
+   "esperado": "rechazar",
+   "resultado": "rechazó",
+   "ok": true,
+   "mensaje": "«ku» = 17.72: una tasa en tanto por uno no pasa de 1; ¿se cargó en puntos (% como número)?"
+  },
+  {
+   "prueba": "R² cargado en %",
+   "esperado": "rechazar",
+   "resultado": "rechazó",
+   "ok": true,
+   "mensaje": "«r2» = 47.7: una proporción va entre 0 y 1"
+  },
+  {
+   "prueba": "Ku en tanto por uno",
+   "esperado": "aceptar",
+   "resultado": "aceptó",
+   "ok": true,
+   "mensaje": ""
+  }
+ ],
+ "resumen": {
+  "OK": 16,
+  "OK en cadena": 0,
+  "a revisar": 1,
+  "sin ejemplo": 3
+ },
+ "formulas_con_dimension_ok": 9,
+ "formulas": 9
+}

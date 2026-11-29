@@ -1,0 +1,1094 @@
+{
+ "dominio": "deuda",
+ "version": "2026-11-28",
+ "esquema": "mismo que costo_capital.json",
+ "libros": {
+  "donaldson": {
+   "titulo": "Corporate Debt Capacity",
+   "autor": "Gordon Donaldson",
+   "anio": 1961,
+   "doc": 38
+  },
+  "vanfred": {
+   "titulo": "Predictability of Corporate Failure",
+   "autor": "R. A. I. van Frederikslust",
+   "anio": 1978,
+   "doc": 39
+  }
+ },
+ "conceptos": [
+  {
+   "id": "flujo_recesion",
+   "nombre": "Flujo de caja de la recesión",
+   "sinonimos": [
+    "recession cash flow",
+    "CB_r"
+   ],
+   "definicion": "Saldo de caja al final de una recesión = caja inicial + flujo neto de la recesión − servicio de la deuda. El riesgo de la deuda es quedarse sin caja.",
+   "cita": [
+    {
+     "libro": "donaldson",
+     "doc": 38,
+     "pag": 182
+    }
+   ]
+  },
+  {
+   "id": "capacidad_deuda",
+   "nombre": "Capacidad de endeudamiento",
+   "sinonimos": [
+    "debt capacity",
+    "techo de deuda"
+   ],
+   "definicion": "Deuda máxima cuyo servicio deja, en la recesión, la caja por encima del mínimo.",
+   "cita": [
+    {
+     "libro": "donaldson",
+     "doc": 38,
+     "pag": 245
+    }
+   ]
+  },
+  {
+   "id": "servicio_deuda",
+   "nombre": "Servicio de la deuda",
+   "sinonimos": [
+    "fixed charges",
+    "cargos fijos"
+   ],
+   "definicion": "Interés más la parte del capital que vence (o no se renueva) en el año.",
+   "cita": [
+    {
+     "libro": "donaldson",
+     "doc": 38,
+     "pag": 127
+    }
+   ]
+  },
+  {
+   "id": "discriminante",
+   "nombre": "Función discriminante de fracaso",
+   "sinonimos": [
+    "y de van Frederikslust"
+   ],
+   "definicion": "Puntaje lineal con liquidez (cobertura interna) y rentabilidad del patrimonio; sobre 0,50, sana.",
+   "cita": [
+    {
+     "libro": "vanfred",
+     "doc": 39,
+     "pag": 57
+    }
+   ]
+  },
+  {
+   "id": "bayes_credito",
+   "nombre": "Probabilidad de fracaso revisada (Bayes)",
+   "sinonimos": [
+    "a posteriori"
+   ],
+   "definicion": "La probabilidad a priori de fracaso se revisa con lo que dice el modelo (las verosimilitudes de su matriz de clasificación).",
+   "cita": [
+    {
+     "libro": "vanfred",
+     "doc": 39,
+     "pag": 84
+    }
+   ]
+  },
+  {
+   "id": "decision_prestamo",
+   "nombre": "Regla de préstamo de mínima pérdida esperada",
+   "sinonimos": [
+    "lending rule"
+   ],
+   "definicion": "Prestar si la razón de verosimilitud es menor que (P(sana)/P(quiebra)) × (C21/C12).",
+   "cita": [
+    {
+     "libro": "vanfred",
+     "doc": 39,
+     "pag": 91
+    }
+   ]
+  },
+  {
+   "id": "valor_informacion",
+   "nombre": "Valor de la información",
+   "sinonimos": [
+    "value of information"
+   ],
+   "definicion": "Pérdida esperada sin información menos pérdida esperada con el modelo: lo máximo que vale pagar por el análisis.",
+   "cita": [
+    {
+     "libro": "vanfred",
+     "doc": 39,
+     "pag": 98
+    }
+   ]
+  }
+ ],
+ "formulas": [
+  {
+   "id": "d_servicio_anual",
+   "concepto": "servicio_deuda",
+   "autor": "Donaldson",
+   "nombre": "Servicio máximo: interés + amortización lineal",
+   "expresion": "d*i + d/n",
+   "salida": {
+    "simbolo": "S",
+    "unidad": "flujo"
+   },
+   "variables": {
+    "d": {
+     "unidad": "monto",
+     "que": "deuda"
+    },
+    "i": {
+     "unidad": "tasa",
+     "que": "interés"
+    },
+    "n": {
+     "unidad": "anios",
+     "que": "plazo"
+    }
+   },
+   "cita": [
+    {
+     "libro": "donaldson",
+     "doc": 38,
+     "pag": 127
+    }
+   ],
+   "ejemplos": [
+    {
+     "id": "d01_10a",
+     "entradas": {
+      "d": 1000000,
+      "i": 0.04,
+      "n": 10
+     },
+     "esperado": 140000,
+     "decimales": 0,
+     "cita": {
+      "libro": "donaldson",
+      "doc": 38,
+      "pag": 127,
+      "ref": "140.000 a 10 años"
+     }
+    },
+    {
+     "id": "d01_20a",
+     "entradas": {
+      "d": 1000000,
+      "i": 0.04,
+      "n": 20
+     },
+     "esperado": 90000,
+     "decimales": 0,
+     "cita": {
+      "libro": "donaldson",
+      "doc": 38,
+      "pag": 128,
+      "ref": "90.000 a 20 años"
+     }
+    }
+   ]
+  },
+  {
+   "id": "d_covenant",
+   "concepto": "capacidad_deuda",
+   "autor": "Donaldson",
+   "nombre": "Covenant de activos tangibles → deuda máxima sobre capitalización",
+   "expresion": "1/k",
+   "salida": {
+    "simbolo": "D/C",
+    "unidad": "prop"
+   },
+   "variables": {
+    "k": {
+     "unidad": "veces",
+     "que": "activos tangibles netos exigidos por peso de deuda"
+    }
+   },
+   "cita": [
+    {
+     "libro": "donaldson",
+     "doc": 38,
+     "pag": 137
+    }
+   ],
+   "ejemplos": [
+    {
+     "id": "d02",
+     "entradas": {
+      "k": 2.75
+     },
+     "esperado": 0.36,
+     "decimales": 2,
+     "cita": {
+      "libro": "donaldson",
+      "doc": 38,
+      "pag": 137,
+      "ref": "275 % equivale a 36 %"
+     }
+    }
+   ]
+  },
+  {
+   "id": "d_caja_recesion",
+   "concepto": "flujo_recesion",
+   "autor": "Donaldson",
+   "nombre": "Caja al final de la recesión",
+   "expresion": "cb0 + ncf - serv",
+   "salida": {
+    "simbolo": "CB_r",
+    "unidad": "monto"
+   },
+   "variables": {
+    "cb0": {
+     "unidad": "monto",
+     "que": "caja disponible al inicio"
+    },
+    "ncf": {
+     "unidad": "monto",
+     "que": "flujo neto de la recesión, antes de la deuda"
+    },
+    "serv": {
+     "unidad": "monto",
+     "que": "servicio de la deuda en la recesión"
+    }
+   },
+   "cita": [
+    {
+     "libro": "donaldson",
+     "doc": 38,
+     "pag": 182
+    },
+    {
+     "libro": "donaldson",
+     "doc": 38,
+     "pag": 217,
+     "ref": "Exhibit 8"
+    }
+   ],
+   "ejemplos": [
+    {
+     "id": "compania_a_fila1",
+     "entradas": {
+      "cb0": 1.5,
+      "ncf": -4.97,
+      "serv": 0
+     },
+     "esperado": -3.47,
+     "decimales": 2,
+     "cita": {
+      "libro": "donaldson",
+      "doc": 38,
+      "pag": 217,
+      "ref": "Exhibit 8, Compañía «A», fila 1: −3,47"
+     },
+     "nota": "El servicio de la deuda ya está dentro del flujo del Exhibit 6."
+    },
+    {
+     "id": "compania_a_fila10",
+     "entradas": {
+      "cb0": 1.6,
+      "ncf": 20.4,
+      "serv": 0
+     },
+     "esperado": 22.0,
+     "decimales": 2,
+     "cita": {
+      "libro": "donaldson",
+      "doc": 38,
+      "pag": 217,
+      "ref": "Exhibit 8, fila 10: 22,00"
+     }
+    }
+   ]
+  },
+  {
+   "id": "d_servicio_recesion",
+   "concepto": "servicio_deuda",
+   "autor": "Donaldson (app)",
+   "nombre": "Servicio en la recesión: D × (interés + parte que no se renueva)",
+   "expresion": "d*(i + u)",
+   "salida": {
+    "simbolo": "S_r",
+    "unidad": "monto"
+   },
+   "variables": {
+    "d": {
+     "unidad": "monto",
+     "que": "deuda bancaria"
+    },
+    "i": {
+     "unidad": "prop",
+     "que": "interés del año"
+    },
+    "u": {
+     "unidad": "prop",
+     "que": "parte del capital que no se renueva (0 o 1)"
+    }
+   },
+   "cita": [
+    {
+     "libro": "donaldson",
+     "doc": 38,
+     "pag": 245
+    }
+   ],
+   "nota": "así lo calcula la app (valor_solvencia.py · donaldson); el libro lo expresa con el plazo de amortización"
+  },
+  {
+   "id": "d_techo",
+   "concepto": "capacidad_deuda",
+   "autor": "Donaldson (app)",
+   "nombre": "Techo de deuda: la que deja la caja en el mínimo",
+   "expresion": "(cb0 + ncf - cmin)/(i + u)",
+   "salida": {
+    "simbolo": "D*",
+    "unidad": "monto"
+   },
+   "variables": {
+    "cb0": {
+     "unidad": "monto",
+     "que": "caja inicial"
+    },
+    "ncf": {
+     "unidad": "monto",
+     "que": "flujo de la recesión"
+    },
+    "cmin": {
+     "unidad": "monto",
+     "que": "caja mínima"
+    },
+    "i": {
+     "unidad": "prop",
+     "que": "interés"
+    },
+    "u": {
+     "unidad": "prop",
+     "que": "parte que no se renueva"
+    }
+   },
+   "cita": [
+    {
+     "libro": "donaldson",
+     "doc": 38,
+     "pag": 245
+    }
+   ],
+   "nota": "despeje de CB_r = caja mínima; se verifica con la app"
+  },
+  {
+   "id": "v_discriminante",
+   "concepto": "discriminante",
+   "autor": "van Frederikslust",
+   "nombre": "Función discriminante del año −1",
+   "expresion": "0.5293 + 0.4488*x1 + 0.2863*x2",
+   "salida": {
+    "simbolo": "y",
+    "unidad": "puntaje"
+   },
+   "variables": {
+    "x1": {
+     "unidad": "prop",
+     "que": "cobertura interna (caja + ganancias retenidas) / deuda de corto plazo"
+    },
+    "x2": {
+     "unidad": "prop",
+     "que": "rentabilidad del patrimonio"
+    }
+   },
+   "cita": [
+    {
+     "libro": "vanfred",
+     "doc": 39,
+     "pag": 57,
+     "ref": "ec. 4.5 y Tabla 4.3"
+    }
+   ],
+   "nota": "el libro no puntúa ninguna empresa; corte 0,50"
+  },
+  {
+   "id": "v_cobertura_interna",
+   "concepto": "discriminante",
+   "autor": "van Frederikslust",
+   "nombre": "Cobertura interna (liquidez)",
+   "expresion": "(cb + er)/sd",
+   "salida": {
+    "simbolo": "IC",
+    "unidad": "prop"
+   },
+   "variables": {
+    "cb": {
+     "unidad": "monto",
+     "que": "caja"
+    },
+    "er": {
+     "unidad": "monto",
+     "que": "ganancias retenidas del año"
+    },
+    "sd": {
+     "unidad": "monto",
+     "que": "deuda de corto plazo"
+    }
+   },
+   "cita": [
+    {
+     "libro": "vanfred",
+     "doc": 39,
+     "pag": 46
+    }
+   ],
+   "nota": "definición sin ejemplo numérico"
+  },
+  {
+   "id": "v_rent_patrimonio",
+   "concepto": "discriminante",
+   "autor": "van Frederikslust",
+   "nombre": "Rentabilidad del patrimonio",
+   "expresion": "er/pn",
+   "salida": {
+    "simbolo": "r_e",
+    "unidad": "prop"
+   },
+   "variables": {
+    "er": {
+     "unidad": "monto",
+     "que": "ganancia del año"
+    },
+    "pn": {
+     "unidad": "monto",
+     "que": "patrimonio al inicio"
+    }
+   },
+   "cita": [
+    {
+     "libro": "vanfred",
+     "doc": 39,
+     "pag": 50
+    }
+   ],
+   "nota": "definición sin ejemplo numérico"
+  },
+  {
+   "id": "v_bayes",
+   "concepto": "bayes_credito",
+   "autor": "van Frederikslust",
+   "nombre": "Bayes: probabilidad de fracaso dado lo que dice el modelo",
+   "expresion": "p*l2/(p*l2 + (1 - p)*l1)",
+   "salida": {
+    "simbolo": "P(s2|z)",
+    "unidad": "prop"
+   },
+   "variables": {
+    "p": {
+     "unidad": "prop",
+     "que": "probabilidad a priori de fracaso"
+    },
+    "l2": {
+     "unidad": "prop",
+     "que": "P(z | quiebra)"
+    },
+    "l1": {
+     "unidad": "prop",
+     "que": "P(z | sana)"
+    }
+   },
+   "cita": [
+    {
+     "libro": "vanfred",
+     "doc": 39,
+     "pag": 84,
+     "ref": "ecs. 7.1–7.4"
+    }
+   ],
+   "ejemplos": [
+    {
+     "id": "bayes_z2",
+     "entradas": {
+      "p": 0.05,
+      "l2": 0.889,
+      "l1": 0.056
+     },
+     "esperado": 0.454,
+     "decimales": 2,
+     "cita": {
+      "libro": "vanfred",
+      "doc": 39,
+      "pag": 87,
+      "ref": "Tabla 7.4, puntaje bajo el corte: 0,454"
+     },
+     "nota": "El libro divide productos ya redondeados (0,044/0,097); con las verosimilitudes impresas da 0,455."
+    },
+    {
+     "id": "bayes_z1",
+     "entradas": {
+      "p": 0.05,
+      "l2": 0.111,
+      "l1": 0.944
+     },
+     "esperado": 0.007,
+     "decimales": 2,
+     "cita": {
+      "libro": "vanfred",
+      "doc": 39,
+      "pag": 87,
+      "ref": "Tabla 7.4, puntaje sobre el corte: 0,007"
+     }
+    }
+   ]
+  },
+  {
+   "id": "v_razon_verosimilitud",
+   "concepto": "decision_prestamo",
+   "autor": "van Frederikslust",
+   "nombre": "Razón de verosimilitud",
+   "expresion": "l2/l1",
+   "salida": {
+    "simbolo": "LR",
+    "unidad": "veces"
+   },
+   "variables": {
+    "l2": {
+     "unidad": "prop",
+     "que": "P(z | quiebra)"
+    },
+    "l1": {
+     "unidad": "prop",
+     "que": "P(z | sana)"
+    }
+   },
+   "cita": [
+    {
+     "libro": "vanfred",
+     "doc": 39,
+     "pag": 91
+    }
+   ],
+   "ejemplos": [
+    {
+     "id": "lr_z2",
+     "entradas": {
+      "l2": 0.889,
+      "l1": 0.056
+     },
+     "esperado": 16,
+     "decimales": 0,
+     "cita": {
+      "libro": "vanfred",
+      "doc": 39,
+      "pag": 92,
+      "ref": "razón de verosimilitud 16"
+     }
+    }
+   ]
+  },
+  {
+   "id": "v_valor_critico",
+   "concepto": "decision_prestamo",
+   "autor": "van Frederikslust",
+   "nombre": "Valor crítico de la regla de préstamo",
+   "expresion": "(1 - p)/p*r",
+   "salida": {
+    "simbolo": "crítico",
+    "unidad": "veces"
+   },
+   "variables": {
+    "p": {
+     "unidad": "prop",
+     "que": "probabilidad a priori de fracaso"
+    },
+    "r": {
+     "unidad": "prop",
+     "que": "razón de pérdidas C21/C12"
+    }
+   },
+   "cita": [
+    {
+     "libro": "vanfred",
+     "doc": 39,
+     "pag": 92,
+     "ref": "Tabla 7.7"
+    }
+   ],
+   "ejemplos": [
+    {
+     "id": "critico_5",
+     "entradas": {
+      "p": 0.05,
+      "r": 0.2
+     },
+     "esperado": 3.8,
+     "decimales": 1,
+     "cita": {
+      "libro": "vanfred",
+      "doc": 39,
+      "pag": 92,
+      "ref": "95/5 × 1/5 = 3,8"
+     }
+    },
+    {
+     "id": "critico_2",
+     "entradas": {
+      "p": 0.02,
+      "r": 0.2
+     },
+     "esperado": 9.8,
+     "decimales": 1,
+     "cita": {
+      "libro": "vanfred",
+      "doc": 39,
+      "pag": 92,
+      "ref": "Tabla 7.7: 9,8"
+     }
+    },
+    {
+     "id": "critico_1",
+     "entradas": {
+      "p": 0.01,
+      "r": 0.2
+     },
+     "esperado": 19.8,
+     "decimales": 1,
+     "cita": {
+      "libro": "vanfred",
+      "doc": 39,
+      "pag": 92,
+      "ref": "Tabla 7.7: 19,8"
+     }
+    }
+   ]
+  },
+  {
+   "id": "v_razon_perdidas",
+   "concepto": "decision_prestamo",
+   "autor": "van Frederikslust",
+   "nombre": "Razón de pérdidas C21/C12 = (i préstamo − i libre)/(1 + i libre)",
+   "expresion": "(i1 - i2)/(1 + i2)",
+   "salida": {
+    "simbolo": "C21/C12",
+    "unidad": "prop"
+   },
+   "variables": {
+    "i1": {
+     "unidad": "prop",
+     "que": "interés del préstamo"
+    },
+    "i2": {
+     "unidad": "prop",
+     "que": "tasa libre de riesgo"
+    }
+   },
+   "cita": [
+    {
+     "libro": "vanfred",
+     "doc": 39,
+     "pag": 90,
+     "ref": "ecs. 7.7–7.10"
+    }
+   ],
+   "ejemplos": [
+    {
+     "id": "perdidas_ej",
+     "entradas": {
+      "i1": 0.1,
+      "i2": 0.08
+     },
+     "esperado": 0.0185,
+     "decimales": 4,
+     "cita": {
+      "libro": "vanfred",
+      "doc": 39,
+      "pag": 98,
+      "ref": "C21 = 2.000 y C12 = 108.000"
+     }
+    }
+   ]
+  },
+  {
+   "id": "v_perdida_sin_info",
+   "concepto": "valor_informacion",
+   "autor": "van Frederikslust",
+   "nombre": "Pérdida esperada sin información",
+   "expresion": "Min(p*c12, (1 - p)*c21)",
+   "salida": {
+    "simbolo": "E(L_M)",
+    "unidad": "monto"
+   },
+   "variables": {
+    "p": {
+     "unidad": "prop",
+     "que": "a priori de fracaso"
+    },
+    "c12": {
+     "unidad": "monto",
+     "que": "pérdida si se presta y quiebra"
+    },
+    "c21": {
+     "unidad": "monto",
+     "que": "pérdida si no se presta y era sana"
+    }
+   },
+   "cita": [
+    {
+     "libro": "vanfred",
+     "doc": 39,
+     "pag": 97,
+     "ref": "ec. 8.1"
+    }
+   ],
+   "ejemplos": [
+    {
+     "id": "sin_info",
+     "entradas": {
+      "p": 0.05,
+      "c12": 108,
+      "c21": 2
+     },
+     "esperado": 1.9,
+     "decimales": 1,
+     "cita": {
+      "libro": "vanfred",
+      "doc": 39,
+      "pag": 99,
+      "ref": "1,9 mil"
+     }
+    }
+   ]
+  },
+  {
+   "id": "v_perdida_modelo",
+   "concepto": "valor_informacion",
+   "autor": "van Frederikslust",
+   "nombre": "Pérdida esperada con el modelo",
+   "expresion": "Min(a*c12, b*c21) + Min(c*c12, e*c21)",
+   "salida": {
+    "simbolo": "E(L_D)",
+    "unidad": "monto"
+   },
+   "variables": {
+    "a": {
+     "unidad": "prop",
+     "que": "P(quiebra y z1)"
+    },
+    "b": {
+     "unidad": "prop",
+     "que": "P(sana y z1)"
+    },
+    "c": {
+     "unidad": "prop",
+     "que": "P(quiebra y z2)"
+    },
+    "e": {
+     "unidad": "prop",
+     "que": "P(sana y z2)"
+    },
+    "c12": {
+     "unidad": "monto",
+     "que": "C12"
+    },
+    "c21": {
+     "unidad": "monto",
+     "que": "C21"
+    }
+   },
+   "cita": [
+    {
+     "libro": "vanfred",
+     "doc": 39,
+     "pag": 98,
+     "ref": "Tablas 8.2 y 8.3"
+    }
+   ],
+   "ejemplos": [
+    {
+     "id": "con_modelo",
+     "entradas": {
+      "a": 0.006,
+      "b": 0.897,
+      "c": 0.044,
+      "e": 0.053,
+      "c12": 108,
+      "c21": 2
+     },
+     "esperado": 0.754,
+     "decimales": 3,
+     "cita": {
+      "libro": "vanfred",
+      "doc": 39,
+      "pag": 99,
+      "ref": "E(L_D) = 0,754 mil"
+     }
+    }
+   ]
+  },
+  {
+   "id": "v_valor_info",
+   "concepto": "valor_informacion",
+   "autor": "van Frederikslust",
+   "nombre": "Valor de la información",
+   "expresion": "lm - ld",
+   "salida": {
+    "simbolo": "VOI",
+    "unidad": "monto"
+   },
+   "variables": {
+    "lm": {
+     "unidad": "monto",
+     "que": "pérdida sin información"
+    },
+    "ld": {
+     "unidad": "monto",
+     "que": "pérdida con el modelo"
+    }
+   },
+   "cita": [
+    {
+     "libro": "vanfred",
+     "doc": 39,
+     "pag": 99
+    }
+   ],
+   "ejemplos": [
+    {
+     "id": "voi",
+     "entradas": {
+      "lm": 1.9,
+      "ld": 0.754
+     },
+     "esperado": 1.15,
+     "decimales": 2,
+     "cita": {
+      "libro": "vanfred",
+      "doc": 39,
+      "pag": 99,
+      "ref": "1,9 − 0,754 = 1,15 mil"
+     }
+    }
+   ]
+  }
+ ],
+ "parametros": [
+  {
+   "id": "vanfred.corte",
+   "concepto": "discriminante",
+   "autor": "van Frederikslust",
+   "valor": 0.5,
+   "unidad": "puntaje",
+   "fuente": "DOC 39 p. 61: corte 0,5019 ≈ 0,50",
+   "fecha": "1978",
+   "mercado": "Países Bajos"
+  },
+  {
+   "id": "vanfred.verosimilitudes",
+   "concepto": "bayes_credito",
+   "autor": "van Frederikslust",
+   "valor": [
+    0.944,
+    0.056,
+    0.111,
+    0.889
+   ],
+   "unidad": "lista",
+   "fuente": "DOC 39 p. 86: P(z1|sana), P(z2|sana), P(z1|quiebra), P(z2|quiebra)",
+   "fecha": "1978",
+   "mercado": "Países Bajos"
+  },
+  {
+   "id": "app.caja_minima",
+   "concepto": "flujo_recesion",
+   "autor": "app",
+   "valor": 2.95,
+   "unidad": "monto",
+   "fuente": "config.CAJA_MINIMA de la plataforma",
+   "fecha": "2026",
+   "mercado": "DESAB"
+  }
+ ],
+ "restricciones": [
+  {
+   "id": "insolvente_recesion",
+   "nombre": "Insolvente en la recesión",
+   "condicion": "caja_recesion <= 0",
+   "tipo": "advertencia",
+   "aplica_a": [
+    "caja_recesion"
+   ],
+   "mensaje": "En la recesión más probable la caja se agota: la deuda actual no es segura según Donaldson.",
+   "cita": [
+    {
+     "libro": "donaldson",
+     "doc": 38,
+     "pag": 182
+    }
+   ],
+   "clase": "libro",
+   "condicion_texto": "la caja al final de la recesión no llega a cero",
+   "umbral": "0",
+   "unidad": "monto",
+   "dueno": "Director financiero",
+   "negociable": "con los bancos (renovación) y el Directorio (reserva)",
+   "frecuencia": "trimestral"
+  },
+  {
+   "id": "inadecuado_recesion",
+   "nombre": "Debajo de la caja mínima",
+   "condicion": "caja_recesion < caja_min",
+   "tipo": "advertencia",
+   "aplica_a": [
+    "caja_recesion",
+    "caja_min"
+   ],
+   "mensaje": "La caja de la recesión queda por debajo del mínimo operativo.",
+   "cita": [
+    {
+     "libro": "donaldson",
+     "doc": 38,
+     "pag": 224
+    }
+   ],
+   "clase": "política",
+   "condicion_texto": "la caja de la recesión no baja del mínimo operativo de la plataforma",
+   "umbral": "2,95 M USD",
+   "unidad": "monto",
+   "dueno": "Director financiero",
+   "negociable": "con el Directorio",
+   "frecuencia": "trimestral"
+  },
+  {
+   "id": "techo_negativo",
+   "nombre": "Techo de deuda negativo",
+   "condicion": "techo_deuda < 0",
+   "tipo": "advertencia",
+   "aplica_a": [
+    "techo_deuda"
+   ],
+   "mensaje": "Si los bancos no renuevan, ninguna deuda es servible en la recesión: hace falta una reserva líquida.",
+   "cita": [
+    {
+     "libro": "donaldson",
+     "doc": 38,
+     "pag": 245
+    }
+   ],
+   "clase": "libro",
+   "condicion_texto": "sin renovación, la recesión no deja margen para servir deuda",
+   "umbral": "0",
+   "unidad": "monto",
+   "dueno": "Director financiero",
+   "negociable": "con los bancos",
+   "frecuencia": "trimestral"
+  },
+  {
+   "id": "modelo_fuera_muestra",
+   "nombre": "Discriminante fuera de muestra",
+   "condicion": "y_vf > 0",
+   "tipo": "escuela",
+   "aplica_a": [
+    "y_vf"
+   ],
+   "mensaje": "La función de van Frederikslust se estimó con firmas holandesas de 1954–1974 y la liquidez de DESAB se aproxima (caja de jun-26 y ganancias retenidas = aumento del patrimonio): sirve como señal, no como calificación.",
+   "cita": [
+    {
+     "libro": "vanfred",
+     "doc": 39,
+     "pag": 57
+    }
+   ],
+   "clase": "escuela",
+   "condicion_texto": "aplicar el discriminante a una empresa fuera de la muestra",
+   "umbral": "—",
+   "unidad": "texto",
+   "dueno": "JPR (consultor)",
+   "negociable": "no",
+   "frecuencia": "anual"
+  },
+  {
+   "id": "no_prestar",
+   "nombre": "La regla dice no prestar",
+   "condicion": "lr_vf >= critico_vf",
+   "tipo": "advertencia",
+   "aplica_a": [
+    "lr_vf",
+    "critico_vf"
+   ],
+   "mensaje": "Con lo que dice el modelo, el a priori y la razón de pérdidas, la pérdida esperada es menor no prestando.",
+   "cita": [
+    {
+     "libro": "vanfred",
+     "doc": 39,
+     "pag": 91
+    }
+   ],
+   "clase": "libro",
+   "condicion_texto": "la razón de verosimilitud supera el valor crítico",
+   "umbral": "valor crítico",
+   "unidad": "veces",
+   "dueno": "banco que presta",
+   "negociable": "con garantías (sube C21/C12)",
+   "frecuencia": "en cada pedido de crédito"
+  },
+  {
+   "id": "senal_inconsistente",
+   "nombre": "Señal del modelo inconsistente con el puntaje",
+   "condicion": "(y_vf >= 0.5 and l_obs_s2 > 0.5) or (y_vf < 0.5 and l_obs_s2 < 0.5)",
+   "tipo": "error",
+   "aplica_a": [
+    "y_vf",
+    "l_obs_s2"
+   ],
+   "mensaje": "Las verosimilitudes cargadas no corresponden al lado del corte en que cae el puntaje.",
+   "cita": [
+    {
+     "libro": "vanfred",
+     "doc": 39,
+     "pag": 86
+    }
+   ],
+   "clase": "control",
+   "condicion_texto": "si el puntaje queda sobre 0,50 se usan las verosimilitudes de z1; si queda debajo, las de z2",
+   "umbral": "0,50",
+   "unidad": "puntaje",
+   "dueno": "JPR (consultor)",
+   "negociable": "no",
+   "frecuencia": "en cada cálculo"
+  }
+ ],
+ "relaciones": [
+  {
+   "de": "flujo_recesion",
+   "tipo": "insumo_de",
+   "a": "capacidad_deuda"
+  },
+  {
+   "de": "bayes_credito",
+   "tipo": "usa",
+   "a": "solvencia.pd1_altman"
+  },
+  {
+   "de": "discriminante",
+   "tipo": "variante_de",
+   "a": "solvencia.z_score"
+  }
+ ],
+ "reglas_eleccion": [
+  {
+   "id": "JPR.recesion",
+   "concepto": "flujo_recesion",
+   "elige": "recesion.mas_probable",
+   "descarta": [
+    "recesion.maxima_adversa"
+   ],
+   "texto": "La capacidad de deuda se mide con la recesión más probable (percentil 10 de la historia jul-2016–oct-2026, renovando los bancos); la máxima adversa (el peor mes) queda como prueba de estrés.",
+   "fuente": "valuacion/valor_solvencia.py · donaldson(); Donaldson, DOC 38 caps. 5–6",
+   "por_que": "Donaldson define el riesgo aceptado por la Dirección: el peor mes de diez años es un límite, no el caso de planeamiento.",
+   "clase": "política",
+   "dueno": "Director financiero",
+   "negociable": "con el Directorio (nivel de riesgo aceptado)",
+   "frecuencia": "trimestral",
+   "firma": "propuesta JPR 28/11/2026: a firmar por el dueño"
+  }
+ ]
+}

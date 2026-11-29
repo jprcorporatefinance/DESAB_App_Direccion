@@ -1,0 +1,1521 @@
+{
+ "dominio": "valor",
+ "version": "2026-11-28",
+ "esquema": "mismo que costo_capital.json: conceptos, fórmulas con ejemplos del libro, parámetros, restricciones de ocho campos, relaciones y reglas de elección",
+ "libros": {
+  "koller": {
+   "titulo": "Valuation: Measuring and Managing the Value of Companies (7.ª ed., University Edition)",
+   "autor": "Tim Koller, Marc Goedhart y David Wessels (McKinsey & Company)",
+   "anio": 2020,
+   "doc": 571,
+   "nota": "página impresa = página PDF − 20; DOC 1428 es la misma edición"
+  }
+ },
+ "conceptos": [
+  {
+   "id": "nopat",
+   "nombre": "NOPAT (resultado operativo después de impuestos)",
+   "sinonimos": [
+    "net operating profit after taxes"
+   ],
+   "definicion": "Resultado de las operaciones después de los impuestos operativos, sin intereses ni resultados no operativos. Es el flujo que gana el capital invertido.",
+   "cita": [
+    {
+     "libro": "koller",
+     "doc": 571,
+     "pag": 207,
+     "ref": "Exhibit 10.7"
+    }
+   ]
+  },
+  {
+   "id": "capital_invertido",
+   "nombre": "Capital invertido",
+   "sinonimos": [
+    "invested capital",
+    "IC",
+    "K"
+   ],
+   "definicion": "Capital de trabajo operativo más activo fijo neto (con o sin llave de negocio). En DESAB, K promedio del ejercicio.",
+   "cita": [
+    {
+     "libro": "koller",
+     "doc": 571,
+     "pag": 207,
+     "ref": "Exhibits 10.6 y 10.8"
+    }
+   ]
+  },
+  {
+   "id": "roic",
+   "nombre": "ROIC",
+   "sinonimos": [
+    "return on invested capital",
+    "rendimiento del capital invertido"
+   ],
+   "definicion": "NOPAT sobre capital invertido.",
+   "cita": [
+    {
+     "libro": "koller",
+     "doc": 571,
+     "pag": 208,
+     "ref": "Exhibit 10.9"
+    }
+   ]
+  },
+  {
+   "id": "ronic",
+   "nombre": "RONIC",
+   "sinonimos": [
+    "return on new invested capital",
+    "rendimiento del capital nuevo"
+   ],
+   "definicion": "Rendimiento de la inversión incremental: aumento del NOPAT sobre la inversión que lo generó.",
+   "cita": [
+    {
+     "libro": "koller",
+     "doc": 571,
+     "pag": 51
+    }
+   ]
+  },
+  {
+   "id": "tasa_reinversion",
+   "nombre": "Tasa de inversión",
+   "sinonimos": [
+    "investment rate",
+    "IR",
+    "reinversión"
+   ],
+   "definicion": "Parte del NOPAT que se reinvierte para crecer: g / RONIC.",
+   "cita": [
+    {
+     "libro": "koller",
+     "doc": 571,
+     "pag": 51
+    }
+   ]
+  },
+  {
+   "id": "beneficio_economico",
+   "nombre": "Beneficio económico (EVA)",
+   "sinonimos": [
+    "economic profit",
+    "EP",
+    "EVA"
+   ],
+   "definicion": "Capital invertido × (ROIC − costo del capital) = NOPAT − cargo por capital.",
+   "cita": [
+    {
+     "libro": "koller",
+     "doc": 571,
+     "pag": 61
+    }
+   ]
+  },
+  {
+   "id": "valor_continuidad",
+   "nombre": "Valor de continuidad",
+   "sinonimos": [
+    "continuing value",
+    "valor terminal",
+    "VT"
+   ],
+   "definicion": "Valor de los flujos posteriores al horizonte explícito; con la fórmula de los impulsores depende de NOPAT, g, RONIC y la tasa.",
+   "cita": [
+    {
+     "libro": "koller",
+     "doc": 571,
+     "pag": 211
+    }
+   ]
+  },
+  {
+   "id": "crecimiento_terminal",
+   "nombre": "Crecimiento a perpetuidad",
+   "sinonimos": [
+    "g"
+   ],
+   "definicion": "Crecimiento nominal del NOPAT después del horizonte explícito.",
+   "cita": [
+    {
+     "libro": "koller",
+     "doc": 571,
+     "pag": 211
+    }
+   ]
+  },
+  {
+   "id": "tasa_valuacion",
+   "nombre": "Tasa con que se valúa",
+   "sinonimos": [
+    "WACC de valuación",
+    "Ku"
+   ],
+   "definicion": "Costo de oportunidad del capital con el que se descuentan los flujos. En DESAB, regla JPR: Ku (17,72 %), no el costo efectivo medido.",
+   "cita": [
+    {
+     "libro": "koller",
+     "doc": 571,
+     "pag": 212
+    }
+   ]
+  },
+  {
+   "id": "valor_operaciones",
+   "nombre": "Valor de las operaciones",
+   "sinonimos": [
+    "enterprise DCF",
+    "valor de la empresa"
+   ],
+   "definicion": "Valor presente del flujo libre más el del valor de continuidad; igual a capital invertido más valor presente del beneficio económico.",
+   "cita": [
+    {
+     "libro": "koller",
+     "doc": 571,
+     "pag": 204
+    }
+   ]
+  }
+ ],
+ "formulas": [
+  {
+   "id": "k_roic",
+   "concepto": "roic",
+   "autor": "Koller",
+   "nombre": "ROIC = NOPAT / capital invertido",
+   "expresion": "nopat/ic",
+   "salida": {
+    "simbolo": "roic",
+    "unidad": "tasa"
+   },
+   "variables": {
+    "nopat": {
+     "unidad": "flujo",
+     "que": "NOPAT del año"
+    },
+    "ic": {
+     "unidad": "monto",
+     "que": "capital invertido (inicio del año o promedio)"
+    }
+   },
+   "cita": [
+    {
+     "libro": "koller",
+     "doc": 571,
+     "pag": 208,
+     "ref": "Exhibit 10.9"
+    }
+   ],
+   "ejemplos": [
+    {
+     "id": "globalco_roic_sin_llave",
+     "entradas": {
+      "nopat": 60,
+      "ic": 248
+     },
+     "esperado": 0.242,
+     "decimales": 3,
+     "cita": {
+      "libro": "koller",
+      "doc": 571,
+      "pag": 208,
+      "ref": "GlobalCo: 60/248 = 24,2 %"
+     }
+    },
+    {
+     "id": "globalco_roic_con_llave",
+     "entradas": {
+      "nopat": 60,
+      "ic": 348
+     },
+     "esperado": 0.172,
+     "decimales": 3,
+     "cita": {
+      "libro": "koller",
+      "doc": 571,
+      "pag": 209,
+      "ref": "GlobalCo con llave: 17,2 %"
+     }
+    },
+    {
+     "id": "globalco_roic_a2",
+     "entradas": {
+      "nopat": 69,
+      "ic": 310
+     },
+     "esperado": 0.223,
+     "decimales": 3,
+     "cita": {
+      "libro": "koller",
+      "doc": 571,
+      "pag": 209,
+      "ref": "año 2: 22,3 %"
+     }
+    },
+    {
+     "id": "lilys_roic",
+     "entradas": {
+      "nopat": 1.8,
+      "ic": 10
+     },
+     "esperado": 0.18,
+     "decimales": 2,
+     "cita": {
+      "libro": "koller",
+      "doc": 571,
+      "pag": 38,
+      "ref": "Lily's Dresses: 18 %"
+     }
+    }
+   ]
+  },
+  {
+   "id": "k_ronic_incremental",
+   "concepto": "ronic",
+   "autor": "Koller",
+   "nombre": "RONIC = ΔNOPAT / inversión",
+   "expresion": "dnopat/inv",
+   "salida": {
+    "simbolo": "ronic",
+    "unidad": "tasa"
+   },
+   "variables": {
+    "dnopat": {
+     "unidad": "flujo",
+     "que": "aumento del NOPAT"
+    },
+    "inv": {
+     "unidad": "monto",
+     "que": "inversión del año anterior"
+    }
+   },
+   "cita": [
+    {
+     "libro": "koller",
+     "doc": 571,
+     "pag": 51
+    }
+   ],
+   "ejemplos": [
+    {
+     "id": "value_inc_ronic",
+     "entradas": {
+      "dnopat": 5,
+      "inv": 25
+     },
+     "esperado": 0.2,
+     "decimales": 2,
+     "cita": {
+      "libro": "koller",
+      "doc": 571,
+      "pag": 51,
+      "ref": "Value Inc.: 5/25 = 20 %"
+     }
+    },
+    {
+     "id": "volume_inc_ronic",
+     "entradas": {
+      "dnopat": 5,
+      "inv": 50
+     },
+     "esperado": 0.1,
+     "decimales": 2,
+     "cita": {
+      "libro": "koller",
+      "doc": 571,
+      "pag": 51,
+      "ref": "Volume Inc.: 5/50 = 10 %"
+     }
+    }
+   ]
+  },
+  {
+   "id": "k_tasa_inversion",
+   "concepto": "tasa_reinversion",
+   "autor": "Koller",
+   "nombre": "Tasa de inversión = g / RONIC",
+   "expresion": "g/ronic",
+   "salida": {
+    "simbolo": "IR",
+    "unidad": "prop"
+   },
+   "variables": {
+    "g": {
+     "unidad": "tasa",
+     "que": "crecimiento"
+    },
+    "ronic": {
+     "unidad": "tasa",
+     "que": "rendimiento del capital nuevo"
+    }
+   },
+   "cita": [
+    {
+     "libro": "koller",
+     "doc": 571,
+     "pag": 51,
+     "ref": "Growth = ROIC × Investment Rate"
+    }
+   ],
+   "ejemplos": [
+    {
+     "id": "value_inc_ir",
+     "entradas": {
+      "g": 0.05,
+      "ronic": 0.2
+     },
+     "esperado": 0.25,
+     "decimales": 2,
+     "cita": {
+      "libro": "koller",
+      "doc": 571,
+      "pag": 51,
+      "ref": "5 % = 20 % × 25 %"
+     }
+    },
+    {
+     "id": "volume_inc_ir",
+     "entradas": {
+      "g": 0.05,
+      "ronic": 0.1
+     },
+     "esperado": 0.5,
+     "decimales": 2,
+     "cita": {
+      "libro": "koller",
+      "doc": 571,
+      "pag": 51,
+      "ref": "5 % = 10 % × 50 %"
+     }
+    },
+    {
+     "id": "lilys_ir",
+     "entradas": {
+      "g": 0.05,
+      "ronic": 0.18
+     },
+     "esperado": 0.28,
+     "decimales": 2,
+     "cita": {
+      "libro": "koller",
+      "doc": 571,
+      "pag": 38,
+      "ref": "Lily's: reinversión «about 28 percent»"
+     }
+    }
+   ]
+  },
+  {
+   "id": "k_fcf_impulsores",
+   "concepto": "nopat",
+   "autor": "Koller",
+   "nombre": "Flujo libre = NOPAT × (1 − g / RONIC)",
+   "expresion": "nopat*(1 - g/ronic)",
+   "salida": {
+    "simbolo": "FCF",
+    "unidad": "flujo"
+   },
+   "variables": {
+    "nopat": {
+     "unidad": "flujo",
+     "que": "NOPAT"
+    },
+    "g": {
+     "unidad": "tasa",
+     "que": "crecimiento"
+    },
+    "ronic": {
+     "unidad": "tasa",
+     "que": "RONIC"
+    }
+   },
+   "cita": [
+    {
+     "libro": "koller",
+     "doc": 571,
+     "pag": 51,
+     "ref": "Cash Flow = Earnings × (1 − Growth/ROIC)"
+    }
+   ],
+   "ejemplos": [
+    {
+     "id": "value_inc_fcf",
+     "entradas": {
+      "nopat": 100,
+      "g": 0.05,
+      "ronic": 0.2
+     },
+     "esperado": 75,
+     "decimales": 0,
+     "cita": {
+      "libro": "koller",
+      "doc": 571,
+      "pag": 51,
+      "ref": "$75 = $100 × (1 − 5 %/20 %)"
+     }
+    },
+    {
+     "id": "volume_inc_fcf",
+     "entradas": {
+      "nopat": 100,
+      "g": 0.05,
+      "ronic": 0.1
+     },
+     "esperado": 50,
+     "decimales": 0,
+     "cita": {
+      "libro": "koller",
+      "doc": 571,
+      "pag": 51,
+      "ref": "$50 = $100 × (1 − 5 %/10 %)"
+     }
+    },
+    {
+     "id": "value_inc_8_fcf",
+     "entradas": {
+      "nopat": 100,
+      "g": 0.08,
+      "ronic": 0.2
+     },
+     "esperado": 60,
+     "decimales": 0,
+     "cita": {
+      "libro": "koller",
+      "doc": 571,
+      "pag": 52,
+      "ref": "Exhibit 3.5: inversión (40), flujo 60"
+     },
+     "nota": "El texto dice ROIC 25 %, pero el Exhibit 3.5 (inversión 40 sobre NOPAT 100) implica 20 %; se usa el del Exhibit."
+    },
+    {
+     "id": "lilys_fcf",
+     "entradas": {
+      "nopat": 1.8,
+      "g": 0.05,
+      "ronic": 0.18
+     },
+     "esperado": 1.3,
+     "decimales": 2,
+     "cita": {
+      "libro": "koller",
+      "doc": 571,
+      "pag": 38,
+      "ref": "Lily's: «about $1.30 million»"
+     }
+    }
+   ]
+  },
+  {
+   "id": "k_ep_spread",
+   "concepto": "beneficio_economico",
+   "autor": "Koller",
+   "nombre": "Beneficio económico = capital × (ROIC − costo del capital)",
+   "expresion": "ic*(roic - wacc)",
+   "salida": {
+    "simbolo": "EP",
+    "unidad": "flujo"
+   },
+   "variables": {
+    "ic": {
+     "unidad": "monto",
+     "que": "capital invertido"
+    },
+    "roic": {
+     "unidad": "tasa",
+     "que": "ROIC"
+    },
+    "wacc": {
+     "unidad": "tasa",
+     "que": "costo del capital"
+    }
+   },
+   "cita": [
+    {
+     "libro": "koller",
+     "doc": 571,
+     "pag": 61
+    }
+   ],
+   "ejemplos": [
+    {
+     "id": "value_inc_ep",
+     "entradas": {
+      "ic": 500,
+      "roic": 0.2,
+      "wacc": 0.1
+     },
+     "esperado": 50,
+     "decimales": 0,
+     "cita": {
+      "libro": "koller",
+      "doc": 571,
+      "pag": 61,
+      "ref": "$500 × (20 % − 10 %) = $50"
+     }
+    },
+    {
+     "id": "volume_inc_ep",
+     "entradas": {
+      "ic": 1000,
+      "roic": 0.1,
+      "wacc": 0.1
+     },
+     "esperado": 0,
+     "decimales": 0,
+     "cita": {
+      "libro": "koller",
+      "doc": 571,
+      "pag": 61,
+      "ref": "Volume Inc.: 0"
+     }
+    },
+    {
+     "id": "big_inc_ep",
+     "entradas": {
+      "ic": 5000,
+      "roic": 0.15,
+      "wacc": 0.1
+     },
+     "esperado": 250,
+     "decimales": 0,
+     "cita": {
+      "libro": "koller",
+      "doc": 571,
+      "pag": 62,
+      "ref": "Big Inc.: 250"
+     }
+    },
+    {
+     "id": "lilys_ep_todo",
+     "entradas": {
+      "ic": 12000,
+      "roic": 0.18,
+      "wacc": 0.1
+     },
+     "esperado": 960,
+     "decimales": 0,
+     "cita": {
+      "libro": "koller",
+      "doc": 571,
+      "pag": 41,
+      "ref": "Exhibit 2.4: 960 mil"
+     }
+    },
+    {
+     "id": "lilys_ep_sin_flojos",
+     "entradas": {
+      "ic": 9500,
+      "roic": 0.19,
+      "wacc": 0.1
+     },
+     "esperado": 855,
+     "decimales": 0,
+     "cita": {
+      "libro": "koller",
+      "doc": 571,
+      "pag": 41,
+      "ref": "Exhibit 2.4: 855 mil"
+     }
+    }
+   ]
+  },
+  {
+   "id": "k_ep_cargo",
+   "concepto": "beneficio_economico",
+   "autor": "Koller",
+   "nombre": "Beneficio económico = NOPAT − capital × costo del capital",
+   "expresion": "nopat - ic*wacc",
+   "salida": {
+    "simbolo": "EP",
+    "unidad": "flujo"
+   },
+   "variables": {
+    "nopat": {
+     "unidad": "flujo",
+     "que": "NOPAT"
+    },
+    "ic": {
+     "unidad": "monto",
+     "que": "capital invertido"
+    },
+    "wacc": {
+     "unidad": "tasa",
+     "que": "costo del capital"
+    }
+   },
+   "cita": [
+    {
+     "libro": "koller",
+     "doc": 571,
+     "pag": 216,
+     "ref": "Exhibit 10.13"
+    }
+   ],
+   "ejemplos": [
+    {
+     "id": "globalco_ep_a1",
+     "entradas": {
+      "nopat": 60,
+      "ic": 248,
+      "wacc": 0.078
+     },
+     "esperado": 40.7,
+     "decimales": 1,
+     "cita": {
+      "libro": "koller",
+      "doc": 571,
+      "pag": 217,
+      "ref": "GlobalCo año 1: 40,7"
+     }
+    },
+    {
+     "id": "globalco_ep_a2",
+     "entradas": {
+      "nopat": 69,
+      "ic": 310,
+      "wacc": 0.078
+     },
+     "esperado": 44.8,
+     "decimales": 1,
+     "cita": {
+      "libro": "koller",
+      "doc": 571,
+      "pag": 217,
+      "ref": "año 2: 44,8"
+     }
+    },
+    {
+     "id": "globalco_ep_a3",
+     "entradas": {
+      "nopat": 72.5,
+      "ic": 356.5,
+      "wacc": 0.078
+     },
+     "esperado": 44.6,
+     "decimales": 1,
+     "cita": {
+      "libro": "koller",
+      "doc": 571,
+      "pag": 217,
+      "ref": "año 3: 44,6"
+     },
+     "nota": "Con las cifras impresas da 44,69; el libro calcula con cifras sin redondear."
+    },
+    {
+     "id": "value_inc_mas_200",
+     "entradas": {
+      "nopat": 130,
+      "ic": 700,
+      "wacc": 0.1
+     },
+     "esperado": 60,
+     "decimales": 0,
+     "cita": {
+      "libro": "koller",
+      "doc": 571,
+      "pag": 62,
+      "ref": "Value Inc. invierte 200 al 15 %: EP 60"
+     }
+    }
+   ]
+  },
+  {
+   "id": "k_valor_impulsores",
+   "concepto": "valor_continuidad",
+   "autor": "Koller",
+   "nombre": "Fórmula de los impulsores de valor",
+   "expresion": "nopat*(1 - g/ronic)/(wacc - g)",
+   "salida": {
+    "simbolo": "V",
+    "unidad": "monto"
+   },
+   "variables": {
+    "nopat": {
+     "unidad": "flujo",
+     "que": "NOPAT del año siguiente"
+    },
+    "g": {
+     "unidad": "tasa",
+     "que": "crecimiento"
+    },
+    "ronic": {
+     "unidad": "tasa",
+     "que": "RONIC"
+    },
+    "wacc": {
+     "unidad": "tasa",
+     "que": "tasa de valuación"
+    }
+   },
+   "cita": [
+    {
+     "libro": "koller",
+     "doc": 571,
+     "pag": 53
+    },
+    {
+     "libro": "koller",
+     "doc": 571,
+     "pag": 211,
+     "ref": "Exhibit 10.11"
+    }
+   ],
+   "ejemplos": [
+    {
+     "id": "value_inc_valor",
+     "entradas": {
+      "nopat": 100,
+      "g": 0.05,
+      "ronic": 0.2,
+      "wacc": 0.1
+     },
+     "esperado": 1500,
+     "decimales": 0,
+     "cita": {
+      "libro": "koller",
+      "doc": 571,
+      "pag": 71,
+      "ref": "Value Inc.: 1.500 (P/E 15)"
+     }
+    },
+    {
+     "id": "volume_inc_valor",
+     "entradas": {
+      "nopat": 100,
+      "g": 0.05,
+      "ronic": 0.1,
+      "wacc": 0.1
+     },
+     "esperado": 1000,
+     "decimales": 0,
+     "cita": {
+      "libro": "koller",
+      "doc": 571,
+      "pag": 71,
+      "ref": "Volume Inc.: 1.000 (P/E 10)"
+     }
+    },
+    {
+     "id": "value_inc_8_valor",
+     "entradas": {
+      "nopat": 100,
+      "g": 0.08,
+      "ronic": 0.2,
+      "wacc": 0.1
+     },
+     "esperado": 3000,
+     "decimales": 0,
+     "cita": {
+      "libro": "koller",
+      "doc": 571,
+      "pag": 52,
+      "ref": "creciendo al 8 % el valor se duplica a 3.000"
+     },
+     "nota": "Con el ROIC de 25 % del texto daría 3.400; el Exhibit 3.5 implica 20 %."
+    },
+    {
+     "id": "globalco_cv",
+     "entradas": {
+      "nopat": 74,
+      "g": 0.022,
+      "ronic": 0.198,
+      "wacc": 0.078
+     },
+     "esperado": 1174.6,
+     "decimales": 1,
+     "cita": {
+      "libro": "koller",
+      "doc": 571,
+      "pag": 212,
+      "ref": "Exhibit 10.11: «Rounded inputs calculate to $1,174.6 million»"
+     },
+     "nota": "El valor impreso es 1.176,2 con datos sin redondear; el libro aclara que las entradas redondeadas dan 1.174,6."
+    }
+   ]
+  },
+  {
+   "id": "k_perpetuidad",
+   "concepto": "valor_continuidad",
+   "autor": "Koller",
+   "nombre": "Perpetuidad creciente del flujo libre",
+   "expresion": "fcf/(wacc - g)",
+   "salida": {
+    "simbolo": "V",
+    "unidad": "monto"
+   },
+   "variables": {
+    "fcf": {
+     "unidad": "flujo",
+     "que": "flujo libre del año siguiente"
+    },
+    "wacc": {
+     "unidad": "tasa",
+     "que": "tasa"
+    },
+    "g": {
+     "unidad": "tasa",
+     "que": "crecimiento"
+    }
+   },
+   "cita": [
+    {
+     "libro": "koller",
+     "doc": 571,
+     "pag": 50,
+     "ref": "Exhibit 3.3"
+    }
+   ],
+   "ejemplos": [
+    {
+     "id": "value_inc_dcf",
+     "entradas": {
+      "fcf": 75,
+      "wacc": 0.1,
+      "g": 0.05
+     },
+     "esperado": 1500,
+     "decimales": 0,
+     "cita": {
+      "libro": "koller",
+      "doc": 571,
+      "pag": 50,
+      "ref": "Value Inc.: 1.500"
+     }
+    },
+    {
+     "id": "value_inc_8_dcf",
+     "entradas": {
+      "fcf": 60,
+      "wacc": 0.1,
+      "g": 0.08
+     },
+     "esperado": 3000,
+     "decimales": 0,
+     "cita": {
+      "libro": "koller",
+      "doc": 571,
+      "pag": 52,
+      "ref": "Exhibit 3.5: 3.000"
+     }
+    }
+   ]
+  },
+  {
+   "id": "k_valor_ep",
+   "concepto": "valor_operaciones",
+   "autor": "Koller",
+   "nombre": "Valor = capital invertido + VP del beneficio económico",
+   "expresion": "ic + ep/(wacc - g)",
+   "salida": {
+    "simbolo": "V",
+    "unidad": "monto"
+   },
+   "variables": {
+    "ic": {
+     "unidad": "monto",
+     "que": "capital invertido"
+    },
+    "ep": {
+     "unidad": "flujo",
+     "que": "beneficio económico del año siguiente"
+    },
+    "wacc": {
+     "unidad": "tasa",
+     "que": "tasa"
+    },
+    "g": {
+     "unidad": "tasa",
+     "que": "crecimiento"
+    }
+   },
+   "cita": [
+    {
+     "libro": "koller",
+     "doc": 571,
+     "pag": 61,
+     "ref": "nota 9"
+    }
+   ],
+   "ejemplos": [
+    {
+     "id": "value_inc_valor_ep",
+     "entradas": {
+      "ic": 500,
+      "ep": 50,
+      "wacc": 0.1,
+      "g": 0.05
+     },
+     "esperado": 1500,
+     "decimales": 0,
+     "cita": {
+      "libro": "koller",
+      "doc": 571,
+      "pag": 61,
+      "ref": "500 + 1.000 = 1.500, igual al DCF"
+     }
+    }
+   ]
+  },
+  {
+   "id": "k_ep_continuidad",
+   "concepto": "valor_continuidad",
+   "autor": "Koller",
+   "nombre": "Valor de continuidad por beneficio económico (dos términos)",
+   "expresion": "ic*(roic - wacc)/wacc + nopat*(g/ronic)*(ronic - wacc)/(wacc*(wacc - g))",
+   "salida": {
+    "simbolo": "CV_EP",
+    "unidad": "monto"
+   },
+   "variables": {
+    "ic": {
+     "unidad": "monto",
+     "que": "capital al final del horizonte"
+    },
+    "roic": {
+     "unidad": "tasa",
+     "que": "ROIC del año siguiente"
+    },
+    "wacc": {
+     "unidad": "tasa",
+     "que": "tasa"
+    },
+    "nopat": {
+     "unidad": "flujo",
+     "que": "NOPAT del año siguiente"
+    },
+    "g": {
+     "unidad": "tasa",
+     "que": "crecimiento"
+    },
+    "ronic": {
+     "unidad": "tasa",
+     "que": "RONIC"
+    }
+   },
+   "cita": [
+    {
+     "libro": "koller",
+     "doc": 571,
+     "pag": 218,
+     "ref": "nota 11"
+    },
+    {
+     "libro": "koller",
+     "doc": 571,
+     "pag": 324
+    }
+   ],
+   "ejemplos": [
+    {
+     "id": "globalco_cv_ep",
+     "entradas": {
+      "ic": 474.3,
+      "roic": 0.156019,
+      "wacc": 0.078,
+      "nopat": 74,
+      "g": 0.022,
+      "ronic": 0.198
+     },
+     "esperado": 701.8,
+     "decimales": 1,
+     "cita": {
+      "libro": "koller",
+      "doc": 571,
+      "pag": 218,
+      "ref": "Exhibit 10.14: 701,8"
+     },
+     "nota": "Con las entradas impresas da 700,3; es la misma diferencia de redondeo que el libro declara en el valor de continuidad por DCF (1.176,2 contra 1.174,6)."
+    }
+   ]
+  },
+  {
+   "id": "k_descontar",
+   "concepto": "valor_operaciones",
+   "autor": "Koller",
+   "nombre": "Valor presente: V / (1 + r)^n",
+   "expresion": "v*(1 + r)**(-n)",
+   "factor": true,
+   "salida": {
+    "simbolo": "VP",
+    "unidad": "monto"
+   },
+   "variables": {
+    "v": {
+     "unidad": "monto",
+     "que": "valor futuro"
+    },
+    "r": {
+     "unidad": "tasa",
+     "que": "tasa"
+    },
+    "n": {
+     "unidad": "coef",
+     "que": "años"
+    }
+   },
+   "cita": [
+    {
+     "libro": "koller",
+     "doc": 571,
+     "pag": 204,
+     "ref": "Exhibit 10.4"
+    }
+   ],
+   "ejemplos": [
+    {
+     "id": "globalco_vp_cv",
+     "entradas": {
+      "v": 1176.2,
+      "r": 0.078,
+      "n": 3
+     },
+     "esperado": 938.9,
+     "decimales": 1,
+     "cita": {
+      "libro": "koller",
+      "doc": 571,
+      "pag": 205,
+      "ref": "VP del valor de continuidad: 938,9"
+     }
+    },
+    {
+     "id": "globalco_vp_a3",
+     "entradas": {
+      "v": 54.6,
+      "r": 0.078,
+      "n": 3
+     },
+     "esperado": 43.6,
+     "decimales": 1,
+     "cita": {
+      "libro": "koller",
+      "doc": 571,
+      "pag": 205,
+      "ref": "VP del flujo del año 3: 43,6"
+     }
+    }
+   ]
+  },
+  {
+   "id": "k_crecer",
+   "concepto": "nopat",
+   "autor": "Koller",
+   "nombre": "Un año más de crecimiento: x × (1 + g)",
+   "expresion": "x*(1 + g)",
+   "factor": true,
+   "salida": {
+    "simbolo": "x1",
+    "unidad": "flujo"
+   },
+   "variables": {
+    "x": {
+     "unidad": "flujo",
+     "que": "NOPAT del último año"
+    },
+    "g": {
+     "unidad": "tasa",
+     "que": "crecimiento"
+    }
+   },
+   "cita": [
+    {
+     "libro": "koller",
+     "doc": 571,
+     "pag": 211,
+     "ref": "NOPAT del año del valor de continuidad"
+    }
+   ],
+   "nota": "paso aritmético; el NOPAT_{t+1} de GlobalCo sale de su propia proyección, no de un crecimiento"
+  },
+  {
+   "id": "k_puente_capital",
+   "concepto": "valor_operaciones",
+   "autor": "Koller",
+   "nombre": "Valor del capital = operaciones + no operativos − deuda",
+   "expresion": "vop + noop - deuda",
+   "salida": {
+    "simbolo": "E",
+    "unidad": "monto"
+   },
+   "variables": {
+    "vop": {
+     "unidad": "monto",
+     "que": "valor de las operaciones"
+    },
+    "noop": {
+     "unidad": "monto",
+     "que": "activos no operativos"
+    },
+    "deuda": {
+     "unidad": "monto",
+     "que": "deuda y equivalentes"
+    }
+   },
+   "cita": [
+    {
+     "libro": "koller",
+     "doc": 571,
+     "pag": 204,
+     "ref": "Exhibit 10.4"
+    }
+   ],
+   "ejemplos": [
+    {
+     "id": "globalco_capital",
+     "entradas": {
+      "vop": 1000,
+      "noop": 0,
+      "deuda": 250
+     },
+     "esperado": 750,
+     "decimales": 0,
+     "cita": {
+      "libro": "koller",
+      "doc": 571,
+      "pag": 205,
+      "ref": "1.000 − 250 = 750"
+     }
+    },
+    {
+     "id": "multinegocio_capital",
+     "entradas": {
+      "vop": 520,
+      "noop": 40,
+      "deuda": 200
+     },
+     "esperado": 360,
+     "decimales": 0,
+     "cita": {
+      "libro": "koller",
+      "doc": 571,
+      "pag": 203,
+      "ref": "Exhibit 10.3: 520 + 40 − 200 = 360"
+     },
+     "nota": "La asignación de cifras a rótulos del Exhibit 10.3 es la única que cierra; conviene confirmarla en el PDF."
+    }
+   ]
+  },
+  {
+   "id": "k_wacc",
+   "concepto": "tasa_valuacion",
+   "autor": "Koller",
+   "nombre": "WACC de Koller",
+   "expresion": "dv*kd*(1 - t) + ev*ke",
+   "salida": {
+    "simbolo": "WACC",
+    "unidad": "tasa"
+   },
+   "variables": {
+    "dv": {
+     "unidad": "prop",
+     "que": "deuda / valor"
+    },
+    "kd": {
+     "unidad": "tasa",
+     "que": "costo de la deuda"
+    },
+    "t": {
+     "unidad": "prop",
+     "que": "tasa marginal"
+    },
+    "ev": {
+     "unidad": "prop",
+     "que": "capital / valor"
+    },
+    "ke": {
+     "unidad": "tasa",
+     "que": "costo del capital propio"
+    }
+   },
+   "cita": [
+    {
+     "libro": "koller",
+     "doc": 571,
+     "pag": 212,
+     "ref": "Exhibit 10.12"
+    }
+   ],
+   "ejemplos": [
+    {
+     "id": "globalco_wacc",
+     "entradas": {
+      "dv": 0.25,
+      "kd": 0.04,
+      "t": 0.2,
+      "ev": 0.75,
+      "ke": 0.093
+     },
+     "esperado": 0.078,
+     "decimales": 3,
+     "cita": {
+      "libro": "koller",
+      "doc": 571,
+      "pag": 213,
+      "ref": "WACC 7,8 %"
+     }
+    }
+   ]
+  }
+ ],
+ "parametros": [
+  {
+   "id": "app.g_terminal",
+   "concepto": "crecimiento_terminal",
+   "autor": "app",
+   "valor": 0.02,
+   "unidad": "tasa",
+   "fuente": "valuacion/valor_solvencia.py · g_term = 0,02 (nominal, ≤ Rf)",
+   "fecha": "2026",
+   "mercado": "DESAB"
+  },
+  {
+   "id": "app.horizonte",
+   "concepto": "valor_operaciones",
+   "autor": "app",
+   "valor": 5,
+   "unidad": "coef",
+   "fuente": "valuacion/valor_solvencia.py · proyección de cinco años (EJ27–EJ31)",
+   "fecha": "2026",
+   "mercado": "DESAB"
+  }
+ ],
+ "restricciones": [
+  {
+   "id": "g_menor_tasa",
+   "nombre": "g menor que la tasa",
+   "condicion": "g_term >= ku",
+   "tipo": "error",
+   "aplica_a": [
+    "g_term",
+    "ku"
+   ],
+   "mensaje": "Con g igual o mayor que la tasa, la perpetuidad no converge.",
+   "cita": [
+    {
+     "libro": "koller",
+     "doc": 571,
+     "pag": 211
+    }
+   ],
+   "clase": "libro",
+   "condicion_texto": "el crecimiento a perpetuidad tiene que ser menor que la tasa de valuación",
+   "umbral": "Ku",
+   "unidad": "tasa",
+   "dueno": "JPR (consultor)",
+   "negociable": "no: es aritmética",
+   "frecuencia": "en cada valuación"
+  },
+  {
+   "id": "g_bajo_rf",
+   "nombre": "g no mayor que Rf",
+   "condicion": "g_term > rf",
+   "tipo": "advertencia",
+   "aplica_a": [
+    "g_term",
+    "rf"
+   ],
+   "mensaje": "Un crecimiento nominal a perpetuidad mayor que la tasa libre de riesgo supone que DESAB crece más que la economía para siempre.",
+   "cita": [
+    {
+     "fuente": "valuacion/valor_solvencia.py · g = 2 % nominal (≤ Rf)"
+    }
+   ],
+   "clase": "política",
+   "condicion_texto": "g a perpetuidad no supera la tasa libre de riesgo",
+   "umbral": "Rf",
+   "unidad": "tasa",
+   "dueno": "Director financiero",
+   "negociable": "con el Directorio",
+   "frecuencia": "en cada valuación"
+  },
+  {
+   "id": "crecer_destruye_valor",
+   "nombre": "Crecer destruye valor",
+   "condicion": "ronic_term < ku",
+   "tipo": "advertencia",
+   "aplica_a": [
+    "ronic_term",
+    "ku"
+   ],
+   "mensaje": "Con RONIC menor que la tasa, cada peso reinvertido para crecer vale menos de un peso: crecer destruye valor.",
+   "cita": [
+    {
+     "libro": "koller",
+     "doc": 571,
+     "pag": 54,
+     "ref": "Exhibit 3.6"
+    }
+   ],
+   "clase": "libro",
+   "condicion_texto": "si el rendimiento del capital nuevo es menor que la tasa, crecer baja el valor",
+   "umbral": "Ku",
+   "unidad": "tasa",
+   "dueno": "Director financiero",
+   "negociable": "no: se corrige subiendo el RONIC (precio, plazo, mezcla)",
+   "frecuencia": "anual"
+  },
+  {
+   "id": "reinversion_mayor_uno",
+   "nombre": "Reinversión mayor al NOPAT",
+   "condicion": "reinversion > 1",
+   "tipo": "error",
+   "aplica_a": [
+    "reinversion"
+   ],
+   "mensaje": "Reinvertir más que el NOPAT a perpetuidad deja el flujo libre negativo para siempre.",
+   "cita": [
+    {
+     "libro": "koller",
+     "doc": 571,
+     "pag": 52,
+     "ref": "Exhibit 3.4"
+    }
+   ],
+   "clase": "libro",
+   "condicion_texto": "g / RONIC no puede pasar de 1 en la perpetuidad",
+   "umbral": "1",
+   "unidad": "prop",
+   "dueno": "JPR (consultor)",
+   "negociable": "no",
+   "frecuencia": "en cada valuación"
+  },
+  {
+   "id": "eva_negativo",
+   "nombre": "EVA negativo",
+   "condicion": "eva < 0",
+   "tipo": "advertencia",
+   "aplica_a": [
+    "eva"
+   ],
+   "mensaje": "El ROIC no cubre el costo efectivo del capital: el año destruyó valor.",
+   "cita": [
+    {
+     "libro": "koller",
+     "doc": 571,
+     "pag": 61
+    }
+   ],
+   "clase": "política",
+   "condicion_texto": "ROIC por debajo del costo efectivo del capital",
+   "umbral": "0",
+   "unidad": "flujo",
+   "dueno": "Director financiero",
+   "negociable": "con el Directorio (es la meta del plan de valor)",
+   "frecuencia": "mensual, 12 meses móviles"
+  },
+  {
+   "id": "eva_repetible_peor",
+   "nombre": "EVA repetible peor que el informado",
+   "condicion": "eva_rep < eva",
+   "tipo": "advertencia",
+   "aplica_a": [
+    "eva",
+    "eva_rep"
+   ],
+   "mensaje": "Sin las rentas de la macro (tenencia, remedición, intereses en pesos), el EVA es peor: parte del resultado no se repite.",
+   "cita": [
+    {
+     "fuente": "rentabilidad/roic_descompuesto.json · rep / norep"
+    }
+   ],
+   "clase": "control",
+   "condicion_texto": "el EVA sin rentas de la macro queda por debajo del informado",
+   "umbral": "EVA informado",
+   "unidad": "flujo",
+   "dueno": "Director financiero",
+   "negociable": "no",
+   "frecuencia": "mensual"
+  },
+  {
+   "id": "capital_negativo",
+   "nombre": "Capital invertido negativo",
+   "condicion": "ic <= 0",
+   "tipo": "error",
+   "aplica_a": [
+    "ic"
+   ],
+   "mensaje": "Con capital invertido negativo (los proveedores financian más que todo el activo operativo) el ROIC no tiene sentido; la app toma EVA = NOPAT, sin cargo por capital.",
+   "cita": [
+    {
+     "libro": "koller",
+     "doc": 571,
+     "pag": 208
+    }
+   ],
+   "clase": "control",
+   "condicion_texto": "el ROIC y el cargo por capital sólo tienen sentido con capital invertido positivo",
+   "umbral": "0",
+   "unidad": "monto",
+   "dueno": "JPR (consultor)",
+   "negociable": "no: es definición",
+   "frecuencia": "en cada cierre"
+  }
+ ],
+ "relaciones": [
+  {
+   "de": "k_ep_spread",
+   "tipo": "equivale_a",
+   "a": "k_ep_cargo"
+  },
+  {
+   "de": "k_valor_impulsores",
+   "tipo": "equivale_a",
+   "a": "k_perpetuidad"
+  },
+  {
+   "de": "k_valor_ep",
+   "tipo": "equivale_a",
+   "a": "k_valor_impulsores"
+  },
+  {
+   "de": "roic",
+   "tipo": "insumo_de",
+   "a": "beneficio_economico"
+  },
+  {
+   "de": "ronic",
+   "tipo": "insumo_de",
+   "a": "valor_continuidad"
+  },
+  {
+   "de": "tasa_valuacion",
+   "tipo": "viene_de",
+   "a": "costo_capital.ku"
+  }
+ ],
+ "reglas_eleccion": [
+  {
+   "id": "JPR.tasa_valor",
+   "concepto": "tasa_valuacion",
+   "elige": "tasa.ku",
+   "descarta": [
+    "tasa.wacc_efectivo"
+   ],
+   "texto": "Se valúa con el Ku (costo de oportunidad, 17,72 %). El costo efectivo medido (4,97 %, con proveedores a tasa 0) mide el EVA del año, pero no sirve para descontar flujos: con g de 2 % el valor explotaría.",
+   "fuente": "valuacion/valor_solvencia.py y regla JPR (memoria «el EVA usa el efectivo y el valor usa el Ku»)",
+   "por_que": "El financiamiento barato de proveedores no es un costo de oportunidad del negocio; si se valúa con él, el valor depende de un subsidio.",
+   "clase": "política",
+   "dueno": "Director financiero",
+   "negociable": "con el Directorio (propuesta JPR)",
+   "frecuencia": "en cada valuación",
+   "firma": "propuesta JPR 28/11/2026: a firmar por el dueño"
+  },
+  {
+   "id": "JPR.tasa_eva",
+   "concepto": "beneficio_economico",
+   "elige": "tasa.wacc_efectivo",
+   "descarta": [
+    "tasa.ku"
+   ],
+   "texto": "El EVA oficial se mide con el costo efectivo del capital (préstamos reales y proveedores por plan, 4,97 % en EJ26).",
+   "fuente": "rentabilidad/roic_descompuesto.json · método costo_efectivo_medido_20261120",
+   "por_que": "Es lo que el capital le costó a DESAB ese año; el Ku queda para valuar.",
+   "clase": "política",
+   "dueno": "Director financiero",
+   "negociable": "con el Directorio",
+   "frecuencia": "mensual",
+   "firma": "propuesta JPR 28/11/2026: a firmar por el dueño"
+  }
+ ]
+}

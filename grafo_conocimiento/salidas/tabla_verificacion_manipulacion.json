@@ -1,0 +1,221 @@
+{
+ "generado": "2026-11-28T22:41:45",
+ "dominio": "manipulacion",
+ "filas": [
+  {
+   "formula": "b_probabilidad",
+   "autor": "Beneish",
+   "ejemplo": "corte_178",
+   "expresion": "(1 + erf(m/sqrt(2)))/2",
+   "entradas": {
+    "m": -1.78
+   },
+   "esperado": 0.0376,
+   "esperado_rating": null,
+   "decimales": 3,
+   "valor": 0.0375379803485168,
+   "valor_cadena": 0.0375379803485168,
+   "rating": null,
+   "diferencia": -6.201965148320415e-05,
+   "unidad": "prop",
+   "estado": "OK",
+   "cita": "Journal), The Detection of Earnings Manipulation · DOC 2 p. 10 · 0,0376 ↔ −1,78",
+   "nota": null
+  },
+  {
+   "formula": "b_probabilidad",
+   "autor": "Beneish",
+   "ejemplo": "corte_149",
+   "expresion": "(1 + erf(m/sqrt(2)))/2",
+   "entradas": {
+    "m": -1.49
+   },
+   "esperado": 0.0685,
+   "esperado_rating": null,
+   "decimales": 3,
+   "valor": 0.0681121179667254,
+   "valor_cadena": 0.0681121179667254,
+   "rating": null,
+   "diferencia": -0.00038788203327461135,
+   "unidad": "prop",
+   "estado": "OK",
+   "cita": "Journal), The Detection of Earnings Manipulation · DOC 2 p. 10 · 0,0685 ↔ −1,49",
+   "nota": null
+  },
+  {
+   "formula": "b_prior",
+   "autor": "Beneish",
+   "ejemplo": "prior_wesml",
+   "expresion": "m/n",
+   "entradas": {
+    "m": 50,
+    "n": 7231
+   },
+   "esperado": 0.0069,
+   "esperado_rating": null,
+   "decimales": 4,
+   "valor": 0.006914672935970129,
+   "valor_cadena": 0.006914672935970129,
+   "rating": null,
+   "diferencia": 1.4672935970128954e-05,
+   "unidad": "prop",
+   "estado": "OK",
+   "cita": "Journal), The Detection of Earnings Manipulation · DOC 2 p. 4 · 50/7.231 = 0,0069",
+   "nota": null
+  },
+  {
+   "formula": "b_prior",
+   "autor": "Beneish",
+   "ejemplo": "prior_probit",
+   "expresion": "m/n",
+   "entradas": {
+    "m": 50,
+    "n": 1758
+   },
+   "esperado": 0.0284,
+   "esperado_rating": null,
+   "decimales": 4,
+   "valor": 0.02844141069397042,
+   "valor_cadena": 0.02844141069397042,
+   "rating": null,
+   "diferencia": 4.1410693970417994e-05,
+   "unidad": "prop",
+   "estado": "OK",
+   "cita": "Journal), The Detection of Earnings Manipulation · DOC 2 p. 8 · 50/1.758",
+   "nota": null
+  },
+  {
+   "formula": "b_cociente_dias",
+   "autor": "Beneish",
+   "ejemplo": "—",
+   "expresion": "d1/d0",
+   "estado": "sin ejemplo",
+   "cita": "Journal), The Detection of Earnings Manipulation · DOC 2 p. 4",
+   "nota": "(Créditos/Ventas)_t ÷ (Créditos/Ventas)_t−1 es lo mismo que el cociente de los días de cobro; el artículo no trae una empresa calculada",
+   "unidad": "veces"
+  },
+  {
+   "formula": "b_gmi",
+   "autor": "Beneish",
+   "ejemplo": "—",
+   "expresion": "((v0 - c0)/v0)/((v1 - c1)/v1)",
+   "estado": "sin ejemplo",
+   "cita": "Journal), The Detection of Earnings Manipulation · DOC 2 p. 4",
+   "nota": "definición sin ejemplo numérico",
+   "unidad": "veces"
+  },
+  {
+   "formula": "b_cociente",
+   "autor": "Beneish",
+   "ejemplo": "—",
+   "expresion": "x1/x0",
+   "estado": "sin ejemplo",
+   "cita": "Journal), The Detection of Earnings Manipulation · DOC 2 p. 5",
+   "nota": "definición sin ejemplo numérico",
+   "unidad": "veces"
+  },
+  {
+   "formula": "b_sgi",
+   "autor": "Beneish",
+   "ejemplo": "—",
+   "expresion": "v1/v0",
+   "estado": "sin ejemplo",
+   "cita": "Journal), The Detection of Earnings Manipulation · DOC 2 p. 5",
+   "nota": "definición sin ejemplo numérico",
+   "unidad": "veces"
+  },
+  {
+   "formula": "b_tasa",
+   "autor": "Beneish",
+   "ejemplo": "—",
+   "expresion": "a/b",
+   "estado": "sin ejemplo",
+   "cita": "Journal), The Detection of Earnings Manipulation · DOC 2 p. 5",
+   "nota": "paso aritmético",
+   "unidad": "prop"
+  },
+  {
+   "formula": "b_mscore",
+   "autor": "Beneish",
+   "ejemplo": "—",
+   "expresion": "-4.84 + 0.92*dsri + 0.528*gmi + 0.404*aqi + 0.892*sgi + 0.115*depi - 0.172*sgai + 4.679*tata - 0.327*lvgi",
+   "estado": "sin ejemplo",
+   "cita": "Journal), The Detection of Earnings Manipulation · DOC 2 p. 7 · Tabla 3, panel A",
+   "nota": "coeficientes impresos; el artículo no calcula el M de ninguna empresa. Con las medias de la Tabla 2 da −1,196 (manipuladores) y −2,246 (no manipuladores): cálculo del inventario, no impreso",
+   "unidad": "puntaje"
+  }
+ ],
+ "unidades": [
+  {
+   "prueba": "tasa + veces",
+   "esperado": "rechazar",
+   "resultado": "rechazó",
+   "ok": true,
+   "mensaje": "suma de unidades distintas: adimensional + tasa en «DE + ke»"
+  },
+  {
+   "prueba": "monto + días",
+   "esperado": "rechazar",
+   "resultado": "rechazó",
+   "ok": true,
+   "mensaje": "suma de unidades distintas: dia + USD en «dias + ventas»"
+  },
+  {
+   "prueba": "1 + tasa sin declararlo factor",
+   "esperado": "rechazar",
+   "resultado": "rechazó",
+   "ok": true,
+   "mensaje": "número puro sumado a tasa en «k + 1»"
+  },
+  {
+   "prueba": "salida declarada mal (cobertura como tasa)",
+   "esperado": "rechazar",
+   "resultado": "rechazó",
+   "ok": true,
+   "mensaje": "mala4: da adimensional y la ficha dice tasa (tasa)"
+  },
+  {
+   "prueba": "capital de trabajo sin pasar días a años",
+   "esperado": "rechazar",
+   "resultado": "rechazó",
+   "ok": true,
+   "mensaje": "suma de unidades distintas: USD + dia·USD en «dias*ventas + stock»"
+  },
+  {
+   "prueba": "capital de trabajo con días/365",
+   "esperado": "aceptar",
+   "resultado": "aceptó",
+   "ok": true,
+   "mensaje": ""
+  },
+  {
+   "prueba": "Ku cargado en puntos",
+   "esperado": "rechazar",
+   "resultado": "rechazó",
+   "ok": true,
+   "mensaje": "«ku» = 17.72: una tasa en tanto por uno no pasa de 1; ¿se cargó en puntos (% como número)?"
+  },
+  {
+   "prueba": "R² cargado en %",
+   "esperado": "rechazar",
+   "resultado": "rechazó",
+   "ok": true,
+   "mensaje": "«r2» = 47.7: una proporción va entre 0 y 1"
+  },
+  {
+   "prueba": "Ku en tanto por uno",
+   "esperado": "aceptar",
+   "resultado": "aceptó",
+   "ok": true,
+   "mensaje": ""
+  }
+ ],
+ "resumen": {
+  "OK": 4,
+  "OK en cadena": 0,
+  "a revisar": 0,
+  "sin ejemplo": 6
+ },
+ "formulas_con_dimension_ok": 8,
+ "formulas": 8
+}

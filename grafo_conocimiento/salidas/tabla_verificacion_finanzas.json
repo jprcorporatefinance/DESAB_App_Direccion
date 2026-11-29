@@ -1,0 +1,361 @@
+{
+ "generado": "2026-11-28T22:41:45",
+ "dominio": "finanzas",
+ "filas": [
+  {
+   "formula": "a_ciclo_caja",
+   "autor": "Asquith y Weiss",
+   "ejemplo": "pipes_ccc",
+   "expresion": "dinv + dcob - dpag",
+   "entradas": {
+    "dinv": 90,
+    "dcob": 35,
+    "dpag": 46
+   },
+   "esperado": 79,
+   "esperado_rating": null,
+   "decimales": 0,
+   "valor": 79.0,
+   "valor_cadena": 79.0,
+   "rating": null,
+   "diferencia": 0.0,
+   "unidad": "dias",
+   "estado": "OK",
+   "cita": "Weiss, Lessons in Corporate Finance · DOC 8 p. 42 · PIPES: 90 + 35 − 46 = 79 días",
+   "nota": null
+  },
+  {
+   "formula": "a_g_sostenible",
+   "autor": "Asquith y Weiss",
+   "ejemplo": "g_20_50",
+   "expresion": "roe*(1 - payout)",
+   "entradas": {
+    "roe": 0.2,
+    "payout": 0.5
+   },
+   "esperado": 0.1,
+   "esperado_rating": null,
+   "decimales": 2,
+   "valor": 0.1,
+   "valor_cadena": 0.1,
+   "rating": null,
+   "diferencia": 0.0,
+   "unidad": "prop",
+   "estado": "OK",
+   "cita": "Weiss, Lessons in Corporate Finance · DOC 8 p. 101 · 20 % × 50 % = 10 %",
+   "nota": null
+  },
+  {
+   "formula": "a_g_sostenible",
+   "autor": "Asquith y Weiss",
+   "ejemplo": "att_g",
+   "expresion": "roe*(1 - payout)",
+   "entradas": {
+    "roe": 0.131,
+    "payout": 0.62
+   },
+   "esperado": 0.0498,
+   "esperado_rating": null,
+   "decimales": 4,
+   "valor": 0.049780000000000005,
+   "valor_cadena": 0.049780000000000005,
+   "rating": null,
+   "diferencia": -1.9999999999992246e-05,
+   "unidad": "prop",
+   "estado": "OK",
+   "cita": "Weiss, Lessons in Corporate Finance · DOC 8 p. 188 · AT&T: 13,1 % × (1 − 0,62) = 4,98 %",
+   "nota": null
+  },
+  {
+   "formula": "a_cobertura",
+   "autor": "Asquith y Weiss",
+   "ejemplo": "att_cobertura",
+   "expresion": "ebit/i",
+   "entradas": {
+    "ebit": 6715,
+    "i": 1180
+   },
+   "esperado": 5.69,
+   "esperado_rating": null,
+   "decimales": 2,
+   "valor": 5.690677966101695,
+   "valor_cadena": 5.690677966101695,
+   "rating": null,
+   "diferencia": 0.0006779661016942384,
+   "unidad": "veces",
+   "estado": "OK",
+   "cita": "Weiss, Lessons in Corporate Finance · DOC 8 p. 216 · AT&T 1984: 5,69 veces",
+   "nota": null
+  },
+  {
+   "formula": "a_cobertura",
+   "autor": "Asquith y Weiss",
+   "ejemplo": "pipes_tie",
+   "expresion": "ebit/i",
+   "entradas": {
+    "ebit": 161,
+    "i": 34
+   },
+   "esperado": 4.74,
+   "esperado_rating": null,
+   "decimales": 2,
+   "valor": 4.735294117647059,
+   "valor_cadena": 4.735294117647059,
+   "rating": null,
+   "diferencia": -0.004705882352941337,
+   "unidad": "veces",
+   "estado": "OK",
+   "cita": "Weiss, Lessons in Corporate Finance · DOC 8 p. 36 · PIPES: TIE 474 %",
+   "nota": null
+  },
+  {
+   "formula": "a_colateral",
+   "autor": "Asquith y Weiss",
+   "ejemplo": "pipes_colateral",
+   "expresion": "caja + 0.8*cred + 0.6*inv + 0.85*bu",
+   "entradas": {
+    "caja": 45,
+    "cred": 261,
+    "inv": 512,
+    "bu": 368
+   },
+   "esperado": 874,
+   "esperado_rating": null,
+   "decimales": 0,
+   "valor": 873.8,
+   "valor_cadena": 873.8,
+   "rating": null,
+   "diferencia": -0.20000000000004547,
+   "unidad": "monto",
+   "estado": "OK",
+   "cita": "Weiss, Lessons in Corporate Finance · DOC 8 p. 63 · PIPES 2013: 874",
+   "nota": null
+  },
+  {
+   "formula": "a_cobertura_colateral",
+   "autor": "Asquith y Weiss",
+   "ejemplo": "pipes_col_prestamo",
+   "expresion": "col/d",
+   "entradas": {
+    "col": 873.8,
+    "d": 557
+   },
+   "esperado": 1.57,
+   "esperado_rating": null,
+   "decimales": 2,
+   "valor": 1.5687612208258528,
+   "valor_cadena": 1.5687612208258528,
+   "rating": null,
+   "diferencia": -0.0012387791741472753,
+   "unidad": "veces",
+   "estado": "OK",
+   "cita": "Weiss, Lessons in Corporate Finance · DOC 8 p. 63 · colateral / préstamo 157 %",
+   "nota": null
+  },
+  {
+   "formula": "a_cobertura_colateral",
+   "autor": "Asquith y Weiss",
+   "ejemplo": "pipes_col_deuda",
+   "expresion": "col/d",
+   "entradas": {
+    "col": 873.8,
+    "d": 647
+   },
+   "esperado": 1.35,
+   "esperado_rating": null,
+   "decimales": 2,
+   "valor": 1.3505409582689334,
+   "valor_cadena": 1.3505409582689334,
+   "rating": null,
+   "diferencia": 0.0005409582689333003,
+   "unidad": "veces",
+   "estado": "OK",
+   "cita": "Weiss, Lessons in Corporate Finance · DOC 8 p. 63 · colateral / deuda total 135 %",
+   "nota": null
+  },
+  {
+   "formula": "a_saldo_dias",
+   "autor": "Asquith y Weiss",
+   "ejemplo": "pipes_creditos",
+   "expresion": "f*d/365",
+   "entradas": {
+    "f": 2200,
+    "d": 35.007
+   },
+   "esperado": 211,
+   "esperado_rating": null,
+   "decimales": 0,
+   "valor": 211.00109589041094,
+   "valor_cadena": 211.00109589041094,
+   "rating": null,
+   "diferencia": 0.0010958904109372725,
+   "unidad": "monto",
+   "estado": "OK",
+   "cita": "Weiss, Lessons in Corporate Finance · DOC 8 p. 39 · 211 / (2.200 / 365) = 35,01 días",
+   "nota": null
+  },
+  {
+   "formula": "a_beta_u",
+   "autor": "Asquith y Weiss",
+   "ejemplo": "sungreen_bu1",
+   "expresion": "bl*e/(d + e)",
+   "entradas": {
+    "bl": 1.38,
+    "d": 0.8,
+    "e": 3.2
+   },
+   "esperado": 1.1,
+   "esperado_rating": null,
+   "decimales": 2,
+   "valor": 1.1039999999999999,
+   "valor_cadena": 1.1039999999999999,
+   "rating": null,
+   "diferencia": 0.0039999999999997815,
+   "unidad": "coef",
+   "estado": "OK",
+   "cita": "Weiss, Lessons in Corporate Finance · DOC 8 p. 347 · 1,38 × 3,2/4 = 1,10",
+   "nota": null
+  },
+  {
+   "formula": "a_beta_u",
+   "autor": "Asquith y Weiss",
+   "ejemplo": "sungreen_bu2",
+   "expresion": "bl*e/(d + e)",
+   "entradas": {
+    "bl": 1.55,
+    "d": 1.0,
+    "e": 3.0
+   },
+   "esperado": 1.16,
+   "esperado_rating": null,
+   "decimales": 2,
+   "valor": 1.1625,
+   "valor_cadena": 1.1625,
+   "rating": null,
+   "diferencia": 0.0025000000000001688,
+   "unidad": "coef",
+   "estado": "OK",
+   "cita": "Weiss, Lessons in Corporate Finance · DOC 8 p. 347 · 1,16",
+   "nota": null
+  },
+  {
+   "formula": "a_ke",
+   "autor": "Asquith y Weiss",
+   "ejemplo": "sungreen_ke",
+   "expresion": "rf + b*prima",
+   "entradas": {
+    "rf": 0.0388,
+    "b": 1.46,
+    "prima": 0.06
+   },
+   "esperado": 0.1264,
+   "esperado_rating": null,
+   "decimales": 4,
+   "valor": 0.1264,
+   "valor_cadena": 0.1264,
+   "rating": null,
+   "diferencia": 0.0,
+   "unidad": "tasa",
+   "estado": "OK",
+   "cita": "Weiss, Lessons in Corporate Finance · DOC 8 p. 350 · 3,88 % + 1,46 × 6 % = 12,64 %",
+   "nota": null
+  },
+  {
+   "formula": "a_wacc",
+   "autor": "Asquith y Weiss",
+   "ejemplo": "sungreen_wacc",
+   "expresion": "dv*kd*(1 - t) + ev*ke",
+   "entradas": {
+    "dv": 0.225,
+    "kd": 0.061,
+    "t": 0.35,
+    "ev": 0.775,
+    "ke": 0.1264
+   },
+   "esperado": 0.1069,
+   "esperado_rating": null,
+   "decimales": 4,
+   "valor": 0.10688125000000002,
+   "valor_cadena": 0.10688125000000002,
+   "rating": null,
+   "diferencia": -1.874999999997018e-05,
+   "unidad": "tasa",
+   "estado": "OK",
+   "cita": "Weiss, Lessons in Corporate Finance · DOC 8 p. 351 · 10,69 %",
+   "nota": null
+  }
+ ],
+ "unidades": [
+  {
+   "prueba": "tasa + veces",
+   "esperado": "rechazar",
+   "resultado": "rechazó",
+   "ok": true,
+   "mensaje": "suma de unidades distintas: adimensional + tasa en «DE + ke»"
+  },
+  {
+   "prueba": "monto + días",
+   "esperado": "rechazar",
+   "resultado": "rechazó",
+   "ok": true,
+   "mensaje": "suma de unidades distintas: dia + USD en «dias + ventas»"
+  },
+  {
+   "prueba": "1 + tasa sin declararlo factor",
+   "esperado": "rechazar",
+   "resultado": "rechazó",
+   "ok": true,
+   "mensaje": "número puro sumado a tasa en «k + 1»"
+  },
+  {
+   "prueba": "salida declarada mal (cobertura como tasa)",
+   "esperado": "rechazar",
+   "resultado": "rechazó",
+   "ok": true,
+   "mensaje": "mala4: da adimensional y la ficha dice tasa (tasa)"
+  },
+  {
+   "prueba": "capital de trabajo sin pasar días a años",
+   "esperado": "rechazar",
+   "resultado": "rechazó",
+   "ok": true,
+   "mensaje": "suma de unidades distintas: USD + dia·USD en «dias*ventas + stock»"
+  },
+  {
+   "prueba": "capital de trabajo con días/365",
+   "esperado": "aceptar",
+   "resultado": "aceptó",
+   "ok": true,
+   "mensaje": ""
+  },
+  {
+   "prueba": "Ku cargado en puntos",
+   "esperado": "rechazar",
+   "resultado": "rechazó",
+   "ok": true,
+   "mensaje": "«ku» = 17.72: una tasa en tanto por uno no pasa de 1; ¿se cargó en puntos (% como número)?"
+  },
+  {
+   "prueba": "R² cargado en %",
+   "esperado": "rechazar",
+   "resultado": "rechazó",
+   "ok": true,
+   "mensaje": "«r2» = 47.7: una proporción va entre 0 y 1"
+  },
+  {
+   "prueba": "Ku en tanto por uno",
+   "esperado": "aceptar",
+   "resultado": "aceptó",
+   "ok": true,
+   "mensaje": ""
+  }
+ ],
+ "resumen": {
+  "OK": 13,
+  "OK en cadena": 0,
+  "a revisar": 0,
+  "sin ejemplo": 0
+ },
+ "formulas_con_dimension_ok": 9,
+ "formulas": 9
+}

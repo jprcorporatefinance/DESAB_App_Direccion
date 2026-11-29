@@ -1,0 +1,22 @@
+{
+ "id": "finanzas",
+ "que": "Finanzas operativas de DESAB con Asquith y Weiss: ciclo de caja, crecimiento sostenible, cobertura de intereses y colateral bancario. Toma el EBIT de solvencia y la rentabilidad del patrimonio del grafo de deuda.",
+ "nodos_dato": {
+  "dinv_aw": {"unidad": "dias", "concepto": "ciclo_caja"}, "dcob_aw": {"unidad": "dias", "concepto": "ciclo_caja"}, "dpag_aw": {"unidad": "dias", "concepto": "ciclo_caja"},
+  "payout_aw": {"unidad": "prop", "concepto": "crecimiento_sostenible_aw"}, "g_ventas_aw": {"unidad": "prop", "concepto": "crecimiento_sostenible_aw"},
+  "intereses_aw": {"unidad": "monto", "concepto": "cobertura_intereses"},
+  "ventas_12m": {"unidad": "monto", "concepto": "colateral"}, "costo_12m": {"unidad": "monto", "concepto": "colateral"},
+  "dcob_p0": {"unidad": "coef", "concepto": "colateral"}, "dinv_p0": {"unidad": "coef", "concepto": "colateral"},
+  "bu_aw": {"unidad": "monto", "concepto": "colateral"}, "pasivo_aw": {"unidad": "monto", "concepto": "colateral"}
+ },
+ "aplicaciones": [
+  {"id": "ciclo_caja", "formula": "a_ciclo_caja", "enlaces": {"dinv": "dinv_aw", "dcob": "dcob_aw", "dpag": "dpag_aw"}},
+  {"id": "g_sost_aw", "formula": "a_g_sostenible", "enlaces": {"roe": "x2_vf", "payout": "payout_aw"}},
+  {"id": "cobertura_aw", "formula": "a_cobertura", "enlaces": {"ebit": "ebit", "i": "intereses_aw"}},
+  {"id": "creditos_aw", "formula": "a_saldo_dias", "enlaces": {"f": "ventas_12m", "d": "dcob_p0"}},
+  {"id": "inventario_aw", "formula": "a_saldo_dias", "enlaces": {"f": "costo_12m", "d": "dinv_p0"}},
+  {"id": "colateral_aw", "formula": "a_colateral", "enlaces": {"caja": "caja_0", "cred": "creditos_aw", "inv": "inventario_aw", "bu": "bu_aw"}},
+  {"id": "cob_colateral_banco", "formula": "a_cobertura_colateral", "enlaces": {"col": "colateral_aw", "d": "deuda_banc"}},
+  {"id": "cob_colateral_total", "formula": "a_cobertura_colateral", "enlaces": {"col": "colateral_aw", "d": "pasivo_aw"}}
+ ]
+}

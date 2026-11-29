@@ -1,0 +1,566 @@
+{
+ "generado": "2026-11-28T22:43:22",
+ "valores": {
+  "dsri": 0.8794010112240691,
+  "gmi": 0.577760717080691,
+  "aqi": 1.0,
+  "sgi": 1.101612418502206,
+  "depi": 0.8012798631297019,
+  "sgai": 0.8796050315842809,
+  "lvgi": 1.0211981244917991,
+  "tata": -0.07664040229714048,
+  "m_score": -3.0909322439810025,
+  "prob_manipulacion": 0.0009976457934843808
+ },
+ "aportes": {
+  "dsri": 0.8090489303261437,
+  "gmi": 0.30505765861860484,
+  "aqi": 0.404,
+  "sgi": 0.9826382773039678,
+  "depi": 0.09214718425991572,
+  "sgai": -0.15129206543249632,
+  "tata": -0.3586004423483203,
+  "lvgi": -0.33393178670881835
+ },
+ "constante": -4.84,
+ "coef": {
+  "dsri": 0.92,
+  "gmi": 0.528,
+  "aqi": 0.404,
+  "sgi": 0.892,
+  "depi": 0.115,
+  "sgai": -0.172,
+  "tata": 4.679,
+  "lvgi": -0.327
+ },
+ "medias_tabla2": {
+  "manipuladores": {
+   "dsri": 1.465,
+   "gmi": 1.193,
+   "aqi": 1.254,
+   "sgi": 1.607,
+   "depi": 1.077,
+   "sgai": 1.041,
+   "lvgi": 1.111,
+   "tata": 0.031
+  },
+  "no_manipuladores": {
+   "dsri": 1.031,
+   "gmi": 1.014,
+   "aqi": 1.039,
+   "sgi": 1.134,
+   "depi": 1.001,
+   "sgai": 1.054,
+   "lvgi": 1.037,
+   "tata": 0.018
+  }
+ },
+ "datos": {
+  "dcobro_1": 105.29286631617113,
+  "dcobro_0": 119.73248264703528,
+  "ventas_1": 140.3918,
+  "ventas_0": 127.4421,
+  "cmv_1": 130.2276,
+  "cmv_0": 122.1113,
+  "sga_1": 11.166025,
+  "sga_0": 11.523455204885,
+  "dep_1": 0.6677,
+  "dep_0": 0.5209,
+  "pasivo_1": 54.6203,
+  "pasivo_0": 45.3872,
+  "activo_1": 67.214,
+  "activo_0": 57.036,
+  "devengado_1": -5.151308
+ },
+ "restricciones": [
+  {
+   "id": "m_sobre_corte",
+   "nombre": "M-Score sobre el corte",
+   "tipo": "advertencia",
+   "viola": false,
+   "mensaje": "",
+   "valores": {
+    "m_score": -3.0909322439810025
+   },
+   "cita": [
+    {
+     "libro": "beneish",
+     "doc": 2,
+     "pag": 10
+    }
+   ],
+   "clase": "libro",
+   "condicion": "m_score > -1.78",
+   "condicion_texto": "M mayor que −1,78 (probabilidad sobre 3,76 %)",
+   "umbral": "−1,78",
+   "unidad": "puntaje",
+   "fuente": null,
+   "dueno": "auditor externo y JPR",
+   "negociable": "no",
+   "frecuencia": "anual, con el balance",
+   "firma": null
+  },
+  {
+   "id": "beneish_fuera_muestra",
+   "nombre": "Beneish fuera de muestra",
+   "tipo": "escuela",
+   "viola": true,
+   "mensaje": "El modelo se estimó con cotizantes de EE.UU. (1982–1992) y DESAB es una distribuidora agro argentina con devengamientos medidos como variación del capital (proxy): es una señal, no un diagnóstico.",
+   "valores": {
+    "m_score": -3.0909322439810025
+   },
+   "cita": [
+    {
+     "libro": "beneish",
+     "doc": 2,
+     "pag": 4
+    }
+   ],
+   "clase": "escuela",
+   "condicion": "m_score < 100",
+   "condicion_texto": "aplicar el probit a una empresa fuera de la muestra",
+   "umbral": "—",
+   "unidad": "texto",
+   "fuente": null,
+   "dueno": "JPR (consultor)",
+   "negociable": "no",
+   "frecuencia": "anual",
+   "firma": null
+  },
+  {
+   "id": "ventas_crecen_creditos_no",
+   "nombre": "Ventas suben y créditos bajan",
+   "tipo": "escuela",
+   "viola": true,
+   "mensaje": "Las ventas crecen con menos días de cobro: lo contrario del patrón de manipulación.",
+   "valores": {
+    "sgi": 1.101612418502206,
+    "dsri": 0.8794010112240691
+   },
+   "cita": [
+    {
+     "libro": "beneish",
+     "doc": 2,
+     "pag": 4
+    }
+   ],
+   "clase": "libro",
+   "condicion": "sgi > 1 and dsri < 1",
+   "condicion_texto": "SGI mayor a 1 con DSRI menor a 1",
+   "umbral": "1",
+   "unidad": "veces",
+   "fuente": null,
+   "dueno": "JPR (consultor)",
+   "negociable": "no",
+   "frecuencia": "anual",
+   "firma": null
+  }
+ ],
+ "traza": [
+  {
+   "nodo": "tdep_0",
+   "formula": "b_tasa",
+   "autor": "Beneish",
+   "expresion": "a/b",
+   "entradas": {
+    "a": {
+     "nodo": "dep_0",
+     "valor": 0.5209
+    },
+    "b": {
+     "nodo": "depbu_0",
+     "valor": 5.0966000000000005
+    }
+   },
+   "valor": 0.10220539182984735,
+   "extra": null,
+   "cita": [
+    {
+     "libro": "beneish",
+     "doc": 2,
+     "pag": 5
+    }
+   ]
+  },
+  {
+   "nodo": "tdep_1",
+   "formula": "b_tasa",
+   "autor": "Beneish",
+   "expresion": "a/b",
+   "entradas": {
+    "a": {
+     "nodo": "dep_1",
+     "valor": 0.6677
+    },
+    "b": {
+     "nodo": "depbu_1",
+     "valor": 5.2347
+    }
+   },
+   "valor": 0.12755267732630332,
+   "extra": null,
+   "cita": [
+    {
+     "libro": "beneish",
+     "doc": 2,
+     "pag": 5
+    }
+   ]
+  },
+  {
+   "nodo": "depi",
+   "formula": "b_cociente",
+   "autor": "Beneish",
+   "expresion": "x1/x0",
+   "entradas": {
+    "x1": {
+     "nodo": "tdep_0",
+     "valor": 0.10220539182984735
+    },
+    "x0": {
+     "nodo": "tdep_1",
+     "valor": 0.12755267732630332
+    }
+   },
+   "valor": 0.8012798631297019,
+   "extra": null,
+   "cita": [
+    {
+     "libro": "beneish",
+     "doc": 2,
+     "pag": 5
+    }
+   ]
+  },
+  {
+   "nodo": "dsri",
+   "formula": "b_cociente_dias",
+   "autor": "Beneish",
+   "expresion": "d1/d0",
+   "entradas": {
+    "d1": {
+     "nodo": "dcobro_1",
+     "valor": 105.29286631617113
+    },
+    "d0": {
+     "nodo": "dcobro_0",
+     "valor": 119.73248264703528
+    }
+   },
+   "valor": 0.8794010112240691,
+   "extra": null,
+   "cita": [
+    {
+     "libro": "beneish",
+     "doc": 2,
+     "pag": 4
+    }
+   ]
+  },
+  {
+   "nodo": "gmi",
+   "formula": "b_gmi",
+   "autor": "Beneish",
+   "expresion": "((v0 - c0)/v0)/((v1 - c1)/v1)",
+   "entradas": {
+    "v0": {
+     "nodo": "ventas_0",
+     "valor": 127.4421
+    },
+    "c0": {
+     "nodo": "cmv_0",
+     "valor": 122.1113
+    },
+    "v1": {
+     "nodo": "ventas_1",
+     "valor": 140.3918
+    },
+    "c1": {
+     "nodo": "cmv_1",
+     "valor": 130.2276
+    }
+   },
+   "valor": 0.577760717080691,
+   "extra": null,
+   "cita": [
+    {
+     "libro": "beneish",
+     "doc": 2,
+     "pag": 4
+    }
+   ]
+  },
+  {
+   "nodo": "lev_0",
+   "formula": "b_tasa",
+   "autor": "Beneish",
+   "expresion": "a/b",
+   "entradas": {
+    "a": {
+     "nodo": "pasivo_0",
+     "valor": 45.3872
+    },
+    "b": {
+     "nodo": "activo_0",
+     "valor": 57.036
+    }
+   },
+   "valor": 0.7957640788274072,
+   "extra": null,
+   "cita": [
+    {
+     "libro": "beneish",
+     "doc": 2,
+     "pag": 5
+    }
+   ]
+  },
+  {
+   "nodo": "lev_1",
+   "formula": "b_tasa",
+   "autor": "Beneish",
+   "expresion": "a/b",
+   "entradas": {
+    "a": {
+     "nodo": "pasivo_1",
+     "valor": 54.6203
+    },
+    "b": {
+     "nodo": "activo_1",
+     "valor": 67.214
+    }
+   },
+   "valor": 0.8126327848364924,
+   "extra": null,
+   "cita": [
+    {
+     "libro": "beneish",
+     "doc": 2,
+     "pag": 5
+    }
+   ]
+  },
+  {
+   "nodo": "lvgi",
+   "formula": "b_cociente",
+   "autor": "Beneish",
+   "expresion": "x1/x0",
+   "entradas": {
+    "x1": {
+     "nodo": "lev_1",
+     "valor": 0.8126327848364924
+    },
+    "x0": {
+     "nodo": "lev_0",
+     "valor": 0.7957640788274072
+    }
+   },
+   "valor": 1.0211981244917991,
+   "extra": null,
+   "cita": [
+    {
+     "libro": "beneish",
+     "doc": 2,
+     "pag": 5
+    }
+   ]
+  },
+  {
+   "nodo": "sga_v0",
+   "formula": "b_tasa",
+   "autor": "Beneish",
+   "expresion": "a/b",
+   "entradas": {
+    "a": {
+     "nodo": "sga_0",
+     "valor": 11.523455204885
+    },
+    "b": {
+     "nodo": "ventas_m0",
+     "valor": 127.4422
+    }
+   },
+   "valor": 0.09042103169032706,
+   "extra": null,
+   "cita": [
+    {
+     "libro": "beneish",
+     "doc": 2,
+     "pag": 5
+    }
+   ]
+  },
+  {
+   "nodo": "sga_v1",
+   "formula": "b_tasa",
+   "autor": "Beneish",
+   "expresion": "a/b",
+   "entradas": {
+    "a": {
+     "nodo": "sga_1",
+     "valor": 11.166025
+    },
+    "b": {
+     "nodo": "ventas_m1",
+     "valor": 140.3917
+    }
+   },
+   "valor": 0.0795347944358534,
+   "extra": null,
+   "cita": [
+    {
+     "libro": "beneish",
+     "doc": 2,
+     "pag": 5
+    }
+   ]
+  },
+  {
+   "nodo": "sgai",
+   "formula": "b_cociente",
+   "autor": "Beneish",
+   "expresion": "x1/x0",
+   "entradas": {
+    "x1": {
+     "nodo": "sga_v1",
+     "valor": 0.0795347944358534
+    },
+    "x0": {
+     "nodo": "sga_v0",
+     "valor": 0.09042103169032706
+    }
+   },
+   "valor": 0.8796050315842809,
+   "extra": null,
+   "cita": [
+    {
+     "libro": "beneish",
+     "doc": 2,
+     "pag": 5
+    }
+   ]
+  },
+  {
+   "nodo": "sgi",
+   "formula": "b_sgi",
+   "autor": "Beneish",
+   "expresion": "v1/v0",
+   "entradas": {
+    "v1": {
+     "nodo": "ventas_1",
+     "valor": 140.3918
+    },
+    "v0": {
+     "nodo": "ventas_0",
+     "valor": 127.4421
+    }
+   },
+   "valor": 1.101612418502206,
+   "extra": null,
+   "cita": [
+    {
+     "libro": "beneish",
+     "doc": 2,
+     "pag": 5
+    }
+   ]
+  },
+  {
+   "nodo": "tata",
+   "formula": "b_tasa",
+   "autor": "Beneish",
+   "expresion": "a/b",
+   "entradas": {
+    "a": {
+     "nodo": "devengado_1",
+     "valor": -5.151308
+    },
+    "b": {
+     "nodo": "activo_1",
+     "valor": 67.214
+    }
+   },
+   "valor": -0.07664040229714048,
+   "extra": null,
+   "cita": [
+    {
+     "libro": "beneish",
+     "doc": 2,
+     "pag": 5
+    }
+   ]
+  },
+  {
+   "nodo": "m_score",
+   "formula": "b_mscore",
+   "autor": "Beneish",
+   "expresion": "-4.84 + 0.92*dsri + 0.528*gmi + 0.404*aqi + 0.892*sgi + 0.115*depi - 0.172*sgai + 4.679*tata - 0.327*lvgi",
+   "entradas": {
+    "dsri": {
+     "nodo": "dsri",
+     "valor": 0.8794010112240691
+    },
+    "gmi": {
+     "nodo": "gmi",
+     "valor": 0.577760717080691
+    },
+    "aqi": {
+     "nodo": "aqi",
+     "valor": 1.0
+    },
+    "sgi": {
+     "nodo": "sgi",
+     "valor": 1.101612418502206
+    },
+    "depi": {
+     "nodo": "depi",
+     "valor": 0.8012798631297019
+    },
+    "sgai": {
+     "nodo": "sgai",
+     "valor": 0.8796050315842809
+    },
+    "tata": {
+     "nodo": "tata",
+     "valor": -0.07664040229714048
+    },
+    "lvgi": {
+     "nodo": "lvgi",
+     "valor": 1.0211981244917991
+    }
+   },
+   "valor": -3.0909322439810025,
+   "extra": null,
+   "cita": [
+    {
+     "libro": "beneish",
+     "doc": 2,
+     "pag": 7,
+     "ref": "Tabla 3, panel A"
+    }
+   ]
+  },
+  {
+   "nodo": "prob_manipulacion",
+   "formula": "b_probabilidad",
+   "autor": "Beneish",
+   "expresion": "(1 + erf(m/sqrt(2)))/2",
+   "entradas": {
+    "m": {
+     "nodo": "m_score",
+     "valor": -3.0909322439810025
+    }
+   },
+   "valor": 0.0009976457934843808,
+   "extra": null,
+   "cita": [
+    {
+     "libro": "beneish",
+     "doc": 2,
+     "pag": 10
+    }
+   ]
+  }
+ ],
+ "reproduccion": []
+}
