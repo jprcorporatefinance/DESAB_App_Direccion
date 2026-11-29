@@ -616,7 +616,13 @@ def _rutas_cierre_app() -> list[Route]:
 
 def rutas() -> list[Route]:
     from . import manual as MAN
-    return MAN.rutas() + _rutas_cierre_app() + [Route("/pentagono", pagina), Route("/pentagono/", pagina), Route("/pentagono/web/{nombre}", estatico),
+    _ll = []
+    try:   # motor de reglas tipo Logic-LM y grafo de conocimiento (28/11/2026, pentagono/logic_lm.py)
+        from . import logic_lm as LL
+        _ll = LL.rutas()
+    except Exception:  # noqa: BLE001 — un módulo roto no tumba el Tablero
+        import traceback; traceback.print_exc()
+    return _ll + MAN.rutas() + _rutas_cierre_app() + [Route("/pentagono", pagina), Route("/pentagono/", pagina), Route("/pentagono/web/{nombre}", estatico),
             Route("/api/pentagono/serie", api_serie), Route("/api/pentagono/regenerar", api_regenerar, methods=["POST"]),
             Route("/api/pentagono/negocios", api_negocios), Route("/api/pentagono/porque", api_porque), Route("/api/pentagono/plan", api_plan), Route("/api/pentagono/plan/caja", api_plan_caja), Route("/api/pentagono/plan/caja/ajuste", api_plan_caja_ajuste, methods=["POST"]), Route("/api/pentagono/plan/caja/historial", api_plan_caja_historial), Route("/api/pentagono/plan/recalcular", api_plan_recalcular, methods=["POST"]), Route("/api/pentagono/plan/versiones", api_plan_versiones), Route("/api/pentagono/plan/versiones/fijar", api_plan_version_fijar, methods=["POST"]),
             Route("/api/pentagono/cifras", api_cifras),
