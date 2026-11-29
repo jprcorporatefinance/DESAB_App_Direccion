@@ -277,7 +277,8 @@
         Mp.nodos = Mp.nodos.map(n => ({ ...n, capa: cap[n.id] ?? 0 }));
       }
       Mp.nodos.forEach(n => (porCapa[n.capa] = porCapa[n.capa] || []).push(n));
-      H = Math.max(620, Math.max(...Object.values(porCapa).map(l => l.length)) * 17); el.style.height = (H + 40) + 'px'; if (cm) cm.resize();
+      H = Math.max(620, Math.max(...Object.values(porCapa).map(l => l.length)) * 19); el.style.height = (H + 40) + 'px';
+      el.style.minWidth = Math.max(1000, Object.keys(porCapa).length * 300 + 400) + 'px'; if (cm) cm.resize();   // 300 px por columna: los rótulos no pisan la columna siguiente
       const ordD = { costo_capital: 0, solvencia: 1, valor: 2 };
       Object.values(porCapa).forEach(l => l.sort((a, b) => (ordD[a.dominio] ?? 9) - (ordD[b.dominio] ?? 9) || a.id.localeCompare(b.id)));
       // desenredar: ordenar cada columna por el baricentro de sus vecinos (heurística de Sugiyama), ida y vuelta
@@ -292,7 +293,7 @@
       }
       const pos = {};
       Object.entries(porCapa).forEach(([c, l]) => { const alto = Math.min(H - 40, Math.max(120, l.length * 46)), y0 = (H - alto) / 2;
-        l.forEach((n, i) => pos[n.id] = [ +c * 230, l.length === 1 ? H / 2 : y0 + i * alto / (l.length - 1)]); });
+        l.forEach((n, i) => pos[n.id] = [ +c * 300, l.length === 1 ? H / 2 : y0 + i * alto / (l.length - 1)]); });
       const data = Mp.nodos.map(n => {
         const col = n.tipo === 'dato' ? '#fff' : n.tipo === 'eleccion' ? VERDE : EST_COL[n.estado] || GRIS;
         const borde = n.cambio ? VERDE : n.tipo === 'dato' ? AZUL3 : col;
@@ -308,7 +309,7 @@
       const opt = { animation: false, grid: undefined, tooltip: { ...tip, trigger: 'item', formatter: p => {
           if (p.dataType === 'edge') return `${esc(p.data.source)} → ${esc(p.data.target)}`;
           const n = p.data.n; return `<b>${esc(n.nombre || n.id)}</b> · ${esc(vMapa(n.valor, n.unidad))}${n.cambio && n.valor_base != null ? ` <span style="color:#555">(antes ${esc(vMapa(n.valor_base, n.unidad))})</span>` : ''}<br>${n.tipo === 'formula' ? `<span style="font-family:monospace;font-size:11px">${esc(n.expresion)}</span><br>${esc(n.autor)} · <b>${esc(n.estado)}</b><br><span style="color:#555">${citaG(n.cita)}</span>` : n.tipo === 'eleccion' ? esc(n.texto) : esc(n.fuente || '')}${n.avisos ? `<br><span style="color:${NEG}">${n.avisos.map(esc).join('; ')}</span>` : ''}`; } },
-        series: [{ type: 'graph', layout: 'none', roam: true, left: 150, right: 190, top: 16, bottom: 16, edgeSymbol: ['none', 'arrow'], edgeSymbolSize: 5, data, links,
+        series: [{ type: 'graph', layout: 'none', roam: true, left: 190, right: 230, labelLayout: { hideOverlap: true }, top: 16, bottom: 16, edgeSymbol: ['none', 'arrow'], edgeSymbolSize: 5, data, links,
           emphasis: { focus: 'adjacency', lineStyle: { width: 2.5, color: AZUL } }, blur: { itemStyle: { opacity: 0.15 }, lineStyle: { opacity: 0.05 }, label: { opacity: 0.2 } } }] };
       if (!cm) { cm = echarts.init(el, null, { renderer: 'svg' }); charts.push(cm); cm.on('click', p => { if (p.dataType === 'node') fichaNodo(p.data.n); }); }
       cm.setOption(opt, true);
