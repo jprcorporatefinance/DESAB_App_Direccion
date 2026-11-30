@@ -247,13 +247,13 @@ table.mp-g td.c input{width:86px;font:600 12.5px var(--sans);text-align:right;bo
     'Ventas netas de bienes y servicios': 'Venta de operaciones proyectada (Fase 4) × parte que va a ventas netas (granos 99,7 %, insumos 62 %; el resto de insumos es comisión de cuenta y orden).',
     'Costo de bienes vendidos y servicios prestados': 'Ventas × costo sobre ventas medido en los últimos 12 meses (incluye el costo de granos 5.1.02.02); el margen bruto del escenario lo mueve.',
     'Comisiones por operaciones de cuenta y orden': 'Venta de insumos × 28,9 % (comisión de cuenta y orden medida en 12 meses).',
-    'Otros resultados por ventas de bienes y servicios': 'Venta de operaciones × 2,7 % (recuperos y otros resultados por ventas, 12 meses).',
+    'Otros resultados por ventas de bienes y servicios': 'Venta de operaciones × su proporción de los últimos 12 meses (recuperos y otros resultados por ventas; relaciones de la Fase 5).',
     'Gastos de comercialización': 'Estructura: parte fija (mismo mes del año anterior) + parte variable con la venta (β = 0,50). El escenario la multiplica.',
     'Gastos de administración': 'Estructura: parte fija + variable (β = 0,50), igual que comercialización.',
-    'Gastos de logística': 'Venta de insumos × 2,8 % (logística medida en 12 meses).',
+    'Gastos de logística': 'Mismo mes del año anterior × (1 + β × crecimiento de la venta), como el resto de la estructura.',
     'Resultados financieros y por tenencia (incluido el RECPAM)': 'Interés de la deuda bancaria (kd 6,53 % anual sobre la deuda promedio) + recargos cobrados a clientes. Sin devaluación en la base: tenencia y remedición en cero.',
     'Impuesto a las ganancias': 'Resultado antes de impuestos × tasa efectiva medida.',
-    'Otros ingresos y egresos': 'Mismo mes del año anterior.', 'Resultado por participaciones en subsidiarias, asociadas y negocios conjuntos': 'Mismo mes del año anterior.'
+    'Otros ingresos y egresos': 'Promedio de los últimos 12 meses.', 'Resultado por participaciones en subsidiarias, asociadas y negocios conjuntos': 'Promedio de los últimos 12 meses.'
   };
   const EXPLICA_ESP = {
     'Cuentas por cobrar a clientes en moneda': 'Días de cobro del mes × venta de 12 meses ÷ 365. Los días: mediana del mismo mes en 3 años, con empalme de 3 meses desde el real.',
@@ -296,7 +296,7 @@ table.mp-g td.c input{width:86px;font:600 12.5px var(--sans);text-align:right;bo
       <div id="mp-g"></div><p class="nota" id="mp-nota"></p>
       <div class="rejilla r2" style="margin-top:18px">${ctx.graf('mp-lin', 'Venta mensual: real, base y escenario', 'Con la banda p10–p90 del pronóstico. Tocá un mes para abrirlo.', 'Fuente: Clarion (real) y pronóstico reconciliado de la Fase 4.', 'alto')}
         ${ctx.graf('mp-eva', 'EVA de 12 meses móviles: base y escenario', 'Medición oficial, mes a mes; el último punto de junio es el EVA del EJ27.', 'Fuente: indicadores de la Fase 6 sobre los tres estados proyectados.', 'alto')}</div>
-      <p class="nota" style="margin-top:14px">${esc('Pronóstico de cobros construido con TabPFN (Built with TabPFN).')}</p>`;
+      <p class="nota" style="margin-top:14px">${esc('Pronóstico de venta: LightGBM con reconciliación MinT; cobros: curvas por cliente y modelo de mora con LightGBM (Fase 4).')}</p>`;
     let dim = 'rubro', agr = 'mes', D = null;
     const abiertos = new Set(['T']);
     const E = await estado();

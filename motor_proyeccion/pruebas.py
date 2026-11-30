@@ -7,6 +7,8 @@
    se mide qué combinación de sentido y estado reproduce la contabilidad, en vez de suponerla, y se listan las diferencias.
 4. Jerarquía: los subtotales por rubro y por sucursal suman el total de cada mes, y los días suman el mes.
 5. Contra la capa de métricas: ventas en dólares por mes contra la facturación de desab_bi (la que cierra con los ejercicios).
+6. Granos contra contabilidad: la venta de granos de los documentos contra las cuentas 4102.
+7. Stock: las transferencias entre depósitos netean a cero por artículo y día.
 
     python -X utf8 -m motor_proyeccion.pruebas
 """

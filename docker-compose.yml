@@ -25,7 +25,25 @@ services:
       - ./trabajo:/trabajo              # usuarios, presupuestos, cotizaciones, tesorería, bancos, granos, fotos del ERP e historial: va en el respaldo
       - ./entregables:/consultoria:ro   # entregables de la consultoría (los copia JPR; la plataforma sólo los lee)
       - ./secretos:/secretos            # credenciales cargadas desde la pantalla (Interbanking): NO va en el respaldo de datos
-    mem_limit: 4g
+      - ./bi:/bi:ro                     # series de desab_bi (métricas mensuales, macro): las genera el proceso de BI en este servidor
+    mem_limit: 6g
+
+  # Motor de proyección: corrida nocturna (extrae de Clarion en sólo lectura, re-entrena, re-proyecta y corre las pruebas de la Fase 9).
+  # Usa la misma imagen y el mismo volumen; el Tablero lee los resultados al día siguiente sin reiniciar. Ver motor_proyeccion/INSTALACION.md.
+  motor-noche:
+    image: ${DESAB_IMAGEN:-desab-gestion}:${DESAB_VERSION:-local}
+    container_name: desab-motor-noche
+    restart: unless-stopped
+    env_file: .env
+    command: ["/app/motor_proyeccion/.venv/bin/python", "-X", "utf8", "-m", "motor_proyeccion.noche", "--hora", "${MOTOR_HORA:-02:00}"]
+    volumes:
+      - ./trabajo:/trabajo
+      - ./bi:/bi:ro
+    mem_limit: 12g
+    healthcheck:
+      disable: true
+    depends_on:
+      - desab-gestion
 
   # HTTPS: interno (certificado propio de Desab en certs/ o uno de Caddy) o público con Let's Encrypt (DESAB_TLS=<correo>).
   https:

@@ -118,7 +118,7 @@ def estado(p: dict) -> dict:
             "indicadores_base": {k: _f(v) for k, v in B["I"].loc[ES.EJ_FOCO, IND.CLAVE].items()},
             "formulas": IND.FORMULAS, "tornado": json.loads(tor.to_json(orient="records")) if len(tor) else [],
             "pvm_real": f7.get("pvm_real"), "pvm_presupuesto": f7.get("pvm_presupuesto"),
-            "escenarios": ES.listar(), "licencia": "Built with TabPFN (pronóstico de cobros, Fase 4)"}
+            "escenarios": ES.listar(), "licencia": ""}                 # TabPFN no se usa (cobros.py): no corresponde la leyenda «Built with TabPFN»
 
 
 # ------------------------------------------------------------------ propagar: trazado, indicadores y series para los gráficos
@@ -532,10 +532,12 @@ def caja(p: dict) -> dict:
           "mes": lambda f: f.strftime("%Y-%m"), "trimestre": lambda f: f"{f.year}-T{(f.month - 1) // 3 + 1}",
           "ejercicio": lambda f: f"EJ{(f.year + (1 if f.month >= 7 else 0)) % 100}"}[agr]
     D["p"] = D.fecha.map(gr)
-    ult = D.sort_values("fecha").groupby(["p", "cuenta"]).last().reset_index()
     pers = list(dict.fromkeys(D.sort_values("fecha").p))
     tipo_p = D.groupby("p").tipo.agg(lambda s: "real" if (s == "real").all() else "proy" if (s == "proy").all() else "mixto")
-    piv = ult.pivot_table(index="cuenta", columns="p", values="saldo_usd", aggfunc="sum").reindex(columns=pers)
+    # Fase 9 (prueba 2): una cuenta que queda en cero no tiene renglón ese día. Se arma la matriz fecha × cuenta con ceros y se toma el
+    # último día de cada período; antes se tomaba el último renglón de cada cuenta y una cuenta vaciada arrastraba un saldo viejo.
+    dd = D.pivot_table(index="fecha", columns="cuenta", values="saldo_usd", aggfunc="sum").sort_index().fillna(0.0)
+    piv = dd.groupby(dd.index.map(gr)).last().T.reindex(columns=pers)
     cat = _memo("cat_cajas", lambda: _cat_cajas())
     filas_b = []
     def agrega(id_, padre, nivel, nombre, idx, cuenta=None):
@@ -625,8 +627,24 @@ METODOS = {"estado": estado, "propagar": propagar, "venta": venta, "ops_venta": 
            "convertir": convertir, "caja": caja, "guardar": guardar, "borrar": borrar, "listar": listar, "comparar": comparar, "mapa": mapa}
 
 
+_HUELLA = {"h": None}
+
+
+def _vigente() -> None:
+    """Después de la corrida nocturna cambian los archivos de las fases 4 y 5: se vacían los cachés de escenarios y memos
+    (el contexto de escenarios.py se rehace solo con su propia huella)."""
+    try:
+        h = ES._huella()
+    except Exception:  # noqa: BLE001
+        return
+    if h != _HUELLA["h"]:
+        _CACHE.clear(); _MEMO.clear()
+        _HUELLA["h"] = h
+
+
 def atender(pedido: dict) -> dict:
     try:
+        _vigente()
         fn = METODOS[pedido["metodo"]]
         return {"id": pedido.get("id"), "ok": True, "r": fn(pedido.get("params") or {})}
     except Exception as e:  # noqa: BLE001 — el error vuelve a la pantalla, el servicio sigue vivo

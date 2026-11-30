@@ -134,7 +134,7 @@ def _rangos(ctx: dict) -> dict:
     # Margen y estructura: rango REPETIBLE (sin rentas de la macro), de la medición de lo repetible de la plataforma
     # (desab_bi/datos/costo/resultado_repetible.json). El margen del mayor y la estructura en USD corrientes llevan tenencia y
     # licuación: en EJ22–EJ26 darían +8 pp de margen y −25 % de estructura, que no son palancas sino inflación.
-    rr = {a["ej"]: a for a in json.loads((C.RAIZ.parent / "desab-clarion-mcp" / "desab_bi" / "datos" / "costo" / "resultado_repetible.json")
+    rr = {a["ej"]: a for a in json.loads((C.BI_DATOS / "costo" / "resultado_repetible.json")      # DESAB_BI_DATOS (en Docker, /bi)
                                        .read_text(encoding="utf-8"))["anual"] if 2022 <= a["ej"] <= 2026}
     u = max(rr)
     m_rep = {e: a["margen_reposicion_pct"] for e, a in rr.items()}

@@ -14,3 +14,9 @@ certs
 Caddyfile
 
 trabajo_dev/
+
+# motor de proyección: el entorno, los datos y los pesos se arman en el servidor (no viajan en la imagen)
+motor_proyeccion/.venv
+motor_proyeccion/datos
+motor_proyeccion/modelos_hf
+motor_proyeccion/.env
