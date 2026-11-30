@@ -67,7 +67,7 @@ Tablero (8790, Python de la plataforma)            Motor (motor_proyeccion/.venv
   - líneas para series (venta con banda p10–p90, EVA de 12 meses, disponible y deuda);
   - dispersión para relación (mapa de valor).
   - Cada marca tiene su globo con la operación o el detalle.
-- **Licencia:** la pantalla de venta muestra «Built with TabPFN», como pide la licencia del modelo de cobros (Fase 2).
+- **Licencia:** TabPFN no se usa (el modelo de mora es LightGBM, `cobros.py`), así que no corresponde la leyenda «Built with TabPFN». La pantalla de venta la mostraba por error hasta la Fase 9; ahora dice qué modelos se usan.
 
 ## 4. Controles hechos
 

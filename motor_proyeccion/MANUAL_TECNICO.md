@@ -310,7 +310,7 @@ TabPFN-2 está instalado pero ningún módulo del motor lo importa: el modelo de
 
 ## 9. Diferencias conocidas entre el código y la documentación (30/11/2026)
 
-Encontradas al escribir este manual. No se corrigieron: este manual describe el código tal como está.
+Encontradas al escribir este manual (30/11/2026). Estado al cierre de la Fase 9: corregidas 1, 2, 3, 4, 5, 7, 9, 10, 13 y 14 (ver FASE9_calidad_y_servidor.md); quedan 6, 8 y 11 (cifras viejas en los informes FASE4 y FASE5) y 12 (X1 del Z″ en la proyección, lo sigue `altman.py`).
 
 1. **Ruta de la capa BI fija en Fase 6 y Fase 7.** `indicadores.py` (`BI = C.RAIZ.parent / "desab-clarion-mcp" / "desab_bi" / "datos"`) y `escenarios._rangos()` (lectura de `costo/resultado_repetible.json`) no usan `DESAB_BI_DATOS` ni `config.BI_DATOS`. En Docker la capa BI está en `/bi`, así que esos dos pasos no la encuentran. Conviene cambiar las dos rutas por `C.BI_DATOS`.
 2. **`noche.py` no corre `monedas.py`.** `tc_diario`, `ipc_mensual` y las vistas no se rehacen de noche. Las vistas convierten con el último tipo de cambio disponible, así que los días nuevos quedan con la cotización del último día cargado.

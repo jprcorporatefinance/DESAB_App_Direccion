@@ -63,10 +63,12 @@ Las encontró el manual técnico (§9). En esta fase se corrigieron siete:
 - **Docstring de `pruebas.py`:** ahora enumera las siete pruebas.
 - **Duración de la Fase 4:** unos 8 minutos, según FASE4.
 
-Quedan para la sesión del Z″, que tiene abierto `indicadores.py`:
-- la ruta fija de desab_bi en la Fase 6;
-- el texto viejo de la fórmula del WACC en el globo (la cifra es la correcta);
-- el X1 del Z″ en los meses proyectados.
+Los de `indicadores.py` los corrigió la sesión del Z″, que tiene ese archivo abierto, y van en su commit:
+- la ruta de desab_bi de la Fase 6, que ahora usa `DESAB_BI_DATOS`;
+- el texto de la fórmula del WACC en el globo, que ahora sigue la tabla única;
+- el X1 del Z″, con la fórmula única de `altman.py`.
+
+También se corrigió en FASE8 la nota sobre la leyenda de TabPFN.
 
 Además, los informes FASE4 y FASE5 tienen cifras de corridas anteriores:
 - relaciones de la Fase 5 (amortización 1,97 % contra 1,52 % vigente);
