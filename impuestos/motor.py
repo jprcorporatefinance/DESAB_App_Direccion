@@ -49,7 +49,8 @@ def liquidar_cm(R: dict, base: dict, coef: dict | None = None) -> dict:
     glob = ded.pop("*", None) or {}
     for k, v in glob.items():
         for j in jurs:
-            ded.setdefault(j, {})[k] = float(ded[j].get(k) or 0.0) + float(v or 0.0) * float(coef.get(j) or 0.0)
+            d = ded.setdefault(j, {})   # una jurisdicción sin deducciones propias (p. ej. 911 en 11-2026) también recibe su parte
+            d[k] = float(d.get(k) or 0.0) + float(v or 0.0) * float(coef.get(j) or 0.0)
     saf = base.get("saf_anterior") or {}
     for j in jurs:
         x = J[j]

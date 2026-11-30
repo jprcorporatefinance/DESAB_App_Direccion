@@ -28,7 +28,7 @@
   };
 
   // ================================================================ margen por entidad
-  const EST = { dim: "sucursal", desde: "", hasta: "", rubro: "", compania: "", sucursal: "" };
+  const EST = { dim: "sucursal", desde: (UI.embed && UI.embed.desde("dia")) || "", hasta: (UI.embed && UI.embed.desde("dia") && UI.embed.hasta("dia")) || "", rubro: "", compania: "", sucursal: "" };
   UI.vista({ id: "costo-entidades", grupo: "Rentabilidad y valor", modulo: "costo", titulo: "Margen por entidad (kardex)", despues: "costo-kardex",
     sub: "Venta, costo por kardex y margen por sucursal, cliente, vendedor, zona, compañía, producto, condición, campaña y mes, con las notas de crédito tardías devueltas a las ventas que las originaron", icono: "grafico", filtros: [],
     render: async root => {
@@ -83,7 +83,7 @@
     } });
 
   // ================================================================ notas de crédito y planes de proveedores
-  const ENC = { desde: "", hasta: "", grupo: "" };
+  const ENC = { desde: (UI.embed && UI.embed.desde("dia")) || "", hasta: (UI.embed && UI.embed.desde("dia") && UI.embed.hasta("dia")) || "", grupo: "" };
   function formPlan(p, alGuardar) {
     const v = ventana();
     const x = p || { nombre: "", idprov: "", proveedor: "", desde: "", hasta: "", filtro: "", usd_unidad: 0, pct: 0, aplicar: 1, gracia: 120, notas: "" };

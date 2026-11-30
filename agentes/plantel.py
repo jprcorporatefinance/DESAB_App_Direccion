@@ -18,12 +18,13 @@ ESFUERZO = {1: "high", 2: "high", 3: "medium", 4: "medium", 5: "low", 6: "low"}
 # herramientas de lectura comunes y las de cada procedimiento (un agente recibe las de los procedimientos donde participa;
 # después se filtran por el perfil de acceso del puesto)
 LECTURA = ["causas_resumen", "plan_valor_unidad", "causas_roic", "escala_autorizaciones", "listar_propuestas",
-           "historia_ejercicios", "porque_roic", "macro_historia", "historia_mensual",   # historia EJ13→hoy: todos aprenden de ella
+           "historia_ejercicios", "porque_roic", "macro_historia", "historia_mensual", "granos_por_cereal",   # historia EJ13→hoy: todos aprenden de ella
            "caja_real", "mercado_dolar", "mercado_granos", "macro_hoy", "proyecciones", "conocimiento_jpr", "fuentes_publicas", "posicion_financiera",   # datos reales, mercado, modelos y biblioteca
+           "pantalla_tablero", "api_tablero", "valuacion_oficial", "clarion_buscar", "clarion_describir", "clarion_consultar",   # el gráfico, la tabla o la foto que se mandó desde el Tablero, y los datos de cualquier pantalla
            "legislacion_buscar", "legislacion_leer", "legislacion_vigencia", "legislacion_indice_facpce", "legislacion_novedades"]   # normativa con cita
 HERR_PROC = {"P02": ["cartera_vencida", "ficha_cliente"], "P07": ["posicion_caja"],
              "P01": ["resumen_comercial", "politica_plazo", "calcular_recargo", "ficha_cliente", "cartera_vencida"],
-             "P05": ["posicion_granos", "informe_granos", "politica_plazo"],
+             "P05": ["posicion_granos", "informe_granos", "granos_por_cereal", "politica_plazo"],
              # cierre contable, impuestos y reporting: normativa oficial con cita e índices FACPCE (RAG desab-legislacion)
              "P08": ["legislacion_buscar", "legislacion_leer", "legislacion_vigencia", "legislacion_indice_facpce", "legislacion_novedades"]}
 
@@ -219,7 +220,13 @@ def _sistema(aid: str, a: dict, plantel: dict, doa: list[dict]) -> str:
           "proponé la acción efectiva (bloquear la venta a crédito o las entregas, cargar un límite positivo, conciliar la cuenta).",
           "- Los clientes se identifican por su número; no pidas ni uses nombres ni CUIT de personas.",
           "- Cuando termines, respondé con un resumen breve: qué miraste, qué encontraste, qué propusiste o dictaminaste y qué queda pendiente.",
-          "- Escribí en castellano rioplatense, claro y sin jerga innecesaria."]
+          "- Escribí en castellano rioplatense, claro y sin jerga innecesaria.",
+          "- Si la tarea viene de un gráfico, una tabla, una conclusión o una foto del Tablero, empezá por pantalla_tablero y analizá ESO: "
+          "qué muestra, la cifra clave con su período, la composición (api_tablero con las rutas de la pantalla), las causas, la "
+          "interrelación con otros conceptos y otras pantallas (historia, macro, mercado, costo de capital, normativa, biblioteca de JPR), "
+          "la recomendación y los riesgos. De una foto no se leen números: sirve sólo para saber qué pantalla es. Cada cosa que cites de "
+          "la app va con la pantalla donde se ve, como link markdown [título](#/ruta).",
+          "- " + 'DIAGNÓSTICO Y ACCIÓN, no descripción: lo que muestra va en una línea como máximo. Si es negativo o empeora: 1) la causa raíz con su composición en cifras (sumas que cierran); 2) las palancas concretas para revertirlo: qué hacer, quién (puesto del organigrama), desde cuándo y cuánto mueve en EVA, caja y ROIC, con el cálculo, tomando las palancas YA cuantificadas de la app (plan de valor, palancas del ROIC repetible, causas y soluciones, política de precios, bonificaciones, Corteva, posición financiera) sin inventar efectos; 3) el orden y lo que cuesta o arriesga cada una; 4) la meta medible con fecha y el indicador para seguirla en la app ([pantalla](#/ruta)); 5) qué pasa si no se hace nada (tendencia). Si es positivo: cómo sostenerlo o ampliarlo y qué lo amenaza. Siempre: historia comparable desde EJ13, prospectivo con rango, interrelación (margen, capital, caja, riesgo, valor) y qué faltaría para estar seguro. Si un dato no está, decí «falta el dato X» en vez de suponerlo.']
     return "\n".join(L)
 
 

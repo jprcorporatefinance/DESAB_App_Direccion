@@ -12,11 +12,11 @@ Decisiones del 24/11/2026 (JPR):
 
 Fuentes, llevadas a los mismos campos y calculadas con la misma función (una diferencia es de negocio, no de fórmula):
   · real          capa BI mensual (economía de la plataforma) hasta el último mes cerrado; amortización e inversión del mayor
-  · proyectado    real hasta el último mes cerrado + motor de la Fase 5 después. El motor aprendió su margen del mayor, que en USD
-                  incluye resultados por tenencia (el costo histórico en pesos ÷ dólar del día queda bajo cuando el peso se deprecia;
-                  la contrapartida cae en resultados financieros). En el base no hay devaluación, así que esa ganancia no se repite:
-                  EBIT económico proyectado = EBIT del motor − g × ventas, g = (EBIT del mayor − EBIT económico) ÷ ventas del último
-                  ejercicio cerrado. El ajuste baja también el resultado antes de impuestos (no tiene contrapartida en el base).
+  · proyectado    real hasta el último mes cerrado + motor de la Fase 5 después. Desde el 29/11 el motor proyecta con el costo de
+                  granos completo (estados_hist.COSTO_GRANOS_EN_FINANCIEROS) y la tasa bancaria medida, así que su EBIT ya está en la
+                  base económica (EJ26: 1,87 M en el mayor reclasificado contra 1,52 M de la capa BI; la diferencia es impuesto y
+                  participaciones). EBIT operativo proyectado = EBIT del motor + intereses cobrados a clientes (recargos), como el
+                  ebit_operativo de lo real; tenencia y remedición valen cero en el base (sin devaluación).
   · presupuestado motor.py de la plataforma con la versión elegida (ya trabaja con costo kardex)
 Flujos de 12 meses móviles; balances: promedio de los 13 cierres del período. Contribución = EBIT + costos fijos (la identidad del punto de
 equilibrio); fijos = estructura − su parte variable (presupuesto: su gasto variable; real y motor: β · estructura, β = 0,50 estimado
@@ -66,19 +66,22 @@ def _tasa_mes(tz: dict, m: str) -> dict:
 
 
 # ------------------------------------------------------------------ fuentes
-def _mayor() -> tuple[pd.DataFrame, str]:
-    """Campos del mayor y del motor (Fase 5): EBIT del mayor, balances, amortización, inversión, compras, venta de operaciones."""
-    er = pd.read_parquet(F5 / "er_mensual.parquet")
-    es = pd.read_parquet(F5 / "esp_mensual.parquet")
-    pu = pd.read_parquet(F5 / "puente.parquet")
-    rel = json.loads((F5 / "relaciones.json").read_text(encoding="utf-8"))
-    from . import compras as CO
-    P = series.panel()
-    hasta = P["hasta"]
-    fc = pd.read_parquet(F4 / "pronostico.parquet")
-    venta = pd.concat([P["todos"]["Total"].loc[:hasta], fc[fc.nodo == "Total"].set_index("mes").media])
-    compras = pd.concat([CO.historia(hasta)["compra"].sum(1).loc[:hasta],
-                         pd.read_parquet(F4 / "compras_proyeccion.parquet").groupby("mes").compra_usd.sum()])
+def _mayor(F: dict | None = None) -> tuple[pd.DataFrame, str]:
+    """Campos del mayor y del motor (Fase 5): EBIT del mayor, balances, amortización, inversión, compras, venta de operaciones.
+    F (escenarios, Fase 7): er, es, pu, beta, hasta, venta (real + proyectada) y compras (real + proyectadas) ya en memoria."""
+    if F is None:
+        from . import compras as CO
+        P = series.panel()
+        hasta = P["hasta"]
+        fc = pd.read_parquet(F4 / "pronostico.parquet")
+        F = {"er": pd.read_parquet(F5 / "er_mensual.parquet"), "es": pd.read_parquet(F5 / "esp_mensual.parquet"),
+             "pu": pd.read_parquet(F5 / "puente.parquet"),
+             "beta": json.loads((F5 / "relaciones.json").read_text(encoding="utf-8"))["beta_estructura"], "hasta": hasta,
+             "venta": pd.concat([P["todos"]["Total"].loc[:hasta], fc[fc.nodo == "Total"].set_index("mes").media]),
+             "compras": pd.concat([CO.historia(hasta)["compra"].sum(1).loc[:hasta],
+                                   pd.read_parquet(F4 / "compras_proyeccion.parquet").groupby("mes").compra_usd.sum()])}
+    er, es, pu, hasta, venta, compras = F["er"], F["es"], F["pu"], F["hasta"], F["venta"], F["compras"]
+    rel = {"beta_estructura": F["beta"]}
     idx = [m for m in er.index if m in es.index and m in venta.index]
     e, b = er.loc[idx], es.loc[idx]
     D = pd.DataFrame(index=idx)
@@ -134,24 +137,23 @@ def campos_real(M: pd.DataFrame, hasta: str) -> pd.DataFrame:
     return D
 
 
-def campos_proyectado(M: pd.DataFrame, R: pd.DataFrame, hasta: str) -> tuple[pd.DataFrame, dict]:
-    """Real hasta `hasta` + motor después, con el EBIT del motor llevado a económico (ver el encabezado)."""
-    ej = _ej(hasta) - 1                                               # último ejercicio cerrado
+def campos_proyectado(M: pd.DataFrame, R: pd.DataFrame, hasta: str, rec: pd.Series | None = None) -> tuple[pd.DataFrame, dict]:
+    """Real hasta `hasta` + motor después. EBIT operativo = EBIT del motor + recargos cobrados a clientes (que el mayor deja en
+    financieros); las ventas se llevan de venta de operaciones a la base de la plataforma con el cociente del último ejercicio."""
+    ej = _ej(hasta) - 1
     meses = [m for m in M.index if _ej(m) == ej]
-    eb_mayor, eb_econ = M.loc[meses, "ebit"].sum(), R.loc[meses, "ebit"].sum()
     v_ops, v_bi = M.loc[meses, "ventas"].sum(), R.loc[meses, "ventas"].sum()
-    g = float((eb_mayor - eb_econ) / v_ops)
-    k = float(v_bi / v_ops)                                           # venta de operaciones → base de ventas de la plataforma
+    k = float(v_bi / v_ops)
+    if rec is None:
+        rec = pd.read_parquet(F5 / "recargos_proyectados.parquet").recargos
     P = M.loc[M.index > hasta].copy()
-    aj = g * P.ventas
-    P["ebit"] -= aj
-    P["ebt"] -= aj
-    P["rn"] -= aj
+    P["ebit"] += rec.reindex(P.index).fillna(0.0)
+    P["financieros"] = P.ebt - P.ebit
     P["ventas"] *= k
     P["tipo"] = "proyectado"
-    cal = {"g_sobre_ventas": g, "ejercicio_medido": ej, "ebit_mayor": float(eb_mayor), "ebit_economico": float(eb_econ),
-           "ventas_operaciones": float(v_ops), "ventas_plataforma": float(v_bi), "k_ventas": k, "ajuste_proyectado_total": float(aj.sum()),
-           "ajuste_por_mes": {m: float(x) for m, x in aj.items()}}
+    cal = {"k_ventas": k, "ejercicio_medido": ej, "ebit_mayor_reclasificado": float(M.loc[meses, "ebit"].sum()),
+           "ebit_economico_bi": float(b.res_ebit.loc[meses].sum() * 1e6) if (b := pd.read_csv(BI / "metricas" / "metricas_mensuales.csv", sep=";", index_col=0)) is not None else None,
+           "recargos_proyectados": float(rec.reindex(P.index).fillna(0.0).sum())}
     return pd.concat([R, P]), cal
 
 
@@ -316,8 +318,8 @@ def correr(version: int = VERSION_PRESUPUESTO, log=print) -> dict:
     (SAL / "indicadores.json").write_text(json.dumps(res, ensure_ascii=False, indent=1, default=float), encoding="utf-8")
     log(f"control EJ{ej % 100} contra la medición oficial: K {ctrl['K'][0]/1e6:.2f} vs {ctrl['K'][1]/1e6:.2f}; NOPAT "
         f"{ctrl['nopat'][0]/1e6:.2f} vs {ctrl['nopat'][1]/1e6:.2f}; EVA {ctrl['eva'][0]/1e6:.2f} vs {ctrl['eva'][1]/1e6:.2f}")
-    log(f"calibración del motor: g = {cal['g_sobre_ventas']:.4f} de las ventas (EBIT del mayor {cal['ebit_mayor']/1e6:.2f} vs económico "
-        f"{cal['ebit_economico']/1e6:.2f} en EJ{ej % 100}); baja el EBIT proyectado {cal['ajuste_proyectado_total']/1e6:.2f} M")
+    log(f"EJ{ej % 100}: EBIT del mayor reclasificado {cal['ebit_mayor_reclasificado']/1e6:.2f} M vs capa BI {cal['ebit_economico_bi']/1e6:.2f} M; "
+        f"recargos proyectados {cal['recargos_proyectados']/1e6:.2f} M")
     return {"real": Ir, "proyectado": Ip, "presupuesto": Iq, "tablero": tab, "res": res}
 
 

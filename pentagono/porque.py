@@ -20,7 +20,7 @@
    y se revierten el primero del siguiente) se saca de «Servicios y bonificaciones» y se trata como NO repetible: su saldo en
    12 meses es la provisión de hoy menos la de hace un año, un efecto de calendario (EJ23 +2,05 M; EJ26 −1,09 M).
    Desde jun-2018 (primera provisión con reversión); antes, esos renglones son ajustes de cierre y quedan en la causa.
-   La serie mensual sale de la base (estados.erp) con caché en datos/manual/provision_rebates.json.
+   La separación la hace el motor (pentagono/motor.py, provision_mensual): esta pantalla la lee de serie.json.
 Fuentes externas con caché local (si no responden, se usa lo último bajado): FRED, datos.gob.ar (INDEC, SIPA, Agricultura).
 """
 from __future__ import annotations
@@ -46,15 +46,7 @@ CACHE = AQUI / "datos" / "manual"
 T = PM.T
 REP, NOREP = PM.REP, PM.NOREP
 K_MG, K_GR, K_SB, K_EST, K_FIN = REP
-K_TEN, K_REM, K_INT, K_LIC = NOREP
-K_PROV = "Provisión de rebates al cierre"
-PROV_DESDE = "2018-06"   # primera provisión con su reversión (PREV BONIF DOW); antes los renglones sin proveedor son ajustes de cierre que no se revierten
-REP_P, NOREP_P = list(REP), list(NOREP) + [K_PROV]
-EXPLICA_PROV = ("Provisión de rebates de proveedores al cierre de cada mes, que se revierte al mes siguiente. En 12 meses suma la "
-                "provisión de hoy menos la de hace un año: es calendario, no un rebate ganado de nuevo. Por eso va como no repetible.")
-SQL_PROV = ("SELECT DATE_FORMAT(a.Fecha,'%Y-%m') m, ROUND(SUM(i.ImporteM2CR-i.ImporteM2DB),2) usd FROM asientos a "
-            "JOIN asientos_items i ON i.IdAsiento=a.Id JOIN plan_cuentas p ON p.IdCuenta=i.IdCuenta "
-            "WHERE a.IdStatus IN (2,4) AND a.Tipo<>'0' AND p.CodCuenta LIKE '4.1.06.01%' AND IFNULL(i.IdProveedor,0)=0 GROUP BY 1")
+K_TEN, K_REM, K_INT, K_LIC, K_PROV = NOREP
 PARTES = [("deudores", "Crédito a clientes"), ("inventario", "Stock"), ("bienes_uso", "Bienes de uso"), ("estructura_mes", "Un mes de estructura")]
 
 # series de datos.gob.ar (API de series de tiempo)
@@ -190,24 +182,6 @@ VARIABLES = [  # id, nombre, unidad, qué mide
 ]
 
 
-def _provision_mensual() -> dict:
-    """Devengamientos de rebates por mes (USD, + = provisión neta del mes). Base si responde; si no, la caché."""
-    cache = CACHE / "provision_rebates.json"
-    try:
-        from estados import erp
-        r = erp.consultar(SQL_PROV)
-        d = {str(m): float(u or 0) for m, u in r["filas"]}
-        if not d:
-            raise ValueError("sin filas")
-        CACHE.mkdir(parents=True, exist_ok=True)
-        cache.write_text(json.dumps({"medido": pd.Timestamp.now().isoformat(timespec="seconds"), "meses": d}, ensure_ascii=False), encoding="utf-8")
-        return d
-    except Exception:
-        if cache.exists():
-            return json.loads(cache.read_text(encoding="utf-8"))["meses"]
-        return {}
-
-
 # ------------------------------------------------------------------ cálculo
 def calcular() -> dict:
     S = json.loads((AQUI / "datos" / "serie.json").read_text(encoding="utf-8"))
@@ -225,7 +199,7 @@ def calcular() -> dict:
     except Exception:
         NV = {}
 
-    PROV = _provision_mensual()
+    PROV = PM.provision_mensual()
     filas = []
     for clave, ym, e in puntos:
         x = MM[ym]
@@ -235,18 +209,15 @@ def calcular() -> dict:
         partes = {"deudores": x["deudores_p"], "inventario": x["inventario_p"], "bienes_uso": x["bienes_uso_p"]}
         partes["estructura_mes"] = K - sum(partes.values())
         c = {k: (x["causas12"].get(k) or 0.0) for k in REP + NOREP}
-        prov = sum(PROV.get(m, 0.0) for m in ms if m >= PROV_DESDE) / 1e6
-        c[K_SB] -= prov
-        c[K_PROV] = prov
+        prov = c[K_PROV]                     # ya separada en el motor (pentagono/motor.py)
         vi, vg, bon = sm("res_ventas_insumos"), sm("res_ventas_granos"), sm("res_bonificaciones")
         f = {"clave": clave, "ym": ym, "ej": e, "lbl": (f"EJ{e % 100:02d}" if clave != "12m" else f"12 meses a {ym}"),
              "ventas": V, "ventas_insumos": vi, "ventas_granos": vg, "bonificaciones": bon, "provision": prov,
              "bonificaciones_sin_prov": (bon - prov) if bon is not None else None, "K": K, "partes": partes, "causas": c,
              "dias": {k: v / V * 365 for k, v in partes.items()}, "dias_total": K / V * 365,
-             "margen_rep": sum(c[k] for k in REP_P) / V, "margen_norep": sum(c[k] for k in NOREP_P) / V,
-             "rotacion": V / K, "roic_rep": (1 - T) * sum(c[k] for k in REP_P) / K, "roic_rep_serie": x["roic_rep"],
-             "roic_norep": x["roic_norep"] + (1 - T) * prov / K, "roic_norep_serie": x["roic_norep"], "roic": x["roic"], "wacc": x["wacc"],
-             "eva": x["eva"], "eva_rep": x["eva_rep"] - (1 - T) * prov, "eva_rep_serie": x["eva_rep"], "d_prov": x.get("d_prov")}
+             "margen_rep": sum(c[k] for k in REP) / V, "margen_norep": sum(c[k] for k in NOREP) / V,
+             "rotacion": V / K, "roic_rep": x["roic_rep"], "roic_norep": x["roic_norep"], "roic": x["roic"], "wacc": x["wacc"],
+             "eva": x["eva"], "eva_rep": x["eva_rep"], "d_prov": x.get("d_prov")}
         f["tasa_margen_insumos"] = c[K_MG] / vi if vi else None
         f["mezcla_insumos"] = vi / V if V else None
         f["tasa_margen_granos"] = c[K_GR] / vg if vg else None
@@ -266,7 +237,7 @@ def calcular() -> dict:
         r0, r1 = (1 - T) * M0 / k0, (1 - T) * M1 / k1
         inv = (1 / k0 + 1 / k1) / 2
         ef = {}
-        for k in REP_P:
+        for k in REP:
             ef[k] = (1 - T) * (b["causas"][k] / V1 - a["causas"][k] / V0) * inv
         Mm = (M0 + M1) / 2
         for p, _ in PARTES:
@@ -299,8 +270,8 @@ def calcular() -> dict:
         fl["macro"] = MAC.get(fl["ej"]) if fl["clave"] != "12m" else None
     corr = {}
     base = [f for f in filas if f["clave"] != "12m" and f["macro"]]
-    for k in NOREP_P + ["norep_total", "rep_total"]:
-        ys = [(f["causas"][k] / f["ventas"]) if k in NOREP_P else (f["margen_norep"] if k == "norep_total" else f["margen_rep"]) for f in base]
+    for k in NOREP + ["norep_total", "rep_total"]:
+        ys = [(f["causas"][k] / f["ventas"]) if k in NOREP else (f["margen_norep"] if k == "norep_total" else f["margen_rep"]) for f in base]
         corr[k] = {}
         for vid, *_ in VARIABLES:
             par = [(y, f["macro"].get(vid)) for y, f in zip(ys, base) if f["macro"].get(vid) is not None]
@@ -323,8 +294,8 @@ def calcular() -> dict:
         cob = json.loads((CACHE / "cobertura.json").read_text(encoding="utf-8")).get("hoy")
     except Exception:
         pass
-    return {"generado": pd.Timestamp.now().isoformat(timespec="seconds"), "t": T, "remedicion_piezas": rem, "cobertura_hoy": cob, "rep": REP_P, "norep": NOREP_P, "partes": PARTES,
-            "explica": {**PM.EXPLICA, K_PROV: EXPLICA_PROV}, "provision_mensual": PROV, "filas": filas, "mejor": mejor["clave"], "variables": VARIABLES, "correlaciones": corr, "exposicion": expo,
+    return {"generado": pd.Timestamp.now().isoformat(timespec="seconds"), "t": T, "remedicion_piezas": rem, "cobertura_hoy": cob, "rep": REP, "norep": NOREP, "partes": PARTES,
+            "explica": PM.EXPLICA, "provision_mensual": PROV, "filas": filas, "mejor": mejor["clave"], "variables": VARIABLES, "correlaciones": corr, "exposicion": expo,
             "metodo": __doc__}
 
 

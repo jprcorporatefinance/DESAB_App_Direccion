@@ -12,7 +12,7 @@ import json
 from . import almacen as A
 from . import plantel as P
 
-MAX_SALIDA = 15000
+MAX_SALIDA = 30000      # 26/11: más alto para que el verificador encuentre las cifras de historias largas
 
 
 def _permitido(agente: dict, modulo: str | None) -> bool:
@@ -63,7 +63,13 @@ def posicion_caja(ctx) -> dict:
               "posicion_neta", "caja_minima", "saldo_minimo", "fecha_saldo_minimo", "necesidad_financiamiento", "dias_bajo_caja_minima",
               "top_sucursales")
     out = {k: r.get(k) for k in claves}
-    out["aviso"] = ("El saldo mínimo y la necesidad de esta foto vienen del flujo de 6 meses anterior. Para decidir, usá la caja multiescala "
+    try:   # 29/11/2026: la única cifra de caja de DESAB (pentagono/posicion_oficial.py + parametros_caja.py); citar ésta
+        from pentagono import posicion_oficial as _PO
+        out = {"posicion_oficial": _PO.resumen_cfo(), **out}
+    except Exception as e:  # noqa: BLE001
+        out["posicion_oficial"] = {"error": f"{type(e).__name__}: {e}"}
+    out["aviso"] = ("Citá sólo posicion_oficial (necesidad, saldo mínimo y plan óptimo): las demás cifras de abajo son insumos. "
+                    "El saldo mínimo y la necesidad de esta foto vienen del flujo de 6 meses anterior. Para decidir, usá la caja multiescala "
                     "validada (abajo): deudores, proveedores, cheques y préstamos cotejados con el mayor el 22/11/2026.")
     try:                                      # caja del EJ27 día por día validada contra el mayor (tesoreria/caja_multiescala.py)
         import pathlib as _pl
@@ -72,7 +78,14 @@ def posicion_caja(ctx) -> dict:
         fin = {}
         for d, v in sp.items():
             fin[d[:7]] = v
-        out["caja_multiescala"] = {"generado": M["generado"], "ultimo_real": M["ultimo_real"], "minimo": M["causal"]["minimo"],
+        # mínimo del saldo validado (caja + bancos, real hasta ayer y proyectado desde hoy), no el del motor causal, que parte
+        # sólo de los bancos de la foto (29/11/2026: el −6,19 M leído como «multiescala» era el causal; el validado daba −5,33 M)
+        fut = {d: v for d, v in sp.items() if d > M["ultimo_real"]}
+        dmin = min(fut, key=fut.get) if fut else None
+        minimo = {"fecha": dmin, "usd": round(fut[dmin] / 100)} if dmin else M["causal"]["minimo"]
+        out["caja_multiescala"] = {"generado": M["generado"], "ultimo_real": M["ultimo_real"], "minimo": minimo,
+                                   "minimo_motor_causal_solo_bancos": M["causal"]["minimo"],
+                                   "detalle_revision": "/api/pentagono/caja-unidades (proyección corregida, por unidad y plan)",
                                    "dias_bajo_caja_minima": M["causal"]["dias_bajo_minimo"], "caja_minima": M["caja_minima_cent"] / 100,
                                    "saldo_fin_de_mes": {m: round(v / 100) for m, v in sorted(fin.items())},
                                    "nota": "USD. Sin financiamiento nuevo ni renovaciones; la deuda sale del cronograma validado (5,48 M al 21/11)."}
@@ -243,13 +256,111 @@ def informe_granos(ctx) -> dict:
     ult = [{k: v for k, v in r.items() if k in ("ej", "ventas_granos_M", "resultado_granos_M", "t_lpg_consignacion", "usd_por_t", "eva_M_cap15d")}
            for r in (g.get("series_por_ej") or [])[-5:]]
     return {**{k: g.get(k) for k in claves}, "ultimos_ejercicios": ult,
-            "equilibrio": {"estructura_atribuible_musd": 1.96, "comision_hoy_usd_t": 3.4, "comision_equilibrio_usd_t": 8.1,
-                           "nota": "Con toda su estructura (1,96 M) Granos necesita ~16,7 USD/t sobre 136 mil t y gana ~2,5. Escenario 180 mil t, comisión 1 %, "
-                                   "10 % sobre servicios, originación 0,25 M y −25 % de estructura: EVA −0,17 M; equilibrio con comisión ≈ 8,1 USD/t (Causas y soluciones)."},
+            "equilibrio": {"estructura_musd": 1.03, "estructura_evitable_musd": 0.69, "comision_bruta_usd_t": 3.49, "comision_neta_usd_t": 2.15,
+                           "margen_por_liquidacion_usd": 249, "costo_evitable_por_liquidacion_usd": 307, "costo_completo_por_liquidacion_usd": 457,
+                           "eva_incremental_musd": -0.17, "eva_completo_musd": -0.39, "t_equilibrio_evitable": 220000, "t_equilibrio_completo": 330000,
+                           "nota": "27/11/2026, EJ26: 136 mil t en 2.259 liquidaciones (certificados_c tipo P). La vendedora se lleva el 38,6 % de la comisión "
+                                   "(cta 5.1.02.02.004.004 sobre 4.1.02.02.001.003). Estructura del Pentágono (12 m a oct-26): propia 0,638 + amortizaciones 0,056 "
+                                   "+ central 0,339. Los 1,96 M anteriores cargaban 0,88 M de IIBB sobre el valor del grano; en consignación grava la comisión. "
+                                   "Cargo fijo de 150 USD por liquidación: EVA incremental +0,05 M. Script DESAB/docs/granos_por_cereal/granos_cereal.py."},
             "reglas": ["Granos opera en consignación (LPG tipo 2): gana comisión y servicios, no diferencial de precio.",
                        "A la cosecha se vende; sólo se guarda con el futuro vendido y carry > costo de capital × días/365 + almacenaje.",
                        "Canje en kilos fijos: se cubre con futuro el mismo día. Nunca grano sin cubrir por devaluación.",
                        "El plazo del canje se cobra aparte con el recargo: no paga la estructura de Granos."]}
+
+
+def granos_por_cereal(ctx) -> dict:
+    """Granos por cereal (EJ26) contra su estructura con tres bases de costo, y el cargo fijo por liquidación. Mismas cifras y método
+    que DESAB/docs/granos_por_cereal/granos_cereal.py (27/11/2026)."""
+    neto = 1 - 276.8 / 717.8                                  # la vendedora se lleva el 38,6 % de la comisión
+    margen, propia, amort, central, kap, k, t = 0.563e6, 0.638e6, 0.056e6, 0.339e6, 0.952e6, 0.0875, 0.35
+    C = {"Soja": (50635, 316.5, 236209, 958), "Maíz": (61804, 180.5, 162387, 791), "Trigo": (18602, 186.6, 51749, 348),
+         "Girasol": (4542, 343.2, 23326, 146), "Otros": (653, 260.0, 2080, 16)}
+    tt = sum(v[0] for v in C.values()); n = sum(v[3] for v in C.values()); com = sum(v[2] for v in C.values())
+    serv_t = (margen - com * neto) / tt
+    bases = {}
+    for clave, nom, est in (("evitable", "Evitable: estructura propia + amortizaciones", propia + amort),
+                            ("completa", "Completa: con la parte de la central", propia + amort + central),
+                            ("costeo_anterior", "Costeo anterior 1,96 M (IIBB sobre el valor del grano, mal asignado)", 1.96e6)):
+        cl = est / n
+        filas, tot = [], 0.0
+        for c, (tn, precio, cm, liq) in C.items():
+            m = cm * neto + serv_t * tn
+            capital = kap * tn / tt
+            eva = (m - cl * liq) * (1 - t) - k * capital
+            tot += eva
+            filas.append({"cereal": c, "t": tn, "liquidaciones": liq, "precio_usd_t": precio, "comision_bruta_usd": cm,
+                          "comision_neta_usd": round(cm * neto), "servicios_usd": round(serv_t * tn), "margen_usd": round(m),
+                          "margen_por_liq_usd": round(m / liq), "costo_por_liq_usd": round(cl), "capital_usd": round(capital),
+                          "eva_musd": round(eva / 1e6, 3),
+                          "op_eva": f"({m/1e3:,.0f} mil − {cl:,.0f} × {liq}) × (1 − 35 %) − 8,75 % × {capital/1e3:,.0f} mil = {eva/1e6:+.3f} M"})
+        bases[clave] = {"nombre": nom, "estructura_usd": round(est), "costo_por_liq_usd": round(cl), "eva_total_musd": round(tot / 1e6, 3),
+                        "t_para_eva_cero": round(tt + (-tot / (1 - t)) / 3.1), "cereales": filas}
+    cargo = [{"cargo_usd_liq": cf, "eva_musd": round(((margen + cf * n - propia - amort) * (1 - t) - k * kap) / 1e6, 3),
+              "op": f"(0,563 M + {cf} × {n} − 0,694 M) × 0,65 − 8,75 % × 0,952 M"} for cf in (0, 50, 100, 150, 200)]
+    return {"periodo": "EJ26 (t, liquidaciones, comisión por cereal) y 12 meses a oct-26 (margen y estructura del Pentágono)",
+            "totales": {"t": tt, "liquidaciones": n, "comision_bruta_usd": com, "comision_bruta_usd_t": round(com / tt, 2),
+                        "comision_neta_usd_t": round(com * neto / tt, 2), "servicios_usd_t": round(serv_t, 2), "margen_usd": margen,
+                        "margen_por_liq_usd": round(margen / n), "parte_vendedora": round(1 - neto, 3), "capital_usd": kap,
+                        "costo_capital": k, "tasa_impuesto": t},
+            "estructura_usd": {"propia": propia, "amortizaciones": amort, "central": central, "evitable": propia + amort, "completa": propia + amort + central,
+                               "iibb_mal_asignado_en_costeo_anterior": round(1.96e6 - propia - amort - central)},
+            "bases": bases, "cargo_fijo_por_liquidacion": cargo,
+            "formulas": {"margen_cereal": "comisión bruta × (1 − 38,6 %) + servicios 1,99 USD/t × t",
+                         "eva": "(margen − costo por liquidación × liquidaciones) × (1 − 35 %) − 8,75 % × capital",
+                         "t_para_eva_cero": "t actuales + (−EVA ÷ 0,65) ÷ 3,1 USD/t que deja cada t nueva"},
+            "fuentes": "Clarion certificados_c (liquidaciones primarias tipo P, EJ26); mayor EJ26 cuentas 4.1.02.02.001.003 y 5.1.02.02.004.004; "
+                       "Pentágono negocios.json (12 m a oct-26). En consignación el IIBB grava la comisión, no el valor del grano."}
+
+
+# ------------------------------------------------------------------ Clarion completo (réplica de sólo lectura): para BUSCAR el dato
+# que ninguna herramienta trae, antes de decir que no está. Misma conexión READ ONLY y el mismo validador de SQL de la plataforma.
+CLARION_MAX_FILAS = 200
+
+
+def _sql_texto(x: str) -> str:
+    return str(x or "").replace("\\", "").replace("'", "''")[:80]
+
+
+def clarion_buscar(ctx, texto: str) -> dict:
+    """Tablas y columnas de Clarion cuyo nombre contiene el texto (p. ej. «comision», «certificado», «cereal»), con las filas estimadas."""
+    from estados import erp
+    t = _sql_texto(texto)
+    r = erp.consultar("SELECT c.TABLE_NAME, GROUP_CONCAT(c.COLUMN_NAME ORDER BY c.ORDINAL_POSITION SEPARATOR ', '), MAX(t.TABLE_ROWS) "
+                      "FROM information_schema.COLUMNS c JOIN information_schema.TABLES t ON t.TABLE_SCHEMA=c.TABLE_SCHEMA AND t.TABLE_NAME=c.TABLE_NAME "
+                      f"WHERE c.TABLE_SCHEMA=DATABASE() AND (c.TABLE_NAME LIKE '%{t}%' OR c.COLUMN_NAME LIKE '%{t}%') "
+                      "GROUP BY c.TABLE_NAME ORDER BY MAX(t.TABLE_ROWS) DESC LIMIT 40")
+    return {"texto": texto, "tablas": [{"tabla": a, "columnas_que_coinciden_o_todas": (b or "")[:600], "filas_estimadas": n} for a, b, n in r["filas"]],
+            "nota": "Seguí con clarion_describir(tabla) y clarion_consultar(sql). Si el nombre de la tabla coincide se listan sus primeras columnas."}
+
+
+def clarion_describir(ctx, tabla: str) -> dict:
+    """Columnas de una tabla de Clarion (tipo y clave) y 3 filas de muestra."""
+    from estados import erp
+    t = _sql_texto(tabla)
+    cols = erp.consultar("SELECT COLUMN_NAME, COLUMN_TYPE, COLUMN_KEY, COLLATION_NAME FROM information_schema.COLUMNS "
+                         f"WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='{t}' ORDER BY ORDINAL_POSITION")["filas"]
+    if not cols:
+        return {"error": f"No existe la tabla «{tabla}» en Clarion. Buscala con clarion_buscar."}
+    m = erp.consultar(f"SELECT * FROM `{t}` LIMIT 3")
+    return {"tabla": tabla, "columnas": [{"columna": a, "tipo": b, "clave": c, "collation": d} for a, b, c, d in cols],
+            "muestra": {"columnas": m["columnas"], "filas": [[str(v)[:60] if v is not None else None for v in f] for f in m["filas"]]},
+            "nota": "Si un JOIN entre tablas falla por collation, usá CONVERT(col USING utf8mb4) en los dos lados."}
+
+
+def clarion_consultar(ctx, sql: str, para_que: str) -> dict:
+    """SELECT de sólo lectura sobre la réplica de Clarion (agregá en SQL: SUM, GROUP BY; como máximo 200 filas)."""
+    from estados import erp
+    import time
+    t0 = time.time()
+    try:
+        r = erp.consultar(sql, max_filas=CLARION_MAX_FILAS + 1)
+    except Exception as e:  # noqa: BLE001
+        return {"error": f"{type(e).__name__}: {e}", "sql": sql}
+    filas = r["filas"][:CLARION_MAX_FILAS]
+    return {"fuente": f"Clarion (réplica de sólo lectura, base gestion), consultada el {__import__('datetime').date.today():%d/%m/%Y}",
+            "para_que": para_que, "sql": sql, "columnas": r["columnas"], "filas": filas,
+            "recortada": len(r["filas"]) > CLARION_MAX_FILAS, "segundos": round(time.time() - t0, 1)}
 
 
 def causas_resumen(ctx) -> dict:
@@ -741,6 +852,18 @@ def esquemas(agente: dict, plantel: dict, doa: list[dict]) -> list[dict]:
         "posicion_granos": ("Posición de granos: toneladas comprometidas, canje esperado, exposición abierta por cereal y % cubierto, la propuesta de cobertura "
                             "con futuros de A3 y los contratos a fijar con la fecha de fijación vencida.", _obj({}, [])),
         "informe_granos": ("Resultado histórico de Granos por tonelada, comisión, carry, canje en kilos y lo que necesita para pagar su estructura, con las reglas vigentes.", _obj({}, [])),
+        "granos_por_cereal": ("Granos por cereal (EJ26): t, liquidaciones, comisión bruta y neta, servicios, margen por liquidación, costo por liquidación y EVA "
+                              "con tres bases de estructura (evitable 0,69 M, completa 1,03 M y el costeo anterior de 1,96 M con IIBB mal asignado), "
+                              "las t para EVA cero y el EVA con un cargo fijo por liquidación. Trae la cuenta (op) de cada EVA.", _obj({}, [])),
+        "clarion_buscar": ("BUSCAR en todo Clarion (réplica del ERP con todas las aplicaciones): tablas y columnas cuyo nombre contiene un texto "
+                           "(comision, cereal, certificado, cheque, stock…). Usala antes de decir que un dato no está.",
+                           _obj({"texto": {"type": "string", "description": "Parte del nombre de la tabla o la columna."}}, ["texto"])),
+        "clarion_describir": ("Columnas (tipo, clave, collation) y 3 filas de muestra de una tabla de Clarion.",
+                              _obj({"tabla": {"type": "string"}}, ["tabla"])),
+        "clarion_consultar": ("SELECT de sólo lectura sobre Clarion (MySQL, base gestion), hasta 200 filas: agregá en SQL. La salida trae la SQL "
+                              "y la fecha: citala como fuente de la cifra. Collations distintas en un JOIN: CONVERT(col USING utf8mb4).",
+                              _obj({"sql": {"type": "string", "description": "Una sola sentencia SELECT."},
+                                    "para_que": {"type": "string", "description": "Qué dato de la respuesta sale de esta consulta."}}, ["sql", "para_que"])),
         "causas_resumen": ("Diagnóstico de la empresa: por qué destruye valor y qué lo corrige, con el EVA anual de cada solución (M USD).", _obj({}, [])),
         "plan_valor_unidad": ("Plan de creación de valor de una unidad de negocio: EVA oficial de 12 meses, palancas con su EVA anual, caja y riesgo "
                               "(sin doble conteo), composición por producto y cliente con costeo por actividad, proveedores y planes, e historia. "
@@ -839,6 +962,8 @@ FUNCIONES = {"posicion_caja": (posicion_caja, "tesoreria"), "cartera_vencida": (
              "resumen_comercial": (resumen_comercial, "clientes"), "politica_plazo": (politica_plazo, "cotizador"),
              "calcular_recargo": (calcular_recargo, "cotizador"), "posicion_granos": (posicion_granos, "granos"),
              "informe_granos": (informe_granos, "granos"),
+             "granos_por_cereal": (granos_por_cereal, "granos"),
+             "clarion_buscar": (clarion_buscar, None), "clarion_describir": (clarion_describir, None), "clarion_consultar": (clarion_consultar, None),
              "escala_autorizaciones": (escala_autorizaciones, None), "listar_propuestas": (listar_propuestas, None),
              "plan_valor_unidad": (plan_valor_unidad, None), "causas_roic": (causas_roic, None),
              "registrar_propuesta": (registrar_propuesta, None), "dictaminar": (dictaminar, None), "delegar": (delegar, None),

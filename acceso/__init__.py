@@ -360,7 +360,7 @@ _PREFIJOS = [("/api/actualizar-todo", "actualizar"), ("/api/actualizar", "actual
 LIBRES = {"/salud", "/entrar", "/api/sesion", "/favicon.ico"}
 COMUNES = {"/", "/api/plataforma", "/api/mi-clave"}
 # POST que sólo leen (una vista previa o una consulta de lectura): se permiten con acceso de consulta
-POST_DE_LECTURA = {"/api/consejo/estimar", "/api/impuestos/exportables/validar", "/api/impuestos/exportables/libro-iva/control", "/api/impuestos/exportables/libro-iva/corregido", "/api/impuestos/exportables/ret79", "/api/impuestos/controles/libro", "/api/impuestos/optimizador/simular", "/api/impuestos/conciliacion", "/api/organizacion/paquete", "/api/previa", "/estados/api/consultar", "/clientes/api/consultar", "/clientes/api/ia", "/cotizador/api/ia"}
+POST_DE_LECTURA = {"/api/pentagono/motor/propagar", "/api/pentagono/motor/convertir", "/api/consejo/estimar", "/api/impuestos/exportables/validar", "/api/impuestos/exportables/libro-iva/control", "/api/impuestos/exportables/libro-iva/corregido", "/api/impuestos/exportables/ret79", "/api/impuestos/controles/libro", "/api/impuestos/optimizador/simular", "/api/impuestos/conciliacion", "/api/organizacion/paquete", "/api/previa", "/estados/api/consultar", "/clientes/api/consultar", "/clientes/api/ia", "/cotizador/api/ia"}
 _API = ("/api/", "/estados/api/", "/clientes/api/", "/cotizador/api/", "/consultoria/api/")
 
 

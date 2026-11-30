@@ -57,20 +57,63 @@ def _con_reintentos(fn, intentos=60, espera=20, log=print):
     raise RuntimeError("No se pudo leer el ERP después de varios intentos")
 
 
-def _df(sql: str) -> pd.DataFrame:
+import threading as _th
+
+_LOCAL = _th.local()
+_INACTIVA_S = 60      # pasado este tiempo sin uso, se verifica la conexión con un ping antes de usarla
+
+
+def _conexion(nueva: bool = False):
+    """Una conexión de sólo lectura por hilo, que se reusa entre consultas.
+    Abrir cada conexión a la réplica en AWS cuesta ~1,6 s (VPN + TLS + login); reusarla deja sólo la ida y vuelta (~0,16 s)."""
     import db
+    con = getattr(_LOCAL, "con", None)
+    if con is not None and not nueva:
+        if time.time() - getattr(_LOCAL, "uso", 0) > _INACTIVA_S:
+            try:
+                con.ping(reconnect=False)
+            except Exception:
+                con = None
+        if con is not None:
+            return con
+    if con is not None:
+        try:
+            con.close()
+        except Exception:
+            pass
     con = db.conectar()
-    try:
-        with con.cursor() as cur:
-            cur.execute("SET SESSION TRANSACTION READ ONLY")
-            cur.execute("START TRANSACTION READ ONLY")
-            cur.execute(sql)
-            cols = [d[0] for d in cur.description]
-            filas = cur.fetchall()
-        con.rollback()
-    finally:
-        con.close()
-    return pd.DataFrame(filas, columns=cols)
+    with con.cursor() as cur:
+        cur.execute("SET SESSION TRANSACTION READ ONLY")
+    _LOCAL.con = con
+    return con
+
+
+def _df(sql: str) -> pd.DataFrame:
+    for intento in (0, 1):
+        con = _conexion(nueva=intento == 1)
+        try:
+            with con.cursor() as cur:
+                cur.execute("START TRANSACTION READ ONLY")   # transacción nueva por consulta: ve los datos más recientes de la réplica
+                cur.execute(sql)
+                cols = [d[0] for d in cur.description]
+                filas = cur.fetchall()
+            con.rollback()
+            _LOCAL.uso = time.time()
+            return pd.DataFrame(filas, columns=cols)
+        except Exception as e:
+            import pymysql
+            try:
+                con.rollback()
+            except Exception:
+                pass
+            # conexión caída (VPN, wait_timeout del servidor): se abre otra y se repite una vez; los errores de SQL se propagan
+            caida = isinstance(e, (pymysql.err.InterfaceError, ConnectionError, OSError)) or (
+                isinstance(e, pymysql.err.OperationalError) and e.args and e.args[0] in (2003, 2006, 2013, 2055))
+            if caida:
+                _LOCAL.con = None
+                if intento == 0:
+                    continue
+            raise
 
 
 def _guardar(nombre: str, obj):

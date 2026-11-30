@@ -28,12 +28,14 @@ SUPUESTOS = {
     "resto_cobro": (108, "Mejores clientes (14/10): resto de los clientes, días de cobro"),
     "mejores_margen": (0.0885, "Mejores clientes (14/10): margen del top 50"),
     "resto_margen": (0.0927, "Mejores clientes (14/10): margen del resto"),
-    "granos_eva": ((-3.8, -1.6), "Revisión de la memoria, sección 5 (21/10): EVA de Granos con costeo por actividad"),
-    "granos_estructura": (1.96, "Costeo por actividad (2.2): estructura atribuible a Granos = pools totales − pools de bienes, M USD/año"),
+    "granos_eva": ((-0.39, -0.17), "Granos por cereal (27/11/2026): EVA completo (con la parte de la central, = unidad Granos del Pentágono) e incremental (sólo lo evitable), 12 meses a oct-26"),
+    "granos_estructura": (1.03, "Pentágono, unidad Granos, 12 meses a oct-26: estructura propia 0,638 + amortizaciones 0,056 (evitable 0,69) + parte de la central 0,339, M USD/año. "
+                                "Reemplaza los 1,96 M del costeo 2.2, que cargaba 0,88 M de IIBB sobre el valor del grano: en consignación IIBB grava la comisión (CF PBA art. 195)"),
+    "granos_evitable": (0.69, "Estructura que desaparece si Granos cierra: propia 0,638 + amortizaciones 0,056 (Pentágono, 12 meses a oct-26), M USD/año"),
     "granos_comision": (0.46, "Informe de granos (24/10): comisión de consignación EJ26 en cuentas, M USD (≈ 3,4 USD/t)"),
     "granos_servicios": (2.5, "Informe de granos: servicios que se recuperan al costo (fletes 1,57 M más secada y paritarias); un 10 % de margen suma 0,2 a 0,3 M → base ≈ 2,5 M (estimación)"),
     "granos_originacion": ((0.1, 0.4), "Informe de granos: originación con futuros, 2–4 USD/t sobre 50 a 100 mil t (estimación sin historia de ofertas de exportadores)"),
-    "granos_mitad": (0.47, "Revisión de la memoria, sección 5: reducir Granos a la mitad recortando 25 % de su estructura atribuible (valor, P(VAN<0) 53 %)"),
+    "granos_mitad": (0.09, "Granos por cereal (27/11/2026): achicarlo a la mitad recupera como mucho la mitad del EVA incremental (−0,17 M); la parte de la central (0,34 M) queda"),
 }
 
 
@@ -90,7 +92,7 @@ def arbol(cobro: float = 70, stock: float = 30) -> dict:
               {"t": "Tres plazas con EVA negativo hace tres ejercicios", "v": sum(p["eva"] for p in plazas_neg), "u": "USD",
                "d": ", ".join(f"{p['plaza']} {_n(p['eva'] / 1e6, 2)}" for p in plazas_neg) + " M en EJ26."},
               {"t": "Servicios es casi todo recupero", "v": rec * 1e6 if rec else None, "u": "USD", "d": "Logística, marketing y combustibles que pagan otros: no es ganancia y no hay que «crecer Servicios»."},
-              {"t": "Granos usa estructura y no la paga", "v": None, "u": "", "d": f"Margen {_n(m_gr, 2)} M sobre {_n(x['ventas_granos'], 0)} M de venta; EVA con costeo por actividad entre {_n(SUPUESTOS['granos_eva'][0][0])} y {_n(SUPUESTOS['granos_eva'][0][1])} M."}],
+              {"t": "Granos usa estructura y no la paga", "v": None, "u": "", "d": f"Margen {_n(m_gr, 2)} M sobre {_n(x['ventas_granos'], 0)} M de venta; EVA {_n(SUPUESTOS['granos_eva'][0][0])} M con la parte de la central y {_n(SUPUESTOS['granos_eva'][0][1])} M sólo con lo evitable ({_n(SUPUESTOS['granos_evitable'][0], 2)} M)."}],
           "abrir": [["rentabilidad", "ROIC repetible y no repetible"], ["costo-kardex", "Costo por kardex"], ["informe-granos", "Granos"]]}
 
     # ---------------------------------------------------------------- causa 2: demasiado capital y nadie lo paga
@@ -166,7 +168,7 @@ def arbol(cobro: float = 70, stock: float = 30) -> dict:
                 "nota": "Ahorro neto de 180 mil USD por año antes de impuestos (237 mil brutos menos herramientas y un analista). Falta validar contra la nómina real.", "estado": "Pide datos a DESAB"})
     for s in sol:
         s["eva"] = [_r(v) for v in s["eva"]]
-    fuera = [{"t": "Granos: cobrar la estructura que usa o achicarlo", "d": f"Reducirlo a la mitad recortando 25 % de su estructura vale {_n(SUPUESTOS['granos_mitad'][0], 2, True)} M, pero con 53 % de probabilidad de VAN negativo. Regla inmediata: vender el futuro al firmar cada canje en kilos y no guardar grano sin cubrir.", "estado": "A revisar"},
+    fuera = [{"t": "Granos: cobrar la estructura que usa o achicarlo", "d": f"Su estructura evitable es {_n(SUPUESTOS['granos_evitable'][0], 2)} M (no 1,96: el costeo le cargaba IIBB sobre el valor del grano). Achicarlo a la mitad vale como mucho {_n(SUPUESTOS['granos_mitad'][0], 2, True)} M; un cargo fijo de 150 USD por liquidación o ≈ 220 mil t lo llevan a EVA incremental positivo. Regla inmediata: vender el futuro al firmar cada canje en kilos y no guardar grano sin cubrir.", "estado": "A revisar"},
              {"t": "Defensa ante Corteva", "d": "Estado de cuenta del grupo, línea bancaria de respaldo de 8,1 M y compras repartidas: baja el riesgo de que el plazo se corte, no suma EVA.", "estado": "Urgente"}]
 
     # Granos por separado: base para el cálculo de equilibrio que hace la vista (el plazo del canje va aparte)
@@ -174,7 +176,7 @@ def arbol(cobro: float = 70, stock: float = 30) -> dict:
     gej = next((r for r in gi.get("series_por_ej", []) if r.get("ej") == ej), {})
     canje = (cc.get("total") or {}).get("canje") or {}
     granos = {"ej": ej, "t": gej.get("t_lpg_consignacion"), "t_con_precio": gej.get("t_vendidas_con_precio"), "resultado": m_gr, "ventas": x["ventas_granos"],
-              "estructura": SUPUESTOS["granos_estructura"][0], "comision": SUPUESTOS["granos_comision"][0], "servicios": SUPUESTOS["granos_servicios"][0],
+              "estructura": SUPUESTOS["granos_estructura"][0], "evitable": SUPUESTOS["granos_evitable"][0], "comision": SUPUESTOS["granos_comision"][0], "servicios": SUPUESTOS["granos_servicios"][0],
               "originacion": SUPUESTOS["granos_originacion"][0], "wacc": x["wacc"], "t_imp": t,
               "t_max_hist": max((v for r in gi.get("series_por_ej", []) if r.get("ej", 0) <= ej for v in [r.get("t_lpg_consignacion")] if v is not None and v == v), default=None),
               "canje_faltante": canje.get("faltante", 0) / n_ej / 1e6 if canje else None, "canje_faltante_neto": canje.get("faltante_neto_sobreprecio", 0) / n_ej / 1e6 if canje else None,

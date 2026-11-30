@@ -16,12 +16,15 @@
 (function () {
   if (!/[?&]embed=1\b/.test(location.search)) return;
   var h = document.documentElement; h.classList.add("embed"); h.setAttribute("data-theme", "light");
-  var l = document.createElement("link"); l.rel = "stylesheet"; l.href = "/static/embed_editorial.css?v=1"; document.head.appendChild(l);
+  var l = document.createElement("link"); l.rel = "stylesheet"; l.href = "/static/embed_editorial.css?v=20261129b"; document.head.appendChild(l);
   var f = document.createElement("link"); f.rel = "stylesheet";
   f.href = "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;0,6..72,700;1,6..72,400&display=swap";
   document.head.appendChild(f);
   var m = (location.search.match(/[?&]mes=(\d{4}-\d{2})/) || [])[1];
   if (m) { try { var c = JSON.parse(localStorage.getItem("desab.ctx") || "{}"); c.mes = m; localStorage.setItem("desab.ctx", JSON.stringify(c)); } catch (e) {} }
+  /* horizonte del Tablero («Ver»: desde y hasta en aaaa-mm) y unidad de negocio: valores iniciales de los filtros de período de cada vista */
+  var q = function (k, re) { var v = (location.search.match(new RegExp("[?&]" + k + "=([^&#]*)")) || [])[1]; v = v ? decodeURIComponent(v) : null; return v && (!re || re.test(v)) ? v : null; };
+  window.DESAB_EMBED = { mes: m || null, hor: q("hor", /^(serie|ej|dos|m36)$/), desde: q("desde", /^\d{4}-\d{2}$/), hasta: q("hasta", /^\d{4}-\d{2}$/), uni: q("uni", /^[a-z]+$/) };
   var avisar = function () {
     try { parent.postMessage({ desab: "embed", altura: Math.ceil(document.documentElement.scrollHeight), vista: location.hash.slice(2) }, location.origin); } catch (e) {}
   };
@@ -30,7 +33,7 @@
 })();
 </script>
 <script src="/static/echarts.min.js"></script>
-<script src="/static/ui.js?v=9"></script>
+<script src="/static/ui.js?v=20261129a"></script>
 <script src="/static/drill.js?v=3"></script>
 <script src="/static/volver.js?v=4"></script>
 </head>

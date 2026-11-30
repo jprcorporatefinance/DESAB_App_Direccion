@@ -215,7 +215,7 @@
   G.barras = (div, cfg) => {
     const u = cfg.unidad || "M", fv = fmtU(u);
     const ser = cfg.series.map((s, i) => ({ name: s.n, type: "bar", stack: cfg.apilado ? "a" : undefined, barMaxWidth: 34, barGap: "12%", color: s.color || serie(s.slot ?? i),
-      data: s.d.map((v, j) => ({ value: v, itemStyle: { color: s.colores ? s.colores[j] : (s.color || serie(s.slot ?? i)), borderRadius: cfg.apilado ? 0 : (cfg.horizontal ? [0, 4, 4, 0] : [4, 4, 0, 0]) },
+      data: s.d.map((v, j) => ({ value: v, itemStyle: { color: s.colores ? s.colores[j] : (s.color || serie(s.slot ?? i)), borderRadius: cfg.apilado || document.documentElement.classList.contains('embed') ? 0 : (cfg.horizontal ? [0, 4, 4, 0] : [4, 4, 0, 0]) },
         ...(s.etiq && s.etiq[j] ? { label: { show: true, position: cfg.horizontal ? "right" : "top", formatter: s.etiq[j], fontSize: 10, color: col("--text-2"), ...(!cfg.horizontal && cfg.cats.length > 8 ? { rotate: 90, align: "left", verticalAlign: "middle", distance: 5 } : {}) } }
           : etiquetaBarra(cfg, s, v)) })),
       labelLayout: { hideOverlap: true },
@@ -258,7 +258,7 @@
     }
     const etL = etqU(u), muchos = cfg.x.length > 16 || cfg.series.length > 4;
     cfg.series.forEach((s, i) => ser.push({ name: s.n, type: "line", data: s.d, smooth: false, symbol: "circle", symbolSize: s.d.length > 40 ? 0 : 7, showSymbol: s.d.length <= 40,
-      label: { show: cfg.etiquetas !== false && !muchos, position: "top", distance: 6, fontSize: 10, color: s.color || serie(s.slot ?? i), backgroundColor: col("--surface"), padding: [1, 3], borderRadius: 3, formatter: q => q.value == null ? "" : etL(q.value) },
+      label: { show: cfg.etiquetas !== false && !muchos, position: "top", distance: 6, fontSize: 10, color: s.color || serie(s.slot ?? i), backgroundColor: col("--surface"), padding: [1, 3], borderRadius: 0, formatter: q => q.value == null ? "" : etL(q.value) },
       endLabel: { show: cfg.etiquetas !== false && muchos, formatter: q => q.value == null ? "" : etL(q.value), fontSize: 10.5, fontWeight: 600, color: s.color || serie(s.slot ?? i), distance: 6 },
       labelLayout: { moveOverlap: "shiftY" },
       lineStyle: { width: 2, type: s.punteada ? "dashed" : "solid", color: s.color || serie(s.slot ?? i), cap: "round", join: "round" }, itemStyle: { color: s.color || serie(s.slot ?? i), borderColor: col("--surface"), borderWidth: 1.5 },
@@ -731,6 +731,13 @@
     setInterval(cargarPulso, 60000);
     rutear();
   }
-  window.UI = { yo, vistas, puede, $, $$, api, toast, el, card, grafDiv, kpis, tabla, seg, pestanas, f, cls, esc, col, serie, ctx, setCtx, vista, filtro, selectFiltro, iniciar, rutear, montar, cargarPulso, abrirRadar, abrirCmd, onCtx: fn => oyentes.push(fn), icono };
+  /* Dentro del Tablero (?embed=1&hor=&desde=&hasta=&uni=): el horizonte elegido arriba en el Tablero. Cada vista con filtro de período
+     lo toma como valor inicial (UI.embed.desde('mes'|'dia'), UI.embed.hasta(...)); fuera del Tablero devuelve null y la vista usa su defecto. */
+  const EMB = window.DESAB_EMBED || {};
+  const finMes = ym => { const [y, m] = ym.split("-").map(Number); return ym + "-" + String(new Date(y, m, 0).getDate()).padStart(2, "0"); };
+  const embed = { activo: !!(EMB.desde || EMB.hasta), hor: EMB.hor || null, uni: EMB.uni || null,
+    desde: (fmt = "mes") => EMB.desde && EMB.desde !== "0000-00" && EMB.hor !== "serie" ? (fmt === "dia" ? EMB.desde + "-01" : EMB.desde) : null,
+    hasta: (fmt = "mes") => (EMB.hasta || EMB.mes) && EMB.hor !== "serie" ? (fmt === "dia" ? finMes(EMB.hasta || EMB.mes) : (EMB.hasta || EMB.mes)) : null };
+  window.UI = { embed, yo, vistas, puede, $, $$, api, toast, el, card, grafDiv, kpis, tabla, seg, pestanas, f, cls, esc, col, serie, ctx, setCtx, vista, filtro, selectFiltro, iniciar, rutear, montar, cargarPulso, abrirRadar, abrirCmd, onCtx: fn => oyentes.push(fn), icono };
   window.G = G;
 })();

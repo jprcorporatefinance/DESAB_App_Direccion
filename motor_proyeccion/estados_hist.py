@@ -32,6 +32,12 @@ def _rubros():
     return R
 
 
+# Costo de granos que cierre/rubros.py lleva a «Otros resultados financieros» (hallazgo del 29/11/2026). Son costos operativos de
+# Granos (5.1.02.02: compras en consignación, fletes, secadas, comisiones, sueldos y gastos de commodities): EJ26 5,63 M USD. La capa
+# económica de la plataforma (desab_metrics, costo_granos = 5102) los cuenta como costo; el motor también, para que el margen proyectado
+# escale con la venta de granos y no con la deuda (antes entraban a la tasa financiera). El módulo de cierre no se toca: es su mapeo RT 54.
+COSTO_GRANOS_EN_FINANCIEROS = ("5.1.02.02",)
+
 # asientos de reexpresión del cierre: 30/6, más de 300 líneas, ninguna cuenta patrimonial, fuera de apertura y cierre
 REEXPRESION_SQL = """(SELECT a.asiento FROM asientos a JOIN cat_cuentas k ON k.cuenta = a.cuenta
                       WHERE a.status <> 0 AND strftime(a.fecha, '%m-%d') = '06-30'
@@ -62,7 +68,10 @@ def mapa_cuentas() -> pd.DataFrame:
                 filas.append((cta, cod, desc, "ESP", r[1], r[0], grupo.get(cod[:12], cod[:12]), bool(r[2]), None))
         elif cod[0] in "45":
             lin, sub = R.linea_er(cod, desc, cat.get(cod))
-            filas.append((cta, cod, desc, "ER", None, R.actual(lin), sub, None, None))
+            lin = R.actual(lin)
+            if cod.startswith(COSTO_GRANOS_EN_FINANCIEROS):
+                lin, sub = R.CV, "Costo de granos (en financieros en cierre/rubros)"
+            filas.append((cta, cod, desc, "ER", None, lin, sub, None, None))
     return pd.DataFrame(filas, columns=["cuenta", "codigo", "descripcion", "estado", "seccion", "rubro", "subrubro", "monetario", "x"]).drop(columns="x")
 
 

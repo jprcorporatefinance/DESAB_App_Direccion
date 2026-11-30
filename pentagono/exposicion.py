@@ -109,7 +109,7 @@ def leer(base: str, mes: str | None) -> dict:
     D["M"] = M = {x["ym"]: x for x in S["meses"]}
     if not mes:     # último mes completo: el anterior al mes calendario en curso, sin pasar el último con datos
         hoy = dt.date.today()
-        mes = min(S["ultimo"], suma_mes(f"{hoy.year}-{hoy.month:02d}", -1))
+        mes = min(S.get("ultimo_presentable") or S["ultimo"], suma_mes(f"{hoy.year}-{hoy.month:02d}", -1))
     if mes not in M:
         sys.exit(f"El mes {mes} no está en la serie (último: {S['ultimo']}).")
     D["ref"], D["f"], D["a"] = mes, M[mes], M.get(suma_mes(mes, -12))
@@ -146,7 +146,7 @@ def derivar(D: dict) -> dict:
     put("eva_12m", f["eva"], mu(f["eva"]), "/api/pentagono/serie", p12)
     put("roic_rep_12m", f["roic_rep"], pc(f["roic_rep"]), "/api/pentagono/serie", p12)
     put("eva_rep_12m", f["eva_rep"], mu(f["eva_rep"]), "/api/pentagono/serie", p12)
-    put("p_eva_neg_12m", f["p_eva_neg"], pc(f["p_eva_neg"], 0), "/api/pentagono/serie", p12)
+    put("p_eva_neg_12m", (f.get("p_eva_neg_mc") or f["p_eva_neg"]), pc((f.get("p_eva_neg_mc") or f["p_eva_neg"]), 0), "/api/pentagono/serie (Monte Carlo, 10.000 corridas)", p12)
     pe = f"EJ{str(ejc)[2:]} (jul-{str(ejc - 1)[2:]} a jun-{str(ejc)[2:]})"
     put("ventas_ej", e["ventas"], mu(e["ventas"], 1), "/api/rentabilidad/serie", pe)
     put("roic_ej", e["roic"], pc(e["roic"], 2), "/api/rentabilidad/serie", pe)
@@ -474,7 +474,7 @@ def manual(D, X) -> str:
 <h2>Cinco vértices, {len(X['activas'])} alertas encendidas de {len(al)}</h2>
 <p class="capitular">La portada (<b>#/</b>) dice la tesis en una frase: «{esc(S['narrativa']['titular'])}». {esc(S['narrativa']['porque'])} El pentágono (<b>#/pentagono</b>) resume la salud en cinco vértices, todos con doce meses móviles: nunca un mes por doce, porque DESAB es estacional.</p>
 {tabla(['Vértice', 'Valor ' + mes_c(ref), 'Fórmula', 'Alerta'], [[esc(x[0]), x[5], esc(x[2]), 'encendida' if x[3] else '—'] for x in al])}
-<p>El índice del pentágono es {x_(f['ip'])} (neutral 0,25; hace un año {x_(a['ip']) if a else 's/d'}). La probabilidad de que el EVA de los próximos doce meses sea negativo, con la volatilidad medida, es {pc(f['p_eva_neg'], 0)}.</p>
+<p>El índice del pentágono es {x_(f['ip'])} (neutral 0,25; hace un año {x_(a['ip']) if a else 's/d'}). La probabilidad de que el EVA de los próximos doce meses sea negativo, según el Monte Carlo de 10.000 escenarios, es {pc(f.get('p_eva_neg_mc') or f['p_eva_neg'], 0)}.</p>
 <div class="recuadro"><h3>Qué decir</h3><p>«El tablero tiene cinco luces. Hoy {len(X['activas'])} están encendidas. La primera, el spread: {pp(f['spread'])}. Quiere decir que cada dólar que usa la empresa rinde menos de lo que cuesta.»</p></div>
 <div class="recuadro alerta"><h3>Si preguntan por qué el «momentum» es negativo</h3><p>Es el cambio del EVA en un año sobre las ventas de hace un año: {pp(f['momentum'])}. De eso, {pp(f['mom_prestado'])} es «momentum prestado» por la baja del WACC, no mérito de la operación.</p></div></div>""")
     # ---------- 1 · qué pasó
@@ -770,10 +770,10 @@ def bloques_speech(D, X):
         f"La primera es el spread, la diferencia entre lo que rinde el capital y lo que cuesta: {pp(f['spread'])}. Dicho en castellano: cada dólar que usa la empresa rinde menos de lo que cuesta conseguirlo.",
         f"La segunda es el momentum: cuánto cambió el EVA en un año, sobre las ventas. Está en {pp(f['momentum'])}. El EVA {'empeoró' if not X['mejora'] else 'mejoró'} respecto de hace un año.",
         f"La tercera, el ciclo de conversión, está en {dias(f['ccev'], 0)} de venta: corto, pero no por mérito propio, sino porque los proveedores financian casi todo. La cuarta, el retorno del capital nuevo de los últimos tres años, es {pc(f['ronic3'], 0)}: lo que se invirtió no rindió.",
-        f"Y la quinta: con la volatilidad que medimos, la probabilidad de que el EVA de los próximos doce meses sea negativo es {pc(f['p_eva_neg'], 0)}.",
+        f"Y la quinta: con la volatilidad que medimos, la probabilidad de que el EVA de los próximos doce meses sea negativo es {pc(f.get('p_eva_neg_mc') or f['p_eva_neg'], 0)}.",
         "[PAUSA]",
         "El resto de la presentación explica estas luces y cómo apagarlas."],
-        f"Índice del pentágono {x_(f['ip'])} (neutral 0,25) · P(EVA &lt; 0) {pc(f['p_eva_neg'], 0)} · RONIC 3 años {pc(f['ronic3'], 0)}",
+        f"Índice del pentágono {x_(f['ip'])} (neutral 0,25) · P(EVA &lt; 0) {pc(f.get('p_eva_neg_mc') or f['p_eva_neg'], 0)} · RONIC 3 años {pc(f['ronic3'], 0)}",
         "«¿Por qué doce meses móviles?» Porque la venta de un mes va de unos pocos millones a más de treinta; el año móvil saca la estacionalidad y se puede comparar cualquier mes con el mismo mes del año anterior."))
     B.append(("Lo que pasó · dieciséis años en una línea", "#/roic", [
         f"Miremos la historia completa. Esta línea es el ROIC de cada ejercicio; la gris, el costo del capital. De EJ13 a {ej2(ejc)}, el ROIC superó al costo del capital en {X['n_ok']} de {len(X['ej_hist'])} ejercicios. Parece una empresa que crea valor.",

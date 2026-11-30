@@ -67,7 +67,7 @@ def paso(cid: int, tipo: str, nombre: str = "", entrada=None, salida=None):
     js = lambda x: x if isinstance(x, str) or x is None else json.dumps(x, ensure_ascii=False, default=str)  # noqa: E731
     with con() as c:
         c.execute("INSERT INTO pasos(corrida, fecha, tipo, nombre, entrada, salida) VALUES(?,?,?,?,?,?)",
-                  (cid, _ahora(), tipo, nombre, (js(entrada) or "")[:20000], (js(salida) or "")[:20000]))
+                  (cid, _ahora(), tipo, nombre, (js(entrada) or "")[:20000], (js(salida) or "")[:40000]))
 
 
 def filas(sql: str, args=()) -> list[dict]:

@@ -24,11 +24,14 @@ Los dos motores usan la serie del módulo Rentabilidad: si se regenera esa serie
 """
 from __future__ import annotations
 
+import json
 import threading
 import time
 
 import nucleo as N
 from . import base as B, motor_apv as MA, motor_cfroi as MC, valor_solvencia as VS
+
+DATOS_VS = VS.DATOS
 
 TITULO = "Valuación: CFROI (Madden) y APV"
 _cache: dict = {}
@@ -82,6 +85,15 @@ def apv(q: dict) -> dict:
 
 def cfroi(q: dict) -> dict:
     pc = {k: _num(q, k) for k in P_CFROI}
+    # Sin tasa elegida, se descuenta a la tasa real oficial de la valuación (fase 5: Ku de mercado con βpaís y R² medidos,
+    # pasado a real con el break-even). La tasa propia del motor HOLT queda como DR_calculada, para comparar.
+    tasa_oficial = None
+    if pc.get("tasa") is None:
+        try:
+            tasa_oficial = json.loads((DATOS_VS / "valor_solvencia.json").read_text(encoding="utf-8"))["tasas"]["mercado"]["ku_real"]["valor"]
+            pc["tasa"] = tasa_oficial
+        except Exception:  # noqa: BLE001
+            pass
     pa = _apv_params(q)
     k = ("cfroi", tuple(sorted((a, str(b)) for a, b in {**pc, **pa}.items())), B.CACHE.stat().st_mtime if B.CACHE.exists() else 0)
     if k in _cache:
@@ -92,6 +104,9 @@ def cfroi(q: dict) -> dict:
     r = MC.valuar(R, b, cam, {e: a["res"][e]["SUB"] for e in a["res"]}, pc)
     r["apv"] = {e: dict(E=a["res"][e]["E"], E_liq=a["res"][e]["E_liq"], APV=a["res"][e]["APV"], SUB=a["res"][e]["SUB"]) for e in a["res"]}
     r["base"] = dict(ej=x0["ej"], leido=b["leido"], origen=b["origen"])
+    if tasa_oficial is not None:
+        r["tasa_fuente"] = ("Tasa real oficial de la valuación: Ku de mercado 17,72 % (Pereiro con βpaís y R² medidos) pasado a real con el "
+                            "break-even de EE.UU. (valuacion/datos/valor_solvencia.json). DR_calculada es la tasa propia del motor HOLT, para comparar.")
     out = N.limpio(r); _cache[k] = out
     return out
 

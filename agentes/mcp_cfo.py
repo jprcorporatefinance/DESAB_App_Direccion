@@ -12,6 +12,7 @@ Herramientas:
   cfo_herramienta  ejecuta una herramienta del puesto (controla que sea suya y que su perfil vea el módulo) y la registra
   cfo_nota         registra un razonamiento o una consulta pendiente en la corrida
   cfo_cerrar       cierra la corrida con el resultado
+  cfo_entregar     el puesto entrega su respuesta como nota editorial (JSON validado por agentes/nota.py) y cierra la corrida
   cfo_corrida      pasos de una corrida (resumidos), para ver qué se consultó
   cfo_buscar       busca cifras o textos en las salidas de las herramientas de la corrida, para verificar
 """
@@ -115,14 +116,29 @@ def cfo_abrir(agente: str, tarea: str, modelo: str, padre: int = 0, corrida: int
                        "instruccion": a["sistema"], "herramientas": esq}, ensure_ascii=False)
 
 
+# herramientas que escriben o dependen de la corrida: nunca se cachean
+NO_CACHE = {"registrar_propuesta", "dictaminar", "delegar", "proponer_plan_caja", "clasificar_compromisos", "guardar_temario", "pantalla_tablero"}
+_CACHE: dict = {}
+CACHE_SEG = 900
+
+
 @mcp.tool()
 def cfo_herramienta(corrida: int, nombre: str, entrada: dict | None = None) -> str:
-    """Ejecuta una herramienta del puesto dueño de la corrida, con la entrada según su esquema, y la registra en la auditoría."""
+    """Ejecuta una herramienta del puesto dueño de la corrida, con la entrada según su esquema, y la registra en la auditoría.
+    Las de lectura se cachean 15 minutos (misma herramienta y misma entrada)."""
+    import time
     with _callado():
         A, H, _, _ = _mods()
         ctx = _ctx(int(corrida))
         A.paso(corrida, "herramienta", nombre, entrada or {})
-        salida, err = H.ejecutar(ctx, nombre, entrada or {})
+        clave = (nombre, json.dumps(entrada or {}, sort_keys=True, ensure_ascii=False))
+        hit = _CACHE.get(clave) if nombre not in NO_CACHE else None
+        if hit and time.time() - hit[0] < CACHE_SEG and nombre in H.permitidas(ctx["agente"]):
+            salida, err = hit[1], hit[2]
+        else:
+            salida, err = H.ejecutar(ctx, nombre, entrada or {})
+            if not err and nombre not in NO_CACHE:
+                _CACHE[clave] = (time.time(), salida, err)
         A.paso(corrida, "resultado", nombre, None, salida)
     return ("ERROR " if err else "") + salida
 
@@ -138,11 +154,37 @@ def cfo_nota(corrida: int, texto: str) -> str:
 
 @mcp.tool()
 def cfo_cerrar(corrida: int, resultado: str, estado: str = "terminada") -> str:
-    """Cierra la corrida con el resultado (estado: terminada o error)."""
+    """Cierra la corrida con el resultado (estado: terminada o error). Si el resultado empieza con «@corrida:N», se copia la respuesta
+    completa de la corrida N y se le agrega el resto del texto (así /cfo no reescribe una respuesta larga)."""
+    import re
     with _callado():
         A, *_ = _mods()
+        m = re.match(r"\s*@corrida:(\d+)\s*", resultado or "")
+        if m:
+            f = A.filas("SELECT resultado FROM corridas WHERE id=?", (int(m.group(1)),))
+            base = (f[0]["resultado"] if f else "") or f"[No encontré la respuesta de la corrida {m.group(1)}.]"
+            resto = (resultado or "")[m.end():].strip()
+            resultado = base + (("\n\n---\n" + resto) if resto else "")
         A.cerrar_corrida(int(corrida), estado, resultado)
     return "ok"
+
+
+@mcp.tool()
+def cfo_entregar(corrida: int, nota: dict | str, dificultad: int = 5) -> str:
+    """Entrega la respuesta del puesto como NOTA editorial (JSON: titular, bajada, piezas, composicion, graficos, propuestas,
+    conclusiones, fuentes). El servidor la valida: si está bien, cierra la corrida con la nota (el Tablero la dibuja); si no,
+    devuelve la lista de errores y NO cierra: corregí sólo eso y volvé a llamar. dificultad: la de la consulta (0–2 = dato puntual)."""
+    with _callado():
+        A, *_ = _mods()
+        from agentes import nota as NT
+        n, err = NT.validar(nota, int(dificultad))
+        if err:
+            A.paso(int(corrida), "texto", "nota", None, "Nota rechazada por el validador: " + "; ".join(err[:12]))
+            return "ERROR la nota no pasa el control (corregí y volvé a entregar):\n- " + "\n- ".join(err)
+        A.cerrar_corrida(int(corrida), "terminada", NT.a_texto(n))
+        gs = n.get("graficos") or []
+    return json.dumps({"ok": True, "corrida": int(corrida), "titular": n.get("titular"), "piezas": len(n.get("piezas") or []),
+                       "graficos": len(gs)}, ensure_ascii=False)
 
 
 @mcp.tool()

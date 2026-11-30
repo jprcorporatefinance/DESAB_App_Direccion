@@ -16,7 +16,13 @@ import nucleo as N
 
 from . import almacen as A
 from . import herramientas as H
+from . import nota as NT
 from . import plantel as P
+
+# la respuesta se entrega como nota editorial (agentes/nota.py); esquema libre: el formato lo controla el código, no la API
+ENTREGAR = {"name": "entregar_nota", "description": "Entrega tu respuesta como NOTA (JSON con titular, bajada, piezas, composicion, graficos, "
+            "propuestas, conclusiones, fuentes). Si no pasa el control devuelve los errores: corregí y volvé a entregar.",
+            "input_schema": {"type": "object", "properties": {"nota": {"type": "object"}, "dificultad": {"type": "integer"}}, "required": ["nota"]}}
 
 MAX_VUELTAS = 24
 MAX_PROFUNDIDAD = 3
@@ -51,8 +57,8 @@ def correr(aid: str, tarea: str, usuario: str, padre: int | None = None, profund
         return {"agente": sub, "estado": r["estado"], "resumen": r["resultado"], "propuestas": r["propuestas"]}
 
     ctx = {"agente": a, "plantel": plan, "doa": doa, "corrida": cid, "usuario": usuario, "delegar": delegar}
-    herramientas = H.esquemas(a, plan, doa)
-    sistema = [{"type": "text", "text": a["sistema"], "cache_control": {"type": "ephemeral"}}]
+    herramientas = H.esquemas(a, plan, doa) + [ENTREGAR]
+    sistema = [{"type": "text", "text": a["sistema"] + "\n\n" + NT.INSTRUCCION.format(entregar="entregar_nota"), "cache_control": {"type": "ephemeral"}}]
     hoy = dt.date.today().isoformat()
     mensajes = [{"role": "user", "content": f"Fecha: {hoy}. Te lo encarga: {'tu jefe (agente)' if padre else 'una persona de DESAB'}.\n\nTarea: {tarea}"}]
     A.paso(cid, "tarea", aid, tarea)
@@ -77,13 +83,26 @@ def correr(aid: str, tarea: str, usuario: str, padre: int | None = None, profund
             if r.stop_reason != "tool_use" or not usos:
                 A.cerrar_corrida(cid, "truncada" if r.stop_reason == "max_tokens" else "terminada", txt)
                 break
-            resultados = []
+            resultados, entregada = [], False
             for b in usos:
                 entrada = b.input if isinstance(b.input, dict) else json.loads(b.input or "{}")
+                if b.name == "entregar_nota":           # la respuesta como nota: la valida el código; si pasa, cierra la corrida
+                    n, err = NT.validar(entrada.get("nota"), int(entrada.get("dificultad") or 5))
+                    if err:
+                        A.paso(cid, "texto", "nota", None, "Nota rechazada por el validador: " + "; ".join(err[:12]))
+                        resultados.append({"type": "tool_result", "tool_use_id": b.id, "is_error": True,
+                                           "content": "La nota no pasa el control (corregí y volvé a entregar):\n- " + "\n- ".join(err)})
+                    else:
+                        A.cerrar_corrida(cid, "terminada", NT.a_texto(n))
+                        entregada = True
+                        resultados.append({"type": "tool_result", "tool_use_id": b.id, "content": "Entregada."})
+                    continue
                 A.paso(cid, "herramienta", b.name, entrada)
                 salida, error = H.ejecutar(ctx, b.name, entrada)
                 A.paso(cid, "resultado", b.name, None, salida)
                 resultados.append({"type": "tool_result", "tool_use_id": b.id, "content": salida, **({"is_error": True} if error else {})})
+            if entregada:
+                break
             mensajes.append({"role": "user", "content": resultados})     # todos los resultados juntos, en un solo mensaje
         else:
             A.cerrar_corrida(cid, "truncada", "", f"Se alcanzó el máximo de {MAX_VUELTAS} vueltas.")

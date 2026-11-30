@@ -11,6 +11,10 @@ GET  /api/agentes/propuestas?estado   bandeja de propuestas
 POST /api/agentes/decidir             {propuesta, decision: aprobar|rechazar, motivo} (C; quien encargó la tarea no aprueba)
 POST /api/agentes/escalar             encarga a cada jefe las propuestas elevadas que esperan su dictamen (C)
 POST /api/agentes/cfo                 {indicacion?} → corrida del agente CFO: las áreas clasifican sus compromisos y el CFO propone el plan de caja (C)
+POST /api/agentes/analizar            {tipo: grafico|tabla|foto|posicion, pantalla, pregunta?, imagen?} → corrida del CFO con el abono (sólo PC de JPR sin ingreso)
+GET/POST /api/agentes/consultas      consultas de la Dirección al CFO (bandeja que responde JPR): alta con ingreso; JPR ve todas
+GET  /api/agentes/consulta/{id}       una consulta (quien preguntó ve la respuesta sólo si JPR la aprobó)
+POST /api/agentes/consulta/{id}/correr|responder   sólo JPR en su PC: correr con el CFO, aprobar y enviar, guardar o rechazar con nota
 GET  /api/agentes/temarios            temarios de la reunión del Directorio que armó su agente
 """
 from __future__ import annotations
@@ -99,20 +103,48 @@ def rutas():
         if aid not in P.PILOTO or not tarea:
             raise ValueError("Falta el agente o la tarea.")
         from . import abono as AB
-        if AB.disponible():                        # en esta computadora: el abono de JPR, sin API
+        if AB.cfo_local(r):                        # en esta computadora, sin ingreso y sin proxy: el abono de JPR, sin API
             return {"corrida": await run_in_threadpool(AB.lanzar, aid, tarea, N.usuario(r))}
         if not M.credencial():
             raise ValueError("Falta la credencial de la API de Claude (ANTHROPIC_API_KEY o ANTHROPIC_API_KEY_FILE en el servidor).")
         return {"corrida": await run_in_threadpool(M.lanzar, aid, tarea, N.usuario(r))}
 
     async def corridas(r):
-        return {"corridas": await run_in_threadpool(A.filas, "SELECT id, agente, tarea, usuario, inicio, fin, estado, tokens_in, tokens_out, cache_leido "
-                                                    "FROM corridas WHERE padre IS NULL ORDER BY id DESC LIMIT 30")}
+        """Preguntas anteriores: las últimas corridas raíz con el titular de su respuesta (la nota o la primera línea del texto).
+        q = busca en la pregunta y en la respuesta; limite = cuántas (hasta 300). Releerlas no llama al modelo."""
+        from . import abono as AB
+        from . import nota as NT
+        q = (r.query_params.get("q") or "").strip()[:120]
+        lim = max(1, min(300, int(r.query_params.get("limite") or (100 if q else 30))))
+        cond, par = "padre IS NULL", []
+        for w in q.split():
+            cond += " AND (tarea LIKE ? OR resultado LIKE ?)"
+            par += [f"%{w}%", f"%{w}%"]
+        filas = await run_in_threadpool(A.filas, "SELECT id, agente, tarea, usuario, inicio, fin, estado, tokens_in, tokens_out, cache_leido, "
+                                        f"resultado FROM corridas WHERE {cond} ORDER BY id DESC LIMIT {lim}", tuple(par))
+        ocultas = set()
+        if not AB.cfo_local(r):                   # las respuestas de consultas de la Dirección las ve JPR hasta que las aprueba
+            t = await run_in_threadpool(A.filas, "SELECT name FROM sqlite_master WHERE type='table' AND name='consultas'")
+            if t:
+                ocultas = {x["corrida"] for x in await run_in_threadpool(A.filas, "SELECT corrida FROM consultas WHERE corrida IS NOT NULL")}
+        for f in filas:
+            res = f.pop("resultado") or ""
+            n, _ = NT.extraer(res)
+            f["nota"] = bool(n)
+            f["titular"] = None if f["id"] in ocultas else ((n or {}).get("titular") or next(
+                (l.strip("#*> -").strip() for l in res.splitlines() if l.strip() and not l.startswith("```")), "")[:180])
+        return {"corridas": filas, "q": q}
 
     async def corrida(r):
+        from . import abono as AB
         c = await run_in_threadpool(A.corrida, int(r.path_params["id"]))
         if not c:
             raise ValueError("No existe la corrida.")
+        c["estimacion"] = await run_in_threadpool(AB.estimacion_de, c)
+        if not AB.cfo_local(r):                   # la corrida de una consulta de la Dirección sólo la ve JPR hasta que la aprueba
+            q = await run_in_threadpool(A.filas, "SELECT name FROM sqlite_master WHERE type='table' AND name='consultas'")
+            if q and await run_in_threadpool(A.filas, "SELECT id FROM consultas WHERE corrida=?", (c["id"],)):
+                c = {k: c.get(k) for k in ("id", "agente", "estado", "inicio", "fin", "estimacion")} | {"tarea": "Consulta de la Dirección (la responde JPR)", "pasos": [], "hijas": []}
         return {"corrida": c}
 
     async def propuestas(r):
@@ -139,15 +171,77 @@ def rutas():
     async def cfo_r(r):
         from . import abono as AB
         b = await r.json()
-        if AB.disponible():
+        if AB.cfo_local(r):                        # nunca el abono para un pedido con ingreso o por el Funnel
             extra = str(b.get("indicacion") or "").strip()[:500]
             return {"corrida": await run_in_threadpool(AB.lanzar, "dir_ayf", "Posición de caja a 4 semanas y qué hacer" + (f" ({extra})" if extra else ""), N.usuario(r))}
         if not M.credencial():
             raise ValueError("Falta la credencial de la API de Claude.")
         return {"corrida": await run_in_threadpool(M.lanzar_cfo, N.usuario(r), str(b.get("indicacion") or "").strip()[:500])}
 
+    def modo_cfo(r) -> str | None:
+        """abono = JPR en su PC (corre el CFO); bandeja = usuario con permiso agentes en una instancia con ingreso (la consulta
+        queda en la cola que responde JPR); None = sin CFO."""
+        from . import abono as AB
+        if AB.cfo_local(r):
+            return "abono"
+        perms = getattr(r.state, "permisos", None) or {}
+        return "bandeja" if perms.get("agentes") == "C" else None
+
     async def est(r):
-        return await run_in_threadpool(ver_estado)
+        from . import abono as AB
+        from . import consultas as CQ
+        m = modo_cfo(r)
+        extra = {"cfo_en_pantalla": m == "abono", "cfo_modo": m}
+        if m == "abono":
+            extra["consultas"] = await run_in_threadpool(CQ.contador)
+        return {**(await run_in_threadpool(ver_estado)), **extra}
+
+    def solo_jpr(r):
+        from . import abono as AB
+        if not AB.cfo_local(r):
+            raise PermissionError("Esto lo hace JPR en su PC (abono, sin ingreso).")
+
+    async def consultas_r(r):
+        from . import consultas as CQ
+        if r.method == "POST":
+            if not modo_cfo(r):
+                raise PermissionError("Tu usuario no tiene el CFO digital.")
+            b = await r.json()
+            return {"consulta": await run_in_threadpool(CQ.crear, b, N.usuario(r))}
+        jpr = modo_cfo(r) == "abono"
+        return {"consultas": await run_in_threadpool(CQ.listar, N.usuario(r), jpr), "para_jpr": jpr}
+
+    async def consulta_r(r):
+        from . import consultas as CQ
+        cid = int(r.path_params["id"])
+        x = await run_in_threadpool(CQ.leer, cid, N.usuario(r), modo_cfo(r) == "abono")
+        if not x:
+            raise ValueError("No existe la consulta.")
+        return {"consulta": x}
+
+    async def anular_r(r):
+        from . import abono as AB
+        solo_jpr(r)
+        return await run_in_threadpool(AB.anular, int(r.path_params["id"]), N.usuario(r))
+
+    async def consulta_correr(r):
+        from . import consultas as CQ
+        solo_jpr(r)
+        return {"corrida": await run_in_threadpool(CQ.correr, int(r.path_params["id"]), N.usuario(r))}
+
+    async def consulta_responder(r):
+        from . import consultas as CQ
+        solo_jpr(r)
+        b = await r.json()
+        return {"consulta": await run_in_threadpool(CQ.responder, int(r.path_params["id"]), b, N.usuario(r))}
+
+    async def analizar(r):
+        """«Analizar con el CFO» (gráfico, tabla, foto) y la posición financiera: sólo con el abono en la PC de JPR, sin ingreso."""
+        from . import abono as AB
+        if not AB.cfo_local(r):
+            raise PermissionError("El CFO en las pantallas corre sólo en la PC de JPR con su abono y sin ingreso; en esta instancia no está disponible.")
+        b = await r.json()
+        return {"corrida": await run_in_threadpool(AB.lanzar_analisis, b, N.usuario(r))}
 
     async def pl(r):
         return await run_in_threadpool(ver_plantel)
@@ -158,4 +252,11 @@ def rutas():
             Route("/api/agentes/decidir", h(decidir_r, True), methods=["POST"]),
             Route("/api/agentes/escalar", h(escalar_r, True), methods=["POST"]),
             Route("/api/agentes/cfo", h(cfo_r, True), methods=["POST"]),
+            Route("/api/agentes/analizar", h(analizar, True), methods=["POST"]),
+            Route("/api/agentes/consultas", h(consultas_r, True), methods=["POST"]),
+            Route("/api/agentes/corrida/{id}/anular", h(anular_r, True), methods=["POST"]),
+            Route("/api/agentes/consultas", h(consultas_r), methods=["GET"]),
+            Route("/api/agentes/consulta/{id}", h(consulta_r)),
+            Route("/api/agentes/consulta/{id}/correr", h(consulta_correr, True), methods=["POST"]),
+            Route("/api/agentes/consulta/{id}/responder", h(consulta_responder, True), methods=["POST"]),
             Route("/api/agentes/temarios", h(temarios))]

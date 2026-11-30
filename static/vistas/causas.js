@@ -78,7 +78,7 @@
         { n: "Originación con futuros", v: gp.orig, nota: "Estimación: no hay historia de las ofertas de los exportadores" },
         { n: "Escala", v: e.R - R0, nota: `De ${f.N(g.t, 0)} a ${f.N(gp.t, 0)} t con la misma estructura (máximo histórico ${f.N(g.t_max_hist, 0)} t)` },
         { n: "Resultado del escenario", v: e.R, total: true },
-        { n: "Estructura atribuible", v: -e.estr, nota: `${f.N(g.estructura, 2)} M del costeo por actividad, menos ${f.P(gp.recorte, 0)}` },
+        { n: "Estructura atribuible", v: -e.estr, nota: `${f.N(g.estructura, 2)} M: ${f.N(g.evitable, 2)} propios y evitables + ${f.N(g.estructura - g.evitable, 2)} de la central, que no se van si Granos cierra; menos ${f.P(gp.recorte, 0)}` },
         { n: "Costo del capital propio", v: -e.cargo / (1 - g.t_imp), nota: `${gp.dias} días de venta al ${pct(g.wacc)}, llevado a antes de impuestos` },
         { n: "Sobre estructura y capital", v: e.R - e.estr - e.cargo / (1 - g.t_imp), total: true, nota: `× (1 − ${f.P(g.t_imp, 0)}) = EVA ${m2(e.eva)}` }];
       G.cascada(gr, P.map(p => ({ ...p, v: p.v * 1e6 })), { unidad: "M", colores: { total: col("--rt-rep"), sube: col("--rt-sube"), baja: col("--rt-baja") },

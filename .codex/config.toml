@@ -1,0 +1,15 @@
+[shell_environment_policy]
+inherit = "core"
+
+[shell_environment_policy.set]
+ANTHROPIC_DEFAULT_HAIKU_MODEL = "claude-haiku-5-5"
+ANTHROPIC_DEFAULT_SONNET_MODEL = "claude-sonnet-5-5"
+ANTHROPIC_DEFAULT_OPUS_MODEL = "claude-opus-5-5"
+
+[mcp_servers.desab-cfo]
+command = 'C:\Users\j_p_r\AppData\Local\Programs\Python\Python312\python.exe'
+args = [
+    "-X",
+    "utf8",
+    'C:\Users\j_p_r\jpr\DESAB_plataforma\agentes\mcp_cfo.py',
+]

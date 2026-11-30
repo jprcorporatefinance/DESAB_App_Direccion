@@ -1,0 +1,793 @@
+{
+"generado": "2026-11-28T18:50:12",
+"rutas": {
+"agregar-valor": {
+"t": "Cómo DESAB agrega valor",
+"c": [
+"Cómo DESAB agrega valor"
+]
+},
+"": {
+"t": "Portada",
+"c": [
+"El pentágono",
+"Puntaje de cada vértice (0 a 1, Ec. 11.3). Índice del pentágono",
+"Evolución del EVA",
+"M USD, doce meses móviles · total y repetible",
+"Por qué cambió el EVA",
+"Identidad del pentágono (Ec. 1.13), M USD, contra hace 12 meses",
+"De la máxima agregación al comprobante",
+"Mapa del tablero"
+]
+},
+"plan": {
+"t": "Plan de valor",
+"c": [
+"Sin subir precios ni tomar deuda, DESAB puede dejar de destruir valor este ejercicio",
+"Las palancas del plan suman de EVA por año a régimen y liberan de capital. Con ellas la caja del EJ27 no se vuelve negativa: el mínimo pasa de a . Cifras en USD.",
+"Del EVA de hoy al EVA con el plan",
+"M USD por año, después de impuestos: EVA de las unidades (12 meses a ) más cada palanca sin doble conteo",
+"Cada unidad hoy y con sus palancas",
+"EVA en M USD por año; tocá una barra para abrir la unidad",
+"EVA por año"
+]
+},
+"plan-unidades": {
+"t": "Unidades de negocio",
+"c": [
+"Cada unidad, con sus productos, clientes y proveedores",
+"La historia de la operación desde EJ11, la composición de EJ26 con el costo de cada actividad y las palancas de cada unidad, con su EVA y su caja. Cifras en USD.",
+"Ventas y EVA de la operación por ejercicio",
+"M USD por ejercicio (julio–junio); EJ27 parcial a la fecha",
+"Días de cobro y de stock",
+"Días; cobro ponderado por venta, stock ponderado por costo",
+"Curva ballena de clientes",
+"% de clientes ordenados de mayor a menor EVA contra el EVA acumulado, M USD, EJ26 con actividades",
+"Por qué destruyen los que destruyen",
+"M USD después de impuestos, EJ26",
+"Ventas",
+"Clientes que destruyen valor"
+]
+},
+"plan-presupuesto": {
+"t": "Presupuesto óptimo EJ27",
+"c": [
+"Estimado contra real, con las clasificaciones de DESAB",
+"La planilla de presupuesto de DESAB (TABLA DE PRESUPUESTO) con sus diez clasificaciones —dirección, departamento, división o sucursal, localidad, rubro, concepto, fijo o variable, responsable, tipo de bien y cuenta— cont",
+"Mes a mes",
+"M USD · real contra presupuesto",
+"Del presupuesto a lo real",
+"Desvío por clasificación, M USD",
+"El EVA con las palancas",
+"M USD, 12 meses",
+"Tipo de cambio e inflación previstos",
+"Hoja VARIABLES de la planilla",
+"Qué mueve el EVA, y cuánto",
+"EJ27: presupuesto por organigrama contra real",
+"Palancas del valor",
+"Supuestos del presupuesto de DESAB",
+"Ejercicio en curso"
+]
+},
+"plan-caja": {
+"t": "Caja multiescala",
+"c": [
+"La caja, día por día",
+"Flujo de fondos directo: cobranzas, cheques, tarjetas, granos y préstamos que entran; proveedores, productores, sueldos, impuestos y deuda que salen; y los movimientos internos entre cuentas propias. Todo en USD (las cue",
+"El saldo",
+"M USD al cierre de cada día",
+"Lo que entra y lo que sale",
+"M USD por día · tocá un día para ver sus conceptos",
+"Apertura",
+"USD del período",
+"La caja que viene, contra la que fue",
+"La caja diaria, concepto por concepto",
+"Proyección",
+"Detalle"
+]
+},
+"plan-valor": {
+"t": "Valor y solvencia",
+"c": [
+"El valor sale del margen y de liberar capital, no del tamaño",
+"Altman Z″ por ejercicio",
+"Índice para mercados emergentes, contable y repetible (sin rentas macro)",
+"CFROI por ejercicio contra la tasa de mercado de cada año",
+"% real sobre activos brutos (Madden); la tasa cambia con el riesgo país, la tasa libre de riesgo y la prima de mercado de cada ejercicio"
+]
+},
+"plan-eva": {
+"t": "EVA positivo",
+"c": [
+"Con las palancas factibles el ROIC repetible pasa de a y supera al WACC de",
+"En los 12 meses a el ROIC fue : lo que depende de DESAB dio y la macro restó . El EVA repetible fue . Con todas las palancas llega a ; con las de factibilidad alta y media, . USD.",
+"Del EVA repetible de hoy al EVA positivo",
+"M USD por año, después de impuestos; cada escalón es una palanca, con su factibilidad",
+"Cuánto EVA según qué se logra",
+"M USD por año; WACC",
+"EVA repetible"
+]
+},
+"trilema": {
+"t": "Trilema & Simulador",
+"c": [
+"El Trilema del Valor: Rentabilidad, Liquidez y Solvencia",
+"Triángulo de Equilibrio Financiero",
+"Alertas sistémicas del Trilema",
+"Del círculo vicioso (Doom Loop) al círculo virtuoso de valor",
+"Simulador Acoplado de los Tres Vértices",
+"Matriz de Elasticidades (6 palancas × 3 vértices)",
+"Biblioteca JPR en Vivo (1.230 libros + 1.373 notas)",
+"Consultoría de Finanzas Corporativas · Interrelaciones Sistémicas",
+"Dinámica de Sistemas Corporativos",
+"Laboratorio del Directorio · Simulación en Vivo",
+"Sensibilidades Cruzadas",
+"Base de Conocimiento · RAG Lectura Obligada"
+]
+},
+"flujos": {
+"t": "Flujos (FCFF · FCFE · FCFD)",
+"c": [
+"Los Tres Flujos: FCFF, FCFE y FCFD",
+"Reconciliación Histórica de los Tres Flujos",
+"Paradoja del Crecimiento: Ventas reales (g) vs Sostenible (g*)",
+"Abanico Prospectivo FCFF a 5 años (Plan vs Inercial)",
+"Puente de Caja EJ : de NOPAT a FCFE",
+"Tabla de Reconciliación Completa (EJ2012–EJ )",
+"Vértice II · Liquidez Estructural & Generación de Caja"
+]
+},
+"merton": {
+"t": "Merton & Solvencia",
+"c": [
+"Modelo de Merton Privado & Riesgo de Solvencia",
+"Merton Prospectivo: Curva de Probabilidad de Default a 5 años",
+"Evolución Histórica: Distance-to-Default (DD) vs Altman Z″",
+"Comparativo de Lentes Merton & Triangulación de Solvencia (EJ )",
+"Vértice III · Solvencia Estructural en Mercados Emergentes"
+]
+},
+"spread": {
+"t": "Spread y EVA",
+"c": [
+"Del ROIC al spread, componente por componente",
+"pp de ROIC",
+"Por qué cambió el EVA",
+"Identidad ΔEVA = (RONIC − WACC)·ΔCI − ΔWACC·CI, M USD contra hace 12 meses",
+"ROIC y WACC",
+"Verde: el ROIC supera al WACC; rojo: lo destruye. Líneas punteadas: banda del WACC",
+"Margen contra rotación",
+"Margen NOPAT repetible y ventas ÷ capital",
+"Mekko de EVA: el valor como superficie",
+"Ancho = capital; alto = ROIC repetible; área entre el techo y el WACC = EVA (M USD por año)",
+"Densidad del EVA con cola roja",
+"Iteraciones por tramo de EVA, M USD, próximos 12 meses",
+"Abanico del spread",
+"Percentiles 5, 25, 50, 75 y 95, pp, 12 meses móviles",
+"Curva de excedencia",
+"Probabilidad de que el EVA de 12 meses quede debajo de cada valor (M USD)",
+"ROIC − aporte de cada fuente al WACC = spread",
+"EVA de hace 12 meses → EVA de hoy",
+"Margen contra rotación; tamaño = capital",
+"Probabilidad acumulada del EVA de los próximos 12 meses",
+"Tablero de la Dirección"
+]
+},
+"pentagono": {
+"t": "Pentágono",
+"c": [
+"Cuánto falta para crear valor",
+"La foto del mes",
+"Del ROIC al spread: el costo de cada fuente (peso × tasa), pp",
+"Momentum de calidad y prestado",
+"% de las ventas de hace 12 meses (Ec. 4.4)",
+"Dónde está DESAB",
+"Margen de EVA contra momentum, un punto por ejercicio (Tabla 4.1)",
+"El ciclo de conversión de efectivo",
+"De la compra al cobro, contra el plazo que da el proveedor · 12 meses a",
+"Capital de trabajo neto operativo",
+"Deudores + inventario − proveedores, saldos promedio de 12 meses a",
+"El capital de trabajo en el tiempo",
+"Saldos promedio de 12 meses",
+"Los tres plazos",
+"Días, saldos promedio de 12 meses (Ec. 7.1)",
+"Del ciclo en días de costo al ciclo en días de venta",
+"Días",
+"RONIC contra WACC",
+"Tres años móviles; total y repetible",
+"Índice del pentágono",
+"IP (Ec. 11.3) y coherencia; neutral 0,25",
+"La probabilidad en el tiempo",
+"Analítica, 12 meses móviles",
+"Monte Carlo: los 10.000 EVA posibles",
+"M USD, próximos 12 meses; en rojo, destrucción de valor",
+"Qué mueve el riesgo",
+"Cuánto baja el desvío del EVA al fijar cada motor (M USD)",
+"ROIC − costo de cada fuente = spread",
+"Un punto por ejercicio (cierre de junio) y el mes elegido",
+"Deudores + inventario − proveedores",
+"Spread ROIC − WACC",
+"EVA Momentum: de las ventas",
+"Ciclo de conversión: de venta",
+"RONIC de tres años",
+"Probabilidad de EVA negativo",
+"① Vértice",
+"② Vértice",
+"③ Vértice",
+"④ Vértice",
+"⑤ Vértice"
+]
+},
+"roic": {
+"t": "ROIC repetible",
+"c": [
+"Del ROIC repetible al spread",
+"Cada escalón es una causa; tocá para abrirla hasta el comprobante",
+"ROIC por ejercicio, pp; contra el WACC de todas las fuentes",
+"Resultado por causa y EVA",
+"Las causas de cada ejercicio",
+"Quince ejercicios: cuánto fue mérito y cuánto macro",
+"Causas del resultado",
+"Toda la historia"
+]
+},
+"negocios": {
+"t": "ROIC por negocio",
+"c": [
+"Del ROIC repetible al spread, negocio por negocio",
+"Aporte de cada negocio al ROIC de DESAB (pp); tocá un escalón para abrir ese negocio",
+"Dónde está cada negocio",
+"Margen repetible (NOPAT ÷ ventas) contra rotación (ventas ÷ capital), escala logarítmica. Arriba de la curva el ROIC repetible supera al WACC.",
+"Margen: cada causa en % de la venta",
+"Antes de impuesto; termina en el margen repetible y su rotación",
+"Rotación: días de venta inmovilizados",
+"Hoy contra el cuartil favorable de la propia historia (12 meses móviles desde jun-23)",
+"ROIC repetible de DESAB con las palancas",
+"pp; cada escalón es una palanca (efecto acumulado, en el orden de la lista)",
+"pp; contra el WACC de DESAB. En Granos el capital es mínimo y el ROIC exagera: mirar también su EVA.",
+"EVA repetible por negocio",
+"M USD de 12 meses móviles",
+"Margen repetible contra rotación; el tamaño es el capital",
+"Cada causa del ROIC, en cada negocio",
+"ROIC = margen × rotación, contra la curva del WACC",
+"El negocio por dentro",
+"Árbol de causas: del ROIC a la causa fundamental",
+"Qué modificar para agregar valor",
+"Alternativas, ordenadas por el valor que crean",
+"ROIC repetible de cada negocio, 12 meses móviles",
+"1 · Causas por negocio",
+"2 · Margen × rotación",
+"3 · Causa raíz",
+"4 · Crear valor sin subir precios",
+"5 · Historia"
+]
+},
+"palancas": {
+"t": "Palancas del ROIC",
+"c": [
+"ROIC repetible contra WACC",
+"Capital económico (con cheques) y contable; cierre de cada ejercicio y 12 meses al mes elegido",
+"De hoy a los ejercicios buenos",
+"Aporte de cada palanca al ROIC repetible, contra el promedio de",
+"Margen repetible por causa",
+"% de las ventas, antes de impuesto; tocá una barra para abrir la causa hasta el comprobante",
+"Días de capital",
+"Días de ventas inmovilizados en cada componente del capital económico",
+"EVA repetible: hoy → meta EJ28",
+"M USD por año; cada palanca llevada a su meta",
+"ROIC repetible y WACC",
+"ROIC repetible: hoy →",
+"Días de capital por componente",
+"De qué está hecho el ROIC repetible",
+"Repetir lo que ya se hizo: EJ27 y EJ28",
+"Margen × rotación",
+"Metas"
+]
+},
+"resultados": {
+"t": "Resultados",
+"c": [
+"Por qué cambió: contra",
+"M USD · del resultado de partida al de llegada, línea por línea",
+"Márgenes sobre la venta",
+"Margen bruto, contribución marginal, EBITDA y resultado neto, por ejercicio",
+"ROIC contra WACC",
+"% anual",
+"EVA: valor creado o destruido",
+"M USD",
+"ROIC y WACC anuales",
+"EVA = NOPAT − cargo por capital",
+"ROIC contra WACC, y el EVA que deja",
+"Creación de valor · real contra presupuesto"
+]
+},
+"presupuesto": {
+"t": "Presupuesto",
+"c": [
+"Estimado contra real, con las clasificaciones de DESAB",
+"La planilla de presupuesto de DESAB (TABLA DE PRESUPUESTO) con sus diez clasificaciones —dirección, departamento, división o sucursal, localidad, rubro, concepto, fijo o variable, responsable, tipo de bien y cuenta— cont",
+"Mes a mes",
+"M USD · real contra presupuesto",
+"Del presupuesto a lo real",
+"Desvío por clasificación, M USD",
+"El EVA con las palancas",
+"M USD, 12 meses",
+"Tipo de cambio e inflación previstos",
+"Hoja VARIABLES de la planilla",
+"Qué mueve el EVA, y cuánto",
+"EJ27: presupuesto por organigrama contra real",
+"Palancas del valor",
+"Supuestos del presupuesto de DESAB",
+"Ejercicio en curso"
+]
+},
+"caja": {
+"t": "Caja diaria",
+"c": [
+"La caja, día por día",
+"Flujo de fondos directo: cobranzas, cheques, tarjetas, granos y préstamos que entran; proveedores, productores, sueldos, impuestos y deuda que salen; y los movimientos internos entre cuentas propias. Todo en USD (las cue",
+"El saldo",
+"M USD al cierre de cada día",
+"Lo que entra y lo que sale",
+"M USD por día · tocá un día para ver sus conceptos",
+"Apertura",
+"USD del período",
+"La caja que viene, contra la que fue",
+"La caja diaria, concepto por concepto",
+"Proyección",
+"Detalle"
+]
+},
+"cierre": {
+"t": "Cierre del mes",
+"c": [
+"Estado del cierre de cada mes",
+"Lo informa la app de cierre: los pasos en el orden de dependencias, los controles cruzados, los asientos propuestos y las obligaciones del mes. Un mes sólo es «cerrado» cuando no quedan alertas ni controles pendientes, o",
+"Lo que hay que pagar este mes",
+"Pesos, por impuesto",
+"Pasos del cierre"
+]
+},
+"eecc": {
+"t": "Estados RT 54",
+"c": [
+"Mes, trimestre y ejercicio, comparados con el mismo período del año anterior",
+"Con el formato de los estados de DESAB (balances 2024, 2025 y 2026 de Marcos Miretti). El estado de resultados se compara con el mismo período del año anterior reexpresado a la moneda del cierre; la situación patrimonial",
+"Estado de resultados",
+"Contra el mismo período del año anterior",
+"Ventas → resultado (",
+"Período actual contra el mismo período anterior (",
+"Situación patrimonial"
+]
+},
+"tradicional": {
+"t": "Tablero tradicional",
+"c": [
+"De las ventas a la utilidad",
+"Ventas por rubro",
+"Miles de USD por mes",
+"Margen bruto y EBITDA",
+"% de la venta, 12 meses móviles"
+]
+},
+"bienes": {
+"t": "Bienes de uso",
+"c": [
+"Amortización del mes y su asiento",
+"Reproduce la planilla de DESAB (base Holistor): valor contable reexpresado con el índice FACPCE ÷ vida útil, con el año de alta completo; en dólares sobre el costo de adquisición. Se asigna a la sucursal y al responsable",
+"Por tipo de bien",
+"USD del mes",
+"Por sucursal",
+"USD del mes · tocá para ver sus bienes",
+"Mes a mes",
+"USD · EJ26 y EJ27",
+"El asiento del mes"
+]
+},
+"organizacion": {
+"t": "Gobierno y Organización",
+"c": [
+"Quién hace qué, y quién responde por cada indicador",
+"El organigrama vivo de la plataforma con la escala de seis niveles y el manual de puestos: misión, funciones, objetivos con su meta y frecuencia, y lo que cada puesto autoriza. Las alertas del pentágono tienen un respons",
+"Dotación por nivel",
+"Personas",
+"Organigrama",
+"Gobierno de los indicadores"
+]
+},
+"manual": {
+"t": "Manual de la Dirección",
+"c": [
+"Cómo DESAB agrega valor"
+]
+},
+"manual-macro": {
+"t": "Manual de la Dirección",
+"c": [
+"Cómo DESAB agrega valor"
+]
+},
+"manual-balance": {
+"t": "Manual de la Dirección",
+"c": [
+"Cómo DESAB agrega valor"
+]
+},
+"manual-remedicion": {
+"t": "Manual de la Dirección",
+"c": [
+"Cómo DESAB agrega valor"
+]
+},
+"manual-cobertura": {
+"t": "Manual de la Dirección",
+"c": [
+"Cómo DESAB agrega valor"
+]
+},
+"manual-granos": {
+"t": "Manual de la Dirección",
+"c": [
+"Cómo DESAB agrega valor"
+]
+},
+"manual-capital": {
+"t": "Manual de la Dirección",
+"c": [
+"Cómo DESAB agrega valor"
+]
+},
+"manual-roic": {
+"t": "Manual de la Dirección",
+"c": [
+"Cómo DESAB agrega valor"
+]
+},
+"manual-dinamica": {
+"t": "Manual de la Dirección",
+"c": [
+"Cómo DESAB agrega valor"
+]
+},
+"manual-historia": {
+"t": "Manual de la Dirección",
+"c": [
+"Cómo DESAB agrega valor"
+]
+},
+"manual-riesgo": {
+"t": "Manual de la Dirección",
+"c": [
+"Cómo DESAB agrega valor"
+]
+},
+"manual-otras": {
+"t": "Manual de la Dirección",
+"c": [
+"Cómo DESAB agrega valor"
+]
+},
+"manual-tablero": {
+"t": "Manual de la Dirección",
+"c": [
+"Cómo DESAB agrega valor"
+]
+},
+"mapa-plazas": {
+"t": "Mapa de plazas y clientes",
+"c": [
+"Cómo DESAB agrega valor"
+]
+},
+"consultas-cfo": {
+"t": "Consultas al CFO",
+"c": [
+"Consultas al CFO",
+"Consulta # al CFO",
+"Consulta #",
+"El CFO determina la posición financiera",
+"Desde qué mirada",
+"Seguir preguntando sobre esto",
+"El CFO en la decisión"
+]
+},
+"vivo-flujo": {
+"t": "Flujo de bancos día por día",
+"c": [
+"Flujo de bancos día por día",
+"El saldo de las cuentas bancarias, desde la historia real hasta junio: lo que pasó, lo que se esperaba y no se dio, lo ya emitido con fecha y lo estimado encima. La deuda bancaria no se toma: se ve cuánto faltaría para n",
+"saldo de bancos y movimientos",
+"granos por mes (informativo, no suma a la caja)",
+"Saldo de las cuentas bancarias y movimientos de cada día",
+"Posición: pesos o dólares",
+"Antes de tomar deuda",
+"Los próximos días, uno por uno",
+"Por categoría y subcategoría",
+"Llegar al saldo de las cuentas bancarias",
+"Composición por cliente o proveedor",
+"Por concepto, contraparte y comprobante",
+"Granos: posición y liquidaciones",
+"Granos: posición y liquidaciones esperadas"
+]
+},
+"liquidez-roic": {
+"t": "¿Más líquido y menos rentable?",
+"c": [
+"¿Más líquido y menos rentable?",
+"ROIC y WACC (eje izquierdo) contra la caja (eje derecho)"
+]
+},
+"embi": {
+"t": "Riesgo país",
+"c": [
+"Figura 1.1 · La misma tasa nominal rinde más cuanto más corto el plazo de capitalización",
+"TEA según el plazo de la TNA, con la TAMAR de",
+"Figura 1.2 · TAMAR y BADLAR como TNA y como TEA",
+"Promedio del mes · % anual · BADLAR desde jul-14, TAMAR desde oct-24",
+"Figura 1.4 · Riesgo país (EMBI)",
+"Puntos básicos sobre el Tesoro de EE. UU. · promedio del mes",
+"Figura 1.5 · Devaluación esperada por el REM a 12 meses y la que se dio después",
+"Encuesta de cada fin de mes contra la devaluación real de los 12 meses siguientes · %",
+"Figura 1.7 · Tipo de cambio real multilateral y bilateral con Brasil y con EE. UU.",
+"Índice BCRA, base 17-12-15 = 100 · último dato del mes · más alto = peso más barato",
+"Figura 1.8 · De dónde vino la devaluación del ejercicio",
+"Aporte de cada término de la Ec. 1.4 · % del dólar de inicio",
+"Figura 1.9 · Cuánto rindió en dólares tener pesos a tasa",
+"Tasa en pesos capitalizada mes a mes contra la devaluación · %",
+"Figura 1.10 · Tasa en pesos contra devaluación, por ejercicio",
+"Tasa efectiva capitalizada del ejercicio y devaluación jun a jun · %",
+"Figura 1.11 · Devaluación, inflación local y tipo de cambio real por ejercicio",
+"Variación del ejercicio · %",
+"Figura 1.14 · Lo que la macro del período le hizo a la posición monetaria de DESAB",
+"Aporte de cada variable · USD M del período",
+"Figura 1.15 · El mismo cálculo, ejercicio por ejercicio",
+"USD M · barras: aporte de cada variable; línea: total · tocá un ejercicio para elegirlo",
+"Figura 1.16 · El ejercicio en curso, mes por mes",
+"USD M · tocá un mes para elegirlo",
+"Figura 1.17 · Del dólar de hoy al futuro, variable por variable",
+"ARS por USD que suma o resta cada término de la Ec. 1.9 · el total es F − S",
+"Figura 1.18 · Seis maneras de mirar el dólar a n días",
+"ARS por USD",
+"Figura 3.3 · Las piezas de la remedición",
+"M USD del ejercicio · resultado en $ ÷ TC de referencia del mes",
+"Figura 3.4 · Leídas juntas: remedición, tenencia e intereses en pesos",
+"M USD del ejercicio · rentas de la macro del resultado repetible",
+"Figura 3.5 · Por sucursal",
+"M USD del ejercicio · todas las piezas",
+"Figura 3.6 · Por proveedor (diferencia de cambio de compras)",
+"M USD del ejercicio · notas de débito y crédito por diferencia de cambio",
+"Figura 3.7 · Por cliente (diferencia de cambio de ventas)",
+"M USD del ejercicio · notas de débito por diferencia de cambio a clientes",
+"Figura 3.8 · Por cuenta contable",
+"M USD del ejercicio · tocá una cuenta para ver sus asientos",
+"Figura 3.9 · Remedición por pieza y por ejercicio",
+"M USD por ejercicio · barras apiladas por pieza; la línea es el total",
+"Figura 3.10 · Remedición mes a mes, últimos 36 meses",
+"M USD por mes",
+"Figura 4.2 · La curva del dólar futuro de A3",
+"Ajuste del",
+"Figura 4.3 · Devaluación esperada: REM contra lo que cobra el futuro",
+"A 12 meses · %",
+"Figura 4.4 · Resultado de cubrirse al cierre del ejercicio anterior",
+"% del nocional · una posición a 12 meses contra renovar cada mes",
+"Figura 4.5 · Devaluación que cobraba el futuro contra la que se dio",
+"% del ejercicio · cada punto es un ejercicio",
+"Figura 2.1 · Posición monetaria neta en pesos y en dólares, mes a mes",
+"M USD al dólar de cierre de cada mes · positivo: DESAB tiene más de lo que debe en esa moneda",
+"Figura 2.2 · Activo por moneda al cierre de cada ejercicio",
+"M USD al 30/06 · método temporal",
+"Figura 2.3 · Caja en pesos, en dólares y la operativa, por ejercicio",
+"M USD al 30/06",
+"Figura 2.4 · Movimientos con los dueños por ejercicio",
+"M USD · positivo: distribución; negativo: aporte",
+"Figura 2.5 · Patrimonio neto al cierre",
+"Figura 6.1 · Quién financia el capital",
+"M USD del ejercicio · saldos promedio",
+"Figura 6.2 · Tasa de cada plan de proveedores",
+"Tasa anual implícita · el ancho de la barra es el saldo",
+"Figura 6.3 · Del capital con IVA al capital homogéneo",
+"M USD del ejercicio",
+"Figura 6.4 · ROIC y WACC con y sin IVA",
+"% del capital · el EVA es el mismo",
+"Figura 6.5 · Valor contable y de mercado estimado por categoría",
+"M USD · tocá una categoría para ver sus bienes",
+"Figura 6.6 · Composición del capital",
+"Figura 6.7 · El capital en días de venta",
+"días · saldo ÷ ventas × 365",
+"Figura 6.8 · Capital y ROIC por unidad de negocio",
+"M USD de capital del ejercicio",
+"Figura 6.9 · Capital por componente y por ejercicio",
+"M USD",
+"Figura 6.10 · Días de cobro, de stock y de proveedores sin costo",
+"días de venta"
+]
+},
+"plazas": {
+"t": "Plazas · EVA",
+"c": []
+},
+"part": {
+"t": "Participación de mercado",
+"c": []
+},
+"clientes": {
+"t": "Clientes por localidad",
+"c": []
+},
+"prov": {
+"t": "Proveedores",
+"c": []
+},
+"zonas": {
+"t": "Zonas de vendedores",
+"c": []
+},
+"mapa": {
+"t": "Mapa por zonas",
+"c": [
+"de la venta al resultado del centro de costo",
+"Ranking"
+]
+},
+"mellizo": {
+"t": "Mellizo digital",
+"c": []
+},
+"mellizo-bandeja": {
+"t": "Mellizo · bandeja de decisiones",
+"c": []
+},
+"mellizo-plantel": {
+"t": "Mellizo · plantel",
+"c": []
+},
+"mellizo-corridas": {
+"t": "Mellizo · corridas",
+"c": []
+},
+"mellizo-directorio": {
+"t": "Mellizo · temario del Directorio",
+"c": []
+},
+"modelo-posicion": {
+"t": "Modelo de posición financiera",
+"c": [
+"Devaluación a 3 meses",
+"Escenarios (rojo oscuro: salto de más de",
+"Resultado en USD al horizonte",
+"Posición neta en pesos (rojo oscuro: larga; azul: corta)",
+"Los pesos sin cubrir son el único flanco: cubrirlos baja la pérdida de un salto de a",
+"Cómo llega el modelo a cada número"
+]
+},
+"pagos-proveedores": {
+"t": "¿Se pagó bien o se pagó mal?",
+"c": [
+"¿Se pagó bien o se pagó mal?",
+"Los proveedores son la salida de caja más grande. Cada pago, contra su vencimiento y su plan: lo que costó anticipar, lo que rindió atrasar, lo que se ganó o perdió en descuentos, punitorios y rebates condicionados, y si",
+"valor creado o destruido por la forma de pagar",
+"días de pago contra el vencimiento y valor creado",
+"pagado según el vencimiento",
+"Lo que dejó la forma de pagar",
+"Mapa de proveedores",
+"Cuánto se pagó cada mes y cuándo",
+"Lo que dejó lo comprado",
+"Por proveedor",
+"Por plan de pago",
+"Quince pagos para auditar",
+"Regla de decisión",
+"Por ejercicio",
+"Conciliación con el flujo directo de tesorería",
+"Supuestos y tasas",
+"Pagos de"
+]
+},
+"porque-roic": {
+"t": "Por qué cambia el ROIC repetible",
+"c": [
+"Por qué cambia el ROIC repetible",
+"El ROIC repetible es lo que DESAB rinde por su operación, sin la macro. Se arma con dos cosas: cuánto deja cada dólar vendido (margen) y cuántas veces se vende el capital en el año (rotación). Elegí un ejercicio y contra",
+"El puente, de un ejercicio al otro",
+"Puntos de ROIC repetible que aporta cada causa; verde suma, rojo resta",
+"Margen × rotación: todos los ejercicios",
+"Cada punto es un ejercicio; las curvas unen las combinaciones que dan el mismo ROIC",
+"Margen y ROIC repetible por ejercicio",
+"Barra: lo que deja cada dólar vendido. Línea negra: el ROIC, que es la barra multiplicada por la rotación. Donde la línea queda muy por encima de la barra, rotó mucho el capital",
+"EVA repetible por negocio",
+"M USD por ejercicio: lo que cada negocio crea o destruye sin la macro; la suma es el EVA repetible de DESAB",
+"Peso de cada negocio en la venta",
+"% de la venta total por ejercicio",
+"Puntos de ROIC repetible por causa",
+"Qué cambió, rama por rama",
+"Qué movió el ROIC repetible cada año",
+"Qué de la macro explica lo que no se repite",
+"Qué variable mueve cada renta",
+"Las coberturas, renta por renta",
+"Cada negocio, su margen y su rotación",
+"El árbol del ROIC repetible",
+"Todos los ejercicios a golpe de vista",
+"Lo no repetible",
+"Cómo cubrirse",
+"Por negocio · desde EJ23"
+]
+},
+"posicion-optima": {
+"t": "Posición financiera óptima",
+"c": [
+"Posición financiera óptima",
+"Con la liquidez real de hoy y lo que viene en la caja diaria, ¿en qué conviene tener la plata hasta la fecha que elijas, medido en dólares, que es la moneda del negocio? Una parte es cierta (saldos, pesos que hay que pag",
+"Resultado en USD al horizonte",
+"Devaluación a 3 meses por fuente",
+"Devaluación al en 20.000 escenarios (rojo = salto)",
+"Saldo de caja a fin de mes (M USD)",
+"Posición cambiaria del balance (M USD)",
+"Qué hace cada devaluación con la posición en pesos de hoy (M USD)",
+"Resultado de estar en pesos contra dólares (M USD)",
+"Tasa en pesos medida en dólares, por ejercicio",
+"Hoy contra el óptimo",
+"La posición cambiaria del balance",
+"Qué rinde cada instrumento hasta el",
+"La devaluación: qué dice cada fuente y cuánto puede pasar",
+"Cuánta plata hace falta en pesos y cómo viene la caja",
+"Otras formas de usar la plata, con la misma vara",
+"Lo que le pasó a DESAB por estar en pesos",
+"¿Habría funcionado la regla?",
+"Referencia 90 días"
+]
+},
+"presentacion": {
+"t": "Presentación a la Dirección",
+"c": [
+"Situación y propuesta"
+]
+},
+"plataforma": {
+"t": "La plataforma de la Dirección",
+"c": [
+"La plataforma de la Dirección"
+]
+},
+"vivo-presupuesto": {
+"t": "Presupuesto vivo: editar y versiones",
+"c": [
+"Presupuesto vivo",
+"Lo que se prevé, editable: cada impulsor (venta y margen por unidad, días de cobro, stock y proveedores, estructura, dólar y tasa) mueve el motor del presupuesto completo — de la venta a los tres estados, la caja con su ",
+"De la versión al presupuesto con los cambios: EVA",
+"Aporte de cada impulsor moviéndolo solo; el resto es la interacción entre ellos.",
+"EVA mensual",
+"Versión (contorno) contra la versión con los cambios.",
+"Deuda bancaria que sostiene la caja mínima",
+"Fin de cada mes. La línea punteada es la línea comprometida con los bancos.",
+"Saldo diario de caja y bancos",
+"Caja multiescala (real de Clarion + proyección) y la misma con los cambios.",
+"Ventas: real contra presupuesto",
+"Meses con real en tinta; presupuesto con contorno.",
+"EVA mensual: real contra presupuesto",
+"Real repetible (tinta) y con rentas de la macro (gris) contra el presupuesto (contorno).",
+"EVA EJ27",
+"Impulsores",
+"Estado de resultados del EJ27",
+"Versiones guardadas y cambios",
+"Real contra presupuesto y reestimación del año"
+]
+},
+"vivo-caja": {
+"t": "Cash flow vivo: escenarios y sensibilidad",
+"c": [
+"Cash flow vivo: escenarios y sensibilidad",
+"La caja día por día con lo real de Clarion hasta ayer y la proyección hasta junio, actualizada todos los días hábiles. Encima, cuatro escenarios — base, pesimista, optimista y el propio de la Dirección — y cuánto mueve c",
+"EVA por escenario",
+"EJ27, medición oficial.",
+"Deuda bancaria por escenario",
+"Fin de cada mes; línea comprometida punteada.",
+"Tornado",
+"Araña",
+"cambio contra la base",
+"Saldo diario de caja y bancos por escenario",
+"Los cuatro escenarios",
+"Definir los escenarios",
+"Sensibilidad de cada variable"
+]
+}
+}
+}

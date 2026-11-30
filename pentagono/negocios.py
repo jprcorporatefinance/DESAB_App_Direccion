@@ -68,7 +68,7 @@ UNIDADES = [("ins", "Insumos agrícolas", RUB, "Fitosanitarios, fertilizantes, s
             ("serv", "Servicios", ["serv"], "Fletes cobrados al cliente, DESAT, drones, asesoramiento y otros servicios")]
 REP, NOREP = PM.REP, PM.NOREP
 K_MARG, K_GRA, K_SB, K_EST, K_FIN = REP
-K_TEN, K_REM, K_INT, K_LIC = NOREP
+K_TEN, K_REM, K_INT, K_LIC, K_PROV = NOREP
 
 
 def _ej(ym: str) -> int:
@@ -313,10 +313,13 @@ def calcular(X: dict | None = None) -> dict:
         A[K_GRA]["gra"] = causas[K_GRA]
         # 2) servicios y bonificaciones
         serv_ing, bon = float(V["serv"]), float(BO.sum())
-        resto = causas[K_SB] - serv_ing - bon
+        sb_ = _sh({h: BO[h] for h in HOJAS})                 # la provisión de rebates al cierre, en proporción a los rebates de cada hoja
+        for h in HOJAS:
+            A[K_PROV][h] = causas[K_PROV] * sb_[h]
+        resto = causas[K_SB] + causas[K_PROV] - serv_ing - bon
         sr = _sh({h: V[h] for h in RUB})
         for h in HOJAS:
-            A[K_SB][h] = BO[h] + (serv_ing if h == "serv" else 0.0) + resto * sr.get(h, 0.0)
+            A[K_SB][h] = BO[h] - A[K_PROV][h] + (serv_ing if h == "serv" else 0.0) + resto * sr.get(h, 0.0)
         # 3) estructura y licuación
         se = _sh({h: ES[h] for h in HOJAS})
         f_est = causas[K_EST] / -sum(ES.values) if sum(ES.values) > 0 else 0.0
@@ -394,7 +397,7 @@ def calcular(X: dict | None = None) -> dict:
             ca = {K_MARG: (u["causas"][K_MARG] + u["causas"][K_TEN]) * sm_[p] - u["causas"][K_TEN] * sc[p],
                   K_GRA: 0.0, K_SB: u["causas"][K_SB] * sv[p], K_EST: -(own[p] + resto_est * sv[p]),
                   K_FIN: u["causas"][K_FIN] * sc[p], K_TEN: u["causas"][K_TEN] * sc[p], K_REM: u["causas"][K_REM] * sd[p],
-                  K_INT: u["causas"][K_INT] * sd[p], K_LIC: u["causas"][K_LIC] * sv[p]}
+                  K_INT: u["causas"][K_INT] * sd[p], K_LIC: u["causas"][K_LIC] * sv[p], K_PROV: u["causas"][K_PROV] * sv[p]}
             Kp = {"deudores": u["capital"]["deudores"] * sd[p], "inventario": u["capital"]["inventario"] * sc[p],
                   "bienes_uso": u["capital"]["bienes_uso"] * sv[p], "caja_op": u["capital"]["caja_op"] * sv[p]}
             Kt = sum(Kp.values())

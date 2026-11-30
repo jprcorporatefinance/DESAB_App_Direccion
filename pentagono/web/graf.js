@@ -17,6 +17,8 @@
     p: v => v == null || !isFinite(v) ? '–' : nf1.format(v * 100) + ' %',
     p2: v => v == null || !isFinite(v) ? '–' : nf2.format(v * 100) + ' %',
     pp: v => v == null || !isFinite(v) ? '–' : (v > 0 ? '+' : '') + nf1.format(v * 100) + ' pp',
+    // momentum: variación del EVA sobre las ventas de hace 12 meses (no son puntos porcentuales; revisión del 30/11/2026, punto 4)
+    pv: v => v == null || !isFinite(v) ? '–' : (v > 0 ? '+' : '') + nf1.format(v * 100) + ' % de ventas',
     d: v => v == null || !isFinite(v) ? '–' : nf0.format(v) + ' días',
     vp: v => v == null || !isFinite(v) ? '–' : (v > 0 ? '+' : '') + (Math.abs(v) >= 10 ? nf0 : nf1).format(v * 100) + ' %',
     x: v => v == null || !isFinite(v) ? '–' : nf2.format(v),
@@ -59,6 +61,7 @@
     const meta = [info.medida, info.unidad != null ? (UNI[info.unidad] != null ? UNI[info.unidad] : info.unidad) : '', info.periodo].filter(Boolean);
     box.innerHTML = (!tiene && items.length ? `<div class="leyenda">${items.map(muestra).join('')}</div>` : '') +
       (meta.length ? `<div class="ibcs-meta">${meta.join(' · ')}</div>` : '');
+    if (window.CFO && window.CFO.activo) window.CFO.adjuntar(el, box);     // «Analizar con el CFO» en todo gráfico (sólo PC de JPR con el abono)
   }
   const IT = {
     real: { n: 'Real', c: C.real }, ppto: { n: 'Presupuesto', c: '#fff', k: 'cont' }, ant: { n: 'Año anterior', c: C.ant },
@@ -115,12 +118,40 @@
     axisLabel: { color: C.tinta2 || '#3D3D3D', fontSize: 11, hideOverlap: true }
   }, extra || {});
 
+  /* Horizonte global del Tablero (G.hor lo pone app.js: «Mes» y «Ver»). Toda serie con eje de meses aaaa-mm se recorta sola a
+     [desde, mes elegido] y rotula su período con el texto del horizonte. No se toca: una proyección (algún mes posterior al último real),
+     un gráfico con { sinHor: true } o uno que ya está dentro del horizonte. Devuelve los índices que quedan o null. */
+  function recorteHor(xs, o) {
+    const H = window.G && window.G.hor;
+    if (!H || !H.activo || o.sinHor || !Array.isArray(xs) || xs.length < 2) return null;
+    // cada valor del eje → [primer mes, último mes]: aaaa-mm, aaaa-mm-dd (diario) o EJaa / EJaaaa (julio a junio)
+    const rango = v => { v = String(v); let m;
+      if ((m = v.match(/^(\d{4}-\d{2})(-\d{2})?$/))) return [m[1], m[1]];
+      if ((m = v.match(/^EJ ?(\d{2}|\d{4})$/))) { const e = m[1].length === 2 ? 2000 + +m[1] : +m[1]; return [`${e - 1}-07`, `${e}-06`]; }
+      return null; };
+    const rr = xs.map(rango);
+    if (rr.some(r => !r)) return null;
+    const ult = H.ultimo && H.ultimo();
+    // proyección (empieza después del mes en curso): el horizonte no aplica
+    const sig = ult ? (+ult.slice(5) === 12 ? `${+ult.slice(0, 4) + 1}-01` : `${ult.slice(0, 4)}-${String(+ult.slice(5) + 1).padStart(2, '0')}`) : null;
+    if (sig && rr.some(r => r[0] > sig)) return null;
+    const d = H.desde(), h = H.hasta() === ult && sig ? sig : H.hasta();     // con el último mes elegido, entra también el mes en curso
+    const idx = rr.map((r, i) => i).filter(i => rr[i][1] >= d && rr[i][0] <= h);
+    if (!idx.length || idx.length === xs.length) return null;
+    return { idx, txt: H.txt() };
+  }
+  const tomar = (a, idx) => Array.isArray(a) ? idx.map(i => a[i]) : a;
+  /* drill por categorías: { drill: (...args del clic) => ({ titulo, nivel }) } abre el panel lateral (G.abrirDrill lo pone app.js) */
+  const conDrill = o => (o && o.drill && !o.alClic) ? Object.assign({}, o, { alClic: (...a) => { const r = o.drill(...a); if (r && window.G.abrirDrill) window.G.abrirDrill(r.titulo, r.nivel); } }) : o;
+
   /* cascada: pasos [{n, v, total, tip, color}] — totales en tinta; subas verdes, bajas rojas (IBCS). Rectángulos de inicio a fin (cruza el cero sin error). */
   function cascada(el, pasos, o = {}) {
+    o = conDrill(o);
     const c = montar(el); if (!c) return;
     const u = o.unidad || 'M', f = fmtU(u);
     const anchoEt = Math.max(36, (c.getWidth() - 90) / pasos.length - 4);
-    const rot = o.rot != null ? (anchoEt < 70 ? o.rot : 0) : (anchoEt < 46 ? 35 : 0);
+    const conCosto = pasos.some(p => p.costo || p.peso);
+    const rot = conCosto ? 0 : o.rot != null ? (anchoEt < 70 ? o.rot : 0) : (anchoEt < 46 ? 35 : 0);
     let acc = 0;
     const datos = pasos.map((p, i) => {
       let a, b;
@@ -130,8 +161,16 @@
     });
     const conectores = datos.slice(0, -1).map((d, i) => [i, d.value[4]]);
     c.setOption(base({
-      grid: { left: rot ? 26 : 8, right: 54, top: [].concat(o.llave || []).filter(Boolean).length ? 74 : 26, bottom: rot ? 72 : 30, containLabel: true },
-      xAxis: ejeX(pasos.map(p => p.n), { axisLabel: { interval: 0, rotate: rot, fontSize: 10.5, color: '#3D3D3D', width: rot ? 110 : anchoEt, overflow: 'break', lineHeight: 12 } }),
+      grid: { left: rot ? 26 : 8, right: 54, top: [].concat(o.llave || []).filter(Boolean).length ? 74 : 26, bottom: conCosto ? 76 : rot ? 72 : 30, containLabel: true },
+      xAxis: ejeX(pasos.map(p => p.n), { axisLabel: conCosto ? {
+          interval: 0, rotate: 0, fontSize: 10.5, color: '#3D3D3D', lineHeight: 13,
+          formatter: (n, i) => { const p = pasos[i] || {}, max = Math.max(8, Math.floor(anchoEt / 6.2)), ls = [];
+            String(n).split(' ').forEach(w => { const u = ls.length - 1; if (u >= 0 && (ls[u] + ' ' + w).length <= max) ls[u] += ' ' + w; else ls.push(w); });
+            return ls.map(l => `{n|${l}}`).join('\n') + (p.costo ? `\n{c|${p.costo}}` : '') + (p.peso ? `\n{p|${p.peso}}` : ''); },
+          rich: { n: { fontSize: 10.5, color: '#3D3D3D', lineHeight: 12, align: 'center' },
+                  c: { fontSize: 11, fontWeight: 600, color: '#006BA2', lineHeight: 16, align: 'center' },
+                  p: { fontSize: 10, color: '#6E6E6E', lineHeight: 13, align: 'center' } } }
+        : { interval: 0, rotate: rot, fontSize: 10.5, color: '#3D3D3D', width: rot ? 110 : anchoEt, overflow: 'break', lineHeight: 12 } }),
       yAxis: ejeY(u, { scale: false }),
       tooltip: Object.assign({}, tipBase, { formatter: x => { const p = x.data && x.data.p; if (!p) return ''; return p.tip || tTip(p.n, [[p.total ? 'Total' : 'Aporte', (p.v > 0 && !p.total ? '+' : '') + f(p.v)]], o.nota); } }),
       series: [{
@@ -146,7 +185,8 @@
           return { type: 'group', children: [
             { type: 'rect', shape: { x: p1[0] - w / 2, y: p1[1], width: w, height: h }, style: { fill: d.col } },
             { type: 'text', style: { x: p1[0], y: (v >= 0 ? p1[1] - 4 : p0[1] + 13), text: txt, fill: d.p.total ? '#121212' : '#3D3D3D', font: (d.p.total ? '600 ' : '') + '10.5px Helvetica Neue,Arial', textAlign: 'center', textVerticalAlign: 'bottom' } }
-          ].concat(d.p.sub ? [{ type: 'text', style: { x: p1[0], y: (v >= 0 ? p1[1] - (txt ? 17 : 4) : p0[1] + (txt ? 26 : 13)), text: d.p.sub, fill: '#1F4E79', font: 'italic 600 10px Helvetica Neue,Arial', textAlign: 'center', textVerticalAlign: 'bottom' } }] : []) };
+          ].concat(d.p.sub ? [{ type: 'text', style: { x: p1[0], y: (v >= 0 ? p1[1] - (txt ? 17 : 4) : p0[1] + (txt ? 26 : 13)), text: d.p.sub, fill: '#1F4E79', font: 'italic 600 10px Helvetica Neue,Arial', textAlign: 'center', textVerticalAlign: 'bottom' } }] : [])
+ };
         }
       }, {
         type: 'custom', silent: true, data: conectores, z: 2,
@@ -156,7 +196,11 @@
         }
       }, { type: 'line', data: [], markLine: { silent: true, symbol: 'none', lineStyle: { color: C.tinta, width: 1 }, label: { show: false }, data: [{ yAxis: 0 }] } }]
     }));
-    if (o.alClic) c.on('click', x => { if (x.seriesIndex === 0 && x.data && x.data.p) o.alClic(x.data.p, x.dataIndex); });
+    // clic en toda la columna (barra, rótulo o el aire de arriba): también abre los escalones de alto cero (p. ej. fuentes a tasa 0)
+    if (o.alClic) c.getZr().on('click', ev => {
+      const k = c.convertFromPixel({ gridIndex: 0 }, [ev.offsetX, ev.offsetY]); const i = k ? Math.round(k[0]) : -1;
+      if (i >= 0 && i < pasos.length) o.alClic(pasos[i], i);
+    });
     /* llaves punteadas sobre tramos de escalones, con su rótulo (p. ej. «todo esto es el WACC»). o.llave: {desde, hasta, texto, sub} o una lista */
     const llaves = [].concat(o.llave || []).filter(Boolean);
     if (llaves.length) {
@@ -169,8 +213,10 @@
           const tope = Math.min(...datos.slice(L.desde, L.hasta + 1).map(d => cy(d.value[2])));
           const y = Math.max(36, tope - 24);
           gr.push({ id: 'llave' + n, type: 'polyline', silent: true, shape: { points: [[x0, y + 7], [x0, y], [xm - 7, y], [xm, y - 7], [xm + 7, y], [x1, y], [x1, y + 7]] }, style: { stroke: L.color || C.tinta, lineWidth: 1.3, lineDash: [3, 3], fill: null } },
-            { id: 'llave-t' + n, type: 'text', silent: true, x: xm, y: y - 10, style: { text: L.texto, fill: L.color || C.tinta, font: '600 12px Helvetica Neue,Arial', textAlign: 'center', textVerticalAlign: 'bottom' } });
-          if (L.sub) gr.push({ id: 'llave-s' + n, type: 'text', silent: true, x: xm, y: y - 25, style: { text: L.sub, fill: C.gris, font: '11px Helvetica Neue,Arial', textAlign: 'center', textVerticalAlign: 'bottom' } });
+            (y - 26 < cy(0) + 2 && cy(0) < y)
+              ? { id: 'llave-t' + n, type: 'text', silent: true, x: xm, y: y + 20, style: { text: L.texto + (L.sub ? '  ·  ' + L.sub : ''), fill: L.color || C.tinta, font: '600 12px Helvetica Neue,Arial', textAlign: 'center', textVerticalAlign: 'bottom', backgroundColor: '#fff', padding: [0, 4] } }
+              : { id: 'llave-t' + n, type: 'text', silent: true, x: xm, y: y - 10, style: { text: L.texto, fill: L.color || C.tinta, font: '600 12px Helvetica Neue,Arial', textAlign: 'center', textVerticalAlign: 'bottom' } });
+          if (L.sub && !(y - 26 < cy(0) + 2 && cy(0) < y)) gr.push({ id: 'llave-s' + n, type: 'text', silent: true, x: xm, y: y - 25, style: { text: L.sub, fill: C.gris, font: '11px Helvetica Neue,Arial', textAlign: 'center', textVerticalAlign: 'bottom' } });
         });
         const f2 = gr.map(g => g.shape ? g.shape.points.flat().map(Math.round).join(',') : '').join('|');
         if (f2 === firma) return; firma = f2;
@@ -187,6 +233,13 @@
 
   /* barras: series [{n, d, tipo:'real'|'ant'|'ppto'|undefined, color, apilado, tips[]}] */
   function barras(el, s, o = {}) {
+    o = conDrill(o);
+    const rh = !o.horizontal && recorteHor(s.cats, o);
+    if (rh) {
+      const ix = rh.idx, a0 = o.alClic;
+      s = Object.assign({}, s, { cats: tomar(s.cats, ix), series: s.series.map(x => Object.assign({}, x, { d: tomar(x.d, ix), tips: x.tips && tomar(x.tips, ix), colores: x.colores && tomar(x.colores, ix) })) });
+      o = Object.assign({}, o, { lineas: o.lineas && o.lineas.map(l => Object.assign({}, l, { d: tomar(l.d, ix) })), alClic: a0 && ((j, ...r) => a0(ix[j], ...r)), periodo: o.periodo != null ? o.periodo : rh.txt });
+    }
     const c = montar(el); if (!c) return;
     const u = o.unidad || 'M', f = fmtU(u), cu = o.corto || corto(u);
     const nCat = (s.cats || []).length, nSer = s.series.filter(x => !x.apilado).length || 1;
@@ -228,6 +281,13 @@
 
   /* líneas: series [{n, d, color, punteada, area, ancho}] · marcas: [{x, n}] */
   function lineas(el, s, o = {}) {
+    o = conDrill(o);
+    const rh = recorteHor(s.x, o);
+    if (rh) {
+      const ix = rh.idx, a0 = o.alClic, t0 = o.tip;
+      s = Object.assign({}, s, { x: tomar(s.x, ix), series: s.series.map(x => Object.assign({}, x, { d: tomar(x.d, ix) })) });
+      o = Object.assign({}, o, { alClic: a0 && (j => a0(ix[j])), tip: t0 && (j => t0(ix[j])), periodo: o.periodo != null ? o.periodo : rh.txt, marcas: o.marcas && o.marcas.filter(m => s.x.includes(m.x)) });
+    }
     const c = montar(el); if (!c) return;
     const u = o.unidad || 'M', f = fmtU(u), cl = o.corto || corto(u);
     const pocos = s.x.length <= (chico() ? 8 : 14);
@@ -260,6 +320,12 @@
         data: ms.map(m => ({ xAxis: m.x, name: m.n, label: { offset: [0, -13 * m.r] } })) } });
     }
     if (o.umbral != null) ser.push({ type: 'line', data: [], markLine: { silent: true, symbol: 'none', lineStyle: { color: C.roja, type: 'dashed', width: 1 }, label: { color: C.roja, fontSize: 10, formatter: o.umbralTxt || '' }, data: [{ yAxis: o.umbral }] } });
+    /* o.bandas: [{desde, hasta, color, texto}] zonas sombreadas del eje X (p. ej. meses de estacionalidad que sube o baja) */
+    if (o.bandas && o.bandas.length) {
+      const bx = o.bandas.filter(b => s.x.includes(b.desde) && s.x.includes(b.hasta));
+      if (bx.length) ser.push({ type: 'line', data: [], silent: true, markArea: { silent: true, label: { show: false },
+        data: bx.map(b => [{ xAxis: b.desde, itemStyle: { color: b.color, opacity: 1 } }, { xAxis: b.hasta }]) } });
+    }
     c.setOption(base({
       grid: conNombre || renglones > 1 ? { left: 8, right: conNombre ? Math.min(220, 14 + largo * 6.2) : 62, top: 22 + 13 * Math.max(0, renglones - 1), bottom: 26, containLabel: true } : undefined,
       xAxis: ejeX(s.x.map(o.xFmt || (v => v)), { boundaryGap: false }),
@@ -280,6 +346,13 @@
 
   /* cinta: área entre dos curvas (a y b); verde cuando a ≥ b (crea valor), roja cuando a < b */
   function cinta(el, s, o = {}) {
+    o = conDrill(o);
+    const rh = !(o.extra && o.extra.length) && recorteHor(s.x, o);
+    if (rh) {
+      const ix = rh.idx, a0 = o.alClic, t0 = o.tip;
+      s = Object.assign({}, s, { x: tomar(s.x, ix), a: Object.assign({}, s.a, { d: tomar(s.a.d, ix) }), b: Object.assign({}, s.b, { d: tomar(s.b.d, ix) }) });
+      o = Object.assign({}, o, { alClic: a0 && (j => a0(ix[j])), tip: t0 && (j => t0(ix[j])), periodo: o.periodo != null ? o.periodo : rh.txt });
+    }
     const c = montar(el); if (!c) return;
     const u = o.unidad || 'p', f = fmtU(u);
     const a = s.a.d, b = s.b.d;

@@ -45,8 +45,7 @@ def _negocio(f: dict, Q: dict) -> dict:
     for k, u in (f.get("unidades") or {}).items():
         cap = {p: d * u["ventas"] / 365 for p, d in u["dias"].items()}
         causas = {c: u["causas"].get(c, 0) for c in Q["rep"]}
-        if k == "ins":   # la provisión de rebates al cierre es no repetible: se saca de las bonificaciones de insumos
-            causas["Servicios y bonificaciones"] -= f.get("provision", 0)
+        # la provisión de rebates al cierre ya viene separada (no repetible) desde el motor del Pentágono
         U[k] = {"n": UNOM.get(k, k), "ventas": u["ventas"], "K": u["K"], "capital": cap, "dias": u["dias"],
                 "causas_rep": causas, "roic_rep": u["roic_rep"], "eva_rep": u["eva_rep"],
                 "margen_rep": u["margen_rep"], "rotacion": u["rotacion"], "bonificaciones": u.get("bonificaciones", 0)}
@@ -152,7 +151,13 @@ def construir() -> dict:
     NOMV = {"brecha": "Brecha cambiaria", "embi_k": "Riesgo país", "d_embi3_k": "Cambio del riesgo país (3 m)", "tasa_real": "Tasa real en pesos",
             "inflacion": "Inflación mensual", "desalineo_tcr": "Atraso cambiario (TCR)", "emae_yoy": "Actividad (EMAE)",
             "eleccion_6m": "Elección en 6 meses", "dev_pasada3": "Devaluación últimos 3 m"}
-    variables = [{"id": k, "n": NOMV[k], "valor": V.get(k), "coef": CO.get(k), "aporte": (CO.get(k) or 0) * (V.get(k) or 0)} for k in NOMV]
+    # empuje de cada variable = coef × (hoy − promedio 2014→hoy): puntos de devaluación a 3 meses contra un trimestre normal.
+    # base (trimestre normal) + Σ empujes = lo que ve el modelo entrenado (una de las seis miradas del pronóstico).
+    MU = D.get("promedio_historico") or {}
+    variables = [{"id": k, "n": NOMV[k], "valor": V.get(k), "prom": MU.get(k), "coef": CO.get(k),
+                  "aporte": (CO.get(k) or 0) * ((V.get(k) or 0) - (MU.get(k) or 0))} for k in NOMV]
+    modelo_desc = {"base": D.get("base_modelo"), "modelo_3m": D.get("modelo_3m"), "peso": D["fuentes_a_3_meses"].get("modelo", {}).get("peso"),
+                   "entrenamiento": D.get("entrenamiento")}
     fuentes = [{"id": k, "dev3": v["dev"], "peso": v["peso"]} for k, v in D["fuentes_a_3_meses"].items()]
     # ---- ROIC de 12 meses, hoy y propuesta
     Q = json.loads((RAIZ / "pentagono" / "datos" / "porque.json").read_text(encoding="utf-8"))
@@ -184,7 +189,7 @@ def construir() -> dict:
     macro_ult = [z for z in Q["filas"] if z.get("macro")][-1]
     out = {
         "generado": dt.datetime.now().isoformat(timespec="seconds"), "hoy": O["hoy"], "hasta": O["hasta"], "dias": dias,
-        "tc": O["mercado"]["spot"], "reglas": reglas, "variables": variables, "fuentes": fuentes,
+        "tc": O["mercado"]["spot"], "reglas": reglas, "variables": variables, "modelo_macro": modelo_desc, "fuentes": fuentes,
         "devaluacion": {k: D[k] for k in ("media_3m_combinada", "prob_salto_3m", "prob_salto_historica_3m", "umbral_salto")},
         "al_horizonte": D["al_horizonte"],
         "mercado": O["mercado"], "reparto": O["reparto"], "optimizacion": O["optimizacion"],

@@ -221,11 +221,11 @@ body.ver-notas .notas{display:block}
     <div class="tabla"><table>
       <thead><tr><th>Vértice</th><th id="p-mes">oct-26</th><th>Alerta si</th><th>Estado</th></tr></thead>
       <tbody>
-        <tr><td>① Spread ROIC − WACC</td><td id="p-v1">−5,69 pp</td><td>&lt; 0</td><td id="p-e1" class="neg">encendida</td></tr>
-        <tr><td>② Momentum del EVA</td><td id="p-v2">−3,87 pp</td><td>&lt; 0</td><td id="p-e2" class="neg">encendida</td></tr>
-        <tr><td>③ Ciclo de caja</td><td id="p-v3">12,1 días</td><td>&gt; 99 días</td><td id="p-e3" class="">apagada</td></tr>
-        <tr><td>④ RONIC 3 años</td><td id="p-v4">−34,9 %</td><td>&lt; WACC</td><td id="p-e4" class="neg">encendida</td></tr>
-        <tr><td>⑤ P(EVA &lt; 0)</td><td id="p-v5">63,6 %</td><td>&gt; 50 %</td><td id="p-e5" class="neg">encendida</td></tr>
+        <tr><td>① Spread ROIC − WACC</td><td id="p-v1">–</td><td>&lt; 0</td><td id="p-e1" class="neg">encendida</td></tr>
+        <tr><td>② Momentum del EVA</td><td id="p-v2">–</td><td>&lt; 0</td><td id="p-e2" class="neg">encendida</td></tr>
+        <tr><td>③ Ciclo sin plazo gratuito</td><td id="p-v3">–</td><td>&gt; 99 días</td><td id="p-e3" class="">apagada</td></tr>
+        <tr><td>④ RONIC 3 años</td><td id="p-v4">–</td><td>&lt; WACC</td><td id="p-e4" class="neg">encendida</td></tr>
+        <tr><td>⑤ P(EVA &lt; 0)</td><td id="p-v5">–</td><td>&gt; 50 %</td><td id="p-e5" class="neg">encendida</td></tr>
       </tbody></table></div>
     <ul class="lista">
       <li><b>Spread:</b> cada dólar que usa la empresa rinde menos de lo que cuesta.</li>
@@ -400,7 +400,7 @@ body.ver-notas .notas{display:block}
       <div><b class="vivo" data-c="ej_cerrado.z2" data-f="n2">5,14</b><span>Altman Z″ EJ26, equivale a <span class="vivo" data-c="ej_cerrado.z2_rating" data-f="txt">BB-</span></span></div>
       <div><b class="vivo" data-c="ej_cerrado.merton_pd" data-f="pct1">18,5 %</b><span>probabilidad de default de Merton a un año</span></div>
       <div><b>−6,3 M</b><span>techo de deuda bancaria de Donaldson en recesión</span></div>
-      <div><b class="vivo" data-c="ultimos_12m.p_eva_neg_montecarlo" data-f="pct0">94 %</b><span>P(EVA &lt; 0) próximos 12 meses, Monte Carlo</span></div>
+      <div><b class="vivo" data-c="ultimos_12m.p_eva_neg_montecarlo" data-f="pct0">–</b><span>P(EVA &lt; 0) próximos 12 meses, Monte Carlo</span></div>
     </div>
     <ul class="lista">
       <li><b>Cuánto vale:</b> al costo de oportunidad, 13,7 M con el status quo contra 55,8 M de deuda con proveedores y bancos; 48,6 M con el plan.</li>
@@ -867,10 +867,12 @@ historia();
 fetch(base + "/api/pentagono/serie", {credentials:"include"}).then(r=>r.ok?r.json():Promise.reject(r.status)).then(S=>{
   const E=(S.ejercicios||[]).filter(e=>e.ej>=2013);
   if(E.length){ H={ej:E.map(e=>"EJ"+String(e.ej%100).padStart(2,"0")), ei:E.map(e=>e.eva), er:E.map(e=>e.eva_rep), r:E.map(e=>e.roic*100), rr:E.map(e=>e.roic_rep*100), w:E.map(e=>e.wacc*100), K26:E[E.length-1].K}; historia(); }
-  const M=S.meses||[], u=M[M.length-1]; if(!u) return;
+  // revisión del 30/11/2026: el mes presentable (no el mes en cierre), momentum en % de ventas, ciclo sin plazo gratuito y la P(EVA<0) oficial (Monte Carlo)
+  const M=S.meses||[], u=M.find(x=>x.ym===S.ultimo_presentable)||M[M.length-1]; if(!u) return;
+  const pmc=(S.montecarlo||{}).p_eva_neg, p5=pmc!=null?pmc:u.p_eva_neg, cl=u.ccev_libre!=null?u.ccev_libre:u.ccev;
   const lim=(S.cce_sector||69)+30, V=[
-    [sg(u.spread*100,2)+" pp", u.spread<0], [sg(u.momentum*100,2)+" pp", u.momentum<0], [nf(u.ccev,1)+" días", u.ccev>lim],
-    [sg(u.ronic3*100,1)+" %", u.ronic3<u.wacc], [nf(u.p_eva_neg*100,1)+" %", u.p_eva_neg>0.5]];
+    [sg(u.spread*100,2)+" pp", u.spread<0], [sg(u.momentum*100,2)+" % de ventas", u.momentum<0], [nf(cl,1)+" días", cl>lim],
+    [sg(u.ronic3*100,1)+" %", u.ronic3<u.wacc], [nf(p5*100,1)+" %", p5>0.5]];
   let n=0; V.forEach(([t,on],i)=>{ $("p-v"+(i+1)).textContent=t; const e=$("p-e"+(i+1)); e.textContent=on?"encendida":"apagada"; e.className=on?"neg":""; if(on) n++; });
   $("p-n").textContent=["Ninguna","Una","Dos","Tres","Cuatro","Cinco"][n]; const [a,m]=u.ym.split("-"); $("p-mes").textContent=MESES[+m-1].slice(0,3)+"-"+a.slice(2);
 }).catch(()=>{});

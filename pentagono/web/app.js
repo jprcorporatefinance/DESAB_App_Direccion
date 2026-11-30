@@ -4,10 +4,11 @@
 (function () {
   const F = G.F, $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const S = { serie: null, cierre: null, mes: null, hor: 'serie', cache: {} };
+  const S = { serie: null, cierre: null, mes: null, hor: 'serie', uni: 'cons', cache: {} };
   const guardar = (k, v, ses) => { try { (ses ? sessionStorage : localStorage).setItem('pent-' + k, v); } catch (e) { } };
   const leer = (k, ses) => { try { return (ses ? sessionStorage : localStorage).getItem('pent-' + k); } catch (e) { return null; } };
   // horizonte de los gráficos de series: toda la historia, el ejercicio en curso, el anterior y el actual, o tres años
+  const UNIS = [['cons', 'Consolidado'], ['ins', 'Insumos'], ['comb', 'Combustibles'], ['gra', 'Granos'], ['serv', 'Servicios']];
   const HOR = [['serie', 'Toda la serie'], ['ej', 'Ejercicio en curso'], ['dos', 'Ejercicio anterior y actual'], ['m36', 'Últimos 36 meses']];
   const ej = ym => +ym.slice(0, 4) + (+ym.slice(5, 7) >= 7 ? 1 : 0);
   const mesesEJ = e => Array.from({ length: 12 }, (_, i) => `${e - 1 + (i >= 6)}-${String((i + 6) % 12 + 1).padStart(2, '0')}`);
@@ -16,6 +17,8 @@
   const desdeHor = () => S.hor === 'ej' ? `${ej(S.mes) - 1}-07` : S.hor === 'dos' ? `${ej(S.mes) - 2}-07` : S.hor === 'm36' ? sumaMes(S.mes, -35) : (S.desde12 || '0000-00');
   const horTxt = () => S.hor === 'ej' ? `${F.ej(ej(S.mes))}, julio a ${F.mes(S.mes)}` : S.hor === 'dos' ? `${F.ej(ej(S.mes) - 1)} y ${F.ej(ej(S.mes))} a ${F.mes(S.mes)}` : S.hor === 'm36' ? `36 meses a ${F.mes(S.mes)}` : `toda la serie a ${F.mes(S.mes)}`;
   const enHor = ym => ym >= desdeHor() && ym <= S.mes;
+  /* graf.js recorta solo al horizonte cualquier serie mensual (eje aaaa-mm) que no sea una proyección, y rotula el período con horTxt() */
+  G.hor = { desde: () => S.mes && S.hor !== 'serie' ? desdeHor() : '0000-00', hasta: () => S.mes || '9999-99', txt: () => S.mes ? horTxt() : '', ultimo: () => S.serie && S.serie.ultimo, activo: true };
 
   async function api(url, opt) {
     // si la conexión se corta (servidor reiniciándose, VPN que parpadea), se reintenta dos veces antes de mostrar el error
@@ -147,6 +150,51 @@
     };
   }
 
+  /* ------------------------------------------------------------------ drill genérico por categorías (27/11/2026)
+     Un nivel = una categoría: barras horizontales + tabla; cada renglón abre el nivel siguiente (sig) hasta los asientos y el comprobante.
+     spec = { titulo, nota, sub, unidad ('M' millones USD · 'p' % · 'pp' puntos · 'usd'), serie, col0, periodo,
+              cargar: async () => [{ n, v, color, tip, nota, sig: () => ({ titulo, nivel }) }], cols: [[título, fn(item) → html]], pie: html } */
+  let nlN = 0;
+  function nivelLista(spec) {
+    return async c => {
+      const it = ((await spec.cargar()) || []).filter(x => x && x.v != null && isFinite(x.v));
+      const id = 'nl-' + (++nlN), u = spec.unidad || 'M', fu = G.fmtU(u), abre = it.some(x => x.sig);
+      const cols = spec.cols || [];
+      c.innerHTML = `<h3>${esc(spec.titulo)}</h3>${spec.nota ? `<p class="nota">${spec.nota}</p>` : ''}
+        ${it.length ? graf(id, '', spec.sub || (abre ? 'Tocá una barra o un renglón para abrir la categoría siguiente' : ''), '', 'alto') : '<div class="aviso">Sin datos para este período.</div>'}
+        ${it.length ? `<div class="tabla-env" style="max-height:420px"><table class="t"><thead><tr><th class="izq">${esc(spec.col0 || 'Categoría')}</th><th>${esc(spec.serie || 'Valor')}</th>${cols.map(k => `<th>${esc(k[0])}</th>`).join('')}</tr></thead><tbody>
+          ${it.map((x, j) => `<tr class="${x.sig ? 'clic' : ''}" data-j="${j}"><td class="izq">${esc(x.n)}${x.sig ? ' ›' : ''}</td><td class="${F.signo(x.v)}">${fu(x.v)}</td>${cols.map(k => `<td>${k[1](x) == null ? '' : k[1](x)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>` : ''}${spec.pie || ''}`;
+      if (!it.length) return;
+      const abrir = j => { const x = it[j]; const sg = x && x.sig && x.sig(); if (sg) D.sumar(sg.titulo || x.n, sg.nivel); };
+      G.barras('#' + id, { cats: it.map(x => String(x.n).slice(0, 44)), series: [{ n: spec.serie || 'Valor', d: it.map(x => x.v), colores: it.map(x => x.color || (x.v >= 0 ? G.C.sube : G.C.baja)),
+        tips: it.map(x => x.tip || G.tTip(esc(x.n), [[spec.serie || 'Valor', fu(x.v)]], (x.nota || '') + (x.sig ? ' Tocá para abrir.' : ''))) }] },
+        { horizontal: true, etiq: 230, unidad: u, periodo: spec.periodo || '', alClic: abrir });
+      $('#' + id, c).style.height = Math.max(160, it.length * 24 + 50) + 'px'; echarts.getInstanceByDom($('#' + id, c)).resize();
+      $$('tr.clic', c).forEach(r => r.onclick = () => abrir(+r.dataset.j));
+    };
+  }
+  /* ROIC de 12 meses a un mes → repetible / no repetible → causas de cada uno → cuentas → asientos → comprobante (las mismas causas de #/roic) */
+  function nivelRoic(ym) {
+    const f = fila(ym);
+    if (!f || !f.causas12 || !f.K_p) return nivelLista({ titulo: 'ROIC de ' + F.mesL(ym), cargar: async () => [] });
+    const T = S.serie.t, K = f.K_p, desde = sumaMes(ym, -11), per = '12 meses a ' + F.mesL(ym);
+    const pp = v => (v || 0) * (1 - T) / K;
+    const causas = (lista, grupo) => nivelLista({ titulo: grupo + ' · ' + per, serie: 'Puntos de ROIC', unidad: 'pp', col0: 'Causa', periodo: per,
+      nota: `Cada causa = su resultado de 12 meses × (1 − ${F.p(T)}) ÷ capital promedio ${F.mu(K)}. ${grupo === 'Repetible' ? 'Depende de la gestión de DESAB.' : 'La puso la macro: no se repite.'} Tocá una causa para ver sus cuentas contables.`,
+      cols: [['Resultado antes de impuesto', x => F.mu(x.m)], ['% de la venta', x => F.p(x.m / f.ventas)]],
+      cargar: async () => lista.map(k => ({ n: k, v: pp(f.causas12[k]), m: f.causas12[k] || 0,
+        tip: G.tTip(esc(k), [['Resultado antes de impuesto', F.mu(f.causas12[k])], ['Aporte al ROIC', F.pp(pp(f.causas12[k]))]], esc((S.serie.explica || {})[k] || '') + ' Tocá para ver las cuentas.'),
+        sig: () => ({ titulo: k, nivel: nivelCausa(k, desde, ym) }) })) });
+    const rep = S.serie.rep.reduce((a, k) => a + pp(f.causas12[k]), 0), nor = S.serie.norep.reduce((a, k) => a + pp(f.causas12[k]), 0);
+    return nivelLista({ titulo: 'ROIC ' + F.p(f.roic) + ' · ' + per, serie: 'Puntos de ROIC', unidad: 'pp', col0: 'Parte', periodo: per,
+      nota: `ROIC = NOPAT de 12 meses ÷ capital promedio de 12 meses (${F.mu(K)}). Se abre en lo repetible (depende de DESAB) y lo no repetible (lo puso la macro); cada uno, en sus causas.`,
+      cargar: async () => [
+        { n: 'Repetible', v: rep, color: G.C.s[0], nota: esc(S.serie.rep.join(' · ')) + '.', sig: () => ({ titulo: 'Repetible', nivel: causas(S.serie.rep, 'Repetible') }) },
+        { n: 'No repetible', v: nor, color: G.C.s[3], nota: esc(S.serie.norep.join(' · ')) + '.', sig: () => ({ titulo: 'No repetible', nivel: causas(S.serie.norep, 'No repetible') }) }] });
+  }
+  /* para graf.js: un gráfico con { drill: (i, serie, punto) => ({ titulo, nivel }) } abre el panel en esa categoría */
+  G.abrirDrill = (titulo, nivel) => D.abrir(titulo, nivel);
+
   // ------------------------------------------------------------------ palancas del ROIC repetible (método del 19/11/2026)
   async function vPalancas(app) {
     const R = await cache('palancas:' + S.mes, () => api('/api/pentagono/palancas?mes=' + S.mes));
@@ -252,7 +300,7 @@
     ['trilema', 'Trilema & Simulador', app => window.T.vTrilema(app)],
     ['flujos', 'Flujos (FCFF · FCFE · FCFD)', app => window.T.vFlujos(app)],
     ['merton', 'Merton & Solvencia', app => window.T.vMerton(app)],
-    ['spread', 'Spread y EVA', app => window.SP.vSpread(app, { S, fila, api, cache, enHor, horTxt })], ['pentagono', 'Pentágono', vPentagono], ['roic', 'ROIC repetible', vRoic], ['negocios', 'ROIC por negocio', vNegocios], ['palancas', 'Palancas del ROIC', vPalancas],
+    ['spread', 'Spread y EVA', app => window.SP.vSpread(app, { S, fila, api, cache, enHor, horTxt, desdeHor, ej, sumaMes, D, nivelLista, nivelRoic, nivelCausa, nivelAsientos, nivelComprobante })], ['pentagono', 'Pentágono', vPentagono], ['roic', 'ROIC repetible', vRoic], ['negocios', 'ROIC por negocio', vNegocios], ['palancas', 'Palancas del ROIC', vPalancas],
     ['resultados', 'Resultados', vResultados], ['presupuesto', 'Presupuesto', vPresupuesto],
     ['caja', 'Caja diaria', vCaja],
     ['cierre', 'Cierre del mes', vCierre], ['eecc', 'Estados RT 54', vEecc],
@@ -282,7 +330,7 @@
     { id: 'g-paso', tit: 'Qué pasó', n: '1', baj: 'La historia medida: rentabilidad, valor, flujos y estados.', secs: [
       { t: 'Rentabilidad y valor', items: [['roic', 'ROIC repetible'], ['resultados', 'Resultados'], ['tradicional', 'Tablero tradicional'], [M('punto-equilibrio'), 'Punto de equilibrio']] },
       { t: 'Flujos y balance', items: [['flujos', 'FCFF · FCFE · FCFD'], ['bienes', 'Bienes de uso'], [M('estados'), 'Estados de gestión']] },
-      { t: 'Valuación', items: [[M('valuacion-cfroi'), 'Valor por CFROI (Madden)'], [M('valuacion-apv'), 'Valor presente ajustado (APV)']] },
+      { t: 'Valuación', items: [['plan-valor', 'APV y valor (oficial)'], [M('valuacion-cfroi'), 'Valor por CFROI (Madden)'], [M('valuacion-apv'), 'APV método anterior (con DLOM)']] },
       { t: 'Historia y costo', items: [['manual-historia', 'Historia por ejercicio'], [M('valor-historia'), 'Margen: precio, costo y volumen'], [M('costo-kardex'), 'Costo de ventas por kardex'], [M('costo-historia'), 'Kardex contra contable'], [M('costo-control'), 'Control cruzado del costo']] }] },
     { id: 'g-porque', tit: 'Por qué pasó', n: '2', baj: 'Las causas, abiertas hasta la mínima unidad: negocio, plaza, cliente, proveedor y centro de costo.', secs: [
       { t: 'Causas y negocios', items: [['porque-roic', 'Por qué cambia el ROIC'], ['plan-eva', 'Causas del ROIC y EVA'], ['negocios', 'ROIC por negocio'], ['plan-unidades', 'Unidades de negocio'], [M('costo-entidades'), 'Margen por entidad'], [M('analisis'), 'Análisis por entidad'], [M('informe-personal'), 'Estructura y personal']] },
@@ -293,7 +341,7 @@
       { t: 'Mercado y macro', items: [['manual-macro', 'Variables macro'], [M('mercado-tablero'), 'Tablero de la campaña'], [M('mercado-indicadores'), 'Indicadores'], [M('mercado-granos'), 'Insumo-producto'], [M('mercado-competencia'), 'Competencia'], [M('campanas-contexto'), 'Cosecha y mercados'], ['manual-otras', 'Otras variables']] }] },
     { id: 'g-prevemos', tit: 'Qué prevemos', n: '3', baj: 'El presupuesto y la caja día por día, con su riesgo.', secs: [
       { t: 'Presupuesto', items: [['plan-presupuesto', 'Presupuesto EJ27 contra real'], ['presupuesto', 'Presupuesto del Tablero'], [M('ppto-org'), 'Por organigrama'], [M('presupuesto/pyg'), 'Resultados por partida'], [M('presupuesto/estados'), 'Estados presupuestados'], [M('presupuesto/entidades'), 'Por entidad'], [M('presupuesto/supuestos'), 'Supuestos'], [M('presupuesto/riesgo'), 'Riesgo del presupuesto'], [M('presupuesto/versiones'), 'Versiones']] },
-      { t: 'Caja', items: [['caja', 'Caja diaria'], ['plan-caja', 'Caja multiescala'], [M('teso-proyeccion'), 'Proyección de tesorería'], [M('teso-planificador'), 'Planificador de caja']] },
+      { t: 'Caja', items: [['caja', 'Caja diaria'], ['plan-caja', 'Caja multiescala'], [M('teso-proyeccion'), 'Proyección de tesorería · NO VALIDADA'], [M('teso-planificador'), 'Planificador de caja · NO VALIDADO']] },
       { t: 'Riesgo y solvencia', items: [['trilema', 'Trilema y simulador'], ['merton', 'Merton y solvencia'], ['plan-valor', 'Valor y solvencia'], [M('equilibrio'), 'Equilibrio financiero'], ['manual-riesgo', 'Riesgo (Monte Carlo)']] }] },
     { id: 'g-prescribimos', tit: 'Qué prescribimos', n: '4', baj: 'El plan de valor: palancas con responsable, caja liberada y decisiones para el Directorio.', secs: [
       { t: 'Plan de valor', items: [['plan', 'Portada del plan'], ['palancas', 'Palancas del ROIC'], [M('presupuesto/reglas'), 'Reglas de decisión'], ['manual-cobertura', 'Cobertura cambiaria']] },
@@ -315,9 +363,9 @@
   // proceso de cierre contable e impositivo (app de cierre 8795 por el proxy /cierre-app, un solo ingreso)
   if (window.CA) window.CA.RUTAS.forEach(([id, t, pest]) => { if (!RUTAS.some(x => x[0] === id)) RUTAS.push([id, t, app => window.CA.vista(app, { S }, pest)]); });
   /* rutas que traen otros módulos (mapa, proceso de cierre): cada script se registra en window.RUTAS_EXTRA = [[id, título, fn(app, ctx)]] */
-  (window.RUTAS_EXTRA || []).forEach(([id, t, fn]) => { if (!RUTAS.some(x => x[0] === id)) RUTAS.push([id, t, app => fn(app, { S, api, cache, D, F, encab, kpi, graf, esc, nivelAsientos, nivelComprobante })]); });
+  (window.RUTAS_EXTRA || []).forEach(([id, t, fn]) => { if (!RUTAS.some(x => x[0] === id)) RUTAS.push([id, t, app => fn(app, { S, api, cache, D, F, encab, kpi, graf, esc, nivelAsientos, nivelComprobante, nivelCausa, nivelLista, nivelRoic, desdeHor, horTxt, enHor, ej, sumaMes, fila })]); });
   /* contexto del Tablero para los módulos que actúan en todas las pantallas (p. ej. «Preguntale al mellizo») */
-  window.TABLERO = { ctx: { S, api, cache, D, F, encab, kpi, graf, esc } };
+  window.TABLERO = { ctx: { S, api, cache, D, F, encab, kpi, graf, esc, desdeHor, horTxt, enHor, ej, sumaMes, fila, nivelAsientos, nivelComprobante, nivelCausa, nivelLista, nivelRoic } };
   if (window.MELLIZO) window.MELLIZO.boton(window.TABLERO.ctx);
   (window.MENU_EXTRA || []).forEach(([gid, sec, items]) => { const g = GRUPOS.find(x => x.id === gid); if (!g) return; let s = g.secs.find(x => x.t === sec); if (!s) { s = { t: sec, items: [] }; g.secs.push(s); } items.forEach(it => { if (!s.items.some(y => y[0] === it[0])) s.items.push(it); }); });
   // índice ruta → grupo, sección y título (la primera aparición manda: así el menú marca dónde vive cada pantalla)
@@ -329,7 +377,7 @@
   const tituloDe = r => (DONDE[r] && DONDE[r].t) || (RUTAS.find(x => x[0] === r) || [])[1] || r;
   const primera = g => g.secs[0].items[0][0];
   $('#nav').innerHTML = GRUPOS.map(g => `<a href="#/${primera(g)}" data-g="${g.id}" aria-haspopup="true">${g.n ? `<span class="nv-n">${g.n}</span>` : ''}${g.tit}</a>`).join('') +
-    `<span class="nv-sp"></span><button type="button" class="nv-buscar" id="nv-buscar" title="Buscar una pantalla (tecla /)">⌕ Buscar</button>`;
+    `<span class="nv-sp"></span><button type="button" class="nv-buscar" id="nv-buscar" title="Buscar en todo el Tablero (tecla / o Ctrl+K)"><span class="nv-lupa">⌕</span><span class="nv-ph">Buscar en el Tablero…</span><kbd>/</kbd></button>`;
   // menú desplegable por secciones (mega-menú): al pasar el mouse o al tocar un grupo
   const mega = document.createElement('div'); mega.id = 'mega'; mega.className = 'mega'; mega.setAttribute('role', 'menu');
   $('#nav').after(mega);
@@ -351,27 +399,91 @@
   mega.addEventListener('mouseenter', () => clearTimeout(megaT));
   mega.addEventListener('mouseleave', () => cerrarMega());
   mega.addEventListener('click', e => { if (e.target.closest('a')) cerrarMega(true); });
-  // buscador de pantallas (tecla /): todas las rutas del menú
-  const buscador = document.createElement('div'); buscador.className = 'nv-bus';
-  buscador.innerHTML = `<div class="nv-bus-in"><input type="search" id="nv-q" placeholder="Ir a… (caja, clientes, RT 54, Corteva, mapa)" autocomplete="off" aria-label="Buscar una pantalla"><div id="nv-res"></div></div>`;
-  document.body.append(buscador);
-  const TODAS = []; GRUPOS.forEach(g => g.secs.forEach(s => s.items.forEach(([r, t]) => TODAS.push({ r, t, d: `${g.n ? g.n + ' · ' : ''}${g.tit} › ${s.t}` }))));
-  const sinTilde = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
-  const cerrarBuscador = () => buscador.classList.remove('on');
-  function pintarRes(q) {
-    const w = sinTilde(q).split(/\s+/).filter(Boolean);
-    const res = TODAS.filter(x => w.every(p => sinTilde(x.t + ' ' + x.d).includes(p))).slice(0, 14);
-    $('#nv-res').innerHTML = res.map((x, i) => `<a href="#/${x.r}" class="${i ? '' : 'sel'}"><b>${x.t}</b><span>${x.d}</span></a>`).join('') || '<p class="nota">Nada con ese nombre.</p>';
+  // ---- buscador inteligente (tecla / o Ctrl+K): busca mientras se escribe en el nombre de cada pantalla, en su lugar del menú y en lo
+  // que trae adentro (títulos de gráficos, encabezados y bajadas: pentagono/web/indice_busqueda.json, que arma pentagono/indice_busqueda.py).
+  // Entiende sinónimos (caja → liquidez, tesorería…), tolera un error de tipeo y aprende lo que ve en cada pantalla que se abre.
+  const sinTilde = s => (s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const SIN = [['caja', 'liquidez', 'tesoreria', 'flujo', 'cash', 'efectivo', 'banco', 'bancos', 'saldo'], ['deuda', 'pasivo', 'prestamo', 'prestamos', 'financiacion', 'apalancamiento'],
+    ['rentabilidad', 'roic', 'margen', 'rendimiento', 'retorno'], ['ganancia', 'resultado', 'utilidad', 'nopat', 'ebit', 'ebitda'], ['wacc', 'costo de capital', 'tasa', 'ke', 'kd'],
+    ['valor', 'eva', 'apv', 'valuacion', 'cfroi', 'spread'], ['impuesto', 'impuestos', 'iibb', 'ingresos brutos', 'iva', 'ganancias', 'sellos', 'arca', 'afip', 'percepciones', 'retenciones'],
+    ['cliente', 'clientes', 'deudores', 'cobranza', 'cobro', 'cartera', 'mora'], ['proveedor', 'proveedores', 'corteva', 'pagos', 'compras', 'bonificaciones', 'rebates'],
+    ['stock', 'inventario', 'kardex', 'mercaderia', 'deposito'], ['quiebra', 'solvencia', 'merton', 'altman', 'default', 'riesgo'],
+    ['dolar', 'devaluacion', 'cobertura', 'cambio', 'futuro', 'posicion', 'pesos', 'remedicion'], ['granos', 'cereal', 'soja', 'maiz', 'trigo', 'girasol', 'canje', 'cosecha', 'acopio'],
+    ['presupuesto', 'plan', 'meta', 'metas', 'proyeccion', 'pronostico', 'escenario', 'escenarios'], ['cierre', 'contable', 'balance', 'rt 54', 'asientos', 'estados', 'eecc'],
+    ['personal', 'sueldos', 'organigrama', 'estructura', 'puestos', 'remuneraciones'], ['mapa', 'zona', 'zonas', 'plaza', 'plazas', 'region', 'sucursal', 'sucursales'],
+    ['capital', 'capital de trabajo', 'rotacion', 'ciclo', 'dias'], ['mellizo', 'cfo', 'agentes', 'gemelo', 'preguntas', 'consultas'], ['combustible', 'combustibles', 'gasoil', 'energia']]
+    .map(g => g.map(sinTilde));
+  const sinonimos = w => { const o = new Set(); SIN.forEach(g => { if (g.some(x => x === w || (w.length >= 4 && x.startsWith(w)))) g.forEach(x => x !== w && o.add(x)); }); return [...o]; };
+  const lev1 = (a, b) => { if (Math.abs(a.length - b.length) > 1) return false; let i = 0, j = 0, e = 0;
+    while (i < a.length && j < b.length) { if (a[i] === b[j]) { i++; j++; continue; } if (++e > 1) return false; if (a.length > b.length) i++; else if (b.length > a.length) j++; else { i++; j++; } }
+    return e + (a.length - i) + (b.length - j) <= 1; };
+  const APR = 'tablero-busqueda-aprende';
+  const aprendido = (() => { try { return JSON.parse(localStorage.getItem(APR) || '{}'); } catch (e) { return {}; } })();
+  let INDICE = {};
+  fetch('/pentagono/web/indice_busqueda.json?v=' + Date.now().toString().slice(0, 7)).then(r => r.ok ? r.json() : {}).then(d => { INDICE = (d && d.rutas) || {}; }).catch(() => {});
+  const TODAS = []; GRUPOS.forEach(g => g.secs.forEach(s => s.items.forEach(([r, t]) => { if (!TODAS.some(x => x.r === r)) TODAS.push({ r, t, d: `${g.n ? g.n + ' · ' : ''}${g.tit} › ${s.t}` }); })));
+  const contenido = r => [...new Set([...((INDICE[r] || {}).c || []), ...(aprendido[r] || [])])];
+  const pal = s => s.split(/[^a-z0-9ñ]+/).filter(Boolean);
+  function buscar(q) {
+    const toks = sinTilde(q).split(/[\s,.;:]+/).filter(x => x.length > 1);
+    if (!toks.length) return TODAS.filter(x => ['', 'pentagono', 'spread', 'roic', 'caja', 'plan', 'porque-roic', 'modelo-posicion'].includes(x.r)).map(x => ({ x, s: 0 }));
+    const out = [];
+    TODAS.forEach(x => {
+      const tit = sinTilde(x.t), lug = sinTilde(x.d), cont = contenido(x.r), contN = cont.map(sinTilde);
+      const wT = pal(tit), wL = pal(lug);
+      let total = 0, donde = null, ok = true;
+      for (const t of toks) {
+        const vari = [[t, 1], ...sinonimos(t).map(v => [v, 0.6])];
+        let mejor = 0, frase = null;
+        for (const [v, f] of vari) {
+          const multi = v.includes(' ');
+          const enT = multi ? tit.includes(v) : wT.some(w => w.startsWith(v)), enL = multi ? lug.includes(v) : wL.some(w => w.startsWith(v));
+          let sc = enT ? 10 : enL ? 5 : 0;
+          if (!sc) { const k = contN.findIndex(c => multi ? c.includes(v) : pal(c).some(w => w.startsWith(v))); if (k >= 0) { sc = 3; if (!frase) frase = cont[k]; } }
+          if (!sc && v.length >= 5 && f === 1) { if (wT.some(w => lev1(w, v))) sc = 5; else { const k = contN.findIndex(c => pal(c).some(w => lev1(w, v))); if (k >= 0) { sc = 1.5; frase = frase || cont[k]; } } }
+          if (sc * f > mejor) mejor = sc * f;
+        }
+        if (!mejor) { ok = false; break; }
+        total += mejor; if (frase && !donde) donde = frase;
+      }
+      if (!ok) return;
+      if (tit.startsWith(toks[0])) total += 3;
+      out.push({ x, s: total, donde: total < 10 * toks.length ? donde : null });
+    });
+    return out.sort((a, b) => b.s - a.s).slice(0, 12);
   }
-  function abrirBuscador() { buscador.classList.add('on'); const q = $('#nv-q'); q.value = ''; pintarRes(''); setTimeout(() => q.focus(), 10); }
-  $('#nv-buscar').onclick = abrirBuscador;
-  buscador.addEventListener('click', e => { if (e.target === buscador || e.target.closest('a')) cerrarBuscador(); });
-  buscador.addEventListener('input', e => pintarRes(e.target.value));
-  buscador.addEventListener('keydown', e => { if (e.key === 'Enter') { const a = $('#nv-res a'); if (a) { location.hash = a.getAttribute('href'); cerrarBuscador(); } } });
+  const marcar = (txt, q) => { let h = esc(txt); sinTilde(q).split(/\s+/).filter(x => x.length > 1).forEach(t => {
+    const n = sinTilde(h), i = n.indexOf(t); if (i >= 0) h = h.slice(0, i) + '<u>' + h.slice(i, i + t.length) + '</u>' + h.slice(i + t.length); }); return h; };
+  const caja = document.createElement('div'); caja.className = 'nv-bus';
+  caja.innerHTML = `<div class="nv-bus-in"><input type="search" id="nv-q" placeholder="Buscar en todo el Tablero: un tema, un gráfico, una cifra (caja, Corteva, quiebra, IIBB…)" autocomplete="off" aria-label="Buscar en todo el Tablero" role="combobox" aria-controls="nv-res"><div id="nv-res" role="listbox"></div><p class="nv-ayuda">↑ ↓ para elegir · Enter para abrir · Esc para cerrar · busca también dentro de cada pantalla y entiende sinónimos</p></div>`;
+  document.body.append(caja);
+  let selI = 0;
+  function pintarRes(q) {
+    const res = buscar(q); selI = 0;
+    $('#nv-res').innerHTML = res.map(({ x, donde }, i) => `<a href="#/${x.r}" class="${i ? '' : 'sel'}" role="option" data-i="${i}"><span class="nv-r1"><b>${marcar(x.t, q)}</b><span>${esc(x.d)}</span></span>${donde ? `<span class="nv-r2">en: «${marcar(donde.length > 110 ? donde.slice(0, 107) + '…' : donde, q)}»</span>` : ''}</a>`).join('')
+      || `<p class="nota">No hay ninguna pantalla con «${esc(q)}». Probá con otra palabra: el buscador entiende sinónimos (por ejemplo, liquidez → caja).</p>`;
+  }
+  const mover = d => { const as = $$('#nv-res a'); if (!as.length) return; selI = (selI + d + as.length) % as.length; as.forEach((a, i) => a.classList.toggle('sel', i === selI)); as[selI].scrollIntoView({ block: 'nearest' }); };
+  const cerrarBuscador = () => caja.classList.remove('on');
+  function abrirBuscador(txt) { caja.classList.add('on'); const q = $('#nv-q'); q.value = txt || ''; pintarRes(q.value); setTimeout(() => q.focus(), 10); }
+  $('#nv-buscar').onclick = () => abrirBuscador();
+  caja.addEventListener('click', e => { if (e.target === caja || e.target.closest('a')) cerrarBuscador(); });
+  caja.addEventListener('input', e => pintarRes(e.target.value));
+  caja.addEventListener('mousemove', e => { const a = e.target.closest('#nv-res a'); if (a && +a.dataset.i !== selI) { selI = +a.dataset.i; $$('#nv-res a').forEach((b, i) => b.classList.toggle('sel', i === selI)); } });
+  caja.addEventListener('keydown', e => {
+    if (e.key === 'ArrowDown') { e.preventDefault(); mover(1); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); mover(-1); }
+    else if (e.key === 'Enter') { const a = $$('#nv-res a')[selI]; if (a) { location.hash = a.getAttribute('href'); cerrarBuscador(); } }
+  });
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape') { cerrarMega(true); cerrarBuscador(); }
-    if (e.key === '/' && !/input|textarea|select/i.test(e.target.tagName || '')) { e.preventDefault(); abrirBuscador(); }
+    const escribiendo = /input|textarea|select/i.test(e.target.tagName || '') || e.target.isContentEditable;
+    if (!escribiendo && (e.key === '/' || ((e.ctrlKey || e.metaKey) && (e.key || '').toLowerCase() === 'k'))) { e.preventDefault(); abrirBuscador(); }
   });
+  // aprende: al abrir una pantalla guarda sus títulos (gráficos, secciones, bajadas) para encontrarla después por lo que muestra
+  window.addEventListener('hashchange', () => { const r = location.hash.replace(/^#\/?/, '').split('?')[0]; setTimeout(() => {
+    try { const vis = [...document.querySelectorAll('#app h1, #app h2, #app h3, #app .bajada, #app .sub, #app .sobre')].map(e => e.textContent.replace(/\s+/g, ' ').trim()).filter(t => t.length > 3 && t.length < 240);
+      if (!vis.length) return; aprendido[r] = [...new Set([...(aprendido[r] || []), ...vis])].slice(-80); localStorage.setItem(APR, JSON.stringify(aprendido)); } catch (e) { } }, 3500); });
   function pintarSubnav(r) {
     const w = DONDE[r] || DONDE[''];
     const g = w.g;
@@ -386,7 +498,7 @@
   async function vModulo(app, id) {
     const w = DONDE[M(id)];
     app.innerHTML = `${encab(w ? `${w.g.n ? w.g.n + ' · ' : ''}${w.g.tit} · ${w.s.t}` : 'Plataforma', esc(w ? w.t : id), '')}
-      <div class="mod-marco"><iframe id="mod-if" title="${esc(w ? w.t : id)}" src="/?embed=1&mes=${encodeURIComponent(S.mes || '')}#/${id}"></iframe></div>
+      <div class="mod-marco"><iframe id="mod-if" title="${esc(w ? w.t : id)}" src="/?embed=1&mes=${encodeURIComponent(S.mes || '')}&hor=${S.hor}&desde=${desdeHor()}&hasta=${S.mes || ''}&uni=${S.uni || 'cons'}#/${id}"></iframe></div>
       <p class="nota mod-pie">Pantalla operativa de la plataforma, con las mismas fuentes que el Tablero. <a href="/?solo=1#/${id}" target="_blank" rel="noopener">Abrir sola ↗</a></p>`;
   }
   window.addEventListener('message', e => {
@@ -395,6 +507,31 @@
     if (e.data.altura) f.style.height = Math.max(480, e.data.altura + 8) + 'px';
     const v = e.data.vista; if (v && ('#/m/' + v) !== location.hash && DONDE[M(v)]) { history.replaceState(null, '', '#/m/' + v); pintarSubnav(M(v)); }
   });
+  /* ------------------------------------------------------------------ franjas de contexto: horizonte y unidad de negocio (27/11/2026)
+     Proyecciones: el horizonte no aplica. Unidad: lo que representa en la venta, el capital y el EVA repetible del consolidado (12 meses a S.mes,
+     /api/pentagono/negocios; existe desde EJ23). Pantallas de la empresa entera: se avisa que no se abren por unidad (no se inventan repartos). */
+  const PROYECTA = new Set(['plan', 'plan-presupuesto', 'plan-caja', 'vivo-presupuesto', 'vivo-caja', 'vivo-flujo', 'trilema', 'merton', 'caja', 'presupuesto', 'agregar-valor']);
+  const CON_UNI = new Set(['spread', 'negocios', 'plan-unidades', 'porque-roic', 'mapa', 'mapa-plazas', 'territorio']);
+  const SIN_UNI = r => /^(caja|plan-caja|vivo-caja|vivo-flujo|posicion-optima|modelo-posicion|eecc|cierre|proceso|bienes|organizacion|flujos|merton|trilema|manual|m\/(teso|bancos|cierre|estados|reporting|imp|org|usuarios))/.test(r);
+  async function franjas(app, r) {
+    const notas = [];
+    if (PROYECTA.has(r) || r.startsWith('m/teso-proyeccion') || r.startsWith('m/teso-planificador')) notas.push(`<span class="fr-h">El horizonte no aplica: esta pantalla proyecta desde ${F.mesL(S.mes)}.</span>`);
+    const u = S.uni || 'cons';
+    if (u !== 'cons' && SIN_UNI(r)) notas.push(`<span class="fr-u">Esta pantalla es de la empresa entera; no se abre por unidad. Se muestra consolidada.</span>`);
+    if (r && !r.startsWith('manual') && S.mes) {
+      try {
+        const N = await cache('neg:' + S.mes, () => api('/api/pentagono/negocios?mes=' + S.mes));
+        const U = ((N.ventana || {}).m12 || {}).unidades || {};
+        const tot = k => Object.values(U).reduce((a, x) => a + (x[k] || 0), 0), vt = tot('ventas') - ((U.serv || {}).ventas || 0), kt = tot('K'), et = tot('eva_rep');
+        if (!Object.keys(U).length || S.mes < '2023-06') notas.push(`<span class="fr-u">Por unidad, la medición empieza en EJ23.</span>`);
+        else if (u === 'cons') notas.push(`<span class="fr-u"><b>Consolidado</b>, 12 meses a ${F.mes(S.mes)}: ${UNIS.slice(1).filter(([k]) => U[k]).map(([k, t]) => `${t} ${k === 'serv' ? 'ingresos ' + F.mu(U[k].ventas) + ' (fuera de la venta)' : F.p(U[k].ventas / vt) + ' de la venta'} · ${F.p(U[k].K / kt)} del capital · EVA rep. ${F.mu(U[k].eva_rep)}`).join(' — ')} · EVA repetible ${F.mu(et)}.</span>`);
+        else if (U[u]) notas.push(`<span class="fr-u"><b>${UNIS.find(x => x[0] === u)[1]}</b>, 12 meses a ${F.mes(S.mes)}: ${u === 'serv' ? 'ingresos ' + F.mu(U[u].ventas) + ' (fuera de la venta)' : F.p(U[u].ventas / vt) + ' de la venta'} · ${F.p(U[u].K / kt)} del capital · EVA repetible ${F.mu(U[u].eva_rep)} de ${F.mu(et)} consolidado.${CON_UNI.has(r) || SIN_UNI(r) ? '' : ' Los gráficos de esta pantalla todavía son del consolidado.'}</span>`);
+      } catch (e) { }
+    }
+    if (!notas.length || $('#app') !== app) return;
+    const d = document.createElement('div'); d.className = 'franja-ctx'; d.innerHTML = notas.join('');
+    const ref = app.querySelector('.aviso-mes'); if (ref) ref.after(d); else app.prepend(d);
+  }
   async function ruta() {
     const r = (location.hash.replace(/^#\/?/, '').split('?')[0]) || '';
     const esMod = r.startsWith('m/');
@@ -404,6 +541,7 @@
     const app = $('#app');
     app.innerHTML = '<div class="cargando">Leyendo…</div>';
     try { await def[2](app); ligar(app); } catch (e) { console.error(e); error(app, e); }
+    if ($('#app') === app) franjas(app, def[0]).catch(e => console.warn('franja', e));
     // mes viejo elegido: todo el tablero se lee «a ese mes» y lo posterior queda vacío; se avisa y se ofrece volver
     const ultM = S.serie && S.serie.ultimo;
     if (ultM && S.mes && S.mes < sumaMes(ultM, -12) && $('#app') === app && !app.querySelector('.aviso-mes')) {
@@ -417,12 +555,14 @@
   function estadoMes(ym) {
     const m = (S.cierre && S.cierre.meses || []).find(x => x.mes === ym);
     if (m) return m.estado;
+    const fs = S.serie && S.serie.meses.find(x => x.ym === ym); if (fs && fs.estado_mes) return fs.estado_mes;
     return S.cierre && S.cierre.cerrado_hasta && ym <= S.cierre.cerrado_hasta ? 'cerrado' : 'abierto';
   }
-  const ESTADO_TXT = { cerrado: 'Mes cerrado', en_cierre: 'En cierre', abierto: 'Mes abierto' };
+  const ESTADO_TXT = { cerrado: 'Mes cerrado', cerrado_calendario: 'Cerrado por calendario, sin firma', en_cierre: 'En cierre', abierto: 'Mes abierto' };
   function provisorio(ym) {
     ym = ym || S.mes; const e = estadoMes(ym); if (e === 'cerrado') return '';
     const m = (S.cierre.meses || []).find(x => x.mes === ym) || {};
+    if (e === 'cerrado_calendario') return `<div class="aviso"><b>${F.mesL(ym)}: cerrado por calendario, sin firma.</b> <span class="det">Están cargados el costo, los granos, las provisiones, la diferencia de cambio y los sueldos; faltan ${m.formal ? 'la firma del director' : 'la firma de Administración y la del director'}${m.resumen && m.resumen.controles ? ` y ${m.resumen.controles - m.resumen.controles_ok} de ${m.resumen.controles} controles` : ''}.</span> <a href="#/cierre">Ver el cierre →</a></div>`;
     const pend = (m.pasos || []).filter(p => ['kardex', 'provisiones', 'dif_cambio', 'balances', 'granos_dev'].includes(p.id) && p.estado !== 'ok').map(p => p.resumen).slice(0, 3);
     return `<div class="aviso"><b>${F.mesL(ym)}: ${ESTADO_TXT[e].toLowerCase()}. Cifras provisorias.</b> <span class="det">${pend.length ? 'Pendiente del cierre: ' + pend.map(esc).join(' · ') : 'La app de cierre todavía no lo dio por cerrado.'}</span> <a href="#/cierre">Ver el cierre →</a></div>`;
   }
@@ -437,11 +577,14 @@
     try {
       const [s, c] = await Promise.all([api('/api/pentagono/serie'), api('/api/pentagono/cierre').catch(() => ({ meses: [] }))]);
       S.serie = s; S.cierre = c;
+      if (s.aviso_datos) document.body.insertAdjacentHTML('afterbegin', `<div class="aviso" style="border-left:4px solid #B3261E;margin:0"><b style="color:#B3261E">Datos de origen no encontrados.</b> ${esc(s.aviso_datos)}</div>`);
       // primera medición válida: doce meses después del primer capital (antes el promedio de 12 meses está incompleto y el ROIC explota)
       const k0 = (s.meses.find(f => f.K_p != null) || s.meses[0]).ym; S.desde12 = sumaMes(k0, 12);
       const meses = s.meses.filter(f => f.roic != null && f.ym >= S.desde12).map(f => f.ym).reverse();
-      const mGuard = leer('mes', true); S.mes = meses.includes(mGuard) ? mGuard : s.ultimo;
+      const mGuard = leer('mes', true), pres = s.ultimo_presentable || s.ultimo; S.mes = meses.includes(mGuard) && mGuard <= pres ? mGuard : pres;   // al abrir, nunca un mes en cierre (revisión 30/11, punto 1)
       const hGuard = leer('hor'); if (HOR.some(h => h[0] === hGuard)) S.hor = hGuard;
+      const uGuard = leer('uni'); if (UNIS.some(u => u[0] === uGuard)) S.uni = uGuard;
+      if ($('#uni')) { $('#uni').innerHTML = UNIS.map(([v, t]) => `<option value="${v}">${t}</option>`).join(''); $('#uni').value = S.uni; $('#uni').onchange = () => { S.uni = $('#uni').value; guardar('uni', S.uni); ruta(); }; }
       $('#mes').innerHTML = meses.map(m => `<option value="${m}">${F.mesL(m)}</option>`).join('');
       $('#mes').value = S.mes;
       $('#mes').onchange = () => { S.mes = $('#mes').value; pill(); ruta(); };
@@ -457,24 +600,31 @@
     const f = fila(S.mes), a = fAnt(S.mes), N = S.serie.narrativa, A = S.serie.alertas, MC = S.serie.montecarlo;
     const est = estadoMes(S.mes);
     const al = k => (A.find(x => x.indicador.startsWith(k)) || {}).activa ? 'no' : 'ok';
-    const ultimoMes = S.mes === S.serie.ultimo;
+    const pres = S.serie.ultimo_presentable || S.serie.ultimo, ultimoMes = S.mes === pres, avance = S.mes > pres;
+    // revisión del 30/11/2026 (punto 1): un mes en cierre es avance: sin titular, sin decisión y con la brecha contra el mes presentable
+    const fp = fila(pres), brecha = avance && fp ? `EVA de 12 meses ${F.mu(f.eva)} contra ${F.mu(fp.eva)} a ${F.mesL(pres)} (${F.mu(f.eva - fp.eva)}); spread ${F.pp(f.spread)} contra ${F.pp(fp.spread)}.` : '';
+    const faltan = ((S.cierre.meses || []).find(x => x.mes === S.mes) || {}).faltan || [];
+    const pOf = ultimoMes ? MC.p_eva_neg : null;
     app.innerHTML = `
-      ${encab('Informe para el Directorio · ' + F.mesL(S.mes) + ' · 12 meses móviles', ultimoMes ? esc(N.titular) : 'El valor a ' + F.mesL(S.mes),
+      ${avance ? encab('Avance · ' + F.mesL(S.mes) + ' · 12 meses móviles', 'Avance de ' + F.mesL(S.mes) + ': cifras en cierre, sin titular ni decisión',
+          'El titular y la decisión salen de ' + F.mesL(pres) + ', el último mes cerrado. ' + brecha)
+        : encab('Informe para el Directorio · ' + F.mesL(S.mes) + ' · 12 meses móviles', ultimoMes ? esc(N.titular) : 'El valor a ' + F.mesL(S.mes),
         ultimoMes ? esc(N.porque) + ' ' + esc(N.accion) : 'Pentágono del valor con doce meses móviles terminados en ' + F.mesL(S.mes) + '.')}
-      ${provisorio()}<div id="tri-portada"></div><div class="kpis">
-        ${kpi('① Spread ROIC − WACC', F.pp(f.spread), `ROIC ${F.p(f.roic)} (repetible ${F.p(f.roic_rep)}) · WACC ${F.p(f.wacc)}`, al('①'), '#/pentagono', 'Ec. 1.2 y 15.1: NOPAT de 12 meses ÷ capital promedio de 12 meses − WACC')}
-        ${kpi('② EVA Momentum', F.pp(f.momentum), `EVA 12 m ${F.mu(f.eva)} · hace un año ${F.mu(a && a.eva)}`, al('②'), '#/pentagono', 'Ec. 4.1: (EVA − EVA de hace 12 meses) ÷ ventas de hace 12 meses')}
-        ${kpi('③ Ciclo de conversión', F.d(f.ccev), `Cobro ${F.d(f.d_cobro)} · stock ${F.d(f.d_inv)} · proveedores ${F.d(f.d_prov)}`, al('③'), '#/pentagono', 'Ec. 7.2, días de venta. Sector: 69 días.')}
+      ${avance ? `<div class="aviso avance-aviso"><b>${F.mesL(S.mes)}: en cierre.</b> <span class="det">${faltan.length ? 'Falta cargar en Clarion: ' + faltan.map(esc).join(', ') + '. ' : ''}Mientras falten esos asientos, el margen y el EVA del mes no son comparables con los meses cerrados. No se decide sobre un mes en cierre.</span> <button class="btn-mes" type="button" id="ir-pres">Ir a ${F.mesL(pres)}</button></div>` : provisorio()}<div id="tri-portada"></div><div class="${avance ? 'avance' : ''}"><div class="kpis">
+        ${kpi('① Spread ROIC − WACC', F.pp(f.spread), `ROIC ${F.p(f.roic)} (repetible ${F.p(f.roic_rep)}) · WACC ${F.p(f.wacc)}${f.spread_neto != null ? ` · capital neto (propuesta): ${F.pp(f.spread_neto)}, ROIC ${F.p(f.roic_neto)} contra ${F.p(f.wacc_neto)}` : ''}`, al('①'), '#/pentagono', 'Ec. 1.2 y 15.1: NOPAT de 12 meses ÷ capital promedio de 12 meses − WACC. Doble serie (propuesta al Directorio): capital neto de las fuentes sin costo y vara de las fuentes con costo; da el mismo EVA.')}
+        ${kpi('② EVA Momentum', F.pv(f.momentum), `EVA 12 m ${F.mu(f.eva)} · hace un año ${F.mu(a && a.eva)}`, al('②'), '#/pentagono', 'Ec. 4.1: (EVA − EVA de hace 12 meses) ÷ ventas de hace 12 meses, en % de esas ventas')}
+        ${kpi('③ Ciclo sin plazo gratuito', F.d(f.ccev_libre != null ? f.ccev_libre : f.ccev), `Con todo el plazo de proveedores ${F.d(f.ccev)} · cobro ${F.d(f.d_cobro)} · stock ${F.d(f.d_inv)} · proveedores ${F.d(f.d_prov)} (${F.p(f.prov_gratis)} sin costo)`, al('③'), '#/pentagono', 'Ec. 7.2, días de venta: cobro + (stock − proveedores sin costo) × CMV ÷ ventas. El crédito de proveedores con interés es deuda, no ciclo. Sector: 69 días (libro, distribuidores mayoristas).')}
         ${kpi('④ RONIC (3 años)', F.p(f.ronic3), `Repetible ${F.p(f.ronic_rep3)} contra WACC ${F.p(f.wacc)}`, al('④'), '#/pentagono', 'Ec. 5.3: ΔNOPAT ÷ ΔCapital en 36 meses')}
-        ${kpi('⑤ P(EVA < 0) · analítica', F.p(f.p_eva_neg), `Analítica Φ(−spread ÷ σ) sobre la historia · simulada (Monte Carlo de los próximos 12 meses) ${F.p(MC.p_eva_neg)} · calificación ${MC.calificacion}`, al('⑤'), '#/pentagono', 'Ec. 9.1: Φ(−spread ÷ σ); Monte Carlo de 10.000 iteraciones, semilla 2026')}
-      </div>
+        ${pOf != null ? kpi('⑤ P(EVA < 0)', F.p(pOf), `Monte Carlo de 10.000 escenarios de los próximos 12 meses · referencia histórica Φ(−spread ÷ σ) ${F.p(f.p_eva_neg)} · calificación de valor ${MC.calificacion} (distancia al EVA cero; no es calificación crediticia)`, al('⑤'), '#/pentagono', 'Cifra oficial: Monte Carlo de 10.000 iteraciones, semilla 2026 (Tabla 9.1)')
+          : kpi('⑤ P(EVA < 0) · histórica', F.p(f.p_eva_neg), `Referencia histórica Φ(−spread ÷ σ). El Monte Carlo oficial se calcula sobre ${F.mesL(pres)}: ${F.p(MC.p_eva_neg)}`, f.p_eva_neg > .5 ? 'no' : 'ok', '#/pentagono', 'Ec. 9.1')}
+      </div></div>
       <div class="rejilla r3" style="margin-top:22px">
         ${graf('m-radar', 'El pentágono', 'Puntaje de cada vértice (0 a 1, Ec. 11.3). Índice del pentágono ' + F.x(f.ip) + ' (neutral 0,25)', '', '', ley([['Hoy', G.C.s[0]], ['Hace 12 meses', G.C.ant]]))}
         ${graf('m-eva', 'Evolución del EVA', 'M USD, doce meses móviles · total y repetible · ' + horTxt(), FUENTE, '', ley([['EVA', G.C.real, 'lin'], ['EVA repetible', G.C.s[0], 'lin']]))}
-        ${graf('m-deva', 'Por qué cambió el EVA', 'Identidad del pentágono (Ec. 1.13), M USD, contra hace 12 meses', 'ΔEVA = (RONIC − WACC)·ΔCI − ΔWACC·CI')}
+        ${graf('m-deva', 'Por qué cambió el EVA', 'M USD, 12 meses contra los 12 anteriores, en cuatro tramos', 'ΔEVA = (r₁ − r₀)·K₀ + (r₁ − WACC₁)·ΔK − ΔWACC·K₀ + Δ no repetible; r = ROIC repetible')}
       </div>
       <div class="narr" style="margin-top:22px">
-        <div><div class="decision">${esc(N.decision)}</div>
+        <div>${ultimoMes ? `<div class="decision">${esc(N.decision)}</div>` : `<p class="nota"><b>Sin decisión para el Directorio en este mes.</b> La decisión se pide sobre ${F.mesL(pres)}, el último mes cerrado.</p>`}
           <p class="nota" style="margin-top:8px">Regla 5-3-1 del libro: cinco indicadores, tres gráficos y una decisión. Todo lo demás está un nivel abajo, en el mapa.</p></div>
         <table class="alertas"><tbody>${A.map(x => `<tr><td><span class="sem ${x.activa ? 'no' : 'ok'}"></span> ${esc(x.indicador)}</td><td>${esc(x.alerta)}</td><td class="nota">${esc(x.umbral)}</td><td class="nota">${esc(x.responde)}</td></tr>`).join('')}</tbody></table>
       </div>
@@ -491,12 +641,21 @@
     G.lineas('#m-eva', { x: serie.map(x => x.ym), series: [{ n: 'EVA', d: serie.map(x => x.eva), color: G.C.real }, { n: 'EVA repetible', d: serie.map(x => x.eva_rep), color: G.C.s[0] }] },
       { xFmt: F.mes, cero: true, alClic: i => { S.mes = serie[i].ym; $('#mes').value = S.mes; pill(); location.hash = '#/roic'; },
         tip: i => { const x = serie[i]; return G.tTip(F.mesL(x.ym) + ' · 12 meses', [['NOPAT', F.mu(x.nopat)], ['Capital promedio', F.mu(x.K_p)], ['WACC', F.p(x.wacc)], ['Cargo por capital', F.mu(x.wacc * x.K_p)], ['EVA', F.mu(x.eva)], ['EVA repetible', F.mu(x.eva_rep)]], 'EVA = NOPAT − WACC × capital promedio (Ec. 1.1). Tocá para abrir el ROIC de ese mes.'); } });
-    if (a) G.cascada('#m-deva', [
-      { n: 'EVA ' + F.mes(a.ym), v: a.eva, total: true, tip: G.tTip('EVA de los 12 meses a ' + F.mesL(a.ym), [['EVA', F.mu(a.eva)]]) },
-      { n: 'Capital nuevo', v: f.d_eva_ronic, tip: G.tTip('Efecto del capital nuevo', [['ΔNOPAT', F.mu(f.nopat - a.nopat)], ['ΔCapital', F.mu(f.K_p - a.K_p)], ['RONIC', F.p(f.ronic)], ['WACC', F.p(f.wacc)], ['(RONIC − WACC)·ΔCI', F.mu(f.d_eva_ronic)]], 'Momentum de calidad: lo que explica la operación.') },
-      { n: 'WACC', v: f.d_eva_wacc, tip: G.tTip('Efecto del cambio del WACC', [['WACC antes', F.p(a.wacc)], ['WACC hoy', F.p(f.wacc)], ['−ΔWACC·CI', F.mu(f.d_eva_wacc)]], 'Momentum prestado: no lo explica la operación.') },
-      { n: 'EVA ' + F.mes(f.ym), v: f.eva, total: true }
-    ], { unidad: 'M', alClic: () => location.hash = '#/pentagono' });
+    // revisión del 30/11/2026 (punto 4): cuatro tramos que suman la variación del EVA al dólar.
+    // r = NOPAT repetible ÷ capital; ΔEVA = (r₁ − r₀)·K₀ + (r₁ − WACC₁)·ΔK − ΔWACC·K₀ + ΔNOPAT no repetible
+    if (a) {
+      const nr = x => x.nopat - x.nopat_rep, r0 = a.nopat_rep / a.K_p, r1 = f.nopat_rep / f.K_p, dK = f.K_p - a.K_p;
+      const t1 = (r1 - r0) * a.K_p, t2 = (r1 - f.wacc) * dK, t3 = -(f.wacc - a.wacc) * a.K_p, t4 = nr(f) - nr(a);
+      G.cascada('#m-deva', [
+        { n: 'EVA ' + F.mes(a.ym), v: a.eva, total: true, tip: G.tTip('EVA de los 12 meses a ' + F.mesL(a.ym), [['NOPAT', F.mu(a.nopat)], ['WACC × capital', F.mu(a.wacc * a.K_p)], ['EVA', F.mu(a.eva)]]) },
+        { n: 'Margen del capital existente', v: t1, tip: G.tTip('Rendimiento repetible del capital que ya estaba', [['ROIC repetible antes', F.p(r0)], ['ROIC repetible hoy', F.p(r1)], ['Capital de hace 12 meses', F.mu(a.K_p)], ['(r₁ − r₀) × K₀', F.mu(t1)]], 'Erosión o mejora del margen sobre el capital existente.') },
+        { n: 'Capital nuevo', v: t2, tip: G.tTip('Capital agregado en 12 meses', [['Δ capital', F.mu(dK)], ['Rinde (ROIC repetible hoy)', F.p(r1)], ['Cuesta (WACC hoy)', F.p(f.wacc)], ['(r₁ − WACC₁) × ΔK', F.mu(t2)]], 'Sólo el capital agregado; la erosión del margen del capital existente va en el tramo anterior.') },
+        { n: 'Cambio del WACC', v: t3, tip: G.tTip('Costo del capital', [['WACC antes', F.p(a.wacc)], ['WACC hoy', F.p(f.wacc)], ['−ΔWACC × K₀', F.mu(t3)]], 'No lo explica la operación.') },
+        { n: 'No repetible', v: t4, tip: G.tTip('Resultados macro y de cierre', [['Antes', F.mu(nr(a))], ['Hoy', F.mu(nr(f))], ['Δ', F.mu(t4)]], 'Tenencia de stock, remedición e intereses en pesos, licuación y provisión de rebates, después de impuestos.') },
+        { n: 'EVA ' + F.mes(f.ym), v: f.eva, total: true, tip: G.tTip('Control', [['Suma de los tramos', F.mu(a.eva + t1 + t2 + t3 + t4)], ['EVA', F.mu(f.eva)]]) }
+      ], { unidad: 'M', alClic: () => location.hash = '#/pentagono' });
+    }
+    if ($('#ir-pres')) $('#ir-pres').onclick = () => { S.mes = pres; $('#mes').value = pres; pill(); ruta(); };
     // flujograma
     const c = (S.cierre.meses || []).find(x => x.mes === S.mes) || {};
     const nodos = [
@@ -567,9 +726,9 @@
       $('#p-cuerpo').innerHTML = `
         <div class="regla-roja"></div><div class="sobre">① Vértice</div><h2 class="tit2" style="margin-top:0">Spread ROIC − WACC: ${F.pp(f.spread)}</h2>
         <p class="lead">El ROIC de los doce meses es ${F.p(f.roic)}: ${F.p(f.roic_rep)} repetible y ${F.p(f.roic_norep)} de rentas macro. El WACC de todas las fuentes es ${F.p(f.wacc)}. Margen mínimo exigido a la venta: ${F.p(f.m_min)} contra un margen NOPAT de ${F.p(f.margen_nopat)} (Ec. 1.3).</p>
-        <div class="rejilla r21">${graf('p-cinta', 'Cuánto falta para crear valor', 'ROIC contra WACC; verde crea, rojo destruye (Tabla 12.1: cinta)', FUENTE, 'alto', ley([['ROIC (12 meses)', G.C.real, 'lin'], ['ROIC repetible', G.C.s[0], 'lin'], ['WACC', G.C.roja, 'lin dash'], ['ROIC sobre el WACC: crea valor', G.C.sube, 'area'], ['ROIC debajo del WACC: destruye valor', G.C.baja, 'area']]))}
+        <div class="rejilla r21">${graf('p-cinta', 'Cuánto falta para crear valor', vista === 'anual' ? 'ROIC contra WACC; verde crea, rojo destruye. Rótulos: los seis saltos mayores y la causa que más movió el ROIC contra el ejercicio anterior (el resto, en el globo)' : 'ROIC contra WACC; verde crea, rojo destruye. Los rótulos marcan los cinco saltos mayores y su causa: lo que el mes nuevo dejó distinto del mismo mes del año anterior', FUENTE, 'alto', ley([['ROIC (12 meses)', G.C.real, 'lin'], ['ROIC repetible', G.C.s[0], 'lin'], ['WACC', G.C.roja, 'lin dash'], ['ROIC sobre el WACC: crea valor', G.C.sube, 'area'], ['ROIC debajo del WACC: destruye valor', G.C.baja, 'area']]))}
           ${graf('p-foto', 'La foto del mes', 'Del ROIC al spread: el costo de cada fuente (peso × tasa), pp', 'Ke = Rf + βL·(1 − R²)·ERP + EMBI · proveedores con interés a la tasa medida de sus planes', 'alto')}</div>
-        <div class="regla-roja"></div><div class="sobre">② Vértice</div><h2 class="tit2" style="margin-top:0">EVA Momentum: ${F.pp(f.momentum)} de las ventas</h2>
+        <div class="regla-roja"></div><div class="sobre">② Vértice</div><h2 class="tit2" style="margin-top:0">EVA Momentum: ${F.pv(f.momentum)}</h2>
         <p class="lead">Calidad ${F.pp(f.mom_calidad)} (capital nuevo contra el WACC) y prestado ${F.pp(f.mom_prestado)} (cambio del WACC). Productividad ${F.pp(f.mom_productividad)} y crecimiento rentable ${F.pp(f.mom_crecimiento)} (Stewart, Ec. 4.2). Aceleración ${F.pp(f.aceleracion)}.</p>
         <div class="rejilla r21">${graf('p-mom', 'Momentum de calidad y prestado', '% de las ventas de hace 12 meses (Ec. 4.4)', FUENTE, 'alto', ley([['Calidad', G.C.s[0]], ['Prestado', G.C.s[3]], ['Momentum', G.C.real, 'lin']]))}
           ${graf('p-cuad', 'Dónde está DESAB', 'Margen de EVA contra momentum, un punto por ejercicio (Tabla 4.1)', '', 'alto')}</div>
@@ -584,22 +743,54 @@
         <p class="lead">Lo que rinde cada dólar nuevo de capital (Ec. 5.3). Con RONIC debajo del WACC, crecer resta valor. El libro pide el de tres años, nunca el anual solo.</p>
         <div class="rejilla r2">${graf('p-ronic', 'RONIC contra WACC', 'Tres años móviles; total y repetible', FUENTE, 'alto', ley([['RONIC', G.C.real, 'lin'], ['RONIC repetible', G.C.s[0], 'lin'], ['WACC', G.C.roja, 'lin']]))}
           ${graf('p-ip', 'Índice del pentágono', 'IP (Ec. 11.3) y coherencia; neutral 0,25', '', 'alto', ley([['Índice', G.C.real, 'lin'], ['Coherencia', G.C.s[1], 'lin']]))}</div>
-        <div class="regla-roja"></div><div class="sobre">⑤ Vértice</div><h2 class="tit2" style="margin-top:0">Probabilidad de EVA negativo: ${F.p(f.p_eva_neg)}</h2>
-        <p class="lead">Analítica Φ(−spread ÷ σ), con σ de las variaciones de doce meses y el error de medición (Ec. 9.1 y 2.8). Monte Carlo de los próximos doce meses: ${F.p(MC.p_eva_neg)}; EVA esperado ${F.mu(MC.media)}, P5 ${F.mu(MC.p5)}, P95 ${F.mu(MC.p95)}, EVA en riesgo ${F.mu(MC.ear)}, CVaR ${F.mu(MC.cvar)}. Calificación de valor <b>${MC.calificacion}</b> (distancia al EVA cero ${F.x(MC.dez)}).</p>
+        <div class="regla-roja"></div><div class="sobre">⑤ Vértice</div><h2 class="tit2" style="margin-top:0">Probabilidad de EVA negativo: ${S.mes === (S.serie.ultimo_presentable || S.serie.ultimo) ? F.p(MC.p_eva_neg) + ' (Monte Carlo, cifra oficial)' : F.p(f.p_eva_neg) + ' (referencia histórica)'}</h2>
+        <p class="lead">La cifra oficial es la del Monte Carlo, calculada sobre el último mes cerrado (${F.mesL(MC.mes || S.serie.ultimo)}). La analítica Φ(−spread ÷ σ), ${F.p(f.p_eva_neg)}, queda como referencia histórica para comparar meses, con σ de las variaciones de doce meses y el error de medición (Ec. 9.1 y 2.8). Monte Carlo de los próximos doce meses: ${F.p(MC.p_eva_neg)}; EVA esperado ${F.mu(MC.media)}, P5 ${F.mu(MC.p5)}, P95 ${F.mu(MC.p95)}, EVA en riesgo ${F.mu(MC.ear)}, CVaR ${F.mu(MC.cvar)}. Calificación de valor <b>${MC.calificacion}</b> (distancia al EVA cero ${F.x(MC.dez)}).</p>
         <div class="rejilla r3">${graf('p-prob', 'La probabilidad en el tiempo', 'Analítica, 12 meses móviles', '', '', ley([['P(EVA<0)', G.C.real, 'lin']]))}
           ${graf('p-hist', 'Monte Carlo: los 10.000 EVA posibles', 'M USD, próximos 12 meses; en rojo, destrucción de valor', 'Semilla 2026 · correlaciones por Cholesky (Tabla 9.1)')}
           ${graf('p-torn', 'Qué mueve el riesgo', 'Cuánto baja el desvío del EVA al fijar cada motor (M USD)', '')}</div>`;
-      // ① cinta
+      // ① cinta, con la causa de cada movimiento: aporte de cada causa al ROIC = causa de 12 meses × (1 − t) ÷ capital promedio.
+      // En la vista anual se rotula cada ejercicio contra el anterior; mes a mes, sólo los cinco saltos mayores (un mes nuevo entra y sale el
+      // mismo mes del año anterior: ahí está la estacionalidad).
+      const CAU = { 'Margen insumos a reposición': 'margen de insumos', 'Margen granos': 'granos', 'Servicios y bonificaciones': 'bonificaciones y servicios',
+        'Estructura (TC real de EJ26)': 'estructura', 'Financiación de proveedores': 'financiación de proveedores', 'Tenencia de stock': 'tenencia de stock',
+        'Remedición en pesos': 'remedición en pesos', 'Intereses en pesos': 'intereses en pesos', 'Licuación de estructura': 'licuación de estructura', 'Provisión de rebates al cierre': 'provisión de rebates' };
+      const MACRO = new Set(['Tenencia de stock', 'Remedición en pesos', 'Intereses en pesos', 'Licuación de estructura', 'Provisión de rebates al cierre']);
+      const tImp = S.serie.t != null ? S.serie.t : 0.35;
+      const aporte = x => Object.fromEntries(Object.entries(x.causas12 || {}).map(([k, v]) => [k, v * (1 - tImp) / x.K_p]));
+      const mov = ss.map((x, i) => {
+        if (!i || !x.causas12 || !ss[i - 1].causas12) return null;
+        const a1 = aporte(x), a0 = aporte(ss[i - 1]);
+        const d = Object.keys(a1).map(k => ({ k, v: a1[k] - (a0[k] || 0) })).sort((p, q) => Math.abs(q.v) - Math.abs(p.v));
+        return { d, dr: x.roic - ss[i - 1].roic, top: d[0] };
+      });
+      // sólo los saltos mayores llevan rótulo (seis por ejercicio, cinco mes a mes) y siempre el último punto; el resto está en el globo
+      const conRot = new Set(mov.map((m, i) => [m ? Math.abs(m.dr) : 0, i]).filter(p => p[0] > 0.004).sort((p, q) => q[0] - p[0])
+        .slice(0, vista === 'anual' ? 6 : 5).map(p => p[1]).concat(mov[ss.length - 1] ? [ss.length - 1] : []));
+      const NEGC = '#9B2335';
+      const rotulos = { type: 'line', data: ss.map((x, i) => conRot.has(i) ? x.roic : null), symbol: 'circle', symbolSize: 4, showSymbol: true, connectNulls: false, silent: true,
+        lineStyle: { opacity: 0 }, itemStyle: { color: G.C.real }, z: 6,
+        label: { show: true, fontSize: 10, lineHeight: 12, distance: 6,
+          position: undefined,
+          formatter: p => { const m = mov[p.dataIndex]; if (!m) return ''; const t = m.top;
+            return `{${t.v >= 0 ? 'up' : 'dn'}|${t.v >= 0 ? '▲' : '▼'} ${CAU[t.k] || t.k} ${G.corto('pp')(t.v)} pp}${MACRO.has(t.k) ? ' {mc|· macro}' : ''}`; },
+          rich: { up: { color: G.C.s[0], fontSize: 10, fontWeight: 600 }, dn: { color: NEGC, fontSize: 10, fontWeight: 600 }, mc: { color: '#8A857C', fontSize: 9, fontStyle: 'italic' } } },
+        labelLayout: { hideOverlap: true, moveOverlap: 'shiftY' } };
+      rotulos.data = rotulos.data.map((v, i) => v == null ? null : { value: v, label: { position: (mov[i] && mov[i].dr < 0) ? 'bottom' : 'top' } });
+      const porQue = i => { const m = mov[i]; if (!m) return [];
+        const ant = vista === 'anual' ? xf(ss[i - 1].ym) : F.mes(ss[i - 1].ym);
+        return [['Cambio contra ' + ant, F.pp(m.dr)]].concat(m.d.slice(0, 4).filter(c => Math.abs(c.v) >= 0.0005).map(c => ['  ' + (CAU[c.k] || c.k) + (MACRO.has(c.k) ? ' (macro)' : ''), F.pp(c.v)])); };
       G.cinta('#p-cinta', { x: xs, a: { n: 'ROIC', d: ss.map(x => x.roic) }, b: { n: 'WACC', d: ss.map(x => x.wacc) } }, { xFmt: xf, alClic: abrir,
         extra: [{ type: 'line', name: 'ROIC repetible', data: ss.map(x => x.roic_rep), symbol: 'none', lineStyle: { width: 1.6, color: G.C.s[0] },
-          endLabel: { show: true, formatter: p => p.value == null ? '' : 'ROIC repetible ' + G.corto('p')(p.value), color: G.C.s[0], fontSize: 10.5, fontWeight: 600 } }],
-        tip: i => { const x = ss[i]; return G.tTip(xf(x.ym) + ' · 12 meses', [['ROIC', F.p(x.roic)], ['  repetible', F.p(x.roic_rep)], ['  no repetible', F.p(x.roic_norep)], ['WACC', F.p(x.wacc)], ['Spread', F.pp(x.spread)], ['NOPAT', F.mu(x.nopat)], ['Capital promedio', F.mu(x.K_p)]], 'ROIC = NOPAT de 12 meses ÷ capital promedio de 12 meses. Tocá para abrir sus causas.'); } });
+          endLabel: { show: true, formatter: p => p.value == null ? '' : 'ROIC repetible ' + G.corto('p')(p.value), color: G.C.s[0], fontSize: 10.5, fontWeight: 600 } }, rotulos],
+        tip: i => { const x = ss[i]; return G.tTip(xf(x.ym) + ' · 12 meses', [['ROIC', F.p(x.roic)], ['  repetible', F.p(x.roic_rep)], ['  no repetible', F.p(x.roic_norep)], ['WACC', F.p(x.wacc)], ['Spread', F.pp(x.spread)], ['NOPAT', F.mu(x.nopat)], ['Capital promedio', F.mu(x.K_p)]].concat(porQue(i)),
+          'ROIC = NOPAT de 12 meses ÷ capital promedio de 12 meses. Aporte de cada causa = causa × (1 − t) ÷ capital.' + (vista === 'anual' ? '' : ' Mes a mes, el ROIC de 12 meses cambia por lo que el mes nuevo dejó distinto del mismo mes del año anterior: así se cancela la estacionalidad.') + ' Tocá para abrir sus causas.'); } });
       // ① foto: ROIC − aportes WACC = spread
       const wd = S.serie.wacc_detalle[S.mes] || {};
       const ap = Object.entries(wd.aporte || {}).filter(([k, v]) => v);
       G.cascada('#p-foto', [{ n: 'ROIC', v: f.roic, total: true, tip: G.tTip('ROIC de 12 meses', [['Repetible', F.p(f.roic_rep)], ['No repetible', F.p(f.roic_norep)]]) }]
         .concat(ap.map(([k, v]) => ({ n: k, v: -v, tip: G.tTip(k, [['Peso', F.p((wd.pesos || {})[k])], ['Aporte al WACC', F.p2(v)]], k === 'Patrimonio neto' ? `Ke ${F.p(wd.ke)} = Rf ${F.p(wd.rf)} + β·(1−R²)·ERP + EMBI ${F.p(wd.embi)}` : k === 'Bancos' ? `Kd ${F.p(wd.kd)} × (1 − 35 %)` : `Tasa implícita medida ${wd.i_prov != null ? F.p(wd.i_prov) : ''} × (1 − 35 %)`) })))
         .concat([{ n: 'Spread', v: f.spread, total: true, color: f.spread >= 0 ? G.C.sube : G.C.baja }]), { unidad: 'p', ancho: 70, medida: 'ROIC − costo de cada fuente = spread', periodo: '12 meses a ' + F.mes(S.mes),
+          drill: p => { const a = p && window.SP && window.SP.drillFoto && window.SP.drillFoto({ S, api, cache, nivelLista, nivelRoic, nivelCausa, nivelAsientos, nivelComprobante, sumaMes }, S.mes, wd, f); return a ? a(p.n === 'Patrimonio neto' ? 'Prima de mercado' : p.n) : null; },
           llave: ap.length ? { desde: 1, hasta: ap.length, texto: 'WACC ' + F.p(f.wacc), sub: 'lo que cuesta todo el capital' } : null });
       // ② momentum
       G.barras('#p-mom', { cats: xs.map(xf), series: [{ n: 'Calidad', d: ss.map(x => x.mom_calidad), apilado: true, color: G.C.s[0] }, { n: 'Prestado', d: ss.map(x => x.mom_prestado), apilado: true, color: G.C.s[3] }] },
@@ -608,8 +799,8 @@
       const jun = S.serie.meses.filter(x => (x.ym.slice(5) === '06' || x.ym === S.mes) && x.ym >= (S.desde12 || '')).filter(x => x.ym <= S.mes && x.momentum != null);
       G.dispersion('#p-cuad', { puntos: jun.map((x, i) => { const hoy = x.ym === S.mes, ult3 = i >= jun.length - 4;
           return { x: x.margen_eva, y: x.momentum, n: hoy ? F.mes(x.ym) : 'EJ' + x.ym.slice(2, 4), r: hoy ? 15 : ult3 ? 11 : 8, color: hoy ? G.C.roja : ult3 ? G.C.s[0] : G.C.ant, op: hoy || ult3 ? 1 : .55,
-            tip: G.tTip(hoy ? F.mesL(x.ym) + ' (12 meses)' : F.ej(ej(x.ym)), [['Margen de EVA = EVA ÷ ventas', F.p(x.margen_eva)], ['Momentum = ΔEVA ÷ ventas del año anterior', F.pp(x.momentum)], ['EVA', F.mu(x.eva)]], (x.margen_eva >= 0 ? (x.momentum >= 0 ? 'Líder: crea valor y mejora. Proteger y crecer.' : 'En erosión: crea valor pero cada vez menos.') : (x.momentum >= 0 ? 'En recuperación: destruye valor pero mejora.' : 'Rezagado: destruye valor y empeora. Reestructurar.'))) }; }) },
-        { ux: 'p', uy: 'pp', xt: 'Margen de EVA (EVA ÷ ventas)', yt: 'Momentum (ΔEVA ÷ ventas)', etiquetas: true, rotular: jun.length, trayectoria: 3, medida: 'Un punto por ejercicio (cierre de junio) y el mes elegido', periodo: jun.length ? 'EJ' + jun[0].ym.slice(2, 4) + ' a ' + F.mes(jun[jun.length - 1].ym) : '',
+            tip: G.tTip(hoy ? F.mesL(x.ym) + ' (12 meses)' : F.ej(ej(x.ym)), [['Margen de EVA = EVA ÷ ventas', F.p(x.margen_eva)], ['Momentum = ΔEVA ÷ ventas del año anterior', F.pv(x.momentum)], ['EVA', F.mu(x.eva)]], (x.margen_eva >= 0 ? (x.momentum >= 0 ? 'Líder: crea valor y mejora. Proteger y crecer.' : 'En erosión: crea valor pero cada vez menos.') : (x.momentum >= 0 ? 'En recuperación: destruye valor pero mejora.' : 'Rezagado: destruye valor y empeora. Reestructurar.'))) }; }) },
+        { ux: 'p', uy: 'p', xt: 'Margen de EVA (EVA ÷ ventas)', yt: 'Momentum (ΔEVA ÷ ventas de hace 12 meses, %)', etiquetas: true, rotular: jun.length, trayectoria: 3, medida: 'Un punto por ejercicio (cierre de junio) y el mes elegido', periodo: jun.length ? 'EJ' + jun[0].ym.slice(2, 4) + ' a ' + F.mes(jun[jun.length - 1].ym) : '',
           leyenda: [{ n: 'Ejercicios anteriores', c: G.C.ant }, { n: 'Últimos tres ejercicios', c: G.C.s[0] }, { n: F.mes(S.mes) + ' (12 meses)', c: G.C.roja }, { n: 'Recorrido reciente', c: G.C.tinta, k: 'lin dash' }],
           cuadrantes: { x0: 0, y0: 0, textos: ['En recuperación', 'Líder', 'Rezagado', 'En erosión'] } });
       // ③ días
@@ -634,9 +825,9 @@
       // ④ RONIC
       G.lineas('#p-ronic', { x: xs, series: [{ n: 'RONIC', d: ss.map(x => x.ronic3), color: G.C.real }, { n: 'RONIC repetible', d: ss.map(x => x.ronic_rep3), color: G.C.s[0] }, { n: 'WACC', d: ss.map(x => x.wacc), color: G.C.roja, punteada: true }] },
         { unidad: 'p', xFmt: xf, cero: true, min: -0.6, max: 0.6, alClic: abrir, tip: i => { const x = ss[i]; return G.tTip(xf(x.ym), [['RONIC 3 años', F.p(x.ronic3)], ['RONIC repetible', F.p(x.ronic_rep3)], ['WACC', F.p(x.wacc)]], 'RONIC = ΔNOPAT ÷ ΔCapital a 36 meses; vacío cuando el capital cambió menos de 5 % (§5.9). Eje acotado a ±60 %: cuando el capital casi no cambia, el cociente explota.'); } });
-      G.lineas('#p-ip', { x: xs, series: [{ n: 'Índice', d: ss.map(x => x.ip), color: G.C.real }, { n: 'Coherencia', d: ss.map(x => x.coherencia), color: G.C.s[1] }] }, { unidad: 'x', xFmt: xf, umbral: .25, umbralTxt: 'Neutral 0,25', min: 0, max: 1 });
+      G.lineas('#p-ip', { x: xs, series: [{ n: 'Índice', d: ss.map(x => x.ip), color: G.C.real }, { n: 'Coherencia', d: ss.map(x => x.coherencia), color: G.C.s[1] }] }, { unidad: 'x', xFmt: xf, umbral: .25, umbralTxt: 'Neutral 0,25', min: 0, max: 1, drill: i => ss[i] && { titulo: 'ROIC de ' + F.mesL(ss[i].ym), nivel: nivelRoic(ss[i].ym) } });
       // ⑤
-      G.lineas('#p-prob', { x: xs, series: [{ n: 'P(EVA<0)', d: ss.map(x => x.p_eva_neg), color: G.C.real, area: true }] }, { unidad: 'p', xFmt: xf, umbral: .5, umbralTxt: 'Alerta 50 %', min: 0, max: 1 });
+      G.lineas('#p-prob', { x: xs, series: [{ n: 'P(EVA<0)', d: ss.map(x => x.p_eva_neg), color: G.C.real, area: true }] }, { unidad: 'p', xFmt: xf, umbral: .5, umbralTxt: 'Alerta 50 %', min: 0, max: 1, drill: i => ss[i] && { titulo: 'ROIC de ' + F.mesL(ss[i].ym), nivel: nivelRoic(ss[i].ym) } });
       G.histograma('#p-hist', MC.hist, { umbral: 0 });
       const ct = Object.entries(MC.contribucion).sort((a, b) => b[1] - a[1]);
       G.barras('#p-torn', { cats: ct.map(x => x[0]), series: [{ n: 'Contribución', d: ct.map(x => x[1]), color: G.C.s[0], tips: ct.map(x => { const s = MC.supuestos.find(y => y.motor === x[0]) || {}; return G.tTip(x[0], [['Media', x[0].includes('días') ? F.d(s.media) : F.p(s.media)], ['Desvío', x[0].includes('días') ? F.d(s.desvio) : F.p(s.desvio)], ['Distribución', s.dist], ['Baja del desvío del EVA', F.mu(x[1])]], MC.correlaciones); }) }] }, { horizontal: true, etiq: 150 });
@@ -755,7 +946,7 @@
         ${LR.length > REP.length ? `<p class="nota">El margen se abre por negocio y «Servicios y bonificaciones» en sus tres orígenes (Rentabilidad por negocio; la suma da la causa de la empresa al centavo). En azul, el peso de cada negocio en la venta total (${F.mu(ventas)}): mide su representatividad e influencia. Los servicios no se cuentan en la venta; su cifra es su tamaño contra ella.</p>` : '<p class="nota">La apertura por negocio (insumos, combustibles, granos y servicios) existe desde julio de 2022, cuando empieza la venta por factura en el ERP; antes se ve la causa entera.</p>'}`;
       $$('#r-expl tr.clic').forEach(r => r.onclick = () => D.abrir(r.dataset.k, nivelCausa(r.dataset.k, desde, hasta)));
       G.cascada('#r-casc', pasos, { unidad: gu, rot: 35, medida: enPP ? 'NOPAT de cada causa ÷ capital promedio' : 'NOPAT de cada causa', periodo: tit + (anual ? ' (anual)' : ' (un mes)'),
-        alClic: p => p.k && D.abrir(p.k + ' · ' + tit, nivelCausa(p.k, desde, hasta)),
+        alClic: p => p.k ? D.abrir(p.k + ' · ' + tit, nivelCausa(p.k, desde, hasta)) : (p.total && fila(hasta) && fila(hasta).causas12 ? D.abrir('ROIC · ' + tit, nivelRoic(hasta)) : null),
         llave: [{ desde: 0, hasta: LR.length - 1, texto: 'Repetible ' + gf(gRep), sub: 'depende de DESAB' }, { desde: LR.length + 1, hasta: LR.length + NOREP.length, texto: 'Macro ' + gf(gNor), sub: 'no se repite' }] });
     };
     // mes a mes: último ejercicio cerrado + ejercicio en curso
@@ -1114,8 +1305,8 @@
     const pintaHist = () => {
       const H = R.historia, x = H.map(h => h.ym);
       G.lineas('#n-h', { x, series: UN.map(u => ({ n: UNOM[u], d: H.map(h => h.u[u].roic_rep == null ? null : Math.max(-1, Math.min(1, h.u[u].roic_rep))), color: COLU[u] })).concat([{ n: 'WACC', d: H.map(h => h.wacc), color: G.C.roja, punteada: true, ancho: 1.4 }]) },
-        { unidad: 'p', xFmt: F.mes, cero: true, tip: i => G.tTip('12 meses a ' + F.mesL(H[i].ym), UN.map(u => [UNOM[u], pct(H[i].u[u].roic_rep) + ' · EVA ' + F.mu(H[i].u[u].eva_rep)]).concat([['DESAB repetible', pct(H[i].roic_rep_emp)], ['WACC', pct(H[i].wacc)]]), 'ROIC acotado a ±100 % en el gráfico.') });
-      G.barras('#n-he', { cats: x.map(F.mes), series: UN.map(u => ({ n: UNOM[u], d: H.map(h => h.u[u].eva_rep), apilado: true, color: COLU[u] })) }, { unidad: 'M', ancho: 16, lineas: [{ n: 'DESAB', d: H.map(h => UN.reduce((a, u) => a + h.u[u].eva_rep, 0)), color: G.C.tinta }] });
+        { unidad: 'p', xFmt: F.mes, cero: true, drill: i => H[i] && { titulo: 'ROIC de ' + F.mesL(H[i].ym), nivel: nivelRoic(H[i].ym) }, tip: i => G.tTip('12 meses a ' + F.mesL(H[i].ym), UN.map(u => [UNOM[u], pct(H[i].u[u].roic_rep) + ' · EVA ' + F.mu(H[i].u[u].eva_rep)]).concat([['DESAB repetible', pct(H[i].roic_rep_emp)], ['WACC', pct(H[i].wacc)]]), 'ROIC acotado a ±100 % en el gráfico.') });
+      G.barras('#n-he', { cats: x.map(F.mes), series: UN.map(u => ({ n: UNOM[u], d: H.map(h => h.u[u].eva_rep), apilado: true, color: COLU[u] })) }, { unidad: 'M', ancho: 16, lineas: [{ n: 'DESAB', d: H.map(h => UN.reduce((a, u) => a + h.u[u].eva_rep, 0)), color: G.C.tinta }], drill: j => H[j] && { titulo: 'ROIC de ' + F.mesL(H[j].ym), nivel: nivelRoic(H[j].ym) } });
     };
 
     const elegirU = (u, ir) => { uSel = u; guardar('neg-u', u); $$('#n-u button').forEach(b => b.classList.toggle('act', b.dataset.v === u)); const { W, wacc, plazas } = datos(); pintaU(W, wacc, plazas); if (ir) $('#n-u-tit').scrollIntoView({ behavior: 'smooth' }); };
@@ -1470,10 +1661,11 @@
       <div style="margin-top:12px">
         ${graf(id + '-s', 'Saldo de caja: real contra proyectado', 'Saldo consolidado (bancos + caja + cartera) al cierre de cada período · tocá un punto para ver las causas de ese saldo', '', 'xalto', ley([['Real', G.C.real, 'lin'], ['Proyectado desde el cierre elegido', G.C.s[0], 'lin dash'], ['Lo que se estimaba un mes antes', G.C.ant, 'lin dash'], ['Regresión lineal (referencia)', '#B0B4B8', 'lin dash']]))}
       </div>
+      <div id="${id}-est" style="margin-top:12px"></div>
       <div id="${id}-f" style="margin-top:12px"></div>
       <div class="rejilla r2" style="margin-top:12px">
-        ${graf(id + '-dif', 'Diferencia: real − proyectado', 'Saldo al cierre de cada período; la línea es la diferencia de lo que se estimaba un mes antes', '', 'alto')}
-        ${graf(id + '-comp', 'Qué hay en lo proyectado', 'Flujo de cada período por causa: comprometido (ya tiene documento y fecha) y predicho por la red', '', 'alto')}
+        ${graf(id + '-dif', 'Error del pronóstico: real − estimado', 'Línea naranja: saldo real al cierre de cada mes menos lo que el pronóstico estimaba un mes antes (positivo: entró más de lo previsto). Barras azules: real menos lo proyectado desde el cierre elegido; aparecen sólo si elegís un cierre anterior arriba («Proyectado desde el cierre»).', '', 'alto')}
+        ${graf(id + '-comp', 'Qué hay en lo proyectado', 'Barras: flujo neto de cada período (verde: entra más de lo que sale). Líneas: cobranzas de clientes contra pagos a proveedores, y el saldo proyectado. Pasá el cursor para ver la cobertura cobranzas ÷ pagos.', '', 'alto')}
       </div>
       <div class="tabla-env" id="${id}-t" style="margin-top:12px"></div>`;
     const pinta = async () => {
@@ -1496,12 +1688,51 @@
         ${kpi('Error típico a 30 días', er('30', 'final') != null ? F.mu(er('30', 'final')) : '–', er('30', 'lineal') != null ? 'lineal ' + F.mu(er('30', 'lineal')) + ' · a 90 días ' + F.mu(er('90', 'final')) : '', er('30', 'final') <= er('30', 'lineal') ? 'ok' : 'av', '', 'Error absoluto medio del saldo a 30 días, prueba walk-forward en ' + (d.n_cortes || '') + ' cierres de mes')}</div>`;
       // saldo real contra proyectado
       const M = v => v == null ? null : v / 1e6;
-      G.lineas(u('s'), { x: cats, series: [{ n: 'Real', d: P.map(p => M(p.saldo_real)), color: G.C.real }, { n: 'Proyectado', d: P.map(p => M(p.saldo_proy)), color: G.C.s[0], punteada: true },
+      // la proyección arranca en el último saldo real: sin esto queda un hueco entre el real y el primer período proyectado
+      const proyD = P.map(p => M(p.saldo_proy));
+      { let iR = -1; P.forEach((p, i) => { if (p.saldo_real != null) iR = i; });
+        const iP = proyD.findIndex((v, i) => v != null && i > iR);
+        if (iR >= 0 && iP > iR) { for (let i = iR + 1; i < iP; i++) proyD[i] = null; proyD[iR] = M(P[iR].saldo_real); } }
+      G.lineas(u('s'), { x: cats, series: [{ n: 'Real', d: P.map(p => M(p.saldo_real)), color: G.C.real }, { n: 'Proyectado', d: proyD, color: G.C.s[0], punteada: true },
         { n: 'Un mes antes', d: P.map(p => p.h <= d.ultimo_real ? M(p.saldo_est_mes_antes) : null), color: G.C.ant, punteada: true, ancho: 1.4, sinEtiqueta: true },
         { n: 'Lineal', d: P.map(p => M(p.saldo_lineal)), color: '#B0B4B8', punteada: true, ancho: 1.2, sinEtiqueta: true }] },
         { unidad: 'M', medida: 'Saldo de caja al cierre de cada período', periodo: cats[0] + ' a ' + cats[cats.length - 1],
           tip: i => { const p = P[i]; return G.tTip(p.n + ' (' + p.d + ' a ' + p.h + ')', [['Saldo real', p.saldo_real != null ? F.mu(p.saldo_real / 1e6) : 'todavía no pasó'], ['Proyectado', p.saldo_proy != null ? F.mu(p.saldo_proy / 1e6) : '–'],
             ['Diferencia real − proyectado', p.dif != null ? F.mu(p.dif / 1e6) : '–'], ['Estimado un mes antes', p.saldo_est_mes_antes != null ? F.mu(p.saldo_est_mes_antes / 1e6) : '–'], ['Lineal (referencia)', p.saldo_lineal != null ? F.mu(p.saldo_lineal / 1e6) : '–']], 'Tocá para ver las causas de este saldo.'); } });
+      // ---- estacionalidad del saldo (26/11, pedido de JPR): con toda la historia mensual real desde 2014, cuánto cambia el saldo en cada
+      // mes del año (en % del saldo promedio de ese año) y en cuántos años se repite el signo. Sube/baja si el cambio medio es de al menos
+      // 5 % y se repite en 70 % de los años o más. Los meses marcados se sombrean en el gráfico del saldo (verde sube, rojo baja).
+      const EST = await cache('caja-estac', async () => {
+        const h = await api('/api/tesoreria/pronostico?' + new URLSearchParams({ agr: 'mes', desde: '2014-01-01', hasta: d.corte }));
+        const R = (h.periodos || []).filter(p => p.saldo_real != null && p.saldo_ini_real != null);
+        const porAnio = {}; R.forEach(p => { const y = p.k.slice(0, 4); (porAnio[y] = porAnio[y] || []).push(p.saldo_real); });
+        const prom = Object.fromEntries(Object.entries(porAnio).map(([y, v]) => [y, v.reduce((a, b) => a + b, 0) / v.length]));
+        const M12 = {}; R.forEach(p => { const m = p.k.slice(5, 7), base = prom[p.k.slice(0, 4)]; if (!base) return; (M12[m] = M12[m] || []).push((p.saldo_real - p.saldo_ini_real) / base); });
+        const out = {};
+        Object.entries(M12).forEach(([m, v]) => { const med = v.reduce((a, b) => a + b, 0) / v.length, mismo = v.filter(x => Math.sign(x) === Math.sign(med)).length / v.length;
+          out[m] = { med, mismo, n: v.length, tipo: v.length >= 4 && Math.abs(med) >= 0.05 && mismo >= 0.7 ? (med > 0 ? 'sube' : 'baja') : v.length >= 4 && Math.abs(med) >= 0.03 && mismo >= 0.6 ? (med > 0 ? 'tsube' : 'tbaja') : 'neutro' }; });
+        return { meses: out, desde: R.length ? R[0].k : null, hasta: R.length ? R[R.length - 1].k : null };
+      });
+      if (st.agr === 'mes' && EST && EST.meses) {
+        const MES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+        const COLB = { sube: 'rgba(31,122,90,0.14)', tsube: 'rgba(31,122,90,0.06)', baja: 'rgba(200,16,46,0.12)', tbaja: 'rgba(200,16,46,0.05)' };
+        const bandas = P.filter(p => COLB[(EST.meses[p.k.slice(5, 7)] || {}).tipo]).map(p => {
+          const i = P.indexOf(p), t = EST.meses[p.k.slice(5, 7)].tipo;
+          return { desde: P[Math.max(0, i - 1)].n, hasta: p.n, color: COLB[t], texto: t };
+        });
+        const ch0 = echarts.getInstanceByDom($(u('s')));
+        if (ch0 && bandas.length) ch0.setOption({ series: [{ id: 'estac', type: 'line', data: [], silent: true, markArea: { silent: true, label: { show: false }, data: bandas.map(b => [{ xAxis: b.desde, itemStyle: { color: b.color } }, { xAxis: b.hasta }]) } }] });
+        const orden = ['07', '08', '09', '10', '11', '12', '01', '02', '03', '04', '05', '06'].filter(m => EST.meses[m]);
+        const lis = t => orden.filter(m => EST.meses[m].tipo === t).map(m => MES[+m - 1]);
+        const sube = lis('sube'), baja = lis('baja'), tsube = lis('tsube'), tbaja = lis('tbaja');
+        $(u('est')).innerHTML = graf(id + '-estg', 'Estacionalidad del saldo: qué mes sube y qué mes baja',
+          `Cambio medio del saldo en cada mes, en % del saldo promedio de ese año, ${EST.desde ? F.mesL(EST.desde) : ''} a ${EST.hasta ? F.mesL(EST.hasta) : ''}. Verde fuerte: sube 5 % o más en 70 % de los años o más; verde claro: tendencia (3 % y 60 % de los años); lo mismo en rojo para las bajas; gris: sin patrón. ` +
+          `<b>${sube.length ? 'Sube con firmeza en ' + sube.join(', ') : 'Ningún mes sube con firmeza'}${tsube.length ? ' y tiende a subir en ' + tsube.join(', ') : ''}; ${baja.length ? 'baja con firmeza en ' + baja.join(', ') : 'ningún mes baja con firmeza'}${tbaja.length ? ' y tiende a bajar en ' + tbaja.join(', ') : ''}.</b> En el gráfico de arriba esos meses van sombreados con la misma intensidad.`, '', 'medio');
+        G.barras(u('estg'), { cats: orden.map(m => MES[+m - 1]), series: [{ n: 'Cambio medio del saldo', d: orden.map(m => EST.meses[m].med),
+          colores: orden.map(m => ({ sube: G.C.sube, tsube: '#8CC4AE', baja: G.C.baja, tbaja: '#E8A0AC' })[EST.meses[m].tipo] || '#B4BDC2'),
+          tips: orden.map(m => G.tTip(MES[+m - 1], [['Cambio medio', F.p(EST.meses[m].med)], ['Años con el mismo signo', F.p(EST.meses[m].mismo, 0) + ' de ' + EST.meses[m].n]], ({ sube: 'Sube con firmeza', tsube: 'Tiende a subir', baja: 'Baja con firmeza', tbaja: 'Tiende a bajar' })[EST.meses[m].tipo] || 'Sin patrón firme')) }] },
+          { unidad: 'p', medida: 'Cambio medio del saldo del mes', periodo: 'promedio de cada mes del año', sinHor: true });
+      } else if ($(u('est'))) $(u('est')).innerHTML = st.agr === 'mes' ? '' : '<p class="nota">La estacionalidad se marca en la vista por mes: elegí «Mes».</p>';
       const ch = echarts.getInstanceByDom($(u('s')));
       if (ch) ch.getZr().on('click', ev => { const pt = ch.convertFromPixel({ seriesIndex: 0 }, [ev.offsetX, ev.offsetY]); if (!pt) return; const i = Math.round(pt[0]); if (P[i]) causas(P[i]); });
       // causas del período elegido (a la derecha): cascada saldo inicial → causas → saldo final
@@ -1526,16 +1757,26 @@
       causas(ultP);
       // diferencia real − proyectado
       const conDif = P.map(p => p.dif != null ? p.dif / 1e6 : null);
-      G.barras(u('dif'), { cats, series: [{ n: 'Real − proyectado (cierre elegido)', d: conDif, colores: conDif.map(v => v == null ? '#fff' : v >= 0 ? G.C.sube : G.C.baja) }] },
-        { unidad: 'M', medida: 'Diferencia de saldo', lineas: [{ n: 'Real − estimado un mes antes', d: P.map(p => p.saldo_real != null && p.saldo_est_mes_antes != null ? (p.saldo_real - p.saldo_est_mes_antes) / 1e6 : null), color: G.C.real }] });
+      // con el cierre elegido en el último mes no hay real después del cierre: esa serie queda vacía y no se muestra
+      const hayDif = conDif.some(v => v != null);
+      G.barras(u('dif'), { cats, series: hayDif ? [{ n: 'Real − proyectado (cierre elegido)', d: conDif, color: '#006BA2', colores: conDif.map(v => v == null ? '#fff' : '#006BA2') }] : [{ n: '', d: cats.map(() => null) }] },
+        { unidad: 'M', medida: 'Diferencia de saldo', lineas: [{ n: 'Real − estimado un mes antes', d: P.map(p => p.saldo_real != null && p.saldo_est_mes_antes != null ? (p.saldo_real - p.saldo_est_mes_antes) / 1e6 : null), color: '#E07B00', ancho: 2 }] });
       // composición de lo proyectado
       const pf = P.filter(p => p.h > d.corte && Object.keys(p.predicho || {}).length);
-      G.barras(u('comp'), { cats: pf.map(p => p.n), series: [{ n: 'Comprometido (cheques propios ya emitidos)', d: pf.map(p => sumG(p.comprometido) / 1e6), apilado: true, color: G.C.real }]
-        .concat(GR.filter(g => g !== 'internos').map(g => ({ n: NG[g].split(' (')[0], d: pf.map(p => ((p.predicho || {})[g] || 0) / 1e6), apilado: true, color: COL_G[g] }))) },
-        { unidad: 'M', medida: 'Flujo proyectado por causa', ancho: 22 });
+      /* relaciones de lo proyectado (27/11, pedido de JPR): barras = flujo neto del período (verde entra más de lo que sale, rojo al revés);
+         líneas = lo que entra de clientes y lo que sale a proveedores (en positivo, para compararlas) y el saldo proyectado. El tooltip da la
+         cobertura cobranzas ÷ pagos a proveedores y el peso de lo ya comprometido. */
+      const vg = (p, g) => (((p.comprometido || {})[g] || 0) + ((p.predicho || {})[g] || 0)) / 1e6;
+      const cob = pf.map(p => vg(p, 'cobranzas')), pag = pf.map(p => -vg(p, 'proveedores') - vg(p, 'cheques_propios'));
+      const neto = pf.map(p => GR.filter(g => g !== 'internos').reduce((a, g) => a + vg(p, g), 0));
+      G.barras(u('comp'), { cats: pf.map(p => p.n), series: [{ n: 'Flujo neto del período', d: neto, colores: neto.map(v => v >= 0 ? G.C.sube : G.C.baja),
+          tips: pf.map((p, i) => G.tTip(p.n, [['Cobranzas de clientes', F.mu(cob[i])], ['Pagos a proveedores (con cheques propios)', F.mu(pag[i])], ['Cobertura cobranzas ÷ pagos', pag[i] ? (cob[i] / pag[i]).toFixed(2).replace('.', ',') + ' veces' : '–'],
+            ['Flujo neto (todas las causas)', F.mu(neto[i])], ['Ya comprometido (con documento)', F.mu(sumG(p.comprometido) / 1e6)], ['Saldo proyectado al cierre', p.saldo_proy != null ? F.mu(p.saldo_proy / 1e6) : '–']], 'Barras: lo que entra menos lo que sale. Líneas: cobranzas y pagos a proveedores, para ver cuál manda.')) }] },
+        { unidad: 'M', medida: 'Flujo proyectado: neto, cobranzas y pagos a proveedores', cero: true,
+          lineas: [{ n: 'Cobranzas de clientes', d: cob, color: '#006BA2' }, { n: 'Pagos a proveedores', d: pag, color: '#E07B00' }, { n: 'Saldo proyectado', d: pf.map(p => p.saldo_proy != null ? p.saldo_proy / 1e6 : null), color: '#121212', punteada: true }] });
       // tabla
       const fila = (n, f, cls) => `<tr class="${cls || ''}"><td class="izq">${n}</td>${P.map(p => { const v = f(p); return `<td class="${v == null ? '' : F.signo(v)}">${v == null ? '' : F.usd(v)}</td>`; }).join('')}</tr>`;
-      $(u('t')).innerHTML = `<table class="t"><thead><tr><th>USD</th>${P.map(p => `<th title="${p.d} a ${p.h}">${p.n}</th>`).join('')}</tr></thead><tbody>
+      $(u('t')).innerHTML = `<table class="t compacta"><thead><tr><th>USD</th>${P.map(p => `<th title="${p.d} a ${p.h}">${p.n}</th>`).join('')}</tr></thead><tbody>
         ${fila('Saldo inicial real', p => p.saldo_ini_real, 'sub')}
         <tr class="grupo"><td colspan="${P.length + 1}">Real</td></tr>${GR.map(g => fila(NG[g], p => p.real && p.real[g] != null ? p.real[g] : null)).join('')}${fila('Diferencia de cambio sobre saldos en pesos', p => p.reval)}
         <tr class="grupo"><td colspan="${P.length + 1}">Proyectado</td></tr>${fila('Comprometido: cheques propios ya emitidos', p => Object.keys(p.comprometido || {}).length ? sumG(p.comprometido) : null)}
@@ -1566,6 +1807,7 @@
       <div class="regla-roja"></div><div class="sobre">Proyección</div><h2 class="tit2" style="margin-top:0">La caja que viene, contra la que fue</h2>
       <div id="k-proy"><div class="cargando">Proyectando…</div></div>
       <div class="regla-roja"></div><div class="sobre">Detalle</div><h2 class="tit2" style="margin-top:0">La caja diaria, concepto por concepto</h2>
+      <div id="k-decision"></div>
       <div class="ctrl">Período <select id="k-p">${ops.map(m => `<option value="${m}" ${m === periodo ? 'selected' : ''}>${F.mesL(m)}</option>`).join('')}<option value="sem4">Próximas cuatro semanas</option></select><span class="nota">Tocá un concepto para ver su apertura.</span></div>
       <div id="k-c"><div class="cargando">Leyendo la caja…</div></div>`;
     const pintar = async () => {
@@ -1593,6 +1835,7 @@
       }); });
     };
     seccionProyeccion($('#k-proy')).catch(e => error($('#k-proy'), e));
+    if (window.FLUJO_EMBED) window.FLUJO_EMBED($('#k-decision'), { encab, kpi, graf });   // flujo de bancos hasta jun-27 con su decisión (flujo_bancos.js)
     $('#k-p').onchange = () => { periodo = $('#k-p').value; $('#k-c').innerHTML = '<div class="cargando">Leyendo la caja…</div>'; pintar().catch(e => error($('#k-c'), e)); };
     await pintar();
   }

@@ -1,0 +1,502 @@
+<title>La plataforma de la Dirección</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&family=Libre+Caslon+Text:ital@0;1&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=IBM+Plex+Sans+Condensed:wght@400;500;600&display=swap">
+<style>
+/* JPR · diseño editorial (semanario de economía + revista neoyorquina)
+   Papel blanco, tinta negra, filetes finos, una sola marca roja por pieza; datos en azules, verde para lo especial.
+   Layout: columna de lectura de 62ch centrada en una caja de 1040px; figuras y tablas toman el ancho completo. */
+:root{
+  --papel:#ffffff; --tinta:#121212; --tinta-2:#3b3b3b; --gris:#6b6b6b; --filete:#d6d6d6; --velo:#f3f3f1;
+  --marca:#e3120b;                                  /* sólo la etiqueta roja y el filete del cabezal */
+  --dato:#1f4fa8; --dato-2:#6d8fcf; --dato-3:#b9c8e8; --especial:#1e7a4c; --negativo:#a8322b;
+  --titular:"Libre Caslon Display","Libre Caslon Text",Georgia,"Times New Roman",serif;
+  --texto:"Source Serif 4",Georgia,"Times New Roman",serif;
+  --rotulo:"IBM Plex Sans Condensed","Arial Narrow",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --papel:#141414; --tinta:#eeeeec; --tinta-2:#c9c9c6; --gris:#9a9a96; --filete:#3a3a38; --velo:#1d1d1c;
+  --marca:#ff4136; --dato:#7fa6ee; --dato-2:#4f74b8; --dato-3:#2c3f63; --especial:#4fbf87; --negativo:#e2827b; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --papel:#141414; --tinta:#eeeeec; --tinta-2:#c9c9c6; --gris:#9a9a96; --filete:#3a3a38; --velo:#1d1d1c;
+  --marca:#ff4136; --dato:#7fa6ee; --dato-2:#4f74b8; --dato-3:#2c3f63; --especial:#4fbf87; --negativo:#e2827b; color-scheme:dark}
+
+body{background:var(--papel);color:var(--tinta);font-family:var(--texto);font-size:18px;line-height:1.62;
+  font-optical-sizing:auto;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+.ed{max-width:1040px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 72px}
+.col{max-width:62ch;margin-left:auto;margin-right:auto}
+
+/* cabezal */
+.cabezal{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;align-items:baseline;border-top:4px solid var(--marca);
+  border-bottom:1px solid var(--tinta);padding:10px 0 8px;font-family:var(--rotulo);font-size:13px;letter-spacing:.06em;text-transform:uppercase}
+.cabezal b{font-weight:600}
+.cabezal span{color:var(--gris)}
+
+/* apertura */
+.apertura{padding:48px 0 28px;border-bottom:1px solid var(--filete)}
+.seccion{font-family:var(--rotulo);font-size:14px;font-weight:600;letter-spacing:.04em;color:var(--tinta);display:flex;gap:10px;align-items:center}
+.seccion::before{content:"";width:22px;height:9px;background:var(--marca);flex:none}
+.seccion i{font-style:normal;font-weight:400;color:var(--gris)}
+h1{font-family:var(--titular);font-weight:400;font-size:clamp(36px,6vw,62px);line-height:1.04;letter-spacing:-.01em;margin:14px 0 0;text-wrap:balance}
+.bajada{font-family:var(--texto);font-style:italic;font-size:clamp(20px,2.4vw,24px);line-height:1.4;color:var(--tinta-2);margin:18px 0 0;text-wrap:pretty}
+.firma{font-family:var(--rotulo);font-size:13px;color:var(--gris);margin-top:22px;letter-spacing:.02em}
+
+/* cuerpo */
+h2{font-family:var(--titular);font-weight:400;font-size:clamp(26px,3.4vw,34px);line-height:1.15;margin:56px 0 0;text-wrap:balance}
+h2 + p{margin-top:10px}
+h3{font-family:var(--rotulo);font-size:15px;font-weight:600;letter-spacing:.03em;text-transform:uppercase;margin:32px 0 0}
+p{margin:14px 0;text-wrap:pretty}
+.capitular::first-letter{font-family:var(--titular);float:left;font-size:4.1em;line-height:.82;padding:6px 10px 0 0;color:var(--tinta)}
+strong,b{font-weight:600}
+.n{font-family:var(--rotulo);font-variant-numeric:tabular-nums;letter-spacing:.01em}
+ul,ol{padding-left:1.2em}li{margin:6px 0}
+a{color:var(--dato);text-underline-offset:3px}
+hr{border:0;border-top:1px solid var(--filete);margin:40px 0}
+
+/* cifras: barra lateral «en cifras», sin tarjetas */
+.cifras{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:0 28px;border-top:1px solid var(--tinta);border-bottom:1px solid var(--filete);margin:28px 0}
+.cifras div{padding:14px 0 16px;border-bottom:1px solid var(--filete);min-width:0}
+.cifras b{display:block;font-family:var(--titular);font-weight:400;font-size:38px;line-height:1.05;color:var(--dato)}
+.cifras div.esp b{color:var(--especial)}
+.cifras span{display:block;font-family:var(--rotulo);font-size:14px;line-height:1.4;color:var(--tinta-2);margin-top:6px}
+
+/* recuadro: filetes arriba y abajo, sin fondo de color */
+.recuadro{border-top:2px solid var(--tinta);border-bottom:1px solid var(--filete);padding:14px 0 6px;margin:28px 0}
+.recuadro > h3:first-child{margin-top:0}
+.recuadro.especial{border-top-color:var(--especial)}
+.recuadro.alerta{border-top-color:var(--negativo)}
+.cita{font-family:var(--titular);font-size:clamp(24px,3vw,30px);line-height:1.25;text-align:left;margin:36px 0;padding:0;text-wrap:balance}
+
+/* figuras */
+figure{margin:36px 0;padding-top:10px;border-top:1px solid var(--tinta);position:relative}
+figure::before{content:"";position:absolute;top:-1px;left:0;width:22px;height:9px;background:var(--marca)}
+figcaption.t{font-family:var(--rotulo);font-weight:600;font-size:17px;margin-top:10px}
+figcaption.s{font-family:var(--rotulo);font-size:14px;color:var(--gris);margin-top:2px}
+figcaption.f{font-family:var(--rotulo);font-size:12px;color:var(--gris);margin-top:8px}
+.graf{position:relative;margin-top:10px}
+.graf svg{display:block;width:100%;height:auto;overflow:visible}
+.graf text{font-family:var(--rotulo);font-size:12px;fill:var(--gris)}
+.graf .et{fill:var(--tinta);font-size:12.5px}
+.graf .marca{cursor:pointer;transition:opacity .15s}
+.graf .marca:hover,.graf .marca:focus{opacity:.78;outline:none}
+.leyenda{display:flex;flex-wrap:wrap;gap:6px 18px;font-family:var(--rotulo);font-size:13px;color:var(--tinta-2);margin-top:6px}
+.leyenda i{display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-1px}
+.globo{position:absolute;z-index:5;pointer-events:none;background:var(--papel);color:var(--tinta);border:1px solid var(--tinta);
+  font-family:var(--rotulo);font-size:13px;line-height:1.45;padding:8px 10px;max-width:300px;box-shadow:0 2px 10px rgb(0 0 0 / .08)}
+.globo b{display:block;font-weight:600}
+.globo .op{color:var(--gris);font-variant-numeric:tabular-nums}
+
+/* tablas */
+.tabla{overflow-x:auto;margin:20px 0}
+table{border-collapse:collapse;width:100%;min-width:560px;font-family:var(--rotulo);font-size:15px;font-variant-numeric:tabular-nums}
+thead th{font-weight:600;font-size:13px;color:var(--gris);text-align:right;padding:6px 10px;border-bottom:1px solid var(--tinta);vertical-align:bottom}
+tbody td{padding:7px 10px;border-bottom:1px solid var(--filete);text-align:right}
+th:first-child,td:first-child{text-align:left;padding-left:0}
+tr.destacada td{font-weight:600;color:var(--especial)}
+.neg{color:var(--negativo)}.pos{color:var(--especial)}
+
+/* fórmulas */
+.formula{font-family:var(--rotulo);font-size:15px;line-height:1.7;border-left:1px solid var(--tinta);padding:2px 0 2px 16px;margin:18px 0;overflow-x:auto;white-space:pre}
+
+/* pasos y responsables */
+.pasos{list-style:none;padding:0;counter-reset:p}
+.pasos li{counter-increment:p;display:grid;grid-template-columns:2.2em minmax(0,1fr);gap:0 8px;padding:10px 0;border-bottom:1px solid var(--filete)}
+.pasos li::before{content:counter(p);font-family:var(--titular);font-size:24px;line-height:1;color:var(--gris)}
+.resp{font-family:var(--rotulo);font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--gris);display:block;margin-top:2px}
+
+.pie{margin-top:64px;padding-top:12px;border-top:1px solid var(--tinta);font-family:var(--rotulo);font-size:13px;color:var(--gris)}
+:focus-visible{outline:2px solid var(--dato);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media (max-width:560px){body{font-size:17px}.cifras b{font-size:32px}}
+
+/* Láminas 16:9 con el mismo lenguaje: una idea por lámina, titular que afirma, un gráfico, fuente al pie. */
+body.laminas{background:var(--velo);font-size:16px}
+.mazo{display:grid;gap:28px;padding:28px max(16px,env(safe-area-inset-right,0px)) 72px max(16px,env(safe-area-inset-left,0px));justify-items:center}
+.lamina{background:var(--papel);width:min(100%,1120px);aspect-ratio:16/9;position:relative;box-shadow:0 1px 3px rgb(0 0 0 / .08);
+  display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;padding:clamp(18px,3.2vw,44px) clamp(20px,4vw,56px) clamp(14px,2vw,24px);
+  border-top:4px solid var(--marca);overflow:hidden;container-type:inline-size}
+.lamina .seccion{font-size:clamp(11px,1.2cqi,14px)}
+.lamina h1,.lamina h2{font-family:var(--titular);font-weight:400;font-size:clamp(20px,3.6cqi,44px);line-height:1.08;margin:.35em 0 0;max-width:30ch;text-wrap:balance}
+.lamina .bajada{font-size:clamp(13px,1.7cqi,20px);margin-top:.5em;max-width:62ch}
+.lamina .cuerpo{min-height:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:clamp(12px,2.4cqi,32px);align-items:center;margin-top:clamp(8px,1.6cqi,20px)}
+.lamina .cuerpo p,.lamina .cuerpo li{font-size:clamp(12px,1.5cqi,18px)}
+.lamina .cifras{margin:0}.lamina .cifras b{font-size:clamp(22px,3.4cqi,42px)}
+.lamina .graf svg{max-height:100%}
+.lamina .pie-l{display:flex;justify-content:space-between;gap:12px;font-family:var(--rotulo);font-size:clamp(10px,1cqi,12px);color:var(--gris);border-top:1px solid var(--filete);padding-top:6px}
+.lamina.portada{grid-template-rows:auto minmax(0,1fr) auto;align-content:end}
+.lamina.portada h1{font-size:clamp(28px,5.6cqi,68px);max-width:20ch}
+.lamina.portada .centro{align-self:end}
+.lamina.seccional{background:var(--tinta);color:var(--papel);border-top-color:var(--marca)}
+.lamina.seccional h2{color:var(--papel);font-size:clamp(26px,5cqi,60px)}
+.lamina.seccional .pie-l{color:var(--filete);border-top-color:var(--tinta-2)}
+.nav-l{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));font-family:var(--rotulo);font-size:13px;
+  background:var(--papel);border:1px solid var(--tinta);padding:4px 10px;color:var(--tinta)}
+@media (max-width:640px){.lamina{aspect-ratio:auto;min-height:56vw}}
+
+</style>
+<style>
+.ir{display:inline-block;margin-top:.6em;font-family:var(--rotulo);font-size:clamp(11px,1.15cqi,14px);border:1px solid var(--tinta);padding:3px 10px;color:var(--tinta);text-decoration:none}
+.ir:hover{background:var(--tinta);color:var(--papel)}
+.lista{margin:0;padding-left:1.1em}.lista li{margin:.25em 0}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:clamp(12px,2.4cqi,32px)}
+.mini{font-family:var(--rotulo);font-size:clamp(10px,1.05cqi,13px);color:var(--gris)}
+</style>
+<main class="mazo">
+
+  <section class="lamina portada">
+    <div class="seccion">DESAB S.A. <i>· Dirección · noviembre de 2026</i></div>
+    <div class="centro">
+      <h1>Una sola app para decidir con los números del ERP</h1>
+      <p class="bajada">Lo que encontramos: en EJ26 lo repetible rindió 2,8 % sobre un capital de 63,2 M USD, contra un costo de 5,0 %. Las palancas para cerrar esa brecha están medidas, con responsable y meta.</p>
+    </div>
+    <div class="pie-l"><span>Equipo JPR · cifras de la app al 26/11/2026</span><span class="num"></span></div>
+  </section>
+
+  <section class="lamina">
+    <div class="seccion">Qué es</div>
+    <h2>La plataforma lee el ERP todos los días y lo convierte en decisiones</h2>
+    <div class="cuerpo">
+      <ul class="lista">
+        <li><b>Fuente única:</b> la réplica del ERP Clarion (comprobantes, kardex, cobranzas, asientos), el BCRA, INDEC, REM, la pizarra de Rosario y la normativa oficial.</li>
+        <li><b>Cifras canónicas:</b> cada número sale de una sola fórmula, con período y fuente, y se puede abrir hasta la factura o el asiento.</li>
+        <li><b>Se actualiza sola:</b> la caja todos los días y el presupuesto cada semana.</li>
+        <li><b>Un CFO digital</b> que analiza cada gráfico y propone acciones con su efecto en EVA y caja.</li>
+      </ul>
+      <div class="cifras">
+        <div><b>16</b><span>ejercicios de historia (EJ11–EJ27)</span></div>
+        <div><b>257</b><span>pantallas y fuentes de datos que lee el CFO</span></div>
+        <div><b>18</b><span>puestos del CFO digital, del organigrama</span></div>
+      </div>
+    </div>
+    <div class="pie-l"><span>Fuente: DESAB_plataforma; réplica del ERP (base gestion)</span><span class="num"></span></div>
+  </section>
+
+  <section class="lamina">
+    <div class="seccion">Cómo está organizada</div>
+    <h2>Siete partes, con el relato de una consultoría</h2>
+    <div class="cuerpo dos">
+      <ul class="lista">
+        <li><b>Síntesis:</b> la tesis del mes y el pentágono del valor.</li>
+        <li><b>1 · Qué pasó:</b> ROIC, EVA, resultados, flujos, estados de gestión.</li>
+        <li><b>2 · Por qué pasó:</b> causas, negocios, plazas, clientes, proveedores.</li>
+        <li><b>3 · Qué prevemos:</b> presupuesto vivo, cash flow vivo, escenarios, riesgo.</li>
+      </ul>
+      <ul class="lista">
+        <li><b>4 · Qué prescribimos:</b> plan de valor, palancas, precios, posición financiera.</li>
+        <li><b>5 · Control y cierre:</b> estados RT 54 mensuales, trimestrales y anuales, cierre contable e impositivo.</li>
+        <li><b>6 · Gobierno:</b> organización, metas, responsables.</li>
+        <li><b>Manual:</b> cada concepto y cada pantalla explicados.</li>
+      </ul>
+    </div>
+    <div class="pie-l"><span>Fuente: menú del Tablero de la Dirección (/pentagono/)</span><span class="num"></span></div>
+  </section>
+
+  <section class="lamina seccional">
+    <div class="seccion">Resultados concretos</div>
+    <h2>Lo que la plataforma encontró</h2>
+    <div></div>
+    <div class="pie-l"><span>Equipo JPR</span><span class="num"></span></div>
+  </section>
+
+  <section class="lamina">
+    <div class="seccion">1 · El diagnóstico</div>
+    <h2>DESAB vende 140 M USD pero lo repetible no paga el costo del capital</h2>
+    <div class="cuerpo">
+      <div id="g-roic" class="graf"></div>
+      <div>
+        <p>ROIC repetible = lo que el negocio deja después de impuestos, sin rentas de la macro, sobre el capital que usa. En EJ26: 1,76 M sobre 63,2 M = <b>2,8 %</b>, contra un costo efectivo de todas las fuentes de <b>5,0 %</b>.</p>
+        <p>EVA repetible EJ26: <b>−1,38 M USD</b>. En los 12 meses a octubre, el EVA total fue −3,50 M.</p>
+        <a class="ir" href="../../pentagono/#/roic" target="_top">Ver en la app: ROIC repetible →</a>
+      </div>
+    </div>
+    <div class="pie-l"><span>Fuente: /api/pentagono/cifras (EJ26 jul-25 a jun-26; 12 m a oct-26)</span><span class="num"></span></div>
+  </section>
+
+  <section class="lamina">
+    <div class="seccion">2 · Lo repetible y lo que pone la macro</div>
+    <h2>Los resultados informados los sostuvo la macro, no el negocio</h2>
+    <div class="cuerpo">
+      <div class="cifras">
+        <div><b>+31,7 M</b><span>resultado informado EJ19–EJ26</span></div>
+        <div><b>−6,1 M</b><span>resultado repetible del mismo período</span></div>
+        <div class="esp"><b>EJ16</b><span>el mejor ejercicio repetible (8,0 %)</span></div>
+      </div>
+      <div>
+        <p>La diferencia son rentas de licuación, tenencia y remedición en pesos, que dependen de la inflación, la tasa y el riesgo país. La plataforma las separa y propone coberturas.</p>
+        <p>EJ23 parecía el mejor año, pero 2,05 M eran una provisión contable de rebates al cierre: sin ella, su ROIC repetible es 5,4 %.</p>
+        <a class="ir" href="../../pentagono/#/porque-roic" target="_top">Ver en la app: Por qué cambia el ROIC →</a>
+      </div>
+    </div>
+    <div class="pie-l"><span>Fuente: resultado repetible EJ11–EJ26; porque.json (provisión de rebates no repetible)</span><span class="num"></span></div>
+  </section>
+
+  <section class="lamina">
+    <div class="seccion">3 · Dónde está la brecha</div>
+    <h2>No es la estructura: es el capital inmovilizado y el margen que no se cobra</h2>
+    <div class="cuerpo">
+      <div id="g-dias" class="graf"></div>
+      <div>
+        <p>La estructura bajó de 19,6 % de la venta (EJ21) a 11,5 % (12 m a oct-26). Lo que pesa es el capital: <b>105 días de cobro</b> y 45 de stock en EJ26. En EJ16 y EJ18, los años que crearon valor, el capital era de unos 74 días.</p>
+        <a class="ir" href="../../pentagono/#/palancas" target="_top">Ver en la app: Palancas del ROIC →</a>
+      </div>
+    </div>
+    <div class="pie-l"><span>Fuente: /api/pentagono/cifras; palancas del ROIC repetible (19/11)</span><span class="num"></span></div>
+  </section>
+
+  <section class="lamina">
+    <div class="seccion">4 · Bonificaciones de proveedores</div>
+    <h2>Recuperar los rebates vale 3 M USD por año sin poner capital</h2>
+    <div class="cuerpo">
+      <div id="g-reb" class="graf"></div>
+      <div>
+        <p>Los rebates fueron 6–7 % de la venta de insumos en EJ22–25 y hoy son <b>3,4 %</b>. Corteva paga cerca del 14 % de lo que se le compra: cayó el volumen (43 M → 31 M). Inzira, gasoil y fertilizantes, unos 45 M de compras, casi no pagan rebate.</p>
+        <p>Meta 6,5 % = <b>+3,0 M USD/año</b> → +3,2 pp de ROIC repetible y +1,95 M de EVA.</p>
+        <a class="ir" href="../../pentagono/#/m/valor-bonificaciones" target="_top">Ver en la app: Bonificaciones →</a>
+      </div>
+    </div>
+    <div class="pie-l"><span>Fuente: cuenta 4.1.06.01 por proveedor y concepto, réplica del ERP (25/11/2026)</span><span class="num"></span></div>
+  </section>
+
+  <section class="lamina">
+    <div class="seccion">5 · El plan de valor</div>
+    <h2>Ocho palancas medidas llevan el EVA de las unidades de −1,1 a +1,1 M</h2>
+    <div class="cuerpo">
+      <div id="g-pal" class="graf"></div>
+      <div>
+        <ul class="lista">
+          <li>Stock por rubro y plan de cobro 105 → 85 días: 15,5 M USD de capital liberado.</li>
+          <li>Ordenar precios por margen económico, plazo y forma de pago: +1,2 M/año.</li>
+          <li>Cuota de cosecha de los clientes, atención por segmento, renegociar productos bajo el margen mínimo.</li>
+        </ul>
+        <a class="ir" href="../../pentagono/#/plan-valor" target="_top">Ver en la app: Plan de valor →</a>
+      </div>
+    </div>
+    <div class="pie-l"><span>Fuente: plan de valor y página «cómo agregar valor» (22–26/11/2026); política de precios (21/11)</span><span class="num"></span></div>
+  </section>
+
+  <section class="lamina">
+    <div class="seccion">6 · Valor y solvencia</div>
+    <h2>Hoy la empresa vale menos que lo que debe; con el plan, se acerca a cero</h2>
+    <div class="cuerpo">
+      <div class="cifras">
+        <div><b>13,7 M</b><span>APV del status quo, al costo de oportunidad (Ku 17,7 %)</span></div>
+        <div><b>55,8 M</b><span>deuda con proveedores y bancos</span></div>
+        <div class="esp"><b>48,6 M</b><span>APV con el plan (patrimonio −1,7 M)</span></div>
+      </div>
+      <div>
+        <p>Solvencia: Altman Z″ EJ26 <b>5,14</b> (BB−); probabilidad de default de Merton a un año, 18,5 %. El colchón lo da el crédito de proveedores: 73 % del capital, mucho a tasa cero.</p>
+        <a class="ir" href="../../pentagono/#/plan-valor" target="_top">Ver en la app: Valor y solvencia →</a>
+      </div>
+    </div>
+    <div class="pie-l"><span>Fuente: valuacion/valor_solvencia.json (Ku con beta país 1,24 y R² 0,48, 25/11/2026)</span><span class="num"></span></div>
+  </section>
+
+  <section class="lamina">
+    <div class="seccion">7 · Caja y posición financiera</div>
+    <h2>Los pesos ociosos costaron 4,6 M USD desde EJ15; la app dice cada día dónde tenerlos</h2>
+    <div class="cuerpo">
+      <div class="cifras">
+        <div><b>4,58 M</b><span>costo de los pesos ociosos desde EJ15</span></div>
+        <div><b>2,95 M</b><span>caja mínima del plan</span></div>
+        <div><b>8,1 M</b><span>línea comprometida de respaldo</span></div>
+      </div>
+      <div>
+        <p>El cash flow vivo se actualiza todos los días con los saldos reales y proyecta con escenarios y sensibilidad por variable. La posición óptima (pesos o dólares) se recalcula a diario.</p>
+        <a class="ir" href="../../pentagono/#/vivo-caja" target="_top">Ver en la app: Cash flow vivo →</a>
+      </div>
+    </div>
+    <div class="pie-l"><span>Fuente: tesorería (posición óptima 25/11; cash flow vivo 26/11)</span><span class="num"></span></div>
+  </section>
+
+  <section class="lamina">
+    <div class="seccion">8 · Presupuesto que se sigue</div>
+    <h2>El presupuesto se reestima cada semana y se puede editar con versiones</h2>
+    <div class="cuerpo">
+      <ul class="lista">
+        <li>Real contra presupuesto, semana a semana, con la fecha de la última actualización.</li>
+        <li>Se editan los impulsores (venta por unidad, márgenes, días, plazos, estructura, dólar, tasas); cada cambio queda como versión con quién, cuándo y qué.</li>
+        <li>Recalcula resultado, EVA y caja; escenarios base, pesimista y optimista y sensibilidad (tornado y araña).</li>
+      </ul>
+      <div><a class="ir" href="../../pentagono/#/vivo-presupuesto" target="_top">Ver en la app: Presupuesto vivo →</a></div>
+    </div>
+    <div class="pie-l"><span>Fuente: módulos presupuesto y tesorería; cifras que cierran contra las canónicas (7 de 7)</span><span class="num"></span></div>
+  </section>
+
+  <section class="lamina">
+    <div class="seccion">9 · Control y cierre</div>
+    <h2>El cierre contable sale de la app y cuadra cuenta por cuenta</h2>
+    <div class="cuerpo">
+      <div class="cifras">
+        <div><b>223 / 223</b><span>cuentas que cierran en la composición de saldos de octubre</span></div>
+        <div><b>46</b><span>asientos de ajuste propuestos, con su respaldo</span></div>
+        <div><b>RT 54</b><span>estados mensuales, trimestrales y anuales; EJ24–26 = firmados</span></div>
+      </div>
+      <div>
+        <p>Cada estado se abre hasta el comprobante. Se leen con cinco miradas: cómo lo ve un banco, ARCA, un cliente, un proveedor y Corteva.</p>
+        <a class="ir" href="../../pentagono/#/eecc" target="_top">Ver en la app: Estados contables →</a>
+      </div>
+    </div>
+    <div class="pie-l"><span>Fuente: app de cierre contable e impositivo; composición de saldos (25–26/11/2026)</span><span class="num"></span></div>
+  </section>
+
+  <section class="lamina">
+    <div class="seccion">10 · El CFO digital</div>
+    <h2>Cada gráfico se puede preguntar: el CFO diagnostica y propone qué hacer</h2>
+    <div class="cuerpo">
+      <ul class="lista">
+        <li>Botón «Analizar con el CFO» en cada gráfico, tabla y conclusión; se pueden elegir varios gráficos de distintas pantallas y preguntar por todos juntos.</li>
+        <li>No sólo describe: da la causa, la palanca, quién la mueve, cuánto vale en EVA y caja y la meta para seguirla.</li>
+        <li>Usa la historia de DESAB desde EJ13, las fuentes externas, la normativa y el conocimiento de JPR. Un verificador rechaza toda cifra sin respaldo.</li>
+      </ul>
+      <div><a class="ir" href="../../pentagono/#/mellizo" target="_top">Ver en la app: Mellizo digital →</a></div>
+    </div>
+    <div class="pie-l"><span>Fuente: agentes/ (18 puestos, verificador); cobertura de 257 rutas</span><span class="num"></span></div>
+  </section>
+
+  <section class="lamina">
+    <div class="seccion">Cómo seguimos</div>
+    <h2>Cuatro decisiones para empezar a crear valor</h2>
+    <div class="cuerpo">
+      <ol class="lista">
+        <li>Bajar el cobro de 105 a 85 días y el stock por rubro: 15,5 M de capital.</li>
+        <li>Recuperar las bonificaciones: Corteva por escala y pago en término; rebate con el resto de los proveedores.</li>
+        <li>Aplicar la política de precios por margen económico y plazo.</li>
+        <li>Seguir el presupuesto y la caja en la app: caja todos los días, presupuesto cada semana, metas con responsable.</li>
+      </ol>
+      <div class="cifras">
+        <div class="esp"><b>+2,1 M</b><span>EVA por año del plan de valor</span></div>
+        <div><b>12 M</b><span>caja liberada por el plan</span></div>
+      </div>
+    </div>
+    <div class="pie-l"><span>Fuente: plan de creación de valor (22/11/2026)</span><span class="num"></span></div>
+  </section>
+</main>
+<script>
+/* JPR · gráficos editoriales en SVG, sin librerías.
+   Gramática: cascada = composición, barras = comparación, líneas = serie, dispersión = relación.
+   Cada marca lleva globo con la operación (op) y, si se pasa onDrill, abre el detalle al hacer clic o Enter.
+   Uso: ED.barras(el, {...}); ED.cascada(el, {...}); ED.lineas(el, {...}); ED.dispersion(el, {...}); ED.redibujar(); */
+(function () {
+  const NS = "http://www.w3.org/2000/svg", lista = [];
+  const v = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  const mk = (t, a, p) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; };
+  const fmt = (x, d = 1) => x.toLocaleString("es-AR", { minimumFractionDigits: d, maximumFractionDigits: d });
+  const sig = (x, d) => (x > 0 ? "+" : "") + fmt(x, d);
+  function escala(lo, hi, n = 5) {               // marcas redondas que cubren [lo, hi]
+    const paso0 = (hi - lo) / n, p = Math.pow(10, Math.floor(Math.log10(paso0))), m = paso0 / p;
+    const paso = (m <= 1 ? 1 : m <= 2 ? 2 : m <= 2.5 ? 2.5 : m <= 5 ? 5 : 10) * p;
+    const a = Math.floor(lo / paso) * paso, b = Math.ceil(hi / paso) * paso, ts = [];
+    for (let x = a; x <= b + paso / 2; x += paso) ts.push(+x.toFixed(10));
+    return { a, b, ts };
+  }
+  function globo(caja) {
+    const g = document.createElement("div"); g.className = "globo"; g.hidden = true; caja.appendChild(g);
+    return {
+      ver(ev, h) { g.innerHTML = h; g.hidden = false; const r = caja.getBoundingClientRect();
+        let x = ev.clientX - r.left + 14, y = ev.clientY - r.top + 14; if (x + g.offsetWidth > r.width) x = Math.max(0, ev.clientX - r.left - g.offsetWidth - 14);
+        g.style.left = x + "px"; g.style.top = y + "px"; },
+      ocultar() { g.hidden = true; }
+    };
+  }
+  function marca(el, gl, html, drill) {
+    el.classList.add("marca"); el.setAttribute("tabindex", "0"); el.setAttribute("role", "img");
+    el.addEventListener("mousemove", e => gl.ver(e, html)); el.addEventListener("mouseleave", () => gl.ocultar());
+    el.addEventListener("focus", () => { const b = el.getBoundingClientRect(); gl.ver({ clientX: b.left + b.width / 2, clientY: b.top }, html); });
+    el.addEventListener("blur", () => gl.ocultar());
+    if (drill) { el.addEventListener("click", drill); el.addEventListener("keydown", e => { if (e.key === "Enter") drill(); }); }
+  }
+  const html = (t, op, val) => `<b>${t}</b>${op ? `<span class="op">${op}</span><br>` : ""}${val || ""}`;
+  function lienzo(caja, W, H) { caja.innerHTML = ""; caja.classList.add("graf"); const s = mk("svg", { viewBox: `0 0 ${W} ${H}` }, caja); return { s, gl: globo(caja) }; }
+  function rejilla(s, y, ts, L, W, d, u) {  // filetes horizontales, rótulo encima a la izquierda, cero más oscuro
+    ts.forEach(t => { mk("line", { x1: L, x2: W, y1: y(t), y2: y(t), stroke: t === 0 ? v("--tinta") : v("--filete"), "stroke-width": t === 0 ? 1.2 : 1 }, s);
+      mk("text", { x: L, y: y(t) - 4 }, s).textContent = fmt(t, d) + (u || ""); });
+  }
+  const color = c => c && c.startsWith("--") ? v(c) : (c || v("--dato"));
+
+  // barras verticales (una o varias series): o = {categorias, series:[{nombre, valores, color, ops?}], dec, unidad, alto, onDrill(i,j)}
+  function barras(caja, o) {
+    const W = 760, H = o.alto || 300, L = 52, T = 18, B = 34, { s, gl } = lienzo(caja, W, H);
+    const todos = o.series.flatMap(x => x.valores); const e = escala(Math.min(0, ...todos), Math.max(0, ...todos));
+    const y = x => T + (H - T - B) * (e.b - x) / (e.b - e.a); rejilla(s, y, e.ts, 0, W, o.decEje ?? 0, o.unidad);
+    const n = o.categorias.length, k = o.series.length, gw = (W - L) / n, bw = Math.min(64, gw * 0.7 / k);
+    o.categorias.forEach((c, i) => {
+      o.series.forEach((se, j) => { const val = se.valores[i], x = L + i * gw + (gw - bw * k - 4 * (k - 1)) / 2 + j * (bw + 4);
+        const r = mk("rect", { x, y: Math.min(y(0), y(val)), width: bw, height: Math.max(1, Math.abs(y(val) - y(0))), fill: color(se.colores?.[i] || se.color) }, s);
+        marca(r, gl, html(`${c}${k > 1 ? " · " + se.nombre : ""}`, se.ops?.[i], `= ${sig(val, o.dec ?? 1)}${o.unidad || ""}`), o.onDrill && (() => o.onDrill(i, j)));
+        if (o.etiquetas !== false) mk("text", { x: x + bw / 2, y: val >= 0 ? y(val) - 5 : y(val) + 15, "text-anchor": "middle", class: "et" }, s).textContent = sig(val, o.dec ?? 1); });
+      mk("text", { x: L + i * gw + gw / 2, y: H - 14, "text-anchor": "middle" }, s).textContent = c;
+      if (o.sub) mk("text", { x: L + i * gw + gw / 2, y: H, "text-anchor": "middle" }, s).textContent = o.sub[i];
+    });
+  }
+  // cascada: o = {pasos:[{nombre, valor, total?, op}], dec, unidad}
+  function cascada(caja, o) {
+    const W = 760, H = o.alto || 330, T = 18, B = 78, { s, gl } = lienzo(caja, W, H);
+    let acc = 0; const tramos = o.pasos.map(p => { let a, b; if (p.total) { a = 0; b = p.valor; acc = p.valor; } else { a = acc; b = acc + p.valor; acc = b; } return { ...p, a, b }; });
+    const e = escala(Math.min(0, ...tramos.flatMap(t => [t.a, t.b])), Math.max(0, ...tramos.flatMap(t => [t.a, t.b])));
+    const y = x => T + (H - T - B) * (e.b - x) / (e.b - e.a); rejilla(s, y, e.ts, 0, W, o.decEje ?? 1, o.unidad);
+    const L = 52, gw = (W - L) / tramos.length, bw = gw * 0.6;
+    tramos.forEach((t, i) => { const x = L + i * gw + (gw - bw) / 2, col = t.total ? v("--tinta-2") : t.valor >= 0 ? v("--dato") : v("--negativo");
+      if (i > 0) mk("line", { x1: x - (gw - bw), x2: x, y1: y(t.a), y2: y(t.a), stroke: v("--gris"), "stroke-dasharray": "2 2" }, s);
+      const r = mk("rect", { x, y: y(Math.max(t.a, t.b)), width: bw, height: Math.max(1, Math.abs(y(t.a) - y(t.b))), fill: t.especial ? v("--especial") : col }, s);
+      const txt = t.total ? fmt(t.valor, o.dec ?? 2) : sig(t.valor, o.dec ?? 2);
+      marca(r, gl, html(t.nombre, t.op, `= ${txt}${o.unidad || ""}`), o.onDrill && (() => o.onDrill(i)));
+      const baja = t.total ? t.valor < 0 : t.valor < 0;
+      mk("text", { x: x + bw / 2, y: baja ? y(Math.min(t.a, t.b)) + 15 : y(Math.max(t.a, t.b)) - 5, "text-anchor": "middle", class: "et" }, s).textContent = txt;
+      const r2 = mk("text", { x: x + bw / 2, y: H - B + 16, "text-anchor": "end", transform: `rotate(-38 ${x + bw / 2} ${H - B + 16})` }, s); r2.textContent = t.nombre; });
+  }
+  // líneas: o = {x:[etiquetas], series:[{nombre, valores, color}], dec, unidad}
+  function lineas(caja, o) {
+    const W = 760, H = o.alto || 300, T = 18, B = 30, R = 90, { s, gl } = lienzo(caja, W, H);
+    const todos = o.series.flatMap(x => x.valores.filter(z => z != null)); const e = escala(Math.min(...todos, o.desdeCero ? 0 : Infinity), Math.max(...todos));
+    const y = z => T + (H - T - B) * (e.b - z) / (e.b - e.a), X = i => 52 + (W - R - 52) * i / Math.max(1, o.x.length - 1);
+    rejilla(s, y, e.ts, 0, W - R, o.decEje ?? 0, o.unidad);
+    o.x.forEach((c, i) => { if (i % Math.ceil(o.x.length / 8) === 0 || i === o.x.length - 1) mk("text", { x: X(i), y: H - 8, "text-anchor": "middle" }, s).textContent = c; });
+    o.series.forEach(se => { const col = color(se.color); let d = "";
+      se.valores.forEach((z, i) => { if (z != null) d += (d ? "L" : "M") + X(i) + "," + y(z); });
+      mk("path", { d, fill: "none", stroke: col, "stroke-width": 2.2 }, s);
+      se.valores.forEach((z, i) => { if (z == null) return; const c = mk("circle", { cx: X(i), cy: y(z), r: 6, fill: "transparent" }, s);
+        marca(c, gl, html(`${se.nombre} · ${o.x[i]}`, se.ops?.[i], `= ${fmt(z, o.dec ?? 1)}${o.unidad || ""}`), o.onDrill && (() => o.onDrill(i))); });
+      const u = se.valores.length - 1; mk("text", { x: X(u) + 8, y: y(se.valores[u]) + 4, fill: col, style: `fill:${col}` }, s).textContent = se.nombre; });
+  }
+  // dispersión: o = {puntos:[{x,y,nombre,op,tam?,especial?}], ejeX, ejeY, dec}
+  function dispersion(caja, o) {
+    const W = 760, H = o.alto || 340, L = 52, T = 18, B = 34, { s, gl } = lienzo(caja, W, H);
+    const ex = escala(Math.min(...o.puntos.map(p => p.x)), Math.max(...o.puntos.map(p => p.x))), ey = escala(Math.min(0, ...o.puntos.map(p => p.y)), Math.max(...o.puntos.map(p => p.y)));
+    const X = z => L + (W - L - 10) * (z - ex.a) / (ex.b - ex.a), y = z => T + (H - T - B) * (ey.b - z) / (ey.b - ey.a);
+    rejilla(s, y, ey.ts, 0, W, o.decEje ?? 0, o.unidadY);
+    ex.ts.forEach(t => mk("text", { x: X(t), y: H - 12, "text-anchor": "middle" }, s).textContent = fmt(t, 0));
+    mk("text", { x: W, y: H, "text-anchor": "end" }, s).textContent = o.ejeX || "";
+    o.puntos.forEach((p, i) => { const c = mk("circle", { cx: X(p.x), cy: y(p.y), r: p.tam || 5, fill: p.especial ? v("--especial") : v("--dato"), "fill-opacity": .8 }, s);
+      marca(c, gl, html(p.nombre, p.op, ""), o.onDrill && (() => o.onDrill(i))); });
+  }
+  const tipos = { barras, cascada, lineas, dispersion };
+  function registrar(t) { return (caja, o) => { lista.push([t, caja, o]); tipos[t](caja, o); }; }
+  window.ED = { barras: registrar("barras"), cascada: registrar("cascada"), lineas: registrar("lineas"), dispersion: registrar("dispersion"),
+    redibujar() { lista.forEach(([t, c, o]) => tipos[t](c, o)); }, fmt, sig };
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => ED.redibujar());
+  new MutationObserver(() => ED.redibujar()).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+})();
+
+/* Navegación del mazo: flechas, PageUp/PageDown y espacio; el número de lámina queda en el ancla (#l3). */
+(function () {
+  const ls = [...document.querySelectorAll(".lamina")]; if (!ls.length) return;
+  ls.forEach((l, i) => { l.id = "l" + (i + 1); const p = l.querySelector(".pie-l .num"); if (p) p.textContent = (i + 1) + " / " + ls.length; });
+  const nav = document.createElement("div"); nav.className = "nav-l"; document.body.appendChild(nav);
+  let i = Math.max(0, ls.findIndex(l => "#" + l.id === location.hash));
+  const ir = k => { i = Math.min(ls.length - 1, Math.max(0, k)); ls[i].scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" }); nav.textContent = (i + 1) + " / " + ls.length; history.replaceState(null, "", "#" + ls[i].id); };
+  nav.textContent = (i + 1) + " / " + ls.length;
+  addEventListener("keydown", e => { if (e.target.closest("input,textarea,select")) return;
+    if (["ArrowRight", "ArrowDown", "PageDown", " "].includes(e.key)) { e.preventDefault(); ir(i + 1); }
+    if (["ArrowLeft", "ArrowUp", "PageUp"].includes(e.key)) { e.preventDefault(); ir(i - 1); } });
+  const vigia = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { i = ls.indexOf(e.target); nav.textContent = (i + 1) + " / " + ls.length; } }), { threshold: .6 });
+  ls.forEach(l => vigia.observe(l));
+})();
+
+</script>
+<script>
+document.body.classList.add("laminas");
+ED.barras(document.getElementById("g-roic"), {categorias:["ROIC repetible","Costo del capital"], series:[{nombre:"EJ26", valores:[2.78,4.97], colores:["--dato","--tinta-2"], ops:["NOPAT repetible 1,76 ÷ capital 63,2","WACC efectivo de todas las fuentes"]}], dec:1, unidad:" %"});
+ED.barras(document.getElementById("g-dias"), {categorias:["Cobro","Stock","Proveedores"], series:[{nombre:"Días EJ26", valores:[105.3,45.3,-41.7], colores:["--negativo","--dato","--especial"], ops:["deudores ÷ venta × 365","inventario ÷ venta × 365","crédito libre de proveedores"]}], dec:0, unidad:" d"});
+ED.barras(document.getElementById("g-reb"), {categorias:["EJ22–23","EJ24–25","EJ26","12 m oct-26","Meta"], series:[{nombre:"Rebates", valores:[6.1,6.9,3.9,3.4,6.5], colores:["--dato","--dato","--negativo","--negativo","--especial"], ops:["promedio 2 años","promedio 2 años","cuenta 4.1.06.01","12 meses","6,5 % de la venta de insumos"]}], dec:1, unidad:" %"});
+ED.cascada(document.getElementById("g-pal"), {pasos:[{nombre:"EVA unidades hoy", valor:-1.12, total:true, op:"Σ EVA por unidad, 12 m a ago-26"},{nombre:"8 palancas", valor:2.21, op:"stock, cobro, segmento, precios, cosecha, Corteva, back office, plazas"},{nombre:"Con el plan", valor:1.09, total:true, especial:true, op:"−1,12 + 2,21"}], dec:2, unidad:" M"});
+</script>

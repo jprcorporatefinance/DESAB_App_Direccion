@@ -47,12 +47,40 @@ def reconstruir(log=print):
     return {**a, **b}
 
 
+# Estilo editorial del Tablero (papel blanco, tinta negra, azules para los datos, una marca roja), aplicado sobre los
+# tokens de la página cuando se ve embebida (?embed=1). Va después del estilo propio, así que lo pisa. Suelta conserva su diseño.
+EDITORIAL = """<style id="editorial">
+:root,:root[data-theme="dark"]{color-scheme:light;
+ --bosqueD:#0D0D0D;--bosque:#006BA2;--bosqueM:#1E4E79;--bosqueL:#758D99;--bosqueP:#EEF4F8;
+ --papel:#FFFFFF;--arena:#F7F5F0;--blanco:#FFFFFF;--linea:#E6E3DD;
+ --tinta:#0D0D0D;--tinta2:#333333;--salvia:#666666;--salvia2:#949494;
+ --broncD:#333333;--bronce:#C8102E;--bronceL:#B4BDC2;
+ --rojo:#C8102E;--rojoD:#9E0C24;--ambar:#B87A00;--azulIn:#006BA2;
+ --hdr:#FFFFFF;--hdrTx:#0D0D0D;--hdrSub:#333333;--hdrMark:#C8102E;--r:2px;--rL:2px}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){color-scheme:light;
+ --bosqueD:#0D0D0D;--bosque:#006BA2;--bosqueM:#1E4E79;--bosqueL:#758D99;--bosqueP:#EEF4F8;
+ --papel:#FFFFFF;--arena:#F7F5F0;--blanco:#FFFFFF;--linea:#E6E3DD;
+ --tinta:#0D0D0D;--tinta2:#333333;--salvia:#666666;--salvia2:#949494;
+ --broncD:#333333;--bronce:#C8102E;--bronceL:#B4BDC2;
+ --rojo:#C8102E;--rojoD:#9E0C24;--ambar:#B87A00;--azulIn:#006BA2;
+ --hdr:#FFFFFF;--hdrTx:#0D0D0D;--hdrSub:#333333;--hdrMark:#C8102E}}
+body{background:#FFFFFF}
+header.mast{border-bottom:1px solid #0D0D0D}
+header.mast h1{font-weight:400}
+.tab[aria-selected="true"],:root[data-theme="dark"] .tab[aria-selected="true"]{background:#0D0D0D!important;border-color:#0D0D0D!important;color:#FFFFFF!important}
+*{box-shadow:none!important}
+</style>
+"""
+
+
 async def pagina(request: Request):
     if request.url.path == "/estados":
         return RedirectResponse("/estados/", status_code=302)
     html = (AQUI / "web" / "estados.html").read_text(encoding="utf-8")
     inj = '<script>window.DESAB_API="/estados/api";window.DESAB_SIN_TESO=1;</script>\n<script id="main">'
     html = html.replace('<script id="main">', inj, 1)
+    if request.query_params.get("embed") == "1":      # dentro del Tablero de la Dirección: gramática editorial
+        html = html.replace('<script>window.DESAB_API=', EDITORIAL + '<script>window.DESAB_API=', 1)
     return HTMLResponse(SKELETON + html + "</body></html>", headers={"Cache-Control": "no-store"})
 
 

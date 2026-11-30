@@ -678,7 +678,7 @@ def _calidad_contable_y_cierre(anuales: list[dict], serie: dict) -> dict:
     """Conecta Calidad Contable (IIC, Beneish simplificado) con el estado de Cierre y RT 54."""
     u_ej = anuales[-1]
     p_ej = anuales[-2] if len(anuales) >= 2 else u_ej
-    u_mes = serie["meses"][-1]
+    u_mes = next((f for f in serie["meses"] if f["ym"] == serie.get("ultimo_presentable")), serie["meses"][-1])   # mes presentable (estado_mes)
 
     # Índice de Ilusión Contable (ROIC total reportado vs ROIC repetible económico)
     roic_tot = float(u_mes.get("roic") or 0.0)
@@ -821,7 +821,7 @@ def calcular() -> dict:
     flujos = _calcular_tres_flujos_anuales(anuales, vb)
     _z2_oficial(flujos)
     ultimo_ej = flujos[-1]
-    u_mes = serie["meses"][-1]
+    u_mes = next((f for f in serie["meses"] if f["ym"] == serie.get("ultimo_presentable")), serie["meses"][-1])   # mes presentable (estado_mes)
 
     # Puntajes normalizados [0..100] de los 3 vértices del Trilema para el radar ejecutivo
     # 1. Rentabilidad: 50 en spread=0, ±10 pts por cada pp de spread repetible

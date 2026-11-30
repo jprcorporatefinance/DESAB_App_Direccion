@@ -12,7 +12,7 @@ html.embed:root,html.embed:root[data-theme="dark"]{
   --text:#0D0D0D; --text-2:#333333; --muted:#666666;
   --nav:#FFFFFF; --nav-2:#F7F5F0; --nav-text:#333333; --nav-muted:#949494; --nav-on:#0D0D0D;
   --accent:#006BA2; --accent-2:#006BA2; --accent-bg:#EEF4F8; --ring:color-mix(in srgb,#006BA2 30%,transparent);
-  --s1:#006BA2; --s2:#1F7A5A; --s3:#758D99; --s4:#1E4E79; --s5:#9A607F; --s6:#5F6B73; --s7:#B4BDC2; --s8:#C8102E;
+  --s1:#006BA2; --s2:#1F7A5A; --s3:#758D99; --s4:#1E4E79; --s5:#86A8CA; --s6:#5F6B73; --s7:#B4BDC2; --s8:#9B2335;
   --rt-rep:#006BA2; --rt-norep:#9DA5AB; --rt-vara:#121212; --rt-gris:#B4BDC2; --rt-sube:#1F7A5A; --rt-baja:#C8102E;
   --pos:#1F7A5A; --neg:#C8102E; --pos-bg:#EEF6F2; --neg-bg:#FBEDEF;
   --good:#1F7A5A; --warning:#B87A00; --serious:#C8102E; --critical:#C8102E;
@@ -42,3 +42,19 @@ html.embed .btn{border-radius:2px;box-shadow:none;border-color:#0D0D0D;font-weig
 html.embed .btn.primario,html.embed .btn.primary{background:#0D0D0D;color:#FFFFFF}
 html.embed table th{font-weight:600;text-transform:uppercase;letter-spacing:.05em;font-size:11px;color:#666666;border-bottom:1px solid #0D0D0D}
 html.embed .pestanas button.act,html.embed .tabs .act,html.embed .seg button.act{box-shadow:none}
+
+/* 29/11/2026: sin lila ni esquinas redondeadas; tablas con filetes, sin caja; negativo en rojo oscuro, propuesta en verde */
+html.embed .tw,html.embed .card .tw{border:0;border-radius:0;border-top:1px solid #0D0D0D;background:#FFFFFF}
+html.embed table.t{font-family:"IBM Plex Sans Condensed","IBM Plex Sans",Arial,sans-serif}
+html.embed .t th{background:#FFFFFF;border-bottom:1px solid #0D0D0D}
+html.embed .t th:first-child,html.embed .t td:first-child{background:#FFFFFF}
+html.embed .t td{border-bottom:1px solid #ECE8DF}
+html.embed .t tr.tot td{border-top:1px solid #0D0D0D;font-weight:600}
+html.embed .t td .barra-c{border-radius:0}
+html.embed .neg,html.embed td.neg{color:#9B2335}
+html.embed .pos,html.embed td.pos{color:#1F7A5A}
+html.embed .chip{border-radius:0}
+html.embed .card{margin-bottom:22px}
+html.embed .card-sub,html.embed .card .sub,html.embed .card p.sub{font-family:var(--serif);font-style:italic;color:#555}
+html.embed .metas-trio .k{border:0;border-top:1px solid #0D0D0D;border-radius:0;padding:10px 0 0}
+html.embed .metas-bar select,html.embed select{border-radius:0}

@@ -115,7 +115,7 @@
   UI.vista({ id: "bancos-movimientos", grupo: "Bancos", titulo: "Movimientos", sub: "Movimientos del banco: del día, anteriores y diferidos", icono: "tabla",
     render: async (root) => {
       const m = st.mov;
-      m.desde = m.desde || new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10); m.hasta = m.hasta || new Date(Date.now() + 5 * 864e5).toISOString().slice(0, 10);
+      m.desde = m.desde || (UI.embed && UI.embed.desde("dia")) || new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10); m.hasta = m.hasta || (UI.embed && UI.embed.desde("dia") && UI.embed.hasta("dia")) || new Date(Date.now() + 5 * 864e5).toISOString().slice(0, 10);
       const qs = new URLSearchParams({ desde: m.desde, hasta: m.hasta }); ["cuenta", "tipo", "sentido", "q"].forEach(k => m[k] && qs.set(k, m[k]));
       const [r, e] = await Promise.all([api("/api/bancos/movimientos?" + qs), api("/api/bancos/estado")]);
       root.append(avisoModo({ ...e, ultimo_error: null }));

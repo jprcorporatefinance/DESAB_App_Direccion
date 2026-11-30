@@ -33,6 +33,10 @@ import sys
 import threading
 import time
 import traceback
+import warnings
+
+# Aviso inocuo de openpyxl al leer planillas con encabezado/pie de impresión que no entiende: no afecta los datos.
+warnings.filterwarnings("ignore", message="Cannot parse header or footer", module="openpyxl")
 
 import numpy as np
 import pandas as pd

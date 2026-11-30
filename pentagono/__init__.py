@@ -108,59 +108,27 @@ async def api_regenerar(r: Request):
 
 # ------------------------------------------------------------------ estado del cierre
 def estado_cierre() -> dict:
-    """Mes cerrado, en cierre o abierto. Fuentes: la app de cierre contable e impositivo (trabajo/AAAA-MM/resultado.json),
-    el cierre formal de la plataforma (tabla cierres) y el calendario contable (día 21 del mes siguiente)."""
-    import datetime as dt
-    import base as B
-    formales = {}
-    try:
-        con = N.sqlite("cierre_mensual")
-        formales = {m: {"usuario": u, "fecha": f, "notas": n} for m, u, f, n in con.execute("SELECT mes, usuario, fecha, notas FROM cierres")}
-    except Exception:
-        pass
-    meses = []
-    calendario = B.ultimo_mes_cerrado() if hasattr(B, "ultimo_mes_cerrado") else None
-    for d in sorted((CIERRE_DIR / "trabajo").glob("20??-??")):
-        p = d / "resultado.json"
-        if not p.exists():
-            meses.append({"mes": d.name, "estado": "abierto", "corrida": None})
-            continue
-        R = json.loads(p.read_text(encoding="utf-8"))
-        res = R.get("resumen", {})
-        pasos = []
-        for pid, x in (R.get("pasos") or {}).items():
-            ctr = x.get("controles") or []
-            pasos.append({"id": pid, "estado": x.get("estado"), "resumen": x.get("resumen"),
-                          "controles": len(ctr), "controles_ok": sum(1 for k in ctr if k.get("ok")),
-                          "fallan": [{"nombre": k.get("nombre"), "dif": k.get("dif"), "a": k.get("a"), "b": k.get("b"), "ea": k.get("ea"), "eb": k.get("eb")}
-                                     for k in ctr if not k.get("ok")][:6]})
-        completo = res.get("errores", 0) == 0 and res.get("alertas", 0) == 0 and res.get("controles_ok") == res.get("controles")
-        estado = "cerrado" if d.name in formales or completo else "en_cierre"
-        meses.append({"mes": d.name, "estado": estado, "formal": formales.get(d.name), "inicio": R.get("inicio"), "fin": R.get("fin"),
-                      "quien": R.get("quien"), "resumen": {k: res.get(k) for k in ("pasos", "ok", "alertas", "errores", "controles", "controles_ok",
-                                                                                    "asientos", "pagos", "archivos")},
-                      "posiciones": [{"impuesto": x.get("impuesto"), "a_pagar": x.get("a_pagar")} for x in (res.get("posiciones") or [])][:20],
-                      "pasos": pasos, "tc": (R.get("params") or {}).get("tc")})
-    for m, f in formales.items():
-        if not any(x["mes"] == m for x in meses):
-            meses.append({"mes": m, "estado": "cerrado", "formal": f, "pasos": [], "resumen": {}})
-    meses.sort(key=lambda x: x["mes"])
-    hoy = dt.date.today()
-    ult_mes = f"{hoy.year if hoy.month > 1 else hoy.year - 1}-{(hoy.month - 2) % 12 + 1:02d}"
-    if not any(x["mes"] == ult_mes for x in meses):
-        meses.append({"mes": ult_mes, "estado": "abierto", "pasos": [], "resumen": {}, "nota": "La app de cierre todavía no corrió este mes."})
-    hasta_bal = f"{EJ_BALANCE}-06"
-    for x in meses:
-        if x["mes"] <= hasta_bal and x["estado"] != "cerrado":
-            x["estado"] = "cerrado"; x["nota"] = f"Ejercicio {EJ_BALANCE - 1}/{EJ_BALANCE % 100:02d} cerrado con balance anual emitido."
-    return {"meses": meses, "calendario": calendario, "cerrado_hasta": hasta_bal, "dia_cierre": getattr(B, "DIA_CIERRE", 21), "app": CIERRE_URL,
-            "regla": "Cerrado: el cierre formal está firmado en la plataforma, o la corrida de la app de cierre no tiene errores, alertas ni controles "
-                     "pendientes. En cierre: la app corrió y quedan alertas o controles por resolver. Abierto: todavía no se corrió."}
+    """Estado de cada mes: lo decide estado_mes.estados(), la única función de la plataforma (revisión del 30/11/2026, punto 3)."""
+    import estado_mes
+    return estado_mes.estados()
 
 
 async def api_cierre(r: Request):
     try:
         return N.ok(**(await _sync(estado_cierre)))
+    except Exception as e:
+        return N.err(e)
+
+
+async def api_firmar_director(r: Request):
+    """POST /api/pentagono/cierre/firmar {mes, nota}: segunda firma del cierre (el director), distinta de quien cerró."""
+    try:
+        import estado_mes
+        b = await r.json()
+        u = getattr(r.state, "usuario", None) or os.environ.get("DESAB_USUARIO_LOCAL", "")
+        if not u:
+            raise ValueError("Hace falta ingresar con usuario para firmar.")
+        return N.ok(**(await _sync(estado_mes.firmar_director, b["mes"], u, b.get("nota", ""))))
     except Exception as e:
         return N.err(e)
 
@@ -641,6 +609,11 @@ def rutas() -> list[Route]:
         _vivo = _vivo + VF.rutas()
     except Exception:  # noqa: BLE001
         import traceback; traceback.print_exc()
+    try:   # financiar la necesidad de fondos a 0 %: fuentes sin costo, orden e interrelaciones (29/11/2026, pentagono/financiamiento_cero.py)
+        from . import financiamiento_cero as F0
+        _vivo = _vivo + F0.rutas()
+    except Exception:  # noqa: BLE001
+        import traceback; traceback.print_exc()
     try:   # costo de capital: qué tasa se compara con qué y por qué rinde poco el capital, por unidad (29/11/2026, pentagono/costo_capital.py)
         from . import costo_capital as CC
         _vivo = _vivo + CC.rutas()
@@ -656,6 +629,16 @@ def rutas() -> list[Route]:
         _vivo = _vivo + TE.rutas()
     except Exception:  # noqa: BLE001
         import traceback; traceback.print_exc()
+    try:   # caja por unidad, revisión de la necesidad de 9,1 M, plan sin financiamiento y real contra estimado (29/11/2026, pentagono/caja_unidades.py)
+        from . import caja_unidades as CU
+        _vivo = _vivo + CU.rutas()
+    except Exception:  # noqa: BLE001
+        import traceback; traceback.print_exc()
+    try:   # motor de proyección integrada: grillas, estados, caja, escenarios y palancas en vivo (Fase 8, 30/11/2026, pentagono/motor_proy.py)
+        from . import motor_proy as MP
+        _vivo = _vivo + MP.rutas()
+    except Exception:  # noqa: BLE001
+        import traceback; traceback.print_exc()
     try:   # ¿se pagó bien o mal? efecto financiero y económico de cada pago a proveedores (27/11/2026, tesoreria/pago_proveedores.py)
         from tesoreria import pago_proveedores as PP
         _vivo = _vivo + PP.rutas()
@@ -669,6 +652,7 @@ def rutas() -> list[Route]:
             Route("/api/pentagono/trilema/simular", api_trilema_simular, methods=["POST"]),
             Route("/api/pentagono/rag", api_rag),
             Route("/api/pentagono/cierre", api_cierre),
+            Route("/api/pentagono/cierre/firmar", api_firmar_director, methods=["POST"]),
             Route("/api/pentagono/causa", api_causa), Route("/api/pentagono/asientos", api_asientos),
             Route("/api/pentagono/presupuesto", api_presupuesto), Route("/api/pentagono/resultados", api_resultados), Route("/api/pentagono/palancas", api_palancas), Route("/api/pentagono/palancas/documento", api_palancas_doc), Route("/api/pentagono/presupuesto/celda", api_presupuesto_celda),
             Route("/api/pentagono/bienes", api_bienes), Route("/api/pentagono/bienes/serie", api_bienes_serie),

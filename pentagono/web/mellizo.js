@@ -69,6 +69,11 @@
 .mel-fab:before{content:"";width:12px;height:5px;background:var(--roja)}
 .mel-fab:hover{background:var(--roja);border-color:var(--roja)}
 .mel-fab:hover:before{background:#fff}
+.mel-reloj{border-top:2px solid var(--tinta);padding:8px 0 10px;margin:6px 0 10px;font-size:14px}
+.mel-reloj .t b{font-family:var(--serif);font-size:22px;font-weight:400;font-variant-numeric:tabular-nums;margin-left:4px}
+.mel-reloj .barra{height:3px;background:var(--grilla);margin-top:6px}
+.mel-reloj .barra i{display:block;height:3px;width:0;background:var(--roja);transition:width .9s linear}
+.mel-reloj.fin{color:var(--ok);font-size:13.5px}.mel-reloj.fin span{color:var(--gris)}
 .mel-ctx{font-size:12px;color:var(--gris);border-left:3px solid var(--c1);padding:4px 10px;margin:8px 0 12px}
 .mel-campos{display:grid;grid-template-columns:auto 1fr;gap:8px 12px;align-items:center;margin:10px 0;font-size:12.5px}
 .mel-campos select{font:13px var(--sans);padding:5px 8px;border:1px solid var(--tinta);background:var(--papel);color:var(--tinta);max-width:100%}
@@ -85,7 +90,10 @@
 
   // ---------------------------------------------------------------- markdown mínimo (temario y respuestas)
   function md(t) {
-    const inl = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/`(.+?)`/g, '<code>$1</code>');
+    const nota = window.NOTA && window.NOTA.html(t, md);      // la respuesta del CFO como nota editorial (nota.js)
+    if (nota) return nota;
+    const inl = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/`(.+?)`/g, '<code>$1</code>')
+      .replace(/\[([^\]]+)\]\((#\/[^)\s"]+)\)/g, '<a href="$2">$1</a>');      // links a pantallas del Tablero: [título](#/ruta)
     let h = '', lista = 0, tab = false;
     const cerrar = () => { if (lista) { h += '</ul>'.repeat(lista); lista = 0; } if (tab) { h += '</tbody></table>'; tab = false; } };
     for (const l of (t || '').split(/\r?\n/)) {
@@ -126,7 +134,7 @@
   const PREGUNTAS = ['¿Qué tendríamos que decidir esta semana según lo que muestra esta pantalla?', '¿Por qué se movió este número y qué lo está empujando?',
     '¿Qué palanca de las de esta pantalla tiene más efecto en el EVA y quién la tiene que mover?', 'Explicámelo como para el Directorio, con las cifras y su período.'];
 
-  const ESTADO = { corriendo: 'av', terminada: 'ok', error: 'no', truncada: 'av', declinada: 'no', 'en dictamen': 'neu', 'para aprobar': 'av', aprobada: 'ok', rechazada: 'no', 'rechazada por dictamen': 'no', 'medición': 'neu' };
+  const ESTADO = { anulada: 'neu', corriendo: 'av', terminada: 'ok', error: 'no', truncada: 'av', declinada: 'no', 'en dictamen': 'neu', 'para aprobar': 'av', aprobada: 'ok', rechazada: 'no', 'rechazada por dictamen': 'no', 'medición': 'neu' };
   const est = s => `<span class="mel-est ${ESTADO[s] || 'neu'}">${esc(s)}</span>`;
 
   // ---------------------------------------------------------------- datos (con caché corta)
@@ -139,7 +147,7 @@
   const viejo = x => (x || '') < ((EST && EST.vigencia_costo_capital) || '2026-11-20');
 
   // ---------------------------------------------------------------- piezas
-  const SUB = [['mellizo', 'Cómo funciona'], ['mellizo-bandeja', 'Bandeja de decisiones'], ['mellizo-plantel', 'Plantel'], ['mellizo-corridas', 'Corridas'], ['mellizo-directorio', 'Temario del Directorio']];
+  const SUB = [['mellizo', 'Cómo funciona'], ['mellizo-bandeja', 'Bandeja de decisiones'], ['mellizo-plantel', 'Plantel'], ['mellizo-corridas', 'Preguntas anteriores'], ['mellizo-directorio', 'Temario del Directorio']];
   function cabecera(app, ctx, id, tit, baj, nAbiertas) {
     app.innerHTML = ctx.encab('4 · Qué prescribimos › Mellizo digital', tit, baj) +
       `<nav class="mel-sub">${SUB.map(([r, t]) => `<a href="#/${r}" class="${r === id ? 'act' : ''}">${t}${r === 'mellizo-bandeja' && nAbiertas ? `<b>${nAbiertas}</b>` : ''}</a>`).join('')}</nav><div id="mel-cuerpo"></div>`;
@@ -163,6 +171,11 @@
         <div style="margin-top:10px"><button class="btn roja" id="mel-ir">${contexto ? 'Preguntar' : 'Encargar'}</button><span class="mel-msg" id="mel-msg"></span></div>
         <p class="nota" style="font-size:12px;color:var(--gris);margin-top:14px">Una pregunta simple tarda entre uno y cuatro minutos; una tarea con delegaciones, hasta quince. Cada corrida queda registrada con su costo en tokens.</p>`;
       $$('[data-s]', c).forEach(b => b.onclick = () => { $('#mel-tx', c).value = b.dataset.s; $('#mel-tx', c).focus(); });
+      let foto = null;                       // foto de un gráfico pegada o arrastrada: sólo con el CFO en esta PC (abono, sin ingreso)
+      if (contexto && EST.cfo_en_pantalla && window.CFO && window.CFO.activo) {
+        const z = document.createElement('div'); $('#mel-tx', c).after(z);
+        window.CFO.zonaFoto(z, d => { foto = d; }, c);
+      }
       $('#mel-ag', c).onchange = e => { if (!contexto && TAREAS[e.target.value]) $('#mel-tx', c).value = TAREAS[e.target.value]; };
       const b = $('#mel-ir', c);
       if (!EST.credencial) { b.disabled = true; $('#mel-msg', c).textContent = 'Falta la credencial de la API en el servidor.'; }
@@ -171,6 +184,11 @@
         if (!tx) { $('#mel-msg', c).textContent = 'Falta el texto.'; return; }
         const tarea = contexto ? `Pregunta hecha desde el Tablero de la Dirección. ${contexto}\nRespondé con datos de tus herramientas, citando cada cifra con su período y fuente, en lenguaje claro para la Dirección. Si de la respuesta sale una acción concreta, registrala como propuesta.\n\nPregunta: ${tx}` : tx;
         b.disabled = true; $('#mel-msg', c).textContent = '';
+        if (foto) {                          // con foto: la analiza el CFO (identifica la pantalla y responde con los datos de la app)
+          try { const r = await api('/api/agentes/analizar', { method: 'POST', body: { tipo: 'foto', puesto: ag, pregunta: tx, imagen: foto, pantalla: Object.assign(window.CFO.contexto(), { grafico: 'Foto pegada en «Preguntale al mellizo»' }) } }); seguir(ctx, r.corrida, false); }
+          catch (e) { b.disabled = false; $('#mel-msg', c).textContent = e.message; }
+          return;
+        }
         try { const r = await api('/api/agentes/encargar', { method: 'POST', body: { agente: ag, tarea } }); seguir(ctx, r.corrida, false); }
         catch (e) { b.disabled = false; $('#mel-msg', c).textContent = e.message; }
       };
@@ -185,13 +203,60 @@
     const hijas = [...(c.hijas || [])];
     (c.pasos || []).forEach(p => {
       if (p.tipo === 'resultado' && p.nombre === 'delegar' && hijas.length) { h += pasos(hijas.shift(), nivel + 1); return; }
-      if (p.tipo === 'tarea' && nivel === 0) return;
+      if ((p.tipo === 'tarea' && nivel === 0) || p.tipo === 'estimado') return;
       const txt = p.tipo === 'herramienta' ? `<b>${esc(p.nombre)}</b> <span style="color:var(--gris)">${esc(corto(p.entrada, 220))}</span>` : p.tipo === 'texto' ? md(corto(p.salida || p.entrada, 6000)) : esc(corto(p.salida || p.entrada, 400));
       h += `<div class="mel-paso ${p.tipo}"><span class="i">${ic[p.tipo] || '·'}</span><div>${txt}</div></div>`;
     });
     hijas.forEach(x => h += pasos(x, nivel + 1));
     if (c.error) h += `<div class="aviso">${/401|invalid x-api-key|authentication/i.test(c.error) ? '<b>La clave de la API de Claude no es válida.</b> Hay que reemplazarla en el archivo de la clave del servidor (ANTHROPIC_API_KEY_FILE) y reiniciar la plataforma. ' : /credit|billing|402/i.test(c.error) ? '<b>No hay crédito en la cuenta de la API de Claude.</b> Hay que cargarlo y volver a encargar la tarea. ' : ''}<span style="color:var(--gris)">${esc(c.error)}</span></div>`;
     return h + '</div>';
+  }
+  /* reloj regresivo: estima con las medianas de la historia (por tipo y etapa) y la cola; reestima al pasar de etapa sin saltos */
+  const mmss = n => { n = Math.max(0, Math.round(n)); return Math.floor(n / 60) + ':' + String(n % 60).padStart(2, '0'); };
+  const RELOJ = {};
+  function relojHTML(c) {
+    const e = c.estimacion; if (!e || !e.fases) return '';
+    const F = e.fases, ahora = Date.now(), t0 = new Date(c.inicio).getTime(), el = (ahora - t0) / 1000;
+    if (c.estado !== 'corriendo') {
+      const real = e.real != null ? e.real : null, est = (e.total || 0) + (e.cola || 0);
+      return real == null ? '' : `<div class="mel-reloj fin"><b>Listo en ${mmss(real)}</b> <span>(estimado ${mmss(est)})</span></div>`;
+    }
+    const hijas = c.hijas || [], viva = hijas.find(h => h.estado === 'corriendo'), ult = hijas[hijas.length - 1];
+    const enCola = (c.pasos || []).some(p => p.nombre === 'cola') && !hijas.length;
+    let resta;
+    if (enCola) resta = Math.max((e.cola || 0) - el, 10) + F.preparar + F.puesto + F.cierre;
+    else if (!hijas.length) resta = Math.max(F.preparar - el, 3) + F.puesto + F.cierre;
+    else if (viva) resta = Math.max(F.puesto - (ahora - new Date(hijas[0].inicio).getTime()) / 1000, 5) + F.cierre;
+    else resta = Math.max(F.cierre - (ahora - new Date((ult && ult.fin) || c.inicio).getTime()) / 1000, 0);
+    let fin = ahora + resta * 1000;
+    const prev = RELOJ[c.id];
+    if (prev) fin = prev + (fin - prev) * 0.35;          // reestima de a poco: el reloj no salta
+    RELOJ[c.id] = fin;
+    return `<div class="mel-reloj" data-ini="${t0}" data-fin="${Math.round(fin)}"><span class="t"></span><div class="barra"><i></i></div></div>`;
+  }
+  function tic() {
+    $$('.mel-reloj[data-fin]').forEach(r => {
+      const ini = +r.dataset.ini, fin = +r.dataset.fin, ahora = Date.now(), resta = (fin - ahora) / 1000, el = (ahora - ini) / 1000;
+      r.querySelector('.t').innerHTML = resta > 0 ? `Termina en <b>~${mmss(resta)}</b>` : `Casi listo, verificando… <b>+${mmss(-resta)}</b>`;
+      r.querySelector('.barra i').style.width = Math.min(99, 100 * el / Math.max(1, el + Math.max(resta, 0))).toFixed(1) + '%';
+    });
+  }
+  setInterval(tic, 1000);
+  window.MELLIZO_RELOJ = { relojHTML: c => relojHTML(c), tic };
+
+  /* avance mientras piensa: etapa, puesto y modelo, herramienta en curso, cuántas lleva y el tiempo */
+  function avance(c) {
+    const seg = s => Math.max(0, Math.round((Date.now() - new Date(s).getTime()) / 1000));
+    const hijas = (c.hijas || []), viva = hijas.find(h => h.estado === 'corriendo'), ult = hijas[hijas.length - 1];
+    const herr = h => (h.pasos || []).filter(p => p.tipo === 'herramienta');
+    const enCola = (c.pasos || []).some(p => p.nombre === 'cola') && !hijas.length;
+    let etapa;
+    if (enCola) etapa = 'En cola: hay otra corrida del CFO en curso; arranca apenas se libere.';
+    else if (!hijas.length) etapa = 'Preparando: elige el puesto y la dificultad' + ((c.pasos || []).some(p => /camino rápido|puesto \w+, dificultad/.test(p.salida || '')) ? ' (camino rápido)' : '') + '.';
+    else if (viva) { const hs = herr(viva), u = hs[hs.length - 1]; etapa = `Analiza ${esc(nombre(viva.agente))} con ${esc(String(viva.modelo || '').split('· ').pop())}: ${hs.length} herramienta${hs.length === 1 ? '' : 's'}` + (u ? `, ahora <b>${esc(u.nombre)}</b>` : '') + '.'; }
+    else etapa = `Verificando las cifras contra lo que devolvieron las herramientas y entregando (${hijas.length > 1 ? hijas.length + ' corridas' : 'corrida #' + ult.id}).`;
+    const notas = hijas.flatMap(h => (h.pasos || []).filter(p => p.tipo === 'texto' && p.salida)).slice(-2).map(p => `<div style="font-size:12px;color:var(--gris);margin-top:4px">¶ ${esc(String(p.salida).slice(0, 220))}</div>`).join('');
+    return relojHTML(c) + `<div class="cargando" style="font-style:normal">${etapa} <span style="color:var(--gris)">· lleva ${mmss(seg(c.inicio))}</span>${notas}</div>`;
   }
   function seguir(ctx, cid, nuevo = true) {
     const pintar = async cuerpo => {
@@ -202,11 +267,18 @@
       cuerpo.innerHTML = `<h3>Corrida #${c.id} · ${esc(nombre(c.agente))}</h3>
         <p class="lead" style="font-size:13px">${esc((c.tarea || '').replace(/^Pregunta hecha desde el Tablero[\s\S]*?Pregunta: /, ''))}</p>
         ${viejo(c.inicio) ? '<div class="aviso">Corrida anterior al 20/11/2026: usó el WACC viejo de 17,15 %, así que los costos de capital y EVA que cita están sobrestimados.</div>' : ''}
-        ${vivo ? '<div class="cargando">El mellizo está trabajando. Esta vista se actualiza sola cada pocos segundos.</div>' : ''}
+        ${vivo ? avance(c) + (EST && EST.cfo_en_pantalla && c.estado === 'corriendo' ? '<p><button class="btn" id="mel-anular">Anular esta corrida</button> <span class="mel-msg" id="mel-anular-msg"></span></p>' : '') : ''}
+        ${!vivo ? relojHTML(c) : ''}
         ${!vivo && final ? `<div class="mel-resp"><h4>Respuesta</h4>${md(final)}</div>` : ''}
         ${props.length ? `<h4 style="margin:16px 0 4px">Propuestas que dejó en la bandeja</h4><ul>${props.map(p => `<li><a href="#/mellizo-bandeja" data-p="${p.id}">#${p.id} ${esc(p.titulo)}</a> ${est(p.estado)}</li>`).join('')}</ul>` : ''}
         <details ${vivo ? 'open' : ''} style="margin-top:14px"><summary style="cursor:pointer;font-weight:600">Cómo trabajó: herramientas, delegaciones y razonamiento</summary>${pasos(c)}</details>`;
       $$('[data-p]', cuerpo).forEach(a => a.onclick = () => ctx.D.cerrar());
+      const an = $('#mel-anular', cuerpo);
+      if (an) an.onclick = async () => { if (!confirm('¿Anular la corrida #' + c.id + '? Se corta el proceso del CFO y queda registrada como anulada.')) return; an.disabled = true;
+        try { await api('/api/agentes/corrida/' + c.id + '/anular', { method: 'POST', body: {} }); pintar(cuerpo); } catch (e) { an.disabled = false; $('#mel-anular-msg', cuerpo).textContent = e.message; } };
+      $$('.mel-md a[href^="#/"]', cuerpo).forEach(a => a.addEventListener('click', () => ctx.D.cerrar()));
+      if (window.CFO && window.CFO.repreguntar) window.CFO.repreguntar(cuerpo, c, vivo);      // seguir conversando sobre ese gráfico
+      tic();
       if (vivo) setTimeout(() => { if ($('#drill').classList.contains('abierto') && cuerpo.isConnected && cuerpo.innerHTML.includes('Corrida #' + c.id)) pintar(cuerpo).catch(() => { }); }, 3000);
     };
     if (nuevo) ctx.D.abrir('Corrida #' + cid, pintar, true); else ctx.D.sumar('Corrida #' + cid, pintar);
@@ -316,14 +388,35 @@
 
   async function vCorridas(app, ctx) {
     estilos(); await base();
-    const co = await api('/api/agentes/corridas'), C = co.corridas;
-    const cuerpo = cabecera(app, ctx, 'mellizo-corridas', 'Cada tarea queda registrada con lo que hizo cada agente', 'Herramientas que usó, a quién delegó, qué razonó y qué propuso. Tocá una corrida para seguirla; las que están corriendo se actualizan solas.');
-    const tok = C.reduce((s, c) => s + (c.tokens_in || 0) + (c.tokens_out || 0), 0);
-    cuerpo.innerHTML = `${avisoCredencial()}<div class="kpis k4">${[ctx.kpi('Corridas', nf(C.length), 'últimas 30'), ctx.kpi('Corriendo', nf(C.filter(c => c.estado === 'corriendo').length), 'ahora'),
-      ctx.kpi('Con error', nf(C.filter(c => c.estado === 'error').length), 'revisar'), ctx.kpi('Tokens', nf(tok / 1e6, 1) + ' M', 'entrada + salida')].join('')}</div>
-      ${C.length ? `<div class="tabla-env" style="max-height:640px"><table class="t"><thead><tr><th>#</th><th>Agente</th><th>Tarea</th><th>Encargó</th><th>Inicio</th><th>Estado</th><th>Tokens</th></tr></thead><tbody>
-      ${C.map(r => `<tr class="clic" data-c="${r.id}"><td>${r.id}</td><td class="izq">${esc(nombre(r.agente))}</td><td class="izq">${esc((r.tarea || '').replace(/^Pregunta hecha desde el Tablero[\s\S]*?Pregunta: /, 'Pregunta: ').slice(0, 140))}</td><td class="izq">${esc(r.usuario || '')}</td><td>${esc(fecha(r.inicio))}${viejo(r.inicio) ? ' <span class="chico">WACC viejo</span>' : ''}</td><td>${est(r.estado)}</td><td>${nf(r.tokens_in)} / ${nf(r.tokens_out)}</td></tr>`).join('')}</tbody></table></div>` : '<p class="mel-vacio">Todavía no se encargó ninguna tarea.</p>'}`;
-    $$('[data-c]', cuerpo).forEach(t => t.onclick = () => seguir(ctx, +t.dataset.c));
+    const cuerpo = cabecera(app, ctx, 'mellizo-corridas', 'Cada pregunta al mellizo queda guardada con su respuesta',
+      'Buscá por texto y abrí una respuesta anterior: se lee de lo guardado, con sus gráficos y su drill, sin volver a llamar al modelo ni gastar tokens.');
+    cuerpo.innerHTML = `${avisoCredencial()}${EST && EST.cfo_modo === 'bandeja' ? '<p class="mel-ctx">Tus consultas enviadas a JPR, con la respuesta validada, están en <a href="#/consultas-cfo">Consultas al CFO</a>.</p>' : ''}
+      <div style="display:flex;gap:8px;align-items:center;margin:4px 0 14px;flex-wrap:wrap"><input id="mel-q" type="search" placeholder="Buscar en preguntas y respuestas (p. ej. granos, caja, Corteva)" style="flex:1;min-width:240px;font:14px var(--sans);padding:8px 10px;border:1px solid var(--tinta);background:var(--papel);color:var(--tinta)">
+      <span id="mel-qn" style="font-size:12.5px;color:var(--gris)"></span></div><div id="mel-lista"><div class="cargando">Cargando…</div></div>`;
+    const lista = $('#mel-lista', cuerpo), q = $('#mel-q', cuerpo);
+    let t = null, pedido = 0;
+    const limpiar = s => { s = s || ''; const m = s.match(/\. Pregunta: ([\s\S]*)$/), ruta = (s.match(/\(#\/([^)]+)\)/) || [])[1];
+      const q = m ? m[1] : s.replace(/^(Preguntale al CFO|Analizar con el CFO|Repregunta al CFO)[^:]*: /, '');
+      return esc(q.slice(0, 160)) + (m && ruta ? `<br><span class="chico">desde #/${esc(ruta)}</span>` : ''); };
+    async function pintar() {
+      const n = ++pedido, txt = q.value.trim();
+      const co = await api('/api/agentes/corridas' + (txt ? '?q=' + encodeURIComponent(txt) : '?limite=60'));
+      if (n !== pedido) return;
+      const C = co.corridas;
+      $('#mel-qn', cuerpo).textContent = `${nf(C.length)} ${txt ? 'encontradas' : 'últimas'}`;
+      lista.innerHTML = C.length ? `<div class="tabla-env" style="max-height:none"><table class="t"><thead><tr><th>Fecha</th><th>Pregunta</th><th>Respuesta (titular)</th><th>Respondió</th><th>Estado</th></tr></thead><tbody>
+        ${C.map(r => `<tr class="clic" data-c="${r.id}"><td style="white-space:nowrap">${esc(fecha(r.inicio))}<br><span class="chico">#${r.id}${viejo(r.inicio) ? ' · WACC viejo' : ''}</span></td>
+          <td class="izq">${limpiar(r.tarea)}</td>
+          <td class="izq" style="font-family:var(--serif);font-size:15px">${r.titular ? esc(r.titular) : '<span class="chico">' + (r.estado === 'corriendo' ? 'todavía respondiendo' : 'sin respuesta visible') + '</span>'}${r.nota ? ' <span class="chico">· nota con gráficos</span>' : ''}</td>
+          <td class="izq">${esc(nombre(r.agente))}</td>
+          <td>${est(r.estado)}${r.estado === 'corriendo' && EST.cfo_en_pantalla ? ` <button class="btn" data-anular="${r.id}" style="padding:2px 8px;font-size:11.5px">Anular</button>` : ''}</td></tr>`).join('')}</tbody></table></div>`
+        : `<p class="mel-vacio">${txt ? 'Ninguna pregunta ni respuesta contiene «' + esc(txt) + '».' : 'Todavía no se le preguntó nada al mellizo.'}</p>`;
+      $$('[data-c]', lista).forEach(tr => tr.onclick = () => seguir(ctx, +tr.dataset.c));
+      $$('[data-anular]', lista).forEach(b => b.onclick = async e => { e.stopPropagation(); if (!confirm('¿Anular la corrida #' + b.dataset.anular + '?')) return; b.disabled = true;
+        try { await api('/api/agentes/corrida/' + b.dataset.anular + '/anular', { method: 'POST', body: {} }); pintar(); } catch (x) { b.disabled = false; alert(x.message); } });
+    }
+    q.oninput = () => { clearTimeout(t); t = setTimeout(() => pintar().catch(e => { lista.innerHTML = `<div class="aviso">${esc(e.message)}</div>`; }), 300); };
+    await pintar();
   }
 
   async function vDirectorio(app, ctx) {
@@ -373,6 +466,7 @@
     ['mellizo-plantel', 'Mellizo · plantel', con(vPlantel)], ['mellizo-corridas', 'Mellizo · corridas', con(vCorridas)],
     ['mellizo-directorio', 'Mellizo · temario del Directorio', con(vDirectorio)]);
   (window.MENU_EXTRA = window.MENU_EXTRA || []).push(['g-prescribimos', 'Mellizo digital', [['mellizo', 'Cómo funciona'], ['mellizo-bandeja', 'Bandeja de decisiones'],
-    ['mellizo-plantel', 'Plantel de agentes'], ['mellizo-corridas', 'Corridas'], ['mellizo-directorio', 'Temario del Directorio']]]);
-  window.MELLIZO = { preguntar, boton };
+    ['mellizo-plantel', 'Plantel de agentes'], ['mellizo-corridas', 'Preguntas anteriores'], ['mellizo-directorio', 'Temario del Directorio']]]);
+  const puestoDe = r => (AREA.find(([re]) => re.test(r || '')) || [null, 'dir_ayf'])[1];
+  window.MELLIZO = { preguntar, boton, seguir, base, puestoDe, md };
 })();

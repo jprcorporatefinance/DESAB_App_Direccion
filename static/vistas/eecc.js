@@ -152,7 +152,7 @@
   }
 
   // ================================================================ estados contables por período con drill-down
-  const EP = { estado: "er", per: "mes", base: "contable", moneda: "usd", desde: "", hasta: "", vert: false, abiertos: new Set() };
+  const EP = { estado: "er", per: "mes", base: "contable", moneda: "usd", desde: (UI.embed && UI.embed.desde()) || "", hasta: (UI.embed && UI.embed.desde() && UI.embed.hasta()) || "", vert: false, abiertos: new Set() };
   UI.vista({ id: "eecc-periodos", grupo: "Cierre y reporting", modulo: "cierre", titulo: "Estados contables por período",
     sub: "Resultado y situación patrimonial por mes, trimestre o ejercicio, con apertura rubro → familia → subfamilia → cuenta → asientos, en base contable o kardex", icono: "tabla", filtros: [],
     render: async root => {

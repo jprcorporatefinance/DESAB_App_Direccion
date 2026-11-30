@@ -1,0 +1,1150 @@
+<title>Situación y propuesta</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&family=Libre+Caslon+Text:ital@0;1&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=IBM+Plex+Sans+Condensed:wght@400;500;600&display=swap">
+<style>
+/* JPR · diseño editorial (semanario de economía + revista neoyorquina)
+   Papel blanco, tinta negra, filetes finos, una sola marca roja por pieza; datos en azules, verde para lo especial.
+   Layout: columna de lectura de 62ch centrada en una caja de 1040px; figuras y tablas toman el ancho completo. */
+:root{
+  --papel:#ffffff; --tinta:#121212; --tinta-2:#3b3b3b; --gris:#6b6b6b; --filete:#d6d6d6; --velo:#f3f3f1;
+  --marca:#e3120b;                                  /* sólo la etiqueta roja y el filete del cabezal */
+  --dato:#1f4fa8; --dato-2:#6d8fcf; --dato-3:#b9c8e8; --especial:#1e7a4c; --negativo:#a8322b;
+  --titular:"Libre Caslon Display","Libre Caslon Text",Georgia,"Times New Roman",serif;
+  --texto:"Source Serif 4",Georgia,"Times New Roman",serif;
+  --rotulo:"IBM Plex Sans Condensed","Arial Narrow",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --papel:#141414; --tinta:#eeeeec; --tinta-2:#c9c9c6; --gris:#9a9a96; --filete:#3a3a38; --velo:#1d1d1c;
+  --marca:#ff4136; --dato:#7fa6ee; --dato-2:#4f74b8; --dato-3:#2c3f63; --especial:#4fbf87; --negativo:#e2827b; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --papel:#141414; --tinta:#eeeeec; --tinta-2:#c9c9c6; --gris:#9a9a96; --filete:#3a3a38; --velo:#1d1d1c;
+  --marca:#ff4136; --dato:#7fa6ee; --dato-2:#4f74b8; --dato-3:#2c3f63; --especial:#4fbf87; --negativo:#e2827b; color-scheme:dark}
+
+body{background:var(--papel);color:var(--tinta);font-family:var(--texto);font-size:18px;line-height:1.62;
+  font-optical-sizing:auto;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+.ed{max-width:1040px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 72px}
+.col{max-width:62ch;margin-left:auto;margin-right:auto}
+
+/* cabezal */
+.cabezal{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;align-items:baseline;border-top:4px solid var(--marca);
+  border-bottom:1px solid var(--tinta);padding:10px 0 8px;font-family:var(--rotulo);font-size:13px;letter-spacing:.06em;text-transform:uppercase}
+.cabezal b{font-weight:600}
+.cabezal span{color:var(--gris)}
+
+/* apertura */
+.apertura{padding:48px 0 28px;border-bottom:1px solid var(--filete)}
+.seccion{font-family:var(--rotulo);font-size:14px;font-weight:600;letter-spacing:.04em;color:var(--tinta);display:flex;gap:10px;align-items:center}
+.seccion::before{content:"";width:22px;height:9px;background:var(--marca);flex:none}
+.seccion i{font-style:normal;font-weight:400;color:var(--gris)}
+h1{font-family:var(--titular);font-weight:400;font-size:clamp(36px,6vw,62px);line-height:1.04;letter-spacing:-.01em;margin:14px 0 0;text-wrap:balance}
+.bajada{font-family:var(--texto);font-style:italic;font-size:clamp(20px,2.4vw,24px);line-height:1.4;color:var(--tinta-2);margin:18px 0 0;text-wrap:pretty}
+.firma{font-family:var(--rotulo);font-size:13px;color:var(--gris);margin-top:22px;letter-spacing:.02em}
+
+/* cuerpo */
+h2{font-family:var(--titular);font-weight:400;font-size:clamp(26px,3.4vw,34px);line-height:1.15;margin:56px 0 0;text-wrap:balance}
+h2 + p{margin-top:10px}
+h3{font-family:var(--rotulo);font-size:15px;font-weight:600;letter-spacing:.03em;text-transform:uppercase;margin:32px 0 0}
+p{margin:14px 0;text-wrap:pretty}
+.capitular::first-letter{font-family:var(--titular);float:left;font-size:4.1em;line-height:.82;padding:6px 10px 0 0;color:var(--tinta)}
+strong,b{font-weight:600}
+.n{font-family:var(--rotulo);font-variant-numeric:tabular-nums;letter-spacing:.01em}
+ul,ol{padding-left:1.2em}li{margin:6px 0}
+a{color:var(--dato);text-underline-offset:3px}
+hr{border:0;border-top:1px solid var(--filete);margin:40px 0}
+
+/* cifras: barra lateral «en cifras», sin tarjetas */
+.cifras{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:0 28px;border-top:1px solid var(--tinta);border-bottom:1px solid var(--filete);margin:28px 0}
+.cifras div{padding:14px 0 16px;border-bottom:1px solid var(--filete);min-width:0}
+.cifras b{display:block;font-family:var(--titular);font-weight:400;font-size:38px;line-height:1.05;color:var(--dato)}
+.cifras div.esp b{color:var(--especial)}
+.cifras span{display:block;font-family:var(--rotulo);font-size:14px;line-height:1.4;color:var(--tinta-2);margin-top:6px}
+
+/* recuadro: filetes arriba y abajo, sin fondo de color */
+.recuadro{border-top:2px solid var(--tinta);border-bottom:1px solid var(--filete);padding:14px 0 6px;margin:28px 0}
+.recuadro > h3:first-child{margin-top:0}
+.recuadro.especial{border-top-color:var(--especial)}
+.recuadro.alerta{border-top-color:var(--negativo)}
+.cita{font-family:var(--titular);font-size:clamp(24px,3vw,30px);line-height:1.25;text-align:left;margin:36px 0;padding:0;text-wrap:balance}
+
+/* figuras */
+figure{margin:36px 0;padding-top:10px;border-top:1px solid var(--tinta);position:relative}
+figure::before{content:"";position:absolute;top:-1px;left:0;width:22px;height:9px;background:var(--marca)}
+figcaption.t{font-family:var(--rotulo);font-weight:600;font-size:17px;margin-top:10px}
+figcaption.s{font-family:var(--rotulo);font-size:14px;color:var(--gris);margin-top:2px}
+figcaption.f{font-family:var(--rotulo);font-size:12px;color:var(--gris);margin-top:8px}
+.graf{position:relative;margin-top:10px}
+.graf svg{display:block;width:100%;height:auto;overflow:visible}
+.graf text{font-family:var(--rotulo);font-size:12px;fill:var(--gris)}
+.graf .et{fill:var(--tinta);font-size:12.5px}
+.graf .marca{cursor:pointer;transition:opacity .15s}
+.graf .marca:hover,.graf .marca:focus{opacity:.78;outline:none}
+.leyenda{display:flex;flex-wrap:wrap;gap:6px 18px;font-family:var(--rotulo);font-size:13px;color:var(--tinta-2);margin-top:6px}
+.leyenda i{display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-1px}
+.globo{position:absolute;z-index:5;pointer-events:none;background:var(--papel);color:var(--tinta);border:1px solid var(--tinta);
+  font-family:var(--rotulo);font-size:13px;line-height:1.45;padding:8px 10px;max-width:300px;box-shadow:0 2px 10px rgb(0 0 0 / .08)}
+.globo b{display:block;font-weight:600}
+.globo .op{color:var(--gris);font-variant-numeric:tabular-nums}
+
+/* tablas */
+.tabla{overflow-x:auto;margin:20px 0}
+table{border-collapse:collapse;width:100%;min-width:560px;font-family:var(--rotulo);font-size:15px;font-variant-numeric:tabular-nums}
+thead th{font-weight:600;font-size:13px;color:var(--gris);text-align:right;padding:6px 10px;border-bottom:1px solid var(--tinta);vertical-align:bottom}
+tbody td{padding:7px 10px;border-bottom:1px solid var(--filete);text-align:right}
+th:first-child,td:first-child{text-align:left;padding-left:0}
+tr.destacada td{font-weight:600;color:var(--especial)}
+.neg{color:var(--negativo)}.pos{color:var(--especial)}
+
+/* fórmulas */
+.formula{font-family:var(--rotulo);font-size:15px;line-height:1.7;border-left:1px solid var(--tinta);padding:2px 0 2px 16px;margin:18px 0;overflow-x:auto;white-space:pre}
+
+/* pasos y responsables */
+.pasos{list-style:none;padding:0;counter-reset:p}
+.pasos li{counter-increment:p;display:grid;grid-template-columns:2.2em minmax(0,1fr);gap:0 8px;padding:10px 0;border-bottom:1px solid var(--filete)}
+.pasos li::before{content:counter(p);font-family:var(--titular);font-size:24px;line-height:1;color:var(--gris)}
+.resp{font-family:var(--rotulo);font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--gris);display:block;margin-top:2px}
+
+.pie{margin-top:64px;padding-top:12px;border-top:1px solid var(--tinta);font-family:var(--rotulo);font-size:13px;color:var(--gris)}
+:focus-visible{outline:2px solid var(--dato);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media (max-width:560px){body{font-size:17px}.cifras b{font-size:32px}}
+
+/* Láminas 16:9 con el mismo lenguaje: una idea por lámina, titular que afirma, un gráfico, fuente al pie. */
+body.laminas{background:var(--velo);font-size:16px}
+.mazo{display:grid;gap:28px;padding:28px max(16px,env(safe-area-inset-right,0px)) 72px max(16px,env(safe-area-inset-left,0px));justify-items:center}
+.lamina{background:var(--papel);width:min(100%,1120px);aspect-ratio:16/9;position:relative;box-shadow:0 1px 3px rgb(0 0 0 / .08);
+  display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;padding:clamp(18px,3.2vw,44px) clamp(20px,4vw,56px) clamp(14px,2vw,24px);
+  border-top:4px solid var(--marca);overflow:hidden;container-type:inline-size}
+.lamina .seccion{font-size:clamp(11px,1.2cqi,14px)}
+.lamina h1,.lamina h2{font-family:var(--titular);font-weight:400;font-size:clamp(20px,3.6cqi,44px);line-height:1.08;margin:.35em 0 0;max-width:30ch;text-wrap:balance}
+.lamina .bajada{font-size:clamp(13px,1.7cqi,20px);margin-top:.5em;max-width:62ch}
+.lamina .cuerpo{min-height:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:clamp(12px,2.4cqi,32px);align-items:center;margin-top:clamp(8px,1.6cqi,20px)}
+.lamina .cuerpo p,.lamina .cuerpo li{font-size:clamp(12px,1.5cqi,18px)}
+.lamina .cifras{margin:0}.lamina .cifras b{font-size:clamp(22px,3.4cqi,42px)}
+.lamina .graf svg{max-height:100%}
+.lamina .pie-l{display:flex;justify-content:space-between;gap:12px;font-family:var(--rotulo);font-size:clamp(10px,1cqi,12px);color:var(--gris);border-top:1px solid var(--filete);padding-top:6px}
+.lamina.portada{grid-template-rows:auto minmax(0,1fr) auto;align-content:end}
+.lamina.portada h1{font-size:clamp(28px,5.6cqi,68px);max-width:20ch}
+.lamina.portada .centro{align-self:end}
+.lamina.seccional{background:var(--tinta);color:var(--papel);border-top-color:var(--marca)}
+.lamina.seccional h2{color:var(--papel);font-size:clamp(26px,5cqi,60px)}
+.lamina.seccional .pie-l{color:var(--filete);border-top-color:var(--tinta-2)}
+.nav-l{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));font-family:var(--rotulo);font-size:13px;
+  background:var(--papel);border:1px solid var(--tinta);padding:4px 10px;color:var(--tinta)}
+@media (max-width:640px){.lamina{aspect-ratio:auto;min-height:56vw}}
+
+</style>
+<style>
+html{scroll-snap-type:y proximity}
+.lamina,.notas{box-sizing:border-box}
+.lamina{scroll-snap-align:center}
+.lamina .cuerpo{align-items:center}
+.lamina .cuerpo.ancho{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+.lamina .cuerpo.solo{grid-template-columns:1fr}
+.lamina .graf svg,.lamina [id^="g-"] svg{max-height:min(31cqi,350px);margin:0 auto}
+.lamina .tabla{margin:0;overflow:visible}
+.lamina table{min-width:0;font-size:clamp(10px,1.2cqi,14px);width:100%}
+.lamina thead th{padding:clamp(3px,.4cqi,6px) 6px}
+.lamina tbody td{padding:clamp(2px,.45cqi,6px) 6px}
+.lamina td:not(.n),.lamina th:not(.n){text-align:left}
+.lamina td.n,.lamina th.n{text-align:right;font-variant-numeric:tabular-nums}
+.lamina td.neg{color:var(--negativo)}
+.lamina td.ok{color:var(--especial)}
+.lamina ul.lista{list-style:none;padding:0;margin:0}
+.lamina ul.lista li{border-top:1px solid var(--filete);padding:clamp(3px,.6cqi,8px) 0;margin:0;font-size:clamp(11px,1.38cqi,16px);line-height:1.33}
+.lamina ul.lista li b{font-family:var(--rotulo);font-weight:600}
+.lamina .cifras{grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr))}
+.lamina .cifras span{font-size:clamp(10px,1.1cqi,13px)}
+.lamina .leyenda{font-size:clamp(10px,1.05cqi,13px)}
+.lamina .pie-l .ir{all:unset;cursor:pointer;color:var(--dato);font-weight:600;letter-spacing:.02em}
+.lamina .pie-l .ir:hover,.lamina .pie-l .ir:focus-visible{text-decoration:underline}
+.lamina .pie-l .izq{display:flex;gap:14px;flex-wrap:wrap;align-items:baseline}
+.lamina.seccional .num-s{font-family:var(--titular);font-size:clamp(60px,12cqi,150px);line-height:.9;color:var(--papel);opacity:.9}
+.lamina.seccional .bajada{color:var(--filete)}
+.lamina.seccional{grid-template-rows:auto minmax(0,1fr) auto}
+.lamina.seccional>div:not(.seccion):not(.pie-l){align-self:end;padding-bottom:clamp(8px,2cqi,24px)}
+.lamina .lectura{font-family:var(--texto);font-size:clamp(12px,1.45cqi,17px);line-height:1.4;border-top:1px solid var(--tinta);border-bottom:1px solid var(--filete);padding:clamp(4px,.8cqi,10px) 0;margin:0}
+.lamina .lectura b{font-family:var(--rotulo);font-size:.78em;letter-spacing:.06em;text-transform:uppercase;display:block;color:var(--gris)}
+.vivo{border-bottom:1px dotted var(--dato)}
+.estado-vivo{font-family:var(--rotulo)}
+.notas{display:none;width:min(100%,1120px);font-family:var(--texto);font-size:16px;line-height:1.5;color:var(--tinta-2);border-left:3px solid var(--especial);padding:6px 14px;margin-top:-18px;background:var(--papel)}
+.notas b{font-family:var(--rotulo);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--especial);display:block}
+body.ver-notas .notas{display:block}
+.ayuda{position:fixed;left:max(16px,env(safe-area-inset-left,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));font-family:var(--rotulo);font-size:12px;color:var(--gris);background:var(--papel);border:1px solid var(--filete);padding:4px 10px}
+.ayuda button{all:unset;cursor:pointer;color:var(--dato);margin-left:8px}
+.visor{position:fixed;inset:0;z-index:50;background:var(--papel);display:grid;grid-template-rows:auto minmax(0,1fr)}
+.visor[hidden]{display:none}
+.visor .barra{display:flex;gap:16px;align-items:baseline;justify-content:space-between;border-top:4px solid var(--marca);border-bottom:1px solid var(--tinta);padding:8px max(16px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px));font-family:var(--rotulo);font-size:14px}
+.visor .barra b{font-weight:600}
+.visor .barra span{color:var(--gris)}
+.visor .barra button{all:unset;cursor:pointer;font-weight:600;color:var(--dato);margin-left:14px}
+.visor iframe{width:100%;height:100%;border:0;background:var(--papel)}
+@media print{*{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.ayuda,.nav-l,.visor{display:none!important}html{scroll-snap-type:none}html,body{margin:0!important;padding:0!important}body.laminas{background:#fff}main.mazo{margin:0!important}.mazo{display:block;gap:0;padding:0}
+.lamina{box-shadow:none;break-inside:avoid;margin:0}.lamina .pie-l .ir{display:none}
+body:not(.guion) .lamina{width:100vw;height:100vh;aspect-ratio:auto;break-before:page;overflow:hidden}
+body:not(.guion) .lamina:first-of-type{break-before:auto}
+body:not(.guion) .notas{display:none!important}
+body.guion .lamina{width:100%;break-before:page}
+body.guion .notas{display:block;width:100%;margin:3mm 0 0;font-size:10.5pt;line-height:1.4;break-inside:avoid}}
+</style>
+<main class="mazo">
+
+<!-- ================================================= PORTADA -->
+<section class="lamina portada">
+  <div class="seccion">DESAB S.A. <i>· Dirección · noviembre de 2026</i></div>
+  <div class="centro">
+    <h1>DESAB rinde menos de lo que cuesta su capital, y tiene arreglo sin deuda nueva</h1>
+    <p class="bajada">En los doce meses a <span data-c="ultimos_12m.ym" data-f="mes">octubre de 2026</span> el EVA fue <span class="vivo" data-c="ultimos_12m.eva" data-f="M">−3,50 M USD</span>. Proponemos ocho palancas, recuperar las bonificaciones y ordenar precios, con un presupuesto y un cash flow que se siguen todos los días.</p>
+  </div>
+  <div class="pie-l"><span class="izq"><span>Equipo JPR</span><span class="estado-vivo">cifras del 26/11/2026</span></span><span class="num"></span></div>
+</section>
+<aside class="notas"><b>Qué decir · 1 minuto</b>«Andrés, en media hora: dónde está la empresa, cómo la ven los que le prestan, le venden y le cobran impuestos, qué proponemos cambiar, con qué presupuesto y qué caja, y cómo lo vamos a seguir. Cada cifra sale de la app: si alguna genera dudas, la abrimos ahí mismo hasta el comprobante.»</aside>
+
+<section class="lamina">
+  <div class="seccion">La respuesta primero</div>
+  <h2>El negocio, sin la macro, pierde poco más de un millón por año; con las palancas pasa a ganar</h2>
+  <div class="cuerpo solo">
+    <div class="cifras">
+      <div><b class="vivo" data-c="ultimos_12m.spread" data-f="pp">−5,69 pp</b><span>ROIC − WACC, 12 meses a oct-26</span></div>
+      <div><b class="vivo" data-c="ultimos_12m.eva" data-f="M">−3,50 M</b><span>EVA informado, 12 meses, USD</span></div>
+      <div><b class="vivo" data-c="ultimos_12m.eva_rep" data-f="M">−1,36 M</b><span>EVA repetible (sin la macro), 12 meses</span></div>
+      <div class="esp"><b id="r-eva-pal">+1,09 M</b><span>EVA repetible con las ocho palancas, a régimen</span></div>
+    </div>
+    <ul class="lista">
+      <li><b>Situación.</b> En EJ26 el ROIC fue <span class="vivo" data-c="ej_cerrado.roic" data-f="pct2">4,81 %</span> contra un costo efectivo del capital de <span class="vivo" data-c="ej_cerrado.wacc" data-f="pct2">4,97 %</span>. En doce meses el ROIC cayó a <span class="vivo" data-c="ultimos_12m.roic" data-f="pct2">−1,44 %</span>.</li>
+      <li><b>Causa.</b> Demasiado capital (se cobra a <span class="vivo" data-c="ultimos_12m.d_cobro" data-f="d0">101 días</span>), bonificaciones de proveedores en la mitad de lo habitual y una estructura que el margen no cubre.</li>
+      <li><b>Propuesta.</b> Bajar capital, recuperar rebates, ordenar precios y atención; todo medido en el presupuesto y en la caja diaria.</li>
+    </ul>
+  </div>
+  <div class="pie-l"><span class="izq"><span>Fuente: Pentágono del Valor, cifras canónicas; plan de valor.</span><button class="ir" data-r="">Ver en la app ↗</button></span><span class="num"></span></div>
+</section>
+<aside class="notas"><b>Qué decir</b>«La respuesta en una lámina. El número que importa es el tercero: aun sin devaluaciones ni licuaciones, el negocio pierde algo más de un millón por año. El verde dice que tiene arreglo, y que el arreglo no es vender más: es usar menos capital y cobrar lo que corresponde.» · Si preguntan por qué el informado es peor que el repetible: en doce meses la macro restó (remedición de saldos en pesos).</aside>
+
+<!-- ================================================= 1 SITUACIÓN -->
+<section class="lamina seccional">
+  <div class="seccion">Primera parte</div>
+  <div><div class="num-s">1</div><h2>Dónde está la empresa</h2><p class="bajada">Cinco luces, la historia del valor, el capital, las bonificaciones y la solvencia.</p></div>
+  <div class="pie-l"><span>Equipo JPR</span><span class="num"></span></div>
+</section>
+
+<section class="lamina">
+  <div class="seccion">Situación <i>· el pentágono</i></div>
+  <h2><span id="p-n">Cuatro</span> de las cinco luces del tablero están encendidas</h2>
+  <div class="cuerpo">
+    <div class="tabla"><table>
+      <thead><tr><th>Vértice</th><th class="n" id="p-mes">oct-26</th><th>Alerta si</th><th>Estado</th></tr></thead>
+      <tbody>
+        <tr><td>① Spread ROIC − WACC</td><td class="n" id="p-v1">−5,69 pp</td><td>&lt; 0</td><td id="p-e1" class="neg">encendida</td></tr>
+        <tr><td>② Momentum del EVA</td><td class="n" id="p-v2">−3,87 pp</td><td>&lt; 0</td><td id="p-e2" class="neg">encendida</td></tr>
+        <tr><td>③ Ciclo de caja</td><td class="n" id="p-v3">12,1 días</td><td>&gt; 99 días</td><td id="p-e3">apagada</td></tr>
+        <tr><td>④ RONIC 3 años</td><td class="n" id="p-v4">−34,9 %</td><td>&lt; WACC</td><td id="p-e4" class="neg">encendida</td></tr>
+        <tr><td>⑤ P(EVA &lt; 0)</td><td class="n" id="p-v5">63,6 %</td><td>&gt; 50 %</td><td id="p-e5" class="neg">encendida</td></tr>
+      </tbody></table></div>
+    <ul class="lista">
+      <li><b>Spread:</b> cada dólar que usa la empresa rinde menos de lo que cuesta.</li>
+      <li><b>Momentum:</b> el EVA empeora contra el año anterior.</li>
+      <li><b>RONIC:</b> el capital agregado en tres años rindió en contra: hoy, crecer resta.</li>
+      <li><b>El ciclo está apagado</b> porque los proveedores financian: es dependencia, no mérito.</li>
+    </ul>
+  </div>
+  <div class="pie-l"><span class="izq"><span>Fuente: Pentágono del Valor, 12 meses móviles, en vivo.</span><button class="ir" data-r="pentagono">Ver en la app ↗</button></span><span class="num"></span></div>
+</section>
+<aside class="notas"><b>Qué decir</b>«El tablero tiene cinco luces con reglas escritas: no hay opinión en el semáforo. La única apagada, el ciclo de caja, lo está porque los proveedores nos financian 140 días.»</aside>
+
+<section class="lamina">
+  <div class="seccion">Situación <i>· EJ26</i></div>
+  <h2>En EJ26 la operación ganó <span id="e-nopat">3,04 M</span> y el capital costó <span id="e-cargo">3,14 M</span>; sin la macro quedó <span id="e-rep">1,38 M</span> abajo</h2>
+  <div class="cuerpo ancho">
+    <div id="g-eva-ej26"></div>
+    <ul class="lista">
+      <li><b>Ventas</b> <span class="vivo" data-c="ej_cerrado.ventas" data-f="M1">140,4 M</span> con un capital promedio de <span class="vivo" data-c="ej_cerrado.K" data-f="M1">63,2 M</span>.</li>
+      <li><b>ROIC</b> = ganancia operativa después de impuestos ÷ capital = <span class="vivo" data-c="ej_cerrado.roic" data-f="pct2">4,81 %</span>.</li>
+      <li><b>EVA</b> = (ROIC − WACC) × capital = <span class="vivo" data-c="ej_cerrado.eva" data-f="M">−0,10 M</span>; sin la macro, <span class="vivo" data-c="ej_cerrado.eva_rep" data-f="M">−1,38 M</span>.</li>
+    </ul>
+  </div>
+  <div class="pie-l"><span class="izq"><span>Fuente: Rentabilidad, réplica de Clarion; WACC = costo efectivo de todas las fuentes. M USD, EJ26.</span><button class="ir" data-r="spread">Ver en la app ↗</button></span><span class="num"></span></div>
+</section>
+<aside class="notas"><b>Qué decir</b>«El ejercicio cerrado terminó casi en cero de EVA. Pero ese cero lo puso la macro: el negocio solo quedó un millón y medio abajo.» · Pasar el mouse por cada barra muestra la cuenta.</aside>
+
+<section class="lamina">
+  <div class="seccion">Situación <i>· la historia</i></div>
+  <h2>La macro decidió el signo del EVA más veces que el negocio</h2>
+  <div class="cuerpo ancho">
+    <div id="g-eva-hist"></div>
+    <ul class="lista">
+      <li><b>EVA acumulado EJ13–EJ26:</b> <span id="h-ei">+13,2 M</span> informado, <span id="h-er">−18,5 M</span> sin la macro.</li>
+      <li><b>Las rentas</b> (licuación, intereses en pesos, tenencia de stock, remedición) no dependen de la gestión.</li>
+      <li><b>Lección:</b> el valor que se repite sale del margen y del capital, no del tipo de cambio.</li>
+    </ul>
+  </div>
+  <div class="pie-l"><span class="izq"><span>Fuente: Rentabilidad por ejercicio, en vivo. M USD.</span><button class="ir" data-r="manual-historia">Ver cada ejercicio ↗</button></span><span class="num"></span></div>
+</section>
+<aside class="notas"><b>Qué decir</b>«Las barras claras son lo que informamos; las oscuras, lo que el negocio generó solo. Durante años la macro tapó un margen fino.» · Si preguntan por un año: abrir la historia y elegirlo.</aside>
+
+<section class="lamina">
+  <div class="seccion">Situación <i>· ROIC repetible</i></div>
+  <h2>El mejor año repetible fue EJ16; EJ23 rindió <span id="rr-23">5,4 %</span> sin contar la provisión de rebates</h2>
+  <div class="cuerpo ancho">
+    <div id="g-roic-rep"></div>
+    <ul class="lista">
+      <li><b>Repetible</b> = sin rentas macro ni la provisión de rebates del cierre, que se revierte el mes siguiente.</li>
+      <li><b>EJ16:</b> <span id="rr-16">8,0 %</span>, el mejor. <b>EJ23:</b> lo empujó la financiación de proveedores y la mezcla, no la estructura.</li>
+      <li><b>Hoy, 12 meses:</b> <span id="rr-12">2,0 %</span> contra un WACC de <span id="rr-w">4,25 %</span>.</li>
+    </ul>
+  </div>
+  <div class="pie-l"><span class="izq"><span>Fuente: Por qué cambia el ROIC, en vivo. % sobre el capital promedio.</span><button class="ir" data-r="porque-roic">Ver en la app ↗</button></span><span class="num"></span></div>
+</section>
+<aside class="notas"><b>Qué decir</b>«Corregimos una cosa importante: el 8 % de EJ23 incluía una provisión de rebates que se revierte al mes siguiente. Sin ella, EJ23 rindió 5,4 %. El mejor año de verdad fue EJ16.» · Si preguntan qué tuvo EJ16: poco capital (94 días) con el mismo margen.</aside>
+
+<section class="lamina">
+  <div class="seccion">Situación <i>· capital</i></div>
+  <h2>Los años buenos tuvieron menos capital: hoy se usan <span id="d-hoy">157</span> días de venta contra <span id="d-16">94</span> en EJ16</h2>
+  <div class="cuerpo ancho">
+    <div id="g-dias"></div>
+    <ul class="lista">
+      <li><b>Días de capital</b> = deudores + stock + bienes de uso + estructura, en días de venta.</li>
+      <li><b>Deudores hoy:</b> <span id="d-deu">101</span> días; en EJ16, <span id="d-deu16">10</span>.</li>
+      <li>Cada día de venta que se libera son unos <span id="d-usd">0,39 M</span> USD de capital.</li>
+    </ul>
+  </div>
+  <div class="pie-l"><span class="izq"><span>Fuente: Por qué cambia el ROIC, en vivo. Días de venta, por ejercicio.</span><button class="ir" data-r="palancas">Ver en la app ↗</button></span><span class="num"></span></div>
+</section>
+<aside class="notas"><b>Qué decir</b>«Ésta es la lámina más importante de la primera parte. Cuando ganamos de verdad, el margen era parecido al de hoy. La diferencia fue el capital: cobrábamos en semanas y hoy en tres meses largos.»</aside>
+
+<section class="lamina">
+  <div class="seccion">Situación <i>· bonificaciones de proveedores</i></div>
+  <h2>Los rebates cayeron a <span id="b-hoy">3,4 %</span> de la venta de insumos, contra <span id="b-prom">6,8 %</span> en promedio entre EJ22 y EJ25</h2>
+  <div class="cuerpo ancho">
+    <div id="g-bonif"></div>
+    <ul class="lista">
+      <li><b>Corteva</b> paga cerca del 14 % de lo comprado: no cayó la tasa, cayó el volumen (43,4 M en EJ23 → 30,7 M en EJ26).</li>
+      <li><b>Se perdieron</b> entre EJ25 y EJ26 el plan comercial, parte del sell out y los premios de cobranza.</li>
+      <li><b>Volver a 6,5 %</b> son <span id="b-gap">+3,0 M</span> USD por año antes de impuestos.</li>
+    </ul>
+  </div>
+  <div class="pie-l"><span class="izq"><span>Fuente: cuenta 4.1.06.01 por ejercicio, con la provisión de cierre; Por qué cambia el ROIC, en vivo. Corteva: compras por ejercicio en Clarion, 25/11/2026.</span><button class="ir" data-r="m/valor-bonificaciones">Ver en la app ↗</button></span><span class="num"></span></div>
+</section>
+<aside class="notas"><b>Qué decir</b>«Las bonificaciones son la palanca más rápida y más grande: tres millones por año. No es que Corteva pague menos por unidad: le compramos menos y dejamos de cumplir programas.» · Si preguntan por el pico de EJ23: buena parte fue la provisión del cierre.</aside>
+
+<section class="lamina">
+  <div class="seccion">Situación <i>· las dos tasas</i></div>
+  <h2>El capital cuesta <span class="vivo" data-c="ej_cerrado.wacc" data-f="pct2">4,97 %</span> para medir el EVA, pero un comprador descontaría al <span class="vivo" data-c="valuacion.ku" data-f="pct2">17,72 %</span></h2>
+  <div class="cuerpo solo">
+    <div class="cifras">
+      <div><b class="vivo" data-c="ej_cerrado.wacc" data-f="pct2">4,97 %</b><span>WACC efectivo EJ26: lo que de verdad pagan las fuentes</span></div>
+      <div><b class="vivo" data-c="ej_cerrado.wacc_cc" data-f="pct2">6,48 %</b><span>sólo fuentes con costo</span></div>
+      <div><b class="vivo" data-c="valuacion.ku" data-f="pct2">17,72 %</b><span>Ku: costo de oportunidad para valuar</span></div>
+      <div><b class="vivo" data-c="ej_cerrado.ke" data-f="pct2">13,73 %</b><span>Ke, costo del capital propio, EJ26</span></div>
+    </div>
+    <ul class="lista">
+      <li><b>WACC efectivo:</b> préstamos reales y proveedores por plan; Corteva, Atanor e Inzira financian a tasa 0, por eso es bajo.</li>
+      <li><b>Ku:</b> tasa libre de riesgo + riesgo país + prima del negocio + tamaño + iliquidez. Es la vara de un comprador.</li>
+      <li><b>No se mezclan:</b> con el WACC se mide si la gestión crea valor; con el Ku, cuánto vale la empresa.</li>
+    </ul>
+  </div>
+  <div class="pie-l"><span class="izq"><span>Fuente: costo efectivo del capital (20/11) y valor y solvencia (25/11), en vivo.</span><button class="ir" data-r="plan-valor">Ver en la app ↗</button></span><span class="num"></span></div>
+</section>
+<aside class="notas"><b>Qué decir</b>«Dos tasas, dos preguntas. Aun con un capital barato, del 5 %, no lo cubrimos. Y si alguien quisiera comprar DESAB, pediría casi el 18 %.»</aside>
+
+<section class="lamina">
+  <div class="seccion">Situación <i>· solvencia y caja</i></div>
+  <h2>La empresa es solvente, pero sin cambios la caja se vuelve negativa en abril y toca <span id="s-min">−4,09 M</span> en junio</h2>
+  <div class="cuerpo solo">
+    <div class="cifras">
+      <div><b class="vivo" data-c="ej_cerrado.z2" data-f="n2">5,14</b><span>Z″ de Altman EJ26 · <i data-c="ej_cerrado.z2_rating" data-f="txt">BB-</i></span></div>
+      <div><b class="vivo" data-c="ej_cerrado.merton_pd" data-f="pct1">18,5 %</b><span>probabilidad de default de Merton</span></div>
+      <div><b class="vivo" data-c="tesoreria.caja_minima" data-f="M">2,95 M</b><span>caja mínima del plan</span></div>
+      <div><b id="s-dias">221</b><span>días debajo de la caja mínima en EJ27 sin plan</span></div>
+    </div>
+    <ul class="lista">
+      <li><b>Donaldson:</b> en una recesión la empresa no soporta deuda bancaria nueva; el techo es negativo.</li>
+      <li><b>Deuda bancaria</b> al cierre de EJ26: <span class="vivo" data-c="ej_cerrado.deuda_bancaria" data-f="M">5,56 M</span> USD.</li>
+      <li><b>La salida</b> no es pedir prestado: es liberar capital.</li>
+    </ul>
+  </div>
+  <div class="pie-l"><span class="izq"><span>Fuente: valor y solvencia; caja multiescala, proyección sin financiamiento, en vivo. M USD.</span><button class="ir" data-r="plan-caja">Ver en la app ↗</button></span><span class="num"></span></div>
+</section>
+<aside class="notas"><b>Qué decir</b>«No estamos en riesgo de quiebra: el Z″ da BB-. Pero la caja, si no hacemos nada, se queda corta desde abril. Y los bancos no son la salida: el análisis de Donaldson dice que no hay margen para más deuda.»</aside>
+
+<!-- ================================================= 2 ESTADOS Y MIRADAS -->
+<section class="lamina seccional">
+  <div class="seccion">Segunda parte</div>
+  <div><div class="num-s">2</div><h2>Los estados contables y cómo nos ven</h2><p class="bajada">Situación patrimonial y resultados RT 54, y la lectura de un banco, de ARCA, de un cliente, de un proveedor y de Corteva.</p></div>
+  <div class="pie-l"><span>Equipo JPR</span><span class="num"></span></div>
+</section>
+
+<section class="lamina">
+  <div class="seccion">Estados contables <i>· situación patrimonial RT 54</i></div>
+  <h2>Los proveedores financian <span id="c-prov-act">68 %</span> del activo y el patrimonio es <span id="c-pn-act">18 %</span></h2>
+  <div class="cuerpo ancho">
+    <div class="tabla"><table id="t-esp">
+      <thead><tr><th>Miles de millones de $</th><th class="n" id="c-col">31/10/2026</th><th class="n" id="c-col-ant">30/6/2026</th></tr></thead>
+      <tbody><tr><td colspan="3">cargando…</td></tr></tbody></table></div>
+    <ul class="lista">
+      <li><b>Clientes</b> son el activo más grande; <b>proveedores</b>, el pasivo más grande.</li>
+      <li><b>Bienes de cambio</b> bajaron por la estación; vuelven a subir con la campaña.</li>
+      <li>Hay detalle <b>mensual, trimestral y anual</b>, con drill hasta el asiento, en la app.</li>
+    </ul>
+  </div>
+  <div class="pie-l"><span class="izq"><span id="c-fuente">Fuente: Estados RT 54, reexpresados con el índice FACPCE (Res. JG 539/18), en vivo.</span><button class="ir" data-r="eecc">Ver en la app ↗</button><button class="ir" data-r="proceso-eecc">Serie mensual y trimestral ↗</button></span><span class="num"></span></div>
+</section>
+<aside class="notas"><b>Qué decir</b>«Éste es el balance como lo ve un tercero, en moneda de octubre. La foto es simple: cobramos a los clientes con la plata de los proveedores, y el patrimonio es chico frente a eso.»</aside>
+
+<section class="lamina">
+  <div class="seccion">Estados contables <i>· resultados por trimestre</i></div>
+  <h2>El resultado contable cambia de signo de un trimestre a otro: lo mueven sobre todo los resultados financieros</h2>
+  <div class="cuerpo ancho">
+    <div id="g-er-trim"></div>
+    <ul class="lista">
+      <li><b>EJ26 firmado:</b> resultado de <span id="c-ej26">0,10</span> mil M$ sobre ventas de <span id="c-v26">188,9</span> mil M$ (moneda de octubre de 2026).</li>
+      <li><b>EJ27 a octubre:</b> <span id="c-ej27">−3,96</span> mil M$ en cuatro meses.</li>
+      <li>El trimestre en curso es provisorio: <span id="c-prov">noviembre sin índice publicado</span>.</li>
+    </ul>
+  </div>
+  <div class="pie-l"><span class="izq"><span>Fuente: Estados RT 54, serie trimestral reexpresada, en vivo. Miles de millones de $ de octubre de 2026.</span><button class="ir" data-r="proceso-eecc">Ver en la app ↗</button></span><span class="num"></span></div>
+</section>
+<aside class="notas"><b>Qué decir</b>«El resultado contable se mueve mucho por el dólar y la inflación. Por eso medimos la gestión con el EVA repetible, que saca la macro.»</aside>
+
+<section class="lamina">
+  <div class="seccion">Cómo nos ven <i>· un banco</i></div>
+  <h2>Un banco ve liquidez justa y un patrimonio chico: presta corto y con garantía</h2>
+  <div class="cuerpo ancho">
+    <div class="tabla"><table>
+      <thead><tr><th>Indicador</th><th class="n">DESAB</th><th>Lo que mira</th></tr></thead>
+      <tbody>
+        <tr><td>Liquidez corriente</td><td class="n" id="m-liq">1,12</td><td>activo ÷ pasivo corriente</td></tr>
+        <tr><td>Prueba ácida</td><td class="n" id="m-acida">0,93</td><td>sin bienes de cambio</td></tr>
+        <tr><td>Endeudamiento</td><td class="n" id="m-end">4,69</td><td>pasivo ÷ patrimonio</td></tr>
+        <tr><td>Deuda financiera ÷ patrimonio</td><td class="n" id="m-dfin">0,57</td><td>préstamos ÷ patrimonio</td></tr>
+        <tr><td>Z″ de Altman EJ26</td><td class="n vivo" data-c="ej_cerrado.z2" data-f="n2">5,14</td><td>riesgo de quiebra (BB-)</td></tr>
+        <tr><td>Probabilidad de default</td><td class="n vivo" data-c="ej_cerrado.merton_pd" data-f="pct1">18,5 %</td><td>Merton</td></tr>
+      </tbody></table></div>
+    <p class="lectura"><b>Lectura</b>Paga sus deudas corrientes con lo que cobra, pero con poco margen. El patrimonio cubre una parte chica del pasivo, y los resultados de los últimos meses no lo fortalecen. Un banco pide garantías y cheques, y no da plazo largo.</p>
+  </div>
+  <div class="pie-l"><span class="izq"><span class="f-eecc">Fuente: Estados RT 54 al 31/10/2026, en vivo; valor y solvencia.</span><button class="ir" data-r="merton">Ver en la app ↗</button></span><span class="num"></span></div>
+</section>
+<aside class="notas"><b>Qué decir</b>«Así nos ve un oficial de crédito. No somos un mal deudor, pero tampoco uno al que le sobra patrimonio. Bajar capital mejora estos números sin pedir nada.»</aside>
+
+<section class="lamina">
+  <div class="seccion">Cómo nos ven <i>· ARCA y los fiscos</i></div>
+  <h2>Para ARCA, DESAB vende mucho y en el período pierde: mira IVA, anticipos y el ajuste por inflación</h2>
+  <div class="cuerpo ancho">
+    <div class="tabla"><table>
+      <thead><tr><th>Indicador, EJ27 a octubre</th><th class="n">mil M$</th></tr></thead>
+      <tbody>
+        <tr><td>Ventas netas (base de IVA e Ingresos Brutos)</td><td class="n" id="a-ven">62,5</td></tr>
+        <tr><td>Resultado contable antes de impuestos</td><td class="n" id="a-rai">−3,96</td></tr>
+        <tr><td>Créditos impositivos</td><td class="n" id="a-cred">4,83</td></tr>
+        <tr><td>Deudas fiscales</td><td class="n" id="a-deu">4,52</td></tr>
+        <tr><td>RECPAM determinado del período</td><td class="n" id="a-recpam">1,36</td></tr>
+      </tbody></table></div>
+    <p class="lectura"><b>Lectura</b>Con resultado negativo en el período, el fisco mira la consistencia entre el resultado contable y el impositivo, los saldos de IVA y retenciones a favor, y el ajuste por inflación impositivo. Ingresos Brutos se reparte por Convenio Multilateral entre provincias.</p>
+  </div>
+  <div class="pie-l"><span class="izq"><span class="f-eecc">Fuente: Estados RT 54 al 31/10/2026, en vivo; cierre impositivo.</span><button class="ir" data-r="proceso-iva">IVA ↗</button><button class="ir" data-r="proceso-gan">Ganancias ↗</button><button class="ir" data-r="proceso-iibb">Ingresos Brutos ↗</button></span><span class="num"></span></div>
+</section>
+<aside class="notas"><b>Qué decir</b>«El fisco no mira el EVA: mira que lo que declaramos cierre con lo contable. Las pantallas de IVA, Ganancias e Ingresos Brutos del cierre muestran cada posición con su norma.» · Contenido fijo; el análisis de cada posición está en el cierre impositivo de la app.</aside>
+
+<section class="lamina">
+  <div class="seccion">Cómo nos ven <i>· un cliente</i></div>
+  <h2>Un cliente ve un proveedor que le financia <span class="vivo" data-c="ultimos_12m.d_cobro" data-f="d0">101 días</span> en dólares: por eso nos elige</h2>
+  <div class="cuerpo ancho">
+    <div class="cifras">
+      <div><b class="vivo" data-c="ultimos_12m.d_cobro" data-f="d0">101 días</b><span>plazo de cobro, 12 meses a oct-26</span></div>
+      <div><b id="cl-deu">38,2 M</b><span>crédito a clientes, USD, oct-26</span></div>
+      <div><b>132 días</b><span>plazo medio facturado; 7,6 % anual cobrado por el plazo</span></div>
+    </div>
+    <p class="lectura"><b>Lectura</b>El cliente valora el crédito y la continuidad. El plazo cobrado (7,6 % anual) apenas cubre el costo del dinero más la pérdida esperada (7,2 %), y en cuenta corriente a 201 días el margen económico cae a 4,5 %. La propuesta no corta el crédito al que paga: le pone precio al plazo y atiende distinto al pedido chico.</p>
+  </div>
+  <div class="pie-l"><span class="izq"><span>Fuente: Pentágono (días de cobro, en vivo); Por qué cambia el ROIC (deudores, en vivo); política de precios, ERP 03/11/2025–20/11/2026.</span><button class="ir" data-r="m/valor-cobranza">Ver en la app ↗</button></span><span class="num"></span></div>
+</section>
+<aside class="notas"><b>Qué decir</b>«Somos el banco del productor. Eso nos hace competitivos, pero el plazo hay que cobrarlo. Hoy cobramos 7,6 % anual por el plazo y nos cuesta 7,2 % con la pérdida esperada: no queda margen para el que paga a 200 días.»</aside>
+
+<section class="lamina">
+  <div class="seccion">Cómo nos ven <i>· un proveedor</i></div>
+  <h2>Un proveedor ve un cliente que paga a <span class="vivo" data-c="ultimos_12m.d_prov" data-f="d0">141 días</span> y depende de su crédito</h2>
+  <div class="cuerpo ancho">
+    <div class="cifras">
+      <div><b class="vivo" data-c="ultimos_12m.d_prov" data-f="d0">141 días</b><span>plazo de pago a proveedores, 12 meses</span></div>
+      <div><b id="pv-usd">43,3 M</b><span>deuda con proveedores, USD, oct-26</span></div>
+      <div><b id="pv-pct">68 %</b><span>del activo financiado por proveedores</span></div>
+    </div>
+    <p class="lectura"><b>Lectura</b>Para un proveedor, DESAB es un buen canal pero un riesgo concentrado: si corta el plazo, la empresa necesita caja que no tiene. Por eso cada punto de pago en término y cada programa cumplido valen rebates y condiciones.</p>
+  </div>
+  <div class="pie-l"><span class="izq"><span class="f-eecc">Fuente: Pentágono (en vivo); Estados RT 54 al 31/10/2026.</span><button class="ir" data-r="m/valor-proveedores">Ver en la app ↗</button></span><span class="num"></span></div>
+</section>
+<aside class="notas"><b>Qué decir</b>«Del otro lado, nosotros somos el cliente que pide plazo. Mientras paguemos en término, el plazo es barato. Si nos atrasamos, perdemos premios y nos suben la tasa.»</aside>
+
+<section class="lamina">
+  <div class="seccion">Cómo nos ven <i>· Corteva como socio</i></div>
+  <h2>Corteva ve un distribuidor que le compra menos y le paga más tarde</h2>
+  <div class="cuerpo ancho">
+    <div id="g-corteva"></div>
+    <ul class="lista">
+      <li><b>Concentración:</b> 78 % de semillas y 37 % de fitosanitarios vienen de Corteva.</li>
+      <li><b>Rebate:</b> cerca del 14 % de lo comprado entre EJ22 y EJ26.</li>
+      <li><b>Deuda</b> al 26/10: 18,16 M, con 2,28 M vencidos (Z41).</li>
+      <li><b>Pago:</b> en EJ27 (jul–oct) se pagó tarde el 67 % del monto.</li>
+    </ul>
+  </div>
+  <div class="pie-l"><span class="izq"><span>Fuente: compras en Clarion por ejercicio (jul–nov para EJ27), al 25/11/2026; negociación Corteva, partidas abiertas al 26/10/2026. M USD.</span><button class="ir" data-r="m/costo-nc">Ver en la app ↗</button></span><span class="num"></span></div>
+</section>
+<aside class="notas"><b>Qué decir</b>«Corteva es socio y riesgo a la vez. Nos financia a tasa cero y nos paga rebates del 14 %, pero le compramos cada vez menos y le pagamos tarde. Eso es lo que hay que dar vuelta en la negociación de los programas 2026.» · Cifras fijas al 25–26/11; refrescar antes de negociar.</aside>
+
+<!-- ================================================= 3 PROPUESTA -->
+<section class="lamina seccional">
+  <div class="seccion">Tercera parte</div>
+  <div><div class="num-s">3</div><h2>Qué proponemos cambiar</h2><p class="bajada">Ocho palancas del plan de valor, bonificaciones, precios, capital de trabajo, estructura, Corteva y posición financiera.</p></div>
+  <div class="pie-l"><span>Equipo JPR</span><span class="num"></span></div>
+</section>
+
+<section class="lamina">
+  <div class="seccion">Propuesta <i>· el puente del valor</i></div>
+  <h2>Ocho palancas llevan el EVA repetible de <span id="pu-de">−1,12 M</span> a <span id="pu-a">+1,09 M</span> por año</h2>
+  <div class="cuerpo ancho">
+    <div id="g-puente"></div>
+    <div class="tabla"><table>
+      <thead><tr><th>Escenario</th><th class="n">ROIC</th><th class="n">EVA</th></tr></thead>
+      <tbody id="t-esc">
+        <tr><td>Todas</td><td class="n">6,6 %</td><td class="n">+1,09</td></tr>
+        <tr><td>Alta y media</td><td class="n">6,0 %</td><td class="n">+0,79</td></tr>
+        <tr><td>Todas a la mitad</td><td class="n">4,3 %</td><td class="n">−0,02</td></tr>
+        <tr><td>Sólo alta</td><td class="n">2,9 %</td><td class="n">−0,79</td></tr>
+      </tbody></table></div>
+  </div>
+  <div class="pie-l"><span class="izq"><span>Fuente: presupuesto con EVA positivo, a régimen, en vivo; parte del EVA repetible de 12 meses a agosto de 2026. M USD por año. Bonificaciones y precios van aparte, sin sumar.</span><button class="ir" data-r="plan-eva">Ver en la app ↗</button></span><span class="num"></span></div>
+</section>
+<aside class="notas"><b>Qué decir</b>«Éste es el plan en una cascada. Lo que más mueve es el capital (stock y cobro) y cómo atendemos. Y la tabla dice algo incómodo: si sólo hacemos lo fácil, no alcanza.»</aside>
+
+<section class="lamina">
+  <div class="seccion">Propuesta <i>· bonificaciones</i></div>
+  <h2>Volver al 6,5 % de rebates suma <span id="bo-gap">+3,0 M</span> antes de impuestos y <span id="bo-eva">+1,9 M</span> de EVA</h2>
+  <div class="cuerpo ancho">
+    <ul class="lista">
+      <li><b>Corteva, programas 2026:</b> volver a cumplir plan comercial, sell out y premios de cobranza; se perdieron unos 3,7 M entre EJ25 y EJ26.</li>
+      <li><b>Volumen:</b> concentrar en Corteva las compras donde el rebate supera el margen del sustituto.</li>
+      <li><b>Sin rebate hoy:</b> Inzira, Axion, fertilizantes y genéricos (unos 45 M de compras en EJ26): negociar escalas.</li>
+      <li><b>Pago en término</b> como condición: el atraso cuesta premios.</li>
+    </ul>
+    <div class="cifras">
+      <div><b id="bo-hoy">3,4 %</b><span>rebates ÷ venta de insumos, 12 meses</span></div>
+      <div class="esp"><b>6,5 %</b><span>meta (promedio EJ22–EJ25: <i id="bo-prom">6,8 %</i>)</span></div>
+      <div><b id="bo-pp">+3,2 pp</b><span>de ROIC repetible</span></div>
+    </div>
+  </div>
+  <div class="pie-l"><span class="izq"><span>Fuente: plan de bonificaciones (25/11); venta de insumos y rebates de 12 meses a oct-26 en vivo. EVA = 65 % del aumento.</span><button class="ir" data-r="m/valor-bonificaciones">Ver en la app ↗</button></span><span class="num"></span></div>
+</section>
+<aside class="notas"><b>Qué decir</b>«No está en la cascada anterior a propósito: depende de la negociación. Pero es la palanca más grande y la más rápida.» · Falta tener los contratos 2026 de Corteva con escalas y condiciones de pago.</aside>
+
+<section class="lamina">
+  <div class="seccion">Propuesta <i>· precios</i></div>
+  <h2>Ordenar precios con un piso de margen económico suma unos 1,2 M USD por año sin perder volumen</h2>
+  <div class="cuerpo ancho">
+    <div class="cifras">
+      <div><b>5,4 %</b><span>margen económico medio (margen − plazo − pérdida esperada)</span></div>
+      <div><b>10,4 %</b><span>de la venta (9,2 M) con margen económico negativo</span></div>
+      <div><b>29,2 M</b><span>vendidos a más de 180 días, con 3,3 % de margen económico</span></div>
+      <div class="esp"><b>+1,2 M</b><span>por año ordenando precios</span></div>
+    </div>
+    <ul class="lista">
+      <li><b>Piso:</b> margen económico mínimo de 3 % más la referencia de mercado.</li>
+      <li><b>Plazo con precio:</b> recargo = costo del dinero × días + pérdida esperada.</li>
+      <li><b>Tope:</b> +10 % por renglón; el cotizador avisa y pide aprobación.</li>
+    </ul>
+  </div>
+  <div class="pie-l"><span class="izq"><span>Fuente: política de precios (21/11), 36.657 renglones facturados en USD, 03/11/2025–20/11/2026; costo del dinero 6,48 %, pérdida esperada 0,69 %.</span><button class="ir" data-r="m/valor-precio">Ver en la app ↗</button><button class="ir" data-r="m/cotizador">Cotizador ↗</button></span><span class="num"></span></div>
+</section>
+<aside class="notas"><b>Qué decir</b>«El problema no es que estemos caros: en agroquímicos estamos un 10 % abajo del mercado. Es que no cobramos el plazo y hay renglones que pierden. El cotizador ya tiene el piso.» · Va aparte de la cascada: no está sumado en el presupuesto.</aside>
+
+<section class="lamina">
+  <div class="seccion">Propuesta <i>· capital de trabajo</i></div>
+  <h2>Stock y cobro liberan <span id="ct-tot">15,5 M</span> de caja en EJ27</h2>
+  <div class="cuerpo ancho">
+    <div class="cifras">
+      <div class="esp"><b id="ct-stock">7,80 M</b><span>stock por rubro al cuartil favorable de su historia</span></div>
+      <div class="esp"><b id="ct-cobro">7,70 M</b><span>cobro de 105 a 85 días a junio de 2027</span></div>
+    </div>
+    <ul class="lista">
+      <li><b>Stock:</b> fertilizantes 130 → 84 días, fitosanitarios 87 → 53, semillas 73 → 31; metas mensuales por rubro.</li>
+      <li><b>Cobro:</b> 915 clientes cobran por encima de la mediana; plan por cliente con el vendedor.</li>
+      <li><b>Caja a junio de 2027:</b> <span id="ct-base">−4,03 M</span> sin plan, <span id="ct-opt">15,03 M</span> con plan.</li>
+    </ul>
+  </div>
+  <div class="pie-l"><span class="izq"><span>Fuente: presupuesto óptimo EJ27 y caja multiescala, en vivo. M USD.</span><button class="ir" data-r="m/costo-stock">Stock ↗</button><button class="ir" data-r="m/valor-cobranza">Cobranza ↗</button></span><span class="num"></span></div>
+</section>
+<aside class="notas"><b>Qué decir</b>«Esto es caja, no resultado: quince millones que hoy están en galpones y en cuentas de clientes. Con eso se tapa el faltante de abril sin deuda nueva.»</aside>
+
+<section class="lamina">
+  <div class="seccion">Propuesta <i>· estructura y atención</i></div>
+  <h2>Atender distinto al pedido chico vale más que cerrar sucursales</h2>
+  <div class="cuerpo ancho">
+    <div class="tabla"><table>
+      <thead><tr><th>Palanca</th><th class="n">EVA a régimen</th><th>Factibilidad</th></tr></thead>
+      <tbody id="t-estr">
+        <tr><td>Atención por segmento (pedido mínimo y retiro)</td><td class="n">+0,47</td><td>media</td></tr>
+        <tr><td>Convertir tres plazas a estructura liviana</td><td class="n">+0,29</td><td>baja</td></tr>
+        <tr><td>Productos debajo del margen mínimo</td><td class="n">+0,23</td><td>media</td></tr>
+        <tr><td>Centralizar el back office (23 → 16 personas)</td><td class="n">+0,12</td><td>media</td></tr>
+      </tbody></table></div>
+    <ul class="lista">
+      <li><b>Pedidos chicos:</b> 13.320 de 24.563 facturas de EJ26 fueron menores a 1.000 USD.</li>
+      <li><b>Fitosanitarios:</b> dejar a los clientes que pierden ahorra poco; cambiar cómo se los atiende, mucho.</li>
+      <li><b>Plazas:</b> Marcos Juárez, General Villegas y Teodelina.</li>
+    </ul>
+  </div>
+  <div class="pie-l"><span class="izq"><span>Fuente: presupuesto con EVA positivo, en vivo; operaciones EJ26. M USD por año.</span><button class="ir" data-r="plan-unidades">Ver en la app ↗</button></span><span class="num"></span></div>
+</section>
+<aside class="notas"><b>Qué decir</b>«La estructura pesa, pero el arreglo no es cerrar: es atender el pedido chico con retiro y pedido mínimo, y aliviar tres plazas.»</aside>
+
+<section class="lamina">
+  <div class="seccion">Propuesta <i>· Corteva</i></div>
+  <h2>Con Corteva conviene negociar tasa y programas, no pagar antes</h2>
+  <div class="cuerpo ancho">
+    <div class="tabla"><table>
+      <thead><tr><th>Decisión</th><th class="n">Efecto</th></tr></thead>
+      <tbody>
+        <tr><td>Perder la tasa 0 (pasar a bancos)</td><td class="n neg">−3,5 M EVA</td></tr>
+        <tr><td>Pagar antes a proveedores</td><td class="n neg">−0,6 M EVA</td></tr>
+        <tr><td>Un punto menos de tasa en Z41</td><td class="n ok" id="cv-z41">+0,07 M EVA</td></tr>
+        <tr><td>Cada 30 días menos de plazo</td><td class="n neg">−3,1 M de caja</td></tr>
+        <tr><td>Recuperar programas 2026</td><td class="n ok">hasta +3 M de rebates</td></tr>
+      </tbody></table></div>
+    <ul class="lista">
+      <li><b>Límites:</b> plazo real ≥ 177 días; ceder hasta 1 % por mes de tasa antes que perder días.</li>
+      <li><b>Contado</b> sólo con descuento ≥ 10 % o con una línea ≤ 8,6 % en dólares.</li>
+      <li><b>Primero:</b> regularizar los 2,28 M vencidos.</li>
+    </ul>
+  </div>
+  <div class="pie-l"><span class="izq"><span>Fuente: negociación Corteva (26/10), plan de valor (22/11), plan de bonificaciones (25/11).</span><button class="ir" data-r="m/costo-nc">Ver en la app ↗</button></span><span class="num"></span></div>
+</section>
+<aside class="notas"><b>Qué decir</b>«Corteva nos presta gratis. Lo peor que podemos hacer es cambiar esa plata por la de un banco. Lo que hay que negociar es la tasa de los planes financiados y volver a cumplir programas.»</aside>
+
+<section class="lamina">
+  <div class="seccion">Propuesta <i>· posición financiera</i></div>
+  <h2>Los pesos ociosos costaron 4,58 M desde EJ15: el excedente va a dólares invertidos</h2>
+  <div class="cuerpo ancho">
+    <div class="tabla"><table>
+      <thead><tr><th>Regla</th><th class="n">Hoy</th><th>Estado</th></tr></thead>
+      <tbody>
+        <tr><td>R1 · a cobrar en USD ≥ a pagar en USD</td><td class="n">38,65 vs 37,20</td><td class="ok">cumple</td></tr>
+        <tr><td>R2 · mercadería ≥ deuda en USD</td><td class="n">10,50 vs 8,85</td><td class="ok">cumple</td></tr>
+        <tr><td>R3 · posición en pesos cubierta</td><td class="n">2,21 sin cubrir</td><td class="neg">no cumple</td></tr>
+      </tbody></table></div>
+    <ul class="lista">
+      <li><b>Hoy, a 90 días:</b> devaluación esperada 9,3 %, con probabilidad de salto del 31 %.</li>
+      <li><b>Propuesta:</b> caja excedente a dólares (0,44 M) y el resto con futuro de dólar: el peor 5 % pasa de −0,89 a −0,13 M.</li>
+      <li><b>Antes:</b> conciliar bancos.</li>
+    </ul>
+  </div>
+  <div class="pie-l"><span class="izq"><span>Fuente: modelo de posición financiera y posición cambiaria del balance, al 25/11/2026. M USD.</span><button class="ir" data-r="modelo-posicion">Ver en la app ↗</button><button class="ir" data-r="posicion-optima">Posición óptima ↗</button></span><span class="num"></span></div>
+</section>
+<aside class="notas"><b>Qué decir</b>«Tener pesos quietos nos costó más de cuatro millones y medio en diez años. La regla es simple: lo que no se necesita en pesos, en dólares invertidos. La tercera regla hoy no se cumple.» · El modelo corre todos los días.</aside>
+
+<!-- ================================================= 4 PRESUPUESTO Y CAJA -->
+<section class="lamina seccional">
+  <div class="seccion">Cuarta parte</div>
+  <div><div class="num-s">4</div><h2>El presupuesto y el cash flow que vamos a seguir</h2><p class="bajada">EJ27 con las palancas, la caja día por día y los escenarios.</p></div>
+  <div class="pie-l"><span>Equipo JPR</span><span class="num"></span></div>
+</section>
+
+<section class="lamina">
+  <div class="seccion">Presupuesto <i>· EJ27</i></div>
+  <h2>El presupuesto óptimo lleva el resultado de EJ27 de <span id="pp-b">0,05 M</span> a <span id="pp-o">1,19 M</span> USD</h2>
+  <div class="cuerpo ancho">
+    <div id="g-ppto"></div>
+    <ul class="lista">
+      <li><b>Base:</b> presupuesto por organigrama, partida por partida; ventas <span id="pp-vb">149,4 M</span>.</li>
+      <li><b>Óptimo:</b> base más las ocho palancas; margen bruto <span id="pp-mo">15,0 M</span>.</li>
+      <li><b>EVA de las palancas en EJ27:</b> <span id="pp-eva">+1,00 M</span>; a régimen, <span id="pp-eva-pl">+2,31 M</span> por año.</li>
+      <li>Real hasta <span id="pp-cerr">septiembre de 2026</span>; el resto, proyección.</li>
+    </ul>
+  </div>
+  <div class="pie-l"><span class="izq"><span>Fuente: presupuesto óptimo EJ27, en vivo. M USD, jul-26 a jun-27.</span><button class="ir" data-r="plan-presupuesto">Ver en la app ↗</button><button class="ir" data-r="m/presupuesto/pyg">Por partida ↗</button></span><span class="num"></span></div>
+</section>
+<aside class="notas"><b>Qué decir</b>«Éste es el presupuesto contra el que nos vamos a medir. No es un deseo: cada palanca está en una partida con un responsable.» · Si preguntan por qué las palancas suman +2,31 M acá y +2,21 M en el puente: el presupuesto las calcula sobre EJ27 a régimen; el puente, sobre los 12 meses a agosto de 2026. La conclusión es la misma.</aside>
+
+<section class="lamina">
+  <div class="seccion">Cash flow <i>· EJ27</i></div>
+  <h2>Con el plan la caja nunca baja de <span id="cf-min">1,68 M</span> y cierra junio con <span id="cf-fin">15,0 M</span></h2>
+  <div class="cuerpo ancho">
+    <div id="g-caja"></div>
+    <ul class="lista">
+      <li><b>Sin plan:</b> negativa desde abril; mínimo <span id="cf-bmin">−4,09 M</span> el <span id="cf-bfec">14/06/2027</span>.</li>
+      <li><b>Con plan:</b> <span id="cf-dias">29</span> días debajo de la caja mínima, en diciembre; se cubren renovando vencimientos.</li>
+      <li><b>Si las palancas rinden la mitad:</b> cierra junio con <span id="cf-mit">6,9 M</span>.</li>
+    </ul>
+  </div>
+  <div class="pie-l"><span class="izq"><span>Fuente: caja multiescala (real hasta <span id="cf-real">21/11/2026</span>, proyección validada), en vivo. Saldo a fin de mes, M USD.</span><button class="ir" data-r="plan-caja">Ver en la app ↗</button><button class="ir" data-r="caja">Caja diaria ↗</button></span><span class="num"></span></div>
+</section>
+<aside class="notas"><b>Qué decir</b>«La línea de abajo es lo que pasa si no hacemos nada. La verde, con el plan. Aun si las palancas rinden la mitad, la caja queda positiva.»</aside>
+
+<section class="lamina">
+  <div class="seccion">Presupuesto y caja <i>· vivos</i></div>
+  <h2>El presupuesto y la caja se editan en la app, con escenarios y versiones</h2>
+  <div class="cuerpo ancho">
+    <ul class="lista">
+      <li><b>Editar:</b> el presupuesto por organigrama se edita partida por partida y el óptimo se recalcula con las palancas.</li>
+      <li><b>Escenarios:</b> base, óptimo, estimación estadística y palancas a la mitad; se comparan contra lo real.</li>
+      <li><b>Versiones:</b> la versión aprobada se congela; lo real se compara contra ella todos los meses.</li>
+      <li><b>Caja diaria editable:</b> cada cambio a un día futuro lleva motivo y queda en el historial.</li>
+    </ul>
+    <div class="tabla"><table>
+      <thead><tr><th>Pantalla</th><th>Para qué</th></tr></thead>
+      <tbody id="t-vivo">
+        <tr><td>Presupuesto EJ27 contra real</td><td>resultado por nivel y desvío</td></tr>
+        <tr><td>Caja multiescala</td><td>día, semana, mes; editable</td></tr>
+        <tr><td>Versiones</td><td>congelar y comparar</td></tr>
+        <tr><td>Supuestos</td><td>impulsores y su historia</td></tr>
+      </tbody></table></div>
+  </div>
+  <div class="pie-l"><span class="izq" id="vivo-botones"><span>Fuente: Tablero de la Dirección.</span><button class="ir" data-r="plan-presupuesto">Presupuesto ↗</button><button class="ir" data-r="plan-caja">Caja editable ↗</button><button class="ir" data-r="m/presupuesto/versiones">Versiones ↗</button><button class="ir" data-r="m/presupuesto/supuestos">Supuestos ↗</button></span><span class="num"></span></div>
+</section>
+<aside class="notas"><b>Qué decir</b>«No es un PDF que se archiva: es una planilla viva dentro de la app. Si mañana cambia el dólar o la cosecha, se cambia el supuesto y vemos el efecto en el resultado y en la caja.»</aside>
+
+<!-- ================================================= 5 CÓMO SE SIGUE -->
+<section class="lamina seccional">
+  <div class="seccion">Quinta parte</div>
+  <div><div class="num-s">5</div><h2>Cómo se sigue</h2><p class="bajada">Caja todos los días, presupuesto todas las semanas, metas todos los meses, Directorio cada trimestre.</p></div>
+  <div class="pie-l"><span>Equipo JPR</span><span class="num"></span></div>
+</section>
+
+<section class="lamina">
+  <div class="seccion">Seguimiento <i>· el ritmo</i></div>
+  <h2>Cada frecuencia tiene una pantalla, una pregunta y un dueño</h2>
+  <div class="cuerpo solo">
+    <div class="tabla"><table>
+      <thead><tr><th>Cuándo</th><th>Qué se mira</th><th>Pregunta</th><th>Pantalla</th></tr></thead>
+      <tbody>
+        <tr><td><b>Diario</b></td><td>Cash flow diario y posición del día</td><td>¿Cuánta caja hay contra la proyectada y en qué moneda?</td><td>Caja diaria · Posición del día · Posición óptima</td></tr>
+        <tr><td><b>Semanal</b></td><td>Presupuesto de la semana y vencimientos</td><td>¿Vamos en ventas, cobranza, stock y pagos?</td><td>Plan de la semana · Control del presupuesto</td></tr>
+        <tr><td><b>Mensual</b></td><td>Cierre, metas y EVA</td><td>¿Se cumplió cada meta? ¿Por qué no?</td><td>Metas · Cierre del mes · Estados RT 54</td></tr>
+        <tr><td><b>Trimestral</b></td><td>Directorio: pentágono y palancas</td><td>¿El EVA repetible va hacia +1 M?</td><td>Pentágono · Palancas · Presupuesto EJ27</td></tr>
+      </tbody></table></div>
+  </div>
+  <div class="pie-l"><span class="izq"><span>Fuente: Tablero de la Dirección.</span><button class="ir" data-r="caja">Diario ↗</button><button class="ir" data-r="m/plan-semana">Semanal ↗</button><button class="ir" data-r="m/metas">Mensual ↗</button><button class="ir" data-r="pentagono">Trimestral ↗</button></span><span class="num"></span></div>
+</section>
+<aside class="notas"><b>Qué decir</b>«Proponemos un ritmo simple. La caja se mira todos los días; el presupuesto, todos los lunes; las metas, en el cierre; y cada trimestre, el Directorio mira si el valor se mueve.»</aside>
+
+<section class="lamina">
+  <div class="seccion">Seguimiento <i>· metas y responsables</i></div>
+  <h2>Cada palanca tiene una meta medible y un responsable del organigrama</h2>
+  <div class="cuerpo solo">
+    <div class="tabla"><table>
+      <thead><tr><th>Palanca</th><th>Meta a junio de 2027</th><th>Indicador</th><th>Responsable</th></tr></thead>
+      <tbody>
+        <tr><td>Cobro</td><td>105 → 85 días; 7,7 M de caja</td><td>días de cobro, mensual</td><td>Créditos y cobranzas · Ramiro Pascual</td></tr>
+        <tr><td>Stock</td><td>cuartil favorable por rubro; 7,8 M de caja</td><td>días de stock por rubro</td><td>Compras y logística · Graciela Darder, Leandro Tudanca</td></tr>
+        <tr><td>Bonificaciones</td><td>6,5 % de la venta de insumos</td><td>rebates ÷ venta, 12 meses</td><td>Dirección y Compras</td></tr>
+        <tr><td>Precios y atención</td><td>piso de 3 % de margen económico; pedido mínimo</td><td>% de la venta bajo el piso</td><td>Comercialización y jefes de plaza</td></tr>
+        <tr><td>Granos</td><td>cuota de la cosecha de los clientes</td><td>toneladas, campaña 26/27</td><td>Granos · Joaquín Elissamburu</td></tr>
+        <tr><td>Estructura</td><td>back office 23 → 16; tres plazas livianas</td><td>gasto fijo, mensual</td><td>Dirección y administración · Marcos Miretti</td></tr>
+        <tr><td>Posición y caja</td><td>reglas R1–R3; caja ≥ <span data-c="tesoreria.caja_minima" data-f="M">2,95 M</span></td><td>posición diaria</td><td>Tesorería · Natalia Toñetti</td></tr>
+      </tbody></table></div>
+  </div>
+  <div class="pie-l"><span class="izq"><span>Fuente: presupuesto con EVA positivo y organigrama de la app.</span><button class="ir" data-r="m/metas">Ver metas ↗</button><button class="ir" data-r="m/org-presupuesto">Presupuesto por responsable ↗</button></span><span class="num"></span></div>
+</section>
+<aside class="notas"><b>Qué decir</b>«Cada fila tiene un nombre. La meta se congela hoy y se compara contra lo real todos los meses en la pantalla de metas.» · Responsables tomados del organigrama cargado en la app; confirmar con Andrés.</aside>
+
+<section class="lamina">
+  <div class="seccion">Decisiones</div>
+  <h2>Pedimos seis decisiones para empezar en diciembre</h2>
+  <div class="cuerpo solo">
+    <ul class="lista">
+      <li><b>1 · Presupuesto.</b> Aprobar el presupuesto óptimo EJ27 como meta y congelar su versión.</li>
+      <li><b>2 · Capital.</b> Metas de stock por rubro y plan de cobro a 85 días, con seguimiento mensual.</li>
+      <li><b>3 · Corteva.</b> Negociar los programas 2026 y la tasa de Z41; regularizar lo vencido; no reemplazar su crédito con bancos.</li>
+      <li><b>4 · Precios.</b> Piso de margen económico y recargo por plazo en el cotizador.</li>
+      <li><b>5 · Posición.</b> Adoptar las reglas R1–R3 y pasar el excedente de pesos a dólares invertidos.</li>
+      <li><b>6 · Ritmo.</b> Caja diaria, presupuesto semanal, metas mensuales y Directorio trimestral.</li>
+    </ul>
+  </div>
+  <div class="pie-l"><span class="izq"><span>Equipo JPR</span><button class="ir" data-r="plan">Portada del plan ↗</button></span><span class="num"></span></div>
+</section>
+<aside class="notas"><b>Qué decir</b>«Seis decisiones. Ninguna necesita deuda nueva. Si hoy aprobamos la primera, desde el lunes medimos todo contra ella.»</aside>
+
+<section class="lamina portada">
+  <div class="seccion">Cierre</div>
+  <div class="centro">
+    <h1>El valor sale de usar menos capital, cobrar lo que corresponde y atender distinto</h1>
+    <p class="bajada">Con las palancas, el EVA repetible pasa a <span id="f-eva">+1,09 M</span> USD por año y la caja de junio de 2027 a <span id="f-caja">15,0 M</span>, sin deuda nueva.</p>
+  </div>
+  <div class="pie-l"><span class="izq"><span>Equipo JPR</span><button class="ir" data-r="">Volver al tablero ↗</button></span><span class="num"></span></div>
+</section>
+</main>
+
+<div class="ayuda" id="ayuda">← → láminas · N notas · F pantalla completa · Esc cierra la app <button id="b-notas">Notas</button></div>
+<div class="visor" id="visor" hidden role="dialog" aria-modal="true" aria-label="Pantalla de la app">
+  <div class="barra"><span><b id="v-tit">Tablero</b> <span id="v-ruta"></span></span><span><button id="v-nueva">Abrir en pestaña nueva</button><button id="v-cerrar">Volver a la lámina (Esc)</button></span></div>
+  <iframe id="v-marco" title="Tablero de la Dirección"></iframe>
+</div>
+<script>
+/* JPR · gráficos editoriales en SVG, sin librerías.
+   Gramática: cascada = composición, barras = comparación, líneas = serie, dispersión = relación.
+   Cada marca lleva globo con la operación (op) y, si se pasa onDrill, abre el detalle al hacer clic o Enter.
+   Uso: ED.barras(el, {...}); ED.cascada(el, {...}); ED.lineas(el, {...}); ED.dispersion(el, {...}); ED.redibujar(); */
+(function () {
+  const NS = "http://www.w3.org/2000/svg", lista = [];
+  const v = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  const mk = (t, a, p) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; };
+  const fmt = (x, d = 1) => x.toLocaleString("es-AR", { minimumFractionDigits: d, maximumFractionDigits: d });
+  const sig = (x, d) => (x > 0 ? "+" : "") + fmt(x, d);
+  function escala(lo, hi, n = 5) {               // marcas redondas que cubren [lo, hi]
+    const paso0 = (hi - lo) / n, p = Math.pow(10, Math.floor(Math.log10(paso0))), m = paso0 / p;
+    const paso = (m <= 1 ? 1 : m <= 2 ? 2 : m <= 2.5 ? 2.5 : m <= 5 ? 5 : 10) * p;
+    const a = Math.floor(lo / paso) * paso, b = Math.ceil(hi / paso) * paso, ts = [];
+    for (let x = a; x <= b + paso / 2; x += paso) ts.push(+x.toFixed(10));
+    return { a, b, ts };
+  }
+  function globo(caja) {
+    const g = document.createElement("div"); g.className = "globo"; g.hidden = true; caja.appendChild(g);
+    return {
+      ver(ev, h) { g.innerHTML = h; g.hidden = false; const r = caja.getBoundingClientRect();
+        let x = ev.clientX - r.left + 14, y = ev.clientY - r.top + 14; if (x + g.offsetWidth > r.width) x = Math.max(0, ev.clientX - r.left - g.offsetWidth - 14);
+        g.style.left = x + "px"; g.style.top = y + "px"; },
+      ocultar() { g.hidden = true; }
+    };
+  }
+  function marca(el, gl, html, drill) {
+    el.classList.add("marca"); el.setAttribute("tabindex", "0"); el.setAttribute("role", "img");
+    el.addEventListener("mousemove", e => gl.ver(e, html)); el.addEventListener("mouseleave", () => gl.ocultar());
+    el.addEventListener("focus", () => { const b = el.getBoundingClientRect(); gl.ver({ clientX: b.left + b.width / 2, clientY: b.top }, html); });
+    el.addEventListener("blur", () => gl.ocultar());
+    if (drill) { el.addEventListener("click", drill); el.addEventListener("keydown", e => { if (e.key === "Enter") drill(); }); }
+  }
+  const html = (t, op, val) => `<b>${t}</b>${op ? `<span class="op">${op}</span><br>` : ""}${val || ""}`;
+  function lienzo(caja, W, H) { caja.innerHTML = ""; caja.classList.add("graf"); const s = mk("svg", { viewBox: `0 0 ${W} ${H}` }, caja); return { s, gl: globo(caja) }; }
+  function rejilla(s, y, ts, L, W, d, u) {  // filetes horizontales, rótulo encima a la izquierda, cero más oscuro
+    ts.forEach(t => { mk("line", { x1: L, x2: W, y1: y(t), y2: y(t), stroke: t === 0 ? v("--tinta") : v("--filete"), "stroke-width": t === 0 ? 1.2 : 1 }, s);
+      mk("text", { x: L, y: y(t) - 4 }, s).textContent = fmt(t, d) + (u || ""); });
+  }
+  const color = c => c && c.startsWith("--") ? v(c) : (c || v("--dato"));
+
+  // barras verticales (una o varias series): o = {categorias, series:[{nombre, valores, color, ops?}], dec, unidad, alto, onDrill(i,j)}
+  function barras(caja, o) {
+    const W = 760, H = o.alto || 300, L = 52, T = 18, B = 34, { s, gl } = lienzo(caja, W, H);
+    const todos = o.series.flatMap(x => x.valores); const e = escala(Math.min(0, ...todos), Math.max(0, ...todos));
+    const y = x => T + (H - T - B) * (e.b - x) / (e.b - e.a); rejilla(s, y, e.ts, 0, W, o.decEje ?? 0, o.unidad);
+    const n = o.categorias.length, k = o.series.length, gw = (W - L) / n, bw = Math.min(64, gw * 0.7 / k);
+    o.categorias.forEach((c, i) => {
+      o.series.forEach((se, j) => { const val = se.valores[i], x = L + i * gw + (gw - bw * k - 4 * (k - 1)) / 2 + j * (bw + 4);
+        const r = mk("rect", { x, y: Math.min(y(0), y(val)), width: bw, height: Math.max(1, Math.abs(y(val) - y(0))), fill: color(se.colores?.[i] || se.color) }, s);
+        marca(r, gl, html(`${c}${k > 1 ? " · " + se.nombre : ""}`, se.ops?.[i], `= ${sig(val, o.dec ?? 1)}${o.unidad || ""}`), o.onDrill && (() => o.onDrill(i, j)));
+        if (o.etiquetas !== false) mk("text", { x: x + bw / 2, y: val >= 0 ? y(val) - 5 : y(val) + 15, "text-anchor": "middle", class: "et" }, s).textContent = sig(val, o.dec ?? 1); });
+      mk("text", { x: L + i * gw + gw / 2, y: H - 14, "text-anchor": "middle" }, s).textContent = c;
+      if (o.sub) mk("text", { x: L + i * gw + gw / 2, y: H, "text-anchor": "middle" }, s).textContent = o.sub[i];
+    });
+  }
+  // cascada: o = {pasos:[{nombre, valor, total?, op}], dec, unidad}
+  function cascada(caja, o) {
+    const W = 760, H = o.alto || 330, T = 18, B = 78, { s, gl } = lienzo(caja, W, H);
+    let acc = 0; const tramos = o.pasos.map(p => { let a, b; if (p.total) { a = 0; b = p.valor; acc = p.valor; } else { a = acc; b = acc + p.valor; acc = b; } return { ...p, a, b }; });
+    const e = escala(Math.min(0, ...tramos.flatMap(t => [t.a, t.b])), Math.max(0, ...tramos.flatMap(t => [t.a, t.b])));
+    const y = x => T + (H - T - B) * (e.b - x) / (e.b - e.a); rejilla(s, y, e.ts, 0, W, o.decEje ?? 1, o.unidad);
+    const L = 52, gw = (W - L) / tramos.length, bw = gw * 0.6;
+    tramos.forEach((t, i) => { const x = L + i * gw + (gw - bw) / 2, col = t.total ? v("--tinta-2") : t.valor >= 0 ? v("--dato") : v("--negativo");
+      if (i > 0) mk("line", { x1: x - (gw - bw), x2: x, y1: y(t.a), y2: y(t.a), stroke: v("--gris"), "stroke-dasharray": "2 2" }, s);
+      const r = mk("rect", { x, y: y(Math.max(t.a, t.b)), width: bw, height: Math.max(1, Math.abs(y(t.a) - y(t.b))), fill: t.especial ? v("--especial") : col }, s);
+      const txt = t.total ? fmt(t.valor, o.dec ?? 2) : sig(t.valor, o.dec ?? 2);
+      marca(r, gl, html(t.nombre, t.op, `= ${txt}${o.unidad || ""}`), o.onDrill && (() => o.onDrill(i)));
+      const baja = t.total ? t.valor < 0 : t.valor < 0;
+      mk("text", { x: x + bw / 2, y: baja ? y(Math.min(t.a, t.b)) + 15 : y(Math.max(t.a, t.b)) - 5, "text-anchor": "middle", class: "et" }, s).textContent = txt;
+      const r2 = mk("text", { x: x + bw / 2, y: H - B + 16, "text-anchor": "end", transform: `rotate(-38 ${x + bw / 2} ${H - B + 16})` }, s); r2.textContent = t.nombre; });
+  }
+  // líneas: o = {x:[etiquetas], series:[{nombre, valores, color}], dec, unidad}
+  function lineas(caja, o) {
+    const W = 760, H = o.alto || 300, T = 18, B = 30, R = 90, { s, gl } = lienzo(caja, W, H);
+    const todos = o.series.flatMap(x => x.valores.filter(z => z != null)); const e = escala(Math.min(...todos, o.desdeCero ? 0 : Infinity), Math.max(...todos));
+    const y = z => T + (H - T - B) * (e.b - z) / (e.b - e.a), X = i => 52 + (W - R - 52) * i / Math.max(1, o.x.length - 1);
+    rejilla(s, y, e.ts, 0, W - R, o.decEje ?? 0, o.unidad);
+    o.x.forEach((c, i) => { if (i % Math.ceil(o.x.length / 8) === 0 || i === o.x.length - 1) mk("text", { x: X(i), y: H - 8, "text-anchor": "middle" }, s).textContent = c; });
+    o.series.forEach(se => { const col = color(se.color); let d = "";
+      se.valores.forEach((z, i) => { if (z != null) d += (d ? "L" : "M") + X(i) + "," + y(z); });
+      mk("path", { d, fill: "none", stroke: col, "stroke-width": 2.2 }, s);
+      se.valores.forEach((z, i) => { if (z == null) return; const c = mk("circle", { cx: X(i), cy: y(z), r: 6, fill: "transparent" }, s);
+        marca(c, gl, html(`${se.nombre} · ${o.x[i]}`, se.ops?.[i], `= ${fmt(z, o.dec ?? 1)}${o.unidad || ""}`), o.onDrill && (() => o.onDrill(i))); });
+      const u = se.valores.length - 1; mk("text", { x: X(u) + 8, y: y(se.valores[u]) + 4, fill: col, style: `fill:${col}` }, s).textContent = se.nombre; });
+  }
+  // dispersión: o = {puntos:[{x,y,nombre,op,tam?,especial?}], ejeX, ejeY, dec}
+  function dispersion(caja, o) {
+    const W = 760, H = o.alto || 340, L = 52, T = 18, B = 34, { s, gl } = lienzo(caja, W, H);
+    const ex = escala(Math.min(...o.puntos.map(p => p.x)), Math.max(...o.puntos.map(p => p.x))), ey = escala(Math.min(0, ...o.puntos.map(p => p.y)), Math.max(...o.puntos.map(p => p.y)));
+    const X = z => L + (W - L - 10) * (z - ex.a) / (ex.b - ex.a), y = z => T + (H - T - B) * (ey.b - z) / (ey.b - ey.a);
+    rejilla(s, y, ey.ts, 0, W, o.decEje ?? 0, o.unidadY);
+    ex.ts.forEach(t => mk("text", { x: X(t), y: H - 12, "text-anchor": "middle" }, s).textContent = fmt(t, 0));
+    mk("text", { x: W, y: H, "text-anchor": "end" }, s).textContent = o.ejeX || "";
+    o.puntos.forEach((p, i) => { const c = mk("circle", { cx: X(p.x), cy: y(p.y), r: p.tam || 5, fill: p.especial ? v("--especial") : v("--dato"), "fill-opacity": .8 }, s);
+      marca(c, gl, html(p.nombre, p.op, ""), o.onDrill && (() => o.onDrill(i))); });
+  }
+  const tipos = { barras, cascada, lineas, dispersion };
+  function registrar(t) { return (caja, o) => { lista.push([t, caja, o]); tipos[t](caja, o); }; }
+  window.ED = { barras: registrar("barras"), cascada: registrar("cascada"), lineas: registrar("lineas"), dispersion: registrar("dispersion"),
+    redibujar() { lista.forEach(([t, c, o]) => tipos[t](c, o)); }, fmt, sig };
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => ED.redibujar());
+  new MutationObserver(() => ED.redibujar()).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+})();
+
+/* Navegación del mazo: flechas, PageUp/PageDown y espacio; el número de lámina queda en el ancla (#l3). */
+(function () {
+  const ls = [...document.querySelectorAll(".lamina")]; if (!ls.length) return;
+  ls.forEach((l, i) => { l.id = "l" + (i + 1); const p = l.querySelector(".pie-l .num"); if (p) p.textContent = (i + 1) + " / " + ls.length; });
+  const nav = document.createElement("div"); nav.className = "nav-l"; document.body.appendChild(nav);
+  let i = Math.max(0, ls.findIndex(l => "#" + l.id === location.hash));
+  const ir = k => { i = Math.min(ls.length - 1, Math.max(0, k)); ls[i].scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" }); nav.textContent = (i + 1) + " / " + ls.length; history.replaceState(null, "", "#" + ls[i].id); };
+  nav.textContent = (i + 1) + " / " + ls.length;
+  addEventListener("keydown", e => { if (e.target.closest("input,textarea,select")) return;
+    if (["ArrowRight", "ArrowDown", "PageDown", " "].includes(e.key)) { e.preventDefault(); ir(i + 1); }
+    if (["ArrowLeft", "ArrowUp", "PageUp"].includes(e.key)) { e.preventDefault(); ir(i - 1); } });
+  const vigia = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { i = ls.indexOf(e.target); nav.textContent = (i + 1) + " / " + ls.length; } }), { threshold: .6 });
+  ls.forEach(l => vigia.observe(l));
+})();
+
+</script>
+<script>
+document.body.classList.add("laminas");
+(function(){
+const $ = id => document.getElementById(id);
+const Q = new URLSearchParams(location.search);
+if (Q.has("guion")) document.body.classList.add("guion","ver-notas");
+/* página de impresión: láminas 16:9 a sangre; guion en A4 apaisado con las notas debajo de cada lámina */
+document.head.insertAdjacentHTML("beforeend", Q.has("guion") ? "<style>@page{size:A4 landscape;margin:9mm 12mm}</style>" : "<style>@page{size:338.67mm 190.5mm;margin:0}</style>");
+const nf=(x,d)=>x.toLocaleString("es-AR",{minimumFractionDigits:d,maximumFractionDigits:d});
+const sg=(x,d)=>(x<0?"−":"")+nf(Math.abs(x),d);
+const ps=(x,d)=>(x>0?"+":"")+sg(x,d);
+const set=(id,t)=>{const e=$(id); if(e) e.textContent=t;};
+const MESES=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+const mesC=ym=>{const [a,m]=String(ym).split("-");return MESES[+m-1].slice(0,3)+"-"+a.slice(2);};
+const fecha=f=>{const [a,m,d]=String(f).split("-");return +d+"/"+(+m)+"/"+a;};
+const leyenda=(el,items)=>el.insertAdjacentHTML("beforeend",'<div class="leyenda">'+items.map(([c,t])=>`<span><i style="background:var(${c})"></i>${t}</span>`).join("")+'</div>');
+let vivas=0;
+
+/* Rutas relativas: la presentación vive en <prefijo>/static/presentacion/ y la app en <prefijo>/pentagono/.
+   Así funciona igual en 8790, 8796 y en la copia con ingreso, sea cual sea el prefijo. */
+const base = location.protocol.startsWith("http") ? location.pathname.split("/static/")[0] : (Q.get("base") || "http://localhost:8796");
+const traer = u => fetch(base + u, {credentials:"include"}).then(r=>r.ok?r.json():Promise.reject(r.status)).then(d=>{ if(d && d.ok===false) throw d.error||"error"; return d; });
+
+/* ---------- 1 · historia del EVA (serie del pentágono) ---------- */
+let H={ej:["EJ13","EJ14","EJ15","EJ16","EJ17","EJ18","EJ19","EJ20","EJ21","EJ22","EJ23","EJ24","EJ25","EJ26"],
+  ei:[0.70,0.18,-0.05,4.63,-0.64,0.47,0.24,0.38,1.13,2.09,0.70,3.89,-0.43,-0.10], er:[-1.01,-0.26,-0.98,0.65,0.06,1.10,-1.76,-4.42,-4.01,-2.05,-0.13,-3.42,-0.84,-1.38],
+  r:[8.4,3.7,2.6,24.6,-0.4,7.1,5.6,8.1,9.6,10.9,10.7,19.3,4.0,4.8], w:[2.7,2.7,2.7,5.2,2.8,4.2,4.8,7.0,5.7,5.9,9.0,9.7,4.6,5.0], K26:63.20};
+function historia(){
+  const n=H.ej.length-1, nop=H.r[n]/100*H.K26, car=H.w[n]/100*H.K26;
+  ED.cascada($("g-eva-ej26"), {dec:2, unidad:" M", pasos:[
+    {nombre:"NOPAT", valor:nop, total:true, op:"ROIC "+nf(H.r[n],2)+" % × capital "+nf(H.K26,1)+" M"},
+    {nombre:"Cargo por capital", valor:-car, op:"WACC "+nf(H.w[n],2)+" % × capital "+nf(H.K26,1)+" M"},
+    {nombre:"EVA", valor:H.ei[n], total:true, op:"NOPAT − cargo por capital"},
+    {nombre:"Rentas macro", valor:H.er[n]-H.ei[n], op:"EVA repetible − EVA informado: licuación, remedición, tenencia, intereses en pesos"},
+    {nombre:"EVA repetible", valor:H.er[n], total:true, op:"EVA sin las rentas macro"}]});
+  set("e-nopat",sg(nop,2)+" M"); set("e-cargo",sg(car,2)+" M"); set("e-rep",sg(Math.abs(H.er[n]),2)+" M");
+  $("g-eva-hist").innerHTML="";
+  ED.barras($("g-eva-hist"), {categorias:H.ej.map(e=>e.slice(2)), dec:1, unidad:" M", etiquetas:false, series:[
+    {nombre:"Informado", valores:H.ei, color:"--dato-3", ops:H.ej.map(e=>"NOPAT − WACC × capital, "+e)},
+    {nombre:"Repetible", valores:H.er, color:"--dato", ops:H.ej.map(e=>"informado − rentas macro, "+e)}]});
+  leyenda($("g-eva-hist"),[["--dato-3","Informado"],["--dato","Repetible (sin la macro)"]]);
+  const su=a=>a.reduce((x,y)=>x+y,0); set("h-ei",ps(su(H.ei),1)+" M"); set("h-er",sg(su(H.er),1)+" M");
+}
+
+/* ---------- 2 · ROIC repetible, días de capital y bonificaciones (Por qué cambia el ROIC) ---------- */
+let P={lbl:["EJ13","EJ14","EJ15","EJ16","EJ17","EJ18","EJ19","EJ20","EJ21","EJ22","EJ23","EJ24","EJ25","EJ26","12m"],
+  rr:[-4.98,1.28,-0.70,7.99,3.10,3.16,0.43,-3.64,-7.73,2.55,5.37,1.70,3.69,3.93,1.98], w:[2.72,2.74,2.73,5.16,2.75,4.25,4.84,6.98,5.70,5.89,8.97,9.72,4.62,4.97,4.25],
+  dias:[60,79,122,94,86,74,131,100,95,105,119,129,192,163,157], deu:[18,7,13,10,44,39,80,63,51,59,70,72,116,103,101],
+  bon:[1.99,2.95,2.51,1.85,2.13,3.24,3.73,5.07,6.00,5.66,6.56,5.35,7.16,3.96,3.34], ins:[59.0,59.7,60.1,63.1,55.1,61.7,66.1,81.3,84.6,101.7,94.7,84.9,83.9,96.3,97.0],
+  ventas12:142.67, deudores:38.17, proveedores:43.27, K12:61.55};
+function porque(){
+  const L=P.lbl, n=L.length-1, i16=L.indexOf("EJ16"), i23=L.indexOf("EJ23");
+  $("g-roic-rep").innerHTML="";
+  ED.barras($("g-roic-rep"), {categorias:L.map(e=>e.replace("EJ","")), dec:1, unidad:" %", etiquetas:false, series:[
+    {nombre:"ROIC repetible", valores:P.rr, colores:P.rr.map((v,i)=>i===i16?"--especial":(v<P.w[i]?"--dato":"--dato-2")), ops:P.rr.map((v,i)=>"(1 − t) × margen repetible × rotación, "+L[i]+"; WACC "+nf(P.w[i],2)+" %")},
+    {nombre:"WACC", valores:P.w, color:"--dato-3", ops:P.w.map((v,i)=>"costo efectivo del capital, "+L[i])}]});
+  leyenda($("g-roic-rep"),[["--dato","ROIC repetible"],["--especial","Mejor ejercicio"],["--dato-3","WACC"]]);
+  set("rr-23",nf(P.rr[i23],1)+" %"); set("rr-16",nf(P.rr[i16],1)+" %"); set("rr-12",nf(P.rr[n],1)+" %"); set("rr-w",nf(P.w[n],2)+" %");
+
+  $("g-dias").innerHTML="";
+  ED.barras($("g-dias"), {categorias:L.map(e=>e.replace("EJ","")), dec:0, unidad:" d", etiquetas:false, series:[
+    {nombre:"Días de capital", valores:P.dias, colores:P.dias.map((v,i)=>i===i16?"--especial":(i===n?"--dato":"--dato-3")), ops:P.dias.map((v,i)=>"(deudores + stock + bienes de uso + estructura) ÷ venta diaria, "+L[i]+"; deudores "+P.deu[i]+" d")}]});
+  set("d-hoy",nf(P.dias[n],0)); set("d-16",nf(P.dias[i16],0)); set("d-deu",nf(P.deu[n],0)); set("d-deu16",nf(P.deu[i16],0));
+  set("d-usd",nf(P.ventas12/365,2)+" M");
+
+  const tasa=P.bon.map((b,i)=>b/P.ins[i]*100), meta=6.5, gap=(meta-tasa[n])/100*P.ins[n];
+  $("g-bonif").innerHTML="";
+  ED.barras($("g-bonif"), {categorias:L.map(e=>e.replace("EJ","")), dec:1, unidad:" %", etiquetas:false, series:[
+    {nombre:"Rebates ÷ venta de insumos", valores:tasa, colores:tasa.map((v,i)=>i===n?"--dato":(v>=meta?"--especial":"--dato-3")), ops:tasa.map((v,i)=>"rebates "+nf(P.bon[i],2)+" M ÷ venta de insumos "+nf(P.ins[i],1)+" M, "+L[i])}]});
+  leyenda($("g-bonif"),[["--dato","12 meses a oct-26"],["--dato-3","Ejercicios"],["--especial","Ejercicios en la meta (≥ 6,5 %)"]]);
+  const iP=["EJ22","EJ23","EJ24","EJ25"].map(e=>L.indexOf(e)).filter(i=>i>=0), prom=iP.reduce((a,i)=>a+tasa[i],0)/(iP.length||1);
+  set("b-prom",nf(prom,1)+" %"); set("bo-prom",nf(prom,1)+" %");
+  set("b-hoy",nf(tasa[n],1)+" %"); set("b-gap",ps(gap,1)+" M"); set("bo-hoy",nf(tasa[n],1)+" %"); set("bo-gap",ps(gap,1)+" M");
+  set("bo-eva",ps(gap*0.65,1)+" M"); set("bo-pp",ps(gap*0.65/P.K12*100,1)+" pp");
+  set("cl-deu",nf(P.deudores,1)+" M"); set("pv-usd",nf(P.proveedores,1)+" M");
+}
+
+/* ---------- 3 · Corteva (fijo, medido en Clarion) ---------- */
+ED.barras($("g-corteva"), {categorias:["EJ23","EJ26","EJ27 jul–nov"], dec:1, unidad:" M", series:[
+  {nombre:"Compras a Corteva", valores:[43.4,30.7,11.2], colores:["--dato-3","--dato","--dato"], ops:["compras del ejercicio, Clarion","compras del ejercicio, Clarion","compras de jul a nov de 2026, Clarion (ejercicio en curso)"]}]});
+
+/* ---------- 4 · estados contables RT 54 (app de cierre) ---------- */
+const MM=x=>sg(x/1e9,2);
+function eecc(E){
+  const t=E.tot, s=E.esp, ta=E.tot_ant, sa=E.esp_ant||{};
+  const filas=[["Caja, bancos e inversiones",["Caja y bancos","Inversiones financieras"]],["Clientes",["Cuentas por cobrar a clientes en moneda"]],["Bienes de cambio",["Bienes de cambio"]],
+    ["Créditos impositivos y otros",["Créditos impositivos","Otras cuentas por cobrar en moneda"]],["Bienes de uso e intangibles",["Bienes de uso","Activos intangibles"]],["<b>Activo</b>",null,"Activo"],
+    ["Proveedores",["Proveedores de bienes y servicios"]],["Préstamos",["Préstamos y otros pasivos financieros","Préstamos y otros pasivos financieros no corrientes"]],
+    ["Deudas fiscales, laborales y otras",["Deudas fiscales","Deudas fiscales no corrientes","Deudas laborales y previsionales","Otras deudas"]],["<b>Pasivo</b>",null,"Pasivo"],["<b>Patrimonio neto</b>",null,"Patrimonio neto"]];
+  const su=(o,ks)=>ks.reduce((a,k)=>a+(+o[k]||0),0);
+  $("t-esp").tBodies[0].innerHTML=filas.map(([n,ks,tk])=>`<tr><td>${n}</td><td class="n">${MM(ks?su(s,ks):t[tk])}</td><td class="n">${ta?MM(ks?su(sa,ks):ta[tk]):"–"}</td></tr>`).join("");
+  set("c-col",E.col||""); set("c-col-ant",E.col_ant_esp||"");
+  const prov=+s["Proveedores de bienes y servicios"]||0, act=t["Activo"], pn=t["Patrimonio neto"];
+  set("c-prov-act",nf(prov/act*100,0)+" %"); set("c-pn-act",nf(pn/act*100,0)+" %"); set("pv-pct",nf(prov/act*100,0)+" %");
+  set("m-liq",nf(t["Activo corriente"]/t["Pasivo corriente"],2)); set("m-acida",nf((t["Activo corriente"]-(+s["Bienes de cambio"]||0))/t["Pasivo corriente"],2));
+  set("m-end",nf(t["Pasivo"]/pn,2)); set("m-dfin",nf(su(s,["Préstamos y otros pasivos financieros","Préstamos y otros pasivos financieros no corrientes"])/pn,2));
+  const er=E.er||{}, fi=E.financieros||{};
+  set("a-ven",nf((er["Ventas netas de bienes y servicios"]||0)/1e9,1)); set("a-rai",MM(er["Resultado antes de impuestos"]||0));
+  set("a-cred",MM(+s["Créditos impositivos"]||0)); set("a-deu",MM(su(s,["Deudas fiscales","Deudas fiscales no corrientes"])));
+  set("a-recpam",MM(fi["RECPAM determinado"]||0));
+  document.querySelectorAll(".f-eecc").forEach(e=>e.textContent=e.textContent.replace(/al \d+\/\d+\/\d+/,"al "+(E.col||"")));
+  vivas+=1;
+}
+let T={c:["T1-26","T2-26","T3-26","T4-26","T1-27","T2-27"], r:[6.27,-2.33,-1.80,-2.03,1.17,-0.59], v:[45.4,55.3,31.6,56.6,45.6,22.3], cur:[false,false,false,false,false,true]};
+function trimestres(){
+  $("g-er-trim").innerHTML="";
+  ED.barras($("g-er-trim"), {categorias:T.c, sub:T.cur.map(c=>c?"en curso":""), dec:2, unidad:" mil M$", series:[
+    {nombre:"Resultado del período", valores:T.r, colores:T.r.map((v,i)=>T.cur[i]?"--dato-3":(v<0?"--negativo":"--dato")), ops:T.r.map((v,i)=>"resultado del trimestre reexpresado; ventas "+nf(T.v[i],1)+" mil M$"+(T.cur[i]?" (provisorio)":""))}]});
+}
+function serieEecc(S){
+  const tr=(S.trimestres||[]); if(tr.length){ T={c:tr.map(x=>x.corto), r:tr.map(x=>(x.er["Resultado del ejercicio"]||0)/1e9), v:tr.map(x=>(x.er["Ventas netas de bienes y servicios"]||0)/1e9), cur:tr.map(x=>!!x.en_curso)}; trimestres(); }
+  const e26=(S.ejercicios||[]).find(x=>x.firmado); if(e26){ set("c-ej26",MM(e26.er["Resultado del ejercicio"]||0)); set("c-v26",nf((e26.er["Ventas netas de bienes y servicios"]||0)/1e9,1)); }
+  const conInd=(S.meses||[]).filter(m=>m.ej===S.ej && !(S.provisorios||[]).includes(m.id));
+  if(conInd.length) set("c-ej27",MM(conInd.reduce((a,m)=>a+(m.er["Resultado del ejercicio"]||0),0)));
+  if((S.provisorios||[]).length) set("c-prov",S.provisorios.map(p=>MESES[+p.split("-")[1]-1]).join(", ")+" sin índice publicado");
+}
+
+/* ---------- 5 · plan de valor: puente, presupuesto y caja ---------- */
+let PU=[["Hoy",-1.12,true],["Atención",0.471],["Productos",0.226],["Cosecha",0.369],["Corteva Z41",0.067],["Back office",0.117],["Tres plazas",0.2925],["Stock",0.336],["Cobro",0.332],["Con palancas",1.087,true]];
+const CORTO={atencion:"Atención",compra:"Productos",granos:"Cosecha",z41:"Corteva Z41",backoffice:"Back office",plazas:"Tres plazas",stock:"Stock",cobro:"Cobro"};
+let PUops=PU.map(p=>p[0]);
+function puente(){
+  $("g-puente").innerHTML="";
+  ED.cascada($("g-puente"), {dec:2, unidad:" M", pasos:PU.map((p,i)=>({nombre:p[0], valor:p[1], total:!!p[2], especial:i===PU.length-1, op:PUops[i]}))});
+  set("pu-de",sg(PU[0][1],2)+" M"); set("pu-a",ps(PU[PU.length-1][1],2)+" M"); set("r-eva-pal",ps(PU[PU.length-1][1],2)+" M"); set("f-eva",ps(PU[PU.length-1][1],2)+" M");
+}
+function planEva(D){
+  const E=D.eva||{}, pu=E.puente||[];
+  if(pu.length){ PU=pu.map((p,i)=>[i===0?"Hoy":(i===pu.length-1?"Con palancas":(CORTO[p.palanca]||p.t)), p.usd_m, !!p.total]); PUops=pu.map(p=>p.t+(p.factibilidad?" · factibilidad "+p.factibilidad:"")); puente();
+    const est=["atencion","plazas","compra","backoffice"], nom={atencion:"Atención por segmento (pedido mínimo y retiro)",plazas:"Convertir tres plazas a estructura liviana",compra:"Productos debajo del margen mínimo",backoffice:"Centralizar el back office (23 → 16 personas)"};
+    $("t-estr").innerHTML=est.map(k=>{const p=pu.find(x=>x.palanca===k); return p?`<tr><td>${nom[k]}</td><td class="n">${ps(p.usd_m,2)}</td><td>${p.factibilidad||""}</td></tr>`:"";}).join("");
+    const z=pu.find(x=>x.palanca==="z41"); if(z) set("cv-z41",ps(z.usd_m,2)+" M EVA"); }
+  const S=E.escenarios||{}, nom={todo:"Todas",alta_y_media:"Alta y media",todo_a_la_mitad:"Todas a la mitad",solo_alta:"Sólo alta"};
+  const ks=Object.keys(nom).filter(k=>S[k]); if(ks.length) $("t-esc").innerHTML=ks.map(k=>`<tr${k==="todo"?' class="destacada"':""}><td>${nom[k]}</td><td class="n">${nf(S[k].roic*100,1)} %</td><td class="n">${ps(S[k].eva,2)}</td></tr>`).join("");
+  vivas+=1;
+}
+let PP={bv:149.45,om:15.00,br:0.05,or:1.19,d:[["Margen bruto",0.75],["Gastos variables",0.24],["Gastos fijos",0.15]]};
+function ppto(){
+  $("g-ppto").innerHTML="";
+  const pasos=[{nombre:"Base", valor:PP.br, total:true, op:"resultado EJ27, presupuesto por organigrama"}]
+    .concat(PP.d.map(([k,v])=>({nombre:k, valor:v, op:"óptimo − base en "+k.toLowerCase()})))
+    .concat([{nombre:"Óptimo", valor:PP.or, total:true, especial:true, op:"base + palancas"}]);
+  ED.cascada($("g-ppto"), {dec:2, unidad:" M", pasos});
+  set("pp-b",sg(PP.br,2)+" M"); set("pp-o",sg(PP.or,2)+" M"); set("pp-vb",nf(PP.bv,1)+" M"); set("pp-mo",nf(PP.om,1)+" M");
+}
+let CJ={x:["2026-07","2026-08","2026-09","2026-10","2026-11","2026-12","2027-01","2027-02","2027-03","2027-04","2027-05","2027-06"],
+  b:[1.429,2.391,0.923,1.111,2.228,0.615,0.544,1.183,0.771,-2.162,-2.77,-4.031], o:[1.429,2.391,0.923,1.111,2.228,3.609,5.827,8.709,10.561,11.614,13.897,15.034],
+  m:[1.429,2.391,0.923,1.111,2.228,2.475,3.548,5.309,6.029,5.89,6.978,6.916], min:2.95};
+function caja(){
+  $("g-caja").innerHTML="";
+  ED.lineas($("g-caja"), {x:CJ.x.map(mesC), dec:1, unidad:" M", series:[
+    {nombre:"Sin plan", valores:CJ.b, color:"--dato", ops:CJ.x.map(m=>"saldo a fin de "+mesC(m)+", proyección sin financiamiento")},
+    {nombre:"Palancas a la mitad", valores:CJ.m, color:"--dato-3", ops:CJ.x.map(m=>"saldo a fin de "+mesC(m)+", palancas al 50 %")},
+    {nombre:"Con plan", valores:CJ.o, color:"--especial", ops:CJ.x.map(m=>"saldo a fin de "+mesC(m)+", palancas y renovación de vencimientos")},
+    {nombre:"Caja mínima", valores:CJ.x.map(()=>CJ.min), color:"--tinta-2", ops:CJ.x.map(()=>"reserva mínima del plan de financiamiento")}]});
+  leyenda($("g-caja"),[["--dato","Sin plan"],["--dato-3","Palancas a la mitad"],["--especial","Con plan"],["--tinta-2","Caja mínima"]]);
+}
+function plan(D){
+  const t=D.eerr||{}, b=(t.base||{}).total, o=(t.optimo||{}).total;
+  if(b&&o){
+    const NOM={"Gastos: variable":"Gastos variables","Gastos: fijo":"Gastos fijos","Gastos: semifijo y no recurrente":"Gastos semifijos","Bonificaciones y recuperos":"Bonificaciones","Otros ingresos operativos":"Otros ingresos","Amortizaciones":"Amortizaciones","Resultados financieros":"Financieros","Impuesto a las ganancias":"Impuesto"};
+    const d=[["Margen bruto",o.margen_bruto-b.margen_bruto]].concat(Object.keys(NOM).filter(k=>k in o&&k in b).map(k=>[NOM[k],o[k]-b[k]])).filter(([,v])=>Math.abs(v)>=0.005);
+    PP={bv:b["Ventas"],om:o.margen_bruto,br:b.resultado,or:o.resultado,d}; ppto(); }
+  if(D.eva_palancas_ej27!=null) set("pp-eva",ps(D.eva_palancas_ej27,2)+" M"); if(D.eva_palancas_anual_pleno!=null) set("pp-eva-pl",ps(D.eva_palancas_anual_pleno,2)+" M");
+  if(D.cerrado){ const [a,m]=D.cerrado.split("-"); set("pp-cerr",MESES[+m-1]+" de "+a); }
+  const st=(D.palancas||[]).find(p=>p.id==="stock"), co=(D.palancas||[]).find(p=>p.id==="cobro");
+  if(st&&co){ set("ct-stock",nf(-st.capital_fin,2)+" M"); set("ct-cobro",nf(-co.capital_fin,2)+" M"); set("ct-tot",nf(-(st.capital_fin+co.capital_fin),1)+" M"); }
+  const C=D.caja||{};
+  if(C.base&&C.optimo){
+    const ms=D.meses||Object.keys(C.base.mensual), f=(k)=>ms.map(m=>(C[k].mensual[m]||{}).fin);
+    CJ={x:ms, b:f("base"), o:f("optimo"), m:C.optimo_mitad?f("optimo_mitad"):f("optimo"), min:C.caja_minima||2.95}; caja();
+    const u=ms[ms.length-1];
+    set("s-min",sg(C.base.minimo.usd_m,2)+" M"); set("s-dias",nf(C.base.dias_bajo_minimo,0));
+    set("ct-base",sg(C.base.mensual[u].fin,2)+" M"); set("ct-opt",sg(C.optimo.mensual[u].fin,2)+" M");
+    set("cf-min",sg(C.optimo.minimo.usd_m,2)+" M"); set("cf-fin",nf(C.optimo.mensual[u].fin,1)+" M"); set("f-caja",nf(C.optimo.mensual[u].fin,1)+" M");
+    set("cf-bmin",sg(C.base.minimo.usd_m,2)+" M"); set("cf-bfec",fecha(C.base.minimo.fecha)); set("cf-dias",nf(C.optimo.dias_bajo_minimo,0));
+    if(C.optimo_mitad) set("cf-mit",nf(C.optimo_mitad.mensual[u].fin,1)+" M"); if(C.ultimo_real) set("cf-real",fecha(C.ultimo_real));
+  }
+  vivas+=1;
+}
+
+/* ---------- dibujo inicial con el respaldo fijo ---------- */
+historia(); porque(); trimestres(); puente(); ppto(); caja();
+
+/* ---------- cifras en vivo desde la app ---------- */
+const FMT={M:x=>sg(x,2)+" M", M1:x=>sg(x,1)+" M", pct2:x=>sg(x*100,2)+" %", pct1:x=>sg(x*100,1)+" %", pct0:x=>sg(x*100,0)+" %",
+  pp:x=>sg(x*100,2)+" pp", n2:x=>sg(x,2), d0:x=>nf(x,0)+" días", txt:x=>String(x), mes:x=>{const [a,m]=String(x).split("-");return MESES[+m-1]+" de "+a;}};
+const estado=()=>document.querySelectorAll(".estado-vivo");
+traer("/api/pentagono/cifras").then(C=>{
+  let n=0;
+  document.querySelectorAll("[data-c]").forEach(el=>{
+    const v=el.dataset.c.split(".").reduce((o,k)=>o==null?o:o[k],C), f=FMT[el.dataset.f];
+    if(v==null||!f) return; el.textContent=f(v); el.title="En vivo: "+el.dataset.c; n++;
+  });
+  const ym=(C.ultimos_12m||{}).ym;
+  estado().forEach(e=>e.textContent=`${n} cifras canónicas en vivo · 12 meses a ${ym?FMT.mes(ym):"–"}`);
+}).catch(()=>estado().forEach(e=>e.textContent="cifras del 26/11/2026 (sin conexión con la app)"));
+
+traer("/api/pentagono/serie").then(S=>{
+  const E=(S.ejercicios||[]).filter(e=>e.ej>=2013);
+  if(E.length){ H={ej:E.map(e=>"EJ"+String(e.ej%100).padStart(2,"0")), ei:E.map(e=>e.eva), er:E.map(e=>e.eva_rep), r:E.map(e=>e.roic*100), w:E.map(e=>e.wacc*100), K26:E[E.length-1].K}; historia(); }
+  const M=S.meses||[], u=M[M.length-1]; if(!u) return;
+  const lim=(S.cce_sector||69)+30, V=[
+    [sg(u.spread*100,2)+" pp", u.spread<0], [sg(u.momentum*100,2)+" pp", u.momentum<0], [nf(u.ccev,1)+" días", u.ccev>lim],
+    [sg(u.ronic3*100,1)+" %", u.ronic3<u.wacc], [nf(u.p_eva_neg*100,1)+" %", u.p_eva_neg>0.5]];
+  let n=0; V.forEach(([t,on],i)=>{ set("p-v"+(i+1),t); const e=$("p-e"+(i+1)); e.textContent=on?"encendida":"apagada"; e.className=on?"neg":""; if(on) n++; });
+  set("p-n",["Ninguna","Una","Dos","Tres","Cuatro","Cinco"][n]); set("p-mes",mesC(u.ym));
+}).catch(()=>{});
+
+traer("/api/pentagono/porque").then(D=>{
+  const F=(D.filas||[]).filter(f=>f.ej>=2013); if(!F.length) return;
+  const lb=f=>f.lbl.startsWith("12")?"12m":f.lbl;
+  P={lbl:F.map(lb), rr:F.map(f=>f.roic_rep*100), w:F.map(f=>f.wacc*100), dias:F.map(f=>f.dias_total), deu:F.map(f=>(f.dias||{}).deudores||0),
+     bon:F.map(f=>f.bonificaciones), ins:F.map(f=>f.ventas_insumos),
+     ventas12:(D.exposicion||{}).ventas_12m||P.ventas12, deudores:(D.exposicion||{}).deudores||P.deudores, proveedores:(D.exposicion||{}).proveedores||P.proveedores, K12:F[F.length-1].K||P.K12};
+  porque(); vivas+=1;
+}).catch(()=>{});
+
+traer("/api/pentagono/eecc").then(eecc).catch(()=>{ $("t-esp").tBodies[0].innerHTML='<tr><td colspan="3">Sin conexión con el cierre: ver la pantalla Estados RT 54.</td></tr>'; });
+traer("/api/pentagono/eecc/serie").then(serieEecc).catch(()=>{});
+traer("/api/pentagono/plan?parte=eva").then(planEva).catch(()=>{});
+traer("/api/pentagono/plan?parte=presupuesto").then(plan).catch(()=>{});
+
+/* ---------- la app dentro de la presentación ---------- */
+const visor=$("visor"); let marco=$("v-marco");
+const url = r => base + "/pentagono/#/" + r;
+let volverA=null;
+function abrir(r, t, cfo){ volverA=document.activeElement;
+  const nuevo=marco.cloneNode(false); nuevo.src=url(r); marco.replaceWith(nuevo); marco=nuevo;  /* marco nuevo en cada apertura: sin carreras con about:blank */ set("v-tit",(cfo?"CFO · ":"")+(t||"Tablero")); set("v-ruta",cfo?"#/"+r+" · tocá «Analizar con el CFO» en el gráfico o el cuadro":"#/"+r); visor.hidden=false; $("v-cerrar").focus(); }
+function cerrar(){ visor.hidden=true; marco.src="about:blank"; if(volverA) volverA.focus(); }
+document.addEventListener("click",e=>{ const b=e.target.closest(".ir"); if(b) abrir(b.dataset.r, b.closest(".lamina").querySelector("h1,h2").textContent, !!b.dataset.cfo); });
+/* CFO digital: el botón aparece sólo si la app lo tiene disponible; sin él la presentación funciona entera */
+traer("/api/agentes/estado").then(e=>{
+  if(!(e && e.cfo_en_pantalla)) return;
+  document.querySelectorAll(".lamina").forEach(l=>{ const b=[...l.querySelectorAll(".ir")].find(x=>x.dataset.r && !x.dataset.r.startsWith("m/")); if(!b) return;  /* las pantallas de la plataforma (m/…) todavía no traen el CFO */
+    b.insertAdjacentHTML("afterend",`<button class="ir cfo" data-r="${b.dataset.r}" data-cfo="1" title="Abre la pantalla con el CFO digital">Analizar con el CFO ↗</button>`); });
+}).catch(()=>{});
+$("v-cerrar").onclick=cerrar;
+$("v-nueva").onclick=()=>window.open(marco.src,"_blank","noopener");
+$("b-notas").onclick=()=>document.body.classList.toggle("ver-notas");
+addEventListener("keydown", e=>{
+  if(!visor.hidden){ if(e.key==="Escape") cerrar(); e.stopImmediatePropagation(); return; }
+  if(e.target.closest("input,textarea,select")) return;
+  if(e.key==="n"||e.key==="N"){ document.body.classList.toggle("ver-notas"); }
+  if(e.key==="f"||e.key==="F"){ document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{}); }
+}, true);
+window.PRES_VIVAS=()=>vivas;
+})();
+</script>

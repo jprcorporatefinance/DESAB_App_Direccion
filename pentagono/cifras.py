@@ -66,7 +66,8 @@ def canonicas() -> dict:
     import config as C
     S = serie()
     ej = (S.get("ejercicios") or [{}])[-1]
-    u = (S.get("meses") or [{}])[-1]
+    # el último mes presentable (cerrado o cerrado por calendario, estado_mes), no el último con datos: lo posterior es avance
+    u = por_mes(S).get(S.get("ultimo_presentable")) or (S.get("meses") or [{}])[-1]
     RD = _j(RAIZ / "rentabilidad" / "roic_descompuesto.json")
     RD = RD["filas"] if isinstance(RD, dict) else (RD or [])
     rd = next((f for f in RD if f.get("ej") == ej.get("ej")), {})
@@ -87,10 +88,11 @@ def canonicas() -> dict:
             "z2": alt.get("z"), "z2_repetible": alt.get("z_repetible"), "z2_rating": alt.get("bre"), "merton_pd": alt.get("merton_pd"),
         },
         "ultimos_12m": {
-            "ym": u.get("ym"), "periodo": f"12 meses móviles a {u.get('ym')}",
+            "ym": u.get("ym"), "periodo": f"12 meses móviles a {u.get('ym')}", "estado_mes": u.get("estado_mes"),
             "ventas": u.get("ventas"), "K": u.get("K_p"), "nopat": u.get("nopat"), "roic": u.get("roic"), "roic_rep": u.get("roic_rep"),
             "wacc": u.get("wacc"), "eva": u.get("eva"), "eva_rep": u.get("eva_rep"), "spread": u.get("spread"),
-            "p_eva_neg": u.get("p_eva_neg"), "p_eva_neg_montecarlo": mc.get("p_eva_neg"),
+            "p_eva_neg": mc.get("p_eva_neg"), "p_eva_neg_montecarlo": mc.get("p_eva_neg"), "p_eva_neg_historica": u.get("p_eva_neg"),
+            "p_eva_neg_nota": "Cifra oficial: Monte Carlo de 10.000 iteraciones (próximos 12 meses). La analítica Φ(−spread ÷ σ) es referencia histórica.",
             "d_cobro": u.get("d_cobro"), "d_inv": u.get("d_inv"), "d_prov": u.get("d_prov"), "cce": u.get("cce"), "ccev": u.get("ccev"),
         },
         "valuacion": {"ku": _v(tm.get("ku")), "ke_mercado": _v(tm.get("ke")), "kd_mercado": _v(tm.get("kd")),

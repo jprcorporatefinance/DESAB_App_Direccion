@@ -92,6 +92,7 @@ def correr(log=print) -> dict:
     ER = pd.concat([er_h.assign(tipo="real"), X["er"].assign(tipo="proyectado")])
     ESP = pd.concat([esp_h.assign(tipo="real"), X["esp"][esp_h.columns].assign(tipo="proyectado")])
     ER.to_parquet(SAL / "er_mensual.parquet")
+    X["recargos"].rename("recargos").to_frame().to_parquet(SAL / "recargos_proyectados.parquet")   # intereses cobrados a clientes (dentro de financieros)
     ESP.to_parquet(SAL / "esp_mensual.parquet")
     # puente: histórico (con amortización real del mayor) y proyectado
     am_h = EP.amortizacion_hist().reindex(esp_h.index).fillna(0.0)

@@ -10,6 +10,9 @@ Convenciones (las de la plataforma desde el 09/11/2026, para que el EVA de este 
   WACC                = todas las fuentes (patrimonio, bancos, proveedores con interés a su costo efectivo medido (financiamiento/medir.py), proveedores sin costo), revisado por trimestre
                         con el riesgo país promedio de los últimos seis meses (Ec. 15.1, nota: «no recalcular el WACC cada mes»).
 Mensual: NOPAT de doce meses sobre capital promedio de doce meses (Ec. 15.1 y 14.1). Nunca un mes × 12.
+Provisión de rebates al cierre (25/11/2026): los renglones sin proveedor de la cuenta 4.1.06.01 (rebates provisionados el último día del
+mes y revertidos el primero del siguiente) salen de «Servicios y bonificaciones» y son una renta NO repetible: en 12 meses suman la
+provisión de hoy menos la de hace un año (calendario). Desde jun-2018, primera provisión con reversión; antes son ajustes de cierre.
 """
 from __future__ import annotations
 
@@ -42,11 +45,17 @@ ERP = {2011: .0520, 2012: .0601, 2013: .0578, 2014: .0496, 2015: .0578, 2016: .0
        2019: .0596, 2020: .0520, 2021: .0472, 2022: .0424, 2023: .0594, 2024: .0460, 2025: .0433, 2026: .0420}
 
 REP = ["Margen insumos a reposición", "Margen granos", "Servicios y bonificaciones", "Estructura (TC real de EJ26)", "Financiación de proveedores"]
-NOREP = ["Tenencia de stock", "Remedición en pesos", "Intereses en pesos", "Licuación de estructura"]
+K_PROV = "Provisión de rebates al cierre"
+PROV_DESDE = "2018-06"   # primera provisión con su reversión (PREV BONIF DOW); antes los renglones sin proveedor son ajustes de cierre
+NOREP = ["Tenencia de stock", "Remedición en pesos", "Intereses en pesos", "Licuación de estructura", K_PROV]
+SQL_PROV = ("SELECT DATE_FORMAT(a.Fecha,'%Y-%m') m, ROUND(SUM(i.ImporteM2CR-i.ImporteM2DB),2) usd FROM asientos a "
+            "JOIN asientos_items i ON i.IdAsiento=a.Id JOIN plan_cuentas p ON p.IdCuenta=i.IdCuenta "
+            "WHERE a.IdStatus IN (2,4) AND a.Tipo<>'0' AND p.CodCuenta LIKE '4.1.06.01%' AND IFNULL(i.IdProveedor,0)=0 GROUP BY 1")
+CACHE_PROV = AQUI / "datos" / "manual" / "provision_rebates.json"
 # de cada causa a los conceptos contables que la forman (drill: causa → cuentas → asientos → comprobante)
 CONCEPTO_DE = {"Margen insumos a reposición": ["ventas_insumos", "costo_insumos"], "Margen granos": ["granos"],
                "Servicios y bonificaciones": ["servicios_y_bonif"], "Estructura (TC real de EJ26)": ["estructura"],
-               "Financiación de proveedores": ["proveedores"], "Tenencia de stock": ["costo_insumos"],
+               "Financiación de proveedores": ["proveedores"], "Tenencia de stock": ["costo_insumos"], K_PROV: ["servicios_y_bonif"],
                "Remedición en pesos": ["financieros"], "Intereses en pesos": ["financieros"], "Licuación de estructura": ["estructura"]}
 EXPLICA = {
     "Margen insumos a reposición": "Ventas de insumos menos su costo a valor de reposición (el costo en USD del momento de la venta). Es el margen que se repite si el peso no se mueve.",
@@ -58,7 +67,26 @@ EXPLICA = {
     "Remedición en pesos": "Diferencias de cambio del capital de trabajo en pesos (clientes y proveedores en pesos remedidos en dólares).",
     "Intereses en pesos": "Intereses cobrados a clientes netos del costo financiero comercial: renta de la financiación en pesos con alta inflación.",
     "Licuación de estructura": "Gastos en pesos que en dólares bajan cuando el tipo de cambio real sube (contra el TC real de EJ26).",
+    K_PROV: ("Rebates de proveedores provisionados a fin de mes y revertidos al mes siguiente. En 12 meses suman la provisión de hoy menos "
+             "la de hace un año: es calendario, no un rebate ganado de nuevo (EJ23 +2,05 M; EJ26 −1,09 M)."),
 }
+
+
+def provision_mensual() -> dict:
+    """Provisión neta de rebates por mes (USD; + = se provisionó más de lo que se revirtió). Base si responde; si no, la caché."""
+    try:
+        from estados import erp
+        r = erp.consultar(SQL_PROV)
+        d = {str(m): float(u or 0) for m, u in r["filas"]}
+        if not d:
+            raise ValueError("sin filas")
+        CACHE_PROV.parent.mkdir(parents=True, exist_ok=True)
+        CACHE_PROV.write_text(json.dumps({"medido": pd.Timestamp.now().isoformat(timespec="seconds"), "meses": d}, ensure_ascii=False), encoding="utf-8")
+        return d
+    except Exception:
+        if CACHE_PROV.exists():
+            return json.loads(CACHE_PROV.read_text(encoding="utf-8"))["meses"]
+        return {}
 
 
 def _explica(prov_de, ej_ult: int) -> dict:
@@ -134,6 +162,42 @@ def costo_medido() -> tuple[dict, dict]:
     return prov, banc
 
 
+def peso_tasa_cero() -> dict:
+    """Parte del saldo bancario que son préstamos a tasa 0 (líneas atadas a Corteva, Atanor, Inzira), por ejercicio (financiamiento/medir.py)."""
+    p = AQUI.parent / "financiamiento" / "datos" / "costo_financiamiento.json"
+    try:
+        c = json.loads(p.read_text(encoding="utf-8"))
+    except Exception:
+        return {}
+    return {int(k): float(v.get("peso_tasa_cero") or 0.0) for k, v in (c.get("bancos") or {}).items() if (v.get("meses") or 0) >= 3}
+
+
+def separar_tasa_cero(v: dict, p0: float) -> dict:
+    """Muestra los préstamos bancarios a tasa 0 como una fuente propia (26/11/2026, pedido de JPR): «Bancos» queda con su tasa real
+    (kd ÷ (1 − p0)) y los préstamos a tasa 0 con costo 0. El WACC y el EVA no cambian: peso × costo suma exactamente lo mismo."""
+    if not v or not p0 or p0 <= 0 or p0 >= 1 or "Préstamos a tasa 0" in (v.get("pesos") or {}):
+        return v
+    pe = dict(v.get("pesos") or {}); wb = pe.get("Bancos")
+    if wb is None:
+        return v
+    nuevo = {}
+    for k, x in pe.items():
+        if k == "Bancos":
+            nuevo["Bancos"] = wb * (1 - p0)
+            nuevo["Préstamos a tasa 0"] = wb * p0
+        else:
+            nuevo[k] = x
+    ap = dict(v.get("aporte") or {}); orden = {}
+    for k, x in ap.items():
+        orden[k] = x
+        if k == "Bancos":
+            orden["Préstamos a tasa 0"] = 0.0
+    out = dict(v, pesos=nuevo, aporte=orden, kd_promedio=v.get("kd"), peso_tasa_cero=p0)
+    if v.get("kd") is not None:
+        out["kd"] = v["kd"] / (1 - p0)
+    return out
+
+
 def anual_oficial() -> dict:
     p = AQUI.parent / "rentabilidad" / "roic_descompuesto.json"
     try:
@@ -154,6 +218,7 @@ def calcular() -> dict:
     EMBI = embi_mensual()
     A = pd.read_csv(BI / "metricas" / "metricas_anuales.csv", sep=";", index_col=0)
     PROV_M, BANC_M = costo_medido()
+    P0 = peso_tasa_cero()
     prop_con = COSTO_FIN_PROV_EJ26 / TASA_PROV / float(A.loc[2026].proveedores)
     defecto = (float(np.mean([v[0] for v in PROV_M.values()])), float(np.mean([v[1] for v in PROV_M.values()]))) if PROV_M else (prop_con, TASA_PROV)
     prov_de = lambda e: PROV_M.get(e, defecto)
@@ -183,13 +248,16 @@ def calcular() -> dict:
     R = pd.DataFrame(index=meses)
     R["Margen insumos a reposición"] = (vi - ci) - ten
     R["Margen granos"] = M.res_ventas_granos.fillna(0) - M.res_costo_granos.fillna(0)
-    R["Servicios y bonificaciones"] = M.res_servicios_y_bonif.fillna(0)
+    PV = provision_mensual()
+    pv = pd.Series([PV.get(m, 0.0) / 1e6 if m >= PROV_DESDE else 0.0 for m in meses], index=meses)
+    R["Servicios y bonificaciones"] = M.res_servicios_y_bonif.fillna(0) - pv
     R["Estructura (TC real de EJ26)"] = -(est + lic)
     R["Financiación de proveedores"] = I
     R["Tenencia de stock"] = ten
     R["Remedición en pesos"] = M.fin_fx_capital_trabajo.fillna(0)
     R["Intereses en pesos"] = M.fin_interes_clientes.fillna(0) + M.fin_costo_fin_comercial.fillna(0)
     R["Licuación de estructura"] = lic
+    R[K_PROV] = pv
     R["ventas"] = M.res_ventas_totales.fillna(0)
     R["cmv"] = ci + M.res_costo_granos.fillna(0)
     R["ebit_inf"] = M.ebit_operativo.fillna(0)
@@ -216,6 +284,8 @@ def calcular() -> dict:
     X["roic_rep"] = X.nopat_rep / X.K_p
     X["roic_norep"] = X.norep * (1 - T) / X.K_p
     # WACC de todas las fuentes, revisado al cierre de cada trimestre (sep, dic, mar, jun) con el EMBI promedio de seis meses
+    import parametros_capital as PC
+    PCV = PC.valores()
     w = {}
     vigente = None
     for m in meses:
@@ -229,10 +299,16 @@ def calcular() -> dict:
             vigente = {"wacc": float(o["wacc"]), "ke": o.get("ke"), "kd": o.get("kd"), "embi": o.get("embi"), "rf": o.get("rf"), "erp": o.get("erp"),
                        "de": o.get("de"), "aporte": ap, "pesos": {"Patrimonio neto": o.get("w_eq"), "Bancos": o.get("w_banco"),
                        "Proveedores con interés": o.get("w_prov_con"), "Proveedores sin costo": o.get("w_prov_sin")}, "revisado": f"EJ{e % 100:02d} oficial"}
+            vigente = separar_tasa_cero(vigente, P0.get(e, 0.0))
             w[m] = vigente
             continue
         if vigente is None or str(vigente.get("revisado", "")).startswith("EJ") or int(m[5:7]) in (3, 6, 9, 12):
-            rf, erp = RF.get(e, RF[2026]), ERP.get(e, ERP[2026])
+            # revisión del 30/11/2026 (punto 6, regla M1): la misma tabla y fórmula que el EVA oficial (parametros_capital: βpaís, R²,
+            # primas de tamaño e iliquidez). El ejercicio en curso toma Rf y ERP de la tabla, con su fuente y fecha.
+            if e in RF:
+                rf, erp = RF[e], ERP[e]
+            else:
+                rf, erp = PCV["rf"], PCV["erp"]
             idx = [x for x in EMBI.index if x <= m][-6:]
             embi = float(EMBI[idx].mean()) if idx else 0.06
             pv = max(X.proveedores_p[m], 0.0)
@@ -241,7 +317,7 @@ def calcular() -> dict:
             banco = max(X.deuda_bancaria_p[m], 0.0)
             pn = X.patrimonio_p[m]
             de = min(max(banco / pn, 0.0), DE_MAX) if pn > 0.5 else DE_MAX
-            ke = rf + BU_BETA * (1 + (1 - T) * de) * (1 - R2) * erp + embi
+            ke = PC.ke(rf, erp, embi, de, PCV)
             kd = BANC_M.get(e, BANC_M.get(e - 1, rf + SPREAD_BANCO))
             pnw = max(pn, 0.0)
             tot = pnw + banco + pc + ps
@@ -250,6 +326,7 @@ def calcular() -> dict:
             vigente = {"wacc": sum(ap.values()), "ke": ke, "kd": kd, "i_prov": tp_, "embi": embi, "rf": rf, "erp": erp, "de": de, "aporte": ap,
                        "pesos": {"Patrimonio neto": pnw / tot, "Bancos": banco / tot, "Proveedores con interés": pc / tot, "Proveedores sin costo": ps / tot},
                        "revisado": m}
+            vigente = separar_tasa_cero(vigente, P0.get(e, P0.get(e - 1, 0.0)))
         w[m] = vigente
     X["wacc"] = pd.Series({m: v["wacc"] for m, v in w.items()})
     X["spread"] = X.roic - X.wacc
@@ -265,6 +342,30 @@ def calcular() -> dict:
     X["d_prov"] = X.proveedores_p / X.cmv * 365
     X["cce"] = X.d_cobro + X.d_inv - X.d_prov
     X["ccev"] = X.d_cobro + (X.d_inv - X.d_prov) * X.cmv / X.ventas
+    # revisión del 30/11/2026 (punto 4): ciclo «sin plazo gratuito». Sólo resta la parte del plazo de proveedores que no cuesta
+    # (proveedores sin costo y préstamos a tasa 0); el crédito de proveedores con interés es deuda, no ciclo. Peso de cada fuente: el WACC del mes.
+    fr = {}
+    for m, v in w.items():
+        P_ = v.get("pesos") or {}
+        gratis = (P_.get("Proveedores sin costo") or 0) + (P_.get("Préstamos a tasa 0") or 0)
+        tot_p = gratis + (P_.get("Proveedores con interés") or 0)
+        fr[m] = gratis / tot_p if tot_p else 1.0
+    X["prov_gratis"] = pd.Series(fr)
+    # revisión del 30/11/2026 (punto 5): doble serie, capital neto de las fuentes sin costo (propuesta al Directorio; la oficial sigue bruta).
+    # K neto = K × (1 − peso de las fuentes a costo cero); vara neta = WACC ÷ (1 − ese peso). El cargo por capital no cambia: mismo EVA.
+    wl = {}
+    for m, v in w.items():
+        P_ = v.get("pesos") or {}
+        wl[m] = (P_.get("Proveedores sin costo") or 0) + (P_.get("Préstamos a tasa 0") or 0)
+    X["peso_sin_costo"] = pd.Series(wl)
+    X["K_neto"] = X.K_p * (1 - X.peso_sin_costo)
+    X["wacc_neto"] = X.wacc / (1 - X.peso_sin_costo)
+    X["roic_neto"] = X.nopat / X.K_neto
+    X["roic_rep_neto"] = X.nopat_rep / X.K_neto
+    X["spread_neto"] = X.roic_neto - X.wacc_neto
+    X["spread_rep_neto"] = X.roic_rep_neto - X.wacc_neto
+    X["eva_neto"] = X.nopat - X.wacc_neto * X.K_neto
+    X["ccev_libre"] = X.d_cobro + (X.d_inv - X.d_prov * X.prov_gratis) * X.cmv / X.ventas
     # ② momentum (Ec. 4.1 sobre 12 m móviles, 4.2 Stewart, 4.4 calidad / prestado)
     s12 = lambda c: X[c].shift(12)
     X["momentum"] = (X.eva - s12("eva")) / s12("ventas")
@@ -333,13 +434,24 @@ def calcular() -> dict:
     hoy_ym = pd.Timestamp.now().strftime("%Y-%m")
     abierto = os.environ.get("DESAB_PENTAGONO_MES_ABIERTO") == "1"
     ultimo = [m for m in meses if pd.notna(X.at[m, "roic"]) and (abierto or m < hoy_ym)][-1]
+    # revisión del 30/11/2026 (punto 1): el titular, las alertas, la decisión y el Monte Carlo salen del último mes presentable
+    # (cerrado o cerrado por calendario, estado_mes); los meses posteriores van como «avance», sin titular ni decisión.
+    try:
+        import estado_mes
+        EM = estado_mes.estados()
+        presentable = min(EM["ultimo_presentable"] or ultimo, ultimo)
+        est_mes = {x["mes"]: x["estado"] for x in EM["meses"]}
+    except Exception:
+        import traceback; traceback.print_exc()
+        presentable, est_mes = ultimo, {}
     out = {"generado": pd.Timestamp.now().isoformat(timespec="seconds"), "unidad": "M USD", "t": T, "cce_sector": CCE_SECTOR,
-           "ultimo": ultimo, "rep": REP, "norep": NOREP, "explica": _explica(prov_de, ej_de(ultimo)), "concepto_de": CONCEPTO_DE,
+           "ultimo": ultimo, "ultimo_presentable": presentable, "rep": REP, "norep": NOREP, "explica": _explica(prov_de, ej_de(ultimo)), "concepto_de": CONCEPTO_DE,
            "control_max": float(R.control.abs().max()),
            "meses": [], "ejercicios": [], "wacc_detalle": {m: w[m] for m in meses if m in w and m >= "2015-07"}}
     cols_x = ["ventas", "cmv", "rep", "norep", "nopat", "nopat_rep", "K_p", "deudores_p", "inventario_p", "bienes_uso_p", "proveedores_p",
               "roic", "roic_rep", "roic_norep", "wacc", "spread", "spread_rep", "eva", "eva_rep", "margen_nopat", "rotacion", "m_min",
-              "d_cobro", "d_inv", "d_prov", "cce", "ccev", "momentum", "momentum_rep", "mom_productividad", "mom_crecimiento", "mom_calidad",
+              "d_cobro", "d_inv", "d_prov", "cce", "ccev", "ccev_libre", "prov_gratis", "peso_sin_costo", "K_neto", "wacc_neto", "roic_neto",
+              "roic_rep_neto", "spread_neto", "spread_rep_neto", "eva_neto", "momentum", "momentum_rep", "mom_productividad", "mom_crecimiento", "mom_calidad",
               "mom_prestado", "aceleracion", "margen_eva", "ronic", "ronic3", "ronic_rep3", "d_eva", "d_eva_ronic", "d_eva_wacc",
               "sigma_s", "sigma_tot", "p_eva_neg", "dez", "ip", "coherencia"]
     for i, m in enumerate(meses):
@@ -348,6 +460,9 @@ def calcular() -> dict:
         f = {"ym": m, "ej": ej_de(m)}
         if m >= hoy_ym:
             f["parcial"] = True
+        if m > presentable:
+            f["avance"] = True
+        f["estado_mes"] = est_mes.get(m, "cerrado" if m <= presentable else "en_cierre")
         f.update({c: _f(X.at[m, c]) for c in cols_x})
         f["causas12"] = {c: _f(X.at[m, c]) for c in REP + NOREP}
         f["puntajes"] = pts[i]
@@ -361,19 +476,30 @@ def calcular() -> dict:
         out["ejercicios"].append({k: o.get(k) for k in ("ej", "ventas", "K", "roic", "roic_rep", "roic_norep", "wacc", "wacc_cc", "ke", "kd", "embi",
                                                         "eva", "eva_rep", "eva_norep", "rep", "norep", "aporte", "dias", "rotacion", "margen_rep",
                                                         "w_eq", "w_banco", "w_prov_con", "w_prov_sin")})
-    out["alertas"], out["narrativa"] = alertas(out["meses"][-1])
-    out["montecarlo"] = montecarlo(out["meses"], w.get(ultimo))
+    base_mc = [f for f in out["meses"] if f["ym"] <= presentable]
+    out["montecarlo"] = montecarlo(base_mc, w.get(presentable))
+    out["montecarlo"]["mes"] = presentable
+    # punto 2 de la revisión: una sola probabilidad de EVA negativo, la del Monte Carlo de 10.000 iteraciones sobre el mes presentable.
+    # La analítica Φ(−spread ÷ σ) queda en la serie como referencia histórica (permite comparar meses viejos), no como cifra oficial.
+    out["p_eva_neg_oficial"] = {"valor": out["montecarlo"]["p_eva_neg"], "mes": presentable, "metodo": "Monte Carlo de 10.000 iteraciones, semilla 2026",
+                                "historica": base_mc[-1]["p_eva_neg"], "metodo_historica": "Φ(−spread ÷ σ), referencia histórica"}
+    base_mc[-1]["p_eva_neg_mc"] = out["montecarlo"]["p_eva_neg"]      # la fila del mes presentable lleva la cifra oficial
+    out["alertas"], out["narrativa"] = alertas(base_mc[-1], out["montecarlo"]["p_eva_neg"])
+    out["narrativa"]["mes"] = presentable
     return out
 
 
 # ------------------------------------------------------------------ alertas y narrativa (Tabla 12.3 y §12)
-def alertas(f: dict):
+def alertas(f: dict, p_mc: float | None = None):
     A = [
         ("① Spread", "Spread negativo", "s < 0", f["spread"] is not None and f["spread"] < 0, "Gerente general", f["spread"]),
         ("② Momentum", "Momentum negativo", "ΔEVA ÷ ventas < 0", f["momentum"] is not None and f["momentum"] < 0, "Gerente general", f["momentum"]),
-        ("③ Ciclo", "Ciclo alejado del sector", f"CCEv > {CCE_SECTOR:.0f} + 30 días", f["ccev"] is not None and f["ccev"] > CCE_SECTOR + 30, "Comercial y compras", f["ccev"]),
+        ("③ Ciclo", "Ciclo alejado del sector", f"CCEv sin plazo gratuito > {CCE_SECTOR:.0f} + 30 días",
+         (f.get("ccev_libre") if f.get("ccev_libre") is not None else f["ccev"] or 0) > CCE_SECTOR + 30, "Comercial y compras",
+         f.get("ccev_libre") if f.get("ccev_libre") is not None else f["ccev"]),
         ("④ RONIC", "Capital nuevo destruye valor", "RONIC 3 años < WACC", f["ronic3"] is not None and f["wacc"] is not None and f["ronic3"] < f["wacc"], "Comité de inversiones", f["ronic3"]),
-        ("⑤ Probabilidad", "Destrucción probable", "P(EVA < 0) > 50 %", f["p_eva_neg"] is not None and f["p_eva_neg"] > 0.5, "Directorio", f["p_eva_neg"]),
+        ("⑤ Probabilidad", "Destrucción probable", "P(EVA < 0) > 50 % (Monte Carlo)", (p_mc if p_mc is not None else f["p_eva_neg"] or 0) > 0.5, "Directorio",
+         p_mc if p_mc is not None else f["p_eva_neg"]),
         ("Índice", "Pentágono desequilibrado", "IP < 0,25", f["ip"] is not None and f["ip"] < 0.25, "Directorio", f["ip"]),
     ]
     al = [{"indicador": a[0], "alerta": a[1], "umbral": a[2], "activa": bool(a[3]), "responde": a[4], "valor": a[5]} for a in A]
@@ -429,7 +555,8 @@ def montecarlo(meses: list[dict], wv: dict | None, n: int = 10_000, semilla: int
     cola = eva[eva <= p5]
     s_esp = float(np.mean(roic - W)); s_sd = float(np.std(roic - W))
     dez = s_esp / s_sd if s_sd else None
-    cal = "AAA" if dez >= 2 else "A" if dez >= 1 else "BBB" if dez >= 0 else "BB" if dez >= -1 else "C"
+    # escala de valor (distancia al EVA cero), con prefijo «V-» para no confundirla con la calificación crediticia de Merton (revisión 30/11, punto 4)
+    cal = "V-AAA" if dez >= 2 else "V-A" if dez >= 1 else "V-BBB" if dez >= 0 else "V-BB" if dez >= -1 else "V-C"
     hist, bordes = np.histogram(eva, bins=60)
     contrib = {}
     nombres = ["Crecimiento de ventas", "Margen NOPAT", "Ciclo (días)", "Riesgo país", "Tasa libre de riesgo"]
@@ -459,9 +586,15 @@ def generar() -> dict:
 
 def leer() -> dict:
     fuentes = [BI / "metricas" / "metricas_mensuales.csv", AQUI.parent / "rentabilidad" / "roic_descompuesto.json", pathlib.Path(__file__)]
-    if not SALIDA.exists() or any(p.exists() and p.stat().st_mtime > SALIDA.stat().st_mtime for p in fuentes):
+    faltan = [str(p) for p in fuentes if not p.exists()]
+    if not faltan and (not SALIDA.exists() or any(p.stat().st_mtime > SALIDA.stat().st_mtime for p in fuentes)):
         return generar()
-    return json.loads(SALIDA.read_text(encoding="utf-8"))
+    d = json.loads(SALIDA.read_text(encoding="utf-8"))
+    if faltan:
+        # revisión del 30/11/2026 (punto 12): sin la carpeta de datos no se sirve la serie anterior en silencio
+        d["aviso_datos"] = ("No se encuentran los datos de origen (" + "; ".join(faltan) + "). La serie que se muestra es la generada el "
+                            + str(d.get("generado", "?"))[:16].replace("T", " ") + " y puede estar desactualizada. Fijar DESAB_BI_DATOS en el servidor.")
+    return d
 
 
 if __name__ == "__main__":

@@ -14,9 +14,9 @@ Los tres estados quedan armados desde el mayor y proyectados con relaciones apre
 - **La historia reproduce los balances firmados:** en EJ24, EJ25 y EJ26 los rubros principales difieren entre 0 % y 4 %, y las ventas y el resultado antes de impuestos coinciden.
 
 **EJ27 en el escenario base** (julio a octubre de 2026 real; noviembre de 2026 a junio de 2027 proyectado):
-- **Resultado del ejercicio:** +0,2 M USD, contra +0,3 M en EJ26 (corrida del 24/11, con las tres correcciones de la sección 5.2). La ganancia bruta baja de 20,4 a 17,8 M USD, porque crece la parte de la venta que es por cuenta y orden (sólo deja la comisión) y bajan los otros resultados por ventas.
+- **Resultado del ejercicio:** −0,04 M USD, contra +0,3 M en EJ26 (corrida del 29/11, con el costo de granos completo y la tasa bancaria medida de la sección 5.3). La ganancia bruta baja de 14,7 a 12,4 M USD, porque crece la parte de la venta que es por cuenta y orden (sólo deja la comisión) y bajan los otros resultados por ventas.
 - **Caja:** el disponible (sin cartera de cheques ni remesas) se mantiene en la caja mínima de tesorería, 2,95 M USD; la caja total del balance va de 5,5 a 7,8 M.
-- **Deuda:** el pico es 19,0 M USD en marzo de 2027, cuando las cuentas por cobrar llegan a 51,5 M USD por la campaña. En junio de 2027 baja a 5,8 M. Unos 3,2 M del pico son el financiamiento que el año pasado tomó DESAB en sus cuentas comitentes (Wetpampean y Facimex en pesos, −2,5 M en abril de 2026); el base ya no lo copia y lo cubre con deuda.
+- **Deuda:** el pico es 16,8 M USD en marzo de 2027 (19,0 M antes de la 5.3), cuando las cuentas por cobrar llegan a 51,5 M USD por la campaña. En junio de 2027 baja a 3,9 M. Unos 3,2 M del pico son el financiamiento que el año pasado tomó DESAB en sus cuentas comitentes (Wetpampean y Facimex en pesos, −2,5 M en abril de 2026); el base ya no lo copia y lo cubre con deuda.
 - **Lectura:** «pierdo plata y la caja no baja», porque los proveedores financian 5,2 M USD.
 - **Motor contra multiescala:** comparados de igual a igual (antes del capital de la deuda y con lo real de noviembre), la diferencia es de 5,4 M USD, no de 9,6 M. El motor reproduce el año anterior (3,1 contra 2,3 M reales); la multiescala queda 4,6 M abajo, sobre todo por una cosecha prudente en mayo–junio. Después de corregir el motor (sección 5.2), la diferencia comparable es de 4,6 M y el motor da lo mismo que el año pasado: 2,33 contra 2,32 M.
 
@@ -39,14 +39,14 @@ Los tres estados quedan armados desde el mayor y proyectados con relaciones apre
 | Relación | Cómo se estima | Valor actual |
 |---|---|---|
 | Operaciones → renglones de resultados | Cada operación de 12 meses cruzada con su asiento | Insumos: 62,2 % venta, 28,9 % comisión de cuenta y orden, 3,5 % recargos, 2,8 % logística. Granos: 99,7 % venta |
-| Costo de ventas | Costo / ventas del mayor, 12 meses | 0,887 |
+| Costo de ventas | Costo / ventas del mayor, 12 meses, con el costo de granos completo (5.3) | 0,940 |
 | Otros resultados por ventas | % de la venta de operaciones, 12 meses | 2,9 % |
 | Gastos de estructura | Mismo mes del año anterior × (1 + β · crecimiento de la venta); β por regresión EJ15–EJ26 | β = 0,50: por cada 10 % de venta la estructura sube 5,0 % |
 | Ventas → cuentas por cobrar | Días de cobro × venta de 12 meses / 365, por mes del año (mediana de 3 ejercicios) | 74 días en julio a 125 en febrero |
 | Costo → bienes de cambio | Días de inventario × costo de 12 meses / 365, por mes del año | 51 días en mayo a 82 en septiembre |
 | Compras → proveedores | Días de proveedores × compras de 12 meses / 365, por mes del año | 192 días en agosto a 251 en diciembre |
 | Bienes de uso | Inversión: promedio de 36 meses de facturas. Amortización: tasa de 12 meses sobre el saldo | 28,7 mil USD/mes; 1,97 % mensual |
-| Financiamiento | Caja mínima operativa de tesorería sobre el disponible (la misma de la caja multiescala; sin ella, percentil 25 de caja / venta). Tasa = costo financiero medido / (préstamos + proveedores), 12 meses | 2,95 M USD de disponible; 0,75 % mensual |
+| Financiamiento | Caja mínima operativa de tesorería sobre el disponible (la misma de la caja multiescala; sin ella, percentil 25 de caja / venta). Tasa = costo efectivo medido de la deuda bancaria, sólo sobre préstamos (5.3) | 2,95 M USD de disponible; 6,53 % anual |
 | Impuesto a las ganancias | Tasa efectiva de EJ24–EJ26 sobre el resultado antes de impuestos positivo | 5,9 % |
 
 **Sobre la no linealidad:**
@@ -180,6 +180,30 @@ Del resultado a la variación de caja, partida por partida, en M USD:
 - Noviembre no cambió (−2,63 M de operativo): el empalme suavizó el salto del inventario y el de proveedores, que se compensaban entre sí. La diferencia de noviembre viene de las cuentas por cobrar: el motor las sube 5,5 M en el mes y en noviembre de 2025 subieron 3,6 M. Lo real del mes completo lo va a confirmar.
 - Resultado EJ27: de −1,6 a +0,2 M. Pico de deuda: de 14,4 a 19,0 M en marzo, sobre todo porque el financiamiento de las comitentes ya no se copia y pasa a deuda.
 
+### 5.3 Recalibración con el costo económico (29/11)
+
+**Lo que se encontró.** Cuenta por cuenta, el mayor de EJ26 coincide con la capa económica de la plataforma: ventas de insumos 96,1 contra 96,3 M; costo de insumos 86,2 contra 86,4; granos 44,2/43,8 contra 44,1/43,8; estructura 17,2 contra 17,2. La diferencia de 6 M de EBIT que vimos en la Fase 6 no era tenencia: **5,63 M de costo de granos estaban asentados en «otros resultados financieros»**. Son las cuentas 5.1.02.02, que `cierre/rubros.py` mapea ahí: compras de commodities en consignación (2,41 M), fletes (1,57 M), secadas, rebajas, comisiones, sueldos y gastos de commodities. Esto cierra el pendiente de los «−0,22 USD de financieros por dólar de granos».
+
+**Qué cambió en el motor:**
+1. **Costo de granos completo** (`estados_hist.COSTO_GRANOS_EN_FINANCIEROS`). Las cuentas 5.1.02.02 van a costo de ventas en el motor. El costo sobre ventas pasa de 0,887 a 0,940, y el margen proyectado ahora escala con la venta de granos y no con la deuda. El módulo de cierre no se tocó, porque es su mapeo RT 54.
+2. **Tasa financiera medida.** La tasa aprendida (0,75 % mensual sobre deuda + proveedores) sólo era alta porque incluía esos costos de granos; sin ellos daba cero. Ahora es el costo efectivo medido de la deuda bancaria, 6,53 % anual (cartera real de préstamos EJ26), y se aplica sólo sobre la deuda bancaria. El interés de los proveedores ya está en el precio de compra: cobrarlo aparte lo contaba dos veces.
+3. **Recargos a clientes.** Se guardan aparte (`recargos_proyectados.parquet`), para sumarlos al EBIT operativo como hace la medición oficial.
+
+**Control:** el EBIT del motor sobre EJ26 queda en 1,88 M, contra 1,52 M de la capa económica. La diferencia es impuesto (0,25) y participaciones (0,14), que la capa económica clasifica distinto. Los tres estados siguen cerrando al centavo y la caja por banco queda sin saldos negativos (1.238 pases).
+
+**Cifras nuevas del EJ27 base** (medida del mayor reclasificado):
+
+| | 24/11 | 29/11 |
+|---|---:|---:|
+| Costo / ventas | 0,887 | 0,940 |
+| Ganancia bruta EJ27 | 17,8 M | 12,4 M |
+| Resultados financieros EJ27 | −0,3 M | +1,8 M (recargos 2,6 M en nov–jun, intereses −0,45 M) |
+| Resultado del ejercicio | +0,2 M | −0,04 M |
+| Pico de deuda (marzo de 2027) | 19,0 M | 16,8 M |
+| Deuda a junio de 2027 | 5,8 M | 3,9 M |
+
+El resultado casi no cambia, porque el costo de granos ya estaba en el resultado, sólo que dentro de financieros. Lo que cambia es dónde está y qué lo mueve: el EBIT baja y los financieros suben. La deuda pico baja 2,2 M porque se deja de cobrar interés sobre los proveedores.
+
 ## 6. Archivos y corrida
 
 - **Corrida:** `python -m motor_proyeccion.fase5` (unos 2 minutos). Usa el pronóstico precalculado de la Fase 4.
@@ -194,7 +218,7 @@ Del resultado a la variación de caja, partida por partida, en M USD:
 | Punto | Estado |
 |---|---|
 | Motor contra multiescala | Abierta y corregida el 24/11: quedan 4,6 M comparables, que son la cosecha prudente de la multiescala y el calendario de marzo–abril del motor. Noviembre sigue 3,6 M abajo de lo real: el motor sube las cuentas por cobrar 5,5 M en el mes contra 3,6 M en noviembre de 2025 |
-| Resultados financieros de granos | Las liquidaciones de granos asientan −0,22 USD de resultados financieros por dólar vendido (unos −9 M por año). No se proyectan en el base, como el resto de las rentas de régimen. Hay que ver qué son (diferencias de cambio, gastos o fijaciones) |
+| Resultados financieros de granos | Resuelto el 29/11: eran 5,63 M de costo de granos (cuentas 5.1.02.02) que `cierre/rubros.py` mapea a financieros. El motor los lleva a costo. Falta decidir si se corrige el mapeo de los estados RT 54 |
 | Ganancia bruta del mayor contra el balance | El mayor da más ganancia bruta que el balance (EJ26: 27,2 contra 26,0 MM ARS), porque el inventario final lo fija la Dirección. El resultado antes de impuestos coincide; la proyección usa el mayor |
 | Combustibles | Siguen abiertas las preguntas de la Fase 4 (salto de 2026, cobro de la sucursal 54, costo mayor que la compra) |
 | Partidas de calendario | Sueldos, impuestos y cuotas quedan dentro del perfil diario aprendido; para fechas exactas (día 5 hábil, vencimientos de AFIP) hay que conectar el calendario de la caja causal |

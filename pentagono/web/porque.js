@@ -86,14 +86,20 @@
     let D;
     try { D = await cache('porque', () => api('/api/pentagono/porque')); }
     catch (e) { app.innerHTML = `<p class="nota">No se pudo leer el análisis: ${esc(e.message || e)}</p>`; return; }
-    const T = D.t, REP = D.rep, NOREP = D.norep, FIL = D.filas, BY = Object.fromEntries(FIL.map(f => [f.clave, f]));
+    const { S: SS, desdeHor, horTxt, ej: ejDe, sumaMes } = ctx;
+    // Mes y Ver del Tablero: ejercicios cerrados a ese mes y dentro del horizonte; «12 meses» sólo si el mes elegido es el último medido
+    const ej0 = SS && SS.mes && SS.hor !== 'serie' && desdeHor ? ejDe(desdeHor()) : 0;
+    const FIL0 = D.filas.filter(f => !SS || !SS.mes || (f.clave === '12m' ? SS.mes >= f.ym : f.ym <= SS.mes && f.ej >= ej0));
+    // el ejercicio en curso todavía no cerró: se agrega el último cerrado a ese mes como base de comparación
+    if (!FIL0.some(f => f.clave !== '12m')) { const ce = D.filas.filter(f => f.clave !== '12m' && (!SS || !SS.mes || f.ym <= SS.mes)).pop(); if (ce) FIL0.unshift(ce); }
+    const T = D.t, REP = D.rep, NOREP = D.norep, FIL = FIL0.length ? FIL0 : D.filas, BY = Object.fromEntries(FIL.map(f => [f.clave, f]));
     const CER = FIL.filter(f => f.clave !== '12m');
     let sel = leerLS('sel'); if (!BY[sel]) sel = BY.EJ23 ? 'EJ23' : FIL[FIL.length - 1].clave;
     let modo = leerLS('modo') || 'ant', otro = leerLS('otro') || D.mejor;
     const roicR = f => (1 - T) * f.margen_rep * f.rotacion;
 
     app.innerHTML = `${encab('Por qué pasó · Rentabilidad', 'Por qué cambia el ROIC repetible', 'El ROIC repetible es lo que DESAB rinde por su operación, sin la macro. Se arma con dos cosas: cuánto deja cada dólar vendido (margen) y cuántas veces se vende el capital en el año (rotación). Elegí un ejercicio y contra qué compararlo: el árbol, el puente y los negocios muestran qué cambió y cuánto pesó cada causa.')}
-      <div class="pq-ctrl"><span class="l">Ejercicio</span><span class="nota">Tocá una columna; la barra es su ROIC repetible.</span></div>
+      <div class="pq-ctrl"><span class="l">Ejercicio</span><span class="nota">Tocá una columna; la barra es su ROIC repetible.${horTxt ? ' Horizonte: ' + esc(horTxt()) + ' (se cambia arriba, en «Ver»).' : ''}${SS && SS.mes && D.filas.some(f => f.clave === '12m' && f.ym > SS.mes) ? ' Los 12 meses móviles se miden al último mes cerrado; a ' + esc(G.F.mesL(SS.mes)) + ' se ven los ejercicios cerrados a ese mes.' : ''}</span></div>
       <div class="pq-ejes" id="pq-ejes"></div>
       <div class="pq-ctrl"><span class="l">Comparar contra</span><span class="pq-seg" id="pq-modo">
         <button data-v="ant">el ejercicio anterior</button><button data-v="mejor">el mejor ejercicio (${D.mejor})</button><button data-v="otro">otro</button></span>
@@ -181,9 +187,12 @@
         arbol(f, c, P);
         const pasos = [{ n: c.clave === '12m' ? '12 m' : c.clave, v: P.r0, total: true, color: GRIS }]
           .concat(ef.filter(([, v]) => Math.abs(v) >= 0.0005).sort((a, b) => (a[0].startsWith('K:') - b[0].startsWith('K:')) || (b[1] - a[1]))
-            .map(([k, v]) => ({ n: CORTO[k] || k, v, tip: G.tTip(CORTO[k] || k, [[c.clave, fval(k)(valor(c, k))], [f.clave, fval(k)(valor(f, k))], ['Puntos de ROIC', fx.pp(v)]], esc(QUE[k] || '')) })))
+            .map(([k, v]) => ({ n: CORTO[k] || k, v, k, tip: G.tTip(CORTO[k] || k, [[c.clave, fval(k)(valor(c, k))], [f.clave, fval(k)(valor(f, k))], ['Puntos de ROIC', fx.pp(v)]], esc(QUE[k] || '')) })))
           .concat([{ n: f.clave === '12m' ? '12 m' : f.clave, v: P.r1, total: true, color: P.r1 >= 0 ? '#5B86B0' : ROJO }]);
-        G.cascada('#pq-puente', pasos, { unidad: 'pp', rot: 35, medida: 'Puntos de ROIC repetible por causa', periodo: `${c.lbl} → ${f.lbl}` });
+        const rgo = z => z.clave === '12m' ? [sumaMes ? sumaMes(z.ym, -11) : z.ym, z.ym] : [`${z.ej - 1}-07`, `${z.ej}-06`];
+        G.cascada('#pq-puente', pasos, { unidad: 'pp', rot: 35, medida: 'Puntos de ROIC repetible por causa', periodo: `${c.lbl} → ${f.lbl}`,
+          drill: p => !p || !ctx.nivelLista ? null : p.k && !p.k.startsWith('K:') && ctx.nivelCausa ? { titulo: p.k + ' · ' + f.lbl, nivel: ctx.nivelCausa(p.k, ...rgo(f)) }
+            : p.total ? { titulo: 'ROIC de ' + p.n, nivel: ctx.nivelRoic((p.n === (f.clave === '12m' ? '12 m' : f.clave) ? rgo(f) : rgo(c))[1]) } : null });
       }
       mapa(f, c);
       $$('#pq-calor th[data-c]').forEach(th => th.classList.toggle('on', th.dataset.c === sel));
@@ -385,7 +394,8 @@
 
     // ---------------------------------------------------------------- coberturas
     function coberturas() {
-      const ult = CER[CER.length - 1], E = D.exposicion || {}, CH = D.cobertura_hoy || {};
+      const ult = CER[CER.length - 1] || FIL[FIL.length - 1], E = D.exposicion || {}, CH = D.cobertura_hoy || {};
+      if (!ult) { $('#pq-cob').innerHTML = '<p class="nota">No hay ejercicios en el horizonte elegido para medir las rentas de la macro. Elegí «Toda la serie» o «Ejercicio anterior y actual» arriba.</p>'; return; }
       const rr = (k, v) => { const r = ((D.correlaciones[k] || {})[v] || {}).r; return r == null ? '' : `r ${fx.r(r)}`; };
       const tarjeta = (t, qm, num, como, regla) => `<div><h4>${t}</h4><p>${qm}</p><div class="t">Cuánto pesa</div><p>${num}</p><div class="t">Cómo cubrirse</div><p>${como}</p><div class="t">Regla</div><p><b>${regla}</b></p></div>`;
       const pct = (k, z) => fx.p(z.causas[k] / z.ventas);

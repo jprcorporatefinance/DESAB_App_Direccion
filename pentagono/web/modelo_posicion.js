@@ -416,13 +416,20 @@
         tip('Escenarios a ' + D.dias + ' días', [['Mediana', fx.ps(AH.mediana, 1)], ['Promedio', fx.ps(AH.esperada, 1)], ['1 de cada 4 (p75)', fx.ps(AH.p75, 1)], ['1 de cada 20 (p95)', fx.ps(AH.p95, 1)], ['Elegido', fx.ps(dev, 0) + ' · P(≥) ' + fx.p(pM, 0)]],
           'Errores reales del pronóstico en la historia, con más peso a lo reciente y a los saltos cuando el riesgo está alto. En rojo oscuro, los escenarios iguales o peores que el elegido.')));
     const par = (n, v, max, c) => `<div class="fl-par"><span>${n}</span>${barra(v, max, c)}<span class="val">${fx.m(v)}</span></div>`;
-    const regla = (id, tit, cubre, debe, ok, txt, cls) => nodo(id, `<div class="t">${tit}</div>${par('cubre', cubre, Math.max(cubre, debe), AZUL)}${par('debe', debe, Math.max(cubre, debe), GRIS)}<div class="fl-ok ${cls || (ok ? 'si' : 'no')}">${ok ? '✓' : '✗'} ${txt}</div>`, '',
-      tip(tit, [['Cubre', 'USD ' + fx.m(cubre)], ['Tiene que cubrir', 'USD ' + fx.m(debe)], ['Holgura', fx.ms(cubre - debe)]]));
+    // cada control dice qué pregunta, por qué importa y qué da; las barras comparan lo que respalda con lo que hay que respaldar
+    const regla = (id, tit, porque, lCubre, lDebe, cubre, debe, ok, txt, cls) => nodo(id, `<div class="t">${tit}</div><div class="x" style="margin:2px 0 5px">${porque}</div>${par(lCubre, cubre, Math.max(cubre, debe), AZUL)}${par(lDebe, debe, Math.max(cubre, debe), GRIS)}<div class="fl-ok ${cls || (ok ? 'si' : 'no')}">${ok ? '✓' : '✗'} ${txt}</div>`, '',
+      tip(tit, [[lCubre, 'USD ' + fx.m(cubre)], [lDebe, 'USD ' + fx.m(debe)], ['Diferencia', fx.ms(cubre - debe)]], porque));
     const ok3 = F.cubierto >= 0.95 * MF.pos, pct3 = F.cubierto / MF.pos;
-    const c4 = col('4', 'El balance: tres reglas de calce', 'Lo que se debe en dólares, respaldado por algo que vale dólares',
-      regla('r1', 'R1 · Lo que nos deben en USD ≥ lo que debemos a proveedores en USD', R1.activo.usd, Math.abs(R1.pasivo.usd), R1.cumple, R1.cumple ? `cumple · sobran ${fx.m(R1.holgura)}` : 'no cumple') +
-      regla('r2', 'R2 · Mercadería en USD ≥ deuda financiera en USD', R2.activo.usd, Math.abs(R2.pasivo.usd), R2.cumple, R2.cumple ? `cumple · sobran ${fx.m(R2.holgura)}` : 'no cumple') +
-      regla('r3', 'R3 · Lo que tenemos en pesos, cubierto con dólares', F.cubierto, MF.pos, ok3, ok3 ? `cubierto el ${fx.p(pct3, 0)}${pct3 < 0.995 ? ': cubrir todo costaría más de lo que protege' : ''}` : `quedan ${fx.m(F.sinCubrir)} en pesos sin cubrir`, ok3 && S.modo !== 'hoy' ? 'esp' : null));
+    const c4 = col('4', 'El balance: ¿qué pasa si el dólar sube?', 'Cada deuda en dólares tiene que tener algo que valga dólares para pagarla, y lo que está en pesos tiene que estar protegido',
+      regla('r1', 'Lo que debemos a proveedores en dólares, ¿lo pagamos con lo que nos deben en dólares?',
+        'Si el dólar sube, la deuda con Corteva y el resto sube; lo que los clientes nos deben en dólares sube igual y la compensa. Lo que no alcance se paga con pesos que valen menos.',
+        'nos deben', 'debemos', R1.activo.usd, Math.abs(R1.pasivo.usd), R1.cumple, R1.cumple ? `sí: sobran USD ${fx.m(R1.holgura)}` : `no: faltan USD ${fx.m(-R1.holgura)}`) +
+      regla('r2', 'La deuda con bancos en dólares, ¿la respalda la mercadería?',
+        'La mercadería se vende a precio en dólares: si el dólar sube, sube su valor junto con la deuda. Sin ese respaldo, un salto agranda la deuda sin agrandar nada con qué pagarla.',
+        'mercadería', 'deuda', R2.activo.usd, Math.abs(R2.pasivo.usd), R2.cumple, R2.cumple ? `sí: sobran USD ${fx.m(R2.holgura)}` : `no: faltan USD ${fx.m(-R2.holgura)}`) +
+      regla('r3', 'Los pesos que nos sobran, ¿están protegidos de la devaluación?',
+        `Tenemos USD ${fx.m(MF.pos)} más en pesos que deudas en pesos: cada punto que sube el dólar se los come. Se protegen pasando la caja que sobra a dólares y fijando con dólar futuro el valor de cheques y créditos.`,
+        'protegido', 'en pesos', F.cubierto, MF.pos, ok3, ok3 ? `sí: protegido el ${fx.p(pct3, 0)}${pct3 < 0.995 ? '; cubrir el resto costaría más de lo que protege' : ''}` : `no: quedan USD ${fx.m(F.sinCubrir)} sin proteger`, ok3 && S.modo !== 'hoy' ? 'esp' : null));
     const dif = (v, o) => Math.abs(v - o) > 1000 ? `<div class="x">óptimo: ${fx.m(o)}</div>` : '';
     const c5 = col('5', 'La decisión', 'Qué hacer con cada peso',
       nodo('d_res', `<div class="t">Quedan en pesos, para 15 días de pagos</div><div class="v tin">${fx.m(RP.reservado_pesos_pico_15d_usd)}</div><div class="x">sueldos, cargas, impuestos y gastos, en un fondo de dinero (rescate en el día)${F.h > 0 ? '; su devaluación la cubre el futuro' : ''}</div>`, '',
@@ -947,14 +954,14 @@
         <div class="mp-graf-t">Posición neta en pesos del balance · M USD · fechas de cierre</div><div id="mp-g4" class="mp-graf"></div>
         <div class="mp-leer">Estar <b>largo en pesos</b> es tener más pesos que deudas en pesos: si el dólar sube, se pierde. Estar <b>corto</b> es lo contrario. DESAB pasa de corta en marzo (deudas en pesos de la campaña) a larga en junio (entran los cheques de la cosecha).</div></details></section>`;
 
-    return encab('Qué prevemos · Caja', titular, bajada) + cifras + ver + secA + secE + secB + secC + secD + det +
+    return encab('Qué prevemos · Caja', titular, bajada) + `<p style="font:600 13px var(--sans);margin:6px 0"><a href="#/caja-unidades">Caja por unidad: necesidad revisada, plan y real contra estimado →</a></p>` + cifras + ver + secA + secE + secB + secC + secD + det +
       `<p class="nota" style="margin-top:14px">Fuente: balance de Clarion al ${D.hoy}; mercado (BCRA, A3, REM, FRED); pronóstico y optimización de <a href="#/posicion-optima">Posición financiera óptima</a>; ROIC por causa y unidad de <a href="#/porque-roic">Por qué cambia el ROIC</a>. Supuestos de la propuesta: ${esc(RO.supuestos_propuesta.bonificaciones)} ${esc(RO.supuestos_propuesta.remedicion)} ${esc(RO.supuestos_propuesta.caja)} ${esc(RO.supuestos_propuesta.resto)} Calculado ${D.generado.replace('T', ' ')}. Equipo JPR.</p>`;
   }
 
   // ---------------------------------------------------------------- textos «qué estás viendo»
   function leeA(D, MF, F, S) {
     const SC = MF.fin(0, 0), FO = MF.fin(1, 1), RO = D.roic, H = RO.hoy, pr = D.reglas[2].propuesta, RP = D.reparto;
-    const hoy = `DESAB tiene <b>USD ${fx.m(MF.pos)}</b> más en pesos que deudas en pesos: cheques de terceros, cuentas a cobrar, créditos fiscales y caja. R1 y R2 se cumplen: lo que se debe en dólares está respaldado por lo que se cobra en dólares y por la mercadería. Los pesos, en cambio, no están cubiertos. En los próximos ${D.dias} días se pierden en promedio <b>${fx.m(-SC.E)}</b>, y <b>${fx.m(-SC.cola)}</b> si hay un salto (peor 5 %). En los últimos 12 meses la macro restó <b>${nf(-H.no_repetible * 100, 2)} pp</b> de ROIC; la remedición de esos pesos, ${nf(-H.causas_norep['Remedición en pesos'].pp * 100, 2)} pp.`;
+    const hoy = `DESAB tiene <b>USD ${fx.m(MF.pos)}</b> más en pesos que deudas en pesos: cheques de terceros, cuentas a cobrar, créditos fiscales y caja. Lo que se debe en dólares está respaldado: la deuda con proveedores, por lo que nos deben los clientes en dólares, y la deuda con bancos, por la mercadería. Los pesos, en cambio, no están cubiertos. En los próximos ${D.dias} días se pierden en promedio <b>${fx.m(-SC.E)}</b>, y <b>${fx.m(-SC.cola)}</b> si hay un salto (peor 5 %). En los últimos 12 meses la macro restó <b>${nf(-H.no_repetible * 100, 2)} pp</b> de ROIC; la remedición de esos pesos, ${nf(-H.causas_norep['Remedición en pesos'].pp * 100, 2)} pp.`;
     const prop = `La caja en pesos que sobra (<b>${fx.m(MF.cajaP)}</b>) pasa a dólares invertidos. Los <b>${fx.m(MF.Prest)}</b> que no son caja (cheques y créditos, incluidos los ${fx.m(RP.reservado_pesos_pico_15d_usd)} para 15 días de pagos) se cubren con dólar futuro hasta que se cobran. Cubrir casi no cambia el promedio (${fx.ms(FO.E)} contra ${fx.ms(SC.E)}), porque el futuro ya cobra la suba esperada. Lo que hace es <b>cortar la cola</b>: el peor 5 % pasa de ${fx.ms(SC.cola)} a ${fx.ms(FO.cola)}. La remedición deja de ser una apuesta y el ROIC no repetible esperado pasa a <b>${fx.p(RO.propuesta.no_repetible, 2)}</b>.`;
     const tu = S.modo === 'manual' ? `<div style="grid-column:1/-1;border-top:1px solid var(--grilla)"><h4>Tu escenario</h4>Con ${fx.p(F.a, 0)} de la caja a dólares y ${fx.p(F.h, 0)} de los pesos cubiertos quedan <b>${fx.m(F.sinCubrir)}</b> sin cubrir: promedio ${fx.ms(F.E)}, peor 5 % ${fx.ms(F.cola)}. El óptimo da ${fx.ms(MF.maximizar().E)} y ${fx.ms(MF.maximizar().cola)}.</div>` : '';
     return `<div><h4>Qué estás viendo · hoy</h4>${hoy}</div><div class="esp"><h4>Con la propuesta</h4>${prop}</div>${tu}`;

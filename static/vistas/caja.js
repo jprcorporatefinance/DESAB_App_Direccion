@@ -640,7 +640,7 @@
   }
 
   async function render(raiz) {
-    const root = el(`<div></div>`); raiz.append(root);
+    const root = el(`<div></div>`); raiz.append(el(`<div class="no-validada" style="border-left:4px solid #B3261E;padding:10px 14px;margin:0 0 14px;background:transparent"><b style="color:#B3261E;letter-spacing:.06em">NO VALIDADA</b> · <b>Esta proyección no se usa para decidir.</b> Tiene cinco diferencias abiertas con el mayor: deudores 40,6 contra 111,7 M USD; certificados de granos 290 contra 0; cheques 3,3 contra 12,1; préstamos; proveedores vencidos supuestos pagados a 10 días. Se valida cuando las cinco quedan debajo del 2 % y Tesorería firma. Para decidir: la posición del día y el flujo de bancos conciliado (Caja diaria).</div>`)); raiz.append(root);   // revisión 30/11/2026, punto 11: hasta validarla contra el mayor
     const pintar = async () => {
       guardarLocal();
       $$(".cc-por").forEach(x => x.remove());

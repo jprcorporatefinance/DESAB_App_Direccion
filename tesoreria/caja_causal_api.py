@@ -114,6 +114,8 @@ async def api_estimaciones(request):
 async def api_contraste(request):
     try:
         return JSONResponse(N.limpio(await run_in_threadpool(K.contrastar, request.query_params.get("id") or "")))
+    except ValueError as e:     # estimación inexistente: es un pedido mal hecho, no un error del servidor
+        return N.err(e, 404)
     except Exception as e:
         return N.err(e)
 

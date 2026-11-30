@@ -19,7 +19,8 @@ Relaciones aprendidas de la historia (todas se recalculan en cada corrida y se i
      con la amortización medida en las cuentas de gasto (las de amortización acumulada traen la reexpresión).
   6. Financiamiento con circularidad: si el DISPONIBLE (caja sin la cartera de cheques, certificados ni remesas) cae bajo la caja mínima
      operativa configurada en tesorería (la misma de la caja multiescala; si no está, percentil 25 de caja / venta, 36 meses), se toma
-     deuda; si sobra, se cancela. Interés = tasa mensual del costo financiero medido (12 meses) × (préstamos + proveedores) promedio.
+     deuda; si sobra, se cancela. Interés = costo efectivo medido de la deuda bancaria (kd, roic_descompuesto) × préstamos promedio; el de
+     los proveedores ya está en el precio de compra (29/11).
      El interés baja el resultado, que baja la caja, que pide más deuda: se itera hasta que la deuda de cada mes cambia menos de 1 USD.
   7. Impuesto a las ganancias: tasa efectiva de los últimos 3 ejercicios sobre el resultado antes de impuestos (si es positivo).
 Base de USD: los saldos en pesos se proyectan en USD constantes (escenario base sin devaluación ni rentas de régimen); la diferencia de
@@ -124,11 +125,15 @@ def relaciones(H: dict, hasta: str, venta_ops: pd.Series, compras_ops: pd.Series
     rel["capex_mensual"] = float(bruto.reindex(meses36).fillna(0).clip(lower=0).mean())
     rel["amortizacion_mensual_sobre_saldo"] = float(am.reindex(meses36[-12:]).fillna(0).sum() / 12 / max(bu.tail(12).mean(), 1.0))
     # financiamiento: tasa del costo financiero medido y caja mínima
-    fin = H["financieros_usd"].loc[:hasta].tail(12)
-    costo_fin = -(fin.get("Intereses", 0) + fin.get("Otros resultados financieros", 0)).sum()
-    recargos = venta_ops.loc[:hasta].tail(12).sum() * 0                      # los recargos facturados van por el reparto de renglones
-    deuda = (esp.get("Préstamos y otros pasivos financieros", 0).abs() + esp.get("Proveedores de bienes y servicios", 0).abs()).loc[:hasta].tail(12).mean()
-    rel["tasa_mensual_financiera"] = float(max(costo_fin - recargos, 0) / 12 / deuda) if deuda else 0.0
+    # Tasa (29/11): costo efectivo MEDIDO de la deuda bancaria (financiamiento/medir.py vía rentabilidad/roic_descompuesto.json, cartera
+    # real de préstamos con los de tasa 0), sólo sobre la deuda bancaria. El interés de los proveedores ya está dentro del costo de la
+    # mercadería (precio financiado): cobrarlo aparte lo contaba dos veces. Antes la tasa salía de «intereses + otros resultados
+    # financieros ÷ (deuda + proveedores)», que incluía 5,6 M de costo de granos mal ubicado (ver estados_hist.COSTO_GRANOS_EN_FINANCIEROS).
+    import json as _json
+    ofi = [r for r in _json.loads((C.RAIZ / "rentabilidad" / "roic_descompuesto.json").read_text(encoding="utf-8")) if r.get("kd")]
+    kd = float(ofi[-1]["kd"])
+    rel["kd_bancos_anual"], rel["kd_fuente"] = kd, f"rentabilidad/roic_descompuesto.json EJ{ofi[-1]['ej'] % 100}: {ofi[-1].get('fuente_kd', '')}"
+    rel["tasa_mensual_financiera"] = kd / 12
     caja = esp.get("Caja y bancos", pd.Series(0.0, index=esp.index)).loc[:hasta].tail(36)
     rel["caja_minima_sobre_venta_mes"] = float(np.percentile(caja.values / venta_ops.reindex(caja.index).values, 25))
     # impuesto: tasa efectiva de 3 ejercicios
@@ -157,7 +162,9 @@ def proyectar(H: dict, rel: dict, reparto: dict, venta: pd.DataFrame, compras: p
     ri, rg = reparto.get("insumos", {}), reparto.get("granos", {})
     ER[R.V] = ins * ri.get(R.V, 0) + gra * rg.get(R.V, 0)
     ER[R.CYO] = 0.0
-    ER[R.CV] = -ER[R.V] * rel["costo_sobre_ventas"]
+    # escenarios (Fase 7): costo / ventas y multiplicador de estructura por mes; sin ellos, las relaciones aprendidas
+    cmes = pd.Series(rel.get("costo_mes", {}), dtype=float).reindex(meses).fillna(rel["costo_sobre_ventas"])
+    ER[R.CV] = -ER[R.V] * cmes
     ER[R.ORV] = venta.sum(1) * rel["orv_sobre_venta_ops"]
     # comisiones netas de cuenta y orden y recargos: mismo margen que en los 12 meses previos
     u12 = er_h.tail(12).sum()
@@ -169,7 +176,7 @@ def proyectar(H: dict, rel: dict, reparto: dict, venta: pd.DataFrame, compras: p
             ma = str(pd.Period(m, "M") - 12)
             base = er_h[k].get(ma, ER.at[ma, k] if ma in ER.index else 0.0)
             crec = vt[m] / vt[ma] - 1 if vt.get(ma) else 0.0
-            ER.at[m, k] = base * (1 + rel["beta_estructura"] * crec)
+            ER.at[m, k] = base * (1 + rel["beta_estructura"] * crec) * rel.get("estructura_mult", {}).get(m, 1.0)
     for k in (R.PS, R.OIE):
         ER[k] = er_h[k].tail(12).mean()
     # patrimonio
@@ -195,6 +202,7 @@ def proyectar(H: dict, rel: dict, reparto: dict, venta: pd.DataFrame, compras: p
         peso = max(0.0, 1.0 - k / MESES_EMPALME)
         for part, b in PARTIDAS_DIAS.items():
             d = rel["dias"][part].get(mm, np.nan) * (1 + (f0[part] - 1) * peso)
+            d += rel.get("dias_delta", {}).get(part, {}).get(m, 0.0)          # escenarios (Fase 7): días más o menos en ese mes
             sgn = np.sign(ult.get(part, 1.0)) or 1.0
             B.at[m, part] = sgn * d * bases[b][m] / 365
         for part in ESTACIONALES:
@@ -211,10 +219,11 @@ def proyectar(H: dict, rel: dict, reparto: dict, venta: pd.DataFrame, compras: p
     amort, capex = [], []
     for m in meses:
         a = rel["amortizacion_mensual_sobre_saldo"] * bu_prev
-        bu_prev = bu_prev + rel["capex_mensual"] - a
+        cx = rel["capex_mensual"] * rel.get("capex_mult", {}).get(m, 1.0)
+        bu_prev = bu_prev + cx - a
         B.at[m, "Bienes de uso"] = bu_prev
         amort.append(a)
-        capex.append(rel["capex_mensual"])
+        capex.append(cx)
     # la amortización ya está dentro de los gastos de estructura proyectados (vienen del año anterior); se informa aparte para el puente
     amort = pd.Series(amort, index=meses)
     capex = pd.Series(capex, index=meses)
@@ -233,7 +242,7 @@ def proyectar(H: dict, rel: dict, reparto: dict, venta: pd.DataFrame, compras: p
         deuda_ant, pn, prov_ant = deuda0, pn0, ult[prov]
         for m in meses:
             # convención del mayor: activo +, pasivo y PN −; caja + otros + deuda + PN = 0
-            interes = -tasa * (abs(prev[m] + deuda_ant) / 2 + abs(B.at[m, prov] + prov_ant) / 2)
+            interes = -tasa * abs(prev[m] + deuda_ant) / 2                 # sólo deuda bancaria (los proveedores cobran en el precio)
             ER.at[m, R.RFT] = recargos[m] + interes
             ER.loc[m] = EH.totalizar_er(ER.loc[[m]]).iloc[0]
             ER.at[m, R.IG] = -timp * max(ER.at[m, R.RAI], 0.0)
@@ -259,4 +268,5 @@ def proyectar(H: dict, rel: dict, reparto: dict, venta: pd.DataFrame, compras: p
         if cambio < 1.0:
             break
     B = B.fillna(0.0)
-    return {"er": ER, "esp": B, "amortizacion": amort, "capex": capex, "convergencia": log_conv, "iteraciones": len(log_conv), "secciones": sec}
+    return {"er": ER, "esp": B, "amortizacion": amort, "capex": capex, "convergencia": log_conv, "iteraciones": len(log_conv), "secciones": sec,
+            "recargos": pd.Series(recargos, index=meses)}

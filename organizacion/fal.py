@@ -53,10 +53,10 @@ PARAMS = {
     "base": ("margen", "Base de la meta: «margen» (margen bruto) o «venta»", "texto"),
     "palanca_plazo": (1_590_000, "Margen adicional por cobrar el plazo que se da (lista por plazo) · USD por año antes de impuestos", "USD"),
     "palanca_pedido": (530_000, "Margen adicional por pedido mínimo o cargo por pedido chico · USD por año", "USD"),
-    "palanca_granos": (470_000, "Margen adicional por llevar la comisión de granos de 3,4 a 8,1 USD/t · USD por año", "USD"),
+    "palanca_granos": (340_000, "Margen adicional de Granos: cargo fijo de 150 USD por liquidación (2.259 liquidaciones en EJ26), sin tocar el 1,5 % de comisión · USD por año", "USD"),
     "etapa_plazo": (1, "Etapa en la que entra la lista por plazo", "etapa"),
     "etapa_pedido": (2, "Etapa en la que entra el pedido mínimo", "etapa"),
-    "etapa_granos": (2, "Etapa en la que entra la comisión de granos", "etapa"),
+    "etapa_granos": (2, "Etapa en la que entra el cargo fijo por liquidación de granos", "etapa"),
     "ahorro_centralizar": (0.30, "Parte del costo que se libera al centralizar el back office (bajas naturales y reasignaciones: 23 → 16)", "%"),
     "ahorro_reubicar": (0.50, "Parte del costo que se evita al reubicar en la plaza vecina (cubre bajas y búsquedas que no se hacen)", "%"),
 }
@@ -342,7 +342,7 @@ def calcular(personas: list[dict], conciliacion: list[dict], tc: float, mix: dic
     ah = {"mantener": 0.0, "reforzar": 0.0, "reubicar": float(P["ahorro_reubicar"]), "centralizar": float(P["ahorro_centralizar"]),
           "no_reponer": 1.0, "retiro_fal": 1.0}
     pal = [("palanca_plazo", "etapa_plazo", "Lista de precios por plazo"), ("palanca_pedido", "etapa_pedido", "Pedido mínimo"),
-           ("palanca_granos", "etapa_granos", "Comisión de granos")]
+           ("palanca_granos", "etapa_granos", "Cargo fijo por liquidación de granos")]
     etapas = []
     for k in (0, 1, 2, 3):
         acc = [x for x in filas if x["etapa"] and x["etapa"] <= k and ah.get(x["accion"], 0) > 0]

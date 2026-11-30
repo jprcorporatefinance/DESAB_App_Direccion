@@ -301,8 +301,8 @@ def optimos(hist: dict, u12: dict, comp: dict, wacc: float, fin: dict, mm: dict)
                                   "escala", "DESAB/docs/granos_propuesta/b2_propuesta.json"),
                                _p("No arbitrar carry ni pronosticar spreads", 0.0, None, "Evita pérdidas como los −2,77 M de canjes sin cubrir",
                                   "Carry cubierto positivo el 0,3 % de los días 2020–26.", "riesgo", "informe de granos")],
-                  "lectura": "En el EVA oficial de la unidad (Σ = empresa) Granos da +0,49 M en 12 meses porque lleva su estructura propia y una parte de la "
-                             "central. La propuesta del 16/11 le carga 1,96 M de estructura atribuible y da −1,14 M, pero esa estructura no desaparece si Granos "
+                  "lectura": f"En el EVA oficial de la unidad (Σ = empresa) Granos da {(gr.get('eva') or 0):+.2f} M en 12 meses".replace(".", ",") + " porque lleva su estructura propia y una parte de la "
+                             "central. Su estructura evitable es 0,69 M (propia + amortizaciones; los 1,96 M del costeo cargaban IIBB sobre el valor del grano): EVA incremental −0,17 M, y la central (0,34 M) no desaparece si Granos "
                              "cierra. Para decidir crecer se usa el EVA incremental de la propuesta."}
     sv = ult.get("serv") or {}
     out["serv"] = {"eva_unidad_12m": sv.get("eva"), "eva_rep_12m": sv.get("eva_rep"), "roic_rep_12m": sv.get("roic_rep"),

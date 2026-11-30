@@ -357,6 +357,9 @@ window.PV = (function () {
       ${sec(2, 'Historial', 'Cada cambio de estimación, con quién, cuándo y por qué')}
       <div class="tabla-env" id="pc-h" style="max-height:300px"></div>
       <div class="recuadro alerta"><p><b>Diciembre es el punto débil.</b> Stock y cobro recién empiezan a liberar caja: hay ${cj.optimo.dias_bajo_minimo} días debajo de la caja mínima. Se cubre con el plan de caja a 4 semanas del CFO (adelantar cobros grandes y correr pagos postergables), nunca alargando el plazo de Corteva.</p></div>`;
+    // los elementos se buscan dentro de la pantalla (no en todo el documento) y nunca devuelven null: si una parte falta,
+    // esa parte queda vacía y el resto de la pantalla se dibuja igual (29/11/2026: «Cannot set properties of null» en la 8790)
+    const $ = (s, r = app) => (r && r.querySelector(s)) || document.querySelector(s) || document.createElement('div');
     const xs = d.dias.map(x => x.slice(8, 10) + '/' + x.slice(5, 7));
     const lbl = x => x.slice(8, 10) + '/' + x.slice(5, 7);
     // puntos clave: mes en que cada palanca libera (−capital) o consume caja, renovaciones y vencimientos, y los mínimos
@@ -387,7 +390,7 @@ window.PV = (function () {
         { n: 'Caja mínima', d: d.dias.map(() => cj.caja_minima), color: '#C8102E', punteada: true });
       const tipS = i => G.tTip(d.dias[i], series.filter(s => s.d[i] != null).map(s => [s.n, mu(s.d[i])]).concat(real[i] != null && est && est[i] != null ? [['Real − estimado', mus(real[i] - est[i])]] : [])
         .concat(real[i] != null && meta && meta[i] != null ? [['Real − presupuesto', mus(real[i] - meta[i])]] : []));
-      G.lineas('#pc-d', { x: xs, series }, { unidad: 'M', marcas, tip: tipS });
+      G.lineas($('#pc-d'), { x: xs, series }, { unidad: 'M', marcas, tip: tipS });
       // cuadro mes a mes de lo ya pasado
       const fm = {};
       d.dias.forEach((x, i) => { if (i <= iur) fm[x.slice(0, 7)] = i; });
@@ -449,7 +452,7 @@ window.PV = (function () {
     })();
     const mov = d.optimo.map((v, i) => i ? v - d.optimo[i - 1] : 0);
     const acu = d.optimo.map(v => v - d.optimo[0]);
-    G.barras('#pc-mov', { cats: xs, series: [{ n: 'Movimiento del día', d: mov, colores: mov.map(v => v >= 0 ? G.C.sube : G.C.baja),
+    G.barras($('#pc-mov'), { cats: xs, series: [{ n: 'Movimiento del día', d: mov, colores: mov.map(v => v >= 0 ? G.C.sube : G.C.baja),
       tips: mov.map((v, i) => G.tTip(d.dias[i], [['Movimiento del día', mus(v)], ['Acumulado del ejercicio', mus(acu[i])], ['Saldo con el plan', mu(d.optimo[i])], ['Falta para la caja mínima', d.optimo[i] < cj.caja_minima ? mu(cj.caja_minima - d.optimo[i]) : '—']])) }] },
       { unidad: 'M', etiquetas: false, lineas: [{ n: 'Acumulado', d: acu, color: '#1D1D1B' }] });
     let ac = 0;
@@ -485,7 +488,7 @@ window.PV = (function () {
       const tip = i => G.tTip(per[i].desde + (per[i].hasta !== per[i].desde ? ' a ' + per[i].hasta : '') + ' · ' + (per[i].tipo === 'real' ? 'real' : per[i].tipo === 'mixto' ? 'real y estimado' : 'estimado'),
         gs.map(g => [g.n, mus(M(g.d[i]))]).concat([['Movimiento neto', mus(M(sal[i].flujo_neto))], ['Saldo al cierre', mu(M(sal[i].saldo_final))], ['Saldo mínimo', mu(M(sal[i].saldo_minimo)) + ' (' + sal[i].fecha_minimo + ')'],
           ['A financiar para la caja mínima', sal[i].faltante_max > 0 ? mu(M(sal[i].faltante_max)) : '—']]));
-      G.barras('#pc-gb', { cats, series: gs.map((g, k) => ({ n: g.n, d: g.d.map(M), apilado: true, color: COLG[k % COLG.length], tips: per.map((_, i) => tip(i)) })) },
+      G.barras($('#pc-gb'), { cats, series: gs.map((g, k) => ({ n: g.n, d: g.d.map(M), apilado: true, color: COLG[k % COLG.length], tips: per.map((_, i) => tip(i)) })) },
         { unidad: 'M', etiquetas: false, lineas: [{ n: 'Saldo al cierre', d: sal.map(s => M(s.saldo_final)), color: '#1D1D1B' }, { n: 'Caja mínima', d: sal.map(s => M(s.caja_minima)), color: '#C8102E', punteada: true }],
           periodo: per.length ? per[0].desde + ' a ' + per[per.length - 1].hasta : '' });
       const ini = sal.length ? sal[0].saldo_inicial : 0, fin = sal.length ? sal[sal.length - 1].saldo_final : 0;
@@ -505,7 +508,7 @@ window.PV = (function () {
         const resto = fin - ini - gs.reduce((a, x) => a + x.tot, 0);       // grupos de menos de USD 500 en todos los períodos
         if (Math.abs(resto) >= 500) pasos.push({ n: 'Otros menores', v: M(resto), color: '#B7C7D9' });
         pasos.push({ n: 'Saldo final', v: M(fin), total: true });
-        G.cascada('#pc-gc', pasos, { unidad: 'M', periodo: rango, alClic: p => { if (!g && p.g) abrir(gs.find(x => x.n === p.g)); else if (g) abrir(null); } });
+        G.cascada($('#pc-gc'), pasos, { unidad: 'M', periodo: rango, alClic: p => { if (!g && p.g) abrir(gs.find(x => x.n === p.g)); else if (g) abrir(null); } });
         $('#pc-gcn').innerHTML = g ? `Abierto: <b>${esc(g.n)}</b>. Tocá cualquier escalón para volver a los grupos.` : '';
       };
       abrir(null);

@@ -38,7 +38,7 @@ select:focus{outline:none;border-bottom-color:var(--roja)}
 .cierre-pill{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;padding:3px 10px;border:1px solid var(--regla);border-radius:2px;cursor:pointer;white-space:nowrap;color:var(--tinta2);transition:border-color .12s}
 .cierre-pill:hover{border-color:var(--tinta);color:var(--tinta)}
 .cierre-pill i{width:7px;height:7px;border-radius:50%;background:var(--nd)}
-.cierre-pill.cerrado i{background:var(--ok)} .cierre-pill.en_cierre i{background:var(--av)} .cierre-pill.abierto i{background:var(--no)}
+.cierre-pill.cerrado i{background:var(--ok)} .cierre-pill.cerrado_calendario i{background:var(--ok);opacity:.55} .cierre-pill.en_cierre i{background:var(--av)} .cierre-pill.abierto i{background:var(--no)}
 
 .mh-nav{max-width:1280px;margin:0 auto;display:flex;gap:6px;padding:0 24px;overflow-x:auto;scrollbar-width:none}
 .mh-nav a{color:var(--gris);padding:9px 11px 8px;font-size:13px;font-weight:500;white-space:nowrap;border-bottom:3px solid transparent;text-decoration:none!important;transition:color .12s}
@@ -255,7 +255,8 @@ table.t .chico{font-size:11px;color:var(--gris)}
 .mc{border-top:1px solid var(--regla);border-bottom:1px solid var(--regla);padding:10px 4px;cursor:pointer}
 .mc.act{border-top:3px solid var(--roja)}
 .mc .e{font-size:12px;font-weight:700}
-.mc.cerrado .e{color:var(--ok)} .mc.en_cierre .e{color:var(--av)} .mc.abierto .e{color:var(--no)}
+.mc.cerrado .e{color:var(--ok)} .mc.cerrado_calendario .e{color:var(--ok);opacity:.75}
+.avance{color:var(--gris,#6b6b6b)} .avance .kpis{opacity:.62} .aviso.avance-aviso{border-left-color:var(--gris,#8a8a8a)} .mc.en_cierre .e{color:var(--av)} .mc.abierto .e{color:var(--no)}
 
 .palancas{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px 28px;margin:8px 0 12px}
 .palanca label{display:flex;justify-content:space-between;font-size:12.5px;color:var(--tinta2)}
@@ -465,3 +466,20 @@ table.t .chico{font-size:11px;color:var(--gris)}
 .mod-marco iframe{width:100%;height:80vh;border:0;display:block;background:#FFFFFF}
 .mod-pie{margin-top:8px}
 @media (max-width:760px){.mega-in{grid-template-columns:1fr;padding:14px 16px;max-height:70vh;overflow:auto}.mega-cab p{display:none}.mh-sub{padding:6px 16px}.mh-nav .nv-buscar{display:none}}
+.graf .sub .insig{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:6px;font-size:12px}.graf .sub .insig span{display:inline-flex;align-items:center;gap:6px}.graf .sub .insig i{width:10px;height:10px;display:inline-block}.graf .sub .insig b{font-weight:600}
+/* franja de contexto (27/11/2026): horizonte que no aplica y peso de la unidad de negocio elegida */
+.franja-ctx{display:flex;flex-direction:column;gap:3px;border-left:2px solid #1F4E79;padding:5px 10px;margin:0 0 14px;font-size:12.5px;color:#1F4E79;background:#F7F9FC}.franja-ctx .fr-h{color:#6E6E6E;font-style:italic}
+table.t.compacta td:first-child,table.t.compacta th:first-child{white-space:nowrap;min-width:300px;max-width:none;position:sticky;left:0;background:#fff;z-index:1}table.t.compacta td,table.t.compacta th{padding-top:5px;padding-bottom:5px;line-height:1.25}
+
+/* buscador inteligente (28/11/2026): campo visible en la barra y resultados con el lugar del menú y la frase donde aparece */
+.mh-nav .nv-buscar{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--regla);background:#FFFFFF;padding:5px 9px;margin:4px 0;min-width:210px;color:var(--gris)}
+.mh-nav .nv-buscar:hover{border-color:var(--tinta2);color:var(--tinta)}
+.mh-nav .nv-buscar .nv-ph{flex:1;text-align:left;font-size:12.5px}
+.mh-nav .nv-buscar kbd{font:600 10.5px var(--sans,inherit);border:1px solid var(--regla);padding:0 5px;color:var(--gris)}
+#nv-res a{flex-direction:column;align-items:stretch;gap:2px}
+#nv-res .nv-r1{display:flex;justify-content:space-between;gap:14px}
+#nv-res .nv-r1 > span{color:var(--gris);font-size:12px;text-align:right}
+#nv-res .nv-r2{font-size:12px;color:var(--tinta2);font-family:var(--serif);font-style:italic}
+#nv-res u{text-decoration:none;box-shadow:inset 0 -2px 0 var(--c1,#1F4E79)}
+.nv-ayuda{margin:0;padding:8px 18px;font-size:11.5px;color:var(--gris);border-top:1px solid var(--grilla)}
+@media (max-width:760px){.mh-nav .nv-buscar{display:inline-flex;min-width:0}.mh-nav .nv-buscar .nv-ph,.mh-nav .nv-buscar kbd{display:none}}

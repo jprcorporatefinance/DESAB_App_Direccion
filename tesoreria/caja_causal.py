@@ -1447,7 +1447,12 @@ def estimaciones() -> list:
 def contrastar(eid: str) -> dict:
     """Estimación congelada contra el movimiento real de los bancos, por día y familia de la contrapartida.
     Lo estimado se agrupa con FAM_REAL; lo real sale de directo_real3 (cuentas de bancos, sin movimientos entre bancos)."""
-    eid = "".join(ch for ch in str(eid) if ch.isalnum() or ch in "_-")
+    eid = "".join(ch for ch in str(eid or "") if ch.isalnum() or ch in "_-")
+    if not eid:                      # sin id (p. ej. el CFO o un enlace sin parámetro): la estimación congelada más reciente
+        lst = estimaciones()
+        if not lst:
+            raise ValueError("Todavía no hay estimaciones congeladas para contrastar")
+        eid = str(lst[0]["id"])
     p = DIR_EST / f"causal_{eid}.json"
     if not p.exists():
         raise ValueError(f"No existe la estimación {eid}")

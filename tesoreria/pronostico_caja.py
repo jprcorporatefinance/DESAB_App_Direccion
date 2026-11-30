@@ -61,7 +61,10 @@ CONCEPTO_GRUPO = {
     "pago_prov_transf": "proveedores", "pago_prov_valores": "proveedores", "pago_prov_efectivo": "proveedores", "pago_productores": "proveedores",
     "pago_cheques_propios": "cheques_propios", "sueldos": "sueldos", "impuestos": "impuestos", "prestamos": "financiacion", "deuda": "financiacion",
     "gastos": "gastos_otros", "otros_ingresos": "gastos_otros", "otros_egresos": "gastos_otros", "int_inversiones": "inversiones",
-    "acr_transferencias": "internos", "acr_cheques": "internos", "acr_tarjetas": "internos", "dep_bancos": "internos", "int_movimientos": "internos",
+    # 27/11/2026: la «acreditación de transferencias» (fam VALT en bancos, «COBRANZA SIN ESPECIFICAR») NO es un movimiento entre cuentas
+    # propias: la transferencia del cliente entra directo al banco y la cuenta de transferencias de la cartera (1.1.01.01.002.004) no se
+    # usa (oct-26: 218 USD contra 1,88 M en bancos). Es cobranza; contada como «internos» daba +1,4 a +3,1 M por mes de flujo sin causa.
+    "acr_transferencias": "cobranzas", "acr_cheques": "internos", "acr_tarjetas": "internos", "dep_bancos": "internos", "int_movimientos": "internos",
 }
 TRAMOS_H = [(1, 30), (31, 90), (91, 180), (181, 365)]
 
@@ -350,6 +353,11 @@ def entrenar_y_probar(avisar=print, max_filas=160_000):
             corr[j] = sesgo.get((ic, k_arr[j], tramo[j]), 0.0)
     p_fin = p_red + corr
 
+    # Movimientos entre cuentas propias: netean cero dentro del consolidado (medido nov-25 a nov-26: −0,52 a +0,16 M por mes una vez que
+    # las transferencias de clientes acreditadas sin pasar por la cartera se cuentan como cobranzas). No se proyectan como flujo.
+    ki = G.index("internos")
+    sel_int = k_arr == ki
+    p_red[sel_int] = 0.0; p_lin[sel_int] = 0.0; corr[sel_int] = 0.0
     # guardar: real por día y causa, saldo real, y los pronósticos de cada corte
     o = sqlite3.connect(SALIDA)
     o.executescript("""DROP TABLE IF EXISTS real; DROP TABLE IF EXISTS saldo; DROP TABLE IF EXISTS pron;

@@ -57,7 +57,10 @@ CONCEPTOS = [
     ("cob_transferencia",   "Cobranzas por transferencia",                         "ingresos", "ingresos", "clientes"),
     ("rec_cheques",         "Cheques de terceros recibidos",                       "ingresos", "ingresos", "clientes"),
     ("rec_tarjetas",        "Cupones de tarjeta agro recibidos",                   "ingresos", "ingresos", "clientes"),
-    ("acr_transferencias",  "Transferencias acreditadas (desde la cartera)",       "ingresos", "internos", "clientes"),
+    # 27/11/2026: son cobranzas de clientes por transferencia acreditadas directo en el banco (fam VALT del mayor, «COBRANZA SIN
+    # ESPECIFICAR»); la cuenta de transferencias de la cartera (1.1.01.01.002.004) casi no se usa. Antes figuraban como movimiento
+    # entre cuentas propias y sumaban +1,4 a +3,1 M por mes a «internos»; son ingresos también en el consolidado.
+    ("acr_transferencias",  "Cobranzas por transferencia acreditadas en el banco", "ingresos", "ingresos", "clientes"),
     ("acr_cheques",         "Cheques depositados acreditados",                     "ingresos", "internos", "clientes"),
     ("acr_tarjetas",        "Tarjetas acreditadas",                                "ingresos", "internos", "clientes"),
     ("cob_granos",          "Cobro de granos (corredores y exportadores)",         "ingresos", "ingresos", "corredores"),
@@ -88,8 +91,8 @@ RUBROS = [("comercial", "Comercial"), ("granos", "Granos"), ("personal", "Person
           ("financiero", "Financiero"), ("estructura", "Estructura y gastos menores"), ("tesoreria", "Tesorería (entre cuentas propias)"),
           ("otros", "Otros")]
 FAMILIAS = [
-    ("cobranzas",      "Cobranzas de clientes",                 "comercial",  ("cob_efectivo", "cob_transferencia", "rec_cheques", "rec_tarjetas")),
-    ("acreditaciones", "Valores acreditados en bancos",         "tesoreria",  ("acr_transferencias", "acr_cheques", "acr_tarjetas")),
+    ("cobranzas",      "Cobranzas de clientes",                 "comercial",  ("cob_efectivo", "cob_transferencia", "acr_transferencias", "rec_cheques", "rec_tarjetas")),
+    ("acreditaciones", "Valores acreditados en bancos",         "tesoreria",  ("acr_cheques", "acr_tarjetas")),
     ("cobro_granos",   "Cobro de granos",                       "granos",     ("cob_granos",)),
     ("prestamos",      "Préstamos tomados",                     "financiero", ("prestamos",)),
     ("otros_ingresos", "Otros ingresos",                        "otros",      ("otros_ingresos",)),

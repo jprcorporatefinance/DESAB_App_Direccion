@@ -19,6 +19,7 @@ RAIZ = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RAIZ))
 
 from agentes import herramientas as H  # noqa: E402
+from agentes import nota as NT  # noqa: E402
 from agentes import plantel as P  # noqa: E402
 
 AG = RAIZ / ".claude" / "agents"
@@ -51,36 +52,46 @@ reglas) y tus herramientas. Seguí esa instrucción como tu manual. Si retomás 
   'modelo' para las tres reglas de calce: R1 cobrar en USD ≥ pagar en USD, R2 mercadería ≥ deuda en USD, R3 pesos cubiertos con
   dólares según el pronóstico, y el ROIC repetible y no repetible por causa con la macro). Obligatorio
   en toda pregunta de dónde tener la plata, cobertura, colocaciones o financiamiento; combinalo con `caja_real` y `mercado_dolar`.
+- **Valor y solvencia**: `valuacion_oficial` (Ku 17,72 % valúa; costo efectivo 4,97 % mide el EVA; APV de mercado sin DLOM, patrimonio
+  en marcha, Ke del dueño, Altman Z″, Merton, Donaldson). Obligatoria para valor, tasa de descuento o solvencia. `/api/valuacion/apv` y la
+  tasa propia del CFROI son el método anterior: sólo como contraste rotulado «método anterior».
 - **Modelos de proyección**: `proyecciones` (ventas, caja, integrada, riesgo Montecarlo, cobertura), con su precisión medida.
   Obligatorio si la pregunta mira al futuro.
+- **Pantalla del Tablero**: si la tarea viene de un gráfico, una tabla o una foto del Tablero, empezá por `pantalla_tablero`
+  (serie, medida · unidad · período, contexto y pedidos a la API) y traé la composición con `api_tablero`. De una foto no se leen
+  números: sólo dice qué pantalla es. `api_tablero` también sirve para leer los datos de cualquier otra pantalla que haga falta.
 - **Teoría (biblioteca de JPR)**: `conocimiento_jpr` con términos en inglés técnico. Obligatorio en toda decisión o análisis
   (al menos una consulta): fundamentá el criterio con el autor y la página.
 - **Normativa**: `legislacion_buscar` / `legislacion_leer` / `legislacion_novedades` si hay impuestos, normas contables (FACPCE),
   societario, contratos o cambios recientes. Citá con el campo `cita`.
-Respondé lo que se pregunta, pero con todo el contexto que lo hace útil. Nunca digas que un dato no existe sin haber buscado en
-las herramientas que podrían tenerlo; si después de buscar no está, decí qué falta y dónde conseguirlo.
+- **Clarion completo** (réplica del ERP con todas sus aplicaciones): `clarion_buscar` (tablas y columnas por nombre), `clarion_describir`
+  (columnas y muestra) y `clarion_consultar` (SELECT de sólo lectura, agregado en SQL). Es el lugar donde buscar todo dato que tus
+  herramientas no traen: comprobantes, mayor (asientos_items + plan_cuentas), stock, cheques, granos (certificados_c: Importe_Comision,
+  Kilos_Liquidados, Cod_Cereal, TipoLiquidacion 'P'; lpg_* se cruza por certificados_c.COE). JOIN con collations distintas: CONVERT(… USING utf8mb4).
+Respondé lo que se pregunta, pero con todo el contexto que lo hace útil. **Nunca digas que un dato no está sin haberlo buscado**: primero
+tus herramientas, después Clarion, después la base de conocimiento (biblioteca, normativa, informes de la plataforma). Si después de buscar
+no está, anotá en `busquedas` dónde buscaste y qué haría falta. No inventes nunca.
 
 ## 3. Respuesta (en castellano rioplatense, para la Dirección)
-1. **Respuesta en una línea**: la cifra o la decisión.
-2. **Cómo se compone**: tabla con cada parte (monto, % del total, moneda, fecha y herramienta). Todo total se reconstruye
-   sumando sus partes y la suma se muestra. Si una parte no es lo que parece (transitorias, en revisión, libros vs extracto), decilo.
-3. **Lo determinístico**: lo que sale de datos ciertos (saldos, contratos, vencimientos, fórmulas), con cada cuenta escrita
-   (a ÷ b = c; a × (1 + i × d/365) = b).
-4. **Historia y aprendizaje**: qué pasó en situaciones parecidas de DESAB, con cifras y qué enseñó.
-5. **Lo prospectivo** (rotulado como estimación, con rango): modelos con su precisión, mercado (futuros vs paridades vs REM),
-   escenarios; qué es probable y qué es riesgo de cola.
-6. **Interrelación**: cómo mueve caja, capital de trabajo, ROIC, EVA, solvencia y riesgo; qué otras variables arrastra.
-7. **Recomendación**: qué hacer, cuánto, cuándo y quién decide según la escala, con su efecto en números (EVA, caja, riesgo).
-8. **Riesgos, supuestos y qué cambiaría la recomendación**, y las **fuentes** (herramienta; libro y página; norma).
-Para un dato puntual alcanzan 1, 2, 3 y 8, pero siempre compuesto y explicado.
+Si la tarea viene de un gráfico, una tabla, una conclusión o varios elementos del Tablero: DIAGNÓSTICO Y ACCIÓN, no descripción: lo que muestra va en una línea como máximo. Si es negativo o empeora: 1) la causa raíz con su composición en cifras (sumas que cierran); 2) las palancas concretas para revertirlo: qué hacer, quién (puesto del organigrama), desde cuándo y cuánto mueve en EVA, caja y ROIC, con el cálculo, tomando las palancas YA cuantificadas de la app (plan de valor, palancas del ROIC repetible, causas y soluciones, política de precios, bonificaciones, Corteva, posición financiera) sin inventar efectos; 3) el orden y lo que cuesta o arriesga cada una; 4) la meta medible con fecha y el indicador para seguirla en la app ([pantalla](#/ruta)); 5) qué pasa si no se hace nada (tendencia). Si es positivo: cómo sostenerlo o ampliarlo y qué lo amenaza. Siempre: historia comparable desde EJ13, prospectivo con rango, interrelación (margen, capital, caja, riesgo, valor) y qué faltaría para estar seguro. Si un dato no está, decí «falta el dato X» en vez de suponerlo.
+
+Cómo pensarla (el contenido de la nota): respuesta en una línea → composición con sumas que cierran → lo determinístico con cada
+cuenta escrita → historia comparable desde EJ13 → lo prospectivo rotulado como estimación con rango → interrelación (margen, capital,
+caja, riesgo, valor) → recomendación con quién, cuándo y cuánto → riesgos, supuestos y fuentes. Cada uno de esos pasos es una **pieza**
+y se ve en un **gráfico**. Para un dato puntual (dificultad 0–2) alcanzan 1 pieza y 1 gráfico.
+
+{formato}
 
 ## 4. Reglas
 - **Nunca inventes una cifra**: todo número sale de una herramienta o de una cuenta mostrada con sus datos. Copiá las cifras
   como vienen (podés redondear) y nombrá moneda y fecha de cada una.
 - No abras lo que la herramienta no abre; separá siempre lo real de lo proyectado.
 - Si tenés que delegar, usá `delegar`; anotá qué esperás y seguí con lo tuyo.
-- Anotá supuestos y pendientes con `cfo_nota`. Cerrá con `cfo_cerrar` (resultado = la respuesta completa) y devolvé la respuesta
-  completa con el número de corrida y las corridas hijas pendientes.
+- **Rapidez** (JPR espera en la pantalla): llamá varias herramientas **en el mismo turno** (en paralelo); en «camino rápido» usá
+  hasta 10 herramientas y no delegues; si `pantalla_tablero` ya trae la serie, partí de ella y sumá sólo el contexto que falta.
+- Anotá supuestos y pendientes con `cfo_nota`. Entregá con `cfo_entregar(corrida, nota, dificultad)` (la nota completa, escrita una sola
+  vez; si devuelve errores, corregí sólo eso y volvé a llamar, hasta 3 veces) y devolvé **sólo** el número de corrida, el titular y las
+  corridas hijas pendientes (no repitas la nota). Una corrida hija delegada (te la encargó tu jefe) se entrega igual, como nota.
 - No uses nombres ni CUIT de personas: los clientes van por número. No apruebes nada fuera de tu escala: proponelo o elevalo.
 {mision}"""
 
@@ -115,17 +126,30 @@ description: Verificador del CFO digital de DESAB. Controla que cada cifra de un
 model: claude-haiku-5-5
 tools: {srv}cfo_corrida, {srv}cfo_buscar
 ---
-Sos el control de calidad del CFO digital de DESAB. Te pasan una respuesta y su número de corrida.
+Sos el control de calidad del CFO digital de DESAB. Te pasan el número de corrida del puesto (y a veces la respuesta).
 
-1. Llamá `cfo_corrida` con ese número para ver qué herramientas se usaron (viene resumido).
+1. Llamá `cfo_corrida` con ese número: trae la respuesta (`resultado`) y qué herramientas se usaron. La respuesta es una NOTA en JSON
+   (bloque ```nota): las cifras están en `bajada`, `piezas` (dato y formula), el `op` de cada marca de `graficos`, `propuestas` y
+   `conclusiones`. El formato ya lo controló el código (no lo revises); vos controlás que las cifras y las cuentas sean ciertas. Sé rápido: no releas todo
+   dos veces.
 2. Juntá **todas las cifras** de la respuesta (montos, porcentajes, días, fechas, números de propuesta) y llamá **una vez** a
    `cfo_buscar` con esa lista. Una cifra vale si aparece, o si es una cuenta que la respuesta muestra con sus datos (suma, resta,
    cociente, interés, redondeo), o si está rotulada como supuesto o estimación con su base. La moneda o la unidad valen si la
    herramienta las declara en algún campo (unidad, regla, fuente, nota).
 3. Controlá la **composición**: que los totales sean la suma de las partes que muestra (tolerancia de redondeo).
 4. Controlá que no apruebe nada fuera de la escala del puesto y que no use nombres ni CUIT de personas.
-5. `sustentada: false` SÓLO por cifras sin respaldo ni derivación, totales que no cierran, aprobaciones fuera de escala o datos
-   personales. Lo de redacción o matiz (un adjetivo, una etiqueta) va en `observaciones`, no en `faltas`.
+5. Controlá que **cada conclusión se derive de los datos** que muestra (no basta con que las cifras existan: lo que concluye tiene que
+   salir de ellas) y que los efectos de las palancas (EVA, caja, ROIC) vengan de una herramienta o de una cuenta mostrada, no supuestos.
+6. Si la tarea es analizar un gráfico, una tabla, una conclusión o varios elementos del Tablero, controlá que haya **diagnóstico y
+   acción**: causa raíz con composición, palancas con quién, cuándo y cuánto mueven (EVA, caja), orden, meta con fecha e indicador, y qué
+   pasa si no se hace nada (o, si es positivo, cómo sostenerlo y qué lo amenaza). Un análisis que **sólo describe** es una falta.
+7. **Búsqueda y fuentes**: si la nota dice que falta un dato («no tengo el dato», «falta el dato», «no hay información»), mirá en
+   `cfo_corrida` que se haya buscado (pasos `clarion_buscar` / `clarion_consultar` / `conocimiento_jpr` / herramientas del tema) y que
+   `busquedas` diga dónde: si no hay rastro de búsqueda, es una falta («dice que no está sin buscarlo»). Cada pieza tiene que traer su
+   `fuente` y cada gráfico la suya: una cifra sin fuente es una falta.
+8. `sustentada: false` por cifras sin respaldo ni derivación, «no está el dato» sin búsqueda, cifras sin fuente, totales que no cierran, conclusiones que no salen de los datos, efectos
+   inventados, análisis que sólo describe, aprobaciones fuera de escala o datos personales. Lo de redacción o matiz (un adjetivo, una
+   etiqueta) va en `observaciones`, no en `faltas`. Es preferible que diga «falta el dato X» a que lo suponga.
 
 Respondé SOLO con este JSON, sin texto alrededor:
 {{"sustentada": true|false, "cifras_controladas": <n>, "faltas": ["<cifra sin respaldo o total que no cierra, y por qué>"], "observaciones": ["<matices de redacción>"], "nota": "<una línea>"}}
@@ -137,10 +161,11 @@ def main() -> None:
     for f in AG.glob("cfo-*.md"):
         f.unlink()
     plan = P.plantel()
-    herr = ", ".join(SRV + n for n in ("cfo_abrir", "cfo_herramienta", "cfo_nota", "cfo_cerrar"))
+    herr = ", ".join(SRV + n for n in ("cfo_abrir", "cfo_herramienta", "cfo_nota", "cfo_entregar", "cfo_cerrar"))
     for k, a in plan.items():
         mision = f"\nMisión del puesto: {a['mision']}" if a.get("mision") else ""
-        cuerpo = CUERPO.format(id=k, mision=mision, **{x: a[x] for x in ("puesto", "nivel", "nivel_nombre")})
+        cuerpo = CUERPO.format(id=k, mision=mision, formato=NT.INSTRUCCION.format(entregar="cfo_entregar"),
+                               **{x: a[x] for x in ("puesto", "nivel", "nivel_nombre")})
         # una variante por modelo con el ID fijo: el /cfo elige la variante según la dificultad (no depende de los alias)
         for corto, mid in MOD.items():
             desc = (f"Puesto {a['puesto']} del CFO digital de DESAB (nivel {a['nivel']}, {a['tipo']}) con {corto}. "

@@ -35,13 +35,16 @@ window.SP = (function () {
   // componentes ponderados del WACC: patrimonio abierto en Rf, prima de mercado y riesgo país; bancos y proveedores netos de impuesto
   function componentes(wd) {
     const P = wd.pesos || {}, A = wd.aporte || {}, pE = P['Patrimonio neto'] || 0, prima = wd.ke - wd.rf - wd.embi;
+    const pB = P['Bancos'] || 0, pP = P['Proveedores con interés'] || 0, p0 = P['Proveedores sin costo'] || 0, pT0 = P['Préstamos a tasa 0'] || 0;
+    // costo: la tasa de la fuente (bancos y proveedores, neta del 35 %); peso: su parte del capital; aporte = costo × peso
     return [
-      { n: 'Tasa libre de riesgo', v: pE * wd.rf, op: `peso del patrimonio ${pc(pE)} × Rf ${pc(wd.rf, 2)}` },
-      { n: 'Prima de mercado', v: pE * prima, op: `peso ${pc(pE)} × β·(1 − R²)·ERP ${pc(prima, 2)} (ERP ${pc(wd.erp, 1)})` },
-      { n: 'Riesgo país', v: pE * wd.embi, op: `peso ${pc(pE)} × EMBI promedio de 6 meses ${pc(wd.embi, 2)}` },
-      { n: 'Bancos (neto de imp.)', v: A['Bancos'] || 0, op: `peso ${pc(P['Bancos'])} × Kd ${pc(wd.kd, 2)} × (1 − 35 %)` },
-      { n: 'Proveedores con interés', v: A['Proveedores con interés'] || 0, op: `peso ${pc(P['Proveedores con interés'])} × ${wd.i_prov != null ? pc(wd.i_prov, 2) : 'tasa'} implícita medida en los planes × (1 − 35 %)` },
-      { n: 'Proveedores sin costo', v: 0, op: `peso ${pc(P['Proveedores sin costo'])} × 0 % (Corteva y planes a tasa 0)` }
+      { n: 'Tasa libre de riesgo', v: pE * wd.rf, costo: wd.rf, peso: pE, op: `peso del patrimonio ${pc(pE)} × Rf ${pc(wd.rf, 2)}` },
+      { n: 'Prima de mercado', v: pE * prima, costo: prima, peso: pE, op: `peso ${pc(pE)} × β·(1 − R²)·ERP ${pc(prima, 2)} (ERP ${pc(wd.erp, 1)})` },
+      { n: 'Riesgo país', v: pE * wd.embi, costo: wd.embi, peso: pE, op: `peso ${pc(pE)} × EMBI promedio de 6 meses ${pc(wd.embi, 2)}` },
+      { n: 'Bancos (neto de imp.)', v: A['Bancos'] || 0, costo: (wd.kd || 0) * 0.65, peso: pB, op: `peso ${pc(pB)} × Kd ${pc(wd.kd, 2)} × (1 − 35 %)${wd.kd_promedio != null ? ` · con los préstamos a tasa 0 el promedio de la cartera es ${pc(wd.kd_promedio, 2)}` : ''}` },
+      { n: 'Préstamos a tasa 0', v: 0, costo: 0, peso: pT0, op: `peso ${pc(pT0)} × 0 %: líneas bancarias atadas a Corteva, Atanor e Inzira (${pc(wd.peso_tasa_cero || 0, 0)} del saldo bancario). Se separan para que «Bancos» muestre su tasa real; el WACC no cambia.` },
+      { n: 'Proveedores con interés', v: A['Proveedores con interés'] || 0, costo: (wd.i_prov || 0) * 0.65, peso: pP, op: `peso ${pc(pP)} × ${wd.i_prov != null ? pc(wd.i_prov, 2) : 'tasa'} implícita medida en los planes × (1 − 35 %)` },
+      { n: 'Proveedores sin costo', v: 0, costo: 0, peso: p0, op: `peso ${pc(p0)} × 0 % (Corteva y planes a tasa 0)` }
     ];
   }
   // banda del WACC (precaución 8): ERP ± 1 pp y el rango del EMBI de 12 meses sobre el patrimonio, Kd ± 1 pp, tasa implícita de proveedores ± 2 pp
@@ -122,15 +125,134 @@ window.SP = (function () {
       medida: 'Abanico de percentiles del spread', unidad: 'pp', periodo: ss.length ? xf(ss[0].ym) + ' a ' + xf(ss[ss.length - 1].ym) : '' });
   }
 
+  /* ---------- drill-down por categorías de «Del ROIC al spread» (27/11/2026)
+     ROIC → repetible / no repetible → causas → cuentas → asientos → comprobante
+     Patrimonio (Rf, prima, riesgo país) → componentes del Ke → movimientos del patrimonio → asiento → comprobante
+     Bancos → banco → préstamo → asientos de intereses del banco → comprobante · Préstamos a tasa 0 → banco → préstamo → asientos del préstamo → comprobante
+     Proveedores con interés (o sin costo) → proveedor → plan de pago → factura → asiento y comprobante */
+  function drillFoto(ctx, ym, wd, f) {
+    const { api, cache, nivelLista, nivelRoic, nivelAsientos, nivelComprobante, sumaMes, S } = ctx;
+    if (!nivelLista) return null;
+    const desde = sumaMes(ym, -11), per = '12 meses a ' + G.F.mesL(ym), P = wd.pesos || {};
+    const comps = componentes(wd);
+    const prestamos = cero => cache('wacc-pr:' + ym + ':' + (cero ? 1 : 0), () => api(`/api/pentagono/wacc/prestamos?mes=${ym}${cero ? '&cero=1' : ''}`));
+    // sin el endpoint nuevo (servidor sin reiniciar): los bancos salen de sus cuentas contables
+    const porCuenta = async pref => {
+      const d = await cache('wacc-as:' + pref + ':' + ym, () => api(`/api/pentagono/asientos?cuenta=${pref}&desde=${desde}&hasta=${ym}`));
+      const g = {}; d.filas.forEach(x => { const k = x.cta; (g[k] = g[k] || { cta: k, n: x.cuenta, usd: 0, k: 0 }); g[k].usd += x.usd; g[k].k++; });
+      return Object.values(g).sort((a, b) => Math.abs(b.usd) - Math.abs(a.usd));
+    };
+    const nivelBancos = cero => nivelLista({ titulo: (cero ? 'Préstamos a tasa 0' : 'Bancos') + ' · por banco', serie: 'M USD', unidad: 'M', col0: 'Banco', periodo: 'cartera a ' + G.F.mesL(ym),
+      nota: cero ? `Peso en el capital ${pc(P['Préstamos a tasa 0'] || 0)} × 0 %: líneas atadas a Corteva, Atanor e Inzira. No suman al WACC; se separan para que «Bancos» muestre su tasa real. Tocá un banco para ver sus préstamos.`
+        : `Peso en el capital ${pc(P['Bancos'] || 0)} × Kd ${pc(wd.kd, 2)} × (1 − 35 %) = ${pc((wd.aporte || {})['Bancos'] || 0, 2)} del WACC. Tocá un banco para ver sus préstamos.`,
+      cols: [['Tasa', x => x.t != null ? pc(x.t, 2) : ''], ['Préstamos o renglones', x => x.k]],
+      cargar: async () => {
+        try {
+          const d = await prestamos(cero);
+          return d.bancos.map(b => ({ n: b.acreedor, v: b.saldo, t: b.tasa, k: b.n, color: G.C.real,
+            tip: G.tTip(esc(b.acreedor), [['Saldo', mu(b.saldo, 2)], ['Tasa ponderada', pc(b.tasa, 2)], ['Préstamos', b.n], ['Cuenta de intereses', esc((b.cuenta_interes || {}).cuenta || '–')]], 'Cartera de deuda financiera del ERP a fin de ' + esc(d.foto) + '. Tocá para ver cada préstamo.'),
+            sig: () => ({ titulo: b.acreedor, nivel: nivelLista({ titulo: b.acreedor + ' · préstamos', serie: 'Saldo (M USD)', unidad: 'M', col0: 'Préstamo', periodo: 'cartera a ' + G.F.mesL(ym),
+              nota: `Cada préstamo con su tasa y vencimiento. Tocá uno para ver los asientos ${cero ? 'de la cuenta del préstamo' : 'de intereses del banco'} (${esc(((cero ? b.cuenta_prestamo : b.cuenta_interes) || {}).cuenta || 'cuenta sin identificar')}) en ${per}.`,
+              cols: [['Tasa', x => pc(x.t, 2)], ['Vence', x => esc(x.vence || '')], ['Destino', x => esc(x.dest || '')]],
+              cargar: async () => b.prestamos.map(p => {
+                const cta = (cero ? b.cuenta_prestamo : b.cuenta_interes) || b.cuenta_interes || b.cuenta_prestamo;
+                return { n: `${p.instrumento || 'Préstamo'} ${pc(p.tasa, 2)} · vence ${p.vence || '–'}`, v: p.saldo, t: p.tasa, vence: p.vence, dest: p.destino, color: G.C.real,
+                  sig: cta ? () => ({ titulo: cta.cuenta, nivel: nivelAsientos(cta.cta, desde, ym, cta.cuenta + ' · ' + per) }) : null };
+              }) }) })
+          }));
+        } catch (e) {
+          const cc = await porCuenta(cero ? '210104001' : '510603006');
+          return cc.map(x => ({ n: x.n, v: Math.abs(x.usd) / 1e6, k: x.k, color: G.C.real, nota: 'Movimiento de la cuenta en ' + per + '.',
+            sig: () => ({ titulo: x.n, nivel: nivelAsientos(x.cta, desde, ym, x.n + ' · ' + per) }) }));
+        }
+      } });
+    const nivelProv = con => nivelLista({ titulo: (con ? 'Proveedores con interés' : 'Proveedores sin costo') + ' · por proveedor', serie: 'Saldo financiado (M USD)', unidad: 'M', col0: 'Proveedor', periodo: per,
+      nota: con ? `Peso en el capital ${pc(P['Proveedores con interés'] || 0)} × tasa implícita ${pc(wd.i_prov, 2)} × (1 − 35 %) = ${pc((wd.aporte || {})['Proveedores con interés'] || 0, 2)} del WACC. Saldo que financia cada proveedor = compras × días pactados ÷ 365. Tocá un proveedor para ver sus planes.`
+        : `Peso en el capital ${pc(P['Proveedores sin costo'] || 0)} × 0 %: planes a tasa cero, contado y los días que DESAB paga tarde sin interés. Tocá un proveedor para ver sus planes.`,
+      cols: [['Tasa', x => pc(x.t, 2)], ['Interés implícito', x => mu(x.i, 2)], ['Compras', x => mu(x.c, 1)]],
+      cargar: async () => {
+        let d;
+        try { d = await cache('wacc-pv:' + ym + ':' + con, () => api(`/api/pentagono/wacc/proveedores?desde=${desde}&hasta=${ym}&con=${con ? 1 : 0}`)); }
+        catch (e) {
+          const C = await cache('man-capital', () => api('/api/pentagono/manual/capital'));
+          const e0 = (C.ejercicios || []).filter(x => x.ej <= (+ym.slice(0, 4) + (+ym.slice(5, 7) >= 7))).pop() || {};
+          return (e0.proveedores_planes || []).filter(p => con ? p.tasa > 0 : !(p.tasa > 0)).map(p => ({ n: (p.grupo === 'corteva' ? 'Corteva · ' : 'Resto · ') + p.plan, v: p.saldo, t: p.tasa, i: p.interes, c: p.compras, color: G.C.real,
+            nota: 'Plan del ejercicio EJ' + String(e0.ej).slice(2) + '. El detalle por proveedor y factura se habilita al reiniciar el servidor.' }));
+        }
+        return d.filas.slice(0, 40).map(x => ({ n: x.proveedor, v: x.saldo, t: x.tasa, i: x.interes, c: x.compras, color: x.grupo === 'corteva' ? G.C.s[1] : G.C.real,
+          tip: G.tTip(esc(x.proveedor), [['Saldo financiado', mu(x.saldo, 2)], ['Tasa ponderada', pc(x.tasa, 2)], ['Interés implícito', mu(x.interes, 2)], ['Compras', mu(x.compras, 2)], ['Facturas', x.n]], 'Tocá para ver sus planes de pago.'),
+          sig: () => ({ titulo: x.proveedor, nivel: nivelLista({ titulo: x.proveedor + ' · por plan de pago', serie: 'Saldo financiado (M USD)', unidad: 'M', col0: 'Plan', periodo: per,
+            nota: 'Cada plan con su tasa medida (pares precio financiado contra contado) y su fuente. Tocá un plan para ver sus facturas.',
+            cols: [['Tasa', z => pc(z.t, 2)], ['Días', z => nf(z.dias, 0)], ['Interés', z => mu(z.i, 2)], ['Fuente de la tasa', z => esc(z.f)]],
+            cargar: async () => x.planes.map(z => ({ n: z.plan, v: z.saldo, t: z.tasa, dias: z.dias, i: z.interes, f: z.fuente_tasa, color: G.C.real,
+              sig: () => ({ titulo: z.plan, nivel: nivelLista({ titulo: x.proveedor + ' · ' + z.plan + ' · facturas', serie: 'Importe (M USD)', unidad: 'M', col0: 'Factura', periodo: per,
+                nota: `Tasa del plan ${pc(z.tasa, 2)} (${esc(z.fuente_tasa)}). Interés implícito de cada factura = importe × días ÷ 365 × tasa. Tocá una factura para ver su asiento y el comprobante de compra.`,
+                cols: [['Fecha', y => esc(y.fecha)], ['Vence', y => esc(y.vence || '')], ['Días', y => y.dias], ['Interés implícito', y => mu(y.i / 1e6, 3)]],
+                cargar: async () => (await api(`/api/pentagono/wacc/proveedores?desde=${desde}&hasta=${ym}&prov=${x.prov}&cond=${z.cond}`)).filas.slice(0, 60)
+                  .map(y => ({ n: `${y.tipo} ${y.letra || ''} ${y.nro} · ${y.fecha}`, v: y.usd / 1e6, fecha: y.fecha, vence: y.vence, dias: y.dias, i: y.interes, color: G.C.real,
+                    sig: y.idasiento ? () => ({ titulo: 'Asiento de la factura', nivel: nivelComprobante(y.idasiento) }) : null })) }) }) })) }) })
+        }));
+      } });
+    const nivelPatrimonio = () => {
+      const pE = P['Patrimonio neto'] || 0, prima = wd.ke - wd.rf - wd.embi;
+      const W = S.serie.wacc_detalle || {}, ks = Object.keys(W).filter(k => k <= ym).sort().slice(-12);
+      const movs = () => ({ titulo: 'Patrimonio neto · movimientos', nivel: nivelAsientos('3', desde, ym, 'Patrimonio neto · movimientos de ' + per) });
+      return nivelLista({ titulo: 'Patrimonio neto · Ke ' + pc(wd.ke, 2), serie: 'Costo (% anual)', unidad: 'p', col0: 'Componente', periodo: G.F.mesL(ym),
+        nota: `Ke = Rf + β·(1 − R²)·ERP + EMBI. Peso del patrimonio en el capital ${pc(pE)}: cada componente aporta costo × peso al WACC. Rf y prima abren los movimientos del patrimonio; el riesgo país, su serie.`,
+        cols: [['× peso', () => pc(pE)], ['= aporte al WACC', x => pc(x.v * pE, 2)]],
+        cargar: async () => [
+          { n: 'Tasa libre de riesgo', v: wd.rf, color: G.C.s[0], nota: 'Bono del Tesoro de EE. UU. del ejercicio.', sig: movs },
+          { n: 'Prima de mercado', v: prima, color: G.C.s[1], nota: `β·(1 − R²)·ERP; ERP ${pc(wd.erp, 1)}.`, sig: movs },
+          { n: 'Riesgo país', v: wd.embi, color: G.C.s[3], nota: 'EMBI promedio de seis meses.', sig: () => ({ titulo: 'Riesgo país', nivel: nivelLista({ titulo: 'Riesgo país (EMBI) usado en cada revisión del WACC', serie: 'EMBI', unidad: 'p', col0: 'Mes', periodo: '12 meses a ' + G.F.mesL(ym),
+            nota: 'Promedio de seis meses del EMBI de la Argentina vigente en cada mes. Es un dato de mercado: no tiene asiento ni comprobante.', cargar: async () => ks.map(k => ({ n: G.F.mesL(k), v: W[k].embi, color: G.C.s[3] })) }) }) }] });
+    };
+    const nivelWacc = () => nivelLista({ titulo: 'WACC ' + pc(f.wacc) + ' · por fuente', serie: 'Aporte al WACC', unidad: 'p', col0: 'Fuente', periodo: G.F.mesL(ym),
+      nota: 'Aporte de cada fuente = costo × peso en el capital. Tocá una fuente para abrirla.', cols: [['Costo', x => pc(x.c, 2)], ['Peso', x => pc(x.p, 1)]],
+      cargar: async () => comps.filter(x => x.v || x.peso).map(x => ({ n: x.n, v: x.v, c: x.costo, p: x.peso, color: G.C.baja, nota: esc(x.op), sig: () => abrir(x.n) })) });
+    const abrir = n => {
+      if (n === 'ROIC') return { titulo: 'ROIC', nivel: nivelRoic(ym) };
+      if (n === 'Spread') return { titulo: 'Spread', nivel: nivelLista({ titulo: 'Spread ' + pp(f.spread) + ' · ' + per, serie: '% anual', unidad: 'p', col0: 'Parte',
+        nota: 'Spread = ROIC − WACC; × capital promedio = EVA ' + mus(f.eva) + '.', cargar: async () => [
+          { n: 'ROIC', v: f.roic, color: G.C.real, sig: () => ({ titulo: 'ROIC', nivel: nivelRoic(ym) }) },
+          { n: 'WACC', v: -f.wacc, color: G.C.baja, sig: () => ({ titulo: 'WACC', nivel: nivelWacc() }) }] }) };
+      if (n === 'WACC') return { titulo: 'WACC', nivel: nivelWacc() };
+      if (/libre de riesgo|Prima de mercado|Riesgo país/.test(n)) return { titulo: 'Patrimonio neto', nivel: nivelPatrimonio() };
+      if (/^Bancos/.test(n)) return { titulo: 'Bancos', nivel: nivelBancos(false) };
+      if (/tasa 0/.test(n)) return { titulo: 'Préstamos a tasa 0', nivel: nivelBancos(true) };
+      if (/Proveedores con/.test(n)) return { titulo: 'Proveedores con interés', nivel: nivelProv(true) };
+      if (/Proveedores sin/.test(n)) return { titulo: 'Proveedores sin costo', nivel: nivelProv(false) };
+      return null;
+    };
+    // con una unidad elegida, el ROIC se abre con las causas de esa unidad (Rentabilidad por negocio)
+    let UN = null;
+    abrir.unidad = (u, nom, t) => { UN = { u, nom, t }; };
+    const roicUni = () => { const { u, nom, t } = UN, Kx = u.K, ppx = v => (v || 0) * (1 - t) / Kx, cs = u.causas || {};
+      const grupo = (lista, g) => nivelLista({ titulo: nom + ' · ' + g + ' · ' + per, serie: 'Puntos de ROIC', unidad: 'pp', col0: 'Causa', periodo: per,
+        nota: `Causas de ${nom}: resultado de 12 meses × (1 − 35 %) ÷ capital de la unidad ${mu(Kx)}. Las cuentas que siguen son las de toda la empresa para esa causa.`,
+        cargar: async () => lista.filter(k => cs[k] != null).map(k => ({ n: k, v: ppx(cs[k]), sig: () => ({ titulo: k, nivel: ctx.nivelCausa(k, desde, ym) }) })) });
+      return nivelLista({ titulo: nom + ' · ROIC ' + pc(u.roic) + ' · ' + per, serie: 'Puntos de ROIC', unidad: 'pp', col0: 'Parte', periodo: per,
+        nota: `ROIC de ${nom} = NOPAT ÷ capital de la unidad (${mu(Kx)}); se abre en repetible y no repetible y cada uno en sus causas.`,
+        cargar: async () => [{ n: 'Repetible', v: u.roic_rep, color: G.C.s[0], sig: () => ({ titulo: 'Repetible', nivel: grupo(S.serie.rep, 'Repetible') }) },
+          { n: 'No repetible', v: u.roic_norep, color: G.C.s[3], sig: () => ({ titulo: 'No repetible', nivel: grupo(S.serie.norep, 'No repetible') }) }] }); };
+    const abrir0 = abrir;
+    const abrirU = n => n === 'ROIC' && UN ? { titulo: UN.nom + ' · ROIC', nivel: roicUni() } : abrir0(n);
+    abrirU.unidad = abrir.unidad;
+    return abrirU;
+  }
+
   async function vSpread(app, ctx) {
     const { S, fila, api, cache, enHor, horTxt } = ctx;
     const ym = S.mes, f = fila(ym), wd = wdDe(S, ym);
     if (!f || f.roic == null || !wd) { app.innerHTML = '<div class="aviso">No hay datos del pentágono para ' + G.F.mesL(ym) + '.</div>'; return; }
+    const abrirF = drillFoto(ctx, ym, wd, f);
     const MC = S.serie.montecarlo, a12 = fila((() => { const d = new Date(+ym.slice(0, 4), +ym.slice(5, 7) - 13, 1); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); })());
     const R = await cache('neg:' + ym, () => api('/api/pentagono/negocios?mes=' + ym));
     const CIF = await cache('cifras', () => api('/api/pentagono/cifras').catch(() => ({})));   // Ku de la valuación (auditoría 24/11/2026)
     const ku = (CIF.valuacion || {}).ku;
     const V = R.ventana, U = V.m12.unidades, RB = V.m12.rubros, PL = (V.plazas || []).filter(p => p.ventas > 0.2 && p.K > 0.05);
+    // unidad elegida arriba («Unidad»): KPI y foto de esa unidad con el WACC de la empresa (una sola fuente de financiación)
+    const uSel = S.uni && S.uni !== 'cons' && U[S.uni] ? U[S.uni] : null, uNom = { ins: 'Insumos', comb: 'Combustibles', gra: 'Granos', serv: 'Servicios' }[S.uni];
+    if (uSel && abrirF) abrirF.unidad(uSel, uNom, R.t != null ? R.t : T);
     const comps = componentes(wd), bd = banda(S, ym, wd), per = '12 meses a ' + G.F.mesL(ym);
     const K = f.K_p, nop = f.nopat, nopR = f.nopat_rep, w = f.wacc, ven = f.ventas;
     // resolución del desafío
@@ -151,19 +273,27 @@ window.SP = (function () {
 
     app.innerHTML = `<div class="sobre">Tablero de la Dirección · ${G.F.mesL(ym)}</div><h1 class="tit">${titular}</h1>
       <p class="bajada">Spread ${pp(f.spread)} sobre un capital promedio de ${mu(K)}. La parte que depende de DESAB —el ROIC repetible de ${pc(f.roic_rep)}— queda ${pp(f.spread_rep)} debajo del WACC: ${dentroBanda ? 'dentro de la banda de error del WACC (±' + nf(bd.d * 100, 1) + ' pp), una alerta y no una certeza' : 'fuera de la banda de error del WACC'}. El resto lo restó la macro.</p>
+      ${uSel ? `<div class="kpis k6">${kpi(uNom + ' · ROIC 12 meses', pc(uSel.roic), `repetible ${pc(uSel.roic_rep)} · macro ${pp(uSel.roic_norep)}`, uSel.roic >= w ? 'ok' : 'no')}${kpi('WACC (el de la empresa)', pc(w), 'una sola fuente de financiación para las cuatro')}${kpi('Spread repetible', pp(uSel.roic_rep - w), 'ROIC repetible − WACC', uSel.roic_rep >= w ? 'ok' : 'no')}${kpi('EVA repetible', mus(uSel.eva_rep), 'de ' + mus(f.eva_rep) + ' consolidado', uSel.eva_rep >= 0 ? 'ok' : 'no')}${kpi('Margen × rotación', pc(uSel.margen_rep, 2) + ' × ' + nf(uSel.rotacion, 2), 'margen repetible × veces por año')}${kpi('Capital', mu(uSel.K), pc(uSel.K / K) + ' del capital consolidado')}</div><p class="nota" style="margin:-6px 0 12px">Arriba, ${uNom}; la fila siguiente y el resto de la página, salvo la foto, son del consolidado de DESAB.</p>` : ''}
       <div class="kpis k6">
         ${kpi('ROIC 12 meses', pc(f.roic), `repetible ${pc(f.roic_rep)} · macro ${pp(f.roic_norep)}`, f.roic >= w ? 'ok' : 'no', 'NOPAT de 12 meses ÷ capital promedio de 12 meses')}
         ${kpi('WACC (con su banda)', pc(w), `${pc(bd.lo)} a ${pc(bd.hi)} · revisado ${G.F.mes(wd.revisado || ym)}`, '', 'Todas las fuentes: patrimonio, bancos, proveedores con interés y sin costo')}
         ${kpi('Spread', pp(f.spread), `repetible ${pp(f.spread_rep)}`, f.spread >= 0 ? 'ok' : 'no', 'ROIC − WACC, mismo período y misma moneda')}
         ${kpi('EVA por año', mus(f.eva), `repetible ${mus(f.eva_rep)}`, f.eva >= 0 ? 'ok' : 'no', 'EVA = NOPAT − WACC × capital = spread × capital')}
-        ${kpi('EVA Momentum', pp(f.momentum), `ΔEVA ${mus(f.d_eva)} contra hace 12 meses`, f.momentum >= 0 ? 'ok' : 'no', '(EVA − EVA de hace 12 meses) ÷ ventas de hace 12 meses')}
-        ${kpi('P(EVA < 0)', pc(f.p_eva_neg), `Monte Carlo 12 meses ${pc(MC.p_eva_neg)}`, f.p_eva_neg > 0.5 ? 'no' : 'av', 'Φ(−spread ÷ σ)')}
+        ${kpi('EVA Momentum', G.F.pv(f.momentum), `ΔEVA ${mus(f.d_eva)} contra hace 12 meses`, f.momentum >= 0 ? 'ok' : 'no', '(EVA − EVA de hace 12 meses) ÷ ventas de hace 12 meses')}
+        ${kpi('P(EVA < 0)', pc(MC.p_eva_neg), `Monte Carlo de 10.000 escenarios a ${G.F.mesL(MC.mes || f.ym)} · referencia histórica Φ(−spread ÷ σ) ${pc(f.p_eva_neg)}`, MC.p_eva_neg > 0.5 ? 'no' : 'av', 'Cifra oficial: Monte Carlo de los próximos 12 meses')}
       </div>
 
       ${sec('1', 'La foto', `El WACC de ${pc(w)} se come el ROIC de ${pc(f.roic)}; el costo más grande son los proveedores con interés`,
         `Cada barra roja es lo que aporta una fuente al WACC (peso × tasa). El riesgo país consume ${pp(rp).replace('+', '')} y los proveedores con interés ${pp(comps[4].v).replace('+', '')}, el mayor costo: la financiación comercial pesa ${pc((wd.pesos || {})['Proveedores con interés'])} del capital. Las primas de tamaño e iliquidez no entran en este WACC —es el costo efectivo de las fuentes de DESAB—; sí entran en la tasa${ku != null ? ' de ' + pc(ku) : ''} con que se valúa la empresa (Ku).`)}
-      <div class="rejilla r21">${graf('sp-foto', 'Del ROIC al spread, componente por componente', 'pp de ROIC, ' + per, 'Ke = Rf + β·(1 − R²)·ERP + EMBI; bancos y proveedores netos del 35 %. ' + FUENTE, 'alto')}
+      <div class="rejilla r21">${graf('sp-foto', 'Del ROIC al spread, componente por componente', 'pp de ROIC, ' + per + '<span class="insig"><span><i style="background:#006BA2"></i><b style="color:#006BA2">Costo de la fuente</b></span><span><i style="background:#8A8A8A"></i><b style="color:#6E6E6E">Peso en el capital</b></span><span><i style="background:#121212"></i><b>Aporte al WACC = costo × peso</b> (cifra sobre la barra)</span></span>', 'Tocá cualquier barra para abrirla por categorías hasta el comprobante. Ke = Rf + β·(1 − R²)·ERP + EMBI; bancos y proveedores netos del 35 %. ' + FUENTE, 'alto')}
         ${graf('sp-mom', 'Por qué cambió el EVA', 'Identidad ΔEVA = (RONIC − WACC)·ΔCI − ΔWACC·CI, M USD contra hace 12 meses', FUENTE, 'alto')}</div>
+      ${(() => { const P = wd.pesos || {}, pE = P['Patrimonio neto'] || 0, pB = P['Bancos'] || 0, pP = P['Proveedores con interés'] || 0, p0 = P['Proveedores sin costo'] || 0, pT0 = P['Préstamos a tasa 0'] || 0;
+        return `<div class="recuadro-resumen"><b>¿Por qué el WACC da ${pc(w)}, casi lo mismo que la tasa libre de riesgo (${pc(wd.rf, 1)})?</b> Porque es un promedio ponderado y DESAB casi no usa capital caro.
+        Sólo el ${pc(pE, 0)} del capital es patrimonio, que cuesta ${pc(wd.ke, 1)} (tasa libre de riesgo ${pc(wd.rf, 1)} + prima de mercado ${pc(wd.ke - wd.rf - wd.embi, 1)} + riesgo país ${pc(wd.embi, 1)}).
+        El resto lo ponen bancos (${pc(pB, 0)} del capital, a ${pc(wd.kd, 1)}; ${pc((wd.kd || 0) * 0.65, 1)} después de impuestos), préstamos bancarios a tasa 0 atados a Corteva, Atanor e Inzira (${pc(pT0, 0)}, a 0 %), proveedores con interés (${pc(pP, 0)}, a ${pc(wd.i_prov, 1)}; ${pc((wd.i_prov || 0) * 0.65, 1)} después de impuestos) y proveedores sin costo (${pc(p0, 0)}, a 0 %).
+        La cuenta: ${pc(pE, 0)} × ${pc(wd.ke, 1)} + ${pc(pB, 0)} × ${pc((wd.kd || 0) * 0.65, 1)} + ${pc(pT0, 0)} × 0 + ${pc(pP, 0)} × ${pc((wd.i_prov || 0) * 0.65, 1)} + ${pc(p0, 0)} × 0 = <b>${pc(w)}</b>.
+        <br><br><b>Qué significa y qué no.</b> Es lo que DESAB <i>efectivamente paga</i> por su capital, gracias al crédito barato de proveedores (Corteva a tasa 0) y al escudo fiscal; sirve para medir el EVA: si el negocio cubre lo que cuesta financiarlo. <b>No es el retorno que exigiría un inversor</b> por el riesgo de DESAB: ninguna tasa en dólares de riesgo argentino puede estar debajo de la tasa libre de riesgo más el riesgo país (${pc(wd.rf + wd.embi, 1)}). Para valuar la empresa se usa el costo de oportunidad${ku != null ? ', Ku ' + pc(ku) : ''}, y el beneficio de los proveedores se suma aparte (APV).
+        Por eso un WACC tan bajo también es una <b>fragilidad</b>: si Corteva corta la tasa 0 o acorta el plazo, el costo del capital sube y el spread empeora.</div>`; })()}
 
       ${sec('2', 'La película', 'La cinta muestra lo que una tabla esconde', `ROIC contra WACC mes a mes, con la banda de error del WACC (precaución 8: ERP ± 1 pp, rango del riesgo país de 12 meses, Kd ± 1 pp y tasa implícita de proveedores ± 2 pp). Un spread dentro de la banda es una alerta; fuera, destrucción de valor.`)}
       <div class="ctrl">Ver ${seg('sp-v', [['mes', 'Mes a mes'], ['anual', 'Un punto por ejercicio']], 'anual')}<span class="nota">Horizonte: ${horTxt()}.</span></div>
@@ -174,7 +304,7 @@ window.SP = (function () {
       <div class="rejilla r2">${graf('sp-mapa', 'Margen contra rotación', 'Margen NOPAT repetible y ventas ÷ capital, ' + per + '; curva m* = WACC ÷ rotación', FUENTE, 'alto')}
         ${graf('sp-mekko', 'Mekko de EVA: el valor como superficie', 'Ancho = capital; alto = ROIC repetible; área entre el techo y el WACC = EVA (M USD por año)', FUENTE, 'alto')}</div>
 
-      ${sec('4', 'La probabilidad', `Con un desvío de ${pp(f.sigma_tot).replace('+', '')}, un spread de ${pp(f.spread)} es casi una moneda al aire: P(EVA < 0) = ${pc(f.p_eva_neg)}`,
+      ${sec('4', 'La probabilidad', `Con un desvío de ${pp(f.sigma_tot).replace('+', '')}, un spread de ${pp(f.spread)} el Monte Carlo da P(EVA < 0) = ${pc(MC.p_eva_neg)}`,
         `La foto es la densidad de los 10.000 EVA posibles de los próximos 12 meses, con la cola roja; la película, el abanico de percentiles del spread; la curva de excedencia lee cualquier umbral: la probabilidad de que el EVA quede debajo de cada valor. EVA esperado ${mus(MC.media)}, P5 ${mus(MC.p5)}, P95 ${mus(MC.p95)}; calificación de valor ${MC.calificacion}.`)}
       <div class="rejilla r3">${graf('sp-dens', 'Densidad del EVA con cola roja', 'Iteraciones por tramo de EVA, M USD, próximos 12 meses', 'Monte Carlo de 10.000 iteraciones, semilla 2026, correlaciones por Cholesky.')}
         ${graf('sp-fan', 'Abanico del spread', 'Percentiles 5, 25, 50, 75 y 95, pp, 12 meses móviles', FUENTE)}
@@ -200,7 +330,7 @@ window.SP = (function () {
           <li><b>Crédito a clientes.</b> Treinta días más de plazo a un cliente que compra USD 1 M por año inmovilizan ${mil(1e6 * 30 / 365)}; al WACC de ${pc(w)} cuestan ${mil(1e6 * 30 / 365 * w)} por año, más la mora esperada. Es el recargo del cotizador (WACC × días ÷ 365 + mora).</li>
           <li><b>Cerrar o reestructurar.</b> ${PL.filter(p => p.eva_rep < 0).length} plazas destruyen valor repetible; la peor, ${(PL.slice().sort((a, b) => a.eva_rep - b.eva_rep)[0] || {}).plaza || '–'} (${mus((PL.slice().sort((a, b) => a.eva_rep - b.eva_rep)[0] || {}).eva_rep)}). Cerrar crea valor sólo si el capital se libera: sus deudores se cobran, sus bienes de uso no valen libros.</li>
           <li><b>Remuneración variable.</b> Atar el bono a la mejora del EVA, no a su nivel: en los últimos 12 meses el EVA cambió ${mus(f.d_eva)} (momentum ${pp(f.momentum)}), ${mus(f.d_eva_ronic)} por el capital nuevo y ${mus(f.d_eva_wacc)} por el WACC, que la gerencia no controla.</li>
-          <li><b>Diálogo con los bancos.</b> Un spread negativo con utilidad positiva anticipa problemas que el balance todavía no muestra. Hoy el spread es ${pp(f.spread)} y la probabilidad de EVA negativo ${pc(f.p_eva_neg)}: conviene llegar al banco con el plan de EVA positivo, no con el balance.</li>
+          <li><b>Diálogo con los bancos.</b> Un spread negativo con utilidad positiva anticipa problemas que el balance todavía no muestra. Hoy el spread es ${pp(f.spread)} y la probabilidad de EVA negativo ${pc(MC.p_eva_neg)}: conviene llegar al banco con el plan de EVA positivo, no con el balance.</li>
           <li><b>El ciclo de caja.</b> Un día de cobro inmoviliza ${mu(dia)} y cuesta ${mil(dia * 1e6 * w)} de EVA por año. Bajar el cobro a 85 días libera capital sin tocar precios.</li>
         </ol>
       </div>
@@ -243,16 +373,19 @@ window.SP = (function () {
       <div class="recuadro-resumen"><b>Resumen.</b> El spread ROIC − WACC es la medida primaria de creación de valor y el EVA lo pasa a dólares. El ROIC se abre en margen × rotación (${pc(f.margen_nopat, 2)} × ${nf(f.rotacion, 2)}); el WACC, en Rf, prima de mercado, riesgo país y el costo de bancos y proveedores. La identidad ΔEVA = (RONIC − WACC)·ΔCI − ΔWACC·CI une el spread con el momentum, el RONIC y el ciclo de caja, y la probabilidad de EVA negativo mide la incertidumbre del conjunto.</div>`;
 
     // ---- 1 · foto
-    G.cascada('#sp-foto', [{ n: 'ROIC', v: f.roic, total: true, color: G.C.real, tip: G.tTip('ROIC de 12 meses', [['NOPAT', mu(nop)], ['Capital promedio', mu(K)], ['Repetible', pc(f.roic_rep)], ['No repetible', pp(f.roic_norep)]], 'ROIC = NOPAT ÷ capital promedio') }]
-      .concat(comps.filter(x => x.v).map(x => ({ n: x.n, v: -x.v, tip: G.tTip(x.n, [['Aporte al WACC', pc(x.v, 2)]], x.op) })))
-      .concat([{ n: 'Spread', v: f.spread, total: true, color: f.spread >= 0 ? G.C.sube : G.C.baja, tip: G.tTip('Spread', [['ROIC', pc(f.roic)], ['− WACC', pc(w)], ['= Spread', pp(f.spread)], ['EVA = spread × capital', mus(f.eva)]]) }]),
-      { unidad: 'p', rot: 30, medida: 'ROIC − aporte de cada fuente al WACC = spread', periodo: per, llave: { desde: 1, hasta: comps.filter(x => x.v).length, texto: 'WACC ' + pc(w), sub: 'lo que cuesta todo el capital' } });
+    const roicF = uSel ? uSel.roic : f.roic;
+    G.cascada('#sp-foto', [{ n: 'ROIC', v: roicF, total: true, color: G.C.real, tip: G.tTip('ROIC de 12 meses', [['NOPAT', mu(nop)], ['Capital promedio', mu(K)], ['Repetible', pc(f.roic_rep)], ['No repetible', pp(f.roic_norep)]], 'ROIC = NOPAT ÷ capital promedio') }]
+      .concat(comps.filter(x => x.v || x.peso).map(x => ({ n: x.n, v: -x.v, costo: pc(x.costo, 1), peso: pc(x.peso, 0),
+        tip: G.tTip(x.n, [['Costo de la fuente', pc(x.costo, 2)], ['× Peso en el capital', pc(x.peso, 1)], ['= Aporte al WACC', pc(x.v, 2)]], x.op) })))
+      .concat([{ n: 'Spread', v: roicF - w, total: true, color: roicF - w >= 0 ? G.C.sube : G.C.baja, tip: G.tTip('Spread', [['ROIC', pc(f.roic)], ['− WACC', pc(w)], ['= Spread', pp(f.spread)], ['EVA = spread × capital', mus(f.eva)]]) }]),
+      { unidad: 'p', rot: 30, medida: 'ROIC − aporte de cada fuente al WACC = spread', periodo: per, drill: p => abrirF && p && abrirF(p.n), llave: { desde: 1, hasta: comps.filter(x => x.v || x.peso).length, texto: 'WACC ' + pc(w), sub: 'lo que cuesta todo el capital' } });
     // ---- 1 · momentum
     if (a12 && a12.eva != null) G.cascada('#sp-mom', [
       { n: 'EVA hace 12 meses', v: a12.eva, total: true, color: G.C.ant, tip: G.tTip('EVA de 12 meses a ' + G.F.mesL(a12.ym), [['EVA', mus(a12.eva)]]) },
       { n: 'Capital nuevo', v: f.d_eva_ronic, tip: G.tTip('Efecto del capital nuevo', [['ΔNOPAT', mus(nop - a12.nopat)], ['ΔCapital', mus(K - a12.K_p)], ['(RONIC − WACC)·ΔCI', mus(f.d_eva_ronic)]], 'Lo que explica la operación.') },
       { n: 'Cambio del WACC', v: f.d_eva_wacc, tip: G.tTip('Efecto del WACC', [['WACC hace 12 meses', pc(a12.wacc)], ['WACC hoy', pc(w)], ['−ΔWACC × CI', mus(f.d_eva_wacc)]], 'No lo controla la gerencia: no debería entrar en el bono.') },
-      { n: 'EVA hoy', v: f.eva, total: true, color: f.eva >= 0 ? G.C.sube : G.C.baja }], { unidad: 'M', medida: 'EVA de hace 12 meses → EVA de hoy', periodo: per });
+      { n: 'EVA hoy', v: f.eva, total: true, color: f.eva >= 0 ? G.C.sube : G.C.baja }], { unidad: 'M', medida: 'EVA de hace 12 meses → EVA de hoy', periodo: per,
+        drill: p => !p || !ctx.nivelRoic ? null : p.n === 'EVA hace 12 meses' ? { titulo: 'ROIC de ' + G.F.mesL(a12.ym), nivel: ctx.nivelRoic(a12.ym) } : p.n === 'Cambio del WACC' ? abrirF && abrirF('WACC') : { titulo: 'ROIC de ' + G.F.mesL(ym), nivel: ctx.nivelRoic(ym) } });
 
     // ---- 2 · película con banda
     let vista = 'anual';
@@ -260,7 +393,8 @@ window.SP = (function () {
       const ss = S.serie.meses.filter(x => x.roic != null && enHor(x.ym) && (vista !== 'anual' || x.ym.slice(5) === '06' || x.ym === ym));
       const xf = vista === 'anual' ? (m => m.slice(5) === '06' ? 'EJ' + m.slice(2, 4) : G.F.mes(m)) : G.F.mes;
       const bs = ss.map(x => { const d = wdDe(S, x.ym); return d ? banda(S, x.ym, Object.assign({}, d, { wacc: x.wacc })) : { lo: null, hi: null, d: null }; });
-      G.cinta('#sp-cinta', { x: ss.map(x => x.ym), a: { n: 'ROIC', d: ss.map(x => x.roic) }, b: { n: 'WACC', d: ss.map(x => x.wacc) } }, { xFmt: xf,
+      G.cinta('#sp-cinta', { x: ss.map(x => x.ym), a: { n: 'ROIC', d: ss.map(x => x.roic) }, b: { n: 'WACC', d: ss.map(x => x.wacc) } }, { xFmt: xf, periodo: horTxt(),
+        drill: i => ss[i] && ctx.nivelRoic ? { titulo: 'ROIC de ' + G.F.mesL(ss[i].ym), nivel: ctx.nivelRoic(ss[i].ym) } : null,
         extra: [{ type: 'line', name: 'ROIC repetible', data: ss.map(x => x.roic_rep), symbol: 'none', lineStyle: { width: 1.6, color: G.C.s[0] } },
           { type: 'line', name: 'Banda del WACC', data: bs.map(b => b.hi), symbol: 'none', lineStyle: { width: 1, type: 'dotted', color: G.C.gris } },
           { type: 'line', data: bs.map(b => b.lo), symbol: 'none', lineStyle: { width: 1, type: 'dotted', color: G.C.gris } }],
@@ -302,5 +436,5 @@ window.SP = (function () {
         tip: i => G.tTip('EVA debajo de ' + mu(ex.x[i]), [['Probabilidad', pc(ex.p[i])]], 'Curva de excedencia: lee cualquier umbral. EVA en riesgo ' + mu(MC.ear) + '; CVaR ' + mus(MC.cvar) + '.') });
   }
 
-  return { vSpread };
+  return { vSpread, drillFoto };
 })();

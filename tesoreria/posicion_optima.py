@@ -214,7 +214,8 @@ def entrenar(M: pd.DataFrame, desde_eval: str = "2017-01") -> dict:
             "rmse_combinado": float(math.sqrt((res ** 2).mean())), "pesos": w,
             "sd_normal_3m": float(normal.std()), "sesgo_normal_3m": float(normal.mean()),
             "logit": (wl, mul, sdl), "saltos": saltos[["dev3"]], "prob_salto_historica": float(yj.mean()),
-            "ridge": (bF, muF, sdF), "coef_por_unidad": coef, "meses_entrenamiento": len(idx)}
+            "ridge": (bF, muF, sdF), "coef_por_unidad": coef, "meses_entrenamiento": len(idx),
+            "promedio_historico": dict(zip(FEAT, [round(float(v), 4) for v in muF])), "desde": idx[0], "hasta": idx[-1]}
 
 
 # ------------------------------------------------------------------ hoy
@@ -556,7 +557,10 @@ def calcular(hasta: str | None = None, lam: float = LAMBDA) -> dict:
                              "prob_supera_banda": round(float((mk["spot"] * (1 + dev) > mk["banda_superior"]).mean()), 3) if mk.get("banda_superior") else None},
             "precision_walk_forward_3m": {"rmse": {k: round(v, 4) for k, v in T["rmse"].items()}, "rmse_combinado": round(T["rmse_combinado"], 4),
                                           "meses": len(T["walk_forward"])},
-            "coeficientes_modelo": T["coef_por_unidad"]},
+            "coeficientes_modelo": T["coef_por_unidad"],
+            # aporte de cada variable = coef × (hoy − promedio histórico); base + Σ aportes = modelo entrenado
+            "promedio_historico": T["promedio_historico"], "base_modelo": round(float(bF[0]), 4), "modelo_3m": round(float(modelo3), 4),
+            "entrenamiento": {"desde": T["desde"], "hasta": T["hasta"], "meses": T["meses_entrenamiento"]}},
         "alternativas_financieras": sorted(resumen_alt, key=lambda z: -z["esperado"]),
         "optimizacion": opt, "sensibilidad_aversion_al_riesgo": sens,
         "cobertura_balance": cobertura_balance(dev, A, opt, mk, dias),

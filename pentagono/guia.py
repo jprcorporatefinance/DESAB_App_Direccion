@@ -41,7 +41,7 @@ SUPUESTOS = {
     "caja_minima": (2.95, "caja mínima operativa 2,95 M USD (Tesorería, foto del 07/11/2026)"),
     "disponible_foto": (2.01, "disponible en bancos 2,01 M USD en la foto del 07/11/2026 (Tesorería, método causal v3)"),
     "techo_deuda": (3.2, "techo de deuda bancaria 3,2 M USD para calificación BB+ (D/V 20 %), corrida oficial del 30/10/2026"),
-    "granos_equilibrio": (8.1, "comisión de equilibrio de Granos 8,1 USD/t (≈ 1,2 %), escenario de causas y soluciones del 25/10/2026"),
+    "granos_equilibrio": (9.1, "comisión de equilibrio de Granos con las t de EJ26: 9,1 USD/t con su estructura completa (1,03 M) y 6,6 con lo evitable (0,69 M); hoy 3,4 (causas, 27/11/2026)"),
     "recargo_plazo": ("WACC × días ÷ 365 + mora × 23 %", "recargo por plazo del cotizador (22/10/2026)"),
 }
 
@@ -265,6 +265,7 @@ def _supuestos_vivos() -> None:
         SUPUESTOS["caja_minima"] = (C.CAJA_MINIMA / 1e6, f"caja mínima {_n(C.CAJA_MINIMA / 1e6)} M USD (config.CAJA_MINIMA, la misma de Tesorería, Dirección y el plan)")
     except Exception as e:  # noqa: BLE001
         print("caja mínima:", e)
+        v0, r0 = SUPUESTOS["caja_minima"]; SUPUESTOS["caja_minima"] = (v0, "<b style='color:#B3261E'>SIN LECTURA EN VIVO</b> (" + str(e)[:80] + "): valor escrito a mano · " + r0)
     try:
         import tesoreria
         t = tesoreria.resumen()
@@ -272,6 +273,8 @@ def _supuestos_vivos() -> None:
             SUPUESTOS["disponible_foto"] = (t["disponible"] / 1e6, f"disponible en bancos {_n(t['disponible'] / 1e6)} M USD en la foto del {t.get('fecha_foto')} (Tesorería)")
     except Exception as e:  # noqa: BLE001
         print("disponible (Tesorería):", e)
+        if "disponible_foto" in SUPUESTOS:
+            v0, r0 = SUPUESTOS["disponible_foto"]; SUPUESTOS["disponible_foto"] = (v0, "<b style='color:#B3261E'>SIN LECTURA EN VIVO</b> (" + str(e)[:80] + "): valor escrito a mano · " + r0)
     try:
         vs = json.load(open(AQUI.parent / "valuacion" / "datos" / "valor_solvencia.json", encoding="utf-8"))
         te = vs["donaldson"]["techo"]
@@ -279,6 +282,7 @@ def _supuestos_vivos() -> None:
                                     f"(recesión más probable, bancos que no renuevan; valuacion/valor_solvencia.py, {vs.get('generado', '')[:10]})")
     except Exception as e:  # noqa: BLE001
         print("techo de deuda:", e)
+        v0, r0 = SUPUESTOS["techo_deuda"]; SUPUESTOS["techo_deuda"] = (v0, "<b style='color:#B3261E'>SIN LECTURA EN VIVO</b> (" + str(e)[:80] + "): valor escrito a mano · " + r0)
 
 
 def leer_datos(mes: str | None, base: str | None) -> dict:
@@ -295,7 +299,7 @@ def leer_datos(mes: str | None, base: str | None) -> dict:
         c = CM.get(ym) or {}
         return any(p["id"] == "kardex" and "falta Costo propio" in (p.get("resumen") or "") for p in c.get("pasos", []))
 
-    ult = S["ultimo"]
+    ult = S.get("ultimo_presentable") or S["ultimo"]   # mes presentable (estado_mes): lo posterior es avance
     if not mes:
         mes = ult
         while sin_costo(mes) and mes in M and suma_mes(mes, -1) in M:
@@ -335,9 +339,9 @@ def leer_datos(mes: str | None, base: str | None) -> dict:
 def alertas_de(f) -> list[tuple]:
     return [("① Spread", "Spread negativo", "s < 0", f["spread"] < 0, "Gerente general", pp(f["spread"])),
             ("② Momentum", "Momentum negativo", "ΔEVA ÷ ventas < 0", (f["momentum"] or 0) < 0, "Gerente general", pp(f["momentum"])),
-            ("③ Ciclo", "Ciclo alejado del sector", "CCEv > 69 + 30 días", (f["ccev"] or 0) > 99, "Comercial y compras", dias(f["ccev"])),
+            ("③ Ciclo", "Ciclo alejado del sector", "CCEv sin plazo gratuito > 69 + 30 días", (f.get("ccev_libre") or f["ccev"] or 0) > 99, "Comercial y compras", dias(f.get("ccev_libre") or f["ccev"])),
             ("④ RONIC", "Capital nuevo destruye valor", "RONIC 3 años < WACC", f["ronic3"] is not None and f["ronic3"] < f["wacc"], "Comité de inversiones", pc(f["ronic3"])),
-            ("⑤ Probabilidad", "Destrucción probable", "P(EVA < 0) > 50 %", f["p_eva_neg"] > 0.5, "Directorio", pc(f["p_eva_neg"])),
+            ("⑤ Probabilidad", "Destrucción probable", "P(EVA < 0) > 50 % (Monte Carlo)", (f.get("p_eva_neg_mc") or f["p_eva_neg"]) > 0.5, "Directorio", pc((f.get("p_eva_neg_mc") or f["p_eva_neg"]))),
             ("Índice", "Pentágono desequilibrado", "IP < 0,25", f["ip"] < 0.25, "Directorio", x_(f["ip"]))]
 
 
@@ -480,7 +484,7 @@ def armar(D: dict) -> str:
         ["② EVA Momentum", pp(f["momentum"]), "(EVA 12 m − EVA de hace 12 meses) ÷ ventas de hace 12 meses (Ec. 4.1)", "activa" if al[1][3] else "—"],
         ["③ Ciclo de conversión", dias(f["ccev"]), "cobro + (stock − proveedores) × CMV ÷ ventas, en días de venta (Ec. 7.2); sector 69", "activa" if al[2][3] else "—"],
         ["④ RONIC de 3 años", pc(f["ronic3"]), "ΔNOPAT ÷ Δcapital en 36 meses (Ec. 5.3)", "activa" if al[3][3] else "—"],
-        ["⑤ P(EVA < 0)", pc(f["p_eva_neg"]), "Φ(−spread ÷ σ) con σ de las variaciones de 12 meses y el error de medición (Ec. 9.1)", "activa" if al[4][3] else "—"]])
+        ["⑤ P(EVA < 0)", pc((f.get("p_eva_neg_mc") or f["p_eva_neg"])), "Monte Carlo de 10.000 iteraciones de los próximos 12 meses (Tabla 9.1); referencia histórica Φ(−spread ÷ σ) " + pc(f["p_eva_neg"]), "activa" if al[4][3] else "—"]])
     pts = f.get("puntajes") or [0] * 5
     radar = tabla(["Vértice", "Puntaje hoy", "Hace 12 meses"], [[n, x_(v), x_((a or {}).get("puntajes", [None] * 5)[i]) if a and a.get("puntajes") else "s/d"] for i, (n, v) in enumerate(zip(["① Spread", "② Momentum", "③ Ciclo", "④ RONIC", "⑤ Probabilidad"], pts))])
     debil = ["el spread", "el momentum", "el ciclo", "el RONIC", "la probabilidad de EVA negativo"][min(range(5), key=lambda i: pts[i])]
@@ -597,10 +601,10 @@ def armar(D: dict) -> str:
          ("Decisión que pide", "<p>Crear el <b>Comité de inversiones</b> (responde la alerta ④): ningún aumento de capital —una plaza nueva, una línea de crédito a clientes, un stock de campaña— se aprueba sin su RONIC esperado frente al WACC, y se revisa a 1, 2 y 3 años contra el real (registro de inversiones).</p>")]))
     # ⑤ probabilidad
     ct = sorted(MC["contribucion"].items(), key=lambda t: -t[1])
-    sec_p.append(cap("p5", "Vista 2 · Pentágono · ⑤ vértice", f"Probabilidad de EVA negativo: {pc(f['p_eva_neg'])}",
+    sec_p.append(cap("p5", "Vista 2 · Pentágono · ⑤ vértice", f"Probabilidad de EVA negativo: {pc(f.get('p_eva_neg_mc') or MC['p_eva_neg'])}",
         "pestaña <b>Pentágono</b>, «La probabilidad en el tiempo», «Monte Carlo: los 10.000 EVA posibles» (histograma, en rojo la destrucción) y «Qué mueve el riesgo» (tornado).",
         [("Qué muestra", "<p>La probabilidad de que el EVA de doce meses sea negativo: la analítica, con la historia, y la del Monte Carlo de los próximos doce meses, que simula 10.000 años posibles con las correlaciones entre margen, ciclo y riesgo país.</p>"),
-         ("La cifra", f"<p>Analítica {pc(f['p_eva_neg'])} = Φ(−spread ÷ σ), con σ = {_n(f['sigma_tot'] * 100, 2)} pp (variaciones de doce meses más el error de medición). <b>Monte Carlo (calculado con el último mes, {mes_l(ult)}):</b> P(EVA &lt; 0) {pc(MC['p_eva_neg'])}; EVA esperado {mu(MC['media'])}; P5 {mu(MC['p5'])}, P95 {mu(MC['p95'])}; EVA en riesgo {mu(MC['ear'])}; CVaR {mu(MC['cvar'])}. Calificación de valor <b>{esc(MC['calificacion'])}</b>. {_n(MC['n'], 0)} iteraciones, semilla {esc(MC['semilla'])}, correlaciones por Cholesky y riesgo país con una t de Student de 4 grados de libertad.</p>"
+         ("La cifra", f"<p><b>Cifra oficial: la del Monte Carlo.</b> Referencia histórica: analítica {pc(f['p_eva_neg'])} = Φ(−spread ÷ σ), con σ = {_n(f['sigma_tot'] * 100, 2)} pp (variaciones de doce meses más el error de medición). <b>Monte Carlo (calculado con el último mes, {mes_l(ult)}):</b> P(EVA &lt; 0) {pc(MC['p_eva_neg'])}; EVA esperado {mu(MC['media'])}; P5 {mu(MC['p5'])}, P95 {mu(MC['p95'])}; EVA en riesgo {mu(MC['ear'])}; CVaR {mu(MC['cvar'])}. Calificación de valor <b>{esc(MC['calificacion'])}</b>. {_n(MC['n'], 0)} iteraciones, semilla {esc(MC['semilla'])}, correlaciones por Cholesky y riesgo país con una t de Student de 4 grados de libertad.</p>"
           + tabla(["Motor", "Cuánto baja el desvío del EVA al fijarlo"], [[esc(k), mu(v)] for k, v in ct])),
          ("Lectura económica", f"<p>El riesgo de DESAB es operativo, no macro: fijar el margen NOPAT baja el desvío del EVA en {mu(ct[0][1])}, mientras que fijar el riesgo país lo baja en {mu(MC['contribucion'].get('Riesgo país', 0))}. El riesgo país cambia el monto del EVA, no su signo. Lo que decide si DESAB crea valor es el margen.</p>"),
          ("Qué decir", f"<p>«Si los próximos doce meses se parecen a los últimos, hay {_n(MC['p_eva_neg'] * 100, 0)} chances en 100 de seguir destruyendo valor. Lo que más mueve esa probabilidad no es el dólar ni el riesgo país: es nuestro margen. Por eso el plan se concentra en el margen.»</p>"),
@@ -837,7 +841,7 @@ def armar(D: dict) -> str:
       <div><h4>Destruye valor</h4><ul>
         <li><b>Estructura</b>: {mu(c12['Estructura (TC real de EJ26)'], 1)} a dólar real; {pc(-c12['Estructura (TC real de EJ26)'] / f['ventas'])} de la venta.</li>
         <li><b>Capital inmovilizado</b>: {mu(f['deudores_p'], 1)} de deudores ({dias(f['d_cobro'], 0)}) y {mu(f['inventario_p'], 1)} de stock; el cargo por capital es {mu(f['wacc'] * K)} por año.</li>
-        <li><b>Granos</b>: ROIC {pc(next((x.get('roic') for x in un.get('unidades', []) if x['unidad'] == 'Granos'), None))} en EJ{str(ejc)[2:]}; con toda su estructura necesita ≈ {_n(SUPUESTOS['granos_equilibrio'][0], 1)} USD/t de comisión para el equilibrio.</li>
+        <li><b>Granos</b>: ROIC {pc(next((x.get('roic') for x in un.get('unidades', []) if x['unidad'] == 'Granos'), None))} en EJ{str(ejc)[2:]}; con toda su estructura (1,03 M, no 1,96) necesita ≈ {_n(SUPUESTOS['granos_equilibrio'][0], 1)} USD/t de comisión para el equilibrio, y 6,6 si se mira sólo lo que se puede evitar. La salida no es el porcentaje: es un cargo fijo por liquidación y más toneladas por liquidación.</li>
         <li><b>Rentas que ya no están</b>: licuación, tenencia e intereses en pesos tapaban un margen fino; desde EJ25 restan o son cero.</li></ul></div></div>
       {tun}
       <h3 class="h3b">2. El equilibrio entre rentabilidad, liquidez y solvencia</h3>

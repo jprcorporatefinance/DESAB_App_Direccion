@@ -10,6 +10,8 @@ Herramientas (todas de lectura; se registran en agentes/herramientas.py y las ti
                      riesgo macro (Montecarlo 10.000) y presupuesto, con su precisión medida
   posicion_financiera posición financiera óptima a una fecha (tesoreria/posicion_optima.py), historia de pesos y backtest
   fuentes_publicas   pizarra de Rosario, estimaciones GEA, REM y novedades del Boletín Oficial y rentas provinciales
+  pantalla_tablero   el gráfico, la tabla o la foto que se mandó a analizar desde el Tablero (serie, período, contexto, pantallas)
+  api_tablero        GET de sólo lectura a la API del Tablero (los mismos datos de la pantalla)
   conocimiento_jpr   pasajes de la biblioteca de JPR (RAG: Damodaran, Pereiro, Madden, Altman, Donaldson, Koller, trading, etc.)
 Fuentes: réplica de Clarion (sólo lectura), datos/mercado.sqlite (BCRA, INDEC, REM, A3, Banco Mundial, clima), granos.sqlite,
 salidas de motor_proyeccion, tesoreria y pentagono, y _rag_jpr/biblioteca2.db.
@@ -383,6 +385,8 @@ def posicion_financiera(ctx, hasta: str = "", parte: str = "optimo") -> dict:
         return {k: H[k] for k in ("por_ejercicio", "total_desde_EJ15", "carry_mercado", "ultimo_mes", "metodo")}
     if parte == "backtest":
         return PO.backtest_cache()
+    if parte == "seguimiento":                    # pronósticos anteriores del modelo contra lo que pasó: su error medido
+        return PO.seguimiento()
     if parte == "modelo":
         from tesoreria import modelo_posicion as MP
         M = MP.construir()
@@ -402,14 +406,203 @@ def posicion_financiera(ctx, hasta: str = "", parte: str = "optimo") -> dict:
     return out
 
 
+# ------------------------------------------------------------------ 9. la pantalla del Tablero (gráfico, tabla o foto que se mandó a analizar)
+PANTALLAS = RAIZ / "datos" / "agentes" / "pantallas"
+
+
+def _corrida_raiz(cid: int) -> int:
+    from . import almacen as A
+    vistos = set()
+    while cid and cid not in vistos:
+        vistos.add(cid)
+        f = A.filas("SELECT padre FROM corridas WHERE id=?", (cid,))
+        if not f or not f[0]["padre"]:
+            return cid
+        cid = int(f[0]["padre"])
+    return cid
+
+
+def pantalla_tablero(ctx) -> dict:
+    """Lo que la persona mandó a analizar desde el Tablero: ruta, título, subtítulo (medida · unidad · período), la serie de
+    datos del gráfico o las filas de la tabla, las cifras de la pantalla y los pedidos a la API que la armaron."""
+    raiz = _corrida_raiz(int(ctx["corrida"]))
+    f = PANTALLAS / f"{raiz}.json"
+    if not f.exists():
+        return {"error": "Esta corrida no viene de un gráfico, tabla o foto del Tablero.", "corrida_raiz": raiz}
+    d = json.loads(f.read_text(encoding="utf-8"))
+    d.pop("imagen", None)
+    d["corrida_raiz"] = raiz
+    d["apis_conocidas"] = _apis_conocidas()
+    d["pantallas_app"] = _pantallas_app()
+    d["como_usar"] = ("La serie es la que dibuja el gráfico (los números son datos de la app, citables con su período). Para la "
+                      "composición, la historia o el detalle, pedí los mismos datos con api_tablero(ruta) usando las rutas de «apis», y "
+                      "cruzalos con historia_ejercicios, porque_roic, macro_historia, mercado_dolar, posicion_financiera, legislación y "
+                      "conocimiento_jpr. Si es una foto: la imagen sólo sirve para saber qué pantalla es; los números salen de la app.")
+    return d
+
+
+_APIS = None
+_PANT = None
+
+
+def _pantallas_app() -> dict:
+    """Todas las pantallas del Tablero {ruta: título}, sacadas del código (menú y rutas; M('x') = plataforma embebida #/m/x).
+    Sirve para identificar la pantalla de una foto y para citar con link [título](#/ruta)."""
+    global _PANT
+    if _PANT is None:
+        import re
+        t = "".join(p.read_text(encoding="utf-8") for p in sorted((RAIZ / "pentagono" / "web").glob("*.js")) if p.name != "cfo.js")
+        out = {}
+        for m_, r, ti in re.findall(r"\[\s*(M\()?'([a-z0-9][a-z0-9/_\-]*)'\)?\s*,\s*'([^']{3,70})'", t):
+            k = ("m/" if m_ else "") + r
+            if k not in out and not r.startswith(("g-", "http")) and r not in ("serie", "ej", "dos", "m36"):
+                out[k] = ti
+        _PANT = out
+    return _PANT
+
+
+def _apis_conocidas() -> dict:
+    """Rutas de datos que usan las pantallas del Tablero (sacadas del código de cada pantalla), para leer gráficos relacionados."""
+    global _APIS
+    if _APIS is None:
+        import re
+        out = {}
+        for f in sorted((RAIZ / "pentagono" / "web").glob("*.js")) + sorted((RAIZ / "static" / "vistas").glob("*.js")):
+            try:
+                t = f.read_text(encoding="utf-8")
+            except Exception:  # noqa: BLE001
+                continue
+            rs = sorted({m.split("?")[0].split("${")[0].rstrip("/") for m in re.findall(r"['\"`](/api/[a-z0-9_\-/]+[^'\"`\s]*)", t)
+                         if not m.startswith(("/api/agentes", "/api/acceso"))})
+            if rs:
+                out[f.name] = [x for x in rs if len(x) > 5][:60]
+        _APIS = out
+    return _APIS
+
+
+# ------------------------------------------------------------------ 10. valuación y solvencia OFICIAL (fase 5, valuacion/datos/valor_solvencia.json)
+VALUACION_VIEJA = ("/api/valuacion/apv", "/api/valuacion/cfroi")
+
+
+def valuacion_oficial(ctx, parte: str = "resumen") -> dict:
+    """Valuación y solvencia oficiales de DESAB: Ku 17,72 % (costo de oportunidad, valúa) vs costo efectivo 4,97 % (mide el EVA), APV de
+    mercado sin DLOM (status quo, plan, óptimo), Damodaran FCFF, CFROI de Madden a la tasa real oficial, calidad de utilidades, Altman Z″,
+    Merton y Donaldson. Es la misma fuente que #/plan-valor y los endpoints /api/valuacion/resumen, tasas, apv_mercado, cfroi_madden."""
+    d = _json("valuacion/datos/valor_solvencia.json")
+    if not d:
+        return {"error": "No está valuacion/datos/valor_solvencia.json (correr python -X utf8 -m valuacion.valor_solvencia)."}
+    base = {"generado": d.get("generado"), "unidad": d.get("unidad"), "pantalla": "#/plan-valor",
+            "regla": "Ku 17,72 % valúa (costo de oportunidad con primas de tamaño e iliquidez, sin DLOM aparte); el costo efectivo 4,97 % mide el EVA. "
+                     "/api/valuacion/apv (λ sobre EMBI, βu 0,80, DLOM de Finnerty) es el MÉTODO ANTERIOR: sólo como contraste rotulado."}
+    if parte == "resumen":
+        return {**base, "lectura": d.get("lectura"), "apv": d.get("apv"), "decisiones": d.get("decisiones"), "sensibilidad": d.get("sensibilidad"),
+                "tasas_clave": {k: (d.get("tasas") or {}).get(k) for k in ("efectivo", "por_que_no_se_mezclan")} | {
+                    "mercado": {k: v for k, v in ((d.get("tasas") or {}).get("mercado") or {}).items() if k in ("ku", "ku_real", "ke_dueno", "ke", "kd", "resumen", "primas")},
+                    "dueno_no_diversificado": {k: v for k, v in ((d.get("tasas") or {}).get("beta_total") or {}).items() if k in ("ke_dueno", "beta_total_u", "beta_total_l")}}}
+    if parte in ("tasas", "damodaran", "cfroi", "calidad", "donaldson", "apv"):
+        return {**base, parte: d.get(parte), **({"sensibilidad": d.get("sensibilidad")} if parte == "apv" else {})}
+    if parte in ("altman", "merton", "solvencia"):
+        return {**base, "altman": d.get("altman"), "donaldson": {k: (d.get("donaldson") or {}).get(k) for k in ("techo", "limites", "escenarios")}}
+    return {"error": "parte: resumen, tasas, apv, damodaran, cfroi, calidad, altman, donaldson."}
+
+
+def _resumir_api(x, prof=0):
+    """Achica respuestas grandes de la API sin perder la forma: listas largas → primeras y últimas filas con el total."""
+    if isinstance(x, dict):
+        return {k: _resumir_api(v, prof + 1) for k, v in x.items()}
+    if isinstance(x, list):
+        n = len(x)
+        if n > 40:
+            return [_resumir_api(v, prof + 1) for v in x[:24]] + [f"… {n - 36} filas más …"] + [_resumir_api(v, prof + 1) for v in x[-12:]]
+        return [_resumir_api(v, prof + 1) for v in x]
+    if isinstance(x, float):
+        return _r(x, 6)
+    return x
+
+
+def _bajar(d, campo: str):
+    """«resultados.lineas.3» → d['resultados']['lineas'][3]."""
+    for k in [x for x in (campo or "").split(".") if x]:
+        if isinstance(d, list):
+            d = d[int(k)]
+        elif isinstance(d, dict):
+            if k not in d:
+                raise KeyError(f"No existe «{k}»; claves: {', '.join(list(d)[:40])}")
+            d = d[k]
+        else:
+            raise KeyError(f"«{k}» no se puede abrir: es un valor.")
+    return d
+
+
+def _indice(d) -> dict:
+    """Claves de primer y segundo nivel con su tamaño, para elegir qué abrir."""
+    def tam(v):
+        return len(json.dumps(v, ensure_ascii=False, default=str))
+    if isinstance(d, dict):
+        return {k: ({"filas": len(v), "caracteres": tam(v)} if isinstance(v, list) else
+                    {"claves": list(v)[:25], "caracteres": tam(v)} if isinstance(v, dict) else v) for k, v in d.items()}
+    if isinstance(d, list):
+        return {"filas": len(d), "primera": d[0] if d else None}
+    return {"valor": d}
+
+
+def api_tablero(ctx, ruta: str, campo: str = "") -> dict:
+    """GET de sólo lectura a la API del Tablero en esta computadora (los mismos datos que dibuja la pantalla)."""
+    import os
+    import urllib.parse
+    import urllib.request
+    r = (ruta or "").strip()
+    u = urllib.parse.urlsplit(r)
+    camino = u.path
+    if not camino.startswith(("/api/", "/cierre-app/api/")) or ".." in camino or camino.startswith("/api/agentes") or camino.startswith("/api/acceso"):
+        return {"error": "Sólo rutas de datos /api/… del Tablero o /cierre-app/api/… de la app de cierre (no /api/agentes ni /api/acceso)."}
+    if camino.endswith((".xlsx", ".pdf", ".csv", ".docx")):
+        return {"error": "Es una descarga; pedí la ruta JSON de la misma pantalla."}
+    puerto = os.environ.get("DESAB_APP_PUERTO", "8796")
+    url = f"http://127.0.0.1:{puerto}{camino}" + (f"?{u.query}" if u.query else "")
+    try:
+        with urllib.request.urlopen(urllib.request.Request(url, headers={"Accept": "application/json"}), timeout=120) as resp:
+            d = json.loads(resp.read().decode("utf-8"))
+    except Exception as e:  # noqa: BLE001
+        return {"error": f"No pude leer {camino}: {type(e).__name__}: {e}"}
+    rq = camino + (f"?{u.query}" if u.query else "")
+    vieja = camino.startswith(VALUACION_VIEJA)
+    try:
+        d = _bajar(d, campo)
+    except (KeyError, ValueError, IndexError) as e:
+        return {"ruta": rq, "error": str(e)}
+    r = _resumir_api(d)
+    if len(json.dumps(r, ensure_ascii=False, default=str)) > 12000:      # grande: el índice para pedir la parte que hace falta
+        return {"ruta": rq, "campo": campo, "aviso": "Respuesta grande: pedí la parte que necesitás con campo (p. ej. «lineas» o «resultados.0»).",
+                "indice": _indice(d), **({"METODO_ANTERIOR": AVISO_VIEJA} if vieja else {})}
+    return {"ruta": rq, "campo": campo, "datos": r, **({"METODO_ANTERIOR": AVISO_VIEJA} if vieja else {})}
+
+
+AVISO_VIEJA = ("NO OFICIAL: motor de valuación anterior (APV con λ sobre el EMBI, βu 0,80 y DLOM; o la tasa propia del CFROI). Para valuar usá "
+               "valuacion_oficial (Ku 17,72 %, APV de mercado sin DLOM); esto sólo sirve como contraste rotulado «método anterior».")
+
+
 ESQUEMAS = {
     "posicion_financiera": ("Posición financiera óptima de DESAB a una fecha (pesos, dólares, FCI, plazo fijo, dólar sintético con futuro, "
                             "y alternativas operativas: pagar Corteva, tasa 0, mercadería, crédito a clientes, SGR, bienes de uso). Modelo "
                             "determinístico (liquidez real, pesos que se necesitan según la caja diaria, colchón por el error de la proyección, "
                             "tasas, futuro, REM, costos) + estocástico (devaluación entrenada con la historia 2014→hoy, riesgo de salto político, "
-                            "20.000 escenarios). parte='historia': desde cuándo y cuánto costó estar en pesos; parte='backtest': cómo le fue a la regla; parte='cambiaria' (hasta = fecha del balance): posición del balance en dólares, atada al dólar y en pesos, sensibilidad a la devaluación y remedición; parte='modelo': las tres reglas de calce (R1 cobrar USD ≥ pagar USD, R2 mercadería ≥ deuda USD, R3 pesos cubiertos según el modelo), las variables con su peso y el ROIC repetible y no repetible por causa, hoy y con la propuesta.",
+                            "20.000 escenarios). parte='historia': desde cuándo y cuánto costó estar en pesos; parte='backtest': cómo le fue a la regla; parte='cambiaria' (hasta = fecha del balance): posición del balance en dólares, atada al dólar y en pesos, sensibilidad a la devaluación y remedición; parte='modelo': las tres reglas de calce (R1 cobrar USD ≥ pagar USD, R2 mercadería ≥ deuda USD, R3 pesos cubiertos según el modelo), las variables con su peso y el ROIC repetible y no repetible por causa, hoy y con la propuesta; parte='seguimiento': los pronósticos anteriores del modelo contra lo que pasó (su error medido).",
                             {"hasta": {"type": "string", "description": "AAAA-MM-DD; vacío = 90 días."},
-                             "parte": {"type": "string", "enum": ["optimo", "historia", "backtest", "cambiaria", "modelo"]}}, ["hasta", "parte"]),
+                             "parte": {"type": "string", "enum": ["optimo", "historia", "backtest", "cambiaria", "modelo", "seguimiento"]}}, ["hasta", "parte"]),
+    "pantalla_tablero": ("Lo que la persona mandó a analizar desde el Tablero de la Dirección (gráfico, tabla o foto): ruta, título, "
+                         "medida · unidad · período, la serie de datos que dibuja, las cifras de la pantalla, los pedidos a la API que la "
+                         "armaron y la lista de pantallas. Usala PRIMERO cuando la tarea diga que viene de un gráfico, tabla o foto del Tablero.", {}, []),
+    "valuacion_oficial": ("Valuación y solvencia OFICIALES de DESAB (fase 5, #/plan-valor): Ku 17,72 % que valúa vs costo efectivo 4,97 % que mide el EVA, "
+                          "APV de mercado sin DLOM (status quo, plan «Quince campañas», óptimo), patrimonio en marcha, Ke del dueño, Damodaran FCFF, "
+                          "CFROI de Madden a la tasa real oficial, calidad de utilidades, Altman Z″, Merton y Donaldson. Usala SIEMPRE para valor, "
+                          "tasas de descuento o solvencia; /api/valuacion/apv es el método anterior.",
+                          {"parte": {"type": "string", "enum": ["resumen", "tasas", "apv", "damodaran", "cfroi", "calidad", "altman", "donaldson"]}}, ["parte"]),
+    "api_tablero": ("Lee (GET, sólo lectura) cualquier ruta de datos de la API del Tablero, p. ej. /api/pentagono/eecc?h=2026-10&alcance=mes: "
+                    "los mismos datos que dibuja la pantalla, para la composición, la historia y el detalle de un gráfico.",
+                    {"ruta": {"type": "string", "description": "Ruta /api/… con su consulta, tal como aparece en «apis» de pantalla_tablero."},
+                     "campo": {"type": "string", "description": "Vacío = todo (si es grande devuelve el índice de claves); o la parte a abrir, con puntos: «lineas», «resultados.0», «meses.2026-10»."}},
+                    ["ruta", "campo"]),
     "fuentes_publicas": ("Fuentes públicas: pizarra de la Cámara Arbitral de Rosario (con su historia), estimaciones de producción GEA "
                          "de la Bolsa de Rosario con el último informe, REM del BCRA (consultoras privadas: mediana y dispersión) y "
                          "novedades del Boletín Oficial y rentas provinciales que tocan a DESAB (impuestos, sociedades, contables, agro, cambios).",
@@ -436,4 +629,5 @@ ESQUEMAS = {
                          ["consulta", "k", "libro"]),
 }
 FUNCIONES = {"posicion_financiera": posicion_financiera, "fuentes_publicas": fuentes_publicas, "caja_real": caja_real, "mercado_dolar": mercado_dolar, "mercado_granos": mercado_granos, "macro_hoy": macro_hoy,
-             "proyecciones": proyecciones, "conocimiento_jpr": conocimiento_jpr}
+             "proyecciones": proyecciones, "conocimiento_jpr": conocimiento_jpr,
+             "pantalla_tablero": pantalla_tablero, "api_tablero": api_tablero, "valuacion_oficial": valuacion_oficial}
