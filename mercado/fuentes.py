@@ -168,7 +168,8 @@ def bajar_itcrm() -> tuple[dict, str]:
     col = [c for c in d.columns if str(c).strip().upper() == "ITCRM"][0]
     d = d[pd.to_datetime(d["fecha"], errors="coerce").notna()]
     d["fecha"] = pd.to_datetime(d["fecha"]).dt.strftime("%Y-%m-%d")
-    d = d[d["fecha"] >= DESDE_DIARIO]
+    # toda la historia (desde 1997): el promedio de 20 años del tipo de cambio real bilateral (mercado/tcr.py) la necesita.
+    # El BCRA ya trae empalmados los índices de precios de 2007–2015.
     usa = [c for c in d.columns if "Estados Unidos" in str(c)]
     bra = [c for c in d.columns if "Brasil" in str(c)]
     out = {"bcra_itcrm": list(zip(d["fecha"], pd.to_numeric(d[col], errors="coerce")))}

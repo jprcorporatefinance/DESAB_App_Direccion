@@ -9,6 +9,8 @@ GET  /api/mercado/competencia              competidores con fuentes y datos púb
 GET  /api/mercado/fuentes                  estado de cada conector (último intento, último éxito, hasta qué fecha, error)
 POST /api/mercado/actualizar               {fuentes?: [..]} baja ya las fuentes pedidas (en segundo plano)
 GET/POST /api/mercado/supuestos            gasto en insumos por hectárea y radio de la zona de influencia (editables)
+GET/POST /api/mercado/tcr                  tipo de cambio real bilateral con EE. UU., dólar proyectado a 3–5 años y prima de paridad
+                                           (POST: supuestos editables; {restablecer: true} vuelve a los de fábrica)
 
 Un programador interno refresca las fuentes vencidas cada 20 minutos (DESAB_MERCADO_SIN_PROGRAMADOR=1 lo apaga).
 """
@@ -115,7 +117,25 @@ def rutas():
             N.historial(N.usuario(r), "mercado", "supuestos del mapa", json.dumps(b, ensure_ascii=False)[:1500])
         return N.ok(**Z.supuestos(), defecto=Z.GASTO_HA_DEFECTO, radio_defecto=Z.RADIO_DEFECTO)
 
+    async def tcr(r):
+        from . import tcr as TC
+        if r.method == "POST":
+            if not N.edita(r):
+                return N.solo_lectura()
+            b = await r.json()
+            try:
+                nuevo = {} if b.get("restablecer") else {**(F.parametro("tcr_supuestos") or {}), **TC.validar(b)}
+            except (ValueError, TypeError) as e:
+                return N.err(e, 400)
+            F.guardar_parametro("tcr_supuestos", nuevo, N.usuario(r))
+            N.historial(N.usuario(r), "mercado", "supuestos del tipo de cambio real", json.dumps(b, ensure_ascii=False)[:1500])
+        try:
+            return N.ok(**N.limpio(await run_in_threadpool(TC.calcular)))
+        except Exception as e:
+            return N.err(e)
+
     return [
+        Route("/api/mercado/tcr", tcr, methods=["GET", "POST"]),
         Route("/api/mercado/tablero", envolver(tablero)),
         Route("/api/mercado/indicadores", envolver(indicadores)),
         Route("/api/mercado/granos", envolver(granos)),

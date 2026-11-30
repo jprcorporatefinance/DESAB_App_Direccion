@@ -146,6 +146,78 @@
         tabla([{ t: "Posición", k: "simbolo" }, { t: "Mes", k: "ym", fmt: f.mes }, { t: "Ajuste", k: "ajuste", fmt: v => f.N(v, 2) }, { t: "TNA implícita", k: "tna", fmt: v => f.P(v, 1) }, { t: "Devaluación acumulada", k: "deval_acum", fmt: v => f.P(v, 1) }], D.dolar.curva)));
     } });
 
+  // ====================================================================== tipo de cambio real y dólar proyectado
+  UI.vista({ id: "mercado-tcr", grupo: "Mercado y entorno", modulo: "mercado", titulo: "Tipo de cambio real y dólar proyectado",
+    sub: "TCR bilateral con EE. UU. (BCRA) desde 1997, promedio de 20 años, dólar proyectado a 3–5 años y costo en dólares de endeudarse en pesos", icono: "grafico",
+    render: root => renderTcr(root) });
+
+  async function renderTcr(root, D0) {
+      const D = D0 || await api("/api/mercado/tcr");
+      const H = D.historia, S = D.supuestos, R = D.rem || {}, Pa = D.paridad || {}, Hh = H.hoy_estimado;
+      const nomAncla = { prom_20a: "promedio 20 años", prom_10a: "promedio 10 años", actual: "nivel de hoy (TCR constante)", valor: "valor cargado" }[S.ancla];
+      root.insertAdjacentHTML("beforeend", kpis([
+        { l: "TCR bilateral hoy (estimado)", v: f.N(Hh.tcr, 1), s: `${f.fecha(Hh.fecha)} · último dato BCRA ${f.N(H.actual, 1)} al ${f.fecha(H.hasta)}`, ayuda: "Último ITCRB Estados Unidos × (dólar de hoy ÷ dólar de ese día) × inflación EE. UU. ÷ inflación Argentina de los días transcurridos. Base 17-12-15 = 100; más alto = peso más barato." },
+        { l: "Promedio 20 años", v: f.N(H.prom_20a, 1), s: `10 años ${f.N(H.prom_10a, 1)} · desde 1997 ${f.N(H.prom_total, 1)}` },
+        { l: "Depreciación real hasta el ancla", v: (H.brecha_ancla > 0 ? "+" : "") + f.P(H.brecha_ancla, 1), s: `ancla: ${nomAncla} (${f.N(D.ancla, 1)})`, tono: Math.abs(H.brecha_ancla) < 0.05 ? "" : "av" },
+        { l: "Percentil histórico", v: f.P(H.percentil, 0), s: `de los meses desde ${f.mes(H.desde)} estuvieron más apreciados` },
+        { l: "Inflación EE. UU. 12 meses", v: D.pi_usa.medida_12m == null ? "–" : f.P(D.pi_usa.medida_12m, 1), s: `CPI-U (BLS) a ${f.mes(D.pi_usa.fecha)} · meta Fed ${f.P(S.meta_fed, 0)}` }]));
+      // gráfico: historia + proyección + ancla
+      const g = grafDiv("alto"), Hs = D.serie, Pj = D.proyeccion;
+      const xs = [...Hs.map(p => p[0]), ...Pj.map(p => p.ym)];
+      const nh = Hs.length;
+      G.lineas(g, { x: xs, unidad: "n", escala: true, xFmt: f.mes, xTip: f.mes, hoy: Hs[nh - 1][0], hoyTxt: "último dato",
+        series: [{ n: "ITCRB Estados Unidos (BCRA)", d: [...Hs.map(p => p[1]), ...Pj.map(() => null)] },
+                 { n: "Proyección", d: [...Hs.map((p, j) => j === nh - 1 ? p[1] : null), ...Pj.map(p => p.tcr)], punteada: true },
+                 { n: "Ancla (" + nomAncla + ")", d: xs.map(() => D.ancla), punteada: true, color: col("--muted") }] });
+      root.append(card("Tipo de cambio real bilateral con EE. UU.", `Promedio mensual del dato diario, ${f.mes(H.desde)} a hoy. Mínimo ${f.N(H.min.v, 1)} (${f.mes(H.min.mes)}), máximo ${f.N(H.max.v, 1)} (${f.mes(H.max.mes)}). El BCRA ya empalma los índices de precios de 2007–2015.`, g));
+      // tabla anual
+      root.append(card("Dólar proyectado", "E_t = E_t−1 × (TCR_t ÷ TCR_t−1) × (1 + π_t) ÷ (1 + π*_t), mes a mes, desde el dólar mayorista de hoy. Valores a diciembre de cada año; variaciones diciembre contra diciembre.",
+        tabla([{ t: "Año", k: "anio", fmt: (v, r) => v + (r.meses_proyectados < 12 ? ` <span class="mut">(${r.meses_proyectados} m)</span>` : "") },
+          { t: "Dólar a diciembre", k: "tc_dic", fmt: v => f.N(v, 0) }, { t: "Devaluación", k: "devaluacion", fmt: v => v == null ? "–" : f.P(v, 1) },
+          { t: "Inflación Argentina", k: "inflacion", fmt: v => f.P(v, 1) }, { t: "Inflación EE. UU.", k: "inflacion_usa", fmt: v => f.P(v, 1) },
+          { t: "TCR a diciembre", k: "tcr_dic", fmt: v => f.N(v, 1) }, { t: "Variación del TCR", k: "var_tcr", fmt: v => v == null ? "–" : varTxt(v, "log") }], D.anual)));
+      // contraste con el REM
+      if (R.tc_rem) root.append(card("Contra lo que espera el mercado (REM del BCRA)", `Relevamiento del ${f.fecha(R.fecha)}: dólar esperado para ${f.mes(R.mes)}.`,
+        el(`<div>${kpis([
+          { l: "Dólar REM (mediana)", v: f.N(R.tc_rem, 0), s: R.tc_p10 ? `P10 ${f.N(R.tc_p10, 0)} · P90 ${f.N(R.tc_p90, 0)}` : "" },
+          { l: "Dólar proyectado", v: R.tc_modelo == null ? "–" : f.N(R.tc_modelo, 0), s: R.dif_modelo_rem == null ? "" : `${R.dif_modelo_rem > 0 ? "+" : ""}${f.P(R.dif_modelo_rem, 1)} contra el REM` },
+          { l: "TCR que implica el REM", v: R.tcr_rem == null ? "–" : f.N(R.tcr_rem, 1), s: `proyección ${f.N(R.tcr_modelo, 1)} · ancla ${f.N(D.ancla, 1)}` },
+          { l: "Devaluación REM a 12 meses", v: f.P(R.devaluacion_rem, 1), s: `desde el dólar de hoy (${R.meses_desde_hoy} meses, anualizada)` }])}
+          <p class="nota">${R.tcr_rem > R.tcr_modelo ? "El mercado espera más depreciación real que la proyección en ese plazo: el REM llega antes a niveles cercanos al ancla." : "La proyección supone más depreciación real que el mercado en ese plazo."}</p></div>`)));
+      // prima de paridad
+      if (Pa.escenarios) root.append(card("Costo en dólares de endeudarse en pesos (prima de paridad)",
+        `Prima = (1 + TEA en pesos) ÷ (1 + devaluación esperada) − 1. Tasa en pesos: ${esc(Pa.fuente_tasa)}, TNA ${f.P(Pa.tna, 2)} → TEA ${f.P(Pa.tea, 1)} (capitalización mensual). Es tasa de préstamo, no de plazo fijo. Tasa en dólares: ${f.P(Pa.tasa_usd, 1)} — ${esc(Pa.tasa_usd_fuente)}`,
+        el(`<div>${tabla([{ t: "Devaluación esperada", k: "n", x: 1 }, { t: "12 meses", k: "devaluacion", fmt: v => f.P(v, 1) }, { t: "Costo en USD de la deuda en pesos", k: "prima", fmt: v => `<b>${f.P(v, 1)}</b>` },
+          { t: "Préstamo en USD", k: "prima", fmt: () => f.P(Pa.tasa_usd, 1) }, { t: "Conviene", k: "conviene", fmt: v => `<span class="chip ${v === "dólares" ? "av" : "ok"}">en ${v}</span>` }], Pa.escenarios).outerHTML}
+          <p class="nota">Devaluación que iguala las dos deudas: <b>${f.P(Pa.devaluacion_equilibrio, 1)}</b>. Si se espera más devaluación que eso, la deuda en pesos sale más barata en dólares; si se espera menos, conviene el préstamo en dólares — siempre que los flujos estén en dólares. Es una comparación ex ante: si la devaluación efectiva es otra, el costo efectivo cambia.</p></div>`)));
+      // supuestos
+      const puede = UI.puede("mercado", "C"), dis = puede ? "" : "disabled";
+      const anios = Object.keys(S.inflacion_ar).sort();
+      const fm = el(`<div class="form-sup" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;font-size:13px">
+        <label>Ancla<br><select id="t_ancla" ${dis}>${["prom_20a", "prom_10a", "actual", "valor"].map(k => `<option value="${k}" ${k === S.ancla ? "selected" : ""}>${{ prom_20a: "Promedio 20 años", prom_10a: "Promedio 10 años", actual: "TCR constante", valor: "Valor cargado" }[k]}</option>`).join("")}</select></label>
+        <label>Valor del ancla (si se carga)<br><input id="t_valor" type="number" step="0.1" value="${S.ancla_valor ?? ""}" ${dis}></label>
+        <label>Años para converger<br><input id="t_anios" type="number" min="1" max="10" value="${S.anios_convergencia}" ${dis}></label>
+        <label>Fracción de la brecha que se cierra (0–1)<br><input id="t_frac" type="number" step="0.05" min="0" max="1" value="${S.fraccion_convergencia}" ${dis}></label>
+        <label>Horizonte (años)<br><input id="t_hor" type="number" min="1" max="10" value="${S.horizonte_anios}" ${dis}></label>
+        <label>Meta de inflación de la Fed<br><input id="t_fed" type="number" step="0.001" value="${S.meta_fed}" ${dis}></label>
+        <label>Tasa préstamo en USD (anual)<br><input id="t_usd" type="number" step="0.001" value="${S.tasa_usd}" ${dis}></label>
+        <label>TNA en pesos (vacío = descuento de documentos BCRA)<br><input id="t_tna" type="number" step="0.001" value="${S.tasa_pesos_tna ?? ""}" ${dis}></label>
+        ${anios.map(a => `<label>Inflación Argentina ${a}<br><input data-a="${a}" type="number" step="0.005" value="${S.inflacion_ar[a]}" ${dis}></label>`).join("")}
+      </div>`);
+      const pie = el(`<div style="margin-top:10px"><p class="nota">${esc(S.inflacion_ar_fuente)} Los meses del escenario macro del presupuesto (REM) tienen prioridad sobre la inflación anual.</p>${puede ? '<button class="btn pri" id="t_ok">Recalcular y guardar</button> <button class="btn" id="t_rest">Supuestos de fábrica</button>' : ""}</div>`);
+      const cuerpo = el("<div></div>"); cuerpo.append(fm, pie);
+      root.append(card("Supuestos", "Tasas en decimales (0,02 = 2 %).", cuerpo));
+      if (puede) {
+        const num = id => { const v = fm.querySelector(id).value; return v === "" ? null : +v; };
+        const enviar = async body => { try { const N2 = await api("/api/mercado/tcr", { method: "POST", body }); root.innerHTML = ""; toast("Proyección recalculada."); await renderTcr(root, N2); } catch (e) { toast(e.message); } };
+        pie.querySelector("#t_ok").onclick = () => enviar({ ancla: fm.querySelector("#t_ancla").value, ancla_valor: num("#t_valor"), anios_convergencia: num("#t_anios"),
+          fraccion_convergencia: num("#t_frac"), horizonte_anios: num("#t_hor"), meta_fed: num("#t_fed"), tasa_usd: num("#t_usd"), tasa_pesos_tna: num("#t_tna"),
+          inflacion_ar: Object.fromEntries([...fm.querySelectorAll("input[data-a]")].map(i => [i.dataset.a, i.value === "" ? null : +i.value])) });
+        pie.querySelector("#t_rest").onclick = () => enviar({ restablecer: true });
+      }
+      root.append(card("Método", "", `<pre style="white-space:pre-wrap;font-size:12px">${esc(D.metodo || "")}</pre>`));
+  }
+
   // ====================================================================== mapa
   let LL = null;
   function cargarLeaflet() {
