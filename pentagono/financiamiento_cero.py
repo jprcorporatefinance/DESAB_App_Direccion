@@ -80,7 +80,7 @@ def calcular(rehacer_medicion: bool = False) -> dict:
         vara = _j("pentagono/datos/costo_capital.json")["recomendada"]
     except Exception:  # noqa: BLE001
         vara = e26["wacc"]
-    w = e26["wacc"]
+    w = vara   # 01/12/2026: es una decisión hacia adelante: se mide contra el WACC marginal (misma cifra que #/capital-empleado), no contra el devengado
     MED = medicion(rehacer_medicion)
     tz = CU["tasas"]
     plan = CU["plan"]
@@ -105,7 +105,7 @@ def calcular(rehacer_medicion: bool = False) -> dict:
         {"id": "ke", "nombre": "Capital de los dueños (Ke oficial EJ26)", "tasa": e26["ke"], "tipo": "referencia", "fuente": "rentabilidad/roic_descompuesto.json · tabla única de parámetros"},
         {"id": "z41", "nombre": "Planes Z41/Z05 de Corteva", "tasa": z[0]["tasa"] if z else None, "tipo": "con costo", "fuente": z[0]["fuente_tasa"] if z else ""},
         {"id": "bancos", "nombre": "Préstamos bancarios (cartera real)", "tasa": bancos["tasa"], "tipo": "con costo", "fuente": "pbi_deuda_financiera: interés ÷ saldo promedio EJ26"},
-        {"id": "vara", "nombre": "Costo del capital empleado (vara de hoy)", "tasa": vara, "tipo": "referencia", "fuente": "pentagono/costo_capital.py"},
+        {"id": "vara", "nombre": "WACC marginal de hoy (para decidir)", "tasa": vara, "tipo": "referencia", "fuente": "pentagono/costo_capital.py"},
         {"id": "fw", "nombre": "Canje futuro (FW) de otros proveedores", "tasa": fw["tasa"] if fw else None, "tipo": "con costo", "fuente": fw["fuente_tasa"] if fw else ""},
         {"id": "cc_resto", "nombre": "Cuenta corriente de otros proveedores", "tasa": cc_resto["tasa"], "tipo": "con costo", "fuente": cc_resto["fuente_tasa"]},
         {"id": "tarjeta", "nombre": "Tarjetas agro de los clientes (costo neto)", "tasa": max(costo_tar or 0, 0.0), "tipo": "cero", "unidad": "una vez, sobre lo cobrado",

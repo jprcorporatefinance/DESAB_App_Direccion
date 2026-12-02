@@ -110,13 +110,39 @@
       const ff = d.filas.filter(f => !f.saldo).slice(0, 30), sal = d.filas.filter(f => f.saldo).slice(0, 30);
       c.innerHTML = `<h3>${esc(causa)}</h3><p class="lead">${esc(d.explica)}</p><p class="nota">${F.mes(desde)}${desde !== hasta ? ' a ' + F.mes(hasta) : ''}. ${esc(d.aviso)}</p>
         ${ff.length ? graf('ca-g', 'Cuentas contables que la forman', 'USD del período · tocá una cuenta para ver sus asientos', '', 'alto') : ''}
-        ${sal.length ? graf('ca-s', 'Saldos al cierre del período', 'USD', '', 'alto') : ''}`;
+        ${sal.length ? graf('ca-s', 'Saldos al cierre del período', 'USD', '', 'alto') : ''}<div id="ca-sub"></div><div id="ca-uni"></div>`;
       const pinta = (id, xs) => {
         G.barras('#' + id, { cats: xs.map(x => (x.cuenta || '').slice(0, 40)), series: [{ n: 'USD', d: xs.map(x => x.usd / 1e6), colores: xs.map(x => x.usd >= 0 ? G.C.sube : G.C.baja), tips: xs.map(x => G.tTip(x.cuenta, [['Cuenta', x.cta], ['Concepto', x.concepto], ['USD', F.usd(x.usd)], ['$', F.ars(x.ars)], ['Renglones', x.n]])) }] },
           { horizontal: true, etiq: 230, alClic: j => D.sumar(xs[j].cuenta, nivelAsientos(xs[j].cta, desde, hasta, xs[j].cuenta)) });
         $('#' + id, c).style.height = Math.max(220, xs.length * 22 + 40) + 'px'; echarts.getInstanceByDom($('#' + id, c)).resize();
       };
       if (ff.length) pinta('ca-g', ff); if (sal.length) pinta('ca-s', sal);
+      // subtotales de la causa y margen del ROIC por unidad de negocio (pedido del 30/11/2026): ROIC = margen NOPAT × rotación
+      const st = d.subtotales, per = F.mes(desde) + (desde !== hasta ? ' a ' + F.mes(hasta) : '');
+      if (st && $('#ca-sub', c)) {
+        const v = (st.filas.find(x => x.n === 'Venta') || {}).usd || 0, fila = (n, x, b, nota) => `<tr${b ? ' style="font-weight:700;border-top:1px solid var(--tinta)"' : ''}><td class="izq">${n}</td><td class="n">${F.mu(x / 1e6)}</td><td class="n">${v ? F.p(x / v) : '–'}</td><td class="izq nota">${nota || ''}</td></tr>`;
+        const g = k => (st.filas.find(x => x.n === k) || {}).usd || 0;
+        $('#ca-sub', c).innerHTML = `<h4 style="margin-top:18px">Subtotales de la causa · ${per}</h4>
+          <div class="tabla-env"><table class="t"><thead><tr><th>Concepto</th><th>M USD</th><th>% de la venta</th><th></th></tr></thead><tbody>
+          ${fila('Venta', g('Venta'))}${fila('Costo', g('Costo'))}${fila('Margen bruto', st.margen_bruto, true)}${fila('Otros ingresos', g('Otros ingresos'), false, 'recuperos, comisiones, bonificaciones')}${fila('Gastos y otros', g('Gastos y otros'))}
+          ${fila('Resultado de la causa', st.resultado, true, 'antes de impuestos')}${fila('NOPAT', st.nopat, true, 'resultado × (1 − ' + F.p(st.t) + ')')}</tbody></table></div>
+          <p class="nota">${st.base_usd ? `<b>Margen NOPAT de la causa = ${F.mu(st.nopat / 1e6)} ÷ ${F.mu(st.base_usd / 1e6)} = ${F.p(st.margen_nopat)}</b> de la ${st.base_margen === 'venta' ? 'venta' : 'venta y los otros ingresos (la causa vive de ellos)'}.` : '<b>Sin venta propia:</b> esta causa es un costo de toda la empresa; su peso sobre la venta está en la tabla por unidad.'} ${esc(st.regla)}</p>
+          ${st.tablero != null ? `<p class="nota">Conciliación: el Tablero mide esta causa en ${F.mu(st.tablero / 1e6)} antes de impuestos (serie mensual de métricas); las cuentas del mayor suman ${F.mu(st.resultado / 1e6)}. ${Math.abs(st.resultado - st.tablero) > 1000 ? `<b>Diferencia ${F.mu((st.resultado - st.tablero) / 1e6)}.</b> ${st.explica_dif ? esc(st.explica_dif) : 'Por conciliar.'} La tabla por unidad usa la medida del Tablero.` : 'Coinciden.'}</p>` : ''}`;
+      }
+      if ($('#ca-uni', c)) {
+        try {
+          const N = await cache('neg:' + hasta, () => api('/api/pentagono/negocios?mes=' + hasta)), W = N.ventana || {}, U = (W.m12 || {}).unidades || {};
+          const ks = UNIS.slice(1).map(x => x[0]).filter(k => U[k]); if (!ks.length) return;
+          const t1 = N.t != null ? N.t : 0.35, tot = k => ks.reduce((a, u) => a + (U[u][k] || 0), 0);
+          const fu = (nom, x, b) => { const mg = x.ventas ? x.nopat / x.ventas : null, cz = (x.causas || {})[causa];
+            return `<tr${b ? ' style="font-weight:700;border-top:1px solid var(--tinta)"' : ''}><td class="izq">${nom}</td><td class="n">${F.mu(x.ventas)}</td><td class="n">${F.mu(x.nopat)}</td><td class="n">${mg != null ? F.p(mg) : '–'}</td><td class="n">${x.K ? F.x(x.ventas / x.K) : '–'}</td><td class="n">${x.K ? F.p(x.nopat / x.K) : '–'}</td><td class="n">${cz != null ? F.mu(cz * (1 - t1)) : '–'}</td><td class="n">${cz != null && x.ventas ? F.p(cz * (1 - t1) / x.ventas) : '–'}</td></tr>`; };
+          const T0 = { ventas: tot('ventas'), nopat: tot('nopat'), K: tot('K'), causas: { [causa]: ks.reduce((a, u) => a + ((U[u].causas || {})[causa] || 0), 0) } };
+          $('#ca-uni', c).innerHTML = `<h4 style="margin-top:18px">Margen del ROIC por unidad de negocio · 12 meses a ${F.mes(W.ym || hasta)}</h4>
+            <div class="tabla-env"><table class="t"><thead><tr><th>Unidad</th><th>Venta</th><th>NOPAT</th><th>Margen NOPAT</th><th>Rotación</th><th>ROIC</th><th>NOPAT de esta causa</th><th>Margen de esta causa</th></tr></thead><tbody>
+            ${ks.map(k => fu(UNIS.find(x => x[0] === k)[1], U[k])).join('')}${fu('Empresa', T0, true)}</tbody></table></div>
+            <p class="nota">M USD. ROIC = margen NOPAT (NOPAT ÷ venta) × rotación (venta ÷ capital). NOPAT = resultado operativo × (1 − ${F.p(t1)}), total con lo no repetible. Servicios cobra ingresos fuera de la venta de bienes: su margen y su rotación se leen sobre esos ingresos. Las causas de la empresa (como la financiación de proveedores) se reparten entre unidades con el método del Tablero; por eso el total puede diferir del pentágono por redondeo.</p>`;
+        } catch (e) { $('#ca-uni', c).innerHTML = `<p class="nota">No se pudo leer la apertura por unidad: ${esc(e.message)}</p>`; }
+      }
     };
   }
   /* explorador de la plataforma: centros de costo → sucursal → cuenta → operaciones → comprobante */
@@ -513,7 +539,7 @@
   const PROYECTA = new Set(['plan', 'plan-presupuesto', 'plan-caja', 'vivo-presupuesto', 'vivo-caja', 'vivo-flujo', 'trilema', 'merton', 'caja', 'presupuesto', 'agregar-valor']);
   const CON_UNI = new Set(['spread', 'negocios', 'plan-unidades', 'porque-roic', 'mapa', 'mapa-plazas', 'territorio']);
   const SIN_UNI = r => /^(caja|plan-caja|vivo-caja|vivo-flujo|posicion-optima|modelo-posicion|eecc|cierre|proceso|bienes|organizacion|flujos|merton|trilema|manual|m\/(teso|bancos|cierre|estados|reporting|imp|org|usuarios))/.test(r);
-  async function franjas(app, r) {
+  async function franjas(app, r, yo) {
     const notas = [];
     if (PROYECTA.has(r) || r.startsWith('m/teso-proyeccion') || r.startsWith('m/teso-planificador')) notas.push(`<span class="fr-h">El horizonte no aplica: esta pantalla proyecta desde ${F.mesL(S.mes)}.</span>`);
     const u = S.uni || 'cons';
@@ -528,11 +554,14 @@
         else if (U[u]) notas.push(`<span class="fr-u"><b>${UNIS.find(x => x[0] === u)[1]}</b>, 12 meses a ${F.mes(S.mes)}: ${u === 'serv' ? 'ingresos ' + F.mu(U[u].ventas) + ' (fuera de la venta)' : F.p(U[u].ventas / vt) + ' de la venta'} · ${F.p(U[u].K / kt)} del capital · EVA repetible ${F.mu(U[u].eva_rep)} de ${F.mu(et)} consolidado.${CON_UNI.has(r) || SIN_UNI(r) ? '' : ' Los gráficos de esta pantalla todavía son del consolidado.'}</span>`);
       } catch (e) { }
     }
-    if (!notas.length || $('#app') !== app) return;
+    if (!notas.length || $('#app') !== app || (yo !== undefined && yo !== NAV)) return;   // otra pantalla ya ocupó el lugar
     const d = document.createElement('div'); d.className = 'franja-ctx'; d.innerHTML = notas.join('');
     const ref = app.querySelector('.aviso-mes'); if (ref) ref.after(d); else app.prepend(d);
   }
+  // navegación: cada pantalla lleva su número; si mientras carga se abre otra, la vieja no escribe ni sus errores ni sus franjas (30/11/2026)
+  let NAV = 0;
   async function ruta() {
+    const yo = ++NAV;
     const r = (location.hash.replace(/^#\/?/, '').split('?')[0]) || '';
     const esMod = r.startsWith('m/');
     const def = esMod ? [r, tituloDe(r), app => vModulo(app, r.slice(2))] : (RUTAS.find(x => x[0] === r) || RUTAS[0]);
@@ -540,8 +569,8 @@
     document.title = `${def[0] ? tituloDe(def[0]) + ' · ' : ''}DESAB · Dirección y Valor`;
     const app = $('#app');
     app.innerHTML = '<div class="cargando">Leyendo…</div>';
-    try { await def[2](app); ligar(app); } catch (e) { console.error(e); error(app, e); }
-    if ($('#app') === app) franjas(app, def[0]).catch(e => console.warn('franja', e));
+    try { await def[2](app); if (yo === NAV) ligar(app); } catch (e) { console.error(e); if (yo === NAV) error(app, e); }
+    if (yo === NAV && $('#app') === app) franjas(app, def[0], yo).then(() => { }, e => console.warn('franja', e));
     // mes viejo elegido: todo el tablero se lee «a ese mes» y lo posterior queda vacío; se avisa y se ofrece volver
     const ultM = S.serie && S.serie.ultimo;
     if (ultM && S.mes && S.mes < sumaMes(ultM, -12) && $('#app') === app && !app.querySelector('.aviso-mes')) {
@@ -611,7 +640,7 @@
         : encab('Informe para el Directorio · ' + F.mesL(S.mes) + ' · 12 meses móviles', ultimoMes ? esc(N.titular) : 'El valor a ' + F.mesL(S.mes),
         ultimoMes ? esc(N.porque) + ' ' + esc(N.accion) : 'Pentágono del valor con doce meses móviles terminados en ' + F.mesL(S.mes) + '.')}
       ${avance ? `<div class="aviso avance-aviso"><b>${F.mesL(S.mes)}: en cierre.</b> <span class="det">${faltan.length ? 'Falta cargar en Clarion: ' + faltan.map(esc).join(', ') + '. ' : ''}Mientras falten esos asientos, el margen y el EVA del mes no son comparables con los meses cerrados. No se decide sobre un mes en cierre.</span> <button class="btn-mes" type="button" id="ir-pres">Ir a ${F.mesL(pres)}</button></div>` : provisorio()}<div id="tri-portada"></div><div class="${avance ? 'avance' : ''}"><div class="kpis">
-        ${kpi('① Spread ROIC − WACC', F.pp(f.spread), `ROIC ${F.p(f.roic)} (repetible ${F.p(f.roic_rep)}) · WACC ${F.p(f.wacc)}${f.spread_neto != null ? ` · capital neto (propuesta): ${F.pp(f.spread_neto)}, ROIC ${F.p(f.roic_neto)} contra ${F.p(f.wacc_neto)}` : ''}`, al('①'), '#/pentagono', 'Ec. 1.2 y 15.1: NOPAT de 12 meses ÷ capital promedio de 12 meses − WACC. Doble serie (propuesta al Directorio): capital neto de las fuentes sin costo y vara de las fuentes con costo; da el mismo EVA.')}
+        ${kpi('① Spread ROIC − WACC', F.pp(f.spread), `ROIC ${F.p(f.roic)} (repetible ${F.p(f.roic_rep)}) · WACC ${F.p(f.wacc)}${f.K_bruto != null ? ` · capital empleado ${F.mu(f.K_p)} (bruto anterior ${F.mu(f.K_bruto)}, WACC bruto ${F.p(f.wacc_bruto)})` : ''}`, al('①'), '#/pentagono', 'Ec. 1.2 y 15.1: NOPAT de 12 meses ÷ capital empleado promedio de 12 meses − WACC del patrimonio y la deuda con costo. Capital empleado = usos = fuentes (proveedores, deudas del giro y préstamos a tasa 0 restan); desde el 30/11/2026.')}
         ${kpi('② EVA Momentum', F.pv(f.momentum), `EVA 12 m ${F.mu(f.eva)} · hace un año ${F.mu(a && a.eva)}`, al('②'), '#/pentagono', 'Ec. 4.1: (EVA − EVA de hace 12 meses) ÷ ventas de hace 12 meses, en % de esas ventas')}
         ${kpi('③ Ciclo sin plazo gratuito', F.d(f.ccev_libre != null ? f.ccev_libre : f.ccev), `Con todo el plazo de proveedores ${F.d(f.ccev)} · cobro ${F.d(f.d_cobro)} · stock ${F.d(f.d_inv)} · proveedores ${F.d(f.d_prov)} (${F.p(f.prov_gratis)} sin costo)`, al('③'), '#/pentagono', 'Ec. 7.2, días de venta: cobro + (stock − proveedores sin costo) × CMV ÷ ventas. El crédito de proveedores con interés es deuda, no ciclo. Sector: 69 días (libro, distribuidores mayoristas).')}
         ${kpi('④ RONIC (3 años)', F.p(f.ronic3), `Repetible ${F.p(f.ronic_rep3)} contra WACC ${F.p(f.wacc)}`, al('④'), '#/pentagono', 'Ec. 5.3: ΔNOPAT ÷ ΔCapital en 36 meses')}
@@ -733,7 +762,7 @@
         <div class="rejilla r21">${graf('p-mom', 'Momentum de calidad y prestado', '% de las ventas de hace 12 meses (Ec. 4.4)', FUENTE, 'alto', ley([['Calidad', G.C.s[0]], ['Prestado', G.C.s[3]], ['Momentum', G.C.real, 'lin']]))}
           ${graf('p-cuad', 'Dónde está DESAB', 'Margen de EVA contra momentum, un punto por ejercicio (Tabla 4.1)', '', 'alto')}</div>
         <div class="regla-roja"></div><div class="sobre">③ Vértice</div><h2 class="tit2" style="margin-top:0">Ciclo de conversión: ${F.d(f.ccev)} de venta</h2>
-        <p class="lead">Stock ${F.d(f.d_inv)} (USD ${F.m(f.inventario_p)}) + cobro ${F.d(f.d_cobro)} (USD ${F.m(f.deudores_p)}) − proveedores ${F.d(f.d_prov)} (USD ${F.m(f.proveedores_p)}) = CCE ${F.d(f.cce)}; en días de venta ${F.d(f.ccev)}. Capital de trabajo neto operativo: USD ${F.m(f.deudores_p + f.inventario_p - f.proveedores_p)}, que al WACC cuesta ${F.mu((f.deudores_p + f.inventario_p - f.proveedores_p) * f.wacc)} por año. Ninguno de los tres plazos es negativo: proveedores se resta porque es la parte del ciclo que financia el proveedor. Un día de cobro inmoviliza ${F.mu(f.ventas / 365)}; su costo es ${F.mu(f.wacc * f.ventas / 365)} de EVA por año (Ec. 7.3).</p>
+        <p class="lead">Stock ${F.d(f.d_inv)} (USD ${F.m(f.inventario_p)}) + crédito a clientes ${F.d(f.d_cobro)} (cuenta corriente y cheques por vencer, USD ${F.m(f.credito_clientes_p)}) − proveedores ${F.d(f.d_prov)} (USD ${F.m(f.proveedores_ef_p)}) = CCE ${F.d(f.cce)}; en días de venta ${F.d(f.ccev)}. Capital de trabajo neto operativo: USD ${F.m(f.credito_clientes_p + f.inventario_p - f.proveedores_ef_p)}, que al WACC cuesta ${F.mu((f.credito_clientes_p + f.inventario_p - f.proveedores_ef_p) * f.wacc)} por año. Ninguno de los tres plazos es negativo: proveedores se resta porque es la parte del ciclo que financia el proveedor. Un día de cobro inmoviliza ${F.mu(f.ventas / 365)}; su costo es ${F.mu(f.wacc * f.ventas / 365)} de EVA por año (Ec. 7.3).</p>
         ${graf('p-ciclo', 'El ciclo de conversión de efectivo', 'De la compra al cobro, contra el plazo que da el proveedor · 12 meses a ' + F.mesL(S.mes), FUENTE, 'alto')}
         <div class="rejilla r2" style="margin-top:14px">${graf('p-ktno', 'Capital de trabajo neto operativo', 'Deudores + inventario − proveedores, saldos promedio de 12 meses a ' + F.mesL(S.mes), 'KTNO = deudores + inventario − proveedores · costo anual = KTNO × WACC', 'alto')}
           ${graf('p-ktno-ev', 'El capital de trabajo en el tiempo', 'Saldos promedio de 12 meses · ' + horTxt(), FUENTE, 'alto')}</div>
@@ -806,20 +835,20 @@
       // ③ días
       G.lineas('#p-dias', { x: xs, series: [{ n: 'Cobro', d: ss.map(x => x.d_cobro), color: G.C.s[0] }, { n: 'Stock', d: ss.map(x => x.d_inv), color: G.C.s[2] }, { n: 'Proveedores', d: ss.map(x => x.d_prov), color: G.C.s[3] }, { n: 'Ciclo (días de venta)', d: ss.map(x => x.ccev), color: G.C.real, ancho: 2.8 }] },
         { unidad: 'd', xFmt: xf, umbral: S.serie.cce_sector, umbralTxt: 'Sector 69', alClic: abrir });
-      const ktno = (f.deudores_p + f.inventario_p - f.proveedores_p) * 1e6;
-      G.ciclo('#p-ciclo', { stock: f.d_inv, cobro: f.d_cobro, prov: f.d_prov, inv: f.inventario_p * 1e6, deu: f.deudores_p * 1e6, pro: f.proveedores_p * 1e6, wacc: f.wacc, periodo: '12 meses a ' + F.mes(S.mes) });
-      G.cascada('#p-ktno', [{ n: 'Deudores', v: f.deudores_p, color: G.C.s[0], tip: G.tTip('Deudores por ventas', [['Saldo promedio', F.mu(f.deudores_p)], ['Días de cobro', F.d(f.d_cobro)]], 'Lo que los clientes le deben a DESAB.') },
+      const ktno = (f.credito_clientes_p + f.inventario_p - f.proveedores_ef_p) * 1e6;
+      G.ciclo('#p-ciclo', { stock: f.d_inv, cobro: f.d_cobro, prov: f.d_prov, inv: f.inventario_p * 1e6, deu: f.credito_clientes_p * 1e6, pro: f.proveedores_ef_p * 1e6, wacc: f.wacc, periodo: '12 meses a ' + F.mes(S.mes) });
+      G.cascada('#p-ktno', [{ n: 'Crédito a clientes', v: f.credito_clientes_p, color: G.C.s[0], tip: G.tTip('Crédito a clientes', [['Saldo promedio', F.mu(f.credito_clientes_p)], ['Días de cobro', F.d(f.d_cobro)]], 'Cuenta corriente más cheques de clientes por vencer (en cartera, endosados o descontados): comparable entre períodos.') },
         { n: 'Inventario', v: f.inventario_p, color: '#5B86B0', tip: G.tTip('Inventario', [['Saldo promedio', F.mu(f.inventario_p)], ['Días de stock', F.d(f.d_inv)]]) },
-        { n: 'Proveedores', v: -f.proveedores_p, color: G.C.ant, tip: G.tTip('Proveedores', [['Saldo promedio', F.mu(f.proveedores_p)], ['Días de pago', F.d(f.d_prov)]], 'Se resta: es la parte del ciclo que financia el proveedor.') },
+        { n: 'Proveedores', v: -f.proveedores_ef_p, color: G.C.ant, tip: G.tTip('Proveedores', [['Saldo promedio', F.mu(f.proveedores_ef_p)], ['Días de pago', F.d(f.d_prov)]], 'Se resta: es la parte del ciclo que financia el proveedor.') },
         { n: 'KTNO', v: ktno / 1e6, total: true, color: ktno >= 0 ? G.C.baja : G.C.sube, tip: G.tTip('Capital de trabajo neto operativo', [['KTNO', F.mu(ktno / 1e6)], ['Costo anual al WACC ' + F.p(f.wacc), F.mu(ktno / 1e6 * f.wacc)], ['Un día de cobro', F.mu(f.ventas / 365)]], 'KTNO positivo: lo financia DESAB con su capital.') }],
-        { unidad: 'M', medida: 'Deudores + inventario − proveedores', periodo: 'promedio de 12 meses a ' + F.mes(S.mes),
-          llave: { desde: 0, hasta: 1, texto: 'Operación ' + F.mu(f.deudores_p + f.inventario_p), sub: 'lo que inmoviliza el ciclo' } });
-      const sk = ss.filter(x => x.deudores_p != null);
-      G.lineas('#p-ktno-ev', { x: sk.map(x => x.ym), series: [{ n: 'Deudores', d: sk.map(x => x.deudores_p), color: G.C.s[0] }, { n: 'Inventario', d: sk.map(x => x.inventario_p), color: '#5B86B0' },
-        { n: 'Proveedores', d: sk.map(x => x.proveedores_p), color: G.C.ant }, { n: 'KTNO', d: sk.map(x => x.deudores_p + x.inventario_p - x.proveedores_p), color: G.C.real, ancho: 2.8 },
-        { n: 'KTNO positivo: el ciclo lo financia DESAB', d: sk.map(x => Math.max(x.deudores_p + x.inventario_p - x.proveedores_p, 0)), color: G.C.baja, soloArea: true },
-        { n: 'KTNO negativo: el proveedor financia todo el ciclo', d: sk.map(x => Math.min(x.deudores_p + x.inventario_p - x.proveedores_p, 0)), color: G.C.sube, soloArea: true }] },
-        { unidad: 'M', xFmt: xf, cero: true, alClic: abrir, tip: i => { const x = sk[i]; const k = x.deudores_p + x.inventario_p - x.proveedores_p; return G.tTip(xf(x.ym) + ' · 12 meses', [['Deudores', F.mu(x.deudores_p)], ['Inventario', F.mu(x.inventario_p)], ['Proveedores', F.mu(x.proveedores_p)], ['KTNO', F.mu(k)], ['Costo anual al WACC', F.mu(k * x.wacc)], ['CCE', F.d(x.cce)]], 'KTNO = deudores + inventario − proveedores.'); } });
+        { unidad: 'M', medida: 'Crédito a clientes + inventario − proveedores (con cheques endosados)', periodo: 'promedio de 12 meses a ' + F.mes(S.mes),
+          llave: { desde: 0, hasta: 1, texto: 'Operación ' + F.mu(f.credito_clientes_p + f.inventario_p), sub: 'lo que inmoviliza el ciclo' } });
+      const sk = ss.filter(x => x.credito_clientes_p != null);
+      G.lineas('#p-ktno-ev', { x: sk.map(x => x.ym), series: [{ n: 'Crédito a clientes', d: sk.map(x => x.credito_clientes_p), color: G.C.s[0] }, { n: 'Inventario', d: sk.map(x => x.inventario_p), color: '#5B86B0' },
+        { n: 'Proveedores', d: sk.map(x => x.proveedores_ef_p), color: G.C.ant }, { n: 'KTNO', d: sk.map(x => x.credito_clientes_p + x.inventario_p - x.proveedores_ef_p), color: G.C.real, ancho: 2.8 },
+        { n: 'KTNO positivo: el ciclo lo financia DESAB', d: sk.map(x => Math.max(x.credito_clientes_p + x.inventario_p - x.proveedores_ef_p, 0)), color: G.C.baja, soloArea: true },
+        { n: 'KTNO negativo: el proveedor financia todo el ciclo', d: sk.map(x => Math.min(x.credito_clientes_p + x.inventario_p - x.proveedores_ef_p, 0)), color: G.C.sube, soloArea: true }] },
+        { unidad: 'M', xFmt: xf, cero: true, alClic: abrir, tip: i => { const x = sk[i]; const k = x.credito_clientes_p + x.inventario_p - x.proveedores_ef_p; return G.tTip(xf(x.ym) + ' · 12 meses', [['Crédito a clientes', F.mu(x.credito_clientes_p)], ['Inventario', F.mu(x.inventario_p)], ['Proveedores', F.mu(x.proveedores_ef_p)], ['KTNO', F.mu(k)], ['Costo anual al WACC', F.mu(k * x.wacc)], ['CCE', F.d(x.cce)]], 'KTNO = crédito a clientes + inventario − proveedores (los cheques endosados están en los dos lados).'); } });
       G.cascada('#p-cce', [{ n: 'Cobro', v: f.d_cobro, total: true, color: G.C.s[0] }, { n: 'Stock', v: f.d_inv }, { n: 'Proveedores', v: -f.d_prov }, { n: 'CCE', v: f.cce, total: true },
         { n: 'Ajuste a días de venta', v: f.ccev - f.cce }, { n: 'CCEv', v: f.ccev, total: true }], { unidad: 'd', nota: 'Saldos promedio de 12 meses sobre ventas y CMV de 12 meses.' });
       // ④ RONIC
@@ -841,7 +870,8 @@
     const s = S.serie, f = fila(S.mes), REP = s.rep, NOREP = s.norep, T = s.t;
     const colRep = [G.C.s[0], G.C.s[2], G.C.s[1], '#5A6E7A', '#7FA6C4'], colNo = [G.C.s[3], G.C.s[6], G.C.s[5], G.C.s[4]];
     const mesesHor = S.serie.meses.filter(x => x.mes && x.mes.causas && enHor(x.ym)).length;
-    let agr = mesesHor > 24 ? 'anual' : 'mensual', tUni = 'usd';            // con mucha historia se lee por ejercicio; el detalle mensual queda a un clic
+    let agr = mesesHor > 24 ? 'anual' : 'mensual', tUni = 'usd';
+    let vista = 'uni', uMed = 'inf';                  // 30/11/2026: el gráfico abre por unidad de negocio            // con mucha historia se lee por ejercicio; el detalle mensual queda a un clic
     let modo = '12m', ejSel = ej(S.mes) - (S.mes.slice(5) === '06' ? 0 : 1), uni = 'usd';
     const ejs = s.ejercicios.map(x => x.ej);
     // apertura por negocio (pentagono/negocios.py): Σ partes = causa de la empresa al centavo
@@ -882,10 +912,20 @@
       </div>
       <p class="nota" style="margin-top:10px"><a href="#/negocios"><b>Abrir por negocio</b> — Insumos, Combustibles, Granos y Servicios: cada causa en margen × rotación, su causa raíz y qué modificar sin subir precios →</a></p>
       <div class="regla-roja"></div><div class="sobre">Causas del resultado · ${horTxt()}</div>
+      <div class="ctrl">Gráfico ${seg('r-vista', [['uni', 'Por unidad de negocio'], ['causa', 'Por causa']], vista)}</div>
+      <div id="r-ublk">
+        <h2 class="tit2" style="margin-top:6px">El ROIC de cada unidad de negocio y cuánto pesa en el de DESAB</h2>
+        <div class="ctrl">Medir ${seg('r-um', [['inf', 'Influencia: margen × peso en la venta'], ['roic', 'ROIC de cada unidad']], uMed)}<span class="nota">Tocá una barra: abajo se abren las causas de esa unidad en ese período.</span></div>
+        <p class="lead" id="r-ulead"></p>
+        ${graf('r-uni', '', '', 'Fuente: Rentabilidad por negocio del Tablero (pentagono/negocios), 12 meses a junio de cada ejercicio y a ' + F.mes(S.mes) + '. Repetible: color lleno; no repetible (macro): el mismo color, claro.', 'xalto')}
+        <div id="r-udet"></div>
+      </div>
+      <div id="r-cblk">
       <h2 class="tit2" style="margin-top:0" id="r-ctit">Las causas de cada ejercicio</h2>
       <div class="ctrl">Ver ${seg('r-agr', [['anual', 'Por ejercicio'], ['mensual', 'Mes a mes']], agr)} &nbsp; Tabla en ${seg('r-tu', [['usd', 'M USD'], ['pv', '% de la venta']], tUni)}<span class="nota">El horizonte se cambia arriba, en «Ver». Tocá una barra o una celda para abrir esa causa hasta el comprobante.</span></div>
       <p class="lead" id="r-clead"></p>
       ${graf('r-mes', '', '', FUENTE, 'xalto', ley(REP.map((n, i) => [n, colRep[i]]).concat(NOREP.map((n, i) => [n, colNo[i]])).concat([['EVA', G.C.real, 'lin']])))}
+      </div>
       <div class="tabla-env" id="r-tab" style="margin-top:10px"></div>
       <div class="regla-roja"></div><div class="sobre">Toda la historia</div><h2 class="tit2" style="margin-top:0">Quince ejercicios: cuánto fue mérito y cuánto macro</h2>
       ${graf('r-hist', '', 'ROIC por ejercicio, pp; contra el WACC de todas las fuentes', 'Fuente: Rentabilidad (roic_descompuesto.json), método del 09/11/2026', 'alto', ley([['Repetible', G.C.s[0]], ['No repetible', G.C.s[3]], ['WACC', G.C.roja, 'lin']]))}`;
@@ -939,7 +979,9 @@
         (anual ? `<b>Unidad de tiempo:</b> los flujos son de 12 meses y el capital es su promedio de 12 meses, así que el ROIC es <b>anual</b>, la misma unidad que el WACC anual (${F.p(wacc)}); el costo del capital ${enPP ? 'resta ' + F.p(wacc) : 'es WACC × capital = ' + F.mu(wacc * K)}. Lo que sobra o falta es el ${enPP ? 'spread' : 'EVA'}.`
                : `<b>Unidad de tiempo:</b> sólo el mes, sin anualizar: el flujo es de un mes y se le resta un doceavo del costo anual del capital (WACC ${F.p(wacc)} × ${F.mu(K)} ÷ 12 = ${F.mu(wacc * K / 12)}).`) +
         (LR.some(L => L.cuota != null) ? ` Arriba del gráfico, en azul, el peso de cada negocio en la venta total (${F.mu(ventas)}), para ver cuánto representa y cuánto influye.` : '');
-      $('#r-kpi').innerHTML = `<div class="kpis">${kpi(porcentaje ? 'ROIC' : 'NOPAT', fu(rep + nor), tit)}${kpi(porcentaje ? 'Repetible' : 'NOPAT repetible', fu(rep), 'depende de DESAB')}${kpi(porcentaje ? 'No repetible' : 'NOPAT de rentas', fu(nor), 'puso la macro')}${kpi('WACC', F.p(wacc), 'todas las fuentes')}${kpi(porcentaje ? 'Spread repetible' : 'EVA repetible', porcentaje ? F.pp(rep - wacc) : F.mu(rep - cargo), porcentaje ? 'lo que DESAB crea o destruye sin la macro' : 'del mes', (rep - cargo) >= 0 ? 'ok' : 'no')}</div>`;
+      // un mes: además del NOPAT, el ROIC anualizado (NOPAT del mes × 12 ÷ capital del mes) contra el WACC anual, y su spread (30/11/2026)
+      const mesAn = !porcentaje && K ? `<div class="kpis" style="margin-top:8px">${kpi('ROIC anualizado', F.p((rep + nor) * 12 / K), 'NOPAT del mes × 12 ÷ capital ' + F.mu(K))}${kpi('ROIC repetible anualizado', F.p(rep * 12 / K), 'NOPAT repetible × 12 ÷ capital')}${kpi('WACC anual', F.p(wacc), 'la misma vara')}${kpi('Spread anualizado', F.pp((rep + nor) * 12 / K - wacc), 'ROIC anualizado − WACC', (rep + nor) * 12 / K >= wacc ? 'ok' : 'no')}${kpi('Spread repetible anualizado', F.pp(rep * 12 / K - wacc), 'sin la macro', rep * 12 / K >= wacc ? 'ok' : 'no')}</div><p class="nota">Un mes × 12 exagera la estacionalidad (campaña, cierres con provisiones): para decidir, mirar los 12 meses.</p>` : '';
+      $('#r-kpi').innerHTML = `<div class="kpis">${kpi(porcentaje ? 'ROIC' : 'NOPAT', fu(rep + nor), tit)}${kpi(porcentaje ? 'Repetible' : 'NOPAT repetible', fu(rep), 'depende de DESAB')}${kpi(porcentaje ? 'No repetible' : 'NOPAT de rentas', fu(nor), 'puso la macro')}${kpi('WACC', F.p(wacc), 'todas las fuentes')}${kpi(porcentaje ? 'Spread repetible' : 'EVA repetible', porcentaje ? F.pp(rep - wacc) : F.mu(rep - cargo), porcentaje ? 'lo que DESAB crea o destruye sin la macro' : 'del mes', (rep - cargo) >= 0 ? 'ok' : 'no')}</div>${mesAn}`;
       $('#r-expl').innerHTML = `<p class="lead" style="margin-top:6px"><b>${tit}.</b> ${porcentaje ? `De cada 100 dólares de capital, DESAB genera ${F.n(rep * 100 * 10) / 10 === 0 ? '0' : (rep * 100).toFixed(1).replace('.', ',')} por su operación repetible y ${(nor * 100).toFixed(1).replace('.', ',')} por la macro. El capital cuesta ${(wacc * 100).toFixed(1).replace('.', ',')}.` : `En el mes, la operación repetible dejó ${F.mu(rep)} de NOPAT y la macro ${F.mu(nor)}; el capital costó ${F.mu(cargo)}.`}</p>
         <p class="nota">Capital ${porcentaje ? 'promedio' : 'del mes'} ${F.mu(K)}: deudores + inventario + bienes de uso + un mes de estructura. NOPAT = (resultado + interés implícito de proveedores) × (1 − 35 %). ${modo === 'ej' ? 'Cifras oficiales de Rentabilidad.' : 'Conciliado al centavo con el anual oficial.'}</p>
         <table class="alertas"><thead><tr><th style="text-align:left;font-size:11px">Causa</th><th style="text-align:right;font-size:11px">Resultado</th><th style="text-align:right;font-size:11px">${porcentaje ? 'ROIC' : 'NOPAT'}</th><th style="text-align:right;font-size:11px" title="Venta del negocio ÷ venta total de DESAB; en servicios, sus ingresos contra la venta total">Peso en la venta</th></tr></thead><tbody>${LR.map(L => [L, true]).concat(NOREP.map(k => [{ k, n: k, v: causas[k] || 0 }, false])).map(([L, rp]) => `<tr class="clic" data-k="${esc(L.k)}" style="cursor:pointer"><td>${'<span class="sem" style="background:' + (rp ? G.C.s[0] : G.C.s[3]) + '"></span>'} ${esc(L.n)}</td><td class="${F.signo(L.v)}" style="text-align:right">${F.mu(L.v)}</td><td style="text-align:right">${fu(conv(L.v))}</td><td style="text-align:right;color:#1F4E79;font-style:italic">${L.cuota != null ? F.p(L.cuota) : ''}</td></tr>`).join('')}</tbody></table>
@@ -962,11 +1004,12 @@
           const sum = f => xs.reduce((a, x) => a + (f(x) || 0), 0), causas = {};
           REP.concat(NOREP).forEach(k => causas[k] = sum(x => x.mes.causas[k]));
           return { t: 'EJ' + String(e).slice(2) + (parcial ? '*' : ''), lbl: F.ej(+e) + (parcial ? ` · ${F.mes(d)} a ${F.mes(h)} (${xs.length} meses)` : ''), d, h, causas,
-            nopat: sum(x => x.mes.nopat), nopat_rep: sum(x => x.mes.nopat_rep), cargo: sum(x => x.mes.cargo), eva: sum(x => x.mes.eva), ventas: sum(x => x.mes.ventas), parcial };
+            nopat: sum(x => x.mes.nopat), nopat_rep: sum(x => x.mes.nopat_rep), cargo: sum(x => x.mes.cargo), eva: sum(x => x.mes.eva), ventas: sum(x => x.mes.ventas), parcial,
+            K: sum(x => x.mes.K) / xs.length, n: xs.length };
         });
         while (G0.length > 1 && G0[0].parcial) G0.shift();          // ejercicio inicial incompleto: fuera
       } else {
-        G0 = fm.map(x => ({ t: F.mes(x.ym), lbl: F.mesL(x.ym), d: x.ym, h: x.ym, causas: x.mes.causas, nopat: x.mes.nopat, nopat_rep: x.mes.nopat_rep, cargo: x.mes.cargo, eva: x.mes.eva, ventas: x.mes.ventas }));
+        G0 = fm.map(x => ({ t: F.mes(x.ym), lbl: F.mesL(x.ym), d: x.ym, h: x.ym, causas: x.mes.causas, nopat: x.mes.nopat, nopat_rep: x.mes.nopat_rep, cargo: x.mes.cargo, eva: x.mes.eva, ventas: x.mes.ventas, K: x.mes.K, n: 1 }));
       }
       const anual = agr === 'anual', hayParcial = G0.some(g => g.parcial);
       $('#r-ctit').textContent = anual ? 'Las causas de cada ejercicio' : 'Las causas de cada mes';
@@ -992,12 +1035,95 @@
         <tr><td style="font-style:italic">Estructura ÷ venta</td>${G0.map(g => `<td style="font-style:italic">${g.ventas ? F.p(-(g.causas[kE] || 0) / g.ventas) : '–'}</td>`).join('')}<td style="font-style:italic">${F.p(-tot(g => g.causas[kE]) / vTot)}</td></tr>
         ${[['Repetible', REP], ['No repetible', NOREP]].map(([gr, ks]) => `<tr class="grupo"><td>${gr}</td>${G0.map(g => `<td>${cel(sumK(g, ks), g.ventas)}</td>`).join('')}<td>${cel(tot(g => sumK(g, ks)), vTot)}</td></tr>` +
           ks.map(k => `<tr><td>${esc(k)}</td>${G0.map((g, j) => `<td class="clic ${F.signo(g.causas[k])}" data-k="${esc(k)}" data-j="${j}" style="cursor:pointer">${cel(g.causas[k], g.ventas)}</td>`).join('')}<td>${cel(tot(g => g.causas[k]), vTot)}</td></tr>`).join('')).join('')}
+        ${(() => {   // del resultado al EVA (30/11/2026): impuesto, NOPAT, capital, ROIC, WACC y cargo por capital
+          const res = g => sumK(g, REP) + sumK(g, NOREP), an = g => 12 / (g.n || 1), Ktot = G0.reduce((a, g) => a + (g.K || 0) * (g.n || 1), 0) / Math.max(G0.reduce((a, g) => a + (g.n || 1), 0), 1);
+          const fl = (nom, f, ft, cls, nota) => `<tr class="${cls || ''}"><td${nota ? ` title="${nota}"` : ''}>${nom}</td>${G0.map(g => `<td>${f(g)}</td>`).join('')}<td>${ft}</td></tr>`;
+          const nTot = tot(g => g.nopat), cTot = tot(g => g.cargo), meses = G0.reduce((a, g) => a + (g.n || 1), 0);
+          return `<tr class="grupo"><td>Del resultado al EVA</td>${G0.map(() => '<td></td>').join('')}<td></td></tr>` +
+            fl('Resultado antes de impuesto', g => cel(res(g), g.ventas), cel(tot(res), vTot)) +
+            fl('Impuesto (35 %)', g => cel(-res(g) * T, g.ventas), cel(-tot(res) * T, vTot)) +
+            fl('<b>NOPAT</b>', g => `<b>${cel(g.nopat, g.ventas)}</b>`, `<b>${cel(nTot, vTot)}</b>`, '', 'NOPAT = resultado × (1 − 35 %)') +
+            fl('  NOPAT repetible', g => cel(g.nopat_rep, g.ventas), cel(tot(g => g.nopat_rep), vTot)) +
+            fl('<b>Capital promedio</b> (M USD)', g => `<b>${F.m(g.K)}</b>`, `<b>${F.m(Ktot)}</b>`, '', 'Deudores + inventario + bienes de uso + un mes de estructura; promedio de los meses de la columna') +
+            fl('Rotación (venta ÷ capital, anual)', g => g.K ? F.x(g.ventas * an(g) / g.K) : '–', Ktot ? F.x(vTot * 12 / meses / Ktot) : '–') +
+            fl('Margen NOPAT (NOPAT ÷ venta)', g => g.ventas ? F.p(g.nopat / g.ventas) : '–', vTot ? F.p(nTot / vTot) : '–') +
+            fl('<b>ROIC</b> (anual)', g => `<b>${g.K ? F.p(g.nopat * an(g) / g.K) : '–'}</b>`, `<b>${Ktot ? F.p(nTot * 12 / meses / Ktot) : '–'}</b>`, '', 'ROIC = margen NOPAT × rotación = NOPAT anualizado ÷ capital promedio') +
+            fl('WACC (anual)', g => g.K ? F.p(g.cargo * an(g) / g.K) : '–', Ktot ? F.p(cTot * 12 / meses / Ktot) : '–') +
+            fl('Cargo por capital (WACC × capital)', g => cel(-g.cargo, g.ventas), cel(-cTot, vTot));
+        })()}
         <tr class="tot"><td>EVA ${anual ? 'del ejercicio' : 'del mes'}</td>${G0.map(g => `<td class="${F.signo(g.eva)}">${cel(g.eva, g.ventas)}</td>`).join('')}<td>${cel(tot(g => g.eva), vTot)}</td></tr></tbody></table>
-        <p class="nota" style="margin-top:6px">${pv ? 'Cada causa dividida por la venta de su columna: se comparan ejercicios de distinto tamaño.' : 'Montos antes de impuesto, en M USD.'} La estructura sobre la venta muestra si el gasto acompaña o no a la venta. <a href="#/porque-roic"><b>Por qué cambia el ROIC repetible de un ejercicio a otro →</b></a></p>`;
+        <p class="nota" style="margin-top:6px">${pv ? 'Cada causa dividida por la venta de su columna: se comparan ejercicios de distinto tamaño.' : 'Causas antes de impuesto, en M USD.'} EVA = NOPAT − cargo por capital; ROIC = margen NOPAT × rotación.${hayParcial ? ' En el ejercicio en curso, ROIC, rotación y WACC se anualizan con los meses transcurridos.' : ''} La estructura sobre la venta muestra si el gasto acompaña o no a la venta. <a href="#/porque-roic"><b>Por qué cambia el ROIC repetible de un ejercicio a otro →</b></a></p>`;
       $$('#r-tab td.clic').forEach(td => td.onclick = () => { const g = G0[+td.dataset.j]; D.abrir(td.dataset.k + ' · ' + g.lbl, nivelCausa(td.dataset.k, g.d, g.h)); });
     };
+    // ---------------- ROIC por unidad de negocio (30/11/2026): ROIC de cada unidad e influencia ponderada por la venta, repetible y no repetible
+    const UCOL = { ins: ['#006BA2', '#9CC3DE'], comb: ['#3EBCD2', '#B2E2EB'], gra: ['#379A8B', '#A9D3CB'], serv: ['#5A6E7A', '#BCC5CB'] };
+    const UNOM = { ins: 'Insumos', comb: 'Combustibles', gra: 'Granos', serv: 'Servicios' }, UK = ['ins', 'comb', 'gra', 'serv'];
+    const columnasU = () => {
+      if (!NEG) return [];
+      const cols = Object.keys(NEG.ejercicios || {}).sort().map(e => ({ t: 'EJ' + e.slice(2), lbl: F.ej(+e) + ' (jul a jun)', d: (+e - 1) + '-07', h: e + '-06', w: NEG.ejercicios[e] }));
+      const V = NEG.ventana;
+      if (V && V.m12 && !cols.some(c => c.h === V.ym)) cols.push({ t: '12 m a ' + F.mes(V.ym), lbl: '12 meses a ' + F.mesL(V.ym), d: sumaMes(V.ym, -11), h: V.ym, w: { m12: V.m12, wacc: V.wacc, K_emp: V.K_emp } });
+      return cols.filter(c => c.w && c.w.m12 && c.w.m12.unidades);
+    };
+    const pintaUnidades = () => {
+      const C0 = columnasU();
+      if (!C0.length) { $('#r-ulead').textContent = 'La apertura por unidad de negocio empieza en EJ23 y no está disponible para este mes.'; return; }
+      const vb = c => UK.filter(k => k !== 'serv').reduce((a, k) => a + ((c.w.m12.unidades[k] || {}).ventas || 0), 0);   // venta de bienes de la empresa
+      const inf = uMed === 'inf';
+      const val = (c, k, parte) => { const x = c.w.m12.unidades[k]; if (!x) return null;
+        const n = parte === 'rep' ? x.nopat_rep : x.nopat - x.nopat_rep;
+        return inf ? n / vb(c) : (x.K ? n / x.K : null); };
+      const series = [];
+      UK.forEach(k => ['rep', 'nor'].forEach((pt, i) => series.push({ n: UNOM[k] + (pt === 'rep' ? ' · repetible' : ' · no repetible'), u: k, pt, apilado: true, pila: inf ? 'a' : k, color: UCOL[k][i],
+        d: C0.map(c => val(c, k, pt)),
+        tips: C0.map(c => { const x = c.w.m12.unidades[k] || {}, v = vb(c), peso = x.ventas / v;
+          return G.tTip(UNOM[k] + ' · ' + c.lbl, [['ROIC de la unidad', F.p(x.roic)], ['  repetible', F.p(x.roic_rep)], ['  no repetible', F.p(x.roic_norep)], ['Margen NOPAT (NOPAT ÷ venta)', F.p(x.margen)], ['Rotación (venta ÷ capital)', F.x(x.rotacion)],
+            ['Peso en la venta', F.p(peso) + (k === 'serv' ? ' (ingresos, fuera de la venta)' : '')], ['Influencia en el margen de DESAB', F.pp(x.nopat / v)], ['NOPAT', F.mu(x.nopat)], ['Capital', F.mu(x.K)], ['EVA', F.mu(x.eva)]],
+            'Influencia = margen NOPAT × peso en la venta = NOPAT ÷ venta de DESAB. Tocá para abrir las causas.'); }) })));
+      const lin = inf ? [{ n: 'Margen NOPAT de DESAB', d: C0.map(c => UK.reduce((a, k) => a + ((c.w.m12.unidades[k] || {}).nopat || 0), 0) / vb(c)), color: G.C.tinta }]
+        : [{ n: 'WACC', d: C0.map(c => c.w.wacc), color: G.C.roja, punteada: true }];
+      $('#r-ulead').innerHTML = inf
+        ? '<b>Influencia de cada unidad en el margen NOPAT de DESAB</b> = su margen NOPAT × su peso en la venta (= su NOPAT ÷ la venta de DESAB). Las barras suman el margen de la empresa (la línea). Así se ve cuánto mueve cada unidad, no sólo cuánto rinde.'
+        : '<b>ROIC de cada unidad</b> = NOPAT ÷ capital = margen NOPAT × rotación, contra el WACC (línea roja). Una unidad con poco capital (Granos, Combustibles) tiene ROIC extremos con montos chicos: para decidir, mirar también la influencia y el EVA en dólares.';
+      G.barras('#r-uni', { cats: C0.map(c => c.t), series }, { unidad: 'p', ancho: inf ? 54 : 18, etiquetas: false, lineas: lin,
+        medida: inf ? 'NOPAT de cada unidad ÷ venta de DESAB' : 'NOPAT ÷ capital de cada unidad', periodo: C0[0].t + ' a ' + C0[C0.length - 1].t,
+        alClic: (j, si) => { if (si < series.length) detalleUnidad(series[si].u, C0[j]); } });
+      detalleUnidad(UK[0], C0[C0.length - 1], true);
+    };
+    const detalleUnidad = (k, c, inicial) => {
+      const x = c.w.m12.unidades[k]; if (!x) return;
+      const vb = UK.filter(u => u !== 'serv').reduce((a, u) => a + ((c.w.m12.unidades[u] || {}).ventas || 0), 0);
+      const det = $('#r-udet'); if (!det) return;
+      const cz = REP.concat(NOREP).filter(q => Math.abs(x.causas[q] || 0) > 0.0005);
+      const r = x.raiz || {};
+      det.innerHTML = `<div style="border-top:2px solid ${UCOL[k][0]};margin-top:14px;padding-top:10px">
+        <div class="sobre" style="color:${UCOL[k][0]}">${esc(UNOM[k])} · ${esc(c.lbl)}</div>
+        <h3 style="margin:2px 0 8px">ROIC ${F.p(x.roic)}: margen ${F.p(x.margen)} × rotación ${F.x(x.rotacion)} · EVA ${F.mu(x.eva)}</h3>
+        <div class="kpis k6">${kpi('Venta', F.mu(x.ventas), (k === 'serv' ? 'ingresos, fuera de la venta' : F.p(x.ventas / vb) + ' de la venta de DESAB'))}${kpi('NOPAT', F.mu(x.nopat), 'repetible ' + F.mu(x.nopat_rep))}
+          ${kpi('Margen NOPAT', F.p(x.margen), 'repetible ' + F.p(x.margen_rep))}${kpi('Capital', F.mu(x.K), 'rotación ' + F.x(x.rotacion))}${kpi('ROIC', F.p(x.roic), 'repetible ' + F.p(x.roic_rep) + ' · WACC ' + F.p(c.w.wacc))}
+          ${kpi('Influencia en el margen', F.pp(x.nopat / vb), 'NOPAT ÷ venta de DESAB')}</div>
+        <div class="rejilla r2" style="margin-top:10px">
+          ${graf('r-ucasc', 'Las causas de ' + UNOM[k], 'NOPAT de cada causa, M USD · tocá una causa para abrir sus cuentas (de toda la empresa)', '', 'alto')}
+          <div><h4>De qué está hecho el capital</h4><div class="tabla-env"><table class="t"><thead><tr><th>Componente</th><th>M USD</th><th>Días de venta</th></tr></thead><tbody>
+            ${Object.entries(x.capital).map(([q, v]) => `<tr><td class="izq">${{ deudores: 'Deudores', inventario: 'Inventario', bienes_uso: 'Bienes de uso', caja_op: 'Un mes de estructura', pasivos_operativos: 'Proveedores y otros del giro (neto)' }[q] || q}</td><td class="n">${F.mu(v)}</td><td class="n">${x.dias && x.dias[q] != null ? F.d(x.dias[q]) : '–'}</td></tr>`).join('')}
+            <tr class="tot"><td class="izq">Capital</td><td class="n">${F.mu(x.K)}</td><td class="n">${F.d(x.K / x.ventas * 365)}</td></tr></tbody></table></div>
+            <h4 style="margin-top:12px">Del ERP (montos de la ventana)</h4><div class="tabla-env"><table class="t"><tbody>
+            ${[['Venta', r.venta_erp], ['Costo de lo vendido', r.costo_erp], ['Logística de granos (dentro del margen)', r.logistica_granos ? -r.logistica_granos : null], ['Gasto variable', r.variable ? -r.variable : null], ['Fijo propio', r.fijo_propio ? -r.fijo_propio : null], ['Áreas centrales', r.fijo_central ? -r.fijo_central : null], ['Amortizaciones', r.amortizaciones ? -r.amortizaciones : null], ['Bonificaciones de proveedores', r.bonificaciones || null], ['Servicios cobrados', r.servicios_cobrados || null], ['Recupero de fletes', r.recupero_fletes || null], ['Otros recuperos', r.otros_recuperos || null]]
+              .filter(z => z[1] != null && Math.abs(z[1]) > 0.0005).map(z => `<tr><td class="izq">${z[0]}</td><td class="n">${F.mu(z[1])}</td></tr>`).join('')}</tbody></table></div></div>
+        </div></div>`;
+      const pasos = cz.map(q => ({ n: q.replace(' (TC real de EJ26)', '').replace(' a reposición', ''), k: q, v: x.causas[q] * (1 - T),
+        tip: G.tTip(q + ' · ' + UNOM[k], [['Resultado', F.mu(x.causas[q])], ['NOPAT', F.mu(x.causas[q] * (1 - T))], ['% de la venta de la unidad', x.ventas ? F.p(x.causas[q] * (1 - T) / x.ventas) : '–']], esc(s.explica[q] || '') + ' Tocá para ver sus cuentas.') }));
+      pasos.push({ n: 'NOPAT', v: x.nopat, total: true });
+      G.cascada('#r-ucasc', pasos, { unidad: 'M', rot: 30, alClic: p => p.k ? D.abrir(p.k + ' · ' + c.lbl, nivelCausa(p.k, c.d, c.h)) : null });
+      if (!inicial) det.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+    const ponVista = () => { $('#r-ublk').style.display = vista === 'uni' ? '' : 'none'; $('#r-mes').closest('.graf').style.display = vista === 'uni' ? 'none' : '';
+      $('#r-ctit').textContent = vista === 'uni' ? 'Las causas de cada ejercicio (tabla)' : (agr === 'anual' ? 'Las causas de cada ejercicio' : 'Las causas de cada mes'); };
     pintaCausas();
-    onSeg('r-agr', v => { agr = v; pintaCausas(); });
+    pintaUnidades(); ponVista();
+    onSeg('r-vista', v => { vista = v; ponVista(); if (v === 'causa') pintaCausas(); else pintaUnidades(); });
+    onSeg('r-um', v => { uMed = v; pintaUnidades(); });
+    onSeg('r-agr', v => { agr = v; pintaCausas(); ponVista(); });
     onSeg('r-tu', v => { tUni = v; pintaCausas(); });
     const E = s.ejercicios.filter(x => x.ej >= 2013);
     G.barras('#r-hist', { cats: E.map(x => 'EJ' + String(x.ej).slice(2)), series: [{ n: 'Repetible', d: E.map(x => x.roic_rep), apilado: true, color: G.C.s[0] }, { n: 'No repetible', d: E.map(x => x.roic_norep), apilado: true, color: G.C.s[3] }] },

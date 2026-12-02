@@ -106,6 +106,8 @@ def _fam_var(ent: str, det: str) -> str:
     hit = next((f for p, f in PALABRA_FAM if p in u), None)
     if "FLETE" in u:
         return "serv"                     # el flete pagado es el costo del flete que se cobra (Fletes y servicios)
+    if "INGRESOS BRUTOS" in u and ent != "Impuestos sobre ventas y débitos bancarios":
+        return "*insumos"                 # 30/11/2026: el IIBB de cada plaza grava su venta de insumos; Combustibles y Granos tienen el suyo
     if hit:
         return hit
     if ent == "Impuestos sobre ventas y débitos bancarios" or clase_p45(det) == "var" and _P45[7][0].search(u):

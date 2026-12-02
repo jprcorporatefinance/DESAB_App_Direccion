@@ -62,7 +62,7 @@ EXPLICA = {
     "Margen granos": "Ventas de granos menos su costo. Negocio de comisión: margen chico y estable.",
     "Servicios y bonificaciones": "Servicios cobrados y bonificaciones de proveedores (rebates). Dependen del volumen y de la negociación anual.",
     "Estructura (TC real de EJ26)": "Gastos de estructura llevados al tipo de cambio real promedio de EJ26: lo que costaría hoy la misma estructura.",
-    "Financiación de proveedores": "Interés implícito que los proveedores cobran dentro del precio, a la tasa medida plan por plan (ver _explica). Se suma porque el WACC ya lo cuenta como costo.",
+    "Financiación de proveedores": "Interés implícito de los proveedores CON costo, a la tasa medida plan por plan: son una fuente de financiamiento del capital empleado y su costo va al WACC; por eso se suma al resultado operativo.",
     "Tenencia de stock": "Diferencia entre el margen contable y el margen a reposición: el costo en pesos que quedó viejo cuando el peso se devaluó entre la compra y la venta.",
     "Remedición en pesos": "Diferencias de cambio del capital de trabajo en pesos (clientes y proveedores en pesos remedidos en dólares).",
     "Intereses en pesos": "Intereses cobrados a clientes netos del costo financiero comercial: renta de la financiación en pesos con alta inflación.",
@@ -252,7 +252,8 @@ def calcular() -> dict:
     pv = pd.Series([PV.get(m, 0.0) / 1e6 if m >= PROV_DESDE else 0.0 for m in meses], index=meses)
     R["Servicios y bonificaciones"] = M.res_servicios_y_bonif.fillna(0) - pv
     R["Estructura (TC real de EJ26)"] = -(est + lic)
-    R["Financiación de proveedores"] = I
+    R["Financiación de proveedores"] = I           # proveedores con costo = fuente (capital empleado, 30/11/2026): su interés va al WACC
+    R["interes_implicito_prov"] = I
     R["Tenencia de stock"] = ten
     R["Remedición en pesos"] = M.fin_fx_capital_trabajo.fillna(0)
     R["Intereses en pesos"] = M.fin_interes_clientes.fillna(0) + M.fin_costo_fin_comercial.fillna(0)
@@ -280,6 +281,20 @@ def calcular() -> dict:
     X["norep"] = X[NOREP].sum(axis=1)
     X["nopat"] = (X.rep + X.norep) * (1 - T)
     X["nopat_rep"] = X.rep * (1 - T)
+    # 30/11/2026 (JPR, «pasalo a oficial»): capital EMPLEADO (capital_empleado.py, usos = fuentes), promedio de 12 meses. El bruto queda aparte.
+    X["K_bruto"] = X.K_p.copy()
+    try:
+        import capital_empleado as _CE
+        _CEm = _CE.mensual()
+        _ke = _CEm["K usos"].rolling(12, min_periods=12).mean().reindex(meses)
+        _t0 = (-_CEm["Préstamos a tasa 0"]).rolling(12, min_periods=12).mean().reindex(meses).fillna(0.0)
+        X["K_p"] = _ke.where(_ke.notna(), X.K_p)
+        X["tasa0_p"] = _t0
+        R["K_empleado"] = _CEm["K usos"].reindex(meses)
+    except Exception:
+        import traceback; traceback.print_exc()
+        X["tasa0_p"] = 0.0
+        R["K_empleado"] = R.K
     X["roic"] = X.nopat / X.K_p
     X["roic_rep"] = X.nopat_rep / X.K_p
     X["roic_norep"] = X.norep * (1 - T) / X.K_p
@@ -328,7 +343,41 @@ def calcular() -> dict:
                        "revisado": m}
             vigente = separar_tasa_cero(vigente, P0.get(e, P0.get(e - 1, 0.0)))
         w[m] = vigente
-    X["wacc"] = pd.Series({m: v["wacc"] for m, v in w.items()})
+    X["wacc_bruto"] = pd.Series({m: v["wacc"] for m, v in w.items()})
+    def _wacc_emp(m, v):
+        ke, kd = v.get("ke"), (v.get("kd_promedio") if v.get("kd_promedio") is not None else v.get("kd"))   # kd de toda la cartera (con tasa 0)
+        pn, b, t0 = max(float(X.patrimonio_p[m]), 0.0), max(float(X.deuda_bancaria_p[m]), 0.0), float(X.tasa0_p.get(m, 0.0) or 0.0)
+        bc = max(b - t0, 0.0)
+        pp_, tp_ = prov_de(ej_de(m))
+        pc = max(float(X.proveedores_p[m]), 0.0) * pp_
+        if ke is None or kd is None or pn + bc + pc < 0.5:
+            return v["wacc"]
+        return (pn * ke + b * kd * (1 - T) + pc * tp_ * (1 - T)) / (pn + bc + pc)
+    # 01/12/2026 (JPR, «corregilo»): una sola fecha y una sola deuda, igual que rentabilidad/roic_descompuesto.py. Bancos, proveedores
+    # con costo y patrimonio operativo del MISMO promedio de 12 meses que el capital; Ke apalancado con bancos con costo + proveedores
+    # con costo sobre el PN operativo (parametros_capital.costo_coherente). Los pesos/aportes de «w» siguen siendo los brutos (pantalla).
+    try:
+        _r12 = lambda c: _CEm[c].rolling(12, min_periods=12).mean().reindex(meses)
+        _bc12, _pc12, _bt12 = _r12("Deudas financieras con costo"), _r12("Proveedores con costo"), _r12("Deudas financieras")
+    except Exception:  # noqa: BLE001
+        _bc12 = None
+
+    def _wacc_coh(m, v):
+        if _bc12 is None or pd.isna(_bc12.get(m)) or pd.isna(X.K_p.get(m)) or v.get("rf") is None or v.get("erp") is None:
+            return None
+        kd = v.get("kd_promedio") if v.get("kd_promedio") is not None else v.get("kd")
+        ip = v.get("i_prov") if v.get("i_prov") is not None else prov_de(ej_de(m))[1]
+        return PC.costo_coherente(float(X.K_p[m]), float(_bc12[m]), float(_pc12[m]), float(_bt12[m]), float(kd), float(ip),
+                                  float(v["rf"]), float(v["erp"]), float(v["embi"]), PCV)
+
+    wc = {}
+    for m, v in list(w.items()):
+        c = _wacc_coh(m, v)
+        if c is not None:
+            wc[m] = c["wacc"]
+            w[m] = dict(v, ke=c["ke"], de=c["de"], de_raw=c["de_raw"], tope_de=c["tope"], pn_op=c["pnop"], coherente=True,
+                       i_prov=v.get("i_prov") if v.get("i_prov") is not None else prov_de(ej_de(m))[1])
+    X["wacc"] = pd.Series({m: (wc[m] if m in wc else _wacc_emp(m, v)) for m, v in w.items()})
     X["spread"] = X.roic - X.wacc
     X["spread_rep"] = X.roic_rep - X.wacc
     X["eva"] = X.nopat - X.wacc * X.K_p
@@ -337,9 +386,27 @@ def calcular() -> dict:
     X["rotacion"] = X.ventas / X.K_p
     X["m_min"] = X.wacc / X.rotacion
     # ③ ciclo de conversión (días; saldos promedio de 12 meses, Ec. 7.1 y 7.2)
-    X["d_cobro"] = X.deudores_p / X.ventas * 365
+    # 01/12/2026 (JPR: «todas las cifras comparables de un período a otro»): el crédito a clientes suma los cheques de clientes por
+    # vencer (en cartera y endosados o descontados, pentagono/credito_clientes.py). Hasta EJ21 el crédito se daba con cheques que salían
+    # del balance; desde EJ24, en cuenta corriente: sólo con 1.1.03.01 EJ16 daba 10 días contra 100 de hoy (comparable: 33 contra 109).
+    # Lo que financian los cheques endosados se suma a los proveedores: el ciclo y el capital no cambian por la forma de dar crédito.
+    X["d_cobro_ctacte"] = X.deudores_p / X.ventas * 365
+    X["credito_clientes_p"] = X.deudores_p
+    X["cheques_fuera_balance_p"] = 0.0
+    X["cheques_cartera_p"] = 0.0
+    try:
+        from pentagono import credito_clientes as _CC
+        _cc = _CC.serie12().reindex(meses)
+        _ok = _cc.credito.notna()
+        X.loc[_ok, "credito_clientes_p"] = _cc.credito[_ok]
+        X.loc[_ok, "cheques_fuera_balance_p"] = _cc.fuera_balance[_ok]
+        X.loc[_ok, "cheques_cartera_p"] = _cc.cartera[_ok]
+    except Exception:
+        import traceback; traceback.print_exc()
+    X["proveedores_ef_p"] = X.proveedores_p + X.cheques_fuera_balance_p
+    X["d_cobro"] = X.credito_clientes_p / X.ventas * 365
     X["d_inv"] = X.inventario_p / X.cmv * 365
-    X["d_prov"] = X.proveedores_p / X.cmv * 365
+    X["d_prov"] = X.proveedores_ef_p / X.cmv * 365
     X["cce"] = X.d_cobro + X.d_inv - X.d_prov
     X["ccev"] = X.d_cobro + (X.d_inv - X.d_prov) * X.cmv / X.ventas
     # revisión del 30/11/2026 (punto 4): ciclo «sin plazo gratuito». Sólo resta la parte del plazo de proveedores que no cuesta
@@ -419,7 +486,7 @@ def calcular() -> dict:
     Mx = pd.DataFrame(index=meses)
     for c in REP + NOREP + ["ventas", "cmv", "ebit_inf"]:
         Mx[c] = R[c]
-    Mx["K"] = R.K
+    Mx["K"] = R.K_empleado
     Mx["wacc"] = X.wacc
     Mx["nopat"] = (R[REP].sum(axis=1) + R[NOREP].sum(axis=1)) * (1 - T)
     Mx["nopat_rep"] = R[REP].sum(axis=1) * (1 - T)
@@ -449,7 +516,8 @@ def calcular() -> dict:
            "control_max": float(R.control.abs().max()),
            "meses": [], "ejercicios": [], "wacc_detalle": {m: w[m] for m in meses if m in w and m >= "2015-07"}}
     cols_x = ["ventas", "cmv", "rep", "norep", "nopat", "nopat_rep", "K_p", "deudores_p", "inventario_p", "bienes_uso_p", "proveedores_p",
-              "roic", "roic_rep", "roic_norep", "wacc", "spread", "spread_rep", "eva", "eva_rep", "margen_nopat", "rotacion", "m_min",
+              "credito_clientes_p", "cheques_fuera_balance_p", "cheques_cartera_p", "proveedores_ef_p", "d_cobro_ctacte",
+              "roic", "roic_rep", "roic_norep", "wacc", "wacc_bruto", "K_bruto", "spread", "spread_rep", "eva", "eva_rep", "margen_nopat", "rotacion", "m_min",
               "d_cobro", "d_inv", "d_prov", "cce", "ccev", "ccev_libre", "prov_gratis", "peso_sin_costo", "K_neto", "wacc_neto", "roic_neto",
               "roic_rep_neto", "spread_neto", "spread_rep_neto", "eva_neto", "momentum", "momentum_rep", "mom_productividad", "mom_crecimiento", "mom_calidad",
               "mom_prestado", "aceleracion", "margen_eva", "ronic", "ronic3", "ronic_rep3", "d_eva", "d_eva_ronic", "d_eva_wacc",
@@ -530,7 +598,7 @@ def montecarlo(meses: list[dict], wv: dict | None, n: int = 10_000, semilla: int
     V0, K0 = ult["ventas"], ult["K_p"]
     dc, di = ult["d_cobro"], ult["d_inv"]
     cmv_v = ult["cmv"] / ult["ventas"]
-    bu = ult["bienes_uso_p"] + (ult["K_p"] - ult["deudores_p"] - ult["inventario_p"] - ult["bienes_uso_p"])
+    bu = ult["K_p"] - ult["credito_clientes_p"] - ult["inventario_p"]      # el resto del capital (no se mueve con la venta en la simulación)
     w0 = ult["wacc"]
     sens_rp = (wv or {}).get("pesos", {}).get("Patrimonio neto", 0.19)
     mu = np.array([float(np.median(g_hist)), float(ult["margen_nopat"]), dc + di * cmv_v, 0.0, 0.0])   # base «sigue igual»: margen de hoy

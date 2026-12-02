@@ -13,6 +13,7 @@ Salida: pentagono/datos/costo_capital.json · GET /api/pentagono/costo-capital (
 from __future__ import annotations
 
 import json
+import sys
 import pathlib
 from datetime import datetime
 
@@ -59,22 +60,35 @@ def calcular() -> dict:
     def wacc(ke, prov_sin=0.0):
         return W["patrimonio"] * ke + W["bancos"] * kdt + W["prov_interes"] * kpt + W["prov_sin_costo"] * prov_sin
 
+    MG = None
+    try:                                        # 01/12/2026: el WACC marginal sale de una sola fuente (capital_empleado.vista)
+        sys.path.insert(0, str(RAIZ))
+        import capital_empleado as _CE
+        MG = _CE.vista().get("marginal")
+    except Exception:  # noqa: BLE001
+        MG = None
+    def _estres(ke):                            # 01/12/2026: sobre la estructura del WACC marginal, los proveedores sin costo pasan a fuente con la tasa de los con costo
+        ps = MG.get("prov_sin") or 0.0
+        tot = MG["pn"] + MG["banco"] + MG["prov_con"] + ps
+        return (MG["pn"] * ke + MG["banco"] * MG["kd"] * (1 - T) + (MG["prov_con"] + ps) * MG["i_prov"] * (1 - T)) / tot
+
     wi = (e26["patrimonio_fuente"] * ke_jpr + e26["banco"] * kdt) / (e26["patrimonio_fuente"] + e26["banco"])   # WACC del inversor (patrimonio + bancos)
     E = [
         {"id": "anterior", "tasa": ANTERIOR["wacc"], "nombre": "Costo efectivo oficial anterior (hasta el 29/11/2026)", "pregunta": "¿El negocio cubrió lo que costó su capital?",
          "compara": "ROIC (capital empleado bruto)", "como": f"patrimonio a Ke {ANTERIOR['ke']*100:.2f} % (βu 0,80, R² 0,30, sin βpaís ni primas)",
          "estado": "reemplazada el 29/11/2026: usaba parámetros distintos de la valuación"},
-        {"id": "oficial", "tasa": e26["wacc"], "nombre": "Costo efectivo oficial EJ26 (parámetros únicos)", "pregunta": "¿El negocio cubrió lo que costó su capital en EJ26?",
+        {"id": "oficial", "tasa": e26["wacc"], "nombre": "WACC devengado EJ26 (oficial, para MEDIR)", "pregunta": "¿El negocio cubrió lo que costó su capital en EJ26?",
          "compara": "ROIC, RONIC y EVA del ejercicio", "como": f"todas las fuentes con su costo; patrimonio a Ke {e26['ke']*100:.2f} % con la tabla única y Rf, ERP y EMBI promedio del ejercicio",
          "estado": "vigente desde el 29/11/2026"},
         {"id": "unif_sin", "tasa": wacc(ke_base), "nombre": "Costo efectivo, parámetros únicos, sin primas", "pregunta": "Igual, con los parámetros de mercado medidos el 25/11",
          "compara": "ROIC", "como": f"patrimonio a Ke {ke_base*100:.2f} % (Pereiro: βpaís·βL·(1 − R²)·ERP + Rf + EMBI)", "estado": "contraste"},
-        {"id": "recomendada", "tasa": wacc(ke_jpr), "nombre": "Costo del capital para el ROIC y el RONIC (recomendado)", "pregunta": "¿Cada dólar empleado rinde lo que cuesta, con la estructura real?",
-         "compara": "ROIC, RONIC del crecimiento con la misma mezcla, EVA", "como": f"patrimonio a Ke {ke_jpr*100:.2f} % (con tamaño 3 pp e iliquidez 2 pp, regla JPR); bancos y proveedores a su costo medido",
-         "estado": "vara de hoy (aprobada por JPR el 29/11/2026): misma fórmula que la oficial, con el mercado de hoy"},
-        {"id": "conservadora", "tasa": wacc(ke_jpr, kpt), "nombre": "Ídem, con los proveedores «sin costo» a su costo de oportunidad", "pregunta": "¿Y si el crédito gratuito dejara de serlo?",
+        {"id": "recomendada", "tasa": (MG or {}).get("wacc") or wacc(ke_jpr), "nombre": "WACC marginal de hoy (para DECIDIR)", "pregunta": "¿El próximo dólar de capital rinde lo que cuesta hoy?",
+         "compara": "RONIC, crecer, financiar, simuladores", "como": (f"estructura del cierre {MG['mes']} (patrimonio {MG['pn']:.1f}, bancos con costo {MG['banco']:.1f}, proveedores con costo {MG['prov_con']:.1f} M); "
+                                                                   f"Ke de hoy {MG['ke']*100:.2f} %, kd de la cartera con costo {MG['kd']*100:.2f} %, proveedores {MG['i_prov']*100:.2f} %, × (1 − 35 %) en la deuda") if MG else "sin dato de capital empleado",
+         "estado": "vigente desde el 01/12/2026: misma cifra que #/capital-empleado. Reemplaza la vara 5,79 % del 29/11, que volvía a sumar como fuente gratis a los proveedores sin costo ya restados en el capital empleado"},
+        {"id": "conservadora", "tasa": _estres(MG["ke"]) if MG else wacc(ke_jpr, kpt), "nombre": "Ídem, con los proveedores «sin costo» a su costo de oportunidad", "pregunta": "¿Y si el crédito gratuito dejara de serlo?",
          "compara": "ROIC (prueba de estrés)", "como": "a los planes sin interés se les imputa la tasa de los planes con interés", "estado": "estrés"},
-        {"id": "dueno", "tasa": W["patrimonio"] * P["ke_dueno"] + W["bancos"] * kdt + W["prov_interes"] * kpt + W["prov_sin_costo"] * kpt,
+        {"id": "dueno", "tasa": _estres(P["ke_dueno"]) if MG else W["patrimonio"] * P["ke_dueno"] + W["bancos"] * kdt + W["prov_interes"] * kpt + W["prov_sin_costo"] * kpt,
          "nombre": "Ídem, con el Ke del dueño no diversificado", "pregunta": "¿Cuánto le exige al capital un dueño que tiene todo su patrimonio en DESAB?",
          "compara": "ROIC (techo del rango)", "como": f"patrimonio a {P['ke_dueno']*100:.1f} % y proveedores sin costo a su costo de oportunidad", "estado": "techo del rango (≈ la intuición de 8 %)"},
         {"id": "inversor", "tasa": wi, "nombre": "WACC del inversor (sólo patrimonio y bancos)", "pregunta": "¿Conviene un proyecto que se paga con plata de los dueños y de los bancos?",
@@ -83,7 +97,7 @@ def calcular() -> dict:
          "compara": "flujos libres sin deuda (APV); el subsidio de proveedores se suma aparte", "como": "toda la empresa como si fuera 100 % capital propio, con primas", "estado": "sólo para valuar"},
         {"id": "dam", "tasa": ku_dam, "nombre": "Ku con la ruta de Damodaran (λ = 1)", "pregunta": "Contraste de escuela", "compara": "valuación (contraste)", "como": "riesgo país por λ·CRP + primas", "estado": "contraste"},
     ]
-    tasa = {x["id"]: x["tasa"] for x in E}
+    tasa = {x["id"]: x["tasa"] for x in E}  # 01/12/2026: «recomendada» = WACC marginal único (capital_empleado.vista)
     rec = tasa["recomendada"]
 
     # ---------------------------------------------------------------- 2 · puente oficial → Ku Damodaran
@@ -91,10 +105,10 @@ def calcular() -> dict:
         ("Costo efectivo anterior", ANTERIOR["wacc"], True, f"patrimonio a Ke {ANTERIOR['ke']*100:.2f} % con parámetros viejos (hasta el 29/11)"),
         ("Parámetros únicos y primas (βu, R², βpaís medidos; 5 pp)", tasa["oficial"] - ANTERIOR["wacc"], False, f"Ke {ANTERIOR['ke']*100:.2f} % → {e26['ke']*100:.2f} % × peso del patrimonio {W['patrimonio']*100:.1f} %"),
         ("Oficial EJ26", tasa["oficial"], True, "tabla única, mercado promedio del ejercicio"),
-        ("Mercado de hoy (Rf, ERP y EMBI al último dato)", tasa["recomendada"] - tasa["oficial"], False, f"Ke {e26['ke']*100:.2f} % → {ke_jpr*100:.2f} % × peso del patrimonio {W['patrimonio']*100:.1f} %"),
-        ("Recomendada para ROIC y RONIC", tasa["recomendada"], True, "costo del capital empleado, estructura real"),
-        ("Proveedores sin costo a su costo de oportunidad", tasa["conservadora"] - tasa["recomendada"], False, f"{W['prov_sin_costo']*100:.1f} % del capital × {P['i_prov']*100:.2f} % × (1 − 35 %)"),
-        ("Ke del dueño no diversificado", tasa["dueno"] - tasa["conservadora"], False, f"Ke {ke_jpr*100:.2f} % → {P['ke_dueno']*100:.1f} % × {W['patrimonio']*100:.1f} %"),
+        ("Mercado y estructura de hoy", tasa["recomendada"] - tasa["oficial"], False, "Ke, kd y proveedores a tasas de hoy, con la estructura del último cierre"),
+        ("WACC marginal (para decidir)", tasa["recomendada"], True, "misma cifra que #/capital-empleado"),
+        ("Proveedores sin costo a su costo de oportunidad", tasa["conservadora"] - tasa["recomendada"], False, (f"proveedores sin costo {MG.get('prov_sin', 0):.1f} M pasan a fuente al {MG['i_prov']*100:.2f} % × (1 − 35 %), cierre {MG['mes']}: el % baja porque el capital sube {MG.get('prov_sin', 0):.1f} M, pero el cargo sube {MG.get('prov_sin', 0) * MG['i_prov'] * (1 - T):.2f} M USD por año" if MG else f"{W['prov_sin_costo']*100:.1f} % del capital × {P['i_prov']*100:.2f} % × (1 − 35 %)")),
+        ("Ke del dueño no diversificado", tasa["dueno"] - tasa["conservadora"], False, (f"Ke {MG['ke']*100:.2f} % → {P['ke_dueno']*100:.1f} % sobre el patrimonio, cierre {MG['mes']}" if MG else f"Ke {ke_jpr*100:.2f} % → {P['ke_dueno']*100:.1f} % × {W['patrimonio']*100:.1f} %")),
         ("Techo del rango (≈ 8 %)", tasa["dueno"], True, "lo más exigente que admite la estructura real"),
         ("Se ignora a los proveedores: 100 % capital propio", tasa["ku"] - tasa["dueno"], False, "pasa a Ku: los activos como si los pagaran sólo los dueños, con primas"),
         ("Ku de mercado (valuación)", tasa["ku"], True, "sirve para valuar con APV, no como vara del ROIC"),

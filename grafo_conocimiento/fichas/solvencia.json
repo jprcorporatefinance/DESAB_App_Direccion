@@ -392,8 +392,8 @@
   {
    "id": "x1_desab",
    "concepto": "z_score",
-   "autor": "adaptación de la app (valor_solvencia.py)",
-   "nombre": "X1 con todo el pasivo corriente: (PN − bienes de uso) / activo",
+   "autor": "adaptación de la app (altman.py v1.0, 30/11/2026)",
+   "nombre": "X1 con todo el pasivo corriente: (PN − activo no corriente) / activo = (activo corriente − pasivo) / activo",
    "expresion": "(pn - bu)/ta",
    "salida": {
     "simbolo": "x1",
@@ -406,7 +406,7 @@
     },
     "bu": {
      "unidad": "monto",
-     "que": "bienes de uso"
+     "que": "activo no corriente (cuentas 1.2: bienes de uso, inversiones y créditos no corrientes)"
     },
     "ta": {
      "unidad": "monto",

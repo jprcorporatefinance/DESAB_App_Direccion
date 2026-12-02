@@ -1,6 +1,6 @@
 # DESAB · valor y EVA desde el grafo (Koller)
 
-Generado 2026-11-29T17:03:08 por `desab.py` (EJ26).
+Generado 2026-11-30T06:40:50 por `desab.py` (EJ26).
 
 ## ¿Reproduce la app?
 

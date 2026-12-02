@@ -769,7 +769,7 @@ def roic() -> dict:
         ejs.append({"ej": e, "ventas": _f(V), "nopat": _f(f.get("nopat")), "K": _f(K), "roic": _f(f.get("roic")), "roic_rep": _f(f.get("roic_rep")), "roic_norep": _f(f.get("roic_norep")),
                     "margen": _f(f["nopat"] / V) if V and f.get("nopat") is not None else None, "rotacion": _f(f.get("rotacion")),
                     "aporte": aporte, "wacc": _f(f.get("wacc")), "wacc_cc": _f(f.get("wacc_cc")), "pesos": {k: _f(v) for k, v in w.items()}, "costos": {k: _f(v) for k, v in costo.items()},
-                    "aporte_wacc": {k: _f((w[k] or 0) * costo[k]) for k in w}, "rf": _f(f.get("rf")), "erp": _f(f.get("erp")), "embi": _f(f.get("embi")), "beta": _f(f.get("beta")), "de": _f(f.get("de")),
+                    "aporte_wacc": {k: _f((w[k] or 0) * (costo[k] or 0)) for k in w}, "rf": _f(f.get("rf")), "erp": _f(f.get("erp")), "embi": _f(f.get("embi")), "beta": _f(f.get("beta")), "de": _f(f.get("de")),
                     "ke": _f(f.get("ke")), "ku": _f(f.get("ku")), "kd": _f(f.get("kd")), "i_prov": _f(f.get("i_prov")), "roe": _f(f.get("roe")), "spread": _f(f.get("spread")), "spread_eq": _f(f.get("spread_eq")),
                     "resultado_neto": _f(f.get("resultado_neto")), "patrimonio": _f(f.get("patrimonio")), "banco": _f(f.get("banco")), "cargo": _f(f.get("cargo")), "eva": _f(f.get("eva")),
                     "eva_rep": _f(f.get("eva_rep")), "eva_norep": _f(f.get("eva_norep"))})
@@ -814,11 +814,12 @@ def dinamica() -> dict:
             r["momentum_calc"] = _f(dE / a["ventas"])
             r["mom_productividad"] = _f(m1 - m0)
             r["mom_crecimiento"] = _f(m1 * g)
-            efw = -(f["wacc"] - a["wacc"]) * a["K"]
+            # sin WACC (patrimonio negativo y K < 0, p. ej. EJ12) no se puede separar el efecto tasa
+            efw = -(f["wacc"] - a["wacc"]) * a["K"] if f.get("wacc") is not None and a.get("wacc") is not None else None
             r["dEVA"] = _f(dE)
             r["dEVA_wacc"] = _f(efw)
             r["dEVA_macro"] = _f((f.get("eva_norep") or 0) - (a.get("eva_norep") or 0))
-            r["dEVA_calidad"] = _f(dE - efw - r["dEVA_macro"])
+            r["dEVA_calidad"] = _f(dE - efw - r["dEVA_macro"]) if efw is not None else None
             dN, dKk, dV = f["nopat"] - a["nopat"], f["K"] - a["K"], f["ventas"] - a["ventas"]
             r["ronic_margen"] = _f(dN / dV) if abs(dV) > 0.5 else None
             r["ronic_rotacion"] = _f(dV / dKk) if abs(dKk) > 0.5 else None

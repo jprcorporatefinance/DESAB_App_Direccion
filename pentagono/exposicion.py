@@ -18,6 +18,9 @@ Las funciones de formato y el PDF se reutilizan de pentagono/guia.py. El diseño
 """
 from __future__ import annotations
 
+import sys as _sys, pathlib as _pl
+_sys.path.insert(0, str(_pl.Path(__file__).resolve().parent.parent))
+import altman as _AL  # noqa: E402
 import argparse
 import datetime as dt
 import importlib.util
@@ -393,7 +396,7 @@ def graficos(D, X) -> list[tuple[str, str, dict]]:
     if alt:
         ks = [k for k in sorted(alt) if k >= 2016]
         G.append(("g_z", "barras", {"categorias": [ej2(k) for k in ks], "dec": 2, "series": [
-            {"nombre": "Z″", "valores": [round(alt[k]["z"], 2) for k in ks], "colores": ["--dato" if alt[k]["z"] >= 5.85 else "--dato-2" if alt[k]["z"] >= 4.15 else "--negativo" for k in ks],
+            {"nombre": "Z″", "valores": [round(alt[k]["z"], 2) for k in ks], "colores": ["--dato" if alt[k]["z"] >= _AL.SEGURA else "--dato-2" if alt[k]["z"] >= _AL.CRITICA else "--negativo" for k in ks],
              "ops": [f"3,25 + 6,56·{_n(alt[k]['x1'], 3)} + 3,26·{_n(alt[k]['x2'], 3)} + 6,72·{_n(alt[k]['x3'], 3)} + 1,05·{_n(alt[k]['x4'], 3)} · {alt[k]['bre']}" for k in ks]}]}))
     return G
 
@@ -551,14 +554,14 @@ def manual(D, X) -> str:
     zr = e.get("z")
     nota_z = (f" La serie de Rentabilidad informa {x_(zr)} para el mismo ejercicio con otro corte de balance; la diferencia no cambia la zona." if zr and al26 and abs(zr - al26["z"]) > 0.05 else "")
     add(f"""<div class="col salto"><div class="pantalla">3 · Qué prevemos · <code>#/merton</code> <code>#/plan-valor</code></div>
-<h2>{'La solvencia contable aguanta' if al26.get('z', 0) > 5.85 else 'La solvencia contable está en zona gris' if al26.get('z', 0) > 4.15 else 'La solvencia contable está en zona de riesgo'}{'; la probabilidad de default no es chica' if (al26.get('merton_pd') or 0) > 0.05 else ''}</h2>
+<h2>{'La solvencia contable aguanta' if al26.get('z', 0) >= _AL.SEGURA else 'La solvencia contable está en zona gris' if al26.get('z', 0) >= _AL.CRITICA else 'La solvencia contable está en zona de riesgo'}{'; la probabilidad de default no es chica' if (al26.get('merton_pd') or 0) > 0.05 else ''}</h2>
 <div class="cifras"><div><b>{pc(mc.get('p_eva_neg'), 0)}</b><span>P(EVA &lt; 0) próximos 12 meses, Monte Carlo de {_n(mc.get('n', 0), 0)} corridas</span></div>
 <div><b>{x_(al26.get('z'))}</b><span>Altman Z″ {ej2(ejc)} · equivalente {esc(al26.get('bre', 's/d'))}</span></div>
 <div><b>{pc(al26.get('merton_pd'))}</b><span>probabilidad de default de Merton a un año, {ej2(ejc)}</span></div>
 <div><b>{mu(tch.get('mas_probable_sin_renovacion'), 1)}</b><span>techo de deuda bancaria de Donaldson (recesión más probable, sin renovación)</span></div></div>
 <p class="capitular">El Monte Carlo sortea los impulsores del EVA con su volatilidad histórica: la mediana de los próximos doce meses es {mu(mc.get('p50'))}, con un 5 % de casos peores que {mu(mc.get('p5'))} y un 5 % mejores que {mu(mc.get('p95'))}. El Z″ de Altman para emergentes da {x_(al26.get('z'))}: zona {'segura' if al26.get('z', 0) > 5.85 else 'gris' if al26.get('z', 0) > 4.15 else 'de riesgo'}.{nota_z} Merton mira otra cosa: con activos de {mu((e.get('merton') or {}).get('V'), 1)}, deuda de {mu((e.get('merton') or {}).get('D'), 1)} y volatilidad de {pc((e.get('merton') or {}).get('sigma'), 0)}, la distancia al default es {x_(al26.get('merton_dd'))} desvíos: {pc(al26.get('merton_pd'))} de probabilidad a un año.</p>
 <p>Donaldson responde la pregunta más práctica: ¿cuánta deuda bancaria se puede servir en una recesión? Con la recesión más probable y bancos que no renuevan, el techo es {mu(tch.get('mas_probable_sin_renovacion'), 1)} contra {mu(tch.get('deuda_actual'), 2)} de deuda al 30/6/{ejc}: {'no hay capacidad para deuda nueva' if (tch.get('mas_probable_sin_renovacion') or 0) < 0 else 'hay margen acotado'}. Insolvencia en {X['don'].get('n_insolvencia', 's/d')} de 12 escenarios. El colchón lo da el crédito de proveedores, no la caja.</p></div>
-{fig('g_z', 'Altman Z″ por ejercicio', 'puntaje; azul oscuro = zona segura (&gt; 5,85), azul claro = gris, rojo = riesgo (&lt; 4,15)', 'Valor y solvencia (/api/pentagono/plan?parte=valor), balances en USD de la réplica de Clarion.', '#/plan-valor')}
+{fig('g_z', 'Altman Z″ por ejercicio', 'puntaje; azul oscuro = zona segura (≥ 5,85), azul claro = gris (4,35–5,85), rojo = crítica (&lt; 4,35) · ' + _AL.ETIQUETA, 'Valor y solvencia (/api/pentagono/plan?parte=valor), balances en USD de la réplica de Clarion.', '#/plan-valor')}
 <div class="col"><h3>Cuánto vale (APV)</h3>
 {tabla(['Escenario', 'Vu', 'Escudo fiscal', 'Subsidio proveedores', 'APV', 'Patrimonio en marcha', 'Z″ mínimo'], [[n, _n(X['apv'][k]['Vu'], 1), _n(X['apv'][k]['TS'], 1), _n(X['apv'][k]['SUB'], 1), _n(X['apv'][k]['APV'], 1), _n(X['apv'][k]['E'], 1), x_(X['apv'][k]['z_min'])] for n, k in (('Status quo', 'status_quo'), ('Plan', 'plan'), ('Óptimo con restricciones', 'optimo')) if k in X['apv']], destacada=2)}
 <p class="nota">M USD. APV = valor sin deuda (a Ku) + escudo fiscal + subsidio de la tasa 0 de proveedores − costos de dificultades. Fuente: /api/pentagono/plan?parte=valor.</p>
@@ -835,7 +838,7 @@ def bloques_speech(D, X):
         "«¿Por qué no alcanza con renovar los préstamos?» Renovar evita el pozo de abril a junio, pero no cambia el problema de fondo: sin cobrar antes y comprar mejor, la caja vuelve a caer en la campaña siguiente."))
     B.append(("Lo que prevemos · riesgo y solvencia", "#/merton", [
         f"Tres medidas de riesgo, de libro. El Monte Carlo sortea diez mil años posibles: en {pc(mc.get('p_eva_neg'), 0)} de los casos el EVA de los próximos doce meses es negativo; la mediana es {mu(mc.get('p50'))}.",
-        f"El Z″ de Altman, la versión para mercados emergentes: {x_(al26.get('z'))}, equivalente a una calificación {al26.get('bre', 's/d')}. {'Contablemente, la empresa aguanta.' if al26.get('z', 0) > 5.85 else 'Contablemente está en zona gris: ni segura ni en riesgo.' if al26.get('z', 0) > 4.15 else 'Contablemente está en zona de riesgo.'}",
+        f"El Z″ de Altman, la versión para mercados emergentes: {x_(al26.get('z'))}, equivalente a una calificación {al26.get('bre', 's/d')}. {'Contablemente, la empresa aguanta.' if al26.get('z', 0) >= _AL.SEGURA else 'Contablemente está en zona gris: ni segura ni en riesgo.' if al26.get('z', 0) >= _AL.CRITICA else 'Contablemente está en zona de riesgo.'}",
         f"Merton mira el valor de los activos contra toda la deuda, proveedores incluidos: {pc(al26.get('merton_pd'))} de probabilidad de default a un año. No es chica.",
         f"Y Donaldson, la pregunta práctica: en una recesión, con bancos que no renuevan, ¿cuánta deuda bancaria podemos servir? {mu(tch.get('mas_probable_sin_renovacion'), 1)}. {'Es negativo: no hay lugar para deuda nueva.' if (tch.get('mas_probable_sin_renovacion') or 0) < 0 else 'Hay un margen acotado.'}",
         "[PAUSA]",

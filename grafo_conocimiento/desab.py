@@ -146,9 +146,11 @@ def escribir(R):
 def datos_solvencia():
     datos, fuentes, _, vs = datos_desab()
     a = next(x for x in vs["altman"]["anual"] if x["ej"] == 2026)
-    d = datos | {"ta": a["TA"], "pn": a["PN"], "bu": a["BU"], "pasivo": a["pasivo"], "ebit": a["ebit"], "ebit_rep": a["ebit_repetible"],
+    # «bu» del grafo = activo no corriente completo (1.2), para que X1 = (PN − bu)/TA sea el capital de trabajo de altman.py
+    d = datos | {"ta": a["TA"], "pn": a["PN"], "bu": a.get("no_corriente", a["BU"]), "pasivo": a["pasivo"], "ebit": a["ebit"], "ebit_rep": a["ebit_repetible"],
                  "sigma": 0.245, "r_merton": 0.042, "plazo": 1.0, "uno": 1.0, "cinco": 5.0}
     fuentes = fuentes | {k: "valor_solvencia.json · altman.anual EJ26 (balance a jun-26 en USD; EBIT del ejercicio)" for k in ("ta", "pn", "bu", "pasivo", "ebit")}
+    fuentes["bu"] = "valor_solvencia.json · altman.anual EJ26 · no_corriente (cuentas 1.2; altman.py v1.0)"
     fuentes |= {"ebit_rep": "EBIT repetible EJ26 (sin tenencia, remedición, intereses en pesos ni licuación)", "sigma": vs["altman"]["merton"]["sigma_fuente"],
                 "r_merton": "valor_solvencia.py · merton(r=0,042)", "plazo": "T = 1 año: todo el pasivo vence en el año (valor_solvencia.json · altman.merton.formula)"}
     app = {"x1": a["x1"], "x2": a["x2"], "x3": a["x3"], "x4": a["x4"], "z2": a["z"], "z2_rep": a["z_repetible"], "bre": a["bre"], "bre_rep": a["bre_repetible"],

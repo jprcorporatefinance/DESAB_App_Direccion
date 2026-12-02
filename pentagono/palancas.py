@@ -9,7 +9,8 @@ Uso:
 Salida: pentagono/datos/palancas.json y pentagono/informes/metodo_palancas_AAAA-MM.html (+ .pdf).
 
 Método (cada paso con su fórmula; el documento lo explica para la Dirección):
-  1. Capital económico. Ke = K + cheques de clientes no vencidos (cartera, endosados y descontados), promedio de 12 meses.
+  1. Capital: el empleado oficial (capital_empleado.py). Desde el 01/12/2026 los plazos salen de pentagono/credito_clientes.py (crédito a
+     clientes con cheques por vencer; «caja» = caja operativa y otros, neto de proveedores sin costo y cheques endosados). Antes Ke = K + cheques.
      Hasta EJ21 el productor pagaba con cheques diferidos a 190–210 días: ese crédito no está en «deudores» y, sin
      sumarlo, el capital de esos años queda subestimado y su ROIC inflado.
   2. ROIC repetible = margen repetible × rotación.
@@ -52,7 +53,7 @@ CAUSAS = ["Margen insumos a reposición", "Margen granos", "Servicios y bonifica
 CORTO = {"Margen insumos a reposición": "Margen de insumos", "Margen granos": "Margen de granos", "Servicios y bonificaciones": "Servicios y bonificaciones",
          "Estructura (TC real de EJ26)": "Estructura", "Financiación de proveedores": "Financiación de proveedores"}
 PLAZOS = ["credito", "stock", "bienes_uso", "caja"]
-PLAZO_N = {"credito": "Días de crédito al cliente", "stock": "Días de stock", "bienes_uso": "Días de bienes de uso", "caja": "Días de caja operativa"}
+PLAZO_N = {"credito": "Días de crédito al cliente", "stock": "Días de stock", "bienes_uso": "Días de bienes de uso", "caja": "Días de caja y otros, neto de proveedores sin costo"}
 AREA = {"Margen insumos a reposición": "Comercial y precios (cotizador con piso a reposición)",
         "Margen granos": "Granos (comisión y servicios de acopio)",
         "Servicios y bonificaciones": "Compras (rebates y planes con proveedores) y servicios cobrados",
@@ -93,8 +94,18 @@ def cheques(refrescar: bool, hasta: str) -> pd.Series:
 def fila(m: dict, ch12: float, t: float) -> dict:
     """Un período de 12 meses (cierre de ejercicio o mes de referencia) con margen, plazos y ROIC repetible sobre capital económico."""
     S, c = m["ventas"], m["causas12"]
-    Ke = m["K_p"] + ch12
-    d = {"credito": (m["deudores_p"] + ch12) / S * 365, "stock": m["inventario_p"] / S * 365, "bienes_uso": m["bienes_uso_p"] / S * 365}
+    # 01/12/2026: el capital es el empleado oficial (K usos, que ya trae los cheques en cartera); antes se le sumaban otra vez todos los
+    # cheques por vencer (cartera contada dos veces y los endosados sin su contrapartida en proveedores). Las partes salen de
+    # pentagono/credito_clientes.py: crédito comparable (cuenta corriente + cheques por vencer), y el resto neto de lo que financian
+    # proveedores sin costo y cheques endosados. ch12 queda como dato: cheques endosados o descontados por vencer (fuera de balance).
+    from pentagono import credito_clientes as CC
+    pc = CC.promedio12(m["ym"])
+    Ke = m["K_p"]
+    if pc is None:
+        d = {"credito": m["deudores_p"] / S * 365, "stock": m["inventario_p"] / S * 365, "bienes_uso": m["bienes_uso_p"] / S * 365}
+    else:
+        ch12 = pc["fuera_balance"]
+        d = {"credito": pc["credito"] / S * 365, "stock": pc["inventario"] / S * 365, "bienes_uso": pc["bienes_uso"] / S * 365}
     d["caja"] = Ke / S * 365 - sum(d.values())
     marg = {k: c[k] / S for k in CAUSAS}
     nopat = sum(c[k] for k in CAUSAS) * (1 - t)
@@ -118,7 +129,7 @@ def calcular(ref: str | None = None, refrescar: bool = False) -> dict:
     d = json.loads(SERIE.read_text(encoding="utf-8"))
     t = d["t"]
     meses = {m["ym"]: m for m in d["meses"]}
-    ref = ref or d["ultimo"]
+    ref = ref or d.get("ultimo_presentable") or d["ultimo"]   # 01/12/2026: último mes presentable, como las cifras oficiales
     ch = cheques(refrescar, d["ultimo"]).reindex(list(meses)).fillna(0.0).rolling(12).mean()
     ejs = [fila(meses[f"{e}-06"], float(ch[f"{e}-06"]), t) for e in range(EJ_DESDE, EJ_HASTA + 1)]
     hoy = fila(meses[ref], float(ch[ref]), t)

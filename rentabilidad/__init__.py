@@ -76,14 +76,15 @@ def _solvencia(f: dict, b: dict | None):
     from math import log, sqrt
     if not b or f.get("ebit") is None:
         return
+    import altman as AL                     # fórmula única del Z″ (revisión 30/11/2026, punto 4): mismo balance y mismo EBIT que Valuación
     A, P, PN = b["A"], b["P"], b["PN"]
-    x = {"X1": (A - b["BU"] - P) / A, "X2": PN / A, "X3": f["ebit"] / A, "X4": PN / P if P > 0 else None}
-    if x["X4"] is None:
+    a = AL.ejercicio(f["ej"])
+    if a is None or P <= 0:
         return
-    pesos = {"X1": 6.56, "X2": 3.26, "X3": 6.72, "X4": 1.05}
-    f["altman"] = {"x": x, "aporte": {k: pesos[k] * v for k, v in x.items()}, "const": 3.25}
-    f["z"] = 3.25 + sum(f["altman"]["aporte"].values())
-    f["z_zona"] = "segura" if f["z"] >= 5.85 else "gris" if f["z"] >= 4.35 else "crítica"
+    x = {"X1": a["x1"], "X2": a["x2"], "X3": a["x3"], "X4": a["x4"]}
+    f["altman"] = {"x": x, "aporte": AL.aportes(a), "const": AL.CONSTANTE, "ebit": a["ebit"], "version": AL.VERSION}
+    f["z"] = a["z"]
+    f["z_zona"] = a["zona"]
     s, mu = SIGMA_ACTIVOS, f.get("rf") or 0.04
     for T_, k in ((1, "pd1"), (5, "pd5")):
         dd = (log(A / P) + (mu - s * s / 2) * T_) / (s * sqrt(T_))
@@ -138,7 +139,7 @@ def _comparables(filas: list[dict]):
         elif r >= w:
             f["dividendos"] = "retener"
         else:
-            f["dividendos"] = "distribuir" if z is not None and z >= 5.85 else "desendeudar"
+            f["dividendos"] = "distribuir" if z is not None and z >= __import__("altman").SEGURA else "desendeudar"
 
 
 def serie() -> dict:
@@ -176,7 +177,7 @@ def serie() -> dict:
             fila["tcr"] = _f(RR[ej].get("tcr"))
         filas.append(fila)
     _comparables(filas)
-    out = N.limpio({"filas": filas, "t": T, "metodo": {
+    out = N.limpio({"filas": filas, "t": T, "altman_meta": __import__("altman").meta(), "metodo": {
         "nopat": "Resultado antes de impuestos × (1 − 35 %), con el interés implícito de proveedores fuera del costo de mercadería",
         "capital": "Capital bruto = deudores + inventario + bienes de uso + un mes de estructura como caja operativa. Los proveedores son fuente de financiamiento (con y sin costo) y no se restan",
         "wacc": "WACC de todas las fuentes (desde 09/11/2026): Σ peso × costo después de impuestos de patrimonio (Ke = Rf + βL·0,7·ERP + EMBI, riesgo país una sola vez y sin primas), bancos (Rf + 2,8 pp), proveedores que cobran interés en el precio (11,13 %, 53,9 % del saldo) y proveedores sin costo (0 %). EMBI de ArgentinaDatos, promedio julio–junio",
@@ -193,7 +194,7 @@ def serie() -> dict:
         "reinversion": "Tasa de reinversión a 3 años = Δ capital invertido en 3 años ÷ NOPAT de esos 3 años: qué parte de lo ganado volvió al negocio como capital nuevo (más de 100 %: se invirtió más de lo que se ganó, con deuda)",
         "crecimiento": "Crecimiento fundamental = tasa de reinversión × ROIC promedio de los 3 años: lo que puede crecer el NOPAT por lo que se reinvierte; se compara con el crecimiento real de las ventas y del NOPAT",
         "dividendos": "Con RONIC a 3 años ≥ WACC conviene retener y reinvertir; si es menor, crecer destruye valor y la caja se devuelve: primero se cancela deuda con costo si el Altman no está en zona segura, después dividendos",
-        "altman": "Z″ = 3,25 + 6,56·X1 + 3,26·X2 + 6,72·X3 + 1,05·X4, con X1 = capital de trabajo ÷ activo, X2 = patrimonio ÷ activo (en lugar de resultados acumulados, que el balance de BI no separa), X3 = EBIT ÷ activo, X4 = patrimonio ÷ pasivo; balance al 30/6. Segura ≥ 5,85; gris 4,35–5,85; crítica < 4,35",
+        "altman": __import__("altman").FORMULA + "; balance al 30/6 y EBIT operativo del ejercicio (" + __import__("altman").ETIQUETA + ")",
         "merton": "Distancia al default = [ln(V/D) + (μ − σ²/2)·T] ÷ (σ·√T) y probabilidad = N(−distancia), con V = activo al 30/6, D = pasivo total (casi todo de corto plazo), σ = 24,5 % (la de la valuación) y μ = tasa libre de riesgo; a 1 y 5 años. V es contable: un piso de lo que valen los activos"}})
     _cache.clear(); _cache[k] = out
     return out

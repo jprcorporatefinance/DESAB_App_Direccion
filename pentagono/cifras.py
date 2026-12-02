@@ -94,6 +94,8 @@ def canonicas() -> dict:
             "p_eva_neg": mc.get("p_eva_neg"), "p_eva_neg_montecarlo": mc.get("p_eva_neg"), "p_eva_neg_historica": u.get("p_eva_neg"),
             "p_eva_neg_nota": "Cifra oficial: Monte Carlo de 10.000 iteraciones (próximos 12 meses). La analítica Φ(−spread ÷ σ) es referencia histórica.",
             "d_cobro": u.get("d_cobro"), "d_inv": u.get("d_inv"), "d_prov": u.get("d_prov"), "cce": u.get("cce"), "ccev": u.get("ccev"),
+            "d_cobro_ctacte": u.get("d_cobro_ctacte"), "credito_clientes": u.get("credito_clientes_p"),
+            "d_cobro_nota": "Días de crédito a clientes comparables: cuenta corriente + cheques de clientes por vencer (pentagono/credito_clientes.py, 01/12/2026).",
         },
         "valuacion": {"ku": _v(tm.get("ku")), "ke_mercado": _v(tm.get("ke")), "kd_mercado": _v(tm.get("kd")),
                       "nota": "Ku valúa (costo de oportunidad del negocio, con primas de tamaño e iliquidez); el WACC efectivo mide el EVA."},

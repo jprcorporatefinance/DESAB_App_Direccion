@@ -1,10 +1,12 @@
 /* Tablero de la Dirección · «¿Más líquido y menos rentable?» (27/11/2026, pedido de JPR).
    Un solo gráfico con dos ejes proporcionales (los dos parten del mismo cero y guardan la misma relación mínimo/máximo):
    a la izquierda el ROIC (total o repetible) contra el WACC, con la zona entre ambos en verde cuando el ROIC supera al WACC
-   (crea valor) y en rojo cuando no (destruye); a la derecha el saldo de caja consolidado (bancos + caja + cartera), real y proyectado.
+   (crea valor) y en rojo cuando no (destruye); a la derecha la caja DISPONIBLE (bancos, caja, fondos a rendir, comitentes y FCI; sin cartera de cheques), real y proyectada.
+   Corregido el 01/12/2026: antes mostraba el saldo del pronóstico de tesorería, que sumaba ≈ 16 M de cheques en cartera.
    Granularidad: mes, trimestre o ejercicio. Unidad: con una unidad elegida el ROIC es el de esa unidad (desde EJ23, pentagono/negocios);
    la caja y el WACC son de la empresa entera (una sola tesorería y una sola financiación).
-   Datos: /api/pentagono/serie (ROIC y WACC de 12 meses), /api/pentagono/negocios (por unidad), /api/tesoreria/pronostico (caja). */
+   Datos: /api/pentagono/serie (ROIC y WACC de 12 meses), /api/pentagono/negocios (por unidad), /api/pentagono/caja-disponible (caja disponible real
+   reconstruida desde el mayor y proyectada con la posición oficial, pentagono/caja_disponible.py). */
 (function () {
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const VERDE = '#1F7A5A', ROJO = '#C8102E', AZUL = '#006BA2', TINTA = '#121212', GRIS = '#8A8A8A';
@@ -17,26 +19,28 @@
     app.innerHTML = `
       <div class="kicker">1 · Qué pasó · Rentabilidad y valor</div>
       <h1>¿Más líquido y menos rentable?</h1>
-      <p class="baj">El ROIC contra el WACC y, en el mismo gráfico, la caja. Verde: el negocio rinde más de lo que cuesta el capital (crea valor); rojo: rinde menos (destruye). La línea azul es la caja: si sube mientras el rojo se agranda, la empresa se está poniendo más líquida y menos rentable.</p>
+      <p class="baj">El ROIC contra el WACC y, en el mismo gráfico, la caja. Verde: el negocio rinde más de lo que cuesta el capital (crea valor); rojo: rinde menos (destruye). La línea azul es la caja disponible (bancos, caja e inversiones, sin los cheques en cartera); la línea fina, la caja mínima de Tesorería. Si la caja sube mientras el rojo se agranda, la empresa se está poniendo más líquida y menos rentable.</p>
       <div class="ctrl">Ver ${seg('lr-g', [['mes', 'Mes'], ['tri', 'Trimestre'], ['ej', 'Ejercicio']], st.gran)} &nbsp; ROIC ${seg('lr-m', [['rep', 'Repetible'], ['tot', 'Total']], st.medida)}
         <span class="nota">Unidad: <b>${NOMU[uni]}</b>${uni !== 'cons' ? ' (desde EJ23; la caja y el WACC son de la empresa entera)' : ''}. Mes y horizonte se eligen arriba.</span></div>
       <div id="lr-k"></div>
-      <div class="graf"><h3>ROIC y WACC (eje izquierdo) contra la caja (eje derecho)</h3>
+      <div class="graf"><h3>ROIC y WACC (eje izquierdo) contra la caja disponible (eje derecho)</h3>
         <p class="sub" id="lr-sub"></p>
-        <div class="leyenda"><span><i style="background:${TINTA}"></i>ROIC</span><span><i style="background:${GRIS}"></i>WACC</span><span><i style="background:${VERDE};opacity:.35"></i>Crea valor</span><span><i style="background:${ROJO};opacity:.3"></i>Destruye valor</span><span><i style="background:${AZUL}"></i>Caja (real)</span><span><i style="border-top:2px dashed ${AZUL};background:none;height:0"></i>Caja proyectada</span></div>
+        <div class="leyenda"><span><i style="background:${TINTA}"></i>ROIC</span><span><i style="background:${GRIS}"></i>WACC</span><span><i style="background:${VERDE};opacity:.35"></i>Crea valor</span><span><i style="background:${ROJO};opacity:.3"></i>Destruye valor</span><span><i style="background:${AZUL}"></i>Caja disponible (real)</span><span><i style="border-top:2px dashed ${AZUL};background:none;height:0"></i>Proyectada (posición oficial)</span><span><i style="border-top:1px solid ${AZUL};background:none;height:0;opacity:.6"></i>Caja mínima</span></div>
         <div class="lienzo xalto" id="lr-c" style="height:460px"></div>
-        <div class="fuente">ROIC y WACC: 12 meses móviles, pentágono de DESAB (réplica de Clarion); por unidad, pentagono/negocios. Caja: saldo consolidado de tesorería (bancos + caja + cartera) al cierre de cada período, USD; lo proyectado sale del pronóstico de tesorería. Los dos ejes parten del mismo cero y guardan la misma proporción mínimo/máximo.</div></div>
+        <div class="fuente">ROIC y WACC: 12 meses móviles, pentágono de DESAB (réplica de Clarion); por unidad, pentagono/negocios. Caja disponible: saldo del mayor de Clarion de bancos, caja, fondos a rendir, comitentes y FCI al cierre de cada período, USD (cuentas en pesos al BNA divisa del día 1 del mes siguiente); no incluye la cartera de cheques de terceros, que se endosa como medio de pago. Ejercicios cerrados: hacia atrás desde el asiento de cierre (EJ13–EJ26 cuadran al dólar); ejercicio en curso: caja multiescala. Proyectado: posición financiera oficial con la renovación de préstamos de la tabla única (saldo a fin de mes; el mínimo del mes en el detalle). Los dos ejes parten del mismo cero y guardan la misma proporción mínimo/máximo.</div></div>
       <div id="lr-lec" style="margin-top:14px"></div>`;
     $$('#lr-g button').forEach(b => b.onclick = () => { st.gran = b.dataset.v; vista(app, ctx); });
     $$('#lr-m button').forEach(b => b.onclick = () => { st.medida = b.dataset.v; vista(app, ctx); });
 
     const serie = await cache('serie:' + S.mes, () => api('/api/pentagono/serie?mes=' + S.mes)).catch(() => null) || S.serie;
     const meses = (serie && serie.meses) || [];
-    const caja = await cache('lr-caja', () => api('/api/tesoreria/pronostico?' + new URLSearchParams({ agr: 'mes', desde: '2014-01-01' })));
+    const caja = await cache('lr-disp', () => api('/api/pentagono/caja-disponible'));
     const neg = uni !== 'cons' ? await cache('lr-neg:' + S.mes, () => api('/api/pentagono/negocios?mes=' + S.mes)) : null;
 
     // ---- filas mensuales: ROIC (empresa o unidad), WACC, caja real y proyectada
-    const CJ = {}; (caja.periodos || []).forEach(p => { CJ[p.k] = { r: p.saldo_real, p: p.saldo_proy }; });
+    const CJ = {}; Object.entries(caja.meses || {}).forEach(([k, v]) => { CJ[k] = { r: v.disponible, d: v }; });
+    Object.entries(caja.proyectado || {}).forEach(([k, v]) => { if (k > (caja.ultimo_real || '').slice(0, 7)) CJ[k] = Object.assign(CJ[k] || {}, { p: v.fin, pd: v }); });
+    const CMIN = (caja.posicion_oficial || {}).caja_minima || null;
     const U = {}; if (neg) (neg.historia || []).forEach(h => { const z = (h.u || {})[uni]; if (z) U[h.ym] = z; });
     const desde = ctx.desdeHor ? ctx.desdeHor() : '0000-00';
     const base = meses.filter(m => m.roic != null && m.wacc != null && m.ym <= S.mes && m.ym >= desde).map(m => {
@@ -45,9 +49,12 @@
       return { ym: m.ym, roic, wacc: m.wacc, caja: CJ[m.ym] ? CJ[m.ym].r : null, proy: null };
     }).filter(f => uni === 'cons' || f.roic != null);
     // caja proyectada después del mes elegido (sin ROIC)
-    const futuro = Object.keys(CJ).filter(k => k > S.mes && CJ[k].p != null).sort().map(k => ({ ym: k, roic: null, wacc: null, caja: null, proy: CJ[k].p }));
-    if (base.length && futuro.length) base[base.length - 1].proy = base[base.length - 1].caja;
-    let filas = base.concat(futuro);
+    // después del mes elegido: la caja real que ya hay (sin ROIC todavía) y luego la proyectada
+    const futuro = Object.keys(CJ).filter(k => k > S.mes && (CJ[k].r != null || CJ[k].p != null)).sort().map(k => ({ ym: k, roic: null, wacc: null, caja: CJ[k].r != null ? CJ[k].r : null, proy: CJ[k].r == null ? CJ[k].p : null }));
+    let filas0 = base.concat(futuro);
+    const iu = filas0.map(f => f.caja != null).lastIndexOf(true);
+    if (iu >= 0 && iu < filas0.length - 1 && filas0[iu + 1].proy != null) filas0[iu].proy = filas0[iu].caja;
+    let filas = filas0;
     // ---- granularidad: fin de trimestre o de ejercicio (junio), más el último mes elegido
     const esFin = ym => st.gran === 'mes' ? true : st.gran === 'tri' ? ['03', '06', '09', '12'].includes(ym.slice(5, 7)) : ym.slice(5, 7) === '06';
     if (st.gran !== 'mes') filas = filas.filter((f, i) => esFin(f.ym) || f.ym === S.mes);
@@ -55,7 +62,7 @@
     if (!filas.length) { $('#lr-c').innerHTML = '<p class="nota">No hay datos para este horizonte y esta unidad.</p>'; return; }
 
     // ---- ejes proporcionales: mismo cero y misma relación mínimo/máximo
-    const R = filas.flatMap(f => [f.roic, f.wacc]).filter(v => v != null), Cj = filas.flatMap(f => [f.caja, f.proy]).filter(v => v != null).map(v => v / 1e6);
+    const R = filas.flatMap(f => [f.roic, f.wacc]).filter(v => v != null), Cj = filas.flatMap(f => [f.caja, f.proy]).concat(CMIN ? [CMIN] : []).filter(v => v != null).map(v => v / 1e6);
     const rMax = Math.max(0.01, ...R), rMin = Math.min(0, ...R), cMax = Math.max(0.1, ...Cj), cMin = Math.min(0, ...Cj);
     const neg_ = Math.max(-rMin / rMax, -cMin / cMax);          // fracción negativa común
     const L = { max: rMax * 1.08, min: -neg_ * rMax * 1.08 }, Rr = { max: cMax * 1.08, min: -neg_ * cMax * 1.08 };
@@ -64,16 +71,22 @@
     const roic = filas.map(f => f.roic), wacc = filas.map(f => f.wacc);
     const cajaR = filas.map(f => f.caja == null ? null : f.caja / 1e6), cajaP = filas.map(f => f.proy == null ? null : f.proy / 1e6);
     const pc = v => v == null ? '–' : (v * 100).toFixed(1).replace('.', ',') + ' %', mu = v => v == null ? '–' : v.toFixed(1).replace('.', ',') + ' M';
+    const mu2 = v => (v / 1e6).toFixed(2).replace('.', ',') + ' M';
+    const detCaja = f => { const c = CJ[f.ym] || {};
+      if (f.caja != null) { const d = c.d || {}; const ab = d.bancos != null ? ` <span style="color:#666">(bancos ${mu2(d.bancos)} · caja ${mu2(d.caja || 0)} · inversiones ${mu2(d.inversiones || 0)})</span>` : '';
+        return `Caja disponible ${mu2(f.caja)}${ab}`; }
+      if (f.proy != null) { const p = c.pd || {}; return `Caja disponible proyectada ${mu2(f.proy)} a fin de mes${p.minimo != null ? `<br>Mínimo del mes ${mu2(p.minimo)} el ${p.dia_minimo.slice(8, 10)}/${p.dia_minimo.slice(5, 7)}` : ''}${CMIN && p.minimo != null && p.minimo < CMIN ? `<br><span style="color:${ROJO}">Por debajo de la caja mínima (${mu2(CMIN)})</span>` : ''}`; }
+      return 'Caja disponible –'; };
     const el = $('#lr-c'); const ch = echarts.init(el, null, { renderer: 'svg' });
     ch.setOption({
       animation: false, grid: { left: 54, right: 64, top: 24, bottom: 36 },
       tooltip: { trigger: 'axis', backgroundColor: '#fff', borderColor: TINTA, borderWidth: 1, extraCssText: 'border-radius:0',
         formatter: ps => { const i = ps[0].dataIndex, f = filas[i]; const sp = f.roic != null ? f.roic - f.wacc : null;
-          return `<b>${x[i]}</b><br>ROIC ${st.medida === 'rep' ? 'repetible ' : ''}${pc(f.roic)} · WACC ${pc(f.wacc)}<br>${sp == null ? '' : `<span style="color:${sp >= 0 ? VERDE : ROJO}">Spread ${(sp * 100).toFixed(1).replace('.', ',')} pp: ${sp >= 0 ? 'crea' : 'destruye'} valor</span><br>`}Caja ${f.caja != null ? mu(f.caja / 1e6) : f.proy != null ? mu(f.proy / 1e6) + ' (proyectada)' : '–'}`; } },
+          return `<b>${x[i]}</b><br>ROIC ${st.medida === 'rep' ? 'repetible ' : ''}${pc(f.roic)} · WACC ${pc(f.wacc)}<br>${sp == null ? '' : `<span style="color:${sp >= 0 ? VERDE : ROJO}">Spread ${(sp * 100).toFixed(1).replace('.', ',')} pp: ${sp >= 0 ? 'crea' : 'destruye'} valor</span><br>`}${detCaja(f)}`; } },
       xAxis: { type: 'category', data: x, boundaryGap: false, axisLine: { lineStyle: { color: TINTA } }, axisTick: { show: false }, axisLabel: { color: '#3D3D3D', fontSize: 10.5 } },
       yAxis: [
         { type: 'value', min: L.min, max: L.max, axisLabel: { formatter: v => (v * 100).toFixed(0) + ' %', color: '#3D3D3D', fontSize: 10.5 }, splitLine: { lineStyle: { color: '#E6E3DD' } }, name: 'ROIC y WACC', nameTextStyle: { color: '#666', fontSize: 10.5, align: 'left' } },
-        { type: 'value', min: Rr.min, max: Rr.max, axisLabel: { formatter: v => v.toFixed(0) + ' M', color: AZUL, fontSize: 10.5 }, splitLine: { show: false }, name: 'Caja (M USD)', nameTextStyle: { color: AZUL, fontSize: 10.5, align: 'right' } }],
+        { type: 'value', min: Rr.min, max: Rr.max, axisLabel: { formatter: v => (Rr.max - Rr.min < 15 ? v.toFixed(1).replace('.', ',') : v.toFixed(0)) + ' M', color: AZUL, fontSize: 10.5 }, splitLine: { show: false }, name: 'Caja (M USD)', nameTextStyle: { color: AZUL, fontSize: 10.5, align: 'right' } }],
       series: [
         /* zona entre ROIC y WACC, tramo por tramo: verde si el ROIC supera al WACC, rojo si no; en el cruce se parte el tramo */
         { type: 'custom', silent: true, z: 1, data: filas.map((f, i) => [i]).slice(0, -1),
@@ -92,10 +105,11 @@
         { name: 'ROIC', type: 'line', data: roic, symbol: 'none', lineStyle: { color: TINTA, width: 2.2 }, endLabel: { show: true, formatter: p => p.value == null ? '' : 'ROIC ' + pc(p.value), color: TINTA, fontSize: 10.5, fontWeight: 600 } },
         { name: 'Caja', type: 'line', yAxisIndex: 1, data: cajaR, symbol: 'none', lineStyle: { color: AZUL, width: 2 }, endLabel: { show: true, formatter: p => p.value == null ? '' : 'Caja ' + mu(p.value), color: AZUL, fontSize: 10.5, fontWeight: 600 } },
         { name: 'Caja proyectada', type: 'line', yAxisIndex: 1, data: cajaP, symbol: 'none', lineStyle: { color: AZUL, width: 2, type: [5, 4] }, endLabel: { show: true, formatter: p => p.value == null ? '' : 'Proyectada ' + mu(p.value), color: AZUL, fontSize: 10.5 } },
-        { type: 'line', data: [], markLine: { silent: true, symbol: 'none', lineStyle: { color: TINTA, width: 1 }, label: { show: false }, data: [{ yAxis: 0 }] } }]
+        { type: 'line', data: [], markLine: { silent: true, symbol: 'none', lineStyle: { color: TINTA, width: 1 }, label: { show: false }, data: [{ yAxis: 0 }] } },
+        { type: 'line', yAxisIndex: 1, data: [], markLine: { silent: true, symbol: 'none', lineStyle: { color: AZUL, width: 1, opacity: .6 }, label: { show: !!CMIN, position: 'insideStartTop', formatter: 'Caja mínima ' + (CMIN ? mu2(CMIN) : ''), color: AZUL, fontSize: 10 }, data: CMIN ? [{ yAxis: CMIN / 1e6 }] : [] } }]
     });
     window.addEventListener('resize', () => ch.resize());
-    $('#lr-sub').textContent = `${st.medida === 'rep' ? 'ROIC repetible' : 'ROIC total'} de 12 meses ${uni === 'cons' ? 'de la empresa' : 'de ' + NOMU[uni]} y WACC de la empresa · caja consolidada · ${x[0]} a ${x[x.length - 1]}${ctx.horTxt ? ' · ' + ctx.horTxt() : ''}`;
+    $('#lr-sub').textContent = `${st.medida === 'rep' ? 'ROIC repetible' : 'ROIC total'} de 12 meses ${uni === 'cons' ? 'de la empresa' : 'de ' + NOMU[uni]} y WACC de la empresa · caja disponible (sin cartera) · ${x[0]} a ${x[x.length - 1]}${ctx.horTxt ? ' · ' + ctx.horTxt() : ''}`;
 
     // ---- lectura: ¿más líquido y menos rentable? correlación y cambio en el período
     const reales = filas.filter(f => f.roic != null && f.caja != null);
@@ -108,6 +122,8 @@
       const verdes = reales.filter(f => f.roic >= f.wacc).length;
       lec = `<div class="recuadro-resumen"><b>Lectura.</b> De ${lab(i0.ym)} a ${lab(i1.ym)} la caja ${dC >= 0 ? 'subió' : 'bajó'} ${Math.abs(dC).toFixed(1).replace('.', ',')} M (de ${mu(i0.caja / 1e6)} a ${mu(i1.caja / 1e6)}) y el spread ${st.medida === 'rep' ? 'repetible ' : ''}${dS >= 0 ? 'mejoró' : 'empeoró'} ${Math.abs(dS * 100).toFixed(1).replace('.', ',')} pp (de ${(((i0.roic - i0.wacc) * 100).toFixed(1)).replace('.', ',')} a ${(((i1.roic - i1.wacc) * 100).toFixed(1)).replace('.', ',')} pp).
         Creó valor en ${verdes} de ${reales.length} períodos. Correlación entre caja y spread: <b>${r.toFixed(2).replace('.', ',')}</b> ${r < -0.3 ? '(más caja vino con menos rentabilidad)' : r > 0.3 ? '(caja y rentabilidad se movieron juntas)' : '(sin relación clara)'}.
+        <br><br><b>Cuánta caja hubo de verdad.</b> La caja disponible promedió ${mu(ma)} (máximo ${mu(Math.max(...a))}) y estuvo por debajo de la caja mínima de Tesorería${CMIN ? ` (${mu2(CMIN)})` : ''} en ${CMIN ? reales.filter(f => f.caja < CMIN).length : '–'} de ${reales.length} cierres. ${(() => { const pr = Object.values(caja.proyectado || {}); if (!pr.length) return ''; const mn = pr.reduce((m, v) => v.minimo < m.minimo ? v : m); return `La posición oficial proyecta un mínimo de ${mu2(mn.minimo)} el ${mn.dia_minimo.slice(8, 10)}/${mn.dia_minimo.slice(5, 7)}/${mn.dia_minimo.slice(2, 4)}, con la renovación de préstamos de la tabla única.`; })()}
+        DESAB nunca tuvo mucha plata en el banco: la liquidez que se veía era la cartera de cheques de clientes, que se endosa a proveedores, y el plazo que dan los proveedores. Funcionó porque el capital de trabajo se financió con cheques y con proveedores, no porque sobrara caja.
         <br><br><b>Por qué puede pasar.</b> La caja de DESAB no entra en el capital que se le cobra al negocio (deudores, stock, bienes de uso y un mes de estructura): una caja alta no baja el ROIC por sí misma. Lo que la vuelve un problema es <i>de dónde sale</i> y <i>qué rinde</i>: si la financian los proveedores (hoy 140 días de plazo) mientras el margen repetible cae, la empresa acumula liquidez prestada y el negocio rinde menos que el WACC; y si esos fondos quedan en pesos o sin colocar, rinden por debajo de su costo (los pesos ociosos costaron 4,58 M desde EJ15, posición financiera óptima). Para separar las dos cosas, mirá la caja contra el capital en
         <a href="#/spread">Spread y EVA</a>, la posición en <a href="#/posicion-optima">Posición financiera óptima</a> y las causas del margen en <a href="#/roic">ROIC repetible</a>.</div>`;
     }

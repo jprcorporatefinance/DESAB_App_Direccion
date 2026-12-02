@@ -4,7 +4,7 @@
 
 1) Cada ejercicio (julio a junio, cierre de junio; y los 12 meses del último mes) con:
    venta, causas (las nueve de la plataforma, antes de impuesto), venta de insumos y de granos, bonificaciones, capital promedio
-   y sus partes (deudores, inventario, bienes de uso, un mes de estructura).
+   y sus partes comparables (crédito a clientes con cheques, stock, bienes de uso, caja y otros, proveedores sin costo: credito_clientes.py).
 2) El árbol del ROIC repetible:  ROIC rep = (1 − t) × margen repetible (Σ causas repetibles ÷ venta) × rotación (venta ÷ capital).
    La variación entre dos ejercicios se reparte EXACTA (punto medio: Δ(a·b) = Δa·b̄ + ā·Δb):
      efecto margen de la causa i   = (1 − t) · Δ(c_i/V) · promedio(V/K)
@@ -47,7 +47,10 @@ T = PM.T
 REP, NOREP = PM.REP, PM.NOREP
 K_MG, K_GR, K_SB, K_EST, K_FIN = REP
 K_TEN, K_REM, K_INT, K_LIC, K_PROV = NOREP
-PARTES = [("deudores", "Crédito a clientes"), ("inventario", "Stock"), ("bienes_uso", "Bienes de uso"), ("estructura_mes", "Un mes de estructura")]
+# 01/12/2026: partes comparables entre períodos (pentagono/credito_clientes.py). El crédito a clientes suma los cheques de clientes por
+# vencer (en cartera, endosados o descontados) y lo que esos cheques financian se resta con los proveedores: el capital total no cambia.
+from pentagono import credito_clientes as CC  # noqa: E402
+PARTES = CC.PARTES
 
 # series de datos.gob.ar (API de series de tiempo)
 GOB = {"emae_agro": "11.3_ISOM_2004_M_39", "empleo_agro": "152.1_ACULTUREST_2009_M_47",
@@ -188,6 +191,7 @@ def calcular() -> dict:
     MM = {x["ym"]: x for x in S["meses"]}
     M = pd.read_csv(PM.BI / "metricas" / "metricas_mensuales.csv", sep=";").set_index("mes").sort_index()
     ultimo = max(k for k, v in MM.items() if v.get("causas12") and v.get("K_p"))
+    ultimo = min(ultimo, S.get("ultimo_presentable") or ultimo)   # 01/12/2026: misma ventana de 12 meses que las cifras oficiales (último mes presentable)
     ejs = sorted({_ej(k) for k in MM if k.endswith("-06") and MM[k].get("causas12") and MM[k].get("K_p") and _ej(k) >= 2013})
     puntos = [(f"EJ{e % 100:02d}", f"{e}-06", e) for e in ejs]
     if not ultimo.endswith("-06"):
@@ -206,8 +210,14 @@ def calcular() -> dict:
         ms = list(M.loc[:ym].index[-12:])
         sm = lambda c: float(M.loc[ms, c].fillna(0).sum()) if c in M.columns else None
         V, K = x["ventas"], x["K_p"]
-        partes = {"deudores": x["deudores_p"], "inventario": x["inventario_p"], "bienes_uso": x["bienes_uso_p"]}
-        partes["estructura_mes"] = K - sum(partes.values())
+        pc = CC.promedio12(ym)
+        if pc is None:
+            raise RuntimeError(f"Sin capital empleado de 12 meses a {ym}: no se puede repartir el capital en partes comparables")
+        partes = {p: pc[p] for p, _ in PARTES}
+        dif = K - sum(partes.values())        # K_p del motor = K usos de capital_empleado (mismo promedio): la diferencia es redondeo
+        if abs(dif) > 0.01:
+            raise RuntimeError(f"El capital del motor ({K:.3f}) no es el K usos de capital_empleado ({K - dif:.3f}) a {ym}")
+        partes["caja_otros"] += dif
         c = {k: (x["causas12"].get(k) or 0.0) for k in REP + NOREP}
         prov = c[K_PROV]                     # ya separada en el motor (pentagono/motor.py)
         vi, vg, bon = sm("res_ventas_insumos"), sm("res_ventas_granos"), sm("res_bonificaciones")
@@ -215,6 +225,7 @@ def calcular() -> dict:
              "ventas": V, "ventas_insumos": vi, "ventas_granos": vg, "bonificaciones": bon, "provision": prov,
              "bonificaciones_sin_prov": (bon - prov) if bon is not None else None, "K": K, "partes": partes, "causas": c,
              "dias": {k: v / V * 365 for k, v in partes.items()}, "dias_total": K / V * 365,
+             "credito_detalle": {k: pc[k] for k in ("clientes", "cartera", "fuera_balance")}, "dias_ctacte": pc["clientes"] / V * 365,
              "margen_rep": sum(c[k] for k in REP) / V, "margen_norep": sum(c[k] for k in NOREP) / V,
              "rotacion": V / K, "roic_rep": x["roic_rep"], "roic_norep": x["roic_norep"], "roic": x["roic"], "wacc": x["wacc"],
              "eva": x["eva"], "eva_rep": x["eva_rep"], "d_prov": x.get("d_prov")}

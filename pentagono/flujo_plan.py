@@ -215,7 +215,9 @@ def metas(D: dict, plan: dict) -> dict:
     pm = CF.por_mes()
     ult = max(pm) if pm else None
     real = pm.get(ult) or {}
-    d_cob, d_inv = real.get("d_cobro"), real.get("d_inv")
+    # la meta C (105 → 85 días) se fijó sobre la cuenta corriente sola: se compara contra los días de cuenta corriente (01/12/2026)
+    d_cob = real.get("d_cobro_ctacte") if real.get("d_cobro_ctacte") is not None else real.get("d_cobro")
+    d_inv = real.get("d_inv")
     inv_p, vtas = real.get("inventario_p"), real.get("ventas")
     meses = [p["mes"] for p in plan["puente"]]
     n = len(meses)
@@ -234,7 +236,7 @@ def metas(D: dict, plan: dict) -> dict:
                 "fuente": "cronograma de deuda validado (caja multiescala), sin la parte que la base ya renueva"})
     # C: días de cobro de 105 a 85 en línea recta hasta junio
     metaC = [105 - (105 - 85) * (i + 1) / n for i in range(n)]
-    out.append({"id": "C", "indicador": "Días de cobro (12 meses móviles)", "meta": metaC, "real": d_cob, "real_fecha": ult,
+    out.append({"id": "C", "indicador": "Días de cobro en cuenta corriente (12 meses móviles; la meta se fijó sobre la cuenta corriente)", "meta": metaC, "real": d_cob, "real_fecha": ult,
                 "en_meta": d_cob is not None and d_cob <= metaC[0] + 0.5, "fuente": "serie del Pentágono (pentagono/motor.py)"})
     # D: días de stock bajan lo que corresponde a la fracción a junio, desde abril
     pD = next(p for p in plan["palancas"] if p["id"] == "D")

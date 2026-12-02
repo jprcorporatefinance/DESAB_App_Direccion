@@ -148,7 +148,7 @@ def _mensual(X: dict, meses: list[str]) -> dict:
     d = d[d.ym.isin(meses)]
     plazas = list(C.PLAZAS)
     Z = {k: pd.DataFrame(0.0, index=meses, columns=HOJAS) for k in
-         ("venta", "costo", "var", "fijo_propio", "fijo_central", "amort", "bonif", "sueldo_propio")}
+         ("venta", "costo", "var", "fijo_propio", "fijo_central", "amort", "bonif", "sueldo_propio", "rec_comb")}
     PL = []                         # plazas: venta y costo de insumos, gasto fijo propio
     AR = []                         # áreas centrales: monto y a qué hojas fue
     otros_rec = pd.Series(0.0, index=meses)
@@ -157,7 +157,10 @@ def _mensual(X: dict, meses: list[str]) -> dict:
         for (cl, f), v in x[x.clase.isin(["venta", "costo"])].groupby(["clase", "fam"]).usd.sum().items():
             if f in HOJAS:
                 Z["venta" if cl == "venta" else "costo"].at[ym, f] += v / 1e6
-        Z["venta"].at[ym, "serv"] += x[x.clase == "serv_ing"].usd.sum() / 1e6
+        # 30/11/2026: el recupero de fletes de combustibles es de Combustibles, no de Servicios
+        es_comb = x.clase.eq("serv_ing") & x.detalle.astype(str).str.upper().str.contains("COMBUSTIBLE")
+        Z["rec_comb"].at[ym, "comb"] += x[es_comb].usd.sum() / 1e6
+        Z["venta"].at[ym, "serv"] += x[x.clase.eq("serv_ing") & ~es_comb].usd.sum() / 1e6
         for h in HOJAS:
             vt[h] = Z["venta"].at[ym, h]
         s_rub = _sh({h: vt[h] for h in RUB})
@@ -223,7 +226,10 @@ def _central_a_hojas(Z: dict, ym: str, deu: dict, margen: dict) -> list:
     out = []
     for ent, v in Z["_central"].get(ym, []):
         k = C.AREAS.get(ent, "ventas")
-        for h, w in crit.get(k, crit["ventas"]).items():
+        cr = crit.get(k, crit["ventas"])
+        if ent == "Logística de abastecimiento":        # 30/11/2026: mueve insumos agrícolas; Combustibles tiene su propia logística
+            cr = _sh({h: co[h] for h in RUB})
+        for h, w in cr.items():
             Z["fijo_central"].at[ym, h] += v * w
         out.append((ent, k, v))
     return out
@@ -241,6 +247,12 @@ def calcular(X: dict | None = None) -> dict:
     Z, PLZ = W["Z"], W["plazas"]
     BU = _bienes_uso()
     DG = _deudores_granos().reindex(meses).ffill().fillna(0.0)
+    try:                                   # proveedores del balance, mes a mes (capital_empleado.py), para el capital empleado por hoja
+        import capital_empleado as _CE
+        PROV = -_CE.mensual()["Proveedores sin costo"]
+    except Exception:  # noqa: BLE001
+        import traceback; traceback.print_exc()
+        PROV = None
 
     # ---- capital mes a mes, por hoja (M USD)
     Dn = X["deudores"].reindex(meses).fillna(0.0) / 1e6
@@ -297,10 +309,15 @@ def calcular(X: dict | None = None) -> dict:
         FP, FC, AM, ES = sm(Z["fijo_propio"]), sm(Z["fijo_central"]), sm(Z["amort"]), sm(ESTR)
         n = len(ms)
         kd, ki, kb, kc = (F.loc[ms].mean() for F in (KD, KI, KB, KC))
-        # capital: Σ hojas reescalado al capital de la empresa del pentágono (la diferencia es la caja operativa: misma regla)
+        # 30/11/2026: capital EMPLEADO por hoja = activos operativos de la hoja − sus pasivos operativos. Los proveedores (promedio de la
+        # ventana) van a los insumos por su costo (son las compras con crédito de proveedor); el resto de la diferencia con el capital
+        # empleado de la empresa (deudas del giro, préstamos a tasa 0, IVA, cheques en cartera, otros créditos) se reparte por venta.
         kt = kd + ki + kb + kc
-        fk = K_emp / kt.sum() if kt.sum() > 0 else 1.0
-        kd, ki, kb, kc = kd * fk, ki * fk, kb * fk, kc * fk
+        provs = float(PROV.reindex(ms).mean()) if PROV is not None else 0.0
+        L = float(kt.sum()) - K_emp
+        sp_ = _sh({h: -CO[h] for h in RUB})
+        sv_ = _sh({h: V[h] for h in HOJAS})
+        kp = pd.Series({h: -(provs * sp_.get(h, 0.0) + (L - provs) * sv_[h]) for h in HOJAS})
         # 1) margen insumos a reposición = margen contable − tenencia
         cont = {h: V[h] + CO[h] for h in RUB + ["comb"]}
         sc = _sh(cont)
@@ -313,13 +330,14 @@ def calcular(X: dict | None = None) -> dict:
         A[K_GRA]["gra"] = causas[K_GRA]
         # 2) servicios y bonificaciones
         serv_ing, bon = float(V["serv"]), float(BO.sum())
+        rec_comb = float(sm(Z["rec_comb"])["comb"])
         sb_ = _sh({h: BO[h] for h in HOJAS})                 # la provisión de rebates al cierre, en proporción a los rebates de cada hoja
         for h in HOJAS:
             A[K_PROV][h] = causas[K_PROV] * sb_[h]
-        resto = causas[K_SB] + causas[K_PROV] - serv_ing - bon
+        resto = causas[K_SB] + causas[K_PROV] - serv_ing - bon - rec_comb
         sr = _sh({h: V[h] for h in RUB})
         for h in HOJAS:
-            A[K_SB][h] = BO[h] - A[K_PROV][h] + (serv_ing if h == "serv" else 0.0) + resto * sr.get(h, 0.0)
+            A[K_SB][h] = BO[h] - A[K_PROV][h] + (serv_ing if h == "serv" else 0.0) + (rec_comb if h == "comb" else 0.0) + resto * sr.get(h, 0.0)
         # 3) estructura y licuación
         se = _sh({h: ES[h] for h in HOJAS})
         f_est = causas[K_EST] / -sum(ES.values) if sum(ES.values) > 0 else 0.0
@@ -340,7 +358,8 @@ def calcular(X: dict | None = None) -> dict:
 
         def bloque(hs: list[str]) -> dict:
             v = sum(ven[h] for h in hs)
-            K = {"deudores": sum(kd[h] for h in hs), "inventario": sum(ki[h] for h in hs), "bienes_uso": sum(kb[h] for h in hs), "caja_op": sum(kc[h] for h in hs)}
+            K = {"deudores": sum(kd[h] for h in hs), "inventario": sum(ki[h] for h in hs), "bienes_uso": sum(kb[h] for h in hs), "caja_op": sum(kc[h] for h in hs),
+                 "pasivos_operativos": sum(kp[h] for h in hs)}
             Kt = sum(K.values())
             ca = {k: sum(A[k][h] for h in hs) for k in REP + NOREP}
             rep, nor = sum(ca[k] for k in REP), sum(ca[k] for k in NOREP)
@@ -367,12 +386,13 @@ def calcular(X: dict | None = None) -> dict:
                          "logistica_granos": -float(VA["gra"]) if "gra" in hs else 0.0,
                          "fijo_propio": sum(FP[h] for h in hs) * f_est * -1, "fijo_central": sum(FC[h] for h in hs) * f_est * -1,
                          "amortizaciones": sum(AM[h] for h in hs) * f_est * -1, "bonificaciones": sum(BO[h] for h in hs),
-                         "servicios_cobrados": serv_ing if "serv" in hs else 0.0, "otros_recuperos": resto * sum(sr.get(h, 0.0) for h in hs)}
+                         "servicios_cobrados": serv_ing if "serv" in hs else 0.0, "recupero_fletes": rec_comb if "comb" in hs else 0.0,
+                         "otros_recuperos": resto * sum(sr.get(h, 0.0) for h in hs)}
             return o
 
         U = {u: bloque(hs) for u, _, hs, _ in UNIDADES}
         H = {h: bloque([h]) for h in RUB}
-        return {"unidades": U, "rubros": H, "f_est": f_est, "f_k": fk, "_fp": {h: float(FP[h]) for h in HOJAS},
+        return {"unidades": U, "rubros": H, "f_est": f_est, "f_k": 1.0, "_fp": {h: float(FP[h]) for h in HOJAS},
                 "_ins_frac": sum(V[h] for h in RUB) / max(sum(V[h] for h in RUB) + V["serv"], 1e-9)}
 
     def plazas_eco(ms: list[str], w: dict, wacc: float) -> list:
@@ -483,12 +503,22 @@ def leer() -> dict:
     return json.loads(SALIDA.read_text(encoding="utf-8"))
 
 
+def _presentable(d: dict) -> str:
+    """01/12/2026: la ventana por omisión es el último mes presentable de la serie oficial (estado_mes), no el último con datos."""
+    try:
+        p = json.loads((AQUI / "datos" / "serie.json").read_text(encoding="utf-8")).get("ultimo_presentable")
+    except Exception:
+        p = None
+    V = [v["ym"] for v in d["ventanas"]]
+    return max((k for k in V if p and k <= p), default=d["ultimo"])
+
+
 def vista(mes: str | None = None) -> dict:
     """Lo que necesita la pantalla: la ventana del mes (12 meses y el mes solo), los cierres de junio (ejercicios), la historia
     resumida de cada unidad y las metas. Evita mandar las 40 ventanas completas."""
     d = leer()
     V = {v["ym"]: v for v in d["ventanas"]}
-    mes = mes if mes in V else (max(k for k in V if k <= mes) if mes and any(k <= mes for k in V) else d["ultimo"])
+    mes = mes if mes in V else (max(k for k in V if k <= mes) if mes and any(k <= mes for k in V) else _presentable(d))
     hist = [{"ym": v["ym"], "ej": v["ej"], "wacc": v["wacc"], "roic_rep_emp": v["roic_rep_emp"], "roic_norep_emp": v["roic_norep_emp"],
              "u": {u: {k: x[k] for k in ("ventas", "K", "roic_rep", "roic_norep", "roic", "eva_rep", "eva", "margen_rep", "rotacion", "nopat_rep")}
                    | {"bonif": x["raiz"]["bonificaciones"], "variable": x["raiz"]["variable"], "fijo": x["raiz"]["fijo_propio"] + x["raiz"]["fijo_central"]}

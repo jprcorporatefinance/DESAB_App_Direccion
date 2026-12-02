@@ -1,6 +1,6 @@
 # DESAB · capacidad de deuda desde el grafo (Donaldson y van Frederikslust)
 
-Generado 2026-11-29T17:03:11.
+Generado 2026-11-30T06:40:56.
 
 | Nodo | App | Grafo | OK |
 |---|---|---|---|

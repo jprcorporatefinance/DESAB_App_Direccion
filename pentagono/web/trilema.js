@@ -329,6 +329,7 @@ window.T = (function () {
       <h1 class="tit">Los Tres Flujos: FCFF, FCFE y FCFD</h1>
       <p class="bajada">La contabilidad puede mostrar utilidad mientras la empresa se queda sin caja. Reconciliamos exactamente el flujo disponible para la firma (<b>FCFF</b>), el flujo hacia/desde acreedores financieros y comerciales (<b>FCFD</b>) y el flujo residual para los accionistas (<b>FCFE</b>), verificando la identidad de Asquith &amp; Weiss con el escudo fiscal explícito.</p>
 
+      <p class="nota"><b>Capital bruto · mirada de crédito.</b> Esta pantalla responde «¿puede pagar?», por eso usa el capital bruto (${fmtN(u.K, 1)} M en EJ${u.ej}: incluye lo que financian los proveedores sin costo) y su WACC sobre ese capital (${fmtP(u.wacc)}). Es otra base, no la medición oficial: su EVA de EJ${u.ej} (${fmtN(u.eva, 2)} M) no reemplaza al oficial, que es el WACC devengado sobre el capital empleado (#/capital-empleado). Para medir se usa el WACC devengado; para decidir, el WACC marginal.</p>
       <div class="ctrl">
         <span class="check-badge">✓ Check exacto EJ${u.ej}: FCFF − (FCFE + FCFD d/imp) = ${fmtN(u.check_after_tax, 4)}</span>
         <span class="check-badge">✓ Pre-impuesto: (FCFF + Escudo I·t) − (FCFE + FCFD bruto) = ${fmtN(u.check_pre_tax, 4)}</span>
@@ -474,7 +475,7 @@ window.T = (function () {
         <div class="kpi"><div class="kl"><span class="sem ${ma.sem}"></span>Distance to Default (Agro)</div><div class="kv">${fmtN(ma.dd)} σ</div><div class="ks">V_A ${fmtM(ma.V)} vs Barrera F ${fmtM(ma.F)}</div></div>
         <div class="kpi"><div class="kl"><span class="sem ${ma.sem}"></span>PD Merton 1 año (Agro)</div><div class="kv">${fmtP2(ma.pd)}</div><div class="ks">Calificación sintética <b>${esc(ma.rating)}</b> · σ_A ${fmtP(ma.sigma_A)}</div></div>
         <div class="kpi"><div class="kl">Equity como Call Europea</div><div class="kv">${fmtM(ma.equity_call)}</div><div class="ks">Neto DLOM Finnerty (${fmtP(ma.dlom)}): <b>${fmtM(ma.equity_neto_dlom)}</b></div></div>
-        <div class="kpi"><div class="kl"><span class="sem ${u.z2 >= 5.85 ? 'ok' : u.z2 >= 4.35 ? 'av' : 'no'}"></span>Altman Z″ Emergentes</div><div class="kv">${fmtN(u.z2)}</div><div class="ks">≥ 5,85 segura · 4,35–5,85 gris · Cobertura ${fmtN(u.cobertura)}x</div></div>
+        <div class="kpi"><div class="kl"><span class="sem ${u.z2 >= 5.85 ? 'ok' : u.z2 >= 4.35 ? 'av' : 'no'}"></span>Altman Z″ Emergentes</div><div class="kv">${fmtN(u.z2)}</div><div class="ks">≥ 5,85 segura · 4,35–5,85 gris · Cobertura ${fmtN(u.cobertura)}x · ${esc(u.altman_version || '')}</div></div>
         <div class="kpi clic" data-ir="#/eecc"><div class="kl"><span class="sem ${cal.beneish_alerta ? 'av' : 'ok'}"></span>Calidad Contable (Beneish)</div><div class="kv">${fmtN(cal.beneish_m)}</div><div class="ks">Umbral −1,78 · IIC ${cal.iic != null ? fmtN(cal.iic) + 'x' : '–'} · Ver RT 54 →</div></div>
       </div>
 
@@ -523,7 +524,7 @@ window.T = (function () {
               <tr><td class="izq">GMI (deterioro margen bruto)</td><td>${fmtN(cal.gmi)}</td><td class="izq">&gt; 1,05 margen en compresión</td></tr>
               <tr><td class="izq">TATA (devengamientos / activos)</td><td>${fmtN(cal.tata)}</td><td class="izq">Brecha entre utilidad contable y caja</td></tr>
               <tr><td class="izq">Índice de Ilusión Contable (IIC)</td><td>${cal.iic != null ? fmtN(cal.iic) + 'x' : '–'}</td><td class="izq">ROIC reportado ÷ ROIC repetible</td></tr>
-              <tr><td class="izq">Altman Z″ Emergentes (EM-Score)</td><td><b>${fmtN(u.z2)}</b></td><td class="izq">≥ 5,85 segura · 4,35–5,85 gris · &lt; 4,35 crítica</td></tr>
+              <tr><td class="izq">Altman Z″ Emergentes (EM-Score)</td><td><b>${fmtN(u.z2)}</b></td><td class="izq">≥ 5,85 segura · 4,35–5,85 gris · &lt; 4,35 crítica · ${esc(u.altman_version || '')}</td></tr>
               <tr><td class="izq">Cobertura de intereses (EBIT / I)</td><td><b>${fmtN(u.cobertura)}x</b></td><td class="izq">Base rating sintético Damodaran</td></tr>
               ${cal.cierre_ultimo && cal.cierre_ultimo.mes ? `<tr class="clic" data-ir="#/cierre"><td class="izq"><b>Último cierre contable/impositivo (${esc(cal.cierre_ultimo.mes)})</b></td><td><b>${cal.cierre_ultimo.controles_ok}/${cal.cierre_ultimo.controles_tot}</b></td><td class="izq">Controles OK · ${cal.cierre_ultimo.alertas || 0} alertas · Abrir Cierre →</td></tr>` : ''}
             </tbody>

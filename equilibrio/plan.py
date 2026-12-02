@@ -204,7 +204,8 @@ def serie(o27: dict, o28: dict, X: dict | None = None) -> pd.DataFrame:
     T["pn_activo"] = B["Patrimonio neto"] / A
     T["prov_activo"] = B["Deudas comerciales"] / A
     T["deuda_ebitda"] = (B["Deudas financieras"] / EBITDA).where(EBITDA > 0)
-    T["z2"] = 3.25 + 6.56 * (AC - PC) / A + 3.26 * B["Patrimonio neto"] / A + 6.72 * EBIT / A + 1.05 * B["Patrimonio neto"] / PC
+    import altman as AL                     # fórmula única (revisión 30/11/2026, punto 4); créditos no corrientes fijos al último cierre
+    T["z2"] = AL.z_vector(A, PC, B["Patrimonio neto"], B["Bienes de uso netos"] + B["Inversiones"] + AL.creditos_no_corrientes() * 1e6, EBIT)
     T["dso"] = CV12 / V * 365
     eva = pd.Series(np.r_[o27["eva"], o28["eva"]], index=B.index)
     nop = pd.Series(np.r_[o27["nopat"], o28["nopat"]], index=B.index) if "nopat" in o28 else None

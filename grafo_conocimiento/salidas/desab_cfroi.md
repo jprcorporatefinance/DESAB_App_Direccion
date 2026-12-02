@@ -1,6 +1,6 @@
 # DESAB · CFROI desde el grafo (Madden)
 
-Generado 2026-11-29T17:03:10 por `desab.py` (EJ26).
+Generado 2026-11-30T06:40:54 por `desab.py` (EJ26).
 
 | Nodo | App | Grafo | OK |
 |---|---|---|---|

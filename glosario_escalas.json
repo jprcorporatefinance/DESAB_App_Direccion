@@ -1,0 +1,435 @@
+{
+ "version": "1.0",
+ "fecha": "2026-11-30",
+ "generado": "2026-11-30T06:42:44",
+ "regla": "Una letra de calificación nunca va sola: «V-BB» (valor), «BB (Merton agro)» (crédito), «B+ (BRE)» (Altman).",
+ "escalas": [
+  {
+   "id": "valor",
+   "nombre": "Escala de valor (V-)",
+   "prefijo": "V-",
+   "escribir_como": "V-BB",
+   "pregunta": "¿Crea valor? Distancia del spread esperado al cero, en desvíos.",
+   "mide": "DEZ = E[ROIC − WACC] ÷ σ(ROIC − WACC) en 10.000 escenarios del Monte Carlo del EVA de los próximos 12 meses.",
+   "no_mide": "No es una calificación de crédito ni una probabilidad de default: una empresa puede pagar sus deudas y estar en V-C.",
+   "modulo": "pentagono/motor.py · montecarlo()",
+   "fuente": "Monte Carlo propio (impulsores del EVA con su volatilidad histórica)",
+   "cortes": [
+    {
+     "grado": "V-AAA",
+     "regla": "DEZ ≥ 2",
+     "desde": 2.0
+    },
+    {
+     "grado": "V-A",
+     "regla": "1 ≤ DEZ < 2",
+     "desde": 1.0
+    },
+    {
+     "grado": "V-BBB",
+     "regla": "0 ≤ DEZ < 1",
+     "desde": 0.0
+    },
+    {
+     "grado": "V-BB",
+     "regla": "−1 ≤ DEZ < 0",
+     "desde": -1.0
+    },
+    {
+     "grado": "V-C",
+     "regla": "DEZ < −1",
+     "desde": null
+    }
+   ],
+   "hoy": {
+    "grado": "V-BB",
+    "valor": -0.5808426708857983,
+    "unidad": "desvíos",
+    "mes": "2026-09",
+    "extra": {
+     "P(EVA<0)": 0.721
+    },
+    "fuente": "pentagono/datos/serie.json · montecarlo (generado 2026-11-30T06:02:17)"
+   }
+  },
+  {
+   "id": "merton",
+   "nombre": "Calificación crediticia por Merton",
+   "prefijo": "",
+   "sufijo": "(Merton bancario) / (Merton agro)",
+   "escribir_como": "BB (Merton agro)",
+   "pregunta": "¿Puede pagar? Probabilidad de que el valor de los activos quede debajo de la deuda en un año.",
+   "mide": "PD a un año = N(−DD) del modelo de Merton (activo como opción). Lente bancaria: sólo deuda financiera. Lente agro: toda la deuda, proveedores incluidos.",
+   "no_mide": "No mide si se crea valor. Con la lente bancaria DESAB sale AAA porque casi no tiene bancos; la lente agro es la que mira a los proveedores.",
+   "modulo": "pentagono/trilema.py · _rating_pd()",
+   "fuente": "Merton (1974); cortes de PD por grado del módulo Trilema",
+   "cortes": [
+    {
+     "grado": "AAA",
+     "pd_hasta": 0.0005,
+     "semaforo": "ok"
+    },
+    {
+     "grado": "AA",
+     "pd_hasta": 0.002,
+     "semaforo": "ok"
+    },
+    {
+     "grado": "A",
+     "pd_hasta": 0.005,
+     "semaforo": "ok"
+    },
+    {
+     "grado": "BBB",
+     "pd_hasta": 0.015,
+     "semaforo": "ok"
+    },
+    {
+     "grado": "BB",
+     "pd_hasta": 0.045,
+     "semaforo": "av"
+    },
+    {
+     "grado": "B",
+     "pd_hasta": 0.12,
+     "semaforo": "av"
+    },
+    {
+     "grado": "CCC",
+     "pd_hasta": 0.25,
+     "semaforo": "no"
+    },
+    {
+     "grado": "CC/D",
+     "pd_hasta": null,
+     "semaforo": "no"
+    }
+   ],
+   "hoy": {
+    "grado": "BB",
+    "valor": 0.03597,
+    "unidad": "PD a 1 año (lente agro)",
+    "extra": {
+     "Merton bancario": "AAA",
+     "PD bancaria": 0.0
+    },
+    "fuente": "pentagono/trilema.py · resumen_actual (12 meses móviles)"
+   }
+  },
+  {
+   "id": "bre",
+   "nombre": "Grado equivalente de Altman (BRE)",
+   "prefijo": "",
+   "sufijo": "(BRE)",
+   "escribir_como": "B+ (BRE)",
+   "pregunta": "¿Se parece su balance al de las empresas que quebraron? El Z″ llevado a la calificación cuya mediana de Z″ es la más cercana por debajo.",
+   "mide": "Z″ = 3,25 + 6,56·X1 + 3,26·X2 + 6,72·X3 + 1,05·X4 (emergentes, sin X5); X1 = (activo corriente 1.1 − pasivo corriente 2.1) ÷ activo, X2 = PN ÷ activo, X3 = EBIT operativo (BI) ÷ activo, X4 = PN ÷ pasivo. Segura ≥ 5,85 · gris 4,35–5,85 · crítica < 4,35. Grado = el primero de la tabla cuya mediana de Z″ no supera el Z″ de DESAB.",
+   "no_mide": "Es contable (balance al cierre), no de mercado; no mide valor. Las zonas (segura, gris, crítica) son otra lectura del mismo Z″.",
+   "modulo": "altman.py · bre()",
+   "fuente": "Altman, Hotchkiss y Wang (2019), cap. 9: medianas de Z″ por calificación (94 presentaciones 2010–2013)",
+   "cortes": [
+    {
+     "grado": "AAA/AA+",
+     "z_mediana": 8.8
+    },
+    {
+     "grado": "AA/AA-",
+     "z_mediana": 8.4
+    },
+    {
+     "grado": "A+",
+     "z_mediana": 8.22
+    },
+    {
+     "grado": "A",
+     "z_mediana": 6.94
+    },
+    {
+     "grado": "A-",
+     "z_mediana": 6.12
+    },
+    {
+     "grado": "BBB+",
+     "z_mediana": 5.8
+    },
+    {
+     "grado": "BBB",
+     "z_mediana": 5.75
+    },
+    {
+     "grado": "BBB-",
+     "z_mediana": 5.7
+    },
+    {
+     "grado": "BB+",
+     "z_mediana": 5.65
+    },
+    {
+     "grado": "BB",
+     "z_mediana": 5.52
+    },
+    {
+     "grado": "BB-",
+     "z_mediana": 5.07
+    },
+    {
+     "grado": "B+",
+     "z_mediana": 4.81
+    },
+    {
+     "grado": "B",
+     "z_mediana": 4.03
+    },
+    {
+     "grado": "B-",
+     "z_mediana": 3.74
+    },
+    {
+     "grado": "CCC+",
+     "z_mediana": 2.84
+    },
+    {
+     "grado": "CCC",
+     "z_mediana": 2.57
+    },
+    {
+     "grado": "CCC-",
+     "z_mediana": 1.72
+    },
+    {
+     "grado": "CC/D",
+     "z_mediana": 0.05
+    }
+   ],
+   "zonas": {
+    "segura": "Z″ ≥ 5,85",
+    "gris": "4,35–5,85",
+    "critica": "Z″ < 4,35",
+    "sin_constante": {
+     "segura": 2.6,
+     "critica": 1.1
+    }
+   },
+   "hoy": {
+    "grado": "B+",
+    "valor": 4.895032,
+    "unidad": "Z″ EJ26",
+    "zona": "gris",
+    "extra": {
+     "Z″ repetible": 4.697829,
+     "BRE repetible": "B",
+     "PD 1 año del grado": 0.0285
+    },
+    "fuente": "valuacion/datos/valor_solvencia.json · altman.anual (Altman Z″ v1.0 · 30/11/2026)"
+   }
+  }
+ ],
+ "choques_de_letras_hoy": [
+  "V-BB (valor) y BB (merton) comparten letras y miden cosas distintas"
+ ],
+ "altman": {
+  "version": "1.0",
+  "fecha": "2026-11-30",
+  "etiqueta": "Altman Z″ v1.0 · 30/11/2026",
+  "formula": "Z″ = 3,25 + 6,56·X1 + 3,26·X2 + 6,72·X3 + 1,05·X4 (emergentes, sin X5); X1 = (activo corriente 1.1 − pasivo corriente 2.1) ÷ activo, X2 = PN ÷ activo, X3 = EBIT operativo (BI) ÷ activo, X4 = PN ÷ pasivo. Segura ≥ 5,85 · gris 4,35–5,85 · crítica < 4,35",
+  "constante": 3.25,
+  "pesos": {
+   "X1": 6.56,
+   "X2": 3.26,
+   "X3": 6.72,
+   "X4": 1.05
+  },
+  "zonas": {
+   "con_constante": {
+    "segura": 5.85,
+    "critica": 4.35
+   },
+   "sin_constante": {
+    "segura": 2.6,
+    "critica": 1.1
+   }
+  },
+  "fuente": "altman.py (fórmula única, Altman Z″ v1.0 · 30/11/2026); balance al cierre de capa BI (metricas_mensuales.csv) con el activo no corriente de las cuentas 1.2 del mayor (extraer.leer → patrimonial, a dólar de cierre)"
+ },
+ "control_z2": {
+  "version": "1.0",
+  "fecha": "2026-11-30",
+  "etiqueta": "Altman Z″ v1.0 · 30/11/2026",
+  "referencia": {
+   "2024": 5.291105882648219,
+   "2025": 5.2668244520721705,
+   "2026": 4.895032383908359
+  },
+  "salidas": [
+   {
+    "salida": "Valuación · valor y solvencia",
+    "origen": "valuacion/datos/valor_solvencia.json · altman.anual",
+    "decimales": null,
+    "valores": {
+     "2024": 5.291106,
+     "2025": 5.266824,
+     "2026": 4.895032
+    },
+    "dif": {
+     "2024": 0.0,
+     "2025": 0.0,
+     "2026": 0.0
+    },
+    "sin_dato": [],
+    "ok": true
+   },
+   {
+    "salida": "Rentabilidad · serie",
+    "origen": "rentabilidad.serie() · filas[].z (/api/rentabilidad/serie)",
+    "decimales": null,
+    "valores": {
+     "2024": 5.291105882648219,
+     "2025": 5.2668244520721705,
+     "2026": 4.895032383908359
+    },
+    "dif": {
+     "2024": 0.0,
+     "2025": 0.0,
+     "2026": 0.0
+    },
+    "sin_dato": [],
+    "ok": true
+   },
+   {
+    "salida": "Equilibrio financiero · tablero mensual (junio)",
+    "origen": "equilibrio._desde_foto() · z2 del mes de cierre",
+    "decimales": null,
+    "valores": {
+     "2024": 5.291105882648219,
+     "2025": 5.2668244520721705,
+     "2026": 4.895032383908359
+    },
+    "dif": {
+     "2024": 0.0,
+     "2025": 0.0,
+     "2026": 0.0
+    },
+    "sin_dato": [],
+    "ok": true
+   },
+   {
+    "salida": "Motor de proyección · indicadores reales (junio)",
+    "origen": "motor_proyeccion/datos/fase6/indicadores_real.parquet · z2",
+    "decimales": null,
+    "valores": {
+     "2024": 5.2911058826482185,
+     "2025": 5.26682445207217,
+     "2026": 4.895032383908359
+    },
+    "dif": {
+     "2024": 0.0,
+     "2025": 0.0,
+     "2026": 0.0
+    },
+    "sin_dato": [],
+    "ok": true
+   },
+   {
+    "salida": "Trilema · flujos anuales",
+    "origen": "pentagono/trilema.py · _z2_oficial (redondeado a 2 decimales)",
+    "decimales": 2,
+    "valores": {
+     "2024": 5.29,
+     "2025": 5.27,
+     "2026": 4.9
+    },
+    "dif": {
+     "2024": 0.0,
+     "2025": 0.0,
+     "2026": 0.0
+    },
+    "sin_dato": [],
+    "ok": true
+   },
+   {
+    "salida": "Pentágono · cifras canónicas",
+    "origen": "pentagono/cifras.py · canonicas().ej_cerrado.z2 (/api/pentagono/cifras)",
+    "decimales": null,
+    "valores": {
+     "2026": 4.895032
+    },
+    "dif": {
+     "2026": 0.0
+    },
+    "sin_dato": [
+     2024,
+     2025
+    ],
+    "ok": true
+   },
+   {
+    "salida": "Plan de valor · presupuesto óptimo",
+    "origen": "plan_valor/datos/presupuesto.json · solvencia.ej26.z",
+    "decimales": 6,
+    "valores": {
+     "2026": 4.895032
+    },
+    "dif": {
+     "2026": 0.0
+    },
+    "sin_dato": [
+     2024,
+     2025
+    ],
+    "ok": true
+   },
+   {
+    "salida": "Plan de valor · cómo agregar valor",
+    "origen": "plan_valor/datos/agregar_valor.json · solvencia.ej26.z",
+    "decimales": 6,
+    "valores": {
+     "2026": 4.895032
+    },
+    "dif": {
+     "2026": 0.0
+    },
+    "sin_dato": [
+     2024,
+     2025
+    ],
+    "ok": true
+   },
+   {
+    "salida": "Neurosimbólica · regla de solvencia",
+    "origen": "pentagono/datos/neurosimbolica.json · oficiales.z_ej26",
+    "decimales": 6,
+    "valores": {
+     "2026": 4.895032
+    },
+    "dif": {
+     "2026": 0.0
+    },
+    "sin_dato": [
+     2024,
+     2025
+    ],
+    "ok": true
+   },
+   {
+    "salida": "Grafo de conocimiento · solvencia",
+    "origen": "grafo_conocimiento/salidas/desab_solvencia.json · valores.z2 (recalculado por el grafo)",
+    "decimales": null,
+    "valores": {
+     "2026": 4.895032401097494
+    },
+    "dif": {
+     "2026": 0.0
+    },
+    "sin_dato": [
+     2024,
+     2025
+    ],
+    "ok": true
+   }
+  ],
+  "no_coinciden": [],
+  "ok": true,
+  "dif_max": 0.0
+ },
+ "verificacion_cortes": []
+}

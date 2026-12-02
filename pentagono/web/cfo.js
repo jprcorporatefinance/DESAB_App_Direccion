@@ -281,7 +281,7 @@ body:has(#drill.abierto) .cfo-selbar,body:has(#drill.abierto) .cfo-flot{display:
   }
   /* graf.js lo llama al final de G.marco (todo gráfico actual y futuro); también lo usa el barrido */
   function adjuntar(el, box) {
-    if (!ACTIVO || !el || !el.isConnected || el.closest('#drill') || fuera()) return;
+    if (!ACTIVO || !el || !el.isConnected || el.closest('#drill, [data-sin-cfo]') || fuera()) return;   // data-sin-cfo: paneles chicos (el botón va en el gráfico grande)
     const doc = el.ownerDocument;
     if (!box) { box = el.previousElementSibling; if (!box || !(box.classList.contains('ibcs') || box.classList.contains('cfo-bar'))) { box = doc.createElement('div'); box.className = 'cfo-bar'; el.parentNode.insertBefore(box, el); } }
     if (box.querySelector(':scope > .cfo-btn')) return;

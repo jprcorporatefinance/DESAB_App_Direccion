@@ -19,7 +19,7 @@ import pathlib
 
 AQUI = pathlib.Path(__file__).resolve().parent
 F_MERCADO = AQUI / "valuacion" / "datos" / "valor_solvencia.json"
-DE_MAX = 3.0
+DE_MAX = None   # 01/12/2026 (JPR, «sacalo»): sin tope de D/PN. Con PN operativo ≤ 0 el Ke no existe (cargo del patrimonio = 0).
 # copia de la medición del 26/11/2026, por si la valuación no está
 _FIJO = {"beta_u": 0.464784, "r2": 0.477384, "beta_pais": 1.235753, "tam": 0.03, "ili": 0.02, "T": 0.35,
          "rf": 0.0492, "erp": 0.0441, "embi": 0.0648}
@@ -54,7 +54,8 @@ def valores() -> dict:
 
 def beta_l(de: float, P: dict | None = None) -> float:
     P = P or valores()
-    return P["beta_u"] * (1 + (1 - P["T"]) * min(max(de, 0.0), DE_MAX))
+    d = max(de, 0.0) if DE_MAX is None else min(max(de, 0.0), DE_MAX)
+    return P["beta_u"] * (1 + (1 - P["T"]) * d)
 
 
 def ke(rf: float, erp: float, embi: float, de: float, P: dict | None = None, primas: bool = True) -> float:
@@ -67,4 +68,33 @@ def ku(rf: float, erp: float, embi: float, P: dict | None = None, primas: bool =
     return rf + embi + P["beta_pais"] * P["beta_u"] * (1 - P["r2"]) * erp + ((P["tam"] + P["ili"]) if primas else 0.0)
 
 
-FORMULA = "Ke = Rf + EMBI + βpaís·βL·(1 − R²)·ERP + tamaño + iliquidez; βL = βu·(1 + (1 − T)·D/E bancaria)"
+FORMULA = "Ke = Rf + EMBI + βpaís·βL·(1 − R²)·ERP + tamaño + iliquidez; βL = βu·(1 + (1 − T)·D/PN op), D = bancos con costo + proveedores con costo"
+
+
+def costo_coherente(K: float, bc: float, pc: float, b_tot: float, kd: float, ip: float,
+                    rf: float, erp: float, embi: float, P: dict | None = None) -> dict:
+    """Costo del capital con UNA sola fecha y UNA sola deuda (pedido de JPR del 01/12/2026, «corregilo»).
+
+    Todo en promedio de 12 meses del capital empleado (capital_empleado.mensual):
+      PN op = K − bancos con costo − proveedores con costo   (= patrimonio − activos no operativos)
+      D del Ke = bancos con costo + proveedores con costo     (las fuentes sin costo no apalancan: son operativas)
+      interés bancario = toda la cartera (con la tasa 0) × kd medido, lo pagan los préstamos con costo
+      WACC = (PN op·Ke + b_tot·kd·(1 − T) + pc·ip·(1 − T)) ÷ K
+    Así (ROE − Ke)·PN op = (ROIC − WACC)·K = EVA exacto.
+    """
+    P = P or valores()
+    T = P["T"]
+    pnop = K - bc - pc
+    D = bc + pc
+    de_raw = D / pnop if pnop > 1e-6 else None
+    if de_raw is None:                       # PN operativo ≤ 0: no hay Ke (el patrimonio no financia la operación)
+        de, k_e = None, None
+    else:
+        de = max(de_raw, 0.0) if DE_MAX is None else min(max(de_raw, 0.0), DE_MAX)
+        k_e = ke(rf, erp, embi, de, P)
+    int_net = (b_tot * kd + pc * ip) * (1 - T)
+    wacc = ((max(pnop, 0.0) * k_e if k_e is not None else 0.0) + int_net) / K if K > 0.5 else None
+    return {"pnop": pnop, "D": D, "de_raw": de_raw, "de": de, "tope": DE_MAX is not None and de_raw is not None and de_raw > DE_MAX,
+            "beta_l": beta_l(de, P) if de is not None else None, "ke": k_e, "int_net": int_net, "wacc": wacc,
+            "w_eq": max(pnop, 0.0) / K if K > 0.5 else None, "w_banco": bc / K if K > 0.5 else None,
+            "w_prov_con": pc / K if K > 0.5 else None}

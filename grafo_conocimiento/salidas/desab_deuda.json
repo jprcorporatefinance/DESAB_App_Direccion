@@ -1,5 +1,5 @@
 {
- "generado": "2026-11-29T17:03:11",
+ "generado": "2026-11-30T06:40:56",
  "datos": {
   "caja_0": 7.2419,
   "ncf_mpa": -10.423863,
@@ -24,11 +24,11 @@
   "x1_vf": 0.18037684633553075,
   "x2_vf": 0.08111565139756889,
   "y_vf": 0.6334765396305102,
-  "pd1_altman": 0.0091,
-  "pd_posterior": 0.0010786829879807101,
+  "pd1_altman": 0.0285,
+  "pd_posterior": 0.0034376173242438683,
   "lr_vf": 0.11758474576271187,
   "razon_perdidas": 0.025108654212733512,
-  "critico_vf": 2.7340841164173226
+  "critico_vf": 0.8558967567603721
  },
  "reproduccion": [
   {
@@ -589,7 +589,7 @@
    "viola": false,
    "mensaje": "",
    "valores": {
-    "z2": 5.138126789766522
+    "z2": 4.895032401097494
    },
    "cita": [
     {
@@ -619,8 +619,8 @@
    "viola": true,
    "mensaje": "Sin las rentas de la macro (EBIT repetible), el grado equivalente baja: parte de la solvencia informada no es repetible.",
    "valores": {
-    "bre": "BB-",
-    "bre_rep": "B+"
+    "bre": "B+",
+    "bre_rep": "B"
    },
    "cita": [
     {
@@ -732,7 +732,7 @@
    "mensaje": "La PD a un año de Merton y la de Altman (por el grado) difieren en más de 5 pp: una mira el balance, la otra la volatilidad; hay que explicar cuál se usa para qué.",
    "valores": {
     "pd_merton": 0.1851880251169986,
-    "pd1_altman": 0.0091
+    "pd1_altman": 0.0285
    },
    "cita": [
     {
@@ -1224,7 +1224,7 @@
    "mensaje": "",
    "valores": {
     "lr_vf": 0.11758474576271187,
-    "critico_vf": 2.7340841164173226
+    "critico_vf": 0.8558967567603721
    },
    "cita": [
     {
@@ -1352,7 +1352,7 @@
   {
    "nodo": "x1",
    "formula": "x1_desab",
-   "autor": "adaptación de la app (valor_solvencia.py)",
+   "autor": "adaptación de la app (altman.py v1.0, 30/11/2026)",
    "expresion": "(pn - bu)/ta",
    "entradas": {
     "pn": {
@@ -1361,14 +1361,14 @@
     },
     "bu": {
      "nodo": "bu",
-     "valor": 4.567
+     "valor": 7.057754
     },
     "ta": {
      "nodo": "ta",
      "valor": 67.214
     }
    },
-   "valor": 0.11942006129675366,
+   "valor": 0.08236298985330437,
    "extra": null,
    "cita": [
     {
@@ -1459,7 +1459,7 @@
    "entradas": {
     "x1": {
      "nodo": "x1",
-     "valor": 0.11942006129675366
+     "valor": 0.08236298985330437
     },
     "x2": {
      "nodo": "x2",
@@ -1474,7 +1474,7 @@
      "valor": 0.23056812210844685
     }
    },
-   "valor": 5.138126789766522,
+   "valor": 4.895032401097494,
    "extra": null,
    "cita": [
     {
@@ -1493,13 +1493,13 @@
    "entradas": {
     "z": {
      "nodo": "z2",
-     "valor": 5.138126789766522
+     "valor": 4.895032401097494
     }
    },
-   "valor": "BB-",
+   "valor": "B+",
    "extra": {
-    "rating": "BB-",
-    "mediana": 5.07
+    "rating": "B+",
+    "mediana": 4.81
    },
    "cita": [
     {
@@ -1517,16 +1517,16 @@
    "entradas": {
     "rating": {
      "nodo": "bre",
-     "valor": "BB-"
+     "valor": "B+"
     },
     "anio": {
      "nodo": "uno",
      "valor": 1.0
     }
    },
-   "valor": 0.0091,
+   "valor": 0.0285,
    "extra": {
-    "grado": "BB",
+    "grado": "B",
     "techo_bbb": false
    },
    "cita": [
@@ -1571,14 +1571,14 @@
    "entradas": {
     "p": {
      "nodo": "pd1_altman",
-     "valor": 0.0091
+     "valor": 0.0285
     },
     "r": {
      "nodo": "razon_perdidas",
      "valor": 0.025108654212733512
     }
    },
-   "valor": 2.7340841164173226,
+   "valor": 0.8558967567603721,
    "extra": null,
    "cita": [
     {

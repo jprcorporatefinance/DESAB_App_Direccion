@@ -63,3 +63,15 @@ datos/centros_foto.json
 datos/equilibrio_plan.json
 motor_proyeccion/datos/
 static/presentacion/docs/*.pdf
+
+# datos de la empresa de los módulos de diciembre (se regeneran) y archivos sueltos de trabajo
+datos/agentes/
+datos/flujo_modelos/
+datos/mercado/
+datos/pagos_proveedores/
+datos/posicion_optima/
+datos/caja_unidades.json
+verificacion/datos/
+/res_fin.pkl
+/rd_hist.json
+*.pkl

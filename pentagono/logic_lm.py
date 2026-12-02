@@ -116,9 +116,9 @@ def _calibrar() -> dict:
         P[k] = {"valor": None if v is None else float(v), "fuente": fuente, "tipo": tipo, "unidad": u}
     sj = f"serie.json (motor del Pentágono sobre la réplica de Clarion), {ult['ym']}"
     par("ventas", e26["ventas"], "ventas EJ26, serie.json", u="M USD")
-    par("K", e26["K"], "capital promedio EJ26 (deudores + stock + bienes de uso + un mes de estructura), serie.json", u="M USD")
+    par("K", e26["K"], "capital empleado oficial promedio EJ26 (usos = fuentes), serie.json", u="M USD")
     par("roic_rep", e26["roic_rep"], "ROIC repetible EJ26, serie.json", u="tanto por uno")
-    par("wacc", e26["wacc"], "WACC efectivo EJ26 (costo medido de cada fuente), serie.json", u="tanto por uno")
+    par("wacc", e26["wacc"], "WACC devengado EJ26 (oficial: tasas medidas de cada fuente sobre el capital empleado), serie.json", u="tanto por uno")
     par("ke", e26.get("ke"), "costo del patrimonio EJ26, serie.json", u="tanto por uno")
     par("kd", base.get("ib"), "interés bancario devengado ÷ saldo promedio EJ26, financiamiento/medir.py", u="tanto por uno")
     par("i_prov", base.get("ip"), "interés de los planes de compra ÷ saldo de proveedores EJ26", u="tanto por uno")
@@ -150,7 +150,8 @@ def _calibrar() -> dict:
     par("mb", ((NS.get("capitulos") or [{}]*12)[11].get("total") or {}).get("mb", 0.0846), "margen bruto medido en 36.657 renglones facturados (política de precios, 21/11)", u="tanto por uno")
     par("dN3", (ult["nopat_rep"] - m36["nopat_rep"]) if m36 else None, f"NOPAT repetible 12 m hoy − hace 36 meses, {sj}", u="M USD")
     par("dK3", (ult["K_p"] - m36["K_p"]) if m36 else None, f"capital promedio hoy − hace 36 meses, {sj}", u="M USD")
-    par("ronic_rep3", ult.get("ronic_rep3"), f"RONIC repetible de 3 años, {sj}", u="tanto por uno")
+    _r3 = next((m for m in reversed(M) if m.get("ronic_rep3") is not None), {})   # 01/12/2026: vacío si el capital creció < 20 % en 3 años; se usa el último medido
+    par("ronic_rep3", _r3.get("ronic_rep3"), f"RONIC repetible de 3 años, último mes medible {_r3.get('ym')} (serie.json; vacío después porque el capital creció menos de 20 % en 3 años)", u="tanto por uno")
     par("rebate", regla_pag.get("rebate"), "rebate de Corteva condicionado al pago en término (calibrado con EJ25), ¿se pagó bien?", u="tanto por uno")
     par("dias_tarde", regla_pag.get("corteva_dias_tarde"), "días promedio de atraso de lo pagado tarde a Corteva, 12 m", u="días")
     par("corteva_tarde", (regla_pag.get("corteva_tarde") or 0) / 1e6, "pagado tarde a Corteva en 12 m", u="M USD")

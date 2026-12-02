@@ -1,21 +1,21 @@
 # DESAB · solvencia desde el grafo (Altman y Merton)
 
-Generado 2026-11-29T17:03:07 por `desab.py` con `valuacion/datos/valor_solvencia.json` (EJ26).
+Generado 2026-11-30T06:40:49 por `desab.py` con `valuacion/datos/valor_solvencia.json` (EJ26).
 
 ## ¿Reproduce la app?
 
 | Nodo | App | Grafo | OK |
 |---|---|---|---|
-| x1 | 0.119420 | 0.119420 | sí |
+| x1 | 0.082363 | 0.082363 | sí |
 | x2 | 0.187367 | 0.187367 | sí |
 | x3 | 0.037473 | 0.037473 | sí |
 | x4 | 0.230568 | 0.230568 | sí |
-| z2 | 5.138127 | 5.138127 | sí |
-| z2_rep | 4.940924 | 4.940924 | sí |
-| bre | BB- | BB- | sí |
-| bre_rep | B+ | B+ | sí |
-| pd1_altman | 0.009100 | 0.009100 | sí |
-| pd5_altman | 0.106700 | 0.106700 | sí |
+| z2 | 4.895032 | 4.895032 | sí |
+| z2_rep | 4.697829 | 4.697829 | sí |
+| bre | B+ | B+ | sí |
+| bre_rep | B | B | sí |
+| pd1_altman | 0.028500 | 0.028500 | sí |
+| pd5_altman | 0.279900 | 0.279900 | sí |
 | dd_merton | 0.895769 | 0.895769 | sí |
 | pd_merton | 0.185188 | 0.185188 | sí |
 
@@ -33,7 +33,7 @@ Sensibilidad a σ (la de la app):
 |---|---|---|
 | Observado (préstamos reales, regla JPR.kd) | 7,55 % | 6,53 % ÷ (1 − 13,5 % a tasa 0) |
 | Rating sintético por cobertura (Damodaran) | 16,89 % | cobertura 1,73 → B-, spread 6,00 % + país 5,97 % |
-| Grado de Altman (Z″ → BRE → spread de Damodaran) | 14,14 % | Z″ 5,14 → BB- → B+ 3,25 % + país 5,97 % |
+| Grado de Altman (Z″ → BRE → spread de Damodaran) | 14,14 % | Z″ 4,90 → B+ → B+ 3,25 % + país 5,97 % |
 | Merton (spread estructural) | 7,17 % | Rf 4,92 % + spread 2,25 % (DD 0,90, σ 24,5 %) |
 
 Merton con el Rf del costo de capital (4,92 %) en vez del 4,20 % de la app: DD 0.9252, PD 17,74 %, spread 2,13 %.
@@ -70,11 +70,11 @@ ebit 2.5187 → 0.5463 (el repetible): recalculados 11 nodos (icr, x3, spread_fi
 - icr: 1.732733 → 0.375797
 - x3: 0.037473 → 0.008127
 - spread_firma: 0.060000 → 0.200000
-- z2: 5.138127 → 4.940924
+- z2: 4.895032 → 4.697829
 - kd_sintetico: 0.168902 → 0.308902
-- bre: BB- → B+
-- pd1_altman: 0.009100 → 0.028500
-- pd5_altman: 0.106700 → 0.279900
+- bre: B+ → B
+- spread_altman: 0.032500 → 0.040000
+- kd_altman: 0.141402 → 0.148902
 
 ## Expresiones compuestas
 

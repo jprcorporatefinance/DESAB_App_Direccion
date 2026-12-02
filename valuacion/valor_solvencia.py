@@ -26,6 +26,10 @@ import json
 import pathlib
 import statistics as st
 from math import erf, exp, log, sqrt
+import sys as _sys
+
+_sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
+import altman as _altman  # noqa: E402  fórmula única del Z″ (revisión 30/11/2026, punto 4)
 
 AQUI = pathlib.Path(__file__).resolve().parent
 RAIZ = AQUI.parent
@@ -62,9 +66,7 @@ F = {   # fuentes, citadas por clave en cada cifra
 }
 
 # Altman: medianas de Z″ por calificación (de mayor a menor) y PD acumulada (1 año, 5 años) por grado
-BRE = [("AAA/AA+", 8.80), ("AA/AA-", 8.40), ("A+", 8.22), ("A", 6.94), ("A-", 6.12), ("BBB+", 5.80), ("BBB", 5.75), ("BBB-", 5.70),
-       ("BB+", 5.65), ("BB", 5.52), ("BB-", 5.07), ("B+", 4.81), ("B", 4.03), ("B-", 3.74), ("CCC+", 2.84), ("CCC", 2.57),
-       ("CCC-", 1.72), ("CC/D", 0.05)]
+BRE = _altman.BRE                                    # una sola tabla: altman.py
 PD_GRADO = {"BBB": (0.0031, 0.0523), "BB": (0.0091, 0.1067), "B": (0.0285, 0.2799), "CCC": (0.0809, 0.4720)}
 
 
@@ -336,10 +338,7 @@ def tasas(I) -> dict:
 
 # ------------------------------------------------------------------------------------------------------------------ Altman / Merton
 def bre(z: float) -> str:
-    for nom, med in BRE:
-        if z >= med:
-            return nom
-    return "CC/D"
+    return _altman.bre(z)
 
 
 def pd_bre(z: float) -> tuple[float | None, float | None, str]:
@@ -353,10 +352,11 @@ def pd_bre(z: float) -> tuple[float | None, float | None, str]:
     return (*PD_GRADO["BBB"], g + " (techo BBB)")
 
 
-def zpp(TA, PN, BU, EBIT):
-    TL = max(TA - PN, 1e-9)
-    x1, x2, x3, x4 = (PN - BU) / TA, PN / TA, EBIT / TA, PN / TL
-    return dict(x1=x1, x2=x2, x3=x3, x4=x4, z=3.25 + 6.56 * x1 + 3.26 * x2 + 6.72 * x3 + 1.05 * x4)
+def zpp(TA, PN, BU, EBIT, otros_nc: float = 0.0):
+    """Z″ con la fórmula única (altman.py). En las proyecciones el activo no corriente = bienes de uso + inversiones y créditos no
+    corrientes del último cierre (otros_nc), que se mantienen fijos."""
+    r = _altman.desde_balance(TA, max(TA - PN, 1e-9), PN, BU + otros_nc, EBIT)
+    return dict(x1=r["x1"], x2=r["x2"], x3=r["x3"], x4=r["x4"], z=r["z"])
 
 
 def merton(V, D, sigma=0.245, r=0.042, Tm=1.0):
@@ -379,27 +379,22 @@ def altman_merton(I) -> dict:
     filas = []
     for e in range(2011, 2027):
         b = M.get(f"{e}-06")
-        if not b:
+        a = _altman.ejercicio(e)
+        if not b or a is None:
             continue
-        TA, PN, BU, PAS = b["activo_total"], b["patrimonio"], b["bienes_uso"], b["pasivo_total"]
-        z = zpp(TA, PN, BU, ebit[e])
+        PAS = a["pasivo"]
         er = rep.get(e, {}).get("repetible")
-        zr = zpp(TA, PN, BU, er) if er is not None else None
-        p1, p5, g = pd_bre(z["z"])
-        mt = merton(TA, PAS)
-        filas.append(dict(ej=e, TA=TA, PN=PN, BU=BU, pasivo=PAS, ebit=ebit[e], ebit_repetible=er, **{k: z[k] for k in ("x1", "x2", "x3", "x4")},
-                          z=z["z"], z_repetible=zr["z"] if zr else None, bre=g, pd1=p1, pd5=p5, bre_repetible=bre(zr["z"]) if zr else None,
-                          merton_dd=mt["dd"], merton_pd=mt["pd"], balance_confiable=e >= 2016))
+        zr = _altman.ejercicio(e, ebit=er) if er is not None else None
+        p1, p5, g = pd_bre(a["z"])
+        mt = merton(a["TA"], PAS)
+        filas.append(dict(ej=e, TA=a["TA"], PN=a["PN"], BU=a["BU"], activo_corriente=a["activo_corriente"], no_corriente=a["no_corriente"],
+                          pasivo=PAS, ebit=a["ebit"], ebit_repetible=er, **{k: a[k] for k in ("x1", "x2", "x3", "x4")},
+                          z=a["z"], z_zona=a["zona"], z_repetible=zr["z"] if zr else None, bre=g, pd1=p1, pd5=p5, bre_repetible=zr["bre"] if zr else None,
+                          merton_dd=mt["dd"], merton_pd=mt["pd"], balance_confiable=e >= 2016, altman_version=_altman.VERSION))
     conf = [f_["z"] for f_ in filas if f_["balance_confiable"]]
     confr = [f_["z_repetible"] for f_ in filas if f_["balance_confiable"] and f_["z_repetible"] is not None]
     # serie mensual para la banda propia (EBIT de 12 meses móviles)
-    meses = sorted(M); zm = []
-    for i, mes in enumerate(meses):
-        if i < 11 or int(mes[:4]) < 2016:
-            continue
-        b = M[mes]; e12 = sum((M[meses[j]]["ebit_operativo"] or 0) for j in range(i - 11, i + 1))
-        if b["activo_total"] and b["activo_total"] > 1:
-            zm.append(dict(mes=mes, z=zpp(b["activo_total"], b["patrimonio"], b["bienes_uso"], e12)["z"]))
+    zm = [dict(mes=m_, z=r_["z"]) for m_, r_ in sorted(_altman.mensual().items()) if m_ >= "2016-01"]
     zs = sorted(x["z"] for x in zm)
     pct = lambda q: zs[min(len(zs) - 1, max(0, round(q * (len(zs) - 1))))]
     ult = zm[-1]
@@ -408,8 +403,8 @@ def altman_merton(I) -> dict:
     sens = [dict(sigma=s, **merton(b26["activo_total"], b26["pasivo_total"], s)) for s in sig]
     return dict(
         anual=filas,
-        formula="Z″ = 3,25 + 6,56·X1 + 3,26·X2 + 6,72·X3 + 1,05·X4; X1 = (PN − bienes de uso)/activo (capital de trabajo: activo corriente − pasivo, todo el pasivo es corriente); "
-                "X2 = PN/activo (el BI no separa resultados acumulados); X3 = EBIT/activo; X4 = PN/pasivo (libro). BRE por medianas; PD por mortalidad acumulada del grado.",
+        formula=_altman.FORMULA + ". BRE por medianas; PD por mortalidad acumulada del grado.",
+        version=_altman.meta(),
         adaptacion=["Balances en USD a TC de cierre (sin inflación argentina).",
                     "Z″ repetible: X3 con el EBIT repetible (sin tenencia, remedición, intereses en pesos ni licuación) para no premiar rentas de la macro.",
                     "EJ11–EJ15 se muestran pero no se usan: el balance reconstruido desde movimientos da patrimonio negativo y deudores negativos (sin saldos iniciales en el ERP).",
@@ -550,7 +545,8 @@ def base_proy(I) -> dict:
     caja_exc = x["patrimonio_fuente"] + Dp + Db - x["K"]
     return dict(S0=x["ventas"], K0=x["K"], Dp0=Dp, Db0=Db, PN0=x["patrimonio_fuente"], exc0=caja_exc, m0=x["nopat_rep_aj"] / x["ventas"], ks0=x["K"] / x["ventas"],
                 dps0=Dp / x["ventas"], sp0=Dp / x["K"], ip=CF["proveedores"]["2026"]["tasa_efectiva"], ib=CF["bancos"]["2026"]["tasa"],
-                TA0=b["activo_total"], PAS0=b["pasivo_total"], PNb0=b["patrimonio"], BU0=b["bienes_uso"])
+                TA0=b["activo_total"], PAS0=b["pasivo_total"], PNb0=b["patrimonio"], BU0=b["bienes_uso"],
+                otros_nc=_altman.otros_no_corrientes("2026-06"))
 
 
 def proyectar(B0: dict, tz: dict, p: dict) -> dict:
@@ -579,7 +575,7 @@ def proyectar(B0: dict, tz: dict, p: dict) -> dict:
         TA = B0["TA0"] + (K - B0["K0"]) + (exc - B0["exc0"])
         PNb = B0["PNb0"] + (PN - B0["PN0"])
         BU = B0["BU0"] * S / B0["S0"]
-        z = zpp(TA, PNb, BU, NOP / (1 - T))
+        z = zpp(TA, PNb, BU, NOP / (1 - T), B0.get("otros_nc", 0.0))
         p1, p5, g_ = pd_bre(z["z"])
         mt = merton(TA, TA - PNb, p.get("sigma", 0.245))
         filas.append(dict(t=t, ej=2026 + t, S=S, NOP=NOP, K=K, roic=NOP / Kp, Dp=Dp, Db=Db, exceso_caja=exc, Int=Int, RN=RN, dividendos=Div, PN=PN,

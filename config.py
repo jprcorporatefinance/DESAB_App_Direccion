@@ -114,7 +114,7 @@ def _costo_capital_vigente() -> dict:
         x = S[-1]
         return {"ej": x["ej"], "wacc": float(x["wacc"]), "wacc_cc": float(x["wacc_cc"]), "ke": float(x["ke"]), "kd": float(x["kd"]), "embi": float(x["embi"])}
     except Exception:   # noqa: BLE001 — valores de EJ26 si la serie no está
-        return {"ej": 2026, "wacc": 0.0497, "wacc_cc": 0.0648, "ke": 0.1373, "kd": 0.0653, "embi": 0.0652}
+        return {"ej": 2026, "wacc": 0.0749, "wacc_cc": 0.0749, "ke": 0.1734, "kd": 0.0653, "embi": 0.0652}   # EJ26 oficial (capital empleado, 01/12/2026)
 
 
 COSTO_CAPITAL = _costo_capital_vigente()

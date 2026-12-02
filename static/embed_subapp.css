@@ -1,0 +1,77 @@
+/* Subaplicaciones dentro del Tablero de la Dirección (01/12/2026): Clientes, Cotizador y la app de cierre.
+   Se activa con ?embed=1 (html.embed + data-sub). Lleva cada subaplicación a la misma gramática del Tablero
+   (pentagono/web/estilo.css): papel blanco, tinta #0D0D0D, Newsreader en títulos y cifras grandes, IBM Plex Sans
+   en el texto, filetes finos, sin cajas ni esquinas redondeadas, azul #006BA2 para los datos y una sola marca roja.
+   Sin cabecera propia: el título lo pone el Tablero arriba del marco. */
+
+/* ---------------------------------------------------------------- comunes */
+html.embed body{background:#FFFFFF;color:#0D0D0D;font-family:"IBM Plex Sans","Helvetica Neue",Helvetica,Arial,sans-serif;font-size:14.5px;line-height:1.55;-webkit-font-smoothing:antialiased}
+html.embed .num,html.embed td{font-variant-numeric:tabular-nums}
+
+/* ---------------------------------------------------------------- Clientes y Cotizador */
+html.embed[data-sub="clientes"]:root,html.embed[data-sub="clientes"]:root[data-theme="dark"]{
+  color-scheme:light;
+  --fD:"Newsreader",Georgia,serif; --fB:"IBM Plex Sans","Helvetica Neue",Helvetica,Arial,sans-serif; --fM:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+  --papel:#FFFFFF; --arena:#F7F5F0; --linea:#E6E3DD; --tinta:#0D0D0D; --tinta2:#333333; --salvia:#666666;
+  --fondo:#FFFFFF; --sup:#FFFFFF; --bloque:#F7F5F0; --txt:#0D0D0D; --txt2:#333333; --muted:#666666; --borde:#E6E3DD;
+  --prim:#006BA2; --primM:#1F7A5A; --suave:#EEF4F8; --bronce:#006BA2; --bronceL:#4F8FBF; --rojo:#C8102E; --rojoP:#FBEDEF;
+  --ambar:#B87A00; --ambarP:#FEF3DC; --cab:#FFFFFF; --cabTxt:#0D0D0D;
+}
+/* de la cabecera propia queda sólo la barra de la derecha (vendedor del Cotizador y estado de la conexión); marca, título y bajada los pone el Tablero */
+html.embed[data-sub="clientes"] header.cab{background:#FFFFFF;color:#0D0D0D;border:0;border-bottom:1px solid #E6E3DD}
+html.embed[data-sub="clientes"] header.cab .wrap{padding-block:6px;justify-content:flex-end;align-items:center}
+html.embed[data-sub="clientes"] header.cab .wrap > div:first-child{display:none}
+html.embed[data-sub="clientes"] header.cab select{color:#0D0D0D;background:#FFFFFF;border:0;border-bottom:1px solid #0D0D0D;border-radius:0;font:500 13px var(--fB)}
+html.embed[data-sub="clientes"] header.cab .btn{color:#0D0D0D!important;border-color:#0D0D0D!important;background:#FFFFFF}
+html.embed[data-sub="clientes"] .wrap{max-width:none;padding-left:0;padding-right:0}
+html.embed[data-sub="clientes"] main .wrap{padding-block:18px 40px}
+/* pestañas = sub-menú del Tablero: gris, la activa en tinta con filete rojo */
+html.embed[data-sub="clientes"] nav.tabs{position:static;background:#F7F5F0;border-top:1px solid #E6E3DD;border-bottom:1px solid #E6E3DD}
+html.embed[data-sub="clientes"] nav.tabs .wrap{gap:14px;padding:0 12px}
+html.embed[data-sub="clientes"] nav.tabs button{font:400 12.5px var(--fB);color:#666666;padding:7px 0;border-bottom:2px solid transparent}
+html.embed[data-sub="clientes"] nav.tabs button:hover{color:#0D0D0D}
+html.embed[data-sub="clientes"] nav.tabs button[aria-selected="true"]{color:#0D0D0D;font-weight:700;border-bottom-color:#E3120B}
+/* titulares */
+html.embed[data-sub="clientes"] h1,html.embed[data-sub="clientes"] h2,html.embed[data-sub="clientes"] h3{font-family:var(--fD);color:#0D0D0D}
+html.embed[data-sub="clientes"] h2{font-size:26px;font-weight:700;line-height:1.15;letter-spacing:-.015em;margin-top:6px}
+html.embed[data-sub="clientes"] h3{font-size:18px;font-weight:700}
+html.embed[data-sub="clientes"] .eyebrow,html.embed[data-sub="clientes"] .eyebrow.b{font:700 11.5px var(--fB);letter-spacing:.09em;text-transform:uppercase;color:#E3120B}
+html.embed[data-sub="clientes"] .lead{font-size:14.5px;color:#333333;max-width:860px}
+/* indicadores: sin caja, filete superior negro, cifra en serif */
+html.embed[data-sub="clientes"] .kpis{gap:0;border-top:1px solid #0D0D0D;border-bottom:1px solid #D9D5CE}
+html.embed[data-sub="clientes"] .kpi{border:0;border-right:1px solid #E6E3DD;border-radius:0;padding:14px 16px;background:#FFFFFF}
+html.embed[data-sub="clientes"] .kpi:last-child{border-right:0}
+html.embed[data-sub="clientes"] .kpi b{font:700 28px/1.1 var(--fD);letter-spacing:-.02em}
+html.embed[data-sub="clientes"] .kpi small{font-size:12px;color:#333333}
+/* gráficos: filete superior con bandera roja, título en sans */
+html.embed[data-sub="clientes"] .graf{position:relative;border:0;border-top:1px solid #0D0D0D;border-radius:0;padding:14px 0 6px;background:transparent}
+html.embed[data-sub="clientes"] .graf:before{content:"";position:absolute;left:0;top:-1px;width:28px;height:6px;background:#E3120B}
+html.embed[data-sub="clientes"] .graf h4{font:700 16px var(--fB);letter-spacing:-.01em;text-transform:none;color:#0D0D0D;margin:0 0 8px}
+/* tablas, botones, campos */
+html.embed[data-sub="clientes"] table{font-family:var(--fB);font-size:13px}
+html.embed[data-sub="clientes"] th{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#0D0D0D;background:#FFFFFF;border-bottom:1px solid #0D0D0D}
+html.embed[data-sub="clientes"] td{border-bottom-color:#E6E3DD}
+html.embed[data-sub="clientes"] .btn{font:600 12.5px var(--fB);background:#0D0D0D;border-color:#0D0D0D;color:#FFFFFF;border-radius:2px}
+html.embed[data-sub="clientes"] .btn.sec{background:#FFFFFF;color:#0D0D0D}
+html.embed[data-sub="clientes"] .campo span{font:600 11px var(--fB);letter-spacing:.06em;text-transform:uppercase;color:#666666}
+html.embed[data-sub="clientes"] input,html.embed[data-sub="clientes"] select{font-family:var(--fB);border-radius:0}
+html.embed[data-sub="clientes"] .panel,html.embed[data-sub="clientes"] section > .caja,html.embed[data-sub="clientes"] .tw,html.embed[data-sub="clientes"] .card,html.embed[data-sub="clientes"] .caja{border-radius:0;box-shadow:none}
+
+/* ---------------------------------------------------------------- app de cierre */
+html.embed[data-sub="cierre"]:root{
+  --bg:#FFFFFF; --panel:#F7F5F0; --panel2:#EFECE6; --line:#E6E3DD; --ink:#0D0D0D; --ink2:#333333; --ink3:#666666;
+  --tit:"Newsreader",Georgia,serif; --txt:"IBM Plex Sans","Helvetica Neue",Helvetica,Arial,sans-serif; --rot:"IBM Plex Sans","Helvetica Neue",Helvetica,Arial,sans-serif;
+}
+html.embed[data-sub="cierre"] h1,html.embed[data-sub="cierre"] h2{font-family:var(--tit);font-weight:700;letter-spacing:-.015em;color:#0D0D0D}
+html.embed[data-sub="cierre"] h2{font-size:26px;line-height:1.15}
+html.embed[data-sub="cierre"] h3{font-family:var(--tit);font-weight:700;color:#0D0D0D}
+html.embed[data-sub="cierre"] table{font-family:var(--txt);font-size:13px}
+html.embed[data-sub="cierre"] th{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+/* indicadores de la app de cierre: cifra en tinta, 30/700 como el Tablero; el estado (rojo/ámbar/verde) lo siguen dando los textos y chips */
+html.embed[data-sub="cierre"] .tarjeta.kpi > div:nth-child(2){font-family:var(--tit);font-size:30px;font-weight:700;letter-spacing:-.02em;color:#0D0D0D}
+html.embed[data-sub="cierre"] .tarjeta,html.embed[data-sub="cierre"] .btn,html.embed[data-sub="cierre"] button{border-radius:0;box-shadow:none}
+html.embed[data-sub="cierre"] .btn,html.embed[data-sub="cierre"] .btn-cierre{font-family:var(--txt);font-weight:600;font-size:12.5px}
+/* tarjetas de Clientes y Cotizador: sin caja; filete superior en tinta como los bloques del Tablero */
+html.embed[data-sub="clientes"] .card{border:0;border-top:1px solid #0D0D0D;border-radius:0;box-shadow:none;background:#FFFFFF;padding-left:0;padding-right:0}
+html.embed[data-sub="clientes"] .ley{font:400 12px var(--fB);color:#333333}
+html.embed[data-sub="clientes"] .vacio{border-radius:0}

@@ -175,9 +175,11 @@ def solvencia(eerr: dict, pal: list[dict]) -> dict:
     wc = a["x1"] * TA
     re_ = a["x2"] * TA
 
+    import altman as AL                     # fórmula única (revisión 30/11/2026, punto 4)
+
     def z(ebit, ta, wc_, re__, pn, pasivo):
         x1, x2, x3, x4 = wc_ / ta, re__ / ta, ebit / ta, pn / pasivo
-        return 3.25 + 6.56 * x1 + 3.26 * x2 + 6.72 * x3 + 1.05 * x4, (x1, x2, x3, x4)
+        return AL.z(x1, x2, x3, x4), (x1, x2, x3, x4)
     res_b = eerr["base"]["resultado"]
     res_o = eerr["optimo"]["resultado"]
     ebit_b = res_b - eerr["base"]["Resultados financieros"]
@@ -189,7 +191,7 @@ def solvencia(eerr: dict, pal: list[dict]) -> dict:
     return {"ej26": {"z": a["z"], "z_repetible": a.get("z_repetible"), "bre": a.get("bre"), "x": [a["x1"], a["x2"], a["x3"], a["x4"]]},
             "ej27_base": {"z": round(zb, 3), "x": [round(v, 4) for v in xb]}, "ej27_optimo": {"z": round(zo, 3), "x": [round(v, 4) for v in xo]},
             "donaldson": {k: VS["donaldson"].get(k) for k in ("periodo_cero",)} | {"lectura": "Techo de deuda bancaria negativo: no se toma deuda nueva."},
-            "formula": "Z″ (mercados emergentes) = 3,25 + 6,56·X1 + 3,26·X2 + 6,72·X3 + 1,05·X4 (valuacion/valor_solvencia.py)",
+            "formula": AL.FORMULA, "altman_version": AL.ETIQUETA,
             "nota": "Aproximación: EJ27 = balance EJ26 + resultado del ejercicio después de impuestos; el activo no cambia porque la caja liberada "
                     "tapa el faltante y no cancela deuda en EJ27."}
 

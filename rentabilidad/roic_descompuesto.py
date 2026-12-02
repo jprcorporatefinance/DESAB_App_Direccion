@@ -88,24 +88,53 @@ def provision_ej(e):
     return sum(_PV.get(m, 0.0) for m in ms if m >= _PM.PROV_DESDE) / 1e6
 
 
+# 30/11/2026 (JPR, «pasalo a oficial»): capital EMPLEADO = usos = fuentes (capital_empleado.py), promedio de 12 meses a junio.
+#   usos = caja operativa (un mes de estructura) + cheques en cartera + clientes + bienes de cambio + bienes de uso + otros créditos + posición de IVA
+#          − proveedores (todos, también los con costo) − deudas fiscales y del giro − préstamos a tasa 0
+#   fuentes = patrimonio + deuda financiera con costo − activos no operativos (excedente de caja, comitente, sociedades, UTE)
+#   NOPAT = resultado operativo × (1 − t), SIN sumar el interés implícito de proveedores (queda dentro del costo: los proveedores son operativos).
+#   WACC = (PN × Ke + deuda financiera × Kd medido × (1 − t)) ÷ (PN + deuda con costo): el interés de la cartera lo pagan los préstamos con costo.
+# El capital bruto anterior (deudores + inventario + bienes de uso + un mes de estructura, proveedores dentro del WACC) queda como «_bruto».
+import capital_empleado as _CE
+_CEm = _CE.mensual()
+_KE12 = _CEm["K usos"].rolling(12, min_periods=12).mean()
+_T012 = (-_CEm["Préstamos a tasa 0"]).rolling(12, min_periods=12).mean()
+# 01/12/2026 (JPR, «corregilo»): una sola fecha y una sola deuda. Bancos, proveedores con costo y patrimonio salen del MISMO promedio
+# de 12 meses que el capital (antes: capital promedio con deuda y patrimonio de metricas_anuales) y el Ke se apalanca con bancos con
+# costo + proveedores con costo sobre el PN operativo (antes: sólo bancos sobre el PN contable). Ver parametros_capital.costo_coherente.
+_R12 = lambda c: _CEm[c].rolling(12, min_periods=12).mean()
+_BC12, _PC12, _BT12 = _R12("Deudas financieras con costo"), _R12("Proveedores con costo"), _R12("Deudas financieras")
+_PN12, _AF12 = _R12("Patrimonio neto"), -_R12("Activos no operativos")
+
+
+def _v12(s, ej):
+    v = s.get(f"{ej}-06")
+    return float(v) if v is not None and pd.notna(v) else None
+
 filas = []
 for ej, a in A.iterrows():
     r = R[ej]
     prov = max(float(a.proveedores), 0.0)
     peso_con, tasa_prov, fuente_prov = costo_proveedores(ej)
     prov_con, prov_sin = prov * peso_con, prov * (1 - peso_con)
-    I = prov_con * tasa_prov                                   # interés implícito dentro del costo de mercadería
+    coh = _v12(_PC12, ej) is not None and _v12(_KE12, ej) is not None
+    if coh:                                                    # mismo promedio de 12 meses que el capital
+        prov_con = _v12(_PC12, ej)
+    I = prov_con * tasa_prov                                  # interés implícito dentro del costo de mercadería
     banco = max(float(a.deuda_bancaria), 0.0)
     pn = float(a.patrimonio)
     caja_op = float(a.gastos_estructura) / 12
-    K = float(a.deudores) + float(a.inventario) + float(a.bienes_uso) + caja_op
+    K_bruto = float(a.deudores) + float(a.inventario) + float(a.bienes_uso) + caja_op
+    _k = _KE12.get(f"{ej}-06")
+    K = float(_k) if _k is not None and pd.notna(_k) else K_bruto
+    t0 = float(_T012.get(f"{ej}-06")) if pd.notna(_T012.get(f"{ej}-06", float("nan"))) else 0.0
 
     lic = r["licuacion"] or 0.0
     rep = {"Margen insumos a reposición": (a.ventas_insumos - a.costo_insumos) - r["tenencia"],
            "Margen granos": a.ventas_granos - a.costo_granos,
            "Servicios y bonificaciones": a.servicios_y_bonif - provision_ej(ej),
            "Estructura (TC real de EJ26)": -(a.gastos_estructura + lic),
-           "Financiación de proveedores": I}
+           "Financiación de proveedores": I}        # proveedores con costo = fuente: su interés implícito sale del costo y va al WACC
     norep = {"Tenencia de stock": r["tenencia"], "Remedición en pesos": r["remedicion"],
              "Intereses en pesos": r["intereses"], "Licuación de estructura": lic, K_PROV: provision_ej(ej)}
     assert abs(sum(rep.values()) + norep[K_PROV] - I - r["repetible"]) < 1e-3, ej
@@ -117,11 +146,23 @@ for ej, a in A.iterrows():
     ku = PC.ku(rf, erp, embi, PAR)
     kd, fuente_kd = costo_bancos(ej, rf)
     pn_w = max(pn, 0.0)
-    tot = pn_w + banco + prov_con + prov_sin
+    # bruto (anterior), para comparar
+    tot_b = pn_w + banco + prov_con + prov_sin
+    num_b = pn_w * ke + banco * kd * (1 - T) + prov_con * tasa_prov * (1 - T)
+    wacc_bruto = num_b / tot_b if tot_b > 0.5 else None
+    # empleado (oficial): patrimonio + deuda financiera con costo
+    bc = max(banco - t0, 0.0)
+    tot = pn_w + bc + prov_con
     num = pn_w * ke + banco * kd * (1 - T) + prov_con * tasa_prov * (1 - T)
     wacc = num / tot if tot > 0.5 else None
-    tc = pn_w + banco + prov_con
-    wacc_cc = num / tc if tc > 0.5 else None
+    pn_contable, af = pn, None
+    if coh:                                                    # oficial desde el 01/12/2026: una fecha, una deuda
+        banco, bc = _v12(_BT12, ej), _v12(_BC12, ej)
+        pn_contable, af = _v12(_PN12, ej), _v12(_AF12, ej)
+        c = PC.costo_coherente(K, bc, prov_con, banco, kd, tasa_prov, rf, erp, embi, PAR)
+        pn, pn_w = c["pnop"], max(c["pnop"], 0.0)
+        de, ke, bl, wacc, tot = c["de"], c["ke"], c["beta_l"], c["wacc"], K
+    wacc_cc = wacc
     ok = K > 0.5 and wacc is not None
     cargo = wacc * K if ok else 0.0
 
@@ -129,7 +170,8 @@ for ej, a in A.iterrows():
     nop_norep = sum(norep.values()) * (1 - T)
     pp = (lambda x: x * (1 - T) / K) if K > 0.5 else (lambda x: None)
     w = (lambda x: x / tot) if tot > 0.5 else (lambda x: None)
-    filas.append(dict(ej=ej, ventas=a.ventas_totales, K=K, caja_op=caja_op, Dprov=prov_con, prov_con=prov_con, prov_sin=prov_sin, banco=banco, patrimonio_fuente=pn,
+    nop_b = (sum(rep.values()) + sum(norep.values())) * (1 - T)
+    filas.append(dict(ej=ej, ventas=a.ventas_totales, K=K, caja_op=caja_op, Dprov=prov_con, prov_con=prov_con, prov_sin=prov_sin, banco=banco, patrimonio_fuente=pn, pn_op=pn if coh else None, pn_contable=pn_contable, activos_no_op=af, coherente=coh,
                       rep={k: pp(v) for k, v in rep.items()}, norep={k: pp(v) for k, v in norep.items()},
                       roic_rep=pp(sum(rep.values())), roic_norep=pp(sum(norep.values())),
                       roic=pp(sum(rep.values()) + sum(norep.values())),
@@ -137,13 +179,16 @@ for ej, a in A.iterrows():
                       dias=dict(cobro=a.deudores / a.ventas_totales * 365, stock=a.inventario / a.ventas_totales * 365,
                                 bu=a.bienes_uso / a.ventas_totales * 365, prov_libre=-prov_sin / a.ventas_totales * 365),
                       rf=rf, erp=erp, embi=embi, crp=embi, beta=bl, de=de, ke=ke, ku=ku, kd=kd, i_prov=tasa_prov, fuente_kd=fuente_kd, fuente_prov=fuente_prov, peso_prov_con=peso_con,
-                      w_prov=w(prov_con + prov_sin), w_prov_con=w(prov_con), w_prov_sin=w(prov_sin), w_banco=w(banco), w_eq=w(pn_w),
-                      aporte={"Patrimonio neto": w(pn_w) * ke if tot > 0.5 else None, "Bancos": w(banco) * kd * (1 - T) if tot > 0.5 else None,
+                      w_prov=w(prov_con), w_prov_con=w(prov_con), w_prov_sin=0.0, w_banco=w(bc), w_eq=w(pn_w), tasa0=t0, banco_con_costo=bc,
+                      aporte={"Patrimonio neto": (w(pn_w) * ke if ke is not None else 0.0) if tot > 0.5 else None, "Bancos": banco * kd * (1 - T) / tot if tot > 0.5 else None,
                               "Proveedores con interés": w(prov_con) * tasa_prov * (1 - T) if tot > 0.5 else None, "Proveedores sin costo": 0.0},
-                      wacc=wacc, wacc_cc=wacc_cc, cargo=cargo, dk=(banco + prov_con) / tot if tot > 0.5 else None, subsidio=0.0,
+                      wacc=wacc, wacc_cc=wacc_cc, cargo=cargo, dk=bc / tot if tot > 0.5 else None, subsidio=0.0,
+                      capital="empleado", K_bruto=K_bruto, wacc_bruto=wacc_bruto, nopat_bruto=nop_b,
+                      roic_bruto=nop_b / K_bruto if K_bruto > 0.5 else None, eva_bruto=nop_b - (wacc_bruto or 0) * K_bruto,
+                      interes_implicito_prov=I,
                       nopat_aj=nop_rep + nop_norep, nopat_rep_aj=nop_rep,
                       eva=nop_rep + nop_norep - cargo, eva_rep=nop_rep - cargo, eva_norep=nop_norep, eva_sin_sub=nop_rep + nop_norep - cargo,
-                      metodo="costo_efectivo_medido_20261120+parametros_unicos_20261129",
+                      metodo=("una_fecha_una_deuda_20261201+" if coh else "") + "capital_empleado_20261130+costo_efectivo_medido_20261120+parametros_unicos_20261129",
                       parametros={k: PAR[k] for k in ("beta_u", "r2", "beta_pais", "tam", "ili", "T")}, formula_ke=PC.FORMULA))
 
 json.dump(filas, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, indent=1, default=float)

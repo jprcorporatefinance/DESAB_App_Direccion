@@ -586,9 +586,9 @@
     r.append(w);
     const c = C(), ks = ["X1", "X2", "X3", "X4"], col = [c.s5, c.s3, c.s4, c.s7];
     graf(w.querySelector(".graf"), { grid: { right: 60 },
-      tooltip: { formatter: qs => { const f = H[qs[0].dataIndex]; return `<b>${EJ(f.ej)}</b>${ks.map((k, j) => fila(k + " (aporte)", col[j], nf(((f.altman || {}).aporte || {})[k], 2))).join("")}${fila("Constante", c.mut, "3,25")}${fila("Z″", c.text, nf(f.z, 2))}${fila("PD 1 año (Merton)", c.s8, P(f.pd1))}`; } },
+      tooltip: { formatter: qs => { const f = H[qs[0].dataIndex]; return `<b>${EJ(f.ej)}</b>${ks.map((k, j) => fila(k + " (aporte)", col[j], nf(((f.altman || {}).aporte || {})[k], 2))).join("")}${fila("Constante", c.mut, nf((f.altman || {}).const, 2))}${fila("Z″", c.text, nf(f.z, 2))}${fila("PD 1 año (Merton)", c.s8, P(f.pd1))}`; } },
       xAxis: { type: "category", data: H.map(f => EJ(f.ej)) }, yAxis: [{ type: "value", name: "Z″" }, { type: "value", name: "PD", axisLabel: { formatter: v => nf(v * 100, 0) + " %" }, splitLine: { show: false } }],
-      series: [{ name: "Constante", type: "bar", stack: "z", data: H.map(() => 3.25), itemStyle: { color: c.line } }, ...ks.map((k, j) => ({ name: k, type: "bar", stack: "z", data: H.map(f => ((f.altman || {}).aporte || {})[k]), itemStyle: { color: col[j] } })),
+      series: [{ name: "Constante", type: "bar", stack: "z", data: H.map(f => (f.altman || {}).const), itemStyle: { color: c.line } }, ...ks.map((k, j) => ({ name: k, type: "bar", stack: "z", data: H.map(f => ((f.altman || {}).aporte || {})[k]), itemStyle: { color: col[j] } })),
         { name: "PD 1 año (Merton)", type: "line", yAxisIndex: 1, data: H.map(f => f.pd1), lineStyle: { color: c.s8, width: 2.5 }, itemStyle: { color: c.s8 },
           markArea: undefined }, { name: "Zona segura", type: "line", data: H.map(() => 5.85), lineStyle: { type: "dashed", color: c.pos }, symbol: "none" }, { name: "Zona de riesgo", type: "line", data: H.map(() => 4.35), lineStyle: { type: "dashed", color: c.neg }, symbol: "none" }] });
   });

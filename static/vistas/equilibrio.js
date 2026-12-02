@@ -183,8 +183,13 @@
       // 3. Solvencia
       const provActBase = B.proveedores / B.activo;
       const provActNuevo = provNuevo / activoNuevo;
-      const z2Base = 3.25 + 6.56 * ((B.caja + B.creditos + B.otros_cred + B.stock - B.pasivo) / B.activo) + 3.26 * (B.pn / B.activo) + 6.72 * (B.ebit_12m / B.activo) + 1.05 * (B.pn / B.pasivo);
-      const z2Nuevo = 3.25 + 6.56 * ((acNuevo - pasivoNuevo) / activoNuevo) + 3.26 * (pnNuevo / activoNuevo) + 6.72 * (ebitNuevo / activoNuevo) + 1.05 * (pnNuevo / pasivoNuevo);
+      // fórmula única (altman.py): la base es el Z″ oficial del mes; la simulación le suma la variación con los mismos pesos
+      const AL = B.altman || { constante: 3.25, pesos: { X1: 6.56, X2: 3.26, X3: 6.72, X4: 1.05 } };
+      const zpp = (ac, pas, act, pn, ebit) => AL.constante + AL.pesos.X1 * ((ac - pas) / act) + AL.pesos.X2 * (pn / act) + AL.pesos.X3 * (ebit / act) + AL.pesos.X4 * (pn / pas);
+      const nc = B.creditos_nc || 0;
+      const z2Crudo = zpp(B.caja + B.creditos + B.otros_cred - nc + B.stock, B.pasivo, B.activo, B.pn, B.ebit_12m);
+      const z2Base = B.z2 != null ? B.z2 : z2Crudo;
+      const z2Nuevo = z2Base + (zpp(acNuevo - nc, pasivoNuevo, activoNuevo, pnNuevo, ebitNuevo) - z2Crudo);
 
       // 4. Riesgo
       const moraAhorrada = Math.max(0, libCred * 0.045); // menor exposición en calle reduce incobrables esperados
@@ -208,7 +213,7 @@
           <div class="ei-dim">3. Solvencia · Altman Z″ y Fondeo</div>
           <div class="ei-v">${f.N(z2Nuevo, 2)} <span class="chip ${z2Nuevo >= 5.85 ? "ok" : z2Nuevo >= 4.35 ? "av" : "no"}">${z2Nuevo >= 5.85 ? "Zona segura" : z2Nuevo >= 4.35 ? "Zona gris" : "Zona crítica"}</span></div>
           <div class="ei-d ${provActNuevo <= 0.55 ? "pos" : "neg"}">Proveedores / Activo: <b>${f.P(provActNuevo, 1)}</b> (meta ≤ 55 %)</div>
-          <div class="mut" style="font-size:11px;margin-top:2px">Altman Z″ actual: ${f.N(z2Base, 2)} · Prov/Activo actual: ${f.P(provActBase, 1)}</div>
+          <div class="mut" style="font-size:11px;margin-top:2px">Altman Z″ actual: ${f.N(z2Base, 2)} <span title="${(B.altman || {}).formula || ''}">(${(B.altman || {}).etiqueta || 'Altman Z″'})</span> · Prov/Activo actual: ${f.P(provActBase, 1)}</div>
         </div>
         <div class="eq-imp-box" style="border-left:4px solid ${dso <= 80 ? col("--good") : dso <= 95 ? col("--warning") : col("--critical")}">
           <div class="ei-dim">4. Riesgo de Crédito y Exposición</div>

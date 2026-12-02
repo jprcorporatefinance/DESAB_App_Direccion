@@ -92,16 +92,16 @@
     app.innerHTML = `<div class="cc">
       <div class="cc-kick"><i></i>2 · Por qué pasó · Causas y negocios · Costo de capital</div>
       <h1>El capital de DESAB cuesta ${P(rec, 1)}, no 17,7 %: rinde ${P(R.rep_ej26, 1)} y le faltan ${nf((rec - R.rep_ej26) * 100, 1)} puntos para crear valor</h1>
-      <p class="baj">Con un solo juego de parámetros, las tasas dejan de contradecirse: cada una responde una pregunta distinta. Para el ROIC y el RONIC la vara es ${P(rec)} (rango ${P(E.unif_sin.tasa, 1)} a ${P(E.dueno.tasa, 1)}); el 17,72 % sólo sirve para valuar la empresa entera.</p>
+      <p class="baj">Con un solo juego de parámetros, las tasas dejan de contradecirse: cada una responde una pregunta distinta. El ROIC del período se mide contra el WACC devengado (${P(E.oficial.tasa)} en EJ26); el RONIC y toda decisión, contra el WACC marginal de hoy (${P(rec)}, el mismo de #/capital-empleado; rango ${P(E.unif_sin.tasa, 1)} a ${P(E.dueno.tasa, 1)}); el ${P(E.ku.tasa)} sólo sirve para valuar la empresa entera.</p>
       <div class="firma">Equipo JPR · cifras EJ26 y 12 meses a ${esc(mes)} · propuesta del 29/11/2026, a aprobar</div>
       <div class="cc-cifras">
-        <div class="cc-cifra esp"><div class="n">Vara del ROIC y el RONIC</div><div class="v">${P(rec)}</div><div class="d">costo del capital empleado, estructura real; rango ${P(E.unif_sin.tasa, 1)}–${P(E.dueno.tasa, 1)}</div></div>
+        <div class="cc-cifra esp"><div class="n">WACC marginal (para decidir)</div><div class="v">${P(rec)}</div><div class="d">costo del capital empleado, estructura real; rango ${P(E.unif_sin.tasa, 1)}–${P(E.dueno.tasa, 1)}</div></div>
         <div class="cc-cifra"><div class="n">ROIC repetible</div><div class="v">${P(R.rep_ej26)}</div><div class="d">EJ26; en 12 meses a ${esc(mes)}: ${P(R.rep_12m)}</div></div>
-        <div class="cc-cifra mal"><div class="n">EVA repetible a la vara</div><div class="v">${M(evaRec26)}</div><div class="d">EJ26 = (${P(R.rep_ej26)} − ${P(rec)}) × ${nf(K, 1)} M; 12 meses: ${M(eva12)}</div></div>
+        <div class="cc-cifra mal"><div class="n">EVA repetible al WACC marginal</div><div class="v">${M(evaRec26)}</div><div class="d">EJ26 = (${P(R.rep_ej26)} − ${P(rec)}) × ${nf(K, 1)} M; 12 meses: ${M(eva12)}</div></div>
         <div class="cc-cifra"><div class="n">Ku de mercado</div><div class="v">${P(E.ku.tasa)}</div><div class="d">sólo para valuar (APV), nunca como vara del ROIC</div></div>
       </div>
       <div class="cc-rec esp"><b class="t">La respuesta, en tres líneas</b>
-        1. <b>Contra el ROIC y el RONIC</b> se compara el costo del capital que efectivamente financia los activos: ${P(rec)} (patrimonio al ${P(D.ke.jpr)}, bancos y proveedores a lo que cobran). Esa es la vara.<br>
+        1. <b>Contra el ROIC del período</b> se compara el WACC devengado, con las tasas que efectivamente se pagaron (${P(E.oficial.tasa)} en EJ26). <b>Contra el RONIC y cada decisión</b>, el WACC marginal: lo que cuesta hoy el próximo dólar (${P(rec)}: patrimonio a Ke de hoy, bancos y proveedores a lo que cobran hoy, con la estructura del último cierre). La «vara» de 5,79 % del 29/11 quedó retirada el 01/12/2026: volvía a sumar como fuente gratis a los proveedores sin costo, que el capital empleado ya resta.<br>
         2. <b>El 8 % intuitivo</b> es el techo razonable del rango (${P(E.dueno.tasa)}): exige al patrimonio lo que exigiría un dueño con todo su capital en DESAB e imputa costo al crédito gratuito.<br>
         3. <b>El 17–22 %</b> es el Ku: el costo de los activos si los pagaran sólo los dueños. Sirve para valuar con APV, sumando aparte el subsidio de los proveedores. Usarlo como vara del ROIC rechaza todo, porque ignora que el ${P(D.pesos_ej26.prov_interes + D.pesos_ej26.prov_sin_costo, 0)} del capital lo ponen los proveedores a ${P(D.parametros.i_prov.valor, 1)} o gratis.</div>
 
@@ -120,13 +120,13 @@
       </div>
 
       <div class="cc-sec" id="cc-mercado"><div class="cc-kick"><i></i>Validación de mercado</div>
-        <h2>El mercado le presta a DESAB a 6–9 %; la vara de ${P(rec, 1)} está anclada en esos precios</h2>
+        <h2>El mercado le presta a DESAB a 6–9 %; el WACC marginal de ${P(rec, 1)} está anclado en esos precios</h2>
         ${porque('Lo observado son precios reales: los préstamos vigentes y los planes de proveedores, comparando precio financiado contra contado. Las referencias son el bono del Tesoro de EE. UU. y el soberano argentino. El Ke es modelo y se ubica, como corresponde, sobre el soberano.')}
         ${graf('cc-g-mercado', 'Lo que cuesta cada fuente', 'tasa anual en USD · azul: observado en Clarion · gris: referencia de mercado · verde: modelo (Ke)', 'financiamiento/datos/costo_financiamiento.json; grafo de conocimiento', 340)}
       </div>
 
       <div class="cc-sec" id="cc-sens"><div class="cc-kick"><i></i>Qué implica cada tasa</div>
-        <h2>Con la vara correcta, DESAB está a ${M(-evaRec26, 1)} de crear valor; con el Ku parecería un negocio sin arreglo (${M((R.rep_ej26 - E.ku.tasa) * K, 1)})</h2>
+        <h2>Con la tasa correcta (WACC marginal), DESAB está a ${M(-evaRec26, 1)} de crear valor; con el Ku parecería un negocio sin arreglo (${M((R.rep_ej26 - E.ku.tasa) * K, 1)})</h2>
         ${porque('La línea es el EVA repetible de EJ26 según la tasa que se use: (ROIC repetible − tasa) × capital. Las marcas muestran dónde cae cada tasa. El corte con el cero es el ROIC repetible: cualquier tasa por debajo dice que el negocio crea valor.')}
         ${graf('cc-g-sens', 'EVA repetible según la tasa', 'M USD por año · EJ26 y 12 meses a ' + mes, 'roic_descompuesto.json; unidades de negocio (12 meses)', 340)}
         <table class="cc-tab"><thead><tr><th>Medida</th><th>Se compara con</th><th>Por qué</th><th>Qué pasa si se usa otra</th></tr></thead><tbody>
@@ -135,18 +135,18 @@
           <tr><td>TIR de un proyecto pagado por dueños y bancos (planta, sociedad en China)</td><td>${P(E.inversor.tasa)}</td><td>ese proyecto no trae financiación de proveedores</td><td>con ${P(rec, 1)}, se aprobarían proyectos que no pagan el capital de los dueños</td></tr>
           <tr><td>Valor de la empresa entera (APV)</td><td>${P(E.ku.tasa)} + subsidio de proveedores aparte</td><td>un comprador exige el riesgo del activo; el crédito barato se valúa por separado</td><td>con ${P(rec, 1)} se inflaría el valor; sin sumar el subsidio, se lo subestimaría</td></tr>
         </tbody></table>
-        <div class="cc-rec"><b class="t">RONIC de los últimos tres años</b>${R.ronic.slice(-4).map(r => `EJ${String(r.ej).slice(2)}: ${r.ronic == null ? '–' : P(r.ronic, 1)} (ΔNOPAT repetible ${Ms(r.dNOPAT_rep)} ÷ Δcapital ${Ms(r.dK)})`).join(' · ')}. Contra la vara de ${P(rec, 1)}, el capital agregado en los últimos dos ejercicios no la pagó.</div>
+        <div class="cc-rec"><b class="t">RONIC de los últimos tres años</b>${R.ronic.slice(-4).map(r => `EJ${String(r.ej).slice(2)}: ${r.ronic == null ? '–' : P(r.ronic, 1)} (ΔNOPAT repetible ${Ms(r.dNOPAT_rep)} ÷ Δcapital ${Ms(r.dK)})`).join(' · ')}. Contra el WACC marginal de ${P(rec, 1)}, el capital agregado en los últimos dos ejercicios no la pagó.</div>
       </div>
 
       <div class="cc-sec" id="cc-subsiste"><div class="cc-kick"><i></i>¿Por qué subsiste con EVA negativo?</div>
         <h2>EVA negativo no es pérdida: DESAB gana plata todos los años, pero ${P(C.macro_acum / C.nopat_acum, 0)} vino de la macro y el crecimiento lo financiaron los proveedores</h2>
-        ${porque('Las barras apilan la ganancia operativa repetible (azul) y la que vino de la macro: licuación, remedición, tenencia (gris). La línea es lo que cuesta el capital a la vara recomendada. Cuando la barra azul queda debajo de la línea, el negocio no paga su capital aunque gane plata.')}
-        ${graf('cc-g-subsiste', 'Ganancia operativa contra costo del capital', 'M USD por ejercicio · NOPAT repetible + rentas de la macro contra tasa recomendada × capital', 'roic_descompuesto.json', 360)}
+        ${porque('Las barras apilan la ganancia operativa repetible (azul) y la que vino de la macro: licuación, remedición, tenencia (gris). La línea es lo que cuesta el capital al WACC marginal. Cuando la barra azul queda debajo de la línea, el negocio no paga su capital aunque gane plata.')}
+        ${graf('cc-g-subsiste', 'Ganancia operativa contra costo del capital', 'M USD por ejercicio · NOPAT repetible + rentas de la macro contra WACC marginal × capital', 'roic_descompuesto.json', 360)}
         <div class="cc-dos">
           <div>${graf('cc-g-fin', 'Quién financió el crecimiento del capital', `M USD · de EJ${String(C.desde).slice(2)} a EJ${String(C.hasta).slice(2)}`, 'roic_descompuesto.json (fuentes del capital)', 300)}</div>
           <div class="cc-rec" style="margin-top:22px"><b class="t">Cómo se lee</b>
             <p class="cc-p" style="margin:0 0 8px"><b>Subsiste</b> porque la ganancia contable fue positiva ${C.anios_nopat_pos} de ${C.n} ejercicios (${M(C.nopat_acum, 1)} acumulados) y porque los proveedores pusieron ${M(C.d_prov, 1)} de los ${M(C.dK, 1)} que creció el capital, casi gratis.</p>
-            <p class="cc-p" style="margin:0 0 8px"><b>Pero</b> el negocio repetible ganó ${M(C.nopat_rep_acum, 1)} en ${C.n} años: a la vara recomendada, un EVA repetible acumulado de ${M(C.eva_rep_acum, 1)}. El informado (${Ms(C.eva_acum, 1)}) es positivo sólo por la macro.</p>
+            <p class="cc-p" style="margin:0 0 8px"><b>Pero</b> el negocio repetible ganó ${M(C.nopat_rep_acum, 1)} en ${C.n} años: al WACC marginal, un EVA repetible acumulado de ${M(C.eva_rep_acum, 1)}. El informado (${Ms(C.eva_acum, 1)}) es positivo sólo por la macro.</p>
             <p class="cc-p" style="margin:0"><b>Qué implica:</b> los dueños ganan menos de lo que ganarían con el mismo riesgo en otro lado, y la empresa depende de dos cosas que no controla: la macro y el crédito de Corteva. Cuando la macro deja de sumar, como en los 12 meses a ${esc(mes)}, aparece la pérdida de valor.</p></div>
         </div>
       </div>
@@ -154,7 +154,7 @@
       <div class="cc-sec" id="cc-vara"><div class="cc-kick"><i></i>La vara: el sector y nosotros</div>
         <h2>El sector agro apenas cubre su capital; lo que separa a DESAB no es el margen sino que necesita ${nf(D.vara.filas[1].cap_trabajo_ventas / D.vara.filas[2].cap_trabajo_ventas, 1)} veces más capital por dólar vendido</h2>
         ${porque('Se comparan las mismas medidas con reglas fijas: ROIC contra su costo, margen operativo, capital por dólar de venta y sus partes. DESAB aparece en su mejor año (EJ16) y hoy; los sectores son de Damodaran, empresas de EE. UU. Sirven como vara de forma, no de nivel.')}
-        <div class="cc-dos">${graf('cc-g-vara1', 'ROIC contra su costo', 'tanto por ciento · DESAB repetible a la vara recomendada; sectores con su costo de capital', 'Damodaran ene-2026; roic_descompuesto.json', 320)}${graf('cc-g-vara2', 'Capital por dólar vendido y sus partes', 'tanto por uno de las ventas · deudores, stock y proveedores', 'Damodaran ene-2026 (wcdata); roic_descompuesto.json (días ÷ 365)', 320)}</div>
+        <div class="cc-dos">${graf('cc-g-vara1', 'ROIC contra su costo', 'tanto por ciento · DESAB repetible al WACC marginal; sectores con su costo de capital', 'Damodaran ene-2026; roic_descompuesto.json', 320)}${graf('cc-g-vara2', 'Capital por dólar vendido y sus partes', 'tanto por uno de las ventas · deudores, stock y proveedores', 'Damodaran ene-2026 (wcdata); roic_descompuesto.json (días ÷ 365)', 320)}</div>
         <table class="cc-tab"><thead><tr><th>Quién</th><th class="n">ROIC</th><th class="n">Su costo</th><th class="n">Margen operativo</th><th class="n">Capital ÷ ventas</th><th class="n">Deudores ÷ ventas</th><th class="n">Stock ÷ ventas</th><th class="n">Proveedores ÷ ventas</th></tr></thead>
           <tbody>${D.vara.filas.map((f, i) => `<tr class="${i < 2 ? 'dest' : ''}"><td>${esc(f.quien)}</td><td class="n">${P(f.roic, 1)}</td><td class="n">${P(f.wacc, 1)}</td><td class="n">${P(f.margen_op_dt, 1)}</td><td class="n">${P(f.cap_trabajo_ventas, 0)}</td><td class="n">${P(f.deudores_ventas, 0)}</td><td class="n">${P(f.stock_ventas, 0)}</td><td class="n">${P(f.proveedores_ventas, 0)}</td></tr>`).join('')}</tbody></table>
         <p class="cc-mini">${esc(D.vara.nota)}</p>
@@ -162,7 +162,7 @@
 
       <div class="cc-sec" id="cc-unidades"><div class="cc-kick"><i></i>Por unidad de negocio</div>
         <h2>Ninguna unidad, salvo Semillas, paga ${P(rec, 1)}; en Fitosanitarios y Fertilizantes falta margen o sobran días, y en Combustibles, Servicios y Granos la estructura se come el margen</h2>
-        ${porque('Cada barra es el EVA repetible de 12 meses de la unidad a la vara recomendada: lo que gana sin la macro menos lo que cuesta su capital. La suma da el EVA de la empresa. Hacé clic en una barra o en un botón para abrir la unidad: sus causas, qué le falta, sus palancas y su presupuesto.')}
+        ${porque('Cada barra es el EVA repetible de 12 meses de la unidad al WACC marginal: lo que gana sin la macro menos lo que cuesta su capital. La suma da el EVA de la empresa. Hacé clic en una barra o en un botón para abrir la unidad: sus causas, qué le falta, sus palancas y su presupuesto.')}
         ${graf('cc-g-uni', 'EVA repetible por unidad de negocio', `M USD · 12 meses a ${mes} · a ${P(rec)} (y al Ku, en gris, para ver el error)`, 'plan_valor/datos/unidades.json (Σ unidades = empresa)', 340)}
         <div class="cc-uni" id="cc-unibtn">${D.unidades.map((u, i) => `<button data-i="${i}" class="${i === 0 ? 'on' : ''}">${esc(u.nombre)}</button>`).join('')}</div>
         <div id="cc-unidet"></div>
@@ -172,7 +172,7 @@
         <table class="cc-tab"><thead><tr><th>Parámetro</th><th class="n">Valor</th><th>Fuente</th></tr></thead><tbody>
           ${Object.entries(D.parametros).map(([k, x]) => `<tr><td>${esc(k)}</td><td class="n">${['T', 'erp', 'rf', 'embi', 'tam', 'ili', 'kd_banco', 'i_prov', 'ke_dueno', 'r2'].includes(k) ? P(x.valor) : nf(x.valor, 4)}</td><td class="cc-mini">${esc(x.fuente)}</td></tr>`).join('')}
         </tbody></table>
-        <div class="cc-rec esp"><b class="t">Qué se corrigió el 29/11/2026</b>La medición oficial del EVA usaba un Ke de ${P(D.ke.anterior)}, con βu 0,80 y R² 0,30, sin βpaís ni primas, y la valuación usaba otros parámetros. Desde hoy todas las tasas salen de esta tabla (parametros_capital.py), con la misma fórmula. El costo efectivo oficial de EJ26 pasa de ${P(E.anterior.tasa)} a ${P(E.oficial.tasa)}, con Ke ${P(D.ke.oficial)} y Rf, ERP y EMBI promedio del ejercicio. La vara de hoy es ${P(rec)}: la misma fórmula, con el mercado del último dato. El grafo ya compara el RONIC con el costo del capital empleado y no con el Ku.</div>
+        <div class="cc-rec esp"><b class="t">Qué se corrigió el 29/11/2026</b>La medición oficial del EVA usaba un Ke de ${P(D.ke.anterior)}, con βu 0,80 y R² 0,30, sin βpaís ni primas, y la valuación usaba otros parámetros. Desde hoy todas las tasas salen de esta tabla (parametros_capital.py), con la misma fórmula. El costo efectivo oficial de EJ26 pasa de ${P(E.anterior.tasa)} a ${P(E.oficial.tasa)}, con Ke ${P(D.ke.oficial)} y Rf, ERP y EMBI promedio del ejercicio. El WACC marginal de hoy es ${P(rec)}: la misma fórmula, con el mercado del último dato. El grafo ya compara el RONIC con el costo del capital empleado y no con el Ku.</div>
       </div>
     </div>`;
 
@@ -186,7 +186,7 @@
       series: [{ type: 'bar', barMaxWidth: 22, data: ord.map(x => ({ value: x.tasa, itemStyle: { color: zona(x.id) } })), label: { show: true, position: 'right', formatter: p => P(p.value), fontSize: 11.5, color: TINTA },
         markLine: { silent: true, symbol: 'none', data: [{ xAxis: R.rep_ej26, lineStyle: { color: AZUL, type: 'dashed' }, label: { formatter: 'ROIC repetible EJ26 ' + P(R.rep_ej26, 1), color: AZUL, fontWeight: 700, position: 'start' } }] } }] });
 
-    const CORTO = ['Anterior', 'Tabla única', 'Oficial EJ26', 'Mercado hoy', 'Vara ROIC', 'Prov. a su costo', 'Ke del dueño', 'Techo 8 %', 'Sin prov.', 'Ku', 'Ruta Dam.', 'Ku Dam.'];
+    const CORTO = ['Anterior', 'Tabla única', 'Oficial EJ26', 'Mercado hoy', 'WACC marginal', 'Prov. a su costo', 'Ke del dueño', 'Techo 8 %', 'Sin prov.', 'Ku', 'Ruta Dam.', 'Ku Dam.'];
     cascada($('#cc-g-puente'), D.puente.map((p, i) => ({ ...p, corto: CORTO[i], valor: p.valor, color: p.total ? (p.nombre.startsWith('Recomendada') ? VERDE : p.nombre.startsWith('Techo') ? '#6FA77A' : p.nombre.startsWith('Costo efectivo') ? GRIS : p.nombre.startsWith('Oficial') ? AZUL : NEG) : null })),
       { fmt: v => nf(v * 100, 2) + ' %', marca: { y: R.rep_ej26, t: 'ROIC repetible EJ26' } });
 
@@ -196,7 +196,7 @@
       yAxis: { type: 'category', inverse: true, data: mk.map(x => x.fuente), axisTick: { show: false }, axisLine: { lineStyle: { color: TINTA } }, axisLabel: { fontSize: 11.5, color: TINTA, width: 320, overflow: 'break' } },
       xAxis: ejeVal(v => nf(v * 100, 0) + ' %'),
       series: [{ type: 'bar', barMaxWidth: 20, data: mk.map(x => ({ value: x.tasa, itemStyle: { color: x.tipo === 'observado' ? AZUL : x.tipo === 'referencia' ? GRIS : VERDE } })), label: { show: true, position: 'right', formatter: p => P(p.value), fontSize: 11.5 },
-        markLine: { silent: true, symbol: 'none', data: [{ xAxis: rec, lineStyle: { color: VERDE, type: 'dashed', width: 1.5 }, label: { formatter: 'vara ' + P(rec, 1), color: VERDE, fontWeight: 700, position: 'start' } }] } }] });
+        markLine: { silent: true, symbol: 'none', data: [{ xAxis: rec, lineStyle: { color: VERDE, type: 'dashed', width: 1.5 }, label: { formatter: 'marginal ' + P(rec, 1), color: VERDE, fontWeight: 700, position: 'start' } }] } }] });
 
     const S = D.sensibilidad, marcas = ['recomendada', 'dueno', 'inversor', 'ku', 'dam'].map(id => E[id]);
     chart($('#cc-g-sens'), { grid: { left: 60, right: 30, top: 40, bottom: 50 }, legend: { top: 0, right: 0, textStyle: { fontSize: 11.5 } },
@@ -205,7 +205,7 @@
       yAxis: ejeVal(v => nf(v, 0) + ' M'),
       series: [{ type: 'line', name: 'EJ26', showSymbol: false, lineStyle: { width: 3, color: AZUL }, data: S.map(s => [s.tasa, s.eva_rep_ej26]),
         markLine: { silent: true, symbol: 'none', data: [{ yAxis: 0, lineStyle: { color: TINTA, width: 1 }, label: { show: false } },
-          ...marcas.map(m => ({ xAxis: m.tasa, lineStyle: { color: m.id === 'recomendada' ? VERDE : m.id === 'ku' || m.id === 'dam' ? NEG : GRIS, type: 'dashed' }, label: { formatter: m.id === 'recomendada' ? 'vara ' + P(m.tasa, 1) : m.id === 'dueno' ? '≈ 8 %' : m.id === 'ku' ? 'Ku' : m.id === 'dam' ? 'Damodaran' : m.id === 'inversor' ? 'proyectos' : 'oficial', fontSize: 10.5, color: m.id === 'recomendada' ? VERDE : '#555', position: 'insideEndTop' } }))] } },
+          ...marcas.map(m => ({ xAxis: m.tasa, lineStyle: { color: m.id === 'recomendada' ? VERDE : m.id === 'ku' || m.id === 'dam' ? NEG : GRIS, type: 'dashed' }, label: { formatter: m.id === 'recomendada' ? 'marginal ' + P(m.tasa, 1) : m.id === 'dueno' ? '≈ 8 %' : m.id === 'ku' ? 'Ku' : m.id === 'dam' ? 'Damodaran' : m.id === 'inversor' ? 'proyectos' : 'oficial', fontSize: 10.5, color: m.id === 'recomendada' ? VERDE : '#555', position: 'insideEndTop' } }))] } },
         { type: 'line', name: '12 meses', showSymbol: false, lineStyle: { width: 2, color: AZUL3, type: 'dashed' }, data: S.map(s => [s.tasa, s.eva_rep_12m]) }] });
 
     const sb = D.subsiste;
@@ -214,7 +214,7 @@
       xAxis: ejeCat(sb.map(z => 'EJ' + String(z.ej).slice(2))), yAxis: ejeVal(v => nf(v, 0) + ' M'),
       series: [{ type: 'bar', name: 'NOPAT repetible', stack: 'n', barMaxWidth: 34, itemStyle: { color: AZUL }, data: sb.map(z => z.nopat_rep) },
         { type: 'bar', name: 'Rentas de la macro', stack: 'n', barMaxWidth: 34, itemStyle: { color: AZUL3 }, data: sb.map(z => z.macro) },
-        { type: 'line', name: 'Costo del capital (vara × capital)', symbol: 'circle', symbolSize: 6, lineStyle: { color: NEG, width: 2 }, itemStyle: { color: NEG }, data: sb.map(z => rec * z.K) }] });
+        { type: 'line', name: 'Costo del capital (WACC marginal × capital)', symbol: 'circle', symbolSize: 6, lineStyle: { color: NEG, width: 2 }, itemStyle: { color: NEG }, data: sb.map(z => rec * z.K) }] });
 
     cascada($('#cc-g-fin'), [{ nombre: 'Capital EJ' + String(C.desde).slice(2), valor: D.subsiste[0].K, total: true, op: 'capital empleado' },
       { nombre: 'Proveedores', valor: C.d_prov, op: 'aumento del crédito de proveedores (con y sin interés)' }, { nombre: 'Patrimonio', valor: C.d_patrimonio, op: 'ganancias retenidas y aportes' },
@@ -259,7 +259,7 @@
       <h2 style="font:400 26px/1.2 var(--serif);margin:14px 0 4px">${esc(u.nombre)}: ${u.eva_rep_rec >= 0 ? `paga su capital (${Ms(u.eva_rep_rec)})` : `le faltan ${M(-u.eva_rep_rec)} por año`}; ${falta > 0 ? `necesita ${pp(falta)} más de margen` : 'el margen alcanza'}${u.dias_faltan ? ` o ${nf(u.dias_faltan, 0)} días menos de capital` : ''}</h2>
       <div class="cc-cifras">
         <div class="cc-cifra"><div class="n">Ventas 12 meses</div><div class="v">${M(u.ventas, 1)}</div><div class="d">capital ${M(u.K, 1)} · rotación ${nf(u.rotacion, 2)} veces</div></div>
-        <div class="cc-cifra ${u.roic_rep >= rec ? 'esp' : 'mal'}"><div class="n">ROIC repetible</div><div class="v">${P(u.roic_rep, 1)}</div><div class="d">contra la vara ${P(rec, 1)}</div></div>
+        <div class="cc-cifra ${u.roic_rep >= rec ? 'esp' : 'mal'}"><div class="n">ROIC repetible</div><div class="v">${P(u.roic_rep, 1)}</div><div class="d">contra el WACC marginal ${P(rec, 1)}</div></div>
         <div class="cc-cifra"><div class="n">Margen repetible / necesario</div><div class="v">${P(u.margen_rep, 2)}</div><div class="d">necesario ${P(u.margen_necesario, 2)} = ${P(rec, 1)} × capital ÷ ventas</div></div>
         <div class="cc-cifra"><div class="n">Margen bruto: real / presupuesto EJ27</div><div class="v">${mb12 != null ? P(mb12, 1) : '–'}</div><div class="d">${pr.margen_pct != null ? `presupuesto EJ27: ${P(pr.margen_pct, 1)} sobre ventas ${M(pr.ventas, 1)} (${pp(pr.margen_pct - (mb12 || 0), 1)})` : 'la unidad no tiene línea propia en el presupuesto'}</div></div>
       </div>

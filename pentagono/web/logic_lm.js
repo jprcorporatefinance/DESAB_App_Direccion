@@ -903,7 +903,7 @@
       el.innerHTML = `<div class="ll" style="max-width:none"><div class="ll-kick"><i></i>Del dato a la cifra · cada paso con su fórmula y su fuente</div>
         ${expr ? `<p style="font:italic 15px/1.5 var(--serif)">Expresión compuesta: <span style="font-family:var(--mono,monospace);font-style:normal;font-size:12.5px">${esc(expr)}</span></p>` : ''}${trazaG(pasos)}</div>`; });
     // Z″ en cascada
-    const T = [['Constante', 3.25, 'constante del Z″ (Altman, Hartzell y Peck 1995)'], ['6,56 × X1', 6.56 * v.x1, `X1 = (PN − bienes de uso)/activo = ${nf(v.x1, 4)} (todo el pasivo es corriente)`],
+    const T = [['Constante', 3.25, 'constante del Z″ (Altman, Hartzell y Peck 1995) · fórmula única altman.py v1.0, 30/11/2026'], ['6,56 × X1', 6.56 * v.x1, `X1 = (activo corriente 1.1 − pasivo)/activo = ${nf(v.x1, 4)} (todo el pasivo es corriente; bienes de uso, inversiones y créditos no corrientes fuera)`],
       ['3,26 × X2', 3.26 * v.x2, `X2 = PN/activo = ${nf(v.x2, 4)} (el BI no separa ganancias retenidas)`], ['6,72 × X3', 6.72 * v.x3, `X3 = EBIT/activo = ${nf(v.x3, 4)}`], ['1,05 × X4', 1.05 * v.x4, `X4 = PN/pasivo = ${nf(v.x4, 4)}`]];
     let acc = 0; const base = [], val = [], col = [], et = [], op = [];
     T.forEach(([n, x, o]) => { base.push(acc); val.push(x); col.push(AZUL2); et.push('+' + nf(x, 2)); op.push(o); acc += x; });

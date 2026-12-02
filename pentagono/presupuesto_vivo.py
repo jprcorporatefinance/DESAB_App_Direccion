@@ -1090,6 +1090,11 @@ def _rutas_flujo():
         out += PO.rutas()
     except Exception:  # noqa: BLE001
         traceback.print_exc()
+    try:   # caja disponible mes por mes, real desde 2010 y proyectada con la posición oficial (pentagono/caja_disponible.py)
+        from pentagono import caja_disponible as CD
+        out += CD.rutas()
+    except Exception:  # noqa: BLE001
+        traceback.print_exc()
     return out
 
 

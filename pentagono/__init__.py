@@ -113,6 +113,26 @@ def estado_cierre() -> dict:
     return estado_mes.estados()
 
 
+async def api_capital_empleado(r: Request):
+    """Capital empleado por usos y por fuentes, mes a mes (capital_empleado.py), con ROIC, WACC y EVA de cada ejercicio."""
+    try:
+        import capital_empleado as CE
+        if r.query_params.get("rehacer"):
+            await _sync(CE.generar)
+        return N.ok(**(await _sync(CE.vista)))
+    except Exception as e:
+        return N.err(e)
+
+
+async def api_formacion_valor(r: Request):
+    """Flujograma de la formación del valor: ROE por causas y fuentes contra Ke por componentes (pentagono/formacion_valor.py, 01/12/2026)."""
+    try:
+        from . import formacion_valor as FV
+        return N.ok(**(await _sync(FV.calcular, r.query_params.get("periodo"))))
+    except Exception as e:
+        return N.err(e)
+
+
 async def api_cierre(r: Request):
     try:
         return N.ok(**(await _sync(estado_cierre)))
@@ -219,6 +239,7 @@ def causa_cuentas(causa: str, desde: str, hasta: str) -> dict:
             ff = s.filas(sql)
         sg = c.get("signo", 1)
         for f in ff:
+            f["res"] = -float(f["usd"] or 0)          # signo de resultado (ingreso +, costo −), igual para todos los conceptos
             f["ars"] = float(f["ars"] or 0) * sg
             f["usd"] = float(f["usd"] or 0) * sg
             f["concepto"] = c["t"]
@@ -226,7 +247,36 @@ def causa_cuentas(causa: str, desde: str, hasta: str) -> dict:
         filas += ff
     filas.sort(key=lambda f: -abs(f["usd"]))
     from . import motor as M
-    return N.limpio({"causa": causa, "explica": M.EXPLICA.get(causa, ""), "desde": desde, "hasta": hasta, "filas": filas,
+    # subtotales (pedido del 30/11/2026): venta, costo, otros ingresos y gastos de la causa, su resultado, el NOPAT y el margen NOPAT ÷ venta
+    def grupo(f):
+        nom, c, con = (f.get("cuenta") or "").upper(), str(f.get("cta") or ""), (f.get("concepto") or "")
+        if c.startswith("4"):
+            return "Venta" if ("VENTA" in nom or con.startswith("Ventas")) else "Otros ingresos"
+        return "Costo" if c.startswith("5") and (con.startswith("Costo") or c.startswith("510201") or "COSTO" in nom) else "Gastos y otros"
+    sub = {k: 0.0 for k in ("Venta", "Costo", "Otros ingresos", "Gastos y otros")}
+    for f in filas:
+        if not f["saldo"]:
+            sub[grupo(f)] += f["res"]
+    res = sum(sub.values())
+    nopat = res * (1 - M.T)
+    # conciliación con la medida del Tablero (la causa sale de la serie mensual de métricas, no del mayor)
+    try:
+        S = M.leer()
+        tab = sum(((f.get("mes") or {}).get("causas") or {}).get(causa) or 0.0 for f in S["meses"] if desde <= f["ym"] <= hasta) * 1e6
+    except Exception:  # noqa: BLE001
+        tab = None
+    subtotales = {"filas": [{"n": k, "usd": v} for k, v in sub.items()], "resultado": res, "t": M.T, "nopat": nopat, "tablero": tab,
+                  "margen_bruto": sub["Venta"] + sub["Costo"],
+                  # base del margen: la venta; si la causa vive de otros ingresos (servicios, bonificaciones), venta + otros ingresos
+                  "base_margen": "venta" if sub["Venta"] >= 0.5 * (sub["Venta"] + sub["Otros ingresos"]) else "venta y otros ingresos",
+                  "base_usd": sub["Venta"] if sub["Venta"] >= 0.5 * (sub["Venta"] + sub["Otros ingresos"]) else sub["Venta"] + sub["Otros ingresos"],
+                  "explica_dif": {"Margen insumos a reposición": "La diferencia es la tenencia de stock: el Tablero mide el margen a costo de reposición "
+                                                                  "y el mayor, a costo contable (la tenencia va como causa no repetible)."}.get(causa, ""),
+                  "regla": "Venta: cuentas 4 de ventas; otros ingresos: el resto de las 4 (recuperos, comisiones, bonificaciones); costo: cuentas 5 "
+                           "del costo de lo vendido (incluida la valuación de inventario); gastos y otros: el resto (fletes, secadas, sueldos). "
+                           "NOPAT = resultado de la causa × (1 − t)."}
+    subtotales["margen_nopat"] = nopat / subtotales["base_usd"] if subtotales["base_usd"] else None
+    return N.limpio({"causa": causa, "explica": M.EXPLICA.get(causa, ""), "desde": desde, "hasta": hasta, "filas": filas, "subtotales": subtotales,
                      "total_usd": sum(f["usd"] for f in filas if not f["saldo"]),
                      "aviso": "Movimiento del período en USD de cada renglón contable (sin asientos de apertura, cierre ni ajuste por inflación). "
                               "La causa se calcula sobre estas cuentas: por ejemplo, la tenencia es la parte del costo contable que excede el costo a reposición."})
@@ -604,6 +654,11 @@ def rutas() -> list[Route]:
         _vivo = _vivo + WD.rutas()
     except Exception:  # noqa: BLE001
         import traceback; traceback.print_exc()
+    try:   # glosario de escalas (V-, Merton, BRE) y Z″ único (revisión del Finance Council 30/11/2026, punto 4; glosario_escalas.py)
+        import glosario_escalas as GE
+        _vivo = _vivo + GE.rutas()
+    except Exception:  # noqa: BLE001
+        import traceback; traceback.print_exc()
     try:   # verificador de cifras: reglas de medición antes de emitir (29/11/2026, verificacion/verificador.py)
         from verificacion import verificador as VF
         _vivo = _vivo + VF.rutas()
@@ -634,6 +689,11 @@ def rutas() -> list[Route]:
         _vivo = _vivo + CU.rutas()
     except Exception:  # noqa: BLE001
         import traceback; traceback.print_exc()
+    try:   # ¿alcanzan los fondos? vencimiento a vencimiento, mes por mes, real y proyectado a jun-27 (30/11/2026, pentagono/cobertura_vencimientos.py)
+        from . import cobertura_vencimientos as CV
+        _vivo = _vivo + CV.rutas()
+    except Exception:  # noqa: BLE001
+        import traceback; traceback.print_exc()
     try:   # motor de proyección integrada: grillas, estados, caja, escenarios y palancas en vivo (Fase 8, 30/11/2026, pentagono/motor_proy.py)
         from . import motor_proy as MP
         _vivo = _vivo + MP.rutas()
@@ -652,6 +712,8 @@ def rutas() -> list[Route]:
             Route("/api/pentagono/trilema/simular", api_trilema_simular, methods=["POST"]),
             Route("/api/pentagono/rag", api_rag),
             Route("/api/pentagono/cierre", api_cierre),
+            Route("/api/pentagono/capital-empleado", api_capital_empleado),
+            Route("/api/pentagono/formacion-valor", api_formacion_valor),
             Route("/api/pentagono/cierre/firmar", api_firmar_director, methods=["POST"]),
             Route("/api/pentagono/causa", api_causa), Route("/api/pentagono/asientos", api_asientos),
             Route("/api/pentagono/presupuesto", api_presupuesto), Route("/api/pentagono/resultados", api_resultados), Route("/api/pentagono/palancas", api_palancas), Route("/api/pentagono/palancas/documento", api_palancas_doc), Route("/api/pentagono/presupuesto/celda", api_presupuesto_celda),

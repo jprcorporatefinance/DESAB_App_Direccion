@@ -8,16 +8,17 @@
   const VERDE = '#2B8A3E', ROJO = '#C8102E', AZUL = '#1F4E79', GRIS = '#6E6E6E', TINTA = '#121212', PAPEL = '#FFFFFF';
   const CORTO = { 'Margen insumos a reposición': 'Margen de insumos', 'Margen granos': 'Margen de granos', 'Servicios y bonificaciones': 'Servicios y bonificaciones',
     'Estructura (TC real de EJ26)': 'Gastos de estructura', 'Financiación de proveedores': 'Financiación de proveedores',
-    'Provisión de rebates al cierre': 'Provisión de rebates', 'K:deudores': 'Crédito a clientes', 'K:inventario': 'Stock', 'K:bienes_uso': 'Bienes de uso', 'K:estructura_mes': 'Un mes de estructura' };
+    'Provisión de rebates al cierre': 'Provisión de rebates', 'K:credito': 'Crédito a clientes', 'K:inventario': 'Stock', 'K:bienes_uso': 'Bienes de uso', 'K:caja_otros': 'Caja y otros del giro', 'K:proveedores': 'Proveedores sin costo' };
   const QUE = {   // qué lo mueve y qué palanca lo repite
     'Margen insumos a reposición': 'precio contra costo de reposición y mezcla de productos; palanca: cotizador con piso a reposición',
     'Margen granos': 'comisión y diferencia de compraventa de granos; palanca: originar con margen, no con volumen',
     'Servicios y bonificaciones': 'rebates de proveedores (negociación anual por volumen) y servicios cobrados; palanca: negociar el rebate y cobrar el servicio',
     'Estructura (TC real de EJ26)': 'gasto de operar a dólar real; palanca: que la estructura no crezca más que la venta',
     'Financiación de proveedores': 'interés implícito en el plazo de los proveedores; sube con las tasas en dólares y con el saldo con costo',
-    'K:deudores': 'días de cobro; palanca: cobrar en plazo, crédito por calificación, cheques descontados',
+    'K:credito': 'cuenta corriente + cheques de clientes por vencer (en cartera, endosados o descontados); palanca: cobrar en plazo, crédito por calificación',
     'K:inventario': 'días de stock; palanca: comprar contra demanda, no por bonificación de volumen',
-    'K:bienes_uso': 'inversión fija sobre la venta', 'K:estructura_mes': 'un mes de gasto como capital de trabajo mínimo' };
+    'K:bienes_uso': 'inversión fija sobre la venta', 'K:caja_otros': 'un mes de estructura, IVA y otros activos del giro, menos deudas fiscales',
+    'K:proveedores': 'proveedores sin costo, tasa 0 y cheques endosados: financian el ciclo (más días = más financiación, resta capital)' };
   const UN = { ins: 'Insumos', comb: 'Combustibles', gra: 'Granos', serv: 'Servicios' };
   const leerLS = k => { try { return localStorage.getItem('pq-' + k); } catch (e) { return null; } };
   const guardar = (k, v) => { try { localStorage.setItem('pq-' + k, v); } catch (e) { } };
@@ -249,7 +250,8 @@
         const d = v1 - v0, buena = esK ? d < 0 : d > 0;
         const sub = k === 'Margen insumos a reposición' && P.ins ? `tasa ${fx.p(c.tasa_margen_insumos)}→${fx.p(f.tasa_margen_insumos)} · mezcla ${fx.p(c.mezcla_insumos)}→${fx.p(f.mezcla_insumos)}` :
           k === 'Servicios y bonificaciones' && f.bonificaciones_sin_prov != null && c.bonificaciones_sin_prov != null ? `rebates sin provisión ${fx.p(c.bonificaciones_sin_prov / c.ventas)}→${fx.p(f.bonificaciones_sin_prov / f.ventas)} · resto ${fx.p((c.causas[k] - c.bonificaciones_sin_prov) / c.ventas)}→${fx.p((f.causas[k] - f.bonificaciones_sin_prov) / f.ventas)}` :
-          k === 'Margen granos' && f.tasa_margen_granos != null && c.tasa_margen_granos != null ? `sobre la venta de granos ${fx.p(c.tasa_margen_granos)}→${fx.p(f.tasa_margen_granos)}` : esK ? (esc(QUE[k]).split(';')[0]) : '';
+          k === 'Margen granos' && f.tasa_margen_granos != null && c.tasa_margen_granos != null ? `sobre la venta de granos ${fx.p(c.tasa_margen_granos)}→${fx.p(f.tasa_margen_granos)}` :
+          k === 'K:credito' && f.dias_ctacte != null && c.dias_ctacte != null ? `cuenta corriente ${fx.d(c.dias_ctacte)}→${fx.d(f.dias_ctacte)} · cheques ${fx.d(c.dias['credito'] - c.dias_ctacte)}→${fx.d(f.dias['credito'] - f.dias_ctacte)}` : esK ? (esc(QUE[k]).split(';')[0]) : '';
         s += curva(X1 + wB + 20, esK ? yK : yM, X2 - 2, y + H0 / 2);
         s += `<g><title>${esc((CORTO[k] || k) + ': ' + (QUE[k] || ''))}</title>` + caja(X2, y, wH, H0, tsp(CORTO[k] || k), `${(esK ? fx.d : fx.p)(v0)} → <tspan font-weight="700">${(esK ? fx.d : fx.p)(v1)}</tspan> ${esK ? '' : 'de la venta'} <tspan fill="${buena ? VERDE : ROJO}">${Math.abs(d) < 1e-9 ? '' : d > 0 ? '▲' : '▼'}</tspan>`, sub) + '</g>';
         const w = Math.abs(e) / maxEf * (wBar / 2 - 40), xm = X3 + wBar / 2, yb = y + H0 / 2 - 9;

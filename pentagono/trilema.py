@@ -39,6 +39,9 @@ Donaldson y «El Pentágono del Valor» / Manual JPR):
 """
 from __future__ import annotations
 
+import sys as _sys, pathlib as _pl
+_sys.path.insert(0, str(_pl.Path(__file__).resolve().parent.parent))
+import altman as _AL  # noqa: E402
 import json
 import math
 import os
@@ -165,6 +168,20 @@ def _cargar_fuentes():
     """Lee roic_descompuesto.json, serie.json y valuacion/base.py (sin requerir VPN)."""
     roic_raw = json.loads(ROIC_JSON.read_text(encoding="utf-8"))
     anuales = roic_raw["filas"] if isinstance(roic_raw, dict) else roic_raw
+    # 30/11/2026: el EVA oficial pasó al capital EMPLEADO (proveedores operativos). El trilema es un modelo de crédito y de capacidad de
+    # deuda (Merton, Donaldson): ahí los proveedores son deuda y el valor de los activos sale del capital y el WACC brutos. Se leen los
+    # campos «_bruto» que el EVA oficial sigue publicando, para no mezclar los dos marcos.
+    _bru = []
+    for f in anuales:
+        if f.get("K_bruto") is not None:
+            g = dict(f)
+            ii = float(f.get("interes_implicito_prov") or 0.0) * (1 - 0.35)
+            g.update(K=f["K_bruto"], wacc=f.get("wacc_bruto"), nopat_aj=f.get("nopat_bruto"), nopat_rep_aj=(f.get("nopat_rep_aj") or 0.0) + ii,
+                     roic=f.get("roic_bruto"), eva=f.get("eva_bruto"), eva_rep=(f.get("eva_rep") or 0.0) + ii + (f.get("cargo") or 0.0) - (f.get("wacc_bruto") or 0.0) * f["K_bruto"])
+            _bru.append(g)
+        else:
+            _bru.append(f)
+    anuales = _bru
     serie = json.loads(SERIE_JSON.read_text(encoding="utf-8"))
     # Datos de amortizaciones / CapEx / balance de valuacion/base.py
     try:
@@ -236,7 +253,7 @@ def _calcular_tres_flujos_anuales(anuales: list[dict], vb: dict) -> list[dict]:
         check_pre_tax = (fcff + escudo_fiscal) - (fcfe + fcfd_bruto)
 
         # Rentabilidad y Paradoja del Crecimiento (g vs g*)
-        pn = max(1.0, _f(f.get("patrimonio_fuente"), 10.0))
+        pn = max(1.0, _f(f.get("pn_contable") or f.get("patrimonio_fuente"), 10.0))   # crédito: PN contable
         rn_est = nopat - intereses_d_imp
         roe = rn_est / pn
         g_sostenible = roe * 0.85  # asumiendo retención prudente 85% (payout 15%)
@@ -262,7 +279,7 @@ def _calcular_tres_flujos_anuales(anuales: list[dict], vb: dict) -> list[dict]:
         x2 = (pn * 0.72) / max(1.0, activo_op)
         x3 = ebit_est / max(1.0, activo_op)
         x4 = pn / pasivo_tot
-        z2 = 3.25 + 6.56 * x1 + 3.26 * x2 + 6.72 * x3 + 1.05 * x4
+        z2 = _AL.z(x1, x2, x3, x4)   # fórmula única (altman.py); los X de este módulo son aproximados: sólo mueven el simulador
 
         # Merton Histórico Adaptado (Empresas privadas EM — 2 lentes)
         rf = _f(f.get("rf"), 0.042)
@@ -601,7 +618,7 @@ def simular_trilema(params: dict | None = None, base_ej: dict | None = None) -> 
     pas1 = max(1.0, d_banco1 + d_prov_con1 + d_prov_sin1)
     act1 = K1 + 6.5
     ct1 = K1 - (S * 0.028) - pas1
-    z2_1 = 3.25 + 6.56 * (ct1 / act1) + 3.26 * (pn1 * 0.72 / act1) + 6.72 * (ebit1 / act1) + 1.05 * (pn1 / pas1)
+    z2_1 = _AL.z(ct1 / act1, pn1 * 0.72 / act1, ebit1 / act1, pn1 / pas1)
     z2_crudo = z2_1
     if base_ej.get("z2_fuente") and any(p.get(k) for k in ("d_margen_pp", "d_dso", "d_dio", "d_est_pct", "d_prov_pct", "d_embi_bps")):
         # parte del Z″ oficial y le suma la variación que da la aproximación (auditoría 24/11/2026)
@@ -792,7 +809,7 @@ def _citas_fundacionales() -> list[dict]:
 
 
 def _z2_oficial(flujos: list[dict]) -> None:
-    """Auditoría 24/11/2026: el Z″ que se muestra es el oficial de valuacion/valor_solvencia.py (balance anual: 4,93 en EJ26), el mismo de
+    """Auditoría 24/11/2026: el Z″ que se muestra es el oficial de valuacion/valor_solvencia.py (balance anual, fórmula única altman.py), el mismo de
     Valor y solvencia y del plan. El de este módulo (activo ≈ K + 6,5, PN × 0,72) daba 4,52 y queda como z2_aprox, sólo para mover el
     simulador por diferencia."""
     try:
@@ -804,7 +821,7 @@ def _z2_oficial(flujos: list[dict]) -> None:
         a = of.get(int(f["ej"]))
         if a:
             f["z2"] = round(float(a["z"]), 2)
-            f["z2_fuente"] = "valuacion/valor_solvencia.py (balance anual)"
+            f["z2_fuente"] = "valuacion/valor_solvencia.py (balance anual) · " + _AL.ETIQUETA
 
 
 def calcular() -> dict:
@@ -886,6 +903,7 @@ def calcular() -> dict:
             "merton_banco": ultimo_ej["merton_banco"],
             "merton_agro": ultimo_ej["merton_agro"],
             "z2": ultimo_ej["z2"],
+            "altman_version": _AL.ETIQUETA,
             "cobertura": ultimo_ej["cobertura"],
             "dscr": ultimo_ej["dscr"],
             "g_ventas": ultimo_ej["g_ventas"],
@@ -911,6 +929,7 @@ def calcular() -> dict:
             "pd_agro": ultimo_ej["merton_agro"]["pd"],
             "equity_call": ultimo_ej["merton_agro"]["equity_call"],
             "z2": ultimo_ej["z2"],
+            "altman_version": _AL.ETIQUETA,
         },
     }
     _CACHE_TRILEMA = data

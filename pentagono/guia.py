@@ -555,9 +555,9 @@ def armar(D: dict) -> str:
          ("Qué decir", f"<p>«El valor viene {'cayendo' if (f['momentum'] or 0) < 0 else 'mejorando'}{', sobre todo porque se terminaron las rentas de la macro' if sh_norep and sh_norep >= 0.5 else ''}. La operación, sola, {'mejora apenas' if (f['momentum_rep'] or 0) > 0.001 else 'está quieta' if abs(f['momentum_rep'] or 0) <= 0.001 else 'también empeoró'}. Para volver a crear valor en tres años necesitamos mejorar el EVA en {_n(-f['margen_eva'] / 3 * 100, 2)} centavos por dólar vendido cada año.»</p>"),
          ("Decisión que pide", f"<p>Fijar la meta de momentum repetible de {pp(-f['margen_eva'] / 3)} por año y revisarla en cada cierre trimestral, con el responsable de la alerta (Gerente general).</p>")]))
     # ③ ciclo: KTNO en USD y sus tramos negativos (el proveedor financia todo el ciclo)
-    kx = [x for x in S["meses"] if "2013-06" <= x["ym"] <= ref and x.get("deudores_p") is not None]
+    kx = [x for x in S["meses"] if "2013-06" <= x["ym"] <= ref and x.get("credito_clientes_p") is not None]
     for x in kx:
-        x["_ktno"] = x["deudores_p"] + x["inventario_p"] - x["proveedores_p"]
+        x["_ktno"] = x["credito_clientes_p"] + x["inventario_p"] - x["proveedores_ef_p"]
     tramos, cur = [], None
     for x in kx:
         if x["_ktno"] < 0:
@@ -569,12 +569,12 @@ def armar(D: dict) -> str:
         tramos.append(cur)
     kj = [x for x in kx if x["ym"][5:] == "06" or x["ym"] == ref]
     fig_k = svg_lineas([("EJ" + x["ym"][2:4]) if x["ym"][5:] == "06" else mes_c(x["ym"]) for x in kj],
-                       [("Deudores", [x["deudores_p"] for x in kj], AZUL, False), ("Inventario", [x["inventario_p"] for x in kj], AZUL3, False),
-                        ("Proveedores", [x["proveedores_p"] for x in kj], GRIS, False), ("KTNO", [x["_ktno"] for x in kj], ROJO, False)], fmt=lambda v: _n(v, 0), etiq_cada=2)
-    kt = f["deudores_p"] + f["inventario_p"] - f["proveedores_p"]
+                       [("Crédito a clientes", [x["credito_clientes_p"] for x in kj], AZUL, False), ("Inventario", [x["inventario_p"] for x in kj], AZUL3, False),
+                        ("Proveedores", [x["proveedores_ef_p"] for x in kj], GRIS, False), ("KTNO", [x["_ktno"] for x in kj], ROJO, False)], fmt=lambda v: _n(v, 0), etiq_cada=2)
+    kt = f["credito_clientes_p"] + f["inventario_p"] - f["proveedores_ef_p"]
     kmax = max(kx, key=lambda x: x["_ktno"])
-    ktno_txt = (f"<p><b>KTNO = deudores + inventario − proveedores</b> = {mu(f['deudores_p'], 1)} + {mu(f['inventario_p'], 1)} − {mu(f['proveedores_p'], 1)} = <b>{mu(kt, 2)}</b> (saldos promedio de 12 meses a {mes_l(ref)}). "
-                f"Su costo anual es KTNO × WACC = {mu(kt * f['wacc'], 2)}. En el gráfico, la llave sobre deudores e inventario muestra lo que inmoviliza la operación ({mu(f['deudores_p'] + f['inventario_p'], 1)}); los proveedores financian casi todo.</p>"
+    ktno_txt = (f"<p><b>KTNO = crédito a clientes + inventario − proveedores</b> (crédito = cuenta corriente + cheques de clientes por vencer; proveedores con los cheques endosados) = {mu(f['credito_clientes_p'], 1)} + {mu(f['inventario_p'], 1)} − {mu(f['proveedores_ef_p'], 1)} = <b>{mu(kt, 2)}</b> (saldos promedio de 12 meses a {mes_l(ref)}). "
+                f"Su costo anual es KTNO × WACC = {mu(kt * f['wacc'], 2)}. En el gráfico, la llave sobre crédito a clientes e inventario muestra lo que inmoviliza la operación ({mu(f['credito_clientes_p'] + f['inventario_p'], 1)}); los proveedores financian casi todo.</p>"
                 f"<figure>{fig_k}{leyenda([('Deudores', AZUL), ('Inventario', AZUL3), ('Proveedores', GRIS), ('KTNO', ROJO)])}<figcaption class='pie'>M USD, saldos promedio de 12 meses al cierre de cada ejercicio y al mes de referencia.</figcaption></figure>"
                 f"<p><b>Qué significa un KTNO negativo.</b> Que los proveedores financian más que todo el ciclo: DESAB cobra y vende antes de pagar, y le sobra crédito comercial. No es un error de cálculo, y ninguno de los plazos es negativo; lo negativo es la resta. "
                 + ("Pasó en " + "; ".join(f"{mes_c(t['d'])} a {mes_c(t['h'])} ({t['n']} meses, hasta {mu(t['min'], 1)})" for t in tramos) + ". " if tramos else "")
@@ -582,9 +582,9 @@ def armar(D: dict) -> str:
     sec_p.append(cap("p3", "Vista 2 · Pentágono · ③ vértice", f"Ciclo de conversión: {dias(f['ccev'])} de venta",
         "pestaña <b>Pentágono</b>, vértice ③: «El ciclo de conversión de efectivo» (línea de tiempo de la compra al cobro: qué parte financia el proveedor y qué parte DESAB), «Capital de trabajo neto operativo» (cascada en USD con la llave de la operación), «Capital de trabajo en el tiempo» (KTNO positivo en rojo, negativo en verde), «Los tres plazos» (líneas con la referencia del sector, 69 días) y la cascada de días de costo a días de venta.",
         [("Qué muestra", "<p>Cuántos días de venta tarda en volver a caja cada dólar invertido en el ciclo comercial: días de cobro más días de stock menos días de proveedores. Con saldos promedio de doce meses, porque los saldos de cierre de un negocio estacional engañan.</p>"),
-         ("La cifra", f"<p>Cobro {dias(f['d_cobro'])} (deudores promedio {mu(f['deudores_p'], 1)} ÷ ventas {mu(f['ventas'], 1)} × 365) + stock {dias(f['d_inv'])} (inventario {mu(f['inventario_p'], 1)} ÷ CMV {mu(f['cmv'], 1)} × 365) − proveedores {dias(f['d_prov'])} (proveedores {mu(f['proveedores_p'], 1)} ÷ CMV × 365) = CCE {dias(f['cce'])}; en días de venta (Ec. 7.2) <b>{dias(f['ccev'])}</b>. Hace doce meses: {dias(a['ccev'] if a else None)}. Sector: 69 días.</p>"
+         ("La cifra", f"<p>Cobro {dias(f['d_cobro'])} (crédito a clientes promedio, cuenta corriente y cheques por vencer, {mu(f['credito_clientes_p'], 1)} ÷ ventas {mu(f['ventas'], 1)} × 365) + stock {dias(f['d_inv'])} (inventario {mu(f['inventario_p'], 1)} ÷ CMV {mu(f['cmv'], 1)} × 365) − proveedores {dias(f['d_prov'])} (proveedores {mu(f['proveedores_ef_p'], 1)} ÷ CMV × 365) = CCE {dias(f['cce'])}; en días de venta (Ec. 7.2) <b>{dias(f['ccev'])}</b>. Hace doce meses: {dias(a['ccev'] if a else None)}. Sector: 69 días.</p>"
           f"<p>Un día de cobro inmoviliza {mu(dia_cobro)} (ventas ÷ 365) y cuesta {_n(f['wacc'] * dia_cobro * 1000, 0)} mil USD de EVA por año (WACC × capital de un día, Ec. 7.3). Diez días menos de cobro liberan {mu(dia_cobro * 10, 1)} de caja una vez y suman {_n(f['wacc'] * dia_cobro * 10 * 1000, 0)} mil USD de EVA por año.</p>"),
-         ("Lectura económica", f"<p>El ciclo neto es mucho mejor que el del sector, pero por una razón frágil: DESAB financia a sus clientes a {dias(f['d_cobro'], 0)} con el crédito de sus proveedores a {dias(f['d_prov'], 0)}. Si un proveedor grande acorta el plazo (el grupo Corteva es {pc(SUPUESTOS['corteva_compras'][0], 0)} de las compras), el ciclo se alarga de golpe y la caja lo siente al día siguiente. El costo del plazo al cliente se paga igual: los {mu(f['deudores_p'], 1)} de deudores son capital que cobra el WACC.</p>"),
+         ("Lectura económica", f"<p>El ciclo neto es mucho mejor que el del sector, pero por una razón frágil: DESAB financia a sus clientes a {dias(f['d_cobro'], 0)} con el crédito de sus proveedores a {dias(f['d_prov'], 0)}. Si un proveedor grande acorta el plazo (el grupo Corteva es {pc(SUPUESTOS['corteva_compras'][0], 0)} de las compras), el ciclo se alarga de golpe y la caja lo siente al día siguiente. El costo del plazo al cliente se paga igual: los {mu(f['credito_clientes_p'], 1)} de deudores son capital que cobra el WACC.</p>"),
          ("Por qué", f"<p>El plazo de cobro subió de ≈ 70 días (EJ23–24: {dias(E[2023]['dias']['cobro'] if isinstance(E[2023].get('dias'), dict) and 'cobro' in E[2023]['dias'] else 71.6, 0)}) a más de 100 desde EJ25, con la venta financiada a cosecha y canje; los proveedores acompañaron con plazo. La alerta de este vértice {'está encendida' if al[2][3] else 'no está encendida'} porque se mide el ciclo neto, no los plazos brutos.</p>"),
          ("Qué decir", f"<p>«Cobramos a {_n(f['d_cobro'], 0)} días y pagamos a {_n(f['d_prov'], 0)}. Eso hace que la caja aguante, pero cada día de cobro nos cuesta {_n(f['wacc'] * dia_cobro * 1000, 0)} mil dólares de valor por año, y dependemos de que los proveedores sigan financiando. Bajar el plazo de cobro es la palanca de valor más rápida que tenemos.»</p>"),
          ("El capital de trabajo (KTNO)", ktno_txt),
@@ -840,7 +840,7 @@ def armar(D: dict) -> str:
         <li><b>Insumos agrícolas</b> es la única unidad con EVA {'positivo' if un and any(x['unidad'].startswith('Insumos') and x['eva'] > 0 for x in un.get('unidades', [])) else 'cercano a cero'} en EJ{str(ejc)[2:]}.</li></ul></div>
       <div><h4>Destruye valor</h4><ul>
         <li><b>Estructura</b>: {mu(c12['Estructura (TC real de EJ26)'], 1)} a dólar real; {pc(-c12['Estructura (TC real de EJ26)'] / f['ventas'])} de la venta.</li>
-        <li><b>Capital inmovilizado</b>: {mu(f['deudores_p'], 1)} de deudores ({dias(f['d_cobro'], 0)}) y {mu(f['inventario_p'], 1)} de stock; el cargo por capital es {mu(f['wacc'] * K)} por año.</li>
+        <li><b>Capital inmovilizado</b>: {mu(f['credito_clientes_p'], 1)} de crédito a clientes ({dias(f['d_cobro'], 0)}) y {mu(f['inventario_p'], 1)} de stock; el cargo por capital es {mu(f['wacc'] * K)} por año.</li>
         <li><b>Granos</b>: ROIC {pc(next((x.get('roic') for x in un.get('unidades', []) if x['unidad'] == 'Granos'), None))} en EJ{str(ejc)[2:]}; con toda su estructura (1,03 M, no 1,96) necesita ≈ {_n(SUPUESTOS['granos_equilibrio'][0], 1)} USD/t de comisión para el equilibrio, y 6,6 si se mira sólo lo que se puede evitar. La salida no es el porcentaje: es un cargo fijo por liquidación y más toneladas por liquidación.</li>
         <li><b>Rentas que ya no están</b>: licuación, tenencia e intereses en pesos tapaban un margen fino; desde EJ25 restan o son cero.</li></ul></div></div>
       {tun}
@@ -855,7 +855,7 @@ def armar(D: dict) -> str:
       {tabla(['Riesgo', 'Dónde se ve', 'Medida', 'Límite propuesto'], [
           ['Margen (precio, mix, costo de reposición)', 'ROIC repetible, tornado del Monte Carlo', f"baja el desvío del EVA en {mu(ct[0][1])}", 'margen NOPAT ≥ ' + pc(f['m_min'], 2) + ' de la venta'],
           ['Concentración en proveedores', 'Foto del WACC, ciclo, estados RT 54', f"{pc(SUPUESTOS['corteva_compras'][0], 0)} de las compras en un grupo; proveedores {pc(liq['prov_pas'], 0) if liq else 's/d'} del pasivo", 'ningún grupo &gt; 30 % de las compras sin plan de contingencia'],
-          ['Crédito a clientes (mora)', 'Ciclo, cobro, cartera', f"{mu(f['deudores_p'], 1)} de deudores a {dias(f['d_cobro'], 0)}", 'días de cobro por plaza con meta; mora &gt; 90 días previsionada'],
+          ['Crédito a clientes (mora)', 'Ciclo, cobro, cartera', f"{mu(f['credito_clientes_p'], 1)} de crédito a clientes a {dias(f['d_cobro'], 0)}", 'días de cobro por plaza con meta; mora &gt; 90 días previsionada'],
           ['Liquidez', 'Caja diaria, proyección causal', f"disponible {mu(SUPUESTOS['disponible_foto'][0])} contra caja mínima {mu(SUPUESTOS['caja_minima'][0])}", 'caja mínima ' + mu(SUPUESTOS['caja_minima'][0]) + '; línea comprometida para el pozo'],
           ['Endeudamiento bancario', 'Solvencia, foto del WACC', f"deuda bancaria {mu(e26['deuda_bancaria'])} (EJ{str(ejc)[2:]})", 'techo de Donaldson ' + mu(SUPUESTOS['techo_deuda'][0], 1)],
           ['Macro (dólar, riesgo país, inflación)', 'ROIC no repetible, WACC', f"riesgo país baja el desvío del EVA {mu(MC['contribucion'].get('Riesgo país', 0))}", 'no presupuestar rentas; WACC revisado por trimestre'],

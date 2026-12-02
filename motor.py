@@ -70,7 +70,7 @@ def oficial() -> dict:
             _OFICIAL.update(w=float(f["wacc"]), wcc=float(f.get("wacc_cc") or f["wacc"]), kd=float(f["kd"]), ip=float(f["i_prov"]),
                             phi=min(1.0, float(f["Dprov"]) / float(f["proveedores"])), ej=f["ej"])
         except Exception:
-            _OFICIAL.update(w=0.0497, wcc=0.0648, kd=0.0653, ip=0.0631, phi=0.680, ej=2026)      # EJ26 (20/11/2026, costo efectivo medido), por si Rentabilidad no está
+            _OFICIAL.update(w=0.0749, wcc=0.0749, kd=0.0653, ip=0.0631, phi=0.680, ej=2026)      # EJ26 oficial (capital empleado, 01/12/2026), por si Rentabilidad no está
     return _OFICIAL
 
 

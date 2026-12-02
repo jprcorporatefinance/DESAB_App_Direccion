@@ -215,7 +215,18 @@ def _pagina(archivo, prefijo):
     html = html.replace('"/api/', f'"{prefijo}/api/').replace("`/api/", f"`{prefijo}/api/").replace("'/api/", f"'{prefijo}/api/")
     html = html.replace('"/cotizador"', '"/cotizador/"').replace("}/cotizador<", "}/cotizador/<")
     html = html.replace("¿está abierto iniciar.bat?", "¿estás en la red de DESAB o conectado a la VPN?")
+    html = html.replace("<head>", "<head>" + _EMBED, 1)  # al principio: el resto de la hoja no lo pisa (los selectores embed son más específicos)
     return HTMLResponse(html, headers={"Cache-Control": "no-store"})
+
+
+# dentro del Tablero (?embed=1): sin cabecera propia, la gramática del Tablero y la altura avisada al marco que la contiene
+_EMBED = """<script>(function(){if(!/[?&]embed=1\\b/.test(location.search))return;var h=document.documentElement;
+h.classList.add("embed");h.setAttribute("data-sub","clientes");h.setAttribute("data-theme","light");
+var l=document.createElement("link");l.rel="stylesheet";l.href="/static/embed_subapp.css?v=20261201d";document.head.appendChild(l);
+var f=document.createElement("link");f.rel="stylesheet";f.href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,600;6..72,700&display=swap";document.head.appendChild(f);
+var av=function(){try{parent.postMessage({desab:"subapp",altura:Math.ceil(document.documentElement.scrollHeight)},location.origin)}catch(e){}};
+addEventListener("load",function(){av();if(window.ResizeObserver)new ResizeObserver(av).observe(document.body)});})();</script>
+"""
 
 
 async def pag_clientes(request):

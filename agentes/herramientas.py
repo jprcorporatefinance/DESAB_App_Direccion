@@ -746,7 +746,7 @@ def _puente(a: dict, b: dict, rep: list, t: float) -> dict:
     inv = (1 / k0 + 1 / k1) / 2
     ef = {k: (1 - t) * (b["causas"][k] / V1 - a["causas"][k] / V0) * inv for k in rep}
     Mm = (M0 + M1) / 2
-    for p in ("deudores", "inventario", "bienes_uso", "estructura_mes"):
+    for p in a["partes"]:                     # partes comparables de pentagono/credito_clientes.py (las trae porque.json)
         ef["K:" + p] = (1 - t) * Mm * (-(b["partes"][p] / V1 - a["partes"][p] / V0)) / (k0 * k1)
     sub = None
     if a.get("tasa_margen_insumos") is not None and b.get("tasa_margen_insumos") is not None:
@@ -777,8 +777,7 @@ def porque_roic(ctx, ejercicio: str, contra: str = "anterior") -> dict:
         return {"error": f"{ejercicio} no tiene ejercicio de comparación ({contra})."}
     a = F.get(norm(pu["desde"]))
     ef = sorted(pu["efectos"].items(), key=lambda kv: -abs(kv[1]))
-    nom = {"K:deudores": "Crédito a clientes (días)", "K:inventario": "Stock (días)", "K:bienes_uso": "Bienes de uso",
-           "K:estructura_mes": "Un mes de estructura"}
+    nom = {"K:" + p: n + " (días de venta)" for p, n in (Q.get("partes") or [])}
 
     def det(f):
         return {"ejercicio": f["lbl"], "ventas": _r(f["ventas"], 2), "causas_pct_venta": {k: _r(v / f["ventas"]) for k, v in f["causas"].items()},

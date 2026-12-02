@@ -38,7 +38,7 @@ from . import series
 
 F4, F5 = C.DATOS / "fase4", C.DATOS / "fase5"
 SAL = C.DATOS / "fase6"
-BI = C.RAIZ.parent / "desab-clarion-mcp" / "desab_bi" / "datos"
+BI = C.BI_DATOS                                          # respeta DESAB_BI_DATOS (en Docker, /bi)
 T = 0.35
 VERSION_PRESUPUESTO = 5
 
@@ -108,6 +108,8 @@ def _mayor(F: dict | None = None) -> tuple[pd.DataFrame, str]:
     D["activo"] = num.clip(lower=0).sum(1)
     D["pn"] = -num[["Capital suscripto", "Ajuste de capital", "Reserva legal", "Reserva voluntaria", "Resultados no asignados"]].sum(1)
     D["pasivo"] = D.activo - D.pn
+    # activo no corriente propio del estado de situación (rubros RT 54): lo usa el Z″ de los meses proyectados (altman.py)
+    D["nc_propio"] = num[[c for c in NO_CORRIENTES if c in num.columns]].clip(lower=0).sum(1)
     return D, hasta
 
 
@@ -137,6 +139,24 @@ def campos_real(M: pd.DataFrame, hasta: str) -> pd.DataFrame:
     return D
 
 
+NO_CORRIENTES = ["Bienes de uso", "Activos intangibles", "Participaciones en subsidiarias, asociadas y negocios conjuntos",
+                 "Otras cuentas por cobrar no corrientes"]
+
+
+def _nc_proyectado(P: pd.DataFrame, M: pd.DataFrame, hasta: str) -> pd.Series:
+    """Activo no corriente de los meses proyectados para el X1 del Z″: los rubros no corrientes del estado de situación proyectado
+    (que pueden moverse: bienes de uso, intangibles, participaciones, créditos no corrientes) más la diferencia de clasificación contra
+    el Z″ oficial en el último mes real (altman.py: cuentas 1.2 del mayor; inversiones 1.2.05 y créditos 1.2.06 que el estado RT 54
+    muestra como corrientes), fija. Así el X1 empalma con el oficial en `hasta` y se mueve sólo con lo que proyecta el motor."""
+    import altman as AL
+    try:
+        ofi = AL._no_corriente()[hasta]["no_corriente"] * 1e6
+        off = ofi - float(M.at[hasta, "nc_propio"])
+    except Exception:  # noqa: BLE001
+        off = AL.otros_no_corrientes() * 1e6
+    return P["nc_propio"] + off
+
+
 def campos_proyectado(M: pd.DataFrame, R: pd.DataFrame, hasta: str, rec: pd.Series | None = None) -> tuple[pd.DataFrame, dict]:
     """Real hasta `hasta` + motor después. EBIT operativo = EBIT del motor + recargos cobrados a clientes (que el mayor deja en
     financieros); las ventas se llevan de venta de operaciones a la base de la plataforma con el cociente del último ejercicio."""
@@ -151,6 +171,7 @@ def campos_proyectado(M: pd.DataFrame, R: pd.DataFrame, hasta: str, rec: pd.Seri
     P["financieros"] = P.ebt - P.ebit
     P["ventas"] *= k
     P["tipo"] = "proyectado"
+    P["nc"] = _nc_proyectado(P, M, hasta)
     cal = {"k_ventas": k, "ejercicio_medido": ej, "ebit_mayor_reclasificado": float(M.loc[meses, "ebit"].sum()),
            "ebit_economico_bi": float(b.res_ebit.loc[meses].sum() * 1e6) if (b := pd.read_csv(BI / "metricas" / "metricas_mensuales.csv", sep=";", index_col=0)) is not None else None,
            "recargos_proyectados": float(rec.reindex(P.index).fillna(0.0).sum())}
@@ -189,6 +210,9 @@ def campos_presupuesto(version: int) -> tuple[pd.DataFrame, dict]:
     D["activo"] = B["Activo"].values
     D["pasivo"] = B["Pasivo"].values
     D["pn"] = B["Patrimonio neto"].values
+    # presupuesto (motor de la plataforma): bienes de uso + inversiones del balance presupuestado + créditos no corrientes del último cierre
+    import altman as AL
+    D["nc"] = (B["Bienes de uso netos"] + B["Inversiones"]).values + AL.creditos_no_corrientes() * 1e6
     return D, {"id": version, "nombre": v["nombre"], "estado": v["estado"], "modificado": v["modificado"],
                "eva_plataforma": float(o["eva_anual"])}
 
@@ -201,7 +225,7 @@ FORMULAS = {
     "margen": "Margen = NOPAT ÷ ventas",
     "rotacion": "Rotación = ventas ÷ K",
     "roic": "ROIC abierto = margen × rotación = NOPAT ÷ K",
-    "wacc": "WACC = Σ peso × costo de cada fuente después de impuestos: PN a Ke = Rf + βL·(1 − R²)·ERP + EMBI, bancos y proveedores con "
+    "wacc": "WACC = Σ peso × costo de cada fuente después de impuestos: PN a Ke = Rf + EMBI + βpaís·βL·(1 − R²)·ERP + prima de tamaño + prima de iliquidez (tabla única parametros_capital.py), bancos y proveedores con "
             "costo a su tasa medida, proveedores sin costo a 0",
     "eva": "EVA = NOPAT − WACC × K = (ROIC − WACC) × K",
     "eva_momentum": "EVA Momentum = (EVA − EVA de 12 meses antes) ÷ ventas de 12 meses antes",
@@ -218,7 +242,7 @@ FORMULAS = {
     "pe_financiero": "Punto de equilibrio financiero (EBT = 0) = (costos fijos − resultados financieros) ÷ margen de contribución",
     "pe_caja": "Venta que cubre todas las obligaciones = (fijos sin amortización − resultados financieros + impuesto + inversión en bienes "
                "de uso) ÷ margen de contribución",
-    "z2": "Z″ de Altman (emergentes, sin X5) = 3,25 + 6,56·X1 + 3,26·X2 + 6,72·X3 + 1,05·X4; X1 = (PN − bienes de uso) ÷ activo, "
+    "z2": "Z″ de Altman (altman.py v1.0, 30/11/2026) = 3,25 + 6,56·X1 + 3,26·X2 + 6,72·X3 + 1,05·X4; X1 = (activo corriente 1.1 − pasivo) ÷ activo, "
           "X2 = PN ÷ activo, X3 = EBIT de 12 meses ÷ activo, X4 = PN ÷ pasivo",
 }
 FLUJOS = ["ventas", "costo", "estructura", "variable_estructura", "amortizacion", "ebit", "financieros", "ebt", "impuesto", "rn", "capex",
@@ -283,11 +307,25 @@ def calcular(D: pd.DataFrame, tz: dict, ventana: int = 12) -> pd.DataFrame:
     I["pe_financiero"] = _div(fijos - S.financieros, mc)
     I["pe_caja"] = _div(fijos - S.amortizacion - S.financieros + S.impuesto + S.capex, mc)
     I["pe_caja_mensual"] = I.pe_caja / 12
-    I["x1"] = _div(D.pn - D.bu, D.activo)
+    # fórmula única (altman.py, revisión 30/11/2026, punto 4): activo no corriente = cuentas 1.2 del mayor en los meses reales;
+    # en los proyectados, bienes de uso + inversiones y créditos no corrientes del último cierre (fijos)
+    sys.path.insert(0, str(C.RAIZ))
+    import altman as AL
+    try:
+        NCm = {m: v["no_corriente"] for m, v in AL._no_corriente().items()}
+        otros = AL.otros_no_corrientes()
+    except Exception:
+        NCm, otros = {}, 0.0
+    esc = 1e6 if float(np.nanmax(np.abs(D.activo.values))) > 1e4 else 1.0             # campos_real en USD; el BI en M USD
+    nc = pd.Series([NCm[m] * esc if (m in NCm and D.at[m, "tipo"] == "real") else np.nan for m in D.index], index=D.index)
+    if "nc" in D:
+        nc = nc.fillna(D["nc"])
+    nc = nc.fillna(D.bu + otros * esc)
+    I["x1"] = _div(D.activo - nc - D.pasivo, D.activo)
     I["x2"] = _div(D.pn, D.activo)
     I["x3"] = _div(S.ebit, D.activo)
     I["x4"] = _div(D.pn, D.pasivo)
-    I["z2"] = 3.25 + 6.56 * I.x1 + 3.26 * I.x2 + 6.72 * I.x3 + 1.05 * I.x4
+    I["z2"] = AL.z(I.x1, I.x2, I.x3, I.x4)
     return I
 
 

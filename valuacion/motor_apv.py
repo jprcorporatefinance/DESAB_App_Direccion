@@ -60,7 +60,8 @@ def _altman(bal, K0, D0p, f, pn, re):
     TA = TA0 + (f["K"] - K0)
     WC = (AC0 - PAS0) + (f["K"] - K0) - (f["Dp"] - D0p)
     TL = max(TA - pn, 1e-6)
-    return 3.25 + 6.56 * WC / TA + 3.26 * re / TA + 6.72 * f["EBIT"] / TA + 1.05 * pn / TL
+    import altman as AL                     # fórmula única (revisión 30/11/2026, punto 4)
+    return AL.z(WC / TA, re / TA, f["EBIT"] / TA, pn / TL)
 
 
 def merton_call(V, D, s, T_, r):

@@ -307,7 +307,7 @@
       // solvencia: Altman Z″ descompuesto y Merton
       const AK = [["X1", "x1", "X1 · Liquidez", "#2f6db5"], ["X2", "x2", "X2 · Capitalización", "#1f9e74"], ["X3", "x3", "X3 · Rentabilidad del activo", "#e0a040"], ["X4", "x4", "X4 · Endeudamiento", "#b0558f"]];
       const Fz = Fc.filter(y => y.altman);
-      root.append(fila(card("Altman Z″ descompuesto en sus factores", "La base gris es la constante 3,25; encima, el aporte de cada factor (su ratio × su peso); lo negativo resta hacia abajo. La línea es el Z″. Franjas: verde, zona segura (≥ 5,85); ámbar, gris; roja, crítica (< 4,35).", g12),
+      root.append(fila(card("Altman Z″ descompuesto en sus factores", `${(S.altman_meta || {}).etiqueta || "Altman Z″"}. La base gris es la constante 3,25; encima, el aporte de cada factor (su ratio × su peso); lo negativo resta hacia abajo. La línea es el Z″. Franjas: verde, zona segura (≥ 5,85); ámbar, gris; roja, crítica (< 4,35).`, g12),
         card("Merton: probabilidad de distress financiero", "Probabilidad de que los activos valgan menos que las deudas, a 1 y a 5 años, con la volatilidad de los activos de la valuación (24,5 %). En el tooltip, la distancia al default y el balance de cada año.", g13)));
       const oZ = G.merge(G.base(), {
         legend: { top: 0, bottom: "auto" }, grid: { top: 52, bottom: 26, left: 44, right: 12 },

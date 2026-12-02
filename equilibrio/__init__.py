@@ -53,7 +53,7 @@ IND = [
      "Concentración del fondeo comercial en un solo acreedor."),
     ("deuda_ebitda", "Solvencia", "Deuda financiera sobre EBITDA", "x", "<=", 2.0, 3.0, "Deudas financieras (fin de mes) ÷ EBITDA de 12 meses",
      "Años de EBITDA que hacen falta para pagar la deuda bancaria."),
-    ("z2", "Solvencia", "Altman Z″ emergentes", "x", ">=", 5.85, 4.35, "3,25 + 6,56·CT/A + 3,26·PN/A + 6,72·EBIT/A + 1,05·PN/Pasivo",
+    ("z2", "Solvencia", "Altman Z″ emergentes", "x", ">=", 5.85, 4.35, "3,25 + 6,56·(AC 1.1 − PC)/A + 3,26·PN/A + 6,72·EBIT operativo 12m/A + 1,05·PN/Pasivo (altman.py v1.0, 30/11/2026)",
      "Riesgo de quiebra: debajo de 4,35 zona crítica, entre 4,35 y 5,85 zona gris."),
     ("dso", "Riesgo", "Días de cobro", "d", "<=", 80, 95, "Créditos por ventas promedio de 12 meses ÷ ventas de 12 meses × 365",
      "Días de venta que están financiados al cliente."),
@@ -126,6 +126,17 @@ def _div(a, b):
         return None
 
 
+def _z2_mes(m, A, pas, pn, nc_foto, ebit, ZM):
+    """Z″ del mes con la fórmula única (altman.py): balance de BI + activo no corriente 1.2 y EBIT operativo de 12 meses. Si el mes no está
+    en la capa BI, el balance de la foto con bienes de uso, inversiones y los créditos no corrientes del último cierre."""
+    import altman as AL
+    if m in ZM:
+        return ZM[m]["z"]
+    if not A or not pas or ebit is None or ebit != ebit:
+        return None
+    return AL.desde_balance(A, pas, pn, nc_foto + AL.creditos_no_corrientes(m) * 1e6, ebit)["z"]
+
+
 # ---------------------------------------------------------------- lo que sale de la foto de lo real
 def _desde_foto(X: dict, R: dict | None) -> tuple[dict, list]:
     B, E = X["balance"], X["er"]
@@ -146,6 +157,11 @@ def _desde_foto(X: dict, R: dict | None) -> tuple[dict, list]:
         P = R["patrimonial"]
         pv = P[P.cta.astype(str).str.startswith("1.1.03.01.005")].groupby("ym").ars.sum().sort_index().cumsum()
         prev = (-pv.reindex(B.index).ffill() / X["tc"].cierre.reindex(B.index).ffill())
+    import altman as AL
+    try:
+        ZM = AL.mensual()
+    except Exception:
+        ZM = {}
     out = {}
     for m in meses:
         A = B.at[m, "Activo"]
@@ -157,7 +173,7 @@ def _desde_foto(X: dict, R: dict | None) -> tuple[dict, list]:
             "ebit_pct": _div(ebit, V.get(m)), "int_cartera": _div(INT.get(m), CV12.get(m)), "rf_ventas": _div(RF.get(m), V.get(m)),
             "pn_activo": _div(pn, A), "prov_activo": _div(B.at[m, "Deudas comerciales"], A),
             "deuda_ebitda": (_div(B.at[m, "Deudas financieras"], EBITDA.get(m)) if (EBITDA.get(m) or 0) > 0 else None),
-            "z2": (3.25 + 6.56 * (AC[m] - PC[m]) / A + 3.26 * pn / A + 6.72 * ebit / A + 1.05 * pn / pas) if (A and pas and ebit == ebit and ebit is not None) else None,
+            "z2": _z2_mes(m, A, pas, pn, B.at[m, "Bienes de uso netos"] + B.at[m, "Inversiones"], ebit, ZM),
             "dso": (_div(CV12.get(m), V.get(m)) or 0) * 365 if _div(CV12.get(m), V.get(m)) is not None else None,
             "_prev_usd": float(prev[m]) if prev is not None and prev.get(m) == prev.get(m) else None,
             "_cartera_prom": CV12.get(m),
@@ -300,6 +316,7 @@ def tablero() -> dict:
             filas.append({"id": i, "dim": dim, "nombre": nom, "unidad": u, "sentido": sen, "meta": meta, "cerca": cerca, "formula": form, "lectura": lect,
                           "hoy": hoy, "hace12": antes, "corte": corte, "estado": _estado(hoy, sen, meta, cerca), "serie": serie, "extra": extra,
                           "gob": GOB_IND.get(i, {})})
+        import altman as AL
         # Base contable real para el simulador interactivo de equilibrio (Liquidez ↔ Rentabilidad ↔ Solvencia ↔ Riesgo)
         m_ult = ser[-1] if ser else X["cerrado"]
         B, E = X["balance"], X["er"]
@@ -319,6 +336,10 @@ def tablero() -> dict:
             "caja": float(B.at[m_ult, "Disponibilidades"]) if m_ult in B.index else 0.0,
             "creditos": float(B.at[m_ult, "Créditos por ventas"]) if m_ult in B.index else 0.0,
             "otros_cred": float(B.at[m_ult, "Otros créditos"]) if m_ult in B.index else 0.0,
+            # Altman: el Z″ oficial del mes (altman.py) y los créditos no corrientes (1.2.06) que no son capital de trabajo
+            "creditos_nc": AL.creditos_no_corrientes(m_ult) * 1e6,
+            "z2": F.get(m_ult, {}).get("z2"),
+            "altman": AL.meta(),
             "stock": float(B.at[m_ult, "Bienes de cambio"]) if m_ult in B.index else 0.0,
             "proveedores": float(B.at[m_ult, "Deudas comerciales"]) if m_ult in B.index else 0.0,
             "deuda_fin": float(B.at[m_ult, "Deudas financieras"]) if m_ult in B.index else 0.0,

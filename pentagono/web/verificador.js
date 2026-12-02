@@ -76,7 +76,7 @@
 
     app.innerHTML = `<div class="vf">
       <div class="vf-kick"><i></i>6 · Gobierno · Control de calidad de las cifras</div>
-      <h1>Antes de llegar a la Dirección, cada cifra pasa 14 reglas; hoy ${C['no pasa']} no pasan, y el reparto por zona ya está corregido</h1>
+      <h1>Antes de llegar a la Dirección, cada cifra pasa ${V.resultados.length} reglas; hoy ${C['no pasa']} no pasan, y el reparto por zona ya está corregido</h1>
       <p class="baj">El costo de capital de 17–22 % no era un error de cuenta sino de método: se comparaba el ROIC con la tasa equivocada y convivían dos juegos de parámetros. Las mismas fallas de método aparecen en el EVA por zona. Acá están las causas, las reglas que las evitan y lo que cambia al aplicarlas.</p>
       <div class="firma">Equipo JPR · ${esc(new Date(V.generado).toLocaleString('es-AR'))} · motor: verificacion/verificador.py · agente: verificador-cifras</div>
       <div class="vf-cifras">
@@ -123,7 +123,7 @@
         <div class="vf-flujo">
           <div><b>1</b>Se reproduce la cifra contra su fuente (Clarion, estados firmados, extractos) al centavo.</div>
           <div><b>2</b>El motor de reglas corre M1–M9 sobre los datos de la app: parámetros, tasa, mercado, doble conteo, sumas, reparto, sector, sensibilidad.</div>
-          <div><b>3</b>El agente <i>verificador-cifras</i> audita el texto o la planilla cifra por cifra con las 14 reglas.</div>
+          <div><b>3</b>El agente <i>verificador-cifras</i> audita el texto o la planilla cifra por cifra con las ${V.resultados.length} reglas.</div>
           <div><b>4</b>Dictamen: aprobada, aprobada con advertencias o rechazada, con qué corregir y de dónde sale cada número.</div>
           <div><b>5</b>Las planillas que llegan (cierre, conciliaciones) vuelven con cada error, su causa y la regla para que no se repita.</div>
         </div>

@@ -45,7 +45,7 @@ html.embed .pestanas button.act,html.embed .tabs .act,html.embed .seg button.act
 
 /* 29/11/2026: sin lila ni esquinas redondeadas; tablas con filetes, sin caja; negativo en rojo oscuro, propuesta en verde */
 html.embed .tw,html.embed .card .tw{border:0;border-radius:0;border-top:1px solid #0D0D0D;background:#FFFFFF}
-html.embed table.t{font-family:"IBM Plex Sans Condensed","IBM Plex Sans",Arial,sans-serif}
+html.embed table.t{font-family:var(--font);font-size:13px}
 html.embed .t th{background:#FFFFFF;border-bottom:1px solid #0D0D0D}
 html.embed .t th:first-child,html.embed .t td:first-child{background:#FFFFFF}
 html.embed .t td{border-bottom:1px solid #ECE8DF}
@@ -58,3 +58,13 @@ html.embed .card{margin-bottom:22px}
 html.embed .card-sub,html.embed .card .sub,html.embed .card p.sub{font-family:var(--serif);font-style:italic;color:#555}
 html.embed .metas-trio .k{border:0;border-top:1px solid #0D0D0D;border-radius:0;padding:10px 0 0}
 html.embed .metas-bar select,html.embed select{border-radius:0}
+
+/* 01/12/2026: mismas medidas que el Tablero (pentagono/web/estilo.css): titular de sección 26/700, título de gráfico 16/700 en sans,
+   cifra de indicador 30/700, sin condensada; los marcos internos (Clientes, Cotizador, Estados) sin recuadro */
+html.embed h2{font-size:26px;font-weight:700;line-height:1.15;letter-spacing:-.015em}
+html.embed .card h3,html.embed .card-t{font-family:var(--font);font-size:16px;font-weight:700;letter-spacing:-.01em}
+html.embed .kpi .v{font-size:30px;font-weight:700;letter-spacing:-.02em}
+html.embed .t td,html.embed .t th{font-variant-numeric:tabular-nums}
+html.embed .t th{font-weight:700;color:#0D0D0D}
+html.embed iframe{border:0!important;border-radius:0!important}
+html.embed .seg,html.embed .seg button,html.embed button,html.embed input,html.embed textarea{border-radius:2px}

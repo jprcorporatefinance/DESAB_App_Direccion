@@ -147,6 +147,68 @@ def p_sensibilidad_declarada(cc):
 TOL_EQ = 0.005   # ±0,5 % de la venta: dentro de esa banda el EVA de una plaza es «en equilibrio» (el reparto razonable lo mueve más que eso)
 
 
+def p_z2_unico():
+    """M15: un solo Z″ (altman.py) en todas las salidas para EJ24–EJ26 y glosario de escalas igual al código."""
+    import altman as AL
+    c = AL.control()
+    try:
+        import glosario_escalas as GE
+        cortes = GE.verificar()
+    except Exception as e:  # noqa: BLE001
+        cortes = [f"no se pudo verificar el glosario: {e}"]
+    ok = c["ok"] and not cortes
+    ref = ", ".join(f"EJ{str(e)[2:]} {z:.2f}".replace(".", ",") for e, z in c["referencia"].items())
+    txt = (f"{AL.ETIQUETA}: {ref}. {len(c['salidas']) - len(c['no_coinciden'])} de {len(c['salidas'])} salidas coinciden "
+           f"(diferencia máxima {c['dif_max']:.6f}).")
+    if c["no_coinciden"]:
+        txt += " No coinciden: " + "; ".join(c["no_coinciden"]) + "."
+    txt += " Cortes del glosario de escalas: " + ("iguales al código." if not cortes else "; ".join(cortes) + ".")
+    return _res("M15", "pasa" if ok else "no pasa", txt, {"referencia": c["referencia"], "dif_max": c["dif_max"], "no_coinciden": c["no_coinciden"],
+                                                          "cortes_glosario": cortes}, detalle=c["salidas"])
+
+
+def p_comparables():
+    """M16: misma definición en todos los períodos (crédito a clientes con cheques; partes del capital que suman exacto)."""
+    import re
+    from pentagono import credito_clientes as CCL
+    fallas, avisos = [], []
+    M = CCL.mensual()
+    dm = float(M.control.abs().max())
+    if dm > 1e-6:
+        fallas.append(f"las partes del capital no suman el K usos (máx {dm:.6f} M)")
+    S = _j("pentagono/datos/serie.json")
+    malos = [m["ym"] for m in S["meses"] if m.get("ventas") and m.get("credito_clientes_p") is not None and m.get("d_cobro") is not None
+             and abs(m["d_cobro"] - m["credito_clientes_p"] / m["ventas"] * 365) > 1e-6]
+    if malos or not any(m.get("credito_clientes_p") is not None for m in S["meses"]):
+        fallas.append(f"días de cobro del Pentágono sin la definición comparable ({len(malos)} meses)")
+    Q = _j("pentagono/datos/porque.json")
+    claves = [p for p, _ in CCL.PARTES]
+    for f in Q.get("filas", []):
+        if sorted(f["partes"]) != sorted(claves):
+            fallas.append(f"árbol {f['clave']}: partes {sorted(f['partes'])} distintas de las comparables")
+        elif abs(sum(f["partes"].values()) - f["K"]) > 1e-6:
+            fallas.append(f"árbol {f['clave']}: las partes no suman el capital")
+    # fórmulas viejas: días de cobro con la cuenta corriente sola
+    pat = re.compile(r"deudores_p\W{0,6}/\W{0,6}\w*\.?\W{0,3}ventas")
+    viejas = []
+    for q in list((RAIZ / "pentagono").glob("*.py")) + list((RAIZ / "pentagono" / "web").glob("*.js")):
+        for i, ln in enumerate(q.read_text(encoding="utf-8", errors="ignore").splitlines(), 1):
+            if pat.search(ln) and "d_cobro_ctacte" not in ln and "cta cte" not in ln.lower():
+                viejas.append(f"{q.relative_to(RAIZ)}:{i}")
+    if viejas:
+        fallas.append("días de cobro con la cuenta corriente sola en " + ", ".join(viejas))
+    # composición del crédito por ejercicio: muestra cuándo cambió la forma de dar crédito (para leer las comparaciones)
+    comp = {}
+    for f in Q.get("filas", []):
+        d = f.get("credito_detalle") or {}
+        tot = sum(d.values()) or 1
+        comp[f["clave"]] = {"cuenta_corriente": round(d.get("clientes", 0) / tot, 3), "cheques": round((d.get("cartera", 0) + d.get("fuera_balance", 0)) / tot, 3)}
+    txt = ("Crédito a clientes comparable (cuenta corriente + cheques por vencer), partes del capital = K usos "
+           f"(máx {dm:.1e} M), {len(Q.get('filas', []))} filas del árbol con las cinco partes comparables, ninguna fórmula vieja."
+           if not fallas else "; ".join(fallas) + ".")
+    return _res("M16", "pasa" if not fallas else "no pasa", txt, {"composicion_credito": comp}, detalle=fallas or None)
+
+
 def robustez_plazas(ej=2026):
     """EVA por plaza con la tasa única y distintos criterios razonables de reparto de las partidas comunes. El oficial (desde
     29/11/2026) es el reparto por causa de rentabilidad.plazas_meses; «antes» es el registro anterior, que se muestra para el puente."""
@@ -177,11 +239,11 @@ def robustez_plazas(ej=2026):
     cred = {p: xp * fert.get(p, 0) / sf + xd * cos.get(p, 0) / sc for p in ins}
     serv = {p: EV[p]["central"] - cred[p] for p in ins}
     ts = sum(serv.values())
-    tasa = 0.0579
+    tasa = None                                 # 01/12/2026: sin tasa escrita a mano; la vara 5,79 % se retiró (ahora es el WACC marginal)
     try:
         tasa = json.loads((RAIZ / "pentagono" / "datos" / "costo_capital.json").read_text(encoding="utf-8"))["recomendada"]
     except Exception:  # noqa: BLE001
-        pass
+        tasa = float(json.loads((RAIZ / "rentabilidad" / "roic_descompuesto.json").read_text(encoding="utf-8"))[-1]["wacc"])
     filas = []
     for p in ins:
         P = EV[p]; cap = P["capital"]; nop = P["nopat"]; Vp = P["ventas"]
@@ -232,7 +294,7 @@ def correr() -> dict:
     terr = TR.mapa("ej", 2026)
     rob = robustez_plazas(2026)
     res = [p_parametros_unicos(cc), p_tasa_comparador(cc, grafo_restr), p_rango_mercado(cc), p_doble_conteo(grafo), p_suma_partes(cc, terr),
-           p_robustez_plazas(rob), p_asignacion_por_causa(rob), p_vara_sector(cc), p_sensibilidad_declarada(cc)]
+           p_robustez_plazas(rob), p_asignacion_por_causa(rob), p_vara_sector(cc), p_sensibilidad_declarada(cc), p_z2_unico(), p_comparables()]
     reglas = {r["id"]: r for r in json.loads(REGLAS.read_text(encoding="utf-8"))["reglas"]}
     for r in res:
         r.update({k: reglas.get(r["id"], {}).get(k) for k in ("nombre", "exige", "por_que", "como_se_prueba", "umbral", "dueno", "error_que_evita")})

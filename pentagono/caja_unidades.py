@@ -414,7 +414,11 @@ def _plan(B: dict, J: dict, hoy: str, AV: dict, causal: dict, tasas: dict) -> di
             for d in hs:
                 out[d] += v / len(hs)
         return out
-    wacc = float(AV.get("eva", {}).get("wacc") or 0.0497) if isinstance(AV.get("eva"), dict) else 0.0497
+    try:                                        # 01/12/2026: respaldo = WACC devengado oficial del último ejercicio (fuente única), no una tasa escrita a mano
+        _w0 = float(json.loads((RAIZ / "rentabilidad" / "roic_descompuesto.json").read_text(encoding="utf-8"))[-1]["wacc"])
+    except Exception:  # noqa: BLE001
+        _w0 = None
+    wacc = float(AV.get("eva", {}).get("wacc") or _w0) if isinstance(AV.get("eva"), dict) else _w0
     for u in ("fito", "fert", "sem", "var", "comb"):
         x = U.get(u) or {}
         for p in x.get("palancas") or []:
