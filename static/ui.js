@@ -307,7 +307,13 @@
     const ranking = (j, i) => cfg.series.map((s, k) => ({ k, v: s.d[j] || 0, rk: pos[j][k].rk })).sort((a, b) => a.rk - b.rk).map(o => {
       const prev = j > 0 ? pos[j - 1][o.k].rk : null, fl = prev == null ? "" : prev > o.rk ? ` <span style="color:${col("--pos")}">▲${prev - o.rk}</span>` : prev < o.rk ? ` <span style="color:${col("--neg")}">▼${o.rk - prev}</span>` : "";
       return `<div style="display:flex;gap:8px;justify-content:space-between;min-width:250px;${o.k === i ? "font-weight:700" : "opacity:.85"}"><span><i style="display:inline-block;width:9px;height:9px;border-radius:3px;background:${serie(o.k)};margin-right:6px"></i>${o.rk}. ${esc(cfg.series[o.k].n)}${fl}</span><b style="font-variant-numeric:tabular-nums">${fv(o.v)} · ${f.P(o.v / (tot[j] || 1), 0)}</b></div>`; }).join("");
+    // lectura dinámica (etiquetas.js): quién lidera en el último período y quién más subió en el ranking
+    const jU = P - 1, ordU = P ? cfg.series.map((s, k) => ({ k, v: s.d[jU] || 0, rk: pos[jU][k].rk })).sort((a, b) => a.rk - b.rk) : [];
+    const subio = P > 1 ? cfg.series.map((s, k) => ({ k, d: pos[0][k].rk - pos[jU][k].rk })).sort((a, b) => b.d - a.d)[0] : null;
+    const lectura = ordU.length ? `En ${esc(cfg.cats[jU])} lidera <b>${esc(cfg.series[ordU[0].k].n)}</b> con <b>${fv(ordU[0].v)}</b> (${f.P(ordU[0].v / (tot[jU] || 1), 0)} del total)` +
+      (ordU[1] ? `; le sigue ${esc(cfg.series[ordU[1].k].n)} (${fv(ordU[1].v)})` : "") + "." + (subio && subio.d > 0 ? ` Desde ${esc(cfg.cats[0])}, el que más puestos ganó es ${esc(cfg.series[subio.k].n)} (${subio.d}).` : "") : "";
     const o = merge(base(), {
+      etq: { lectura },
       legend: { show: true, type: "scroll", top: 0, bottom: "auto", data: cfg.series.map(s => s.n), itemWidth: 14, itemHeight: 10, textStyle: { fontSize: 12.5 } },
       grid: { top: 34, bottom: 8, right: 150 },
       tooltip: { trigger: "item", confine: true, formatter: q => { const [j, i] = q.data, s = cfg.series[i], m = pos[j][i], prev = j > 0 ? pos[j - 1][i] : null, d0 = j > 0 ? (s.d[j - 1] || 0) : null, v = s.d[j] || 0;

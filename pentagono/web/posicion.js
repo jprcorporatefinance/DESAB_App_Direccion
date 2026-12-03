@@ -270,5 +270,5 @@ details.po-met pre{white-space:pre-wrap;font-size:11.5px;background:#FAFAFA;bord
   }
 
   (window.RUTAS_EXTRA = window.RUTAS_EXTRA || []).push(['posicion-optima', 'Posición financiera óptima', (app, ctx) => vista(app, ctx)]);
-  (window.MENU_EXTRA = window.MENU_EXTRA || []).push(['g-prevemos', 'Caja', [['posicion-optima', 'Posición financiera óptima']]]);
+  (window.MENU_EXTRA = window.MENU_EXTRA || []).push(['g-prescribimos', 'Financiamiento y posición', [['posicion-optima', 'Posición financiera óptima']]]);
 })();

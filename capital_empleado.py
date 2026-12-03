@@ -214,18 +214,22 @@ def vista() -> dict:
         import parametros_capital as PC
         P = PC.valores()
         x = M[ult]["cierre"]
-        pn, bc, pc = max(x["Patrimonio neto"], 0.0), max(x["Deudas financieras con costo"], 0.0), max(x["Proveedores con costo"], 0.0)
-        de = max(bc / pn, 0.0) if pn > 0.5 else 0.0
-        ke_h = PC.ke(P["rf"], P["erp"], P["embi"], de, P)
-        kd_h = (cartera or {}).get("kd_con_costo") or (ej[-1]["kd"] if ej else None)
+        # 03/12/2026: mismo método que el oficial (parametros_capital.costo_coherente, 01/12): una fecha, una deuda.
+        #   PN op = K − bancos con costo − proveedores con costo; D del Ke = bancos con costo + proveedores con costo; sin tope.
+        K = x["K usos"]
+        bc, pc = max(x["Deudas financieras con costo"], 0.0), max(x["Proveedores con costo"], 0.0)
+        b_tot = max(x.get("Deudas financieras") or 0.0, bc)
+        kd_cc = (cartera or {}).get("kd_con_costo") or (ej[-1]["kd"] if ej else None)
         ip_h = x.get("tasa proveedores con costo")
-        tot = pn + bc + pc
-        if tot > 0.5 and kd_h is not None and ip_h is not None:
+        if K > 0.5 and kd_cc is not None and ip_h is not None:
+            kd_tot = kd_cc * bc / b_tot if b_tot > 1e-6 else kd_cc          # tasa de toda la cartera (con la tasa 0), la pagan los préstamos con costo
+            c = PC.costo_coherente(K, bc, pc, b_tot, kd_tot, ip_h, P["rf"], P["erp"], P["embi"], P)
             T = P["T"]
-            marginal = {"mes": ult, "fecha_mercado": PC.tabla().get("fecha"), "T": T, "pn": pn, "banco": bc, "prov_con": pc,
-                        "prov_sin": max(-(x.get("Proveedores sin costo") or 0.0), 0.0),
-                        "ke": ke_h, "kd": kd_h, "i_prov": ip_h, "rf": P["rf"], "erp": P["erp"], "embi": P["embi"],
-                        "wacc": (pn * ke_h + bc * kd_h * (1 - T) + pc * ip_h * (1 - T)) / tot}
+            marginal = {"mes": ult, "fecha_mercado": PC.tabla().get("fecha"), "T": T, "pn": max(c["pnop"], 0.0), "pn_contable": x["Patrimonio neto"],
+                        "banco": bc, "banco_total": b_tot, "prov_con": pc, "K": K,
+                        "prov_sin": max(-(x.get("Proveedores sin costo") or 0.0), 0.0), "de": c["de"],
+                        "ke": c["ke"], "kd": kd_cc, "i_prov": ip_h, "rf": P["rf"], "erp": P["erp"], "embi": P["embi"],
+                        "wacc": c["wacc"], "metodo": "coherente (01/12/2026): PN op, D = bancos + proveedores con costo, sin tope"}
     except Exception:  # noqa: BLE001
         marginal = None
     return {**{k: d[k] for k in ("unidad", "usos", "fuentes", "no_operativos", "formula", "control_max")}, "cartera": cartera, "marginal": marginal,

@@ -225,7 +225,9 @@
       const ymax = Math.ceil(Math.max(x.roic, ...fs.map(f => f.neta), Mg ? Mg.ke : 0) * 100 / 2 + 0.5) * 2 / 100;
       const mk = montarEC('ce-mk');
       const lo = Math.min(x.roic, x.wacc), hi = Math.max(x.roic, x.wacc);
+      const caro = rect.slice().sort((a, b) => b[2] - a[2])[0];
       mk.setOption({
+        etq: { lectura: `Con ${esc(F.mu(x.K))} de capital, el ROIC de <b>${esc(F.p(x.roic))}</b> ${ok ? 'está sobre el' : 'está debajo del'} WACC de <b>${esc(F.p(x.wacc))}</b>: EVA <b>${esc(F.mu(x.eva))}</b> en ${esc(ejL(x))}.` + (caro ? ` La fuente más cara es ${esc(caro[3])} (${esc(F.p(caro[2]))} neto), con ${esc(F.p(caro[6]))} del capital.` : '') },
         animationDuration: 400, textStyle: { fontFamily: SANS },
         grid: { left: 8, right: 118, top: 14, bottom: 30, containLabel: true },
         xAxis: { type: 'value', min: 0, max: x.K, axisLabel: { color: GRIS, fontSize: 11, formatter: v => n1(v) }, splitLine: { show: false }, axisLine: { lineStyle: { color: TINTA } }, name: 'M USD de capital', nameLocation: 'middle', nameGap: 22, nameTextStyle: { color: GRIS, fontSize: 11 } },
@@ -330,7 +332,7 @@
             const mN = (ER.nopat - intDT) / ER.ventas, rot = ER.ventas / ER.K, mult = ER.K / (ER.pn || 1);
             return `<div class="recuadro ${okE ? 'especial' : 'alerta'}"><h4 style="margin:0">ROE = ROIC + (ROIC − kd) × D/PN, contra Ke</h4>
               <p style="font-size:22px;margin:6px 0"><b>${roe != null ? F.p(roe) : '–'}</b> <span style="font-size:15px;color:var(--gris)">contra Ke ${F.p(ER.ke)} · ${F.pp((roe || 0) - ER.ke)}</span></p>
-              <p class="nota">Rendimiento de la operación (ROIC) ${F.p(ext.roic)} + <b>efecto palanca financiera</b> ${F.pp(pal)} = (${F.p(ext.roic)} − kd neto ${F.p(kdn)}) × ${F.x(DE)}. D = deuda neta ${F.mu(Dn)} (bancos + proveedores con costo − activos financieros); PN ${F.mu(ER.pn)}. El ROE se compara con el Ke: la deuda que sube el ROE también sube el riesgo y lo que exige el dueño.</p></div>
+              <p class="nota">Rendimiento de la operación (ROIC) ${F.p(ext.roic)} + <b>efecto palanca financiera</b> ${F.pp(pal)} = (${F.p(ext.roic)} − kd neto ${F.p(kdn)}) × ${F.x(DE)}. D = deuda con costo ${F.mu(Dn)} (bancos + proveedores con costo); PN operativo ${F.mu(ER.pn)}. El ROE se compara con el Ke: la deuda que sube el ROE también sube el riesgo y lo que exige el dueño.</p></div>
             <div class="recuadro"><h4 style="margin:0">ROE por DuPont = margen × rotación × multiplicador</h4><p style="font-size:22px;margin:6px 0"><b>${roe != null ? F.p(roe) : '–'}</b></p>
               <p class="nota">Margen neto ${F.p(mN)} (NOPAT ${F.mu(ER.nopat)} − intereses después de impuestos ${F.mu(intDT)}, sobre venta ${F.mu(ER.ventas)}) × rotación ${F.x(rot)} (venta ÷ capital empleado) × multiplicador ${F.x(mult)} (capital empleado ÷ PN). El ROA operativo es el ROIC: ${F.p(ext.roic)} = margen operativo ${F.p(ext.mg)} × rotación ${F.x(rot)}.</p></div>
             ${(() => { const techo = ext.roic * mult, carga = techo ? (roe || 0) / techo : null, intPN = intDT / (ER.pn || 1);
@@ -454,5 +456,5 @@
     detalle();
   }
   (window.RUTAS_EXTRA = window.RUTAS_EXTRA || []).push(['capital-empleado', 'Capital empleado', (app, ctx) => vista(app, ctx)]);
-  (window.MENU_EXTRA = window.MENU_EXTRA || []).push(['g-paso', 'Rentabilidad y valor', [['capital-empleado', 'Capital empleado: usos y fuentes']]]);
+  (window.MENU_EXTRA = window.MENU_EXTRA || []).push(['g-paso', 'Capital y flujos', [['capital-empleado', 'Capital empleado: usos y fuentes']]]);
 })();

@@ -80,7 +80,7 @@
       <p class="baj">El faltante no viene de afuera: lo genera el capital que la operación inmoviliza en stock y en deudores. Liberarlo es la fuente más barata, porque además baja el capital. Lo que queda es un problema de calendario, no de monto, y se cubre con fuentes que DESAB ya usa a tasa 0. El orden importa: dos fuentes se contradicen.</p>
       <div class="firma">Equipo JPR · ${esc(new Date(D.generado).toLocaleString('es-AR'))} · caja de la foto del ${esc(D.foto_caja || '')} · fuentes medidas en Clarion el ${esc(new Date(D.medicion.leido).toLocaleDateString('es-AR'))}</div>
       <div class="f0-cifras">
-        <div class="f0-cifra"><div class="n">Necesidad sin plan</div><div class="v">${M(N.corregida)}</div><div class="d">peor día jun-27, renovando la deuda que vence; tope del Directorio ${M(D.tope, 1)}</div></div>
+        <div class="f0-cifra"><div class="n">Necesidad sin plan</div><div class="v">${M(N.corregida)}</div><div class="d">día de saldo mínimo, jun-27, renovando la deuda que vence; tope del Directorio ${M(D.tope, 1)}</div></div>
         <div class="f0-cifra"><div class="n">Con el plan al 75 %</div><div class="v">${M(N.plan75)}</div><div class="d">casi todo es de hoy (${M(N.falta_hoy)} debajo de la caja mínima): las palancas llegan desde diciembre</div></div>
         <div class="f0-cifra"><div class="n">Puente a 0 %</div><div class="v" style="color:${VERDE}">${M(N.puente)}</div><div class="d">préstamo a tasa 0 del proveedor y ventas a tarjeta</div></div>
         <div class="f0-cifra"><div class="n">Queda</div><div class="v">${M(N.queda)}</div><div class="d">para una línea comprometida, nunca descubierto (${P(desc, 1)})</div></div>
@@ -96,15 +96,15 @@
       <div class="f0-sec"><div class="f0-kick"><i></i>Cómo se cubre</div>
         <h2>De ${M(N.corregida, 1)} a ${M(N.queda)}: la actividad pone la mayor parte y el puente a 0 % cubre el calendario</h2>
         <p class="f0-porque"><b>Por qué este gráfico</b>Cada barra baja la necesidad con una fuente sin costo, en el orden en que conviene usarlas. Las barras oscuras son los saldos: sin plan, con el plan al 75 % y lo que queda. El puente sólo suma lo que el plan de la caja por unidad no incluye, para no contar dos veces.</p>
-        ${graf('f0-g-escalera', 'Necesidad de fondos y fuentes a 0 % que la cubren', 'M USD · peor día hasta jun-27 contra la caja mínima de ' + M(D.caja_minima), 'datos/caja_unidades.json (proyección validada) y pentagono/financiamiento_cero.py', 400)}
+        ${graf('f0-g-escalera', 'Necesidad de fondos y fuentes a 0 % que la cubren', 'M USD · día de saldo mínimo hasta jun-27 contra la caja mínima de ' + M(D.caja_minima), 'datos/caja_unidades.json (proyección validada) y pentagono/financiamiento_cero.py', 400)}
         <div class="f0-slider"><label for="f0-tj">Ventas que pasan de cuenta corriente a tarjeta agro</label><input type="range" id="f0-tj" min="0" max="10" step="0.5" value="3"><span id="f0-tj-v"></span></div>
         <p class="f0-mini">Regla medida: cada 1 M de venta que pasa a tarjeta libera ${nf(TJ.libera_por_millon, 2)} M de deudores (${nf(TJ.dias_cobro_insumos, 0)} días de cobro de insumos EJ26) y cuesta ${P(TJ.costo_pct)} por única vez. En EJ26 se cobraron ${M(TJ.cobrado_ej26, 1)} con tarjeta (${P(TJ.participacion, 0)} de los cobros).</p>
       </div>
 
       <div class="f0-sec"><div class="f0-kick"><i></i>El calendario</div>
         <h2>El faltante es de ahora y de abril a junio; las palancas llegan desde diciembre y la caja del stock, en abril</h2>
-        <p class="f0-porque"><b>Por qué este gráfico</b>El peor saldo de caja de cada mes, sin plan y con el plan al 75 %, contra la caja mínima. Donde la línea cae debajo de la mínima hace falta financiamiento: ahí tiene que estar el puente a 0 %, no después.</p>
-        ${graf('f0-g-meses', 'Peor saldo de caja de cada mes', 'M USD · jul-26 a jun-27 · renovando la deuda que vence', 'datos/caja_unidades.json (caja multiescala: real de Clarion hasta ayer y proyección causal)', 360)}
+        <p class="f0-porque"><b>Por qué este gráfico</b>El saldo de caja más bajo de cada mes, sin plan y con el plan al 75 %, contra la caja mínima. Donde la línea cae debajo de la mínima hace falta financiamiento: ahí tiene que estar el puente a 0 %, no después.</p>
+        ${graf('f0-g-meses', 'Saldo de caja más bajo de cada mes', 'M USD · jul-26 a jun-27 · renovando la deuda que vence', 'datos/caja_unidades.json (caja multiescala: real de Clarion hasta ayer y proyección causal)', 360)}
       </div>
 
       <div class="f0-sec"><div class="f0-kick"><i></i>Lo que se contradice</div>
@@ -138,7 +138,7 @@
         <h2>Cinco pasos, en este orden: si se invierte, el faltante crece y termina en el descubierto</h2>
         <ol class="f0-pasos">
           <li><div><b class="t">Puente de hoy: préstamo a tasa 0 y tarjeta en las ventas de campaña.</b><div class="d">Cubre los ${M(N.falta_hoy)} que hoy faltan contra la caja mínima, antes de que lleguen las palancas.</div></div><div class="q">Director AyF y comerciales · diciembre 2026</div></li>
-          <li><div><b class="t">Cobro a la mediana en los clientes que destruyen valor.</b><div class="d">Libera caja todos los meses desde diciembre (fitosanitarios y fertilizantes, sobre todo).</div></div><div class="q">Créditos y cobranzas con cada plaza · dic-26 a jun-27</div></li>
+          <li><div><b class="t">Cobro a la mediana en los clientes con EVA negativo.</b><div class="d">Libera caja todos los meses desde diciembre (fitosanitarios y fertilizantes, sobre todo).</div></div><div class="q">Créditos y cobranzas con cada plaza · dic-26 a jun-27</div></li>
           <li><div><b class="t">Condicionar la compra 26/27 al cuartil favorable de stock.</b><div class="d">La caja llega en abril–junio, cuando vencían los planes de lo que no se compró: justo el tramo del faltante.</div></div><div class="q">Gerente de Compras · antes del 28/02/2027</div></li>
           <li><div><b class="t">Pagar Corteva en término, ni antes ni después.</b><div class="d">Conserva la tasa 0 de la cuenta corriente y el rebate de 2,33 %.</div></div><div class="q">Tesorería · permanente</div></li>
           <li><div><b class="t">Recién con caja liberada, pasar compras de Z41/Z05 a la cuenta corriente.</b><div class="d">Ahorra ${nf(CO.z_interes, 2)} M/año de interés, pero pide ${nf(CO.extra_necesidad, 2)} M más de caja: sólo conviene si esa caja la puso la actividad.</div></div><div class="q">Director AyF con Compras · desde abril 2027</div></li>
@@ -212,5 +212,5 @@
   }
 
   (window.RUTAS_EXTRA = window.RUTAS_EXTRA || []).push(['financiamiento-cero', 'Financiar la necesidad a 0 %', (app, ctx) => vista(app, ctx)]);
-  (window.MENU_EXTRA = window.MENU_EXTRA || []).push(['g-prescribimos', 'Financiamiento', [['financiamiento-cero', 'Financiar la necesidad a 0 %']]]);
+  (window.MENU_EXTRA = window.MENU_EXTRA || []).push(['g-prescribimos', 'Financiamiento y posición', [['financiamiento-cero', 'Financiar la necesidad a 0 %']]]);
 })();

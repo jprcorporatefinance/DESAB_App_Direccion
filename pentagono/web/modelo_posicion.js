@@ -494,7 +494,7 @@
       ${H('1', 'Las piezas', 'Lo que deja el negocio, lo que hay que financiar y quién lo financia', 1)}
       ${H('2', 'Lo que deja, usa y cuesta', 'Después de impuesto', 2)}
       ${H('3', 'ROIC repetible', 'Lo que rinde cada dólar de capital', 3)}
-      ${H('4', 'ROIC contra WACC', 'Si el negocio crea o destruye valor', 4)}
+      ${H('4', 'ROIC contra WACC', 'ROIC contra WACC: el spread del negocio', 4)}
       <div class="fl-cel" style="grid-column:1;grid-row:2"><div class="fl-sub">NOPAT repetible · M USD antes de impuesto, 12 meses</div>${MN.causas.map(causa).join('')}</div>
       <div class="fl-cel mid" style="grid-column:2;grid-row:2">${nodo('nopat', `<div class="t">NOPAT repetible</div><div class="v ${T.nopat < 0 ? 'neg' : cambia(T.nopat, T0.nopat) ? 'esp' : ''}">${fx.M(T.nopat)}</div>
         <div class="x">${fx.Ms(T.antes)} antes de impuesto × (1 − ${fx.p(t, 0)})</div><div class="x"><b style="color:var(--tinta)">Margen ${fx.p(T.margen, 2)}</b>: deja ${nf(T.margen * 100, 2)} de cada 100 de venta${cambia(T.nopat, T0.nopat) ? ` · hoy ${fx.M(T0.nopat)}` : ''}</div>`, 'clave',
@@ -569,7 +569,7 @@
     // curva ROIC = WACC: margen = WACC ÷ ((1 − t) × rotación)
     let d = ''; for (let i = 0; i <= 80; i++) { const r = Math.exp(lx0 + (lx1 - lx0) * i / 80), m = w / ((1 - t) * r); if (m <= y1) d += (d ? 'L' : 'M') + X(r).toFixed(1) + ',' + Y(m).toFixed(1); }
     g += `<path d="${d}" fill="none" stroke="${VERDE}" stroke-width="1.6" stroke-dasharray="6 4"/><text x="${X(1.15)}" y="${Y(w / ((1 - t) * 1.15)) - 8}" class="cv">ROIC = WACC (${fx.p(w, 2)})</text>
-      <text x="${X(30)}" y="${Y(w / ((1 - t) * 30)) - 30}" class="cv2">arriba de la curva crea valor</text><text x="${X(30)}" y="${Y(w / ((1 - t) * 30)) + 22}" class="cv3">abajo destruye</text>`;
+      <text x="${X(30)}" y="${Y(w / ((1 - t) * 30)) - 30}" class="cv2">arriba de la curva crea valor</text><text x="${X(30)}" y="${Y(w / ((1 - t) * 30)) + 22}" class="cv3">abajo, EVA negativo</text>`;
     const R = k => 5 + Math.sqrt(k) * 2.4;
     P.forEach(p => {
       const mov = Math.abs(p.x - p.x0) > 1e-6 || Math.abs(p.y - p.y0) > 1e-6;
@@ -644,7 +644,7 @@
     const hacer = u => {
       const falta = (w * u.K - u.nopat) / (1 - t);
       if (u.roic >= w) return `Crea valor: sobran ${fx.M(-falta)}. Cuidar margen y días de cobro.`;
-      if (u.nopat <= 0) return `El margen (${fx.M(u.antes - (u.c['Estructura (TC real de EJ26)'] || 0))}) no paga la estructura que lleva (${fx.M(-(u.c['Estructura (TC real de EJ26)'] || 0))}). Necesita ${fx.M(falta)} más de margen por año, o achicar su estructura.`;
+      if (u.nopat <= 0) return `El margen (${fx.M(u.antes - (u.c['Estructura (TC real de EJ26)'] || 0))}) queda debajo de la estructura que lleva (${fx.M(-(u.c['Estructura (TC real de EJ26)'] || 0))}). Necesita ${fx.M(falta)} más de margen por año, o achicar su estructura.`;
       const dias = (u.K - u.nopat / w) / (u.ventas / 365);
       return `Le faltan ${fx.M(falta)} antes de impuesto${dias < u.dias.deudores ? `, o cobrar ${nf(dias)} días antes (hoy ${nf(u.dias.deudores)} días de crédito)` : ''}.${u.id === 'ins' && B.bon < MN.meta - 1e-9 ? ` Las bonificaciones en ${fx.p(MN.meta, 1)} de la venta suman ${fx.M((MN.meta - B.bon) * D.negocio.ventas_insumos)}.` : ''}`;
     };
@@ -969,7 +969,7 @@
   function leeB(D, MN, B, B0, BP) {
     const T = B0.T, w = MN.w, U = B0.U, E = 'Estructura (TC real de EJ26)';
     const pierden = MN.ORDEN.filter(id => U[id].nopat < 0).map(id => U[id].n.toLowerCase());
-    const hoy = `El negocio deja <b>${fx.M(T.antes)}</b> antes de impuesto sobre <b>USD ${fx.M(T.K, 1)}</b> de capital: ROIC repetible <b>${fx.p(T.roic, 2)}</b>, debajo del WACC (${fx.p(w, 2)}). El margen de insumos (${fx.M(T.c['Margen insumos a reposición'])}) y las bonificaciones y servicios (${fx.M(T.c['Servicios y bonificaciones'])}) no alcanzan a pagar la estructura (${fx.M(-T.c[E])}, ${fx.p(-T.c[E] / T.ventas, 1)} de la venta). El capital está casi todo en crédito a clientes: <b>${nf(T.dias.deudores)} días de venta</b>. Insumos rinde ${fx.p(U.ins.roic, 1)}; ${pierden.join(' y ')} pierden${pierden.length ? ' plata con la estructura que llevan' : ''}.`;
+    const hoy = `El negocio deja <b>${fx.M(T.antes)}</b> antes de impuesto sobre <b>USD ${fx.M(T.K, 1)}</b> de capital: ROIC repetible <b>${fx.p(T.roic, 2)}</b>, debajo del WACC (${fx.p(w, 2)}). El margen de insumos (${fx.M(T.c['Margen insumos a reposición'])}) y las bonificaciones y servicios (${fx.M(T.c['Servicios y bonificaciones'])}) quedan por debajo de la estructura (${fx.M(-T.c[E])}, ${fx.p(-T.c[E] / T.ventas, 1)} de la venta). El capital está casi todo en crédito a clientes: <b>${nf(T.dias.deudores)} días de venta</b>. Insumos rinde ${fx.p(U.ins.roic, 1)}; ${pierden.join(' y ')} pierden${pierden.length ? ' plata con la estructura que llevan' : ''}.`;
     const P = BP.T, dias10 = 10 * (D.negocio.ventas_insumos_unidad || 0) / 365;
     const prop = `Con las bonificaciones en <b>${fx.p(MN.meta, 1)}</b> de la venta de insumos (hoy ${fx.p(MN.bon0, 1)}) el NOPAT antes de impuesto sube <b>${fx.Ms(BP.dBon)}</b> y el ROIC repetible pasa a <b>${fx.p(P.roic, 2)}</b>, arriba del WACC: EVA repetible ${fx.Ms(P.eva)}. Es la palanca más grande y no pide capital. La segunda es cobrar antes: cada 10 días menos de crédito en insumos libera <b>${fx.M(dias10)}</b> de capital. Granos y servicios necesitan margen o menos estructura: el capital que usan es chico.`;
     return `<div><h4>Qué estás viendo · hoy</h4>${hoy}</div><div class="esp"><h4>Con la propuesta</h4>${prop}</div>`;
@@ -1073,7 +1073,7 @@
       pintarEmpujes(F);
       $('#mp-leeB').innerHTML = leeB(D, MN, B, B0, BP);
       const T = B.T;
-      $('#mp-h2B').textContent = T.roic >= MN.w ? `Con ${fx.p(S.bon, 1)} de bonificaciones el negocio rinde ${fx.p(T.roic, 1)} y paga su capital` : `El negocio rinde ${fx.p(T.roic, 1)} y no paga su capital: la estructura se come el margen y el capital está en crédito a clientes`;
+      $('#mp-h2B').textContent = T.roic >= MN.w ? `Con ${fx.p(S.bon, 1)} de bonificaciones el negocio rinde ${fx.p(T.roic, 1)} y paga su capital` : `El negocio rinde ${fx.p(T.roic, 1)}, debajo del costo de su capital: la estructura absorbe el margen y el capital está en crédito a clientes`;
       const roicT = T.roic + S.nr, eva = (roicT - MN.w) * T.K;
       $('#mp-h2C').textContent = eva >= 0 ? `${S.modo === 'prop' ? 'Con la propuesta' : 'Así'}, el ROIC llega a ${fx.p(roicT, 1)} y el EVA da ${fx.Ms(eva, 1)} por año` : `${S.modo === 'hoy' ? 'Hoy' : 'Así'}, el ROIC es ${fx.p(roicT, 1)} y el EVA da ${fx.Ms(eva, 1)} por año`;
       $('#mp-g6-t').textContent = `Del margen al EVA · puntos de ROIC, 12 meses a ${D.hoy.slice(0, 7)} · ${S.modo === 'hoy' ? 'hoy (medido)' : S.modo === 'prop' ? 'con la propuesta' : 'tu escenario'}`;
@@ -1156,6 +1156,5 @@
   }
 
   (window.RUTAS_EXTRA = window.RUTAS_EXTRA || []).push(['modelo-posicion', 'Modelo de posición financiera', (app, ctx) => vista(app, ctx)]);
-  (window.MENU_EXTRA = window.MENU_EXTRA || []).push(['g-prescribimos', 'Plan de valor', [['modelo-posicion', 'Modelo de posición financiera']]]);
-  (window.MENU_EXTRA = window.MENU_EXTRA || []).push(['g-prevemos', 'Caja', [['modelo-posicion', 'Modelo de posición financiera']]]);
+  (window.MENU_EXTRA = window.MENU_EXTRA || []).push(['g-prescribimos', 'Financiamiento y posición', [['modelo-posicion', 'Modelo de posición financiera']]]);
 })();

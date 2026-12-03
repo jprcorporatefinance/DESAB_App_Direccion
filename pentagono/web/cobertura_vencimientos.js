@@ -213,7 +213,7 @@
     const pres = D.ultimo_presentable, ctl = D.control, N = D.nuevas;
     const cobR = reales.length ? reales.reduce((a, b) => a + b.fondos, 0) / reales.reduce((a, b) => a + b.oblig, 0) : null;
     const titular = faltP.length
-      ? `De ${fm(pr[0].ym)} a ${fm(pr[pr.length - 1].ym)} los fondos no alcanzan en ${faltP.length} de ${pr.length} meses: faltan ${M(-sumaFaltP, 1)}, el peor ${fmL(peor.ym)} con ${M(-peor.dif, 1)}`
+      ? `De ${fm(pr[0].ym)} a ${fm(pr[pr.length - 1].ym)} los fondos quedan por debajo de los vencimientos en ${faltP.length} de ${pr.length} meses: la diferencia suma ${M(-sumaFaltP, 1)}, la mayor en ${fmL(peor.ym)} con ${M(-peor.dif, 1)}`
       : `De ${fm(pr[0].ym)} a ${fm(pr[pr.length - 1].ym)} los fondos alcanzan todos los meses con estos supuestos`;
     const bajada = `En lo real (${fm(reales[0].ym)} a ${fm(reales[reales.length - 1].ym)}) los fondos cubrieron ${X(cobR)} las obligaciones y faltaron en ${faltR.length} de ${reales.length} meses. ` +
       `Fondos = caja operativa + cheques y cupones que vencen + cobros de clientes; obligaciones = facturas de proveedores que vencen + sueldos, impuestos, honorarios y servicios.`;
@@ -226,7 +226,7 @@
       <div class="cv-cifras">
         <div class="cv-cifra"><div class="n">Cobertura real</div><div class="v">${X(cobR)}</div><div class="d">fondos ÷ obligaciones, ${fm(reales[0].ym)} a ${fm(reales[reales.length - 1].ym)}</div></div>
         <div class="cv-cifra"><div class="n">Faltante proyectado</div><div class="v ${sumaFaltP < 0 ? 'neg' : 'pos'}">${M(-sumaFaltP, 1)}</div><div class="d">suma de los meses sin cobertura, ${fm(pr[0].ym)} a ${fm(pr[pr.length - 1].ym)}</div></div>
-        <div class="cv-cifra"><div class="n">Peor mes</div><div class="v ${peor && peor.dif < 0 ? 'neg' : ''}">${peor ? fm(peor.ym) : '–'}</div><div class="d">${peor ? `${Ms(peor.dif)} · cobertura ${X(peor.cob)}` : ''}</div></div>
+        <div class="cv-cifra"><div class="n">Mes de menor cobertura</div><div class="v ${peor && peor.dif < 0 ? 'neg' : ''}">${peor ? fm(peor.ym) : '–'}</div><div class="d">${peor ? `${Ms(peor.dif)} · cobertura ${X(peor.cob)}` : ''}</div></div>
         <div class="cv-cifra"><div class="n">Facturas atrasadas</div><div class="v">${M(R.venc.total, 1)}</div><div class="d">de clientes, ya pasaron ${S.modo === 'dias' ? 'los ' + S.dias + ' días' : 'su vencimiento'}; ${S.vencidos_cli ? 'cuentan en ' + fm(ymMas(ymHoy, 1)) : 'no se cuentan'}</div></div>
         <div class="cv-cifra"><div class="n">Proveedores vencidos impagos</div><div class="v">${M(D.prov_vencido_total, 1)}</div><div class="d">ya están en su mes de vencimiento: no se vuelven a sumar</div></div>
       </div>
@@ -252,7 +252,7 @@
       </div>
 
       <div class="cv-sec"><div class="cv-kick"><i></i>Vencimiento a vencimiento</div>
-        <h2>${PD.primerRojo ? `Con la caja de hoy se paga todo hasta el ${fd(diaMas(PD.primerRojo.f, -1))}; el ${fd(PD.primerRojo.f)} vencen ${M(PD.primerRojo.s)} y no alcanza` : `Con la caja de hoy y lo que entra se paga cada vencimiento hasta el ${fd(PD.fin)}`}</h2>
+        <h2>${PD.primerRojo ? `Con la caja de hoy se paga todo hasta el ${fd(diaMas(PD.primerRojo.f, -1))}; el ${fd(PD.primerRojo.f)} vencen ${M(PD.primerRojo.s)} y la posición queda en negativo` : `Con la caja de hoy y lo que entra se paga cada vencimiento hasta el ${fd(PD.fin)}`}</h2>
         <p class="cv-p"><b class="r">Cómo leerlo</b>Arriba, la posición: la caja de partida (${M(PD.caja0)}${S.caja_ini === 'real' && PD.real ? ', bancos y efectivo al cierre de ' + fm(PD.real.mes) : ', ' + nf(S.meses_caja, 1) + ' mes(es) de estructura'}) más todo lo que entra menos todo lo que vence, día por día y arrastrando el saldo (no empieza de cero cada mes). Verde: alcanza; rojo: ese día no hay con qué pagar. Abajo, lo que entra (azul, hacia arriba) y lo que vence (gris, hacia abajo) cada día; lo claro es la capa estimada del presupuesto. Tocá un día para ver qué vence y qué entra.</p>
         <div class="cv-cifras">
           <div class="cv-cifra"><div class="n">Caja de partida</div><div class="v">${M(PD.caja0, 1)}</div><div class="d">${S.caja_ini === 'real' && PD.real ? 'bancos y efectivo al cierre de ' + fm(PD.real.mes) : nf(S.meses_caja, 1) + ' mes(es) de estructura'}</div></div>
@@ -414,7 +414,7 @@
         { ...ejeY(v => nf(v, 0)), gridIndex: 1, min: -Math.ceil(fmax), max: Math.ceil(fmax), splitNumber: 2 }],
       series: [
         { type: 'line', name: 'Alcanza', xAxisIndex: 0, yAxisIndex: 0, step: 'end', symbol: 'none', silent: true, data: DD.map(r => Math.max(r.saldo, 0) / 1e6), lineStyle: { width: 0 }, areaStyle: { color: C.sube, opacity: 0.22 } },
-        { type: 'line', name: 'No alcanza', xAxisIndex: 0, yAxisIndex: 0, step: 'end', symbol: 'none', silent: true, data: DD.map(r => Math.min(r.saldo, 0) / 1e6), lineStyle: { width: 0 }, areaStyle: { color: C.baja, opacity: 0.28 } },
+        { type: 'line', name: 'Posición negativa', xAxisIndex: 0, yAxisIndex: 0, step: 'end', symbol: 'none', silent: true, data: DD.map(r => Math.min(r.saldo, 0) / 1e6), lineStyle: { width: 0 }, areaStyle: { color: C.baja, opacity: 0.28 } },
         { type: 'line', name: 'Posición', xAxisIndex: 0, yAxisIndex: 0, step: 'end', symbol: 'none', data: DD.map(r => r.saldo / 1e6), lineStyle: { width: 1.6, color: C.tinta }, itemStyle: { color: C.tinta },
           markLine: { silent: true, symbol: 'none', data: [{ yAxis: 0, lineStyle: { color: C.tinta, width: 1, type: 'solid' }, label: { show: false } }] },
           markPoint: { symbol: 'circle', symbolSize: 7, data: [

@@ -105,5 +105,5 @@
   }
 
   (window.RUTAS_EXTRA = window.RUTAS_EXTRA || []).push(['glosario-escalas', 'Glosario de escalas y Z″ único', (app, ctx) => vista(app, ctx)]);
-  (window.MENU_EXTRA = window.MENU_EXTRA || []).push(['g-gobierno', 'Control de calidad', [['glosario-escalas', 'Glosario de escalas (V-, Merton, BRE)']]]);
+  (window.MENU_EXTRA = window.MENU_EXTRA || []).push(['g-manual', 'Cómo se navega', [['glosario-escalas', 'Glosario de escalas (V-, Merton, BRE)']]]);
 })();

@@ -292,7 +292,7 @@
       if (!ESC) { el.innerHTML = '<span>Sin datos para esta variable en este nivel.</span>'; return; }
       const f = v => { const u = def.u; return u === 'p' ? F.p(v) : u === 'n' ? F.n(v) : F.usd(v); };
       el.innerHTML = `<span><b>${esc(def.t)}</b> por ${NOM_NIVEL[st.nivel]} · ${esc(DAT.etiqueta)}</span><span class="esc">${ESC.tramos.map(t => `<span title="${esc(f(t.a) + ' a ' + f(t.b))}"><i style="background:${t.col}"></i>${esc(f(t.b))}</span>`).join('')}</span>`
-        + (ESC.div ? `<span><i style="display:inline-block;width:12px;height:12px;background:${RO[3]};vertical-align:-2px"></i> ${st.var === 'roic' ? 'debajo del WACC' : 'destruye / negativo'} · <i style="display:inline-block;width:12px;height:12px;background:${AZ[5]};vertical-align:-2px"></i> ${st.var === 'roic' ? 'arriba del WACC' : 'crea / positivo'}</span>` : '')
+        + (ESC.div ? `<span><i style="display:inline-block;width:12px;height:12px;background:${RO[3]};vertical-align:-2px"></i> ${st.var === 'roic' ? 'debajo del WACC' : 'EVA negativo'} · <i style="display:inline-block;width:12px;height:12px;background:${AZ[5]};vertical-align:-2px"></i> ${st.var === 'roic' ? 'arriba del WACC' : 'EVA positivo'}</span>` : '')
         + `<span><i style="display:inline-block;width:12px;height:12px;background:#fff;border:1px solid #ccc;vertical-align:-2px"></i> sin clientes</span><span><i style="display:inline-block;width:12px;height:12px;border:2px solid ${SEL};vertical-align:-3px"></i> seleccionada</span>`;
     }
     function encabezado() {
@@ -303,8 +303,8 @@
         const a = xs[0], z = xs[xs.length - 1];
         if (st.var === 'eva') {
           const pos = xs.filter(e => e.v > 0), neg = xs.filter(e => e.v < 0);
-          tit = neg.length && pos.length ? `${a.n} es la ${NOM_NIVEL[n]} que más valor crea; ${z.n}, la que más destruye` : pos.length ? `Todas las ${n === 'zonas' ? 'zonas' : NOM_NIVEL[n] + 's'} crean valor; ${a.n} encabeza` : `${z.n} es la ${NOM_NIVEL[n]} que más valor destruye`;
-          baj = `${pos.length} crean USD ${F.usd(pos.reduce((s, e) => s + e.v, 0))} y ${neg.length} destruyen USD ${F.usd(-neg.reduce((s, e) => s + e.v, 0))}; el neto es USD ${F.usd(T)} en ${DAT.etiqueta}, con un WACC de ${F.p(DAT.wacc)}.`
+          tit = neg.length && pos.length ? `EVA por ${NOM_NIVEL[n]}: mayor en ${a.n}, menor en ${z.n}` : pos.length ? `EVA positivo en todas las ${n === 'zonas' ? 'zonas' : NOM_NIVEL[n] + 's'}; mayor en ${a.n}` : `EVA por ${NOM_NIVEL[n]}: menor en ${z.n}`;
+          baj = `${pos.length} con EVA positivo (USD ${F.usd(pos.reduce((s, e) => s + e.v, 0))}) y ${neg.length} con EVA negativo (USD −${F.usd(-neg.reduce((s, e) => s + e.v, 0))}); el neto es USD ${F.usd(T)} en ${DAT.etiqueta}, con un WACC de ${F.p(DAT.wacc)}.`
             + (n === 'zonas' ? ' Es el EVA real de cada plaza (fuente única): la diferencia con la empresa son las rentas de la macro sin asignar.' : ' Departamentos y provincias suman el EVA aproximado de sus clientes, que cierra con el de cada plaza.');
         } else if (def.ratio) {
           tit = `${a.n} tiene ${st.var === 'roic' ? 'el ROIC' : st.var === 'mb_pct' ? 'el margen' : 'la venta por cliente'} más alto: ${fmt(st.var, a.v)}`;
@@ -316,7 +316,7 @@
         }
       }
       $('#mz-tit', app).textContent = tit; $('#mz-baj', app).textContent = baj;
-      $('#mz-h3', app).textContent = `${def.t} por ${NOM_NIVEL[n]}: más oscuro, más ${def.div ? 'valor (azul) o más destrucción (rojo)' : 'magnitud'}`;
+      $('#mz-h3', app).textContent = `${def.t} por ${NOM_NIVEL[n]}: más oscuro, más ${def.div ? 'EVA positivo (azul) o negativo (rojo)' : 'magnitud'}`;
       $('#mz-sub', app).textContent = `${DAT.etiqueta} (${F.mes(DAT.meses[0])} a ${F.mes(DAT.meses[1])}) · ${def.op(n)}`;
       const t = DAT.total, kpi = (l, v, s) => `<div class="kpi"><div class="kl">${l}</div><div class="kv">${v}</div><div class="ks">${s || ''}</div></div>`;
       const evaZ = Object.values(DAT.zonas).reduce((s, z) => s + (z.eva || 0), 0), vZ = Object.values(DAT.zonas).reduce((s, z) => s + (z.venta || 0), 0);
@@ -383,7 +383,7 @@
           <div><dt>Capital invertido<small>deudores propios + stock + bienes de uso y caja por venta</small></dt><dd>USD ${F.usd(z.capital)}</dd></div>
           <div><dt>ROIC contra WACC<small>NOPAT ÷ capital, anualizado</small><svg width="100%" height="24" aria-hidden="true"><g>${barra(z.roic, z.roic >= DAT.wacc ? AZ[5] : RO[3])}</g><g transform="translate(0,13)">${barra(DAT.wacc, '#9DA5AB')}</g></svg></dt><dd>${F.p(z.roic)}<br><span style="color:var(--gris);font-weight:400">${F.p(DAT.wacc)}</span></dd></div>` : ''}
           <div><dt>EVA<small>${esc(opEva)}</small></dt><dd class="g ${sg(z.eva)}">USD ${F.usd(z.eva)}</dd></div>
-          <div><dt>Clientes<small>${F.n(z.crean)} crean valor · ${F.n(z.destruyen)} lo destruyen</small></dt><dd>${F.n(z.clientes)}</dd></div>
+          <div><dt>Clientes<small>${F.n(z.crean)} con EVA positivo · ${F.n(z.destruyen)} con EVA negativo</small></dt><dd>${F.n(z.clientes)}</dd></div>
           <div><dt>Venta por cliente</dt><dd>USD ${F.usd(z.venta_cliente)}</dd></div>
         </dl>
         <h4>Venta mes a mes</h4>${sparkline(z.mensual)}

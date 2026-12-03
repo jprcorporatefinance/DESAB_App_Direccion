@@ -32,7 +32,7 @@
     const tipo = per.tipo, lista = d.periodos.filter(p => p.tipo === tipo), i = lista.findIndex(p => p.id === per.id);
     const crea = r.eva >= 0;
     const tit = r.roe != null
-      ? `El dueño gana ${P(r.roe, 1)} y exige ${P(r.ke, 1)}: la operación ${crea ? 'crea' : 'destruye'} ${M(Math.abs(r.eva))} de valor`
+      ? `ROE económico ${P(r.roe, 1)} contra Ke ${P(r.ke, 1)}: EVA ${MS(r.eva)}`
       : `Con patrimonio operativo negativo no hay ROE: el valor se lee en dólares (EVA ${M(r.eva)})`;
     const baj = `${E(per.titulo)}. El ROE económico (${P(r.roe, 1)}; repetible ${P(r.roe_rep, 1)}) sale del rendimiento del activo operativo (${P(r.roa)}) más el spread de cada fuente que lo financia. Se compara con el Ke (${P(r.ke)}), que suma la tasa libre de riesgo, el riesgo país, la prima del negocio, la del endeudamiento y las de tamaño e iliquidez. La diferencia por el patrimonio operativo (${M(r.pnop)}) es el EVA.`;
     const nOk = d.controles.filter(c => c.ok).length;
@@ -386,5 +386,5 @@
   }
 
   (window.RUTAS_EXTRA = window.RUTAS_EXTRA || []).push(['formacion-valor', 'Cómo se forma el valor: ROE contra Ke', (app, ctx) => vista(app, ctx)]);
-  (window.MENU_EXTRA = window.MENU_EXTRA || []).push(['g-paso', 'Rentabilidad y valor', [['formacion-valor', 'Cómo se forma el valor: ROE contra Ke']]]);
+  (window.MENU_EXTRA = window.MENU_EXTRA || []).push(['g-porque', 'Valor', [['formacion-valor', 'Cómo se forma el valor: ROE contra Ke']]]);
 })();

@@ -418,6 +418,22 @@ def calcular() -> dict:
         tot_p = gratis + (P_.get("Proveedores con interés") or 0)
         fr[m] = gratis / tot_p if tot_p else 1.0
     X["prov_gratis"] = pd.Series(fr)
+    # 03/12/2026 (JPR, «corregí el ciclo sin plazo gratuito»): desde el capital empleado v2 (30/11) los pesos del WACC de los ejercicios
+    # cerrados traen «Proveedores sin costo» = 0 (ya restan en el capital), así que el cociente de arriba daba 0 y el ciclo libre restaba
+    # nada de proveedores (EJ16 107 días en lugar de 63). Ahora sale de los saldos: promedio de 12 meses de capital_empleado.py.
+    #   gratis = proveedores sin costo + cheques de clientes endosados + préstamos a tasa 0 (no cobran interés)
+    #   ciclo libre (días de venta) = (crédito a clientes + stock − gratis) ÷ venta × 365
+    #   prov_gratis = gratis ÷ (proveedores con los endosados + tasa 0): la parte del plazo de terceros que no cuesta
+    _gratis = None
+    try:
+        _r12g = lambda c: _CEm[c].rolling(12, min_periods=12).mean().reindex(meses)
+        _ps12 = -_r12g("Proveedores sin costo")
+        _t012 = (-_r12g("Préstamos a tasa 0")).fillna(0.0)
+        _gratis = _ps12 + X.cheques_fuera_balance_p + _t012
+        _okg = _gratis.notna()
+        X.loc[_okg, "prov_gratis"] = (_gratis / (X.proveedores_ef_p + _t012)).where(_okg)
+    except Exception:  # noqa: BLE001
+        import traceback; traceback.print_exc()
     # revisión del 30/11/2026 (punto 5): doble serie, capital neto de las fuentes sin costo (propuesta al Directorio; la oficial sigue bruta).
     # K neto = K × (1 − peso de las fuentes a costo cero); vara neta = WACC ÷ (1 − ese peso). El cargo por capital no cambia: mismo EVA.
     wl = {}
@@ -425,6 +441,9 @@ def calcular() -> dict:
         P_ = v.get("pesos") or {}
         wl[m] = (P_.get("Proveedores sin costo") or 0) + (P_.get("Préstamos a tasa 0") or 0)
     X["peso_sin_costo"] = pd.Series(wl)
+    # 03/12/2026: el capital oficial (capital empleado v2, 30/11) ya está neto de las fuentes sin costo. Restarlas de nuevo contaba dos
+    # veces (desde jul-26 K neto 36,7 contra 49,2). La doble serie queda igual a la oficial: peso sin costo = 0.
+    X["peso_sin_costo"] = 0.0
     X["K_neto"] = X.K_p * (1 - X.peso_sin_costo)
     X["wacc_neto"] = X.wacc / (1 - X.peso_sin_costo)
     X["roic_neto"] = X.nopat / X.K_neto
@@ -433,6 +452,9 @@ def calcular() -> dict:
     X["spread_rep_neto"] = X.roic_rep_neto - X.wacc_neto
     X["eva_neto"] = X.nopat - X.wacc_neto * X.K_neto
     X["ccev_libre"] = X.d_cobro + (X.d_inv - X.d_prov * X.prov_gratis) * X.cmv / X.ventas
+    if _gratis is not None:                                    # directo de los saldos (03/12/2026); fuera de la serie del capital, queda la fórmula
+        _lib = (X.credito_clientes_p + X.inventario_p - _gratis) / X.ventas * 365
+        X.loc[_lib.notna(), "ccev_libre"] = _lib[_lib.notna()]
     # ② momentum (Ec. 4.1 sobre 12 m móviles, 4.2 Stewart, 4.4 calidad / prestado)
     s12 = lambda c: X[c].shift(12)
     X["momentum"] = (X.eva - s12("eva")) / s12("ventas")

@@ -133,6 +133,52 @@ async def api_formacion_valor(r: Request):
         return N.err(e)
 
 
+async def api_crecimiento_valor(r: Request):
+    """¿Por qué crece si no crea valor? Venta, EVA en siete maneras, RONIC, financiamiento y WACC (pentagono/crecimiento_valor.py, 02/12/2026)."""
+    try:
+        from . import crecimiento_valor as CV
+        return N.ok(**(await _sync(CV.calcular)))
+    except Exception as e:
+        return N.err(e)
+
+
+async def api_limites_deuda(r: Request):
+    """Deuda de DESAB contra los límites de referencia de los bancos: patrimonio, venta, EBITDA, NOPAT y EVA (pentagono/limites_deuda.py, 02/12/2026)."""
+    try:
+        from . import limites_deuda as LD
+        return N.ok(**(await _sync(LD.calcular)))
+    except Exception as e:
+        return N.err(e)
+
+
+async def api_sintesis(r: Request):
+    """Síntesis de la Dirección: siete indicadores con historia, mes elegido y proyección a 12 meses (pentagono/sintesis.py, 02/12/2026)."""
+    try:
+        from . import sintesis as SI
+        return N.ok(**(await _sync(SI.calcular)))
+    except Exception as e:
+        return N.err(e)
+
+
+def _caja_historia() -> dict:
+    """Caja disponible al cierre de cada mes (bancos y efectivo + cuenta comitente), de capital_empleado.json (M USD). 02/12/2026."""
+    d = json.loads((pathlib.Path(__file__).resolve().parent / "datos" / "capital_empleado.json").read_text(encoding="utf-8"))
+    out = {}
+    for m in d.get("meses", []):
+        c = m.get("cierre") or {}
+        disp = float(c.get("Disponibilidades sin comitente") or 0.0)
+        com = abs(float(c.get("Cuenta comitente") or 0.0))
+        out[m["ym"]] = {"caja": disp + com, "bancos": disp, "comitente": com}
+    return {"meses": out, "fuente": "capital_empleado.py: disponibilidades (bancos y efectivo) + cuenta comitente, saldo al cierre del mes"}
+
+
+async def api_caja_historia(r: Request):
+    try:
+        return N.ok(**(await _sync(_caja_historia)))
+    except Exception as e:
+        return N.err(e)
+
+
 async def api_cierre(r: Request):
     try:
         return N.ok(**(await _sync(estado_cierre)))
@@ -714,6 +760,10 @@ def rutas() -> list[Route]:
             Route("/api/pentagono/cierre", api_cierre),
             Route("/api/pentagono/capital-empleado", api_capital_empleado),
             Route("/api/pentagono/formacion-valor", api_formacion_valor),
+            Route("/api/pentagono/crecimiento-valor", api_crecimiento_valor),
+            Route("/api/pentagono/limites-deuda", api_limites_deuda),
+            Route("/api/pentagono/caja-historia", api_caja_historia),
+            Route("/api/pentagono/sintesis", api_sintesis),
             Route("/api/pentagono/cierre/firmar", api_firmar_director, methods=["POST"]),
             Route("/api/pentagono/causa", api_causa), Route("/api/pentagono/asientos", api_asientos),
             Route("/api/pentagono/presupuesto", api_presupuesto), Route("/api/pentagono/resultados", api_resultados), Route("/api/pentagono/palancas", api_palancas), Route("/api/pentagono/palancas/documento", api_palancas_doc), Route("/api/pentagono/presupuesto/celda", api_presupuesto_celda),

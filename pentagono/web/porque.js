@@ -320,7 +320,7 @@
       el.innerHTML = `<div class="regla-roja"></div><div class="sobre">Por negocio · desde EJ23</div><h2 class="tit2" style="margin-top:0">Cada negocio, su margen y su rotación</h2>
         <p class="lead">Insumos, Combustibles, Granos y Servicios tienen ROIC distintos porque combinan distinto margen y distinta rotación. La venta total suma insumos, combustibles y granos; los servicios se miden por sus ingresos.</p>
         <div class="tabla-env" id="pq-nt"></div><div class="rejilla r12" style="margin-top:12px">
-        ${graf('pq-nr', 'EVA repetible por negocio', 'M USD por ejercicio: lo que cada negocio crea o destruye sin la macro; la suma es el EVA repetible de DESAB', '', 'alto')}
+        ${graf('pq-nr', 'EVA repetible por negocio', 'M USD por ejercicio: el EVA de cada negocio sin la macro; la suma es el EVA repetible de DESAB', '', 'alto')}
         ${graf('pq-nv', 'Peso de cada negocio en la venta', '% de la venta total por ejercicio', '', 'alto')}</div>`;
       const u1 = f.unidades, u0 = c && c.unidades;
       const vtot = z => ['ins', 'comb', 'gra'].reduce((a, u) => a + ((z.unidades[u] || {}).ventas || 0), 0);

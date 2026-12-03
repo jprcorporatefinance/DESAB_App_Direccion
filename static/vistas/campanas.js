@@ -90,6 +90,8 @@
         { n: "Retenidos que bajan", v: c.retenidos_bajan, nota: `${c.n_bajan} clientes` }, { n: "Retenidos que suben", v: c.retenidos_suben, nota: `${c.n_suben} clientes` },
         { n: "Recuperados", v: c.recuperados, nota: `${c.n_recuperados} clientes que habían comprado antes de B` }, { n: "Nuevos", v: c.nuevos, nota: `${c.n_nuevos} clientes sin compras previas` },
         { n: d.ventanas.A.campania, v: p.venta_a, total: true }]);
+      // venta por familia (pedido de JPR del 03/12/2026): ejercicio por día, semana, mes, trimestre y año; todos los ejercicios; drill al comprobante
+      z.append(familias());
       // curva de avance
       const gc = graf(340), cu = d.curva, ks = Object.keys(cu.series);
       z.append(card("Curva de avance de la campaña", "Venta acumulada por semana desde el inicio de la campaña (marzo), sin corrimiento: si una curva va por arriba a la misma semana, esa campaña se adelantó", gc));
@@ -109,6 +111,187 @@
       if (m.ef_volumen != null) z.append(card("Margen bruto", `Efecto volumen ${M(m.ef_volumen)} (más o menos venta al margen anterior) y efecto tasa ${M(m.ef_tasa)} (cambio del margen porcentual sobre la venta actual). El costo es el del ERP; en la campaña en curso puede faltar costo de los últimos días.`, el("<div></div>")));
       if (UI.puede(MOD, "C")) z.append(parametros());
     }) });
+
+  // ================================================================ VENTA POR FAMILIA (campanas/familias.py)
+  // Colores: azules para los insumos (del más oscuro, lo propio comercializado, al más claro, cuenta y orden), grises para
+  // combustibles y granos, verde para servicios (lo especial: va fuera de la venta). Año anterior en gris continuo (referencia; lo punteado queda para proyecciones).
+  const FC = { com: "#1E4E79", prod: "#006BA2", cyo: "#5B86B0", comb: "#758D99", gra: "#B4BDC2", serv: "#1F7A5A", venta: "#0D0D0D", prev: "#9DA5AB" };
+  const FN = { com: "Insumos propios · comercialización", prod: "Insumos propios · producción", cyo: "Insumos por cuenta y orden", ins: "Total de insumos",
+    comb: "Combustibles", gra: "Granos", serv: "Servicios (fuera de la venta)", venta: "Venta total" };
+  const APILA = ["com", "prod", "cyo", "comb", "gra"];
+  const MU = x => x == null || x !== x ? "–" : Math.abs(x) >= 1e6 ? f.N(x / 1e6, 2) + " M" : Math.abs(x) >= 1e3 ? f.N(x / 1e3, 0) + " mil" : f.N(x, 0);
+  const PCT = (a, b) => a == null || !b ? null : a / b;
+  const VAR = (a, b) => a == null || b == null || !b ? null : a / b - 1;
+  const fmtF = iso => iso ? iso.slice(8, 10) + "/" + iso.slice(5, 7) + "/" + iso.slice(0, 4) : "";
+  const FAMS = { cache: {} };
+  async function famApi(per, ej) { const k = per + ":" + (ej || ""); if (!FAMS.cache[k]) FAMS.cache[k] = await api(`/api/campanas/familias?per=${per}${ej ? "&ej=" + ej : ""}`); return FAMS.cache[k]; }
+
+  // tooltip: cada familia con su venta, % de la venta, el mismo período del año anterior, su %, la variación interanual y el cambio de peso
+  function tipFam(r) {
+    const v = r.v, p = r.p || {}, V = v.venta, Vp = p.venta;
+    const fila = (k, neg) => {
+      const a = v[k], b = p[k], pa = PCT(a, V), pb = PCT(b, Vp), va = VAR(a, b), dpp = pa != null && pb != null ? pa - pb : null;
+      const c = va == null ? "" : va >= 0 ? "color:#1F7A5A" : "color:#C8102E";
+      return `<tr style="${neg ? "font-weight:650;border-top:1px solid #D9D5CE" : ""}"><td style="padding:2px 10px 2px 0;white-space:nowrap">${FC[k] ? `<i style="display:inline-block;width:8px;height:8px;background:${FC[k]};margin-right:6px"></i>` : '<i style="display:inline-block;width:8px;margin-right:6px"></i>'}${FN[k]}</td>
+        <td style="text-align:right;padding:2px 8px">${MU(a)}</td><td style="text-align:right;padding:2px 8px">${pa == null ? "–" : f.N(pa * 100, 1) + " %"}</td>
+        <td style="text-align:right;padding:2px 8px;color:#666">${MU(b)}</td><td style="text-align:right;padding:2px 8px;color:#666">${pb == null ? "–" : f.N(pb * 100, 1) + " %"}</td>
+        <td style="text-align:right;padding:2px 8px;${c}">${va == null ? "–" : (va > 0 ? "+" : "") + f.N(va * 100, 1) + " %"}</td><td style="text-align:right;padding:2px 0 2px 8px">${dpp == null ? "–" : (dpp > 0 ? "+" : "") + f.N(dpp * 100, 1) + " pp"}</td></tr>`;
+    };
+    const prevTxt = r.comparado_a ? `mismo período del año anterior hasta el ${fmtF(r.comparado_a)} (granos y servicios, hasta su último dato del mayor un año antes)` : "mismo período del año anterior";
+    return `<div style="font-size:12px;min-width:560px"><b style="font-family:var(--serif);font-size:14px">${esc(r.et)}</b>
+      <span style="color:#666"> · ${fmtF(r.desde)}${r.hasta !== r.desde ? " a " + fmtF(r.hasta) : ""}${r.abierto ? " · <b>período en curso</b>" : ""}</span>
+      <table style="border-collapse:collapse;margin-top:6px;font-variant-numeric:tabular-nums;white-space:nowrap"><thead><tr style="color:#666;font-size:11px;text-align:right">
+        <th style="text-align:left">USD</th><th style="padding:0 8px">Venta</th><th style="padding:0 8px">% venta</th><th style="padding:0 8px">Año ant.</th><th style="padding:0 8px">% año ant.</th><th style="padding:0 8px">Var. i.a.</th><th>Δ peso</th></tr></thead>
+      <tbody>${fila("com")}${fila("prod")}${fila("cyo")}${fila("ins", true)}${fila("comb")}${fila("gra")}${fila("venta", true)}${fila("serv")}</tbody></table>
+      <div style="color:#666;font-size:11px;margin-top:6px;max-width:560px;white-space:normal">% venta = familia ÷ venta total del período · año ant. = ${prevTxt} · var. i.a. = actual ÷ año anterior − 1 · Δ peso = % venta − % año anterior. Servicios no suman a la venta (igual que en el Tablero); su % es sobre la venta. Tocá una barra para abrirla.</div></div>`;
+  }
+
+  function familias() {
+    const raiz = el(`<div></div>`);
+    const S = { per: "mes", ej: null, sel: null };
+    const gA = graf(400), gB = graf(380);
+    const tit = el(`<p class="t2" style="margin:2px 0 8px"></p>`), titB = el(`<p class="t2" style="margin:2px 0 8px"></p>`);
+    const ctr = el(`<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:4px 0 6px"></div>`);
+    const selEj = el(`<select aria-label="Ejercicio"></select>`);
+    ctr.append(UI.seg([["dia", "Diaria"], ["semana", "Semanal"], ["mes", "Mensual"], ["trim", "Trimestral"], ["anio", "Anual"]], S.per, v => { S.per = v; pintarA(); }), selEj);
+    const leyenda = el(`<div class="t2" style="font-size:11.5px;display:flex;flex-wrap:wrap;gap:12px;margin:2px 0 4px">${[...APILA, "serv"].map(k => `<span><i style="display:inline-block;width:10px;height:10px;background:${FC[k]};margin-right:5px;vertical-align:-1px"></i>${FN[k]}</span>`).join("")}
+      <span><i style="display:inline-block;width:16px;border-top:2px solid ${FC.prev};margin-right:5px;vertical-align:3px"></i>Venta del mismo período un año antes (referencia)</span><span><i style="display:inline-block;width:10px;height:10px;background:repeating-linear-gradient(45deg,#006BA2 0 2px,#fff 2px 4px);margin-right:5px;vertical-align:-1px"></i>Período en curso</span></div>`);
+    const cA = el("<div></div>"); cA.append(ctr, tit, leyenda.cloneNode(true), gA);
+    const cB = el("<div></div>"); cB.append(titB, leyenda, gB);
+    const drill = el(`<div></div>`);
+    raiz.append(card("Venta del ejercicio por familia", "Día, semana, mes, trimestre o año del ejercicio elegido, en USD, contra el mismo período del ejercicio anterior. Insumos y combustibles por renglón de factura; granos y servicios por el mayor. Se lee de Clarion cada 15 minutos.", cA),
+      card("La venta de todos los ejercicios", "Ejercicios de julio a junio desde EJ13, con lo cargado hasta hoy; el ejercicio en curso se compara con el anterior a la misma fecha.", cB), drill);
+
+    const opcion = (d, filas, anual) => {
+      const ks = filas.map(r => r.et), n = filas.length, muchas = n > 40;
+      const abierto = filas.map(r => r.abierto);
+      const series = APILA.map(k => ({ name: FN[k], type: "bar", stack: "v", barMaxWidth: 46, emphasis: { focus: "series" },
+        data: filas.map((r, i) => ({ value: r.v[k], itemStyle: abierto[i] ? { color: FC[k], opacity: .55, decal: { symbol: "rect", dashArrayX: [1, 0], dashArrayY: [2, 3], rotation: -Math.PI / 4, color: "rgba(255,255,255,.55)" } } : { color: FC[k] } })),
+        itemStyle: { color: FC[k] } }));
+      // total sobre la última pila (cuando las barras son pocas)
+      if (!muchas) series[series.length - 1].label = { show: true, position: "top", fontSize: 10.5, color: "#333", formatter: q => MU(filas[q.dataIndex].v.venta).replace(" M", "") };
+      series.push({ name: "Año anterior", type: "line", data: filas.map(r => r.p ? r.p.venta : null), symbol: muchas ? "none" : "circle", symbolSize: 5,
+        lineStyle: { color: FC.prev, width: 1.4 }, itemStyle: { color: FC.prev }, z: 5, connectNulls: false, label: { show: false } });
+      series.push({ name: FN.serv, type: "line", data: filas.map(r => r.v.serv), symbol: muchas ? "none" : "circle", symbolSize: 5, lineStyle: { color: FC.serv, width: 1.6 }, itemStyle: { color: FC.serv }, z: 6, label: { show: false } });
+      return { etq: false, animationDuration: 500, legend: { show: false }, grid: { top: 26, left: 64, right: 18, bottom: muchas ? 64 : 44 },
+        tooltip: { trigger: "axis", axisPointer: { type: "shadow" }, confine: true, extraCssText: "max-width:760px;white-space:normal", formatter: q => tipFam(filas[q[0].dataIndex]) },
+        xAxis: { type: "category", data: ks, axisLabel: { interval: muchas ? Math.ceil(n / 24) - 1 : 0, fontSize: 10.5, rotate: muchas ? 0 : 0, hideOverlap: true } },
+        yAxis: { type: "value", axisLabel: { formatter: v => Math.abs(v) >= 1e6 ? f.N(v / 1e6, 0) + " M" : f.N(v / 1e3, 0) + " mil" }, splitLine: { lineStyle: { color: "#EFECE6" } } },
+        dataZoom: muchas ? [{ type: "inside" }, { type: "slider", height: 16, bottom: 8 }] : [], series };
+    };
+    const enganchar = (div, filas, op) => setTimeout(() => {
+      const ch = UI.montar(div, op);
+      if (!ch) return;
+      ch.off("click"); ch.on("click", q => {
+        const r = filas[q.dataIndex]; if (!r) return;
+        const k = APILA[q.seriesIndex] || (q.seriesName === FN.serv ? "serv" : "ins");
+        abrir({ fam: k === "ins" ? null : k, r });
+      });
+      ch.getZr().off("click"); ch.getZr().on("click", e => {         // clic en el fondo de la columna: abre el período con todas las familias
+        if (e.target) return; const pt = [e.offsetX, e.offsetY]; if (!ch.containPixel("grid", pt)) return;
+        const i = ch.convertFromPixel({ seriesIndex: 0 }, pt)[0]; if (filas[i]) abrir({ fam: null, r: filas[i] });
+      });
+    }, 0);
+    const titular = (r, que) => {
+      const V = r.v.venta, P_ = r.p && r.p.venta, va = VAR(V, P_);
+      return `<b>${esc(que)}: ${MU(V)} USD</b>${va == null ? "" : `, ${(va > 0 ? "+" : "") + f.N(va * 100, 1)} % contra ${r.comparado_a ? "el año anterior a la misma fecha (" + MU(P_) + ")" : "el año anterior (" + MU(P_) + ")"}`}. Insumos ${MU(r.v.ins)} (${f.N(PCT(r.v.ins, V) * 100, 1)} % de la venta; propios ${f.N(PCT(r.v.com + r.v.prod, V) * 100, 1)} %, cuenta y orden ${f.N(PCT(r.v.cyo, V) * 100, 1)} %), combustibles ${f.N(PCT(r.v.comb, V) * 100, 1)} %, granos ${f.N(PCT(r.v.gra, V) * 100, 1)} %; servicios ${MU(r.v.serv)} fuera de la venta.`;
+    };
+
+    const cortesTxt = (d, abierto) => ` Datos hasta el ${fmtF(d.corte)} en facturas (insumos y combustibles) y hasta el ${fmtF(d.corte_asientos)} en el mayor (granos)${d.cortes && d.cortes.serv ? "; servicios, " + fmtF(d.cortes.serv) : ""}.${abierto ? " En el período en curso cada familia se compara con el año anterior hasta su propio último dato." : ""}`;
+    async function pintarA() {
+      { const c0 = window.echarts && echarts.getInstanceByDom(gA); if (c0) c0.dispose(); }   // el lienzo se rehace: liberar el gráfico anterior
+      gA.innerHTML = "<div class='cargando'>Leyendo la venta…</div>";
+      try {
+        const per = S.per === "anio" ? "anio" : S.per, d = await famApi(per, per === "anio" ? null : S.ej);
+        if (!selEj.options.length) {
+          selEj.innerHTML = d.ejercicios.slice().reverse().map(y => `<option value="${y}">EJ${String(y % 100).padStart(2, "0")} · jul-${String((y - 1) % 100).padStart(2, "0")} a jun-${String(y % 100).padStart(2, "0")}</option>`).join("");
+          selEj.value = S.ej = d.ej_actual; selEj.onchange = () => { S.ej = +selEj.value; pintarA(); };
+        }
+        let filas = d.filas;
+        if (per === "anio") filas = filas.filter(r => +r.k === +(S.ej || d.ej_actual));
+        gA.innerHTML = "";
+        const ej = S.ej || d.ej_actual, eje = `EJ${String(ej % 100).padStart(2, "0")}`;
+        const tot = { v: {}, p: {} };
+        ["com", "prod", "cyo", "ins", "comb", "gra", "serv", "venta"].forEach(k => { tot.v[k] = filas.reduce((a, r) => a + (r.v[k] || 0), 0); tot.p[k] = filas.reduce((a, r) => a + ((r.p && r.p[k]) || 0), 0); });
+        const ult = filas[filas.length - 1] || {};
+        const rr = { et: eje, v: tot.v, p: tot.p, desde: (filas[0] || {}).desde, hasta: ult.hasta, abierto: ej === d.ej_actual, comparado_a: ej === d.ej_actual ? (ult.comparado_a || (d.corte && (+d.corte.slice(0, 4) - 1) + d.corte.slice(4))) : null };
+        tit.innerHTML = titular(rr, `Venta ${eje}${rr.abierto ? " a la fecha (" + fmtF(d.corte) + ")" : ""}`) + cortesTxt(d, rr.abierto) + (d.lectura && d.lectura.error ? ` <span class="neg">Sin conexión con Clarion: se muestra lo guardado.</span>` : "");
+        S.totA = rr;
+        enganchar(gA, filas, opcion(d, filas));
+      } catch (e) { gA.innerHTML = ""; gA.append(aviso("No se pudo leer la venta por familia: " + esc(e.message))); }
+    }
+    async function pintarB() {
+      try {
+        const d = await famApi("anio"); gB.innerHTML = "";
+        const filas = d.filas.filter(r => r.v.venta > 0);
+        const u = filas[filas.length - 1];
+        titB.innerHTML = titular(u, `Venta ${u.et} a la fecha`) + cortesTxt(d, true);
+        enganchar(gB, filas, opcion(d, filas, true));
+      } catch (e) { gB.innerHTML = ""; gB.append(aviso("No se pudo leer: " + esc(e.message))); }
+    }
+
+    // ---------------------------------------------------------------- drill: familia → subcategorías → … → comprobante
+    async function abrir({ fam, r }) {
+      S.sel = { r, pila: fam ? [{ fam, ruta: [] }] : [] };
+      [gA, gB].forEach(g => { const c = window.echarts && echarts.getInstanceByDom(g); if (c) c.dispatchAction({ type: "hideTip" }); });
+      pintarDrill();
+      drill.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+    async function pintarDrill() {
+      const { r, pila } = S.sel;
+      drill.innerHTML = "";
+      const cuerpo = el("<div></div>");
+      const per = `${fmtF(r.desde)}${r.hasta !== r.desde ? " a " + fmtF(r.hasta) : ""}`;
+      const migas = el(`<div class="t2" style="margin:0 0 8px;font-size:12.5px"></div>`);
+      const paso = (t, i) => `<a href="#" data-i="${i}" style="color:#006BA2">${esc(t)}</a>`;
+      const tope = pila[pila.length - 1];
+      migas.innerHTML = [paso(`${r.et} · todas las familias`, -1), ...(tope ? [paso(FN[tope.fam], 0), ...tope.ruta.map((x, i) => paso(x, i + 1))] : [])].join(" › ");
+      migas.querySelectorAll("a").forEach(a => a.onclick = ev => { ev.preventDefault(); const i = +a.dataset.i; if (i < 0) S.sel.pila = []; else { tope.ruta = tope.ruta.slice(0, i); } pintarDrill(); });
+      drill.append(card(`Apertura de la venta · ${r.et}`, `${per} contra el mismo período del año anterior. Tocá una fila o una barra para bajar un nivel; al final están los comprobantes, y cada uno abre su ficha de Clarion.`, el("<div></div>")));
+      const c0 = drill.querySelector(".card") || drill.firstChild; c0.append(migas, cuerpo);
+      if (!tope) {             // nivel 0: las familias del período
+        const filas = ["com", "prod", "cyo", "ins", "comb", "gra", "venta", "serv"].map(k => ({ k, n: FN[k], v: r.v[k], p: r.p ? r.p[k] : null }));
+        const V = r.v.venta, Vp = r.p && r.p.venta;
+        cuerpo.append(tabla([{ t: "Familia", k: "n", x: 1 }, { t: "Venta USD", k: "v", fmt: MU }, { t: "% de la venta", k: "v", fmt: v => P0(PCT(v, V)) }, { t: "Año anterior", k: "p", fmt: MU },
+          { t: "% año ant.", k: "p", fmt: v => P0(PCT(v, Vp)) }, { t: "Var. i.a.", k: "v", fmt: (v, x) => P(VAR(v, x.p)), signo: 0 }],
+          filas, { tot: x => x.k === "ins" || x.k === "venta", clic: x => { if (x.k === "venta") return; S.sel.pila = [{ fam: x.k, ruta: [] }]; pintarDrill(); } }));
+        return;
+      }
+      cuerpo.innerHTML = "<div class='cargando'>Leyendo en la base…</div>";
+      try {
+        const a = await api(`/api/campanas/familias/apertura?fam=${tope.fam}&desde=${r.desde}&hasta=${r.hasta}&ruta=${encodeURIComponent(JSON.stringify(tope.ruta))}`);
+        cuerpo.innerHTML = "";
+        const sub = `${a.nivel} · ${FN[tope.fam]}${tope.ruta.length ? " › " + tope.ruta[tope.ruta.length - 1] : ""}: ${MU(a.total)} USD (${P0(PCT(a.total, a.venta))} de la venta del período) contra ${MU(a.total_p)} en el mismo período un año antes (${P0(PCT(a.total_p, a.venta_p))} de la venta de entonces); var. interanual ${P(VAR(a.total, a.total_p))}.`;
+        cuerpo.append(el(`<p style="margin:0 0 8px"><b>${esc(sub)}</b></p>`));
+        if (a.ultimo) {
+          const ops = a.ops;
+          cuerpo.append(el(`<p class="t2" style="margin:0 0 6px">${f.N(a.n_ops, 0)} comprobantes${a.n_ops > ops.length ? ` (se muestran los ${ops.length} más recientes)` : ""}. Tocá uno para ver el comprobante completo y su asiento.</p>`));
+          cuerpo.append(tabla([{ t: "Fecha", k: "fecha", fmt: fmtF }, { t: "Comprobante", k: "doc" }, { t: "Cliente o concepto", k: "cliente", x: 1 }, { t: "Cantidad", k: "cant", fmt: v => v == null || !v ? "" : f.N(v, 0) },
+            { t: "USD", k: "usd", fmt: v => f.N(v, 0), signo: 1 }], ops, { alto: 460, clic: x => UI.drill.ficha(x.ficha, x.id) }));
+          return;
+        }
+        const filas = a.filas.map(x => ({ ...x, pv: PCT(x.v, a.venta), pp: PCT(x.p, a.venta_p), va: VAR(x.v, x.p), pt: PCT(x.v, a.total) }));
+        const top = filas.slice(0, 15).reverse(), g = graf(Math.max(160, top.length * 26 + 50));
+        cuerpo.append(g);
+        setTimeout(() => {
+          const ch = UI.montar(g, { etq: false, grid: { top: 8, left: 250, right: 70, bottom: 22 }, legend: { show: false },
+            tooltip: { trigger: "axis", axisPointer: { type: "shadow" }, formatter: q => { const x = top[q[0].dataIndex]; return `<b>${esc(x.et)}</b><br>Venta ${MU(x.v)} USD · ${P0(x.pv)} de la venta del período · ${P0(x.pt)} de ${esc(a.nivel === "Familia" ? "los insumos" : "lo abierto")}<br>Año anterior ${MU(x.p)} · ${P0(x.pp)} de la venta<br>Var. interanual ${P(x.va)}${x.ops ? `<br>${f.N(x.ops, 0)} comprobantes` : ""}`; } },
+            xAxis: { type: "value", axisLabel: { formatter: v => MU(v) }, splitLine: { lineStyle: { color: "#EFECE6" } } },
+            yAxis: { type: "category", data: top.map(x => x.et.length > 38 ? x.et.slice(0, 37) + "…" : x.et), axisLabel: { fontSize: 11 } },
+            series: [{ name: "Venta", type: "bar", barMaxWidth: 16, data: top.map(x => x.v), itemStyle: { color: FC[tope.fam] === "#B4BDC2" ? "#758D99" : (FC[tope.fam] || "#006BA2") },
+              label: { show: true, position: "right", fontSize: 10.5, color: "#333", formatter: q => MU(q.value) } },
+              { name: "Año anterior", type: "scatter", symbol: "rect", symbolSize: [2, 16], data: top.map(x => x.p), itemStyle: { color: "#0D0D0D" }, z: 5 }] });
+          if (ch) { ch.off("click"); ch.on("click", q => bajar(top[q.dataIndex])); }
+        }, 0);
+        cuerpo.append(el(`<p class="t2" style="font-size:11.5px;margin:2px 0 8px">Barras: venta del período; marca negra: el mismo período del año anterior (referencia). Los ${top.length < filas.length ? "15 mayores" : "elementos"} en el gráfico; todos en la tabla.</p>`));
+        cuerpo.append(tabla([{ t: a.nivel, k: "et", x: 1 }, { t: "Venta USD", k: "v", fmt: MU }, { t: "% de la venta", k: "pv", fmt: P0 }, { t: "Año anterior", k: "p", fmt: MU }, { t: "% año ant.", k: "pp", fmt: P0 },
+          { t: "Var. i.a.", k: "va", fmt: P, signo: 1 }, { t: "Comprobantes", k: "ops", fmt: N0 }], filas, { alto: 460, clic: bajar }));
+        function bajar(x) { if (!x) return; if (a.nivel === "Familia") S.sel.pila = [{ fam: x.n, ruta: [] }]; else tope.ruta = [...tope.ruta, x.n]; pintarDrill(); }
+      } catch (e) { cuerpo.innerHTML = ""; cuerpo.append(aviso("No se pudo abrir: " + esc(e.message))); }
+    }
+    pintarA(); pintarB();
+    return raiz;
+  }
 
   function parametros() {
     const p = OPC.param, cr = OPC.corrimientos || {};

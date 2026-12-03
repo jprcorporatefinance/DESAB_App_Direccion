@@ -18,6 +18,10 @@ POST /api/campanas/param                            ventanas de campaña y corri
 GET  /api/campanas/agente                           si hay clave y qué modelo usa
 POST /api/campanas/agente                           {pregunta, filtros, historial} → respuesta del agente (C)
 POST /api/campanas/credencial                       {clave} guarda la clave de la API de Anthropic (módulo usuarios, C)
+GET  /api/campanas/familias?per=dia|semana|mes|trim|anio&ej   venta por familia (insumos propios, cuenta y orden, combustibles,
+                                                    granos, servicios) con el mismo período del año anterior (familias.py)
+GET  /api/campanas/familias/apertura?fam&desde&hasta&ruta   drill: familia → subcategorías → … → comprobante
+GET  /api/campanas/familias/conciliacion            control por ejercicio contra el mayor
 """
 from __future__ import annotations
 
@@ -49,6 +53,7 @@ def rutas():
     from . import contexto as X
     from . import datos as D
     from . import deudores as B
+    from . import familias as FM
 
     def envolver(fn, escribe=False):
         async def h(r):
@@ -129,7 +134,21 @@ def rutas():
         N.historial(N.usuario(r), "campanas", "clave de la API de Anthropic", "cargada" if b.get("clave") else "borrada")
         return {"credencial": AG.credencial()}
 
+    async def familias(r):
+        return await run_in_threadpool(FM.serie, _q(r, "per") or "mes", _q(r, "ej", int))
+
+    async def fam_apertura(r):
+        import json as _j
+        ruta = _j.loads(_q(r, "ruta") or "[]")
+        return await run_in_threadpool(FM.apertura, _q(r, "fam"), _q(r, "desde"), _q(r, "hasta"), ruta)
+
+    async def fam_conc(r):
+        return await run_in_threadpool(FM.conciliacion)
+
     return [
+        Route("/api/campanas/familias", envolver(familias)),
+        Route("/api/campanas/familias/apertura", envolver(fam_apertura)),
+        Route("/api/campanas/familias/conciliacion", envolver(fam_conc)),
         Route("/api/campanas/opciones", envolver(opciones)),
         Route("/api/campanas/comparar", envolver(comparar)),
         Route("/api/campanas/interrelaciones", envolver(interrel)),

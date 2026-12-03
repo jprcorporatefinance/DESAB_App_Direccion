@@ -111,7 +111,7 @@ table.t td.pq{white-space:normal;text-align:left;min-width:260px;max-width:460px
         <div class="pp-dos" style="margin-top:18px">
           <div class="graf"><h3>Lo que dejó la forma de pagar</h3><p class="sub">Contra pagar justo al vencimiento y con la financiación de los bancos. Tocá un escalón para ver qué proveedores lo explican.</p><div class="lienzo alto" id="pp-casc"></div>
             <div class="fuente">Rendimiento de la caja: ${esc(sup.tasa_caja.fuente)}. Tasas de los planes: ${esc(R.fuentes.tasas_plan)}. USD.</div></div>
-          <div class="graf"><h3>Mapa de proveedores</h3><p class="sub">Días de pago contra el vencimiento (izquierda: antes; derecha: tarde) y valor que creó o destruyó la forma de pagar; el tamaño es lo pagado. Tocá un círculo para abrirlo.</p><div class="lienzo alto" id="pp-mapa"></div>
+          <div class="graf"><h3>Mapa de proveedores</h3><p class="sub">Días de pago contra el vencimiento (izquierda: antes; derecha: tarde) y el valor (positivo o negativo) de la forma de pagar; el tamaño es lo pagado. Tocá un círculo para abrirlo.</p><div class="lienzo alto" id="pp-mapa"></div>
             <div class="fuente">Los 60 proveedores con más pagos del período. Verde rinde, gris neutro, rojo resta.</div></div>
         </div>
         <div class="seccion" style="margin-top:6px"><div class="graf"><h3>Cuánto se pagó cada mes y cuándo</h3><p class="sub">Pagado por mes según el vencimiento (anticipado, en término, tarde) y, en la línea, el valor de la forma de pagar de ese mes.</p><div class="lienzo" id="pp-mes"></div>
@@ -149,7 +149,7 @@ table.t td.pq{white-space:normal;text-align:left;min-width:260px;max-width:460px
       const pasos = PASOS.filter(([k]) => Math.abs(T[k]) >= 1).map(([k, n]) => ({ n, v: T[k], k,
         tip: G.tTip(n, [['Aporte', 'USD ' + fs(T[k])], ['% de lo pagado', fp(T[k] / T.usd, 3)]], EXPLICA[k] + ' Tocá para ver los proveedores.') }));
       pasos.push({ n: 'Valor de la forma de pagar', v: T.valor_decision, total: true, tip: G.tTip('Valor de la forma de pagar', [['Total', 'USD ' + fs(T.valor_decision)], ['% de lo pagado', fp(T.pct_valor, 3)]]) });
-      G.cascada('#pp-casc', pasos, { unidad: 'usd', medida: 'valor creado o destruido por la forma de pagar', periodo: `${mesTxt(R.desde)} a ${mesTxt(R.hasta)}`,
+      G.cascada('#pp-casc', pasos, { unidad: 'usd', medida: 'valor de la forma de pagar', periodo: `${mesTxt(R.desde)} a ${mesTxt(R.hasta)}`,
         drill: p => p.total ? null : { titulo: p.n, nivel: nivelComponente(R, p.k, p.n) } });
     }
     function mapa(R) {

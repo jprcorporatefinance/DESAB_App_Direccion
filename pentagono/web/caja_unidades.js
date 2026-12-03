@@ -118,14 +118,14 @@
     app.innerHTML = ctx.encab('Qué prevemos · Caja', titular, bajada) +
       `<div class="cu-cifras">
         <div class="cu-cifra"><div class="n">Lo que leyó el CFO</div><div class="v">${m(nec914)}</div><div class="d">Mínimo del motor que mira sólo bancos, al 14/06/2027</div></div>
-        <div class="cu-cifra"><div class="n">Validada, sin hacer nada</div><div class="v">${m(B.necesidad)}</div><div class="d">Caja + bancos, real hasta ${fd(D.ultimo_real)}; peor día ${fd(B.fecha_minimo)}</div></div>
+        <div class="cu-cifra"><div class="n">Validada, sin hacer nada</div><div class="v">${m(B.necesidad)}</div><div class="d">Caja + bancos, real hasta ${fd(D.ultimo_real)}; día de saldo mínimo ${fd(B.fecha_minimo)}</div></div>
         <div class="cu-cifra"><div class="n">Corregida: líneas renovadas</div><div class="v">${m(C.necesidad)}</div><div class="d">Deuda al nivel de hoy (${m(D.deuda.stock)}); no es deuda nueva</div></div>
-        <div class="cu-cifra"><div class="n">Con el plan al 75 %</div><div class="v esp">${m(y75.necesidad)}</div><div class="d">Puente desde diciembre; peor día ${fd(y75.fecha_minimo)}. Al 100 %: ${m(y100.necesidad)}</div></div>
+        <div class="cu-cifra"><div class="n">Con el plan al 75 %</div><div class="v esp">${m(y75.necesidad)}</div><div class="d">Puente desde diciembre; día de saldo mínimo ${fd(y75.fecha_minimo)}. Al 100 %: ${m(y100.necesidad)}</div></div>
       </div>
       <div class="cu-links"><a href="#/vivo-flujo">Flujo de bancos día por día →</a><a href="#/vivo-caja">Cash flow vivo: escenarios →</a><a href="#/modelo-posicion">Posición de caja →</a><a href="#cu-seg" id="cu-ir-seg">Real contra estimado ↓</a></div>
 
       ${tit('La cifra', 'La necesidad de 9,14 M baja a ' + m(C.necesidad) + ' antes de mover una sola palanca', 'Cada escalón es una prueba hecha con los datos de la app y de Clarion. Dos cambian la cifra; tres la confirman. Tocá un escalón para ver la prueba.')}
-      <div class="graf"><h3>De la necesidad leída a la que hay que cubrir</h3><p class="sub">M USD para llegar a la caja mínima de ${m(cmin)} en el peor día hasta el 30/06/2027; foto del ${fd(D.foto)}.</p><div id="cu-g-casc" class="cu-g"></div>
+      <div class="graf"><h3>De la necesidad leída a la que hay que cubrir</h3><p class="sub">M USD para llegar a la caja mínima de ${m(cmin)} en el día de saldo mínimo hasta el 30/06/2027; foto del ${fd(D.foto)}.</p><div id="cu-g-casc" class="cu-g"></div>
         <p class="cu-pie">Fuente: caja multiescala (real de Clarion + caja por causa), cronograma de préstamos y mayor 2.1.01.04.001 de Clarion, plan de valor por unidad.</p></div>
       <div id="cu-val"></div>
 
@@ -184,15 +184,15 @@
     const pasos = [
       { n: 'Leída por el CFO', v: leida / 1e6, total: true, color: AZUL2, tip: G.tTip('Necesidad leída por el CFO', [['Caja mínima', m(D.caja_minima)], ['Mínimo del motor causal (sólo bancos)', '−6,19 M al 14/06/2027'], ['Cuenta', '2,95 + 6,19 = 9,14 M']], 'Corrida #170 del CFO digital.'), id: 'fuente' },
       { n: 'Saldo validado (caja + bancos)', v: -fuente / 1e6, color: AZUL, tip: G.tTip('Saldo validado en lugar del motor sólo bancos', [['Cuenta', '9,14 − ' + m(B.necesidad) + ' = ' + m(fuente)]], V.fuente.lectura), id: 'fuente' },
-      { n: 'Validada sin hacer nada', v: B.necesidad / 1e6, total: true, color: AZUL, tip: G.tTip('Necesidad validada', [['Peor día', fd(B.fecha_minimo)], ['Saldo', m(B.minimo)], ['Cuenta', m(D.caja_minima) + ' − (' + m(B.minimo) + ') = ' + m(B.necesidad)]]) },
-      { n: 'Renovar préstamos con tasa', v: -(B.necesidad - C.necesidad) / 1e6, color: AZUL, tip: G.tTip('Renovar lo que vence', [['Préstamos con tasa que vencen antes de junio', m(ren)], ['Renovado en 12 meses', pc(D.deuda.ratio12)], ['Efecto en el peor día', m(B.necesidad - C.necesidad)]], V.deuda.lectura), id: 'deuda' },
+      { n: 'Validada sin hacer nada', v: B.necesidad / 1e6, total: true, color: AZUL, tip: G.tTip('Necesidad validada', [['Día de saldo mínimo', fd(B.fecha_minimo)], ['Saldo', m(B.minimo)], ['Cuenta', m(D.caja_minima) + ' − (' + m(B.minimo) + ') = ' + m(B.necesidad)]]) },
+      { n: 'Renovar préstamos con tasa', v: -(B.necesidad - C.necesidad) / 1e6, color: AZUL, tip: G.tTip('Renovar lo que vence', [['Préstamos con tasa que vencen antes de junio', m(ren)], ['Renovado en 12 meses', pc(D.deuda.ratio12)], ['Efecto en el día de saldo mínimo', m(B.necesidad - C.necesidad)]], V.deuda.lectura), id: 'deuda' },
       { n: 'Proveedores (1,987)', v: 0, color: GRIS, tip: G.tTip('Tendencia de proveedores', [['Efecto', '0']], V.proveedores.lectura), id: 'proveedores' },
       { n: '«No se cobra» y crédito', v: 0, color: GRIS, tip: G.tTip('Saldos que no se cobran', [['Efecto', '0']], V.no_se_cobra.lectura), id: 'no_se_cobra' },
-      { n: 'Corregida', v: C.necesidad / 1e6, total: true, color: AZUL, tip: G.tTip('Necesidad corregida', [['Peor día', fd(C.fecha_minimo)], ['Saldo', m(C.minimo)], ['Cuenta', m(D.caja_minima) + ' − (' + m(C.minimo) + ') = ' + m(C.necesidad)]]) },
-      { n: 'Plan al 75 %', v: -plan / 1e6, color: VERDE, tip: G.tTip('Plan al 75 % desde diciembre', [['Palancas a junio (100 %)', m(D.plan.a_junio_total)], ['Efecto en el peor día desde dic', m(plan)]], 'El peor día pasa a ser ' + fd(P.fecha_minimo) + ': diciembre, antes de que maduren stock y cobro.') },
-      { n: 'Puente de diciembre', v: P.necesidad / 1e6, total: true, color: VERDE, tip: G.tTip('Lo que queda', [['Peor día desde diciembre', fd(P.fecha_minimo)], ['Saldo', m(P.minimo)], ['Cuenta', m(D.caja_minima) + ' − ' + m(P.minimo) + ' = ' + m(P.necesidad)]], 'Se cubre con descubierto o acuerdo de corto plazo; no hace falta un préstamo de 9,1 M.') }
+      { n: 'Corregida', v: C.necesidad / 1e6, total: true, color: AZUL, tip: G.tTip('Necesidad corregida', [['Día de saldo mínimo', fd(C.fecha_minimo)], ['Saldo', m(C.minimo)], ['Cuenta', m(D.caja_minima) + ' − (' + m(C.minimo) + ') = ' + m(C.necesidad)]]) },
+      { n: 'Plan al 75 %', v: -plan / 1e6, color: VERDE, tip: G.tTip('Plan al 75 % desde diciembre', [['Palancas a junio (100 %)', m(D.plan.a_junio_total)], ['Efecto en el día de saldo mínimo desde dic', m(plan)]], 'El día de saldo mínimo pasa a ser ' + fd(P.fecha_minimo) + ': diciembre, antes de que maduren stock y cobro.') },
+      { n: 'Puente de diciembre', v: P.necesidad / 1e6, total: true, color: VERDE, tip: G.tTip('Lo que queda', [['Día de saldo mínimo desde diciembre', fd(P.fecha_minimo)], ['Saldo', m(P.minimo)], ['Cuenta', m(D.caja_minima) + ' − ' + m(P.minimo) + ' = ' + m(P.necesidad)]], 'Se cubre con descubierto o acuerdo de corto plazo; no hace falta un préstamo de 9,1 M.') }
     ];
-    G.cascada('#cu-g-casc', pasos, { unidad: 'M', rot: 30, medida: 'Necesidad de financiamiento', periodo: 'peor día hasta jun-27',
+    G.cascada('#cu-g-casc', pasos, { unidad: 'M', rot: 30, medida: 'Necesidad de financiamiento', periodo: 'día de saldo mínimo hasta jun-27',
       alClic: p => { const el = document.getElementById('cu-v-' + (p.id || '')); if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); el.style.background = 'var(--grilla)'; setTimeout(() => el.style.background = '', 1400); } } });
   }
 
@@ -249,7 +249,7 @@
   function planVista(D, pct, ren) {
     const G = window.G, E = D.plan.escenarios, X = E[pct][ren], Y = X.desde_mes_proximo, cmin = D.caja_minima;
     $('#cu-plan-cifras').innerHTML = `<div class="cu-cifras">
-      <div class="cu-cifra"><div class="n">Peor día desde diciembre</div><div class="v ${Y.necesidad <= 0 ? 'esp' : ''}">${m(Y.minimo)}</div><div class="d">${fd(Y.fecha_minimo)}</div></div>
+      <div class="cu-cifra"><div class="n">Saldo mínimo desde diciembre</div><div class="v ${Y.necesidad <= 0 ? 'esp' : ''}">${m(Y.minimo)}</div><div class="d">${fd(Y.fecha_minimo)}</div></div>
       <div class="cu-cifra"><div class="n">Falta para la caja mínima</div><div class="v ${pct !== '0' ? 'esp' : ''}">${m(Y.necesidad)}</div><div class="d">${Y.necesidad > D.tope_nivel2 ? 'supera el tope de ' + m(D.tope_nivel2) + ': va al Directorio' : 'dentro del tope de ' + m(D.tope_nivel2) + ' del Director AyF'}</div></div>
       <div class="cu-cifra"><div class="n">Sobre la mínima desde</div><div class="v">${Y.primer_mes_sobre_minima ? fm(Y.primer_mes_sobre_minima) : 'nunca'}</div><div class="d">${X.dias_bajo_minimo} días debajo hasta junio</div></div>
       <div class="cu-cifra"><div class="n">Costo de cubrir lo que falta</div><div class="v">${kc(X.costo_descubierto)}</div><div class="d">USD con descubierto al ${pc(D.tasas.descubierto, 2)} TNA, día por día</div></div></div>`;
@@ -317,7 +317,7 @@
   }
 
   function falta(D) {
-    $('#cu-falta').innerHTML = `<p><b>Cómo se armó.</b> La base es la caja multiescala de la app (foto del ${fd(D.foto)}, real de Clarion hasta el ${fd(D.ultimo_real)}). La deuda sale del cronograma validado contra el mayor de préstamos; la historia de altas y pagos, de Clarion. Las unidades se abren con las facturas del ERP del mismo mes del año anterior. Las palancas son las del plan de valor (stock al cuartil favorable y cobro a la mediana en los clientes que destruyen valor, por unidad), más el rescate de inversiones y lo de Corteva.</p>
+    $('#cu-falta').innerHTML = `<p><b>Cómo se armó.</b> La base es la caja multiescala de la app (foto del ${fd(D.foto)}, real de Clarion hasta el ${fd(D.ultimo_real)}). La deuda sale del cronograma validado contra el mayor de préstamos; la historia de altas y pagos, de Clarion. Las unidades se abren con las facturas del ERP del mismo mes del año anterior. Las palancas son las del plan de valor (stock al cuartil favorable y cobro a la mediana en los clientes con EVA negativo, por unidad), más el rescate de inversiones y lo de Corteva.</p>
       <p><b>Lo que falta.</b> Confirmar con Compras si los pagos puntuales del último año (Corteva 2,13 M en octubre) fueron adelantos: si lo fueron, el plan suma ${m(D.plan.a_confirmar)} más antes de junio. Confirmar con los bancos la renovación de Nación, Santander y Francés antes de diciembre. El vencimiento de Supervielle no está cargado en la base: la proyección supone 12 meses (vence después de junio).</p>
       <p class="cu-pie">Generado ${esc(D.generado.replace('T', ' '))} en ${nf(D.segundos, 0)} s. <a href="#" id="cu-rehacer">Recalcular ahora</a>.</p>`;
     $('#cu-rehacer').onclick = async e => { e.preventDefault(); e.target.textContent = 'Recalculando…'; try { await api('/api/pentagono/caja-unidades?forzar=1'); location.reload(); } catch (x) { e.target.textContent = 'Error: ' + x.message; } };

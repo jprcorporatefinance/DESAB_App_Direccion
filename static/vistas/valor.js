@@ -99,16 +99,80 @@
 
   // ================================================================ HISTORIA DEL MARGEN
   const EF = [["precio", "Precio", "--s8"], ["costo", "Costo de reposición", "--s3"], ["volumen", "Volumen", "--s2"], ["mix", "Mezcla", "--s4"], ["nuevos", "Nuevos", "--s1"], ["discont", "Discontinuados", "--s6"]];
+  /* paleta del gráfico «Efectos por ejercicio» (03/12): azules y verdes contrastados por pares, sin rojo de datos, dorado ni celeste.
+     Precio y costo (los dos grandes) van en el contraste más fuerte: azul marino contra verde azulado. */
+  const EF_COL = { precio: "#1E4E79", costo: "#3E9C8F", volumen: "#6E93B8", mix: "#A9CDB8", nuevos: "#2F6B4F", discont: "#B7C0C8" };
   UI.vista({ id: "valor-historia", grupo: "Rentabilidad y valor", modulo: "valor", titulo: "Historia del margen: precio, costo y volumen", sub: "Variación del margen bruto de insumos de cada ejercicio, abierta artículo por artículo", icono: "grafico", filtros: [],
     render: async root => {
       const d = await datos(), T = (d.pvm || {}).total || [];
       const suma = k => T.reduce((s, r) => s + (r[k] || 0), 0);
       root.insertAdjacentHTML("beforeend", kpis(EF.map(([k, n]) => ({ l: n + " (acumulado)", v: M(suma(k)), tono: suma(k) < 0 ? "neg" : "pos" }))));
       root.append(nota("En trece ejercicios precio y costo movieron 126 M USD de margen; volumen y mezcla, 19 M. El margen se decide en el diferencial entre el precio de venta y el costo de reposición, no en la cantidad. Margen a costo kardex; los nuevos y discontinuados se separan de los artículos comunes."));
-      root.append(card("Efectos por ejercicio", "Barras: efecto de cada causa; línea: variación neta del margen (M USD).", graf({
-        tooltip: { trigger: "axis" }, legend: { top: 0 }, grid: { left: 50, right: 16, top: 36, bottom: 30 }, xAxis: { type: "category", data: T.map(r => EJN(r.ej)) }, yAxis: { type: "value" },
-        series: EF.map(([k, n, c]) => ({ name: n, type: "bar", stack: "e", data: T.map(r => +(r[k] / 1e6).toFixed(2)), itemStyle: { color: C(c) } }))
-          .concat([{ name: "Variación neta", type: "line", data: T.map(r => +((r.M - r.M_prev) / 1e6).toFixed(2)), itemStyle: { color: C("--s5") } }]) }, 380)));
+      // Efectos por ejercicio (03/12, pedido de JPR: «algo didáctico, una idea por gráfico, nada superpuesto»):
+      //  1) cascada de UN ejercicio (selector; por defecto el último): margen anterior → seis causas → margen del ejercicio;
+      //  2) barras horizontales con lo acumulado de los trece ejercicios por causa, en dos grupos (diferencial precio − costo; cantidad y mezcla);
+      //  3) una sola línea: la variación neta de cada ejercicio con su promedio; clic en un ejercicio abre su cascada.
+      const tinta = C("--text") || "#121212", grisT = C("--muted") || "#666";
+      const F1 = v => (v < 0 ? "−" : v > 0 ? "+" : "") + f.N(Math.abs(v) / 1e6, 1) + " M";
+      const COLC = { total: "#1E4E79", sube: "#1F7A5A", baja: "#5F6B73" };
+      const nombreEJ = e => `${EJN(e)} (${e - 1}/${String(e).slice(2)})`;
+      let iSel = T.length - 1;
+      // --- 1. cascada de un ejercicio
+      const selEj = el(`<select aria-label="Ejercicio">${T.map((r, i) => `<option value="${i}">${nombreEJ(r.ej)}</option>`).join("")}</select>`);
+      const titC = el(`<p class="titular-graf" style="font-family:var(--serif,Georgia,serif);font-size:19px;line-height:1.35;margin:2px 0 10px;color:${tinta}"></p>`);
+      const gC = grafDiv(); gC.style.height = "360px";
+      const cuerpoC = el(`<div></div>`); cuerpoC.append(titC, gC);
+      root.append(card("Qué movió el margen en un ejercicio", "Cascada: margen bruto de insumos del ejercicio anterior, el efecto de cada causa y el margen del ejercicio. M USD. Verde suma, gris resta; tocá un escalón para ver la cuenta.", cuerpoC, { acc: "" }));
+      cuerpoC.parentNode.closest(".card").querySelector(".cab").append(selEj);
+      const dibujarCascada = () => {
+        const r = T[iSel]; if (!r) return;
+        const dif = r.M - r.M_prev, causas = EF.map(([k, n]) => ({ k, n, v: r[k] || 0 }));
+        const mayor = causas.slice().sort((a, b) => Math.abs(b.v) - Math.abs(a.v))[0];
+        titC.innerHTML = `En ${EJN(r.ej)} el margen ${dif >= 0 ? "subió" : "bajó"} <b>${f.N(Math.abs(dif) / 1e6, 1)} M USD</b>, de ${f.N(r.M_prev / 1e6, 1)} a ${f.N(r.M / 1e6, 1)} M. ` +
+          `La causa de mayor efecto fue <b>${esc(mayor.n.toLowerCase())}</b>, con ${F1(mayor.v)}.`;
+        let acc = r.M_prev;
+        const pasos = [{ n: "Margen " + EJN(r.ej - 1), v: r.M_prev, total: true, nota: "Margen bruto de insumos del ejercicio anterior, a costo kardex." }]
+          .concat(causas.map(c => { const de = acc; acc += c.v; return { n: c.n, v: c.v, nota: `${f.N(de / 1e6, 2)} ${c.v >= 0 ? "+" : "−"} ${f.N(Math.abs(c.v) / 1e6, 2)} = ${f.N(acc / 1e6, 2)} M USD` }; }))
+          .concat([{ n: "Margen " + EJN(r.ej), v: r.M, total: true, nota: `Margen anterior ${f.N(r.M_prev / 1e6, 2)} + suma de las causas ${f.N(dif / 1e6, 2)} = ${f.N(r.M / 1e6, 2)} M USD` }]);
+        const ch = G.cascada(gC, pasos, { unidad: "M", colores: COLC });
+        if (ch) ch.setOption({ etq: { lectura: false, reglas: false } });   // el titular de arriba ya dice la lectura
+      };
+      selEj.value = String(iSel); selEj.onchange = () => { iSel = +selEj.value; dibujarCascada(); dibujarLinea(); };
+      setTimeout(dibujarCascada, 0);
+
+      // --- 2. lo acumulado de trece ejercicios por causa, en dos grupos
+      const GRP = [["Diferencial precio − costo", ["precio", "costo"], "#1E4E79"], ["Cantidad y mezcla", ["volumen", "mix", "nuevos", "discont"], "#1F7A5A"]];
+      const filasA = [];
+      GRP.forEach(([g, ks, c]) => { filasA.push({ n: g, v: ks.reduce((a, k) => a + suma(k), 0), grupo: true, c, mov: T.reduce((a, r) => a + ks.reduce((z, k) => z + Math.abs(r[k] || 0), 0), 0) });   // lo que movieron año por año, sin compensar
+        ks.forEach(k => filasA.push({ n: "   " + EF.find(e => e[0] === k)[1], v: suma(k), c: c + "99" })); });
+      const movPC = filasA[0].mov, movCM = filasA[3].mov, netoT = filasA[0].v + filasA[3].v;
+      const titA = `En ${T.length} ejercicios, precio y costo movieron <b>${f.N(movPC / 1e6, 0)} M USD</b> de margen en sentidos opuestos; volumen, mezcla, nuevos y discontinuados, <b>${f.N(movCM / 1e6, 0)} M</b> (sumando lo que movió cada ejercicio). ` +
+        `El margen se decide en el diferencial entre precio y costo de reposición.`;
+      const gA = grafDiv(); gA.style.height = "320px";
+      const cuerpoA = el(`<div><p style="font-family:var(--serif,Georgia,serif);font-size:17px;line-height:1.4;margin:2px 0 10px;color:${tinta}">${titA}</p></div>`); cuerpoA.append(gA);
+      root.append(card(`Lo acumulado de ${T.length ? EJN(T[0].ej) + " a " + EJN(T[T.length - 1].ej) : ""}, por causa`, "Barras: efecto acumulado de cada causa sobre el margen, M USD. En negrita, cada grupo (la suma de sus causas). Referencia: la variación neta total, línea punteada.", cuerpoA));
+      setTimeout(() => UI.montar(gA, {
+        etq: { lectura: false, reglas: false },
+        grid: { left: 8, right: 70, top: 16, bottom: 8, containLabel: true },
+        tooltip: { trigger: "item", formatter: q => { const x = filasA[q.dataIndex]; return `<b>${esc(x.n.trim())}</b><br>${x.grupo ? "Suma de sus causas: " : "Acumulado " + EJN(T[0].ej) + "–" + EJN(T[T.length - 1].ej) + ": "}<b>${F1(x.v)}</b>` +
+          (x.grupo ? `<br><span style="color:${grisT}">Movimiento año por año (suma de valores absolutos de cada ejercicio): ${f.N(x.mov / 1e6, 1)} M</span>` : `<br><span style="color:${grisT}">Σ de los ${T.length} ejercicios de la tabla de abajo</span>`); } },
+        xAxis: { type: "value", axisLabel: { formatter: v => f.N(v / 1e6, 0) + " M", color: grisT }, splitLine: { lineStyle: { color: "#E6E3DD" } } },
+        yAxis: { type: "category", inverse: true, data: filasA.map(x => x.n), axisTick: { show: false }, axisLine: { lineStyle: { color: tinta } },
+          axisLabel: { color: tinta, fontSize: 12, formatter: (v, i) => filasA[i] && filasA[i].grupo ? `{g|${v}}` : v, rich: { g: { fontWeight: 700, fontSize: 12.5, color: tinta } } } },
+        series: [{ type: "bar", barWidth: "58%", data: filasA.map(x => ({ value: x.v, itemStyle: { color: x.grupo ? x.c : (x.c.slice(0, 7)), opacity: x.grupo ? 1 : 0.55 } })),
+          label: { show: true, position: "right", distance: 6, fontSize: 11, color: tinta, formatter: q => F1(q.value), fontWeight: 600 },
+          labelLayout: { hideOverlap: true },
+          markLine: { silent: true, symbol: "none", data: [{ xAxis: 0, lineStyle: { color: tinta, width: 1, type: "solid" }, label: { show: false } },
+            { xAxis: netoT, lineStyle: { color: "#8C959C", type: "dotted", width: 1.4 }, label: { show: true, position: "start", formatter: `variación neta ${F1(netoT)}`, color: "#5F6B73", fontSize: 10, lineHeight: 12 } }] } }]
+      }), 0);
+
+      // --- 3. una sola línea: la variación neta de cada ejercicio
+      const gL = grafDiv(); gL.style.height = "280px";
+      root.append(card("La variación neta del margen, ejercicio por ejercicio", "Línea: margen del ejercicio menos margen del anterior, M USD. Referencia: el promedio de los ejercicios. Tocá un ejercicio para ver su cascada arriba.", gL));
+      const dibujarLinea = () => G.lineas(gL, { x: T.map(r => EJN(r.ej)), unidad: "M", series: [{ n: "Variación neta del margen", d: T.map(r => r.M - r.M_prev), color: tinta }],
+        hoy: iSel, hoyTxt: "elegido", nota: "Variación neta = margen del ejercicio − margen del anterior = suma de las seis causas.",
+        alClic: i => { iSel = i; selEj.value = String(i); dibujarCascada(); dibujarLinea(); gC.scrollIntoView({ behavior: "smooth", block: "center" }); } });
+      setTimeout(dibujarLinea, 0);
       root.append(card("Detalle", "", tabla([{ t: "Ejercicio", k: "ej", fmt: EJN }, { t: "Margen previo", k: "M_prev", fmt: M }].concat(EF.map(([k, n]) => ({ t: n, k, fmt: M, signo: 1 }))).concat([{ t: "Margen", k: "M", fmt: M }, { t: "Ventas", k: "S", fmt: M }]), T)));
     } });
 

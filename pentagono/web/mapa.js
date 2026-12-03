@@ -154,9 +154,9 @@
     if (neg.length) {
       const k = Math.min(3, neg.length), top = neg.slice(0, k), sh = top.reduce((a, p) => a + p.eva, 0) / totNeg;
       const todas = top.every(p => p.tipo === 'plaza');
-      titulo = k === 1 ? `${top[0].entidad} explica ${sh > .995 ? 'todo' : 'el ' + F.p(sh).replace(',0 ', ' ')} del valor que destruye la red`
-        : `${NUM[k]} ${todas ? 'plazas' : 'unidades'} explican el ${Math.round(sh * 100)} % del valor que destruye DESAB`;
-      bajada = `${lista(top.map(p => p.entidad))} restan USD ${F.m(-top.reduce((a, p) => a + p.eva, 0) / 1e6)} de EVA en ${per}, de USD ${F.m(-totNeg / 1e6)} que pierden ${neg.length} unidades. `
+      titulo = k === 1 ? `${top[0].entidad} explica ${sh > .995 ? 'todo' : 'el ' + F.p(sh).replace(',0 ', ' ')} del EVA negativo de la red`
+        : `${NUM[k]} ${todas ? 'plazas' : 'unidades'} explican el ${Math.round(sh * 100)} % del EVA negativo de DESAB`;
+      bajada = `${lista(top.map(p => p.entidad))} restan USD ${F.m(-top.reduce((a, p) => a + p.eva, 0) / 1e6)} de EVA en ${per}, de USD ${F.m(-totNeg / 1e6)} de EVA negativo en ${neg.length} unidades. `
         + `Las ${pos.length} que crean valor suman USD ${F.m(totPos / 1e6)}; el neto de las unidades es USD ${F.m(evaTot / 1e6)} con un WACC de ${F.p(w)}.`
         + (R.empresa && R.empresa.eva != null ? ` La empresa da USD ${F.m(R.empresa.eva)}: la diferencia, USD ${F.m(R.empresa.eva - evaTot / 1e6)}, son las rentas de la macro y lo que no se asigna a plazas (ver Spread y EVA).` : '');
     } else {
@@ -174,7 +174,7 @@
 
     app.innerHTML = `<div class="sobre">Mapa de la región · ${esc(per)}</div><h1 class="tit">${esc(titulo)}</h1><p class="bajada">${esc(bajada)}</p>
       <div class="kpis k4">
-        ${kpi('EVA de las plazas del mapa', 'USD ' + F.m(evaGeo / 1e6), `${conGeo.filter(p => p.eva > 0).length} crean · ${conGeo.filter(p => p.eva < 0).length} destruyen`, 'Σ EVA de las plazas con localidad propia; Combustibles, Granos y las plazas sin localidad van en la tabla')}
+        ${kpi('EVA de las plazas del mapa', 'USD ' + F.m(evaGeo / 1e6), `${conGeo.filter(p => p.eva > 0).length} con EVA positivo · ${conGeo.filter(p => p.eva < 0).length} con EVA negativo`, 'Σ EVA de las plazas con localidad propia; Combustibles, Granos y las plazas sin localidad van en la tabla')}
         ${kpi('Venta ubicada en el mapa', F.p(vTot ? vUb / vTot : null), `${F.n(R.localidades.length)} localidades · ${F.n(R.localidades.reduce((a, l) => a + l.clientes, 0))} clientes`, 'venta de clientes con código postal ubicado ÷ venta facturada del período')}
         ${kpi('Participación de las zonas', M && M.totales ? F.p(M.totales.participacion) : '–', M ? 'venta de insumos ÷ mercado estimado' : 'sin datos de mercado', M ? 'Σ venta de insumos de las plazas ÷ Σ mercado de sus zonas (área MAGyP × gasto por ha)' : '')}
         ${kpi('Compras ubicadas', 'USD ' + F.m(cUb / 1e6), `${R.proveedores.length} localidades · ${F.p(cTot ? cUb / cTot : null)} de las compras`, 'compras de mercadería (facturas, liquidaciones − notas de crédito) del período')}
@@ -183,13 +183,13 @@
         <span class="mp-g">Encuadre ${seg('mp-enc', [['region', 'La región'], ['pais', 'Con Buenos Aires']], st.encuadre)}</span>
         <span class="mp-capas">${CAPAS.map(([k, t, c]) => `<button class="mp-capa ${st.capas[k] ? 'on' : ''}" data-k="${k}" style="${st.capas[k] ? `color:${c}` : ''}"><i></i><span style="color:var(--tinta)">${t}</span></button>`).join('')}</span></div>
       <div class="mp-cuerpo">
-        <div class="graf"><h3>Dónde crea y dónde destruye valor la red</h3><p class="sub">Plazas: tamaño = venta, color = EVA (más intenso, más valor creado o destruido); USD, ${esc(per)}. Tocá una plaza, una localidad o un departamento.</p>
+        <div class="graf"><h3>EVA de cada plaza de la red</h3><p class="sub">Plazas: tamaño = venta, color = EVA (más intenso, EVA más alto en valor absoluto); USD, ${esc(per)}. Tocá una plaza, una localidad o un departamento.</p>
           <div class="mp-lienzo" id="mp-mapa"></div><div class="mp-ley" id="mp-ley"></div>
           <div class="mp-fuente" id="mp-fuente"></div></div>
         <aside class="mp-panel" id="mp-panel"><div class="mp-vacio">Tocá una plaza del mapa o de la tabla para ver su venta, su margen, su capital, el ROIC contra el WACC, el EVA, los clientes que más compran, los vendedores y su estructura hasta el comprobante.</div></aside>
       </div>
       <div class="mp-cz" id="mp-causas"></div>
-      <div class="regla-roja"></div><h2 class="tit2">Todas las unidades, de la que más crea a la que más destruye</h2>
+      <div class="regla-roja"></div><h2 class="tit2">Todas las unidades, de mayor a menor EVA</h2>
       <p class="lead">EVA = NOPAT − WACC × capital × ${F.n(R.n_meses)}/12. Las unidades sin localidad propia (negocios y plazas virtuales) no están en el mapa pero sí en la suma; Σ EVA = USD ${F.m(evaTot / 1e6)}.</p>
       <div class="tabla-env" id="mp-tabla"></div>
       <p class="nota">${esc(R.metodo || '')}</p>`;
@@ -244,7 +244,7 @@
     function leyenda() {
       const c = st.capas, it = [];
       if (c.plazas) { const pasos = [-1, -.5, -.15, .15, .5, 1].map(f => f * maxAbsEva);
-        it.push(`<span>EVA de la plaza <span class="esc">${pasos.map(v => `<i style="background:${colEva(v)}" title="USD ${F.usd(v)}"></i>`).join('')}</span> destruye USD ${F.usd(maxAbsEva)} … crea USD ${F.usd(maxAbsEva)} · tamaño = venta</span>`); }
+        it.push(`<span>EVA de la plaza <span class="esc">${pasos.map(v => `<i style="background:${colEva(v)}" title="USD ${F.usd(v)}"></i>`).join('')}</span> EVA −USD ${F.usd(maxAbsEva)} … +USD ${F.usd(maxAbsEva)} · tamaño = venta</span>`); }
       if (c.part && cortes.length) it.push(`<span>Participación por departamento <span class="esc">${COL.seq.map((x, k) => `<i style="background:${x}" title="${k === 0 ? 'hasta ' + F.p(cortes[0]) : k === 4 ? 'más de ' + F.p(cortes[3]) : F.p(cortes[k - 1]) + ' a ' + F.p(cortes[k])}"></i>`).join('')}</span> ${F.p(partVals[0])} a ${F.p(partVals[partVals.length - 1])}</span>`);
       if (c.clientes) it.push(`<span><i style="width:10px;height:10px;border-radius:50%;background:${COL.cliCrea};opacity:.75"></i><i style="width:10px;height:10px;border-radius:50%;background:${COL.cliDestr};opacity:.75"></i>Clientes por localidad: EVA aproximado + o − (tamaño = venta)</span>`);
       if (c.prov) it.push(`<span><i style="width:11px;height:11px;border-radius:50%;border:1.5px solid ${COL.prov}"></i>Proveedores por localidad (tamaño = compras)</span>`);
@@ -290,7 +290,7 @@
         ${c ? `<p class="nota" style="margin:0">Venta 12 meses ${F.vp(c.crec_12m)} contra el año anterior · retención de tradicionales ${F.p(c.retencion_tradicionales)} · ${F.n(c.clientes_en_riesgo)} clientes en riesgo${c.ej ? ` · ${esc(c.ej.etq || '')}: ${F.n(c.ej.nuevos)} nuevos y ${F.n(c.ej.perdidos)} perdidos` : ''}.</p>` : ''}
         <h4>Clientes que más compran</h4>
         ${(p.top_clientes || []).length ? `<div class="tabla-env"><table class="t"><thead><tr><th>Cliente</th><th>Venta</th><th>MB %</th><th>EVA ≈</th></tr></thead><tbody>${p.top_clientes.map(x => `<tr title="${esc(opLoc.replace('venta', 'venta del cliente'))}"><td class="izq">${esc(String(x.n).slice(0, 30))}</td><td>${F.usd(x.venta)}</td><td>${F.p(x.venta ? x.mb / x.venta : null)}</td><td class="${sg(x.eva)}">${F.usd(x.eva)}</td></tr>`).join('')}</tbody></table></div>
-        <p class="nota">${F.n(p.crean)} clientes crean valor y ${F.n(p.destruyen)} lo destruyen (EVA aproximado: ${esc(opLoc)}).</p>` : '<p class="nota">Sin clientes facturados en el período.</p>'}
+        <p class="nota">${F.n(p.crean)} clientes con EVA positivo y ${F.n(p.destruyen)} con EVA negativo (EVA aproximado: ${esc(opLoc)}).</p>` : '<p class="nota">Sin clientes facturados en el período.</p>'}
         <h4>Vendedores</h4>
         ${(p.vendedores || []).length ? `<div class="tabla-env"><table class="t"><thead><tr><th>Vendedor</th><th>Venta</th><th>MB %</th><th>Clientes</th></tr></thead><tbody>${p.vendedores.map(x => `<tr><td class="izq">${esc(String(x.n).slice(0, 26))}</td><td>${F.usd(x.venta)}</td><td>${F.p(x.venta ? x.mb / x.venta : null)}</td><td>${F.n(x.clientes)}</td></tr>`).join('')}</tbody></table></div>` : '<p class="nota">Sin vendedores con facturas en el período.</p>'}
         <div class="mp-acc"><button class="btn" id="mp-d1">Centros de costo y cuentas, hasta el comprobante</button></div>`;
@@ -388,8 +388,8 @@
       const malos = ap.filter(x => x.usd < 0 && !x.rep).sort((a, b) => a.usd - b.usd), buenos = ap.filter(x => x.usd > 0 && !x.rep).sort((a, b) => b.usd - a.usd);
       const frase = x => x.t === 'cap' ? `${x.n.toLowerCase()} de ${F.n(dV(p[x.k], V))} días de venta contra ${F.n(dV(ref[x.k], ref.ventas))}` : `${x.n.toLowerCase()} de ${F.p(Math.abs(x.r))} de la venta contra ${F.p(Math.abs(x.rr))}`;
       const crea = p.eva >= 0;
-      const tit = crea ? `${e} crea USD ${F.usd(p.eva)} porque ${buenos.length ? frase(buenos[0]) : 'sus ratios están en línea con las que crean'}`
-        : `${e} destruye USD ${F.usd(-p.eva)}: la causa principal es ${malos.length ? frase(malos[0]) : 'el volumen'}`;
+      const tit = crea ? `${e}: EVA de USD ${F.usd(p.eva)}; lo explica ${buenos.length ? frase(buenos[0]) : 'que sus ratios están en línea con las de EVA positivo'}`
+        : `${e}: EVA de −USD ${F.usd(-p.eva)}; la diferencia principal es ${malos.length ? frase(malos[0]) : 'el volumen'}`;
       const baj = `Con los ratios de las ${crean.length} plazas que crean valor${crean.includes(p) ? ' (sin contarla a ella)' : ''}, su venta de USD ${F.usd(V)} daría un EVA de USD ${F.usd(base)}. ` +
         (malos.length ? `Le restan sobre todo ${malos.slice(0, 2).map(x => `${x.n.toLowerCase()} (USD ${F.usd(x.usd)})`).join(' y ')}` : 'Nada le resta frente a ellas') +
         (buenos.length ? `; le suman ${buenos.slice(0, 2).map(x => `${x.n.toLowerCase()} (USD +${F.usd(x.usd)})`).join(' y ')}.` : '.');
@@ -422,7 +422,7 @@
         else { lo = Math.min(acc, acc + x.v); hi = Math.max(acc, acc + x.v); c = x.rep ? '#B9B4AC' : x.v >= 0 ? '#4F87C3' : '#D46A6E'; acc += x.v; }
         return [i, lo, hi, c]; });
       const vmin = Math.min(0, ...tramos.map(t => t[1])), vmax = Math.max(0, ...tramos.map(t => t[2])), pad = (vmax - vmin) * 0.12;
-      nuevo('mpc-puente', { grid: { left: 70, right: 20, top: 24, bottom: 92 }, tooltip: { ...tipE, trigger: 'item', formatter: q => { const x = pasos[q.dataIndex]; return `<b>${esc(x.n)}</b><br>USD ${F.usd(x.v)}<div style="margin-top:4px;color:#444">${esc(x.op)}</div>`; } },
+      nuevo('mpc-puente', { etq: { lectura: window.ETQ ? ETQ.cascada(pasos, v => 'USD ' + F.usd(v)) : '' }, grid: { left: 70, right: 20, top: 24, bottom: 92 }, tooltip: { ...tipE, trigger: 'item', formatter: q => { const x = pasos[q.dataIndex]; return `<b>${esc(x.n)}</b><br>USD ${F.usd(x.v)}<div style="margin-top:4px;color:#444">${esc(x.op)}</div>`; } },
         xAxis: { type: 'category', data: pasos.map(x => x.n), axisTick: { show: false }, axisLine: { lineStyle: { color: '#0D0D0D' } }, axisLabel: { interval: 0, fontSize: 10.5, color: '#333', width: 90, overflow: 'break' } },
         yAxis: { type: 'value', min: vmin - pad, max: vmax + pad, axisLine: { show: false }, axisTick: { show: false }, splitLine: { lineStyle: { color: '#E6E3DD' } }, axisLabel: { fontSize: 10.5, formatter: v => F.usd(v) } },
         series: [{ type: 'custom', data: tramos, encode: { x: 0, y: [1, 2] }, renderItem: (pa, api) => {
@@ -434,7 +434,7 @@
           { type: 'line', data: [], markLine: { silent: true, symbol: 'none', lineStyle: { color: '#0D0D0D', width: 1 }, label: { show: false }, data: [{ yAxis: 0 }] } }] });
 
       // capital
-      const gr = [[e, agg([p])], ['Las que crean', agg(crean)], ['Las que destruyen', agg(destr)]];
+      const gr = [[e, agg([p])], ['Con EVA positivo', agg(crean)], ['Con EVA negativo', agg(destr)]];
       const CAPS = [['deudores', 'Deudores', COL.crea], ['stock', 'Stock', '#4F87C3'], ['bienes_uso', 'Bienes de uso', '#94B6DD'], ['caja_op', 'Caja', '#C9DAEE']];
       nuevo('mpc-cap', { grid: { left: 110, right: 30, top: 30, bottom: 26 }, legend: { top: 0, left: 0, itemWidth: 12, itemHeight: 10, textStyle: { fontSize: 11 } },
         tooltip: { ...tipE, trigger: 'item', formatter: q => `<b>${esc(q.seriesName)} · ${esc(gr[q.dataIndex][0])}</b><br>${F.n(Math.abs(q.value))} días de venta` },

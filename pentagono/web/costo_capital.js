@@ -116,7 +116,7 @@
       <div class="cc-sec" id="cc-puente"><div class="cc-kick"><i></i>Conciliación</div>
         <h2>De ${P(E.anterior.tasa)} a ${P(E.dam.tasa)}: el salto grande no es de mercado, es dejar de contar a los proveedores</h2>
         ${porque('El puente suma, paso a paso, lo que agrega cada decisión de método. Los dos primeros pasos son la unificación de parámetros y las primas de la regla JPR. Después vienen las pruebas de estrés hasta el techo de 8 %. El salto a 17,72 % aparece cuando se supone que los activos los pagan sólo los dueños.')}
-        ${graf('cc-g-puente', 'Puente entre las tasas', 'puntos porcentuales por paso · tasa anual en USD · EJ26 · línea verde punteada: ROIC repetible EJ26 (' + P(R.rep_ej26, 1) + '); toda tasa sobre la línea dice que el negocio no paga su capital', 'pentagono/costo_capital.py', 400)}
+        ${graf('cc-g-puente', 'Puente entre las tasas', 'puntos porcentuales por paso · tasa anual en USD · EJ26 · línea verde punteada: ROIC repetible EJ26 (' + P(R.rep_ej26, 1) + '); toda tasa sobre la línea queda por encima del ROIC del negocio', 'pentagono/costo_capital.py', 400)}
       </div>
 
       <div class="cc-sec" id="cc-mercado"><div class="cc-kick"><i></i>Validación de mercado</div>
@@ -132,7 +132,7 @@
         <table class="cc-tab"><thead><tr><th>Medida</th><th>Se compara con</th><th>Por qué</th><th>Qué pasa si se usa otra</th></tr></thead><tbody>
           <tr class="dest"><td>ROIC (capital empleado bruto, como lo mide la app)</td><td>${P(rec)}</td><td>el denominador incluye lo que financian los proveedores: la tasa tiene que incluir su costo</td><td>con el Ku, se cobra 17,7 % sobre plata que cuesta 0–6 %: todo da destrucción de valor</td></tr>
           <tr class="dest"><td>RONIC del crecimiento (capital nuevo con la misma mezcla)</td><td>${P(rec)}</td><td>el crecimiento del capital de trabajo se financia como hoy: ${P(C.d_prov / C.dK, 0)} lo pusieron los proveedores</td><td>con el Ku, ningún aumento de ventas pasaría la prueba</td></tr>
-          <tr><td>TIR de un proyecto pagado por dueños y bancos (planta, sociedad en China)</td><td>${P(E.inversor.tasa)}</td><td>ese proyecto no trae financiación de proveedores</td><td>con ${P(rec, 1)}, se aprobarían proyectos que no pagan el capital de los dueños</td></tr>
+          <tr><td>TIR de un proyecto pagado por dueños y bancos (planta, sociedad en China)</td><td>${P(E.inversor.tasa)}</td><td>ese proyecto no trae financiación de proveedores</td><td>con ${P(rec, 1)}, se aprobarían proyectos con ROIC debajo del costo del capital propio</td></tr>
           <tr><td>Valor de la empresa entera (APV)</td><td>${P(E.ku.tasa)} + subsidio de proveedores aparte</td><td>un comprador exige el riesgo del activo; el crédito barato se valúa por separado</td><td>con ${P(rec, 1)} se inflaría el valor; sin sumar el subsidio, se lo subestimaría</td></tr>
         </tbody></table>
         <div class="cc-rec"><b class="t">RONIC de los últimos tres años</b>${R.ronic.slice(-4).map(r => `EJ${String(r.ej).slice(2)}: ${r.ronic == null ? '–' : P(r.ronic, 1)} (ΔNOPAT repetible ${Ms(r.dNOPAT_rep)} ÷ Δcapital ${Ms(r.dK)})`).join(' · ')}. Contra el WACC marginal de ${P(rec, 1)}, el capital agregado en los últimos dos ejercicios no la pagó.</div>
@@ -140,7 +140,7 @@
 
       <div class="cc-sec" id="cc-subsiste"><div class="cc-kick"><i></i>¿Por qué subsiste con EVA negativo?</div>
         <h2>EVA negativo no es pérdida: DESAB gana plata todos los años, pero ${P(C.macro_acum / C.nopat_acum, 0)} vino de la macro y el crecimiento lo financiaron los proveedores</h2>
-        ${porque('Las barras apilan la ganancia operativa repetible (azul) y la que vino de la macro: licuación, remedición, tenencia (gris). La línea es lo que cuesta el capital al WACC marginal. Cuando la barra azul queda debajo de la línea, el negocio no paga su capital aunque gane plata.')}
+        ${porque('Las barras apilan la ganancia operativa repetible (azul) y la que vino de la macro: licuación, remedición, tenencia (gris). La línea es lo que cuesta el capital al WACC marginal. Cuando la barra azul queda debajo de la línea, el ROIC está por debajo del costo del capital aunque haya utilidad.')}
         ${graf('cc-g-subsiste', 'Ganancia operativa contra costo del capital', 'M USD por ejercicio · NOPAT repetible + rentas de la macro contra WACC marginal × capital', 'roic_descompuesto.json', 360)}
         <div class="cc-dos">
           <div>${graf('cc-g-fin', 'Quién financió el crecimiento del capital', `M USD · de EJ${String(C.desde).slice(2)} a EJ${String(C.hasta).slice(2)}`, 'roic_descompuesto.json (fuentes del capital)', 300)}</div>
@@ -269,7 +269,7 @@
       </div>
       <div class="cc-rec ${u.eva_rep_rec >= 0 ? 'esp' : 'mal'}"><b class="t">Qué está fallando</b>La causa que más resta es <b>${esc(peor)}</b> (${Ms(u.causas[u.peor_causa])} por año).
         ${u.lectura ? esc(u.lectura) + ' ' : ''}${falta > 0 ? `Para pagar ${P(rec, 1)} sobre ${M(u.K, 1)} de capital, el margen repetible tiene que pasar de ${P(u.margen_rep)} a ${P(u.margen_necesario)}${u.dias_faltan ? `, o el capital bajar el equivalente a ${nf(u.dias_faltan, 0)} días de venta` : ''}.` : 'Con el margen de hoy cubre su capital: hay que protegerlo.'}
-        ${cd ? ` En la unidad, ${nf(cd.n, 0)} clientes destruyen ${M(-cd.eva)} (cobran en promedio a ${nf(cd.cobro_medio, 0)} días); si cobraran a la mediana, sumarían ${Ms(cd.eva_si_cobran_a_la_mediana)}.` : ''}</div>
+        ${cd ? ` En la unidad, ${nf(cd.n, 0)} clientes suman EVA ${M(cd.eva)} (cobran en promedio a ${nf(cd.cobro_medio, 0)} días); si cobraran a la mediana, sumarían ${Ms(cd.eva_si_cobran_a_la_mediana)}.` : ''}</div>
       <div class="cc-dos">
         <div><div class="cc-kick" style="margin-top:14px"><i></i>Palancas de la unidad (sin doble conteo: ${Ms(u.eva_palancas)})</div>
           <ul class="cc-pal">${(u.palancas || []).map(p => `<li><b>${Ms(p.eva)}</b> ${esc(p.t)}${p.caja ? ` · caja ${M(p.caja, 1)}` : ''}<br><span class="cc-mini">${esc(p.evidencia || '')}${p.riesgo ? ' · riesgo: ' + esc(p.riesgo) : ''}</span></li>`).join('') || '<li>Sin palancas propias medidas.</li>'}</ul></div>
@@ -277,7 +277,7 @@
           <table class="cc-tab"><thead><tr><th>Categoría</th><th>Cuenta</th><th class="n">EJ27</th></tr></thead><tbody>${ctas.map(c => `<tr><td class="cc-mini">${esc(c.cat)}</td><td>${esc(c.cuenta)}</td><td class="n">${M(c.total)}</td></tr>`).join('') || '<tr><td colspan="3">Sin cuentas asociadas.</td></tr>'}</tbody></table>
           <p class="cc-mini">Cuentas de la empresa (el presupuesto no se abre por unidad): son las líneas donde se verá el efecto de las palancas.</p></div>
       </div>
-      ${(u.productos_top || []).length ? graf('cc-g-uprod', 'Productos: margen contra el mínimo que paga el capital', 'cada punto un producto · tamaño = ventas · azul crea valor, rojo destruye después del costo de sus actividades (pedidos chicos, logística) · clic: detalle', 'composición EJ26 de la unidad (EVA por factura)', 360) : ''}`;
+      ${(u.productos_top || []).length ? graf('cc-g-uprod', 'Productos: margen contra el mínimo que paga el capital', 'cada punto un producto · tamaño = ventas · azul EVA positivo, rojo EVA negativo después del costo de sus actividades (pedidos chicos, logística) · clic: detalle', 'composición EJ26 de la unidad (EVA por factura)', 360) : ''}`;
 
     const pasos = Object.entries(u.causas).filter(([, x]) => Math.abs(x) > 0.0005).map(([k, x]) => ({ nombre: NCAUSA[k] || k, corto: CCORTO[k] || k, valor: x, op: k }));
     pasos.push({ nombre: 'NOPAT repetible', corto: 'NOPAT', valor: u.nopat_rep, total: true, op: 'suma de las causas repetibles' });
@@ -303,5 +303,5 @@
   }
 
   (window.RUTAS_EXTRA = window.RUTAS_EXTRA || []).push(['costo-capital', 'Costo de capital y por qué rinde poco el capital', (app, ctx) => vista(app, ctx)]);
-  (window.MENU_EXTRA = window.MENU_EXTRA || []).push(['g-porque', 'Causas y negocios', [['costo-capital', 'Costo de capital: qué tasa y por qué rinde poco']]]);
+  (window.MENU_EXTRA = window.MENU_EXTRA || []).push(['g-porque', 'Valor', [['costo-capital', 'Costo de capital: qué tasa y por qué rinde poco']]]);
 })();

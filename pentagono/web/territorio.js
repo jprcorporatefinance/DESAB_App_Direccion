@@ -117,7 +117,7 @@
     const DEP = (GD.features || []).map(f => ({ id: f.properties.id, n: f.properties.nombre, d: polysDe(f.geometry).map(p => p.map(anillo).join('')).join(''), b: caja(polysDe(f.geometry)) }));
 
     app.innerHTML = `<div class="sobre">2 · Por qué pasó › Región, plazas y centros</div>
-      <h1 class="tit">Dónde se crea y dónde se destruye valor</h1><p class="bajada" id="te-baj"></p>
+      <h1 class="tit">EVA por región, localidad y cliente</h1><p class="bajada" id="te-baj"></p>
       <div class="kpis k4" id="te-kpis"></div>
       <div class="te-ctrl"><span class="te-l">Período</span><span id="te-per"></span></div>
       <div class="te-migas" id="te-migas"></div>
@@ -139,14 +139,14 @@
     /* ---------- encabezado */
     function encabezado() {
       const I = M.insumos, E = M.empresa, cen = M.regiones.find(r => r.id === 'C');
-      $('#te-baj', app).innerHTML = `Las cuatro regiones comerciales del ERP ${I.eva >= 0 ? 'crean' : 'destruyen'} USD ${fu(Math.abs(I.eva))} en ${esc(M.etiqueta)}; ` +
+      $('#te-baj', app).innerHTML = `Las cuatro regiones comerciales del ERP suman un EVA de ${I.eva < 0 ? '−' : ''}USD ${fu(Math.abs(I.eva))} en ${esc(M.etiqueta)}; ` +
         (cen ? `Granos, Combustibles y Negocios especiales ${cen.eva >= 0 ? 'suman' : 'restan'} ${fu(Math.abs(cen.eva))}. ` : '') +
-        (M.modelo && M.modelo.coef ? `Entre localidades, lo que más explica el EVA es ${esc(M.modelo.coef[0].n.toLowerCase())} (${M.modelo.coef[0].beta < 0 ? 'cuanto más, peor' : 'cuanto más, mejor'}); el modelo explica el ${nf(M.modelo.r2 * 100)} % de las diferencias.` : '');
+        (M.modelo && M.modelo.coef ? `Entre localidades, lo que más explica el EVA es ${esc(M.modelo.coef[0].n.toLowerCase())} (${M.modelo.coef[0].beta < 0 ? 'cuanto más, menor EVA' : 'cuanto más, mayor EVA'}); el modelo explica el ${nf(M.modelo.r2 * 100)} % de las diferencias.` : '');
       $('#te-kpis', app).innerHTML = [
         ctx.kpi('EVA de las cuatro regiones', `<span class="${sg(I.eva)}">${fs(I.eva)}</span>`, `empresa (plazas y negocios) ${fs(E.eva)}`, I.eva >= 0 ? 'ok' : 'no', null, 'Σ EVA de las plazas de cada región (fuente única: rentabilidad por plaza)'),
         ctx.kpi('ROIC contra WACC', fp(I.roic), `WACC ${fp(M.wacc, 2)} · spread ${fpp(I.spread)}`, I.spread >= 0 ? 'ok' : 'no', null, 'NOPAT ÷ capital, anualizado'),
         ctx.kpi('Capital de las regiones', 'USD ' + fu(I.capital), `${fp(I.deudores / I.capital, 0)} en clientes · ${fp(I.stock / I.capital, 0)} en stock`, null, null, 'clientes + stock + bienes de uso + caja operativa'),
-        ctx.kpi('Días de cobro', nf(I.dias_cobro) + ' días', `${nf(I.clientes)} clientes · ${fp(I.destruyen_venta, 0)} de la venta en clientes que destruyen`, I.dias_cobro > 120 ? 'no' : 'ok', null, 'deudores ÷ venta anual × 365')].join('');
+        ctx.kpi('Días de cobro', nf(I.dias_cobro) + ' días', `${nf(I.clientes)} clientes · ${fp(I.destruyen_venta, 0)} de la venta en clientes con EVA negativo`, I.dias_cobro > 120 ? 'no' : 'ok', null, 'deudores ÷ venta anual × 365')].join('');
       const ejs = (M.ejercicios || []).slice(-6);
       $('#te-per', app).innerHTML = ejs.map(e => `<button class="te-chip ${st.periodo === 'ej' && st.ej === e ? 'on' : ''}" data-ej="${e}">EJ${String(e).slice(2)}</button>`).join(' ') +
         ` <button class="te-chip ${st.periodo === 'ltm' ? 'on' : ''}" data-ltm="1">12 meses</button>`;
@@ -200,7 +200,7 @@
         $('#te-h3', app).textContent = 'EVA por región comercial';
         $('#te-sub', app).textContent = `${M.etiqueta} · cada departamento toma el color de la región que más le vende · tocá una región para abrirla en sus localidades`;
         $('#te-volver', app).style.display = 'none';
-        $('#te-ayuda', app).textContent = 'Tocá una región · el color es su EVA (azul crea, rojo destruye)';
+        $('#te-ayuda', app).textContent = 'Tocá una región · el color es su EVA (azul positivo, rojo negativo)';
         M.regiones.filter(z => z.id !== 'C').forEach(z => {
           // centro de gravedad de la venta de la región (las regiones se entrelazan: el centro de la caja las pisa)
           const ls = M.localidades.filter(l => l.region === z.id && l.lat != null && l.ventas > 0); if (!ls.length) return;
@@ -213,7 +213,7 @@
         $('#te-regs', app).style.display = '';
         $$('.te-reg', app).forEach(d => d.onclick = () => abrir('region', d.dataset.r));
         animar(ajustar(ALL));
-        $('#te-ley', app).innerHTML = `<span><i style="background:${RO[3]}"></i>destruye valor</span><span><i style="background:${AZ[3]}"></i>crea valor</span><span>intensidad = tamaño del EVA</span><span><i style="background:#fff;border:1px solid #ccc"></i>sin clientes</span>`;
+        $('#te-ley', app).innerHTML = `<span><i style="background:${RO[3]}"></i>EVA negativo</span><span><i style="background:${AZ[3]}"></i>crea valor</span><span>intensidad = tamaño del EVA</span><span><i style="background:#fff;border:1px solid #ccc"></i>sin clientes</span>`;
       } else {
         const z = REG[r];
         $('#te-h3', app).textContent = `${z.nombre}: sus localidades`;
@@ -239,7 +239,7 @@
         $$('rect.pz', gl).forEach(x => { const p = M.plazas[x.dataset.p];
           x.onmousemove = ev => verTip(ev, `<b>Plaza ${esc(p.nombre)}</b><br>Venta USD ${fu(p.ventas)}<br>EVA <span class="${sg(p.eva)}">${fs(p.eva)}</span> · ROIC ${fp(p.roic)}`);
           x.onmouseleave = ocultar; x.onclick = () => { ocultar(); abrir('plaza', p.nombre); }; });
-        $('#te-ley', app).innerHTML = `<span><i style="background:${RO[3]};border-radius:50%"></i>localidad que destruye</span><span><i style="background:${AZ[3]};border-radius:50%"></i>localidad que crea</span><span><i style="background:#0D0D0D"></i>plaza</span><span>área del círculo = venta</span>`;
+        $('#te-ley', app).innerHTML = `<span><i style="background:${RO[3]};border-radius:50%"></i>localidad con EVA negativo</span><span><i style="background:${AZ[3]};border-radius:50%"></i>localidad que crea</span><span><i style="background:#0D0D0D"></i>plaza</span><span>área del círculo = venta</span>`;
       }
       setTimeout(escalarMarcas, 30);
     }
@@ -358,15 +358,15 @@
             <p class="te-mini">${esc(bu.fuente)}. Bienes centrales (planta de fertilizantes, oficinas, TIC): USD ${fu(bu.central)} de residual que hoy se reparte por venta.</p>` : `<p class="te-mini">Bienes de uso de esta entidad: USD ${fu(e.bienes_uso)}, repartidos por venta (el registro de Contabilidad se abre por plaza y región).</p>`}</div>
         </div>
         <div class="te-sec"><div class="regla-roja"></div><h2>Cómo son sus clientes</h2>
-          <p class="lead">Características de la cartera contra ${esc(F.puente.referencia || 'la referencia')}. Punto verde: mejor que la referencia por más de 10 %; rojo: peor.</p>
+          <p class="lead">Características de la cartera contra ${esc(F.puente.referencia || 'la referencia')}. Punto verde: más de 10 % por encima de la referencia; rojo: más de 10 % por debajo.</p>
           <div class="te-g2"><div><div class="tabla-env" style="max-height:560px"><table class="t"><thead><tr><th>Característica</th><th>Valor</th><th>Ref.</th><th></th></tr></thead><tbody>${car}</tbody></table></div></div>
-            <div><div class="graf"><h3>Curva ballena de sus clientes</h3><p class="sub">EVA acumulado ordenando de los que más crean a los que más destruyen · ${nf(F.ballena.n)} clientes</p><div class="lienzo" id="te-ballena" style="height:300px"></div></div>
-              <p class="te-mini">Los que crean suman USD ${fu(F.ballena.crean)}; los que destruyen restan ${fu(Math.abs(F.ballena.destruyen))}. El pico de la curva (USD ${fu(F.ballena.max)}) es lo que valdría la cartera sin los que destruyen, antes de reasignar costos.</p></div></div></div>
+            <div><div class="graf"><h3>Curva ballena de sus clientes</h3><p class="sub">EVA acumulado ordenados de mayor a menor EVA · ${nf(F.ballena.n)} clientes</p><div class="lienzo" id="te-ballena" style="height:300px"></div></div>
+              <p class="te-mini">Los que crean suman USD ${fu(F.ballena.crean)}; los de EVA negativo restan ${fu(Math.abs(F.ballena.destruyen))}. El pico de la curva (USD ${fu(F.ballena.max)}) es lo que valdría la cartera sin los de EVA negativo, antes de reasignar costos.</p></div></div></div>
         ${hijos.length ? `<div class="te-sec"><div class="regla-roja"></div><h2>${F.nivel === 'empresa' ? 'Regiones' : F.nivel === 'region' ? 'Plazas y localidades de la región' : 'Localidades de la plaza'}</h2>
           <p class="lead">Margen NOPAT × rotación = ROIC. Arriba a la derecha de la curva del WACC se crea valor. Tocá un punto o una fila para abrirla.</p>
           <div class="te-g2"><div class="graf"><h3>Mapa margen × rotación</h3><p class="sub">tamaño = venta · color = EVA</p><div class="lienzo" id="te-disp" style="height:380px"></div></div>
           <div><div class="tabla-env" style="max-height:440px"><table class="t"><thead><tr><th>Entidad</th><th>Venta</th><th>Clientes</th><th>Margen NOPAT</th><th>Rotación</th><th>ROIC</th><th>Días cobro</th><th>EVA</th></tr></thead><tbody>${hij}</tbody></table></div></div></div></div>` : ''}
-        ${clis ? `<div class="te-sec"><div class="regla-roja"></div><h2>Los que más crean y los que más destruyen</h2><p class="lead">Quince arriba y quince abajo. Tocá un cliente para ver su ficha.</p>
+        ${clis ? `<div class="te-sec"><div class="regla-roja"></div><h2>Los de mayor y menor EVA</h2><p class="lead">Quince arriba y quince abajo. Tocá un cliente para ver su ficha.</p>
           <div class="tabla-env" style="max-height:520px"><table class="t"><thead><tr><th>Cliente</th><th>Venta</th><th>Margen factura</th><th>Días cobro</th><th>ROIC</th><th>EVA</th></tr></thead><tbody>${clis}</tbody></table></div></div>` : ''}
         <div class="te-sec"><div class="regla-roja"></div><h2>Reglas del territorio (capa simbólica)</h2>
           <p class="lead">Cada regla tiene fórmula, umbral, dueño y fuente. El impacto es la pieza del puente que la regla explica, cuando la hay.</p>
@@ -402,7 +402,7 @@
           tip: G.tTip(h.nombre, [['Margen NOPAT', fp(h.margen_nopat)], ['Rotación', nf(h.rotacion, 2) + ' veces'], ['ROIC', fp(h.roic)], ['EVA', 'USD ' + fs(h.eva)]]) }));
         const r0 = e.rotacion || 1;
         G.dispersion('#te-disp', { puntos: pts }, { ux: 'x', uy: 'p', xt: 'Rotación del capital (venta anual ÷ capital)', yt: 'Margen NOPAT', etiquetas: true, rotular: Math.min(pts.length, 10),
-          cuadrantes: { x0: r0, y0: F.wacc / r0, textos: ['margen sin rotación', 'crea valor', 'destruye valor', 'rotación sin margen'] }, alClic: p => abrirHijo(p.h.nivel, p.h.id), periodo: F.etiqueta });
+          cuadrantes: { x0: r0, y0: F.wacc / r0, textos: ['margen sin rotación', 'EVA positivo', 'EVA negativo', 'rotación sin margen'] }, alClic: p => abrirHijo(p.h.nivel, p.h.id), periodo: F.etiqueta });
       }
       if (conModelo) { const cs = mod.coef.slice().sort((a, b) => a.beta - b.beta);
         G.barras('#te-coef', { cats: cs.map(c => c.n), series: [{ n: 'β estandarizado', d: cs.map(c => c.beta * 100), colores: cs.map(c => c.beta >= 0 ? '#1F7A5A' : '#C8102E'),

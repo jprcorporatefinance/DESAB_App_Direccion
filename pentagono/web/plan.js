@@ -65,7 +65,7 @@ window.PV = (function () {
     const palU = ORDEN.map(h => (op[h] || {}).eva_palancas_sin_doble_conteo || 0);
     const cajaLib = -(pr.palancas || []).reduce((a, p) => a + (p.capital_fin || 0), 0);
     const anual = pr.eva_palancas_anual_pleno;
-    app.innerHTML = `${AVISO_UN ? `<div class="aviso">${esc(AVISO_UN)}</div>` : ''}${encab('Plan de creación de valor · EJ27', 'Sin subir precios ni tomar deuda, DESAB puede dejar de destruir valor este ejercicio',
+    app.innerHTML = `${AVISO_UN ? `<div class="aviso">${esc(AVISO_UN)}</div>` : ''}${encab('Plan de creación de valor · EJ27', 'Sin subir precios ni tomar deuda, DESAB puede llevar el EVA a positivo este ejercicio',
       `Las palancas del plan suman ${mus(anual)} de EVA por año a régimen y liberan ${mu(cajaLib)} de capital. Con ellas la caja del EJ27 no se vuelve negativa: el mínimo pasa de ${mu(cj.base.minimo.usd_m)} a ${mu(cj.optimo.minimo.usd_m)}. Cifras en USD.`)}
       ${nav('plan')}
       <div class="kpis k6">${kpi('EVA de las unidades', mus(evaHoy), '12 meses a octubre de 2026', evaHoy >= 0 ? 'ok' : 'no')}
@@ -117,7 +117,7 @@ window.PV = (function () {
       const o = U.optimos[h] || {}, c = (U.composicion.EJ26 || {})[h], hi = U.historia_operacion[h] || [], pv = ((U.proveedores || {})[h] || {})['2026'];
       const cd = c && c.clientes_destructores, ca = cd && cd.causa || {};
       const tit = {
-        fito: 'Fitosanitarios no pierde por margen: pierde por el costo de atender a 1.201 clientes chicos',
+        fito: 'El EVA de Fitosanitarios lo explica el costo de atender a 1.201 clientes chicos, no el margen',
         fert: 'Fertilizantes inmoviliza 130 días de stock contra 84 en sus mejores años',
         sem: 'Semillas crea valor con actividades, pero depende de un solo proveedor',
         var: 'Varios es chico: su palanca es el stock', comb: 'Combustibles es la unidad que mejor rinde y la más expuesta a un solo proveedor',
@@ -127,11 +127,11 @@ window.PV = (function () {
           ${kpi('ROIC repetible', pc(o.roic_rep_12m), 'contra WACC ' + pc((((U.unidad_12m || {}).ventanas || []).slice(-1)[0] || {}).wacc ?? U.wacc) + ' (mismos 12 meses)')}
           ${kpi('Palancas', mus(o.eva_palancas_sin_doble_conteo), 'EVA por año, sin doble conteo', 'ok')}
           ${kpi('Caja que liberan', mu(o.caja_palancas), 'capital de trabajo')}
-          ${c ? kpi('Clientes que destruyen', cd.n + ' de ' + c.clientes.n, 'EVA ' + mus(cd.eva) + ' en EJ26', 'no') : kpi('Lectura', '—', '')}
+          ${c ? kpi('Clientes con EVA negativo', cd.n + ' de ' + c.clientes.n, 'EVA ' + mus(cd.eva) + ' en EJ26', 'no') : kpi('Lectura', '—', '')}
           ${pv ? kpi('Proveedores', pv.proveedores + ' · Corteva ' + pc(pv.corteva_pct), 'concentración ' + nf(pv.hhi, 2)) : kpi('Proveedores', '—', '')}</div>
         ${o.lectura ? `<div class="recuadro"><p>${esc(o.lectura)}</p></div>` : ''}
         ${hi.length ? `<div class="rejilla r2" style="margin-top:14px">${graf('pu-h', 'Ventas y EVA de la operación por ejercicio', 'M USD por ejercicio (julio–junio); EJ27 parcial a la fecha', FU_UN, 'alto')}${graf('pu-d', 'Días de cobro y de stock', 'Días; cobro ponderado por venta, stock ponderado por costo', FU_UN, 'alto')}</div>` : ''}
-        ${c ? `<div class="rejilla r2" style="margin-top:14px">${graf('pu-b', 'Curva ballena de clientes', '% de clientes ordenados de mayor a menor EVA contra el EVA acumulado, M USD, EJ26 con actividades', FU_UN, 'alto')}${graf('pu-k', 'Por qué destruyen los que destruyen', 'M USD después de impuestos, EJ26', FU_UN, 'alto')}</div>` : ''}
+        ${c ? `<div class="rejilla r2" style="margin-top:14px">${graf('pu-b', 'Curva ballena de clientes', '% de clientes ordenados de mayor a menor EVA contra el EVA acumulado, M USD, EJ26 con actividades', FU_UN, 'alto')}${graf('pu-k', 'De qué está hecho el EVA de los clientes con EVA negativo', 'M USD después de impuestos, EJ26', FU_UN, 'alto')}</div>` : ''}
         ${sec('A', 'Palancas', 'Qué cambiar, cuánto vale y qué riesgo tiene')}
         <div class="tabla-env"><table class="t"><thead><tr><th>Palanca</th><th>Grupo</th><th>EVA por año</th><th>Caja</th><th>Riesgo</th><th>Evidencia</th></tr></thead><tbody>
           ${(o.palancas || []).map(p => `<tr><td class="izq">${esc(p.t)}</td><td class="izq">${esc(GRUPO[p.grupo] || p.grupo)}</td><td class="${sg(p.eva)}">${mus(p.eva)}</td><td>${p.caja ? mu(p.caja) : '–'}</td><td class="izq">${esc(p.riesgo)}</td><td class="izq nota">${esc(p.evidencia)}</td></tr>`).join('')}</tbody></table></div>
@@ -159,8 +159,8 @@ window.PV = (function () {
           colores: [G.C.sube, G.C.baja, G.C.baja, G.C.baja, cd.eva >= 0 ? G.C.sube : G.C.baja],
           tips: [G.tTip('Margen + bonificación', [['(margen + bonif.) × (1 − t)', mu(ca.margen_mas_bonif)]]), G.tTip('Pedidos chicos', [['actividades en facturas < 1.000 USD × (1 − t)', mu(ca.actividades_en_pedidos_chicos)]]),
             G.tTip('Otras actividades', [['actividades restantes × (1 − t)', mu(ca.actividades - ca.actividades_en_pedidos_chicos)]]), G.tTip('Capital', [['WACC × capital − interés de proveedores', mu(ca.cargo_capital_neto)]]),
-            G.tTip('EVA de los clientes que destruyen', [['Clientes', String(cd.n)], ['EVA', mus(cd.eva)], ['Valor de dejarlos', mu(ca.valor_de_dejarlos) + ' (sólo lo evitable)']])] }] },
-          { unidad: 'M', medida: 'Clientes que destruyen valor', periodo: 'EJ26', rot: 20 });
+            G.tTip('EVA de los clientes con EVA negativo', [['Clientes', String(cd.n)], ['EVA', mus(cd.eva)], ['Valor de dejarlos', mu(ca.valor_de_dejarlos) + ' (sólo lo evitable)']])] }] },
+          { unidad: 'M', medida: 'Clientes con EVA negativo', periodo: 'EJ26', rot: 20 });
       }
     }
     pintar();
@@ -545,7 +545,7 @@ window.PV = (function () {
           <tr><td class="izq" colspan="2">Saldo final · presupuestado</td>${sal.map(s => `<td class="nota">${u(s.saldo_final_presupuestado)}</td>`).join('')}<td></td></tr>
           <tr><td class="izq" colspan="2">Saldo mínimo del período</td>${sal.map(s => `<td class="${s.saldo_minimo < s.caja_minima ? 'neg' : ''}" title="${esc(s.fecha_minimo)}">${u(s.saldo_minimo)}</td>`).join('')}<td></td></tr>
           <tr><td class="izq" colspan="2">Días debajo de la caja mínima</td>${sal.map(s => `<td>${s.dias_bajo_minimo}</td>`).join('')}<td></td></tr>
-          <tr><td class="izq" colspan="2"><b>A financiar</b> (para llegar a la caja mínima)</td>${sal.map(s => `<td class="${s.faltante_max > 0 ? 'neg' : ''}" title="peor día del período: ${esc(s.fecha_minimo)}">${s.faltante_max > 0 ? u(s.faltante_max) : '—'}</td>`).join('')}<td></td></tr></tbody></table>
+          <tr><td class="izq" colspan="2"><b>A financiar</b> (para llegar a la caja mínima)</td>${sal.map(s => `<td class="${s.faltante_max > 0 ? 'neg' : ''}" title="día de saldo mínimo del período: ${esc(s.fecha_minimo)}">${s.faltante_max > 0 ? u(s.faltante_max) : '—'}</td>`).join('')}<td></td></tr></tbody></table>
           <p class="nota">USD al dólar BNA divisa del día. Real hasta el ${esc(j.ultimo_real)}; columnas en gris, estimadas. Presupuestado = la proyección congelada antes de cada día (en los días futuros, la proyección sin los cambios). Desvío = real o estimado − presupuestado. ${j.ajustes_vigentes ? `<b>${j.ajustes_vigentes} días con la estimación cambiada</b> (subrayados).` : ''} Esta tabla es la caja base, sin las palancas del plan.</p>`;
         $$('.pc-ed', t).forEach(td => td.onclick = async () => {
           const nom = NOMF[td.dataset.f], dia = td.dataset.d;
@@ -596,7 +596,7 @@ window.PV = (function () {
         ${kpi('Techo de deuda', 'negativo', 'Donaldson: sin deuda nueva', 'no')}</div>
       <div class="rejilla r2" style="margin-top:14px">${graf('pvv-z', 'Altman Z″ por ejercicio', 'Índice para mercados emergentes, contable y repetible (sin rentas macro)', 'Fuente: valuacion/valor_solvencia.py con balances de la réplica de Clarion.', 'alto')}
         ${graf('pvv-c', 'CFROI por ejercicio contra la tasa de mercado de cada año', '% real sobre activos brutos (Madden); la tasa cambia con el riesgo país, la tasa libre de riesgo y la prima de mercado de cada ejercicio', 'Fuente: valuacion/valor_solvencia.py.', 'alto')}</div>
-      ${sec(1, 'Decisiones', 'Qué sube el valor sin empeorar la solvencia')}
+      ${sec(1, 'Decisiones', 'Qué sube el valor sin bajar la solvencia')}
       <div class="tabla-env"><table class="t"><thead><tr><th>Decisión</th><th>Δ patrimonio</th><th>Z″ mínimo 5 años</th><th>PD máxima</th><th>¿Sube el valor?</th><th>¿Cuida la solvencia?</th></tr></thead><tbody>
         ${de.map(x => `<tr class="${x.sube_valor && x.no_empeora_solvencia ? 'destacada' : ''}"><td class="izq">${esc(x.decision)}</td><td class="${sg(x.dE)}">${mus(x.dE)}</td><td>${nf(x.z_min)}</td><td>${pc(x.pd_max)}</td><td>${x.sube_valor ? 'Sí' : 'No'}</td><td>${x.no_empeora_solvencia ? 'Sí' : 'No'}</td></tr>`).join('')}</tbody></table></div>
       ${sec(2, 'Lectura', 'Lo que dice la valuación')}
@@ -631,7 +631,7 @@ window.PV = (function () {
       ${sec(1, 'Causas', 'Por qué el ROIC fue negativo')}
       <p class="lead">Cada causa, en M USD antes de impuesto y en puntos de ROIC sobre un capital de ${mu(e.K)}. Abrí cada una para ver qué unidad, qué plaza y qué cuentas la producen. Las no repetibles las puso la macro: no se corrigen con el presupuesto.</p>
       <div id="pe-c"></div>
-      ${sec(2, 'Unidades y plazas', 'Dónde se destruye y dónde se crea valor')}
+      ${sec(2, 'Unidades y plazas', 'EVA por unidad y por plaza')}
       <div class="rejilla r2"><div class="tabla-env" id="pe-u"></div><div class="tabla-env" id="pe-p"></div></div>
       ${sec(3, 'Mínima unidad', 'Los clientes y los productos que explican la pérdida')}
       <div class="tabla-env" id="pe-m"></div>
@@ -653,7 +653,7 @@ window.PV = (function () {
     $('#pe-c').innerHTML = RC.causas.map(c => `<details><summary><b>${esc(c.causa)}</b> · ${mus(c.usd)} · ${c.pp_roic >= 0 ? '+' : ''}${nf(c.pp_roic * 100, 1)} pp de ROIC · ${c.repetible ? 'repetible' : '<i>macro</i>'}</summary>
       <p class="nota">${esc(c.explica || '')} ${c.repetible ? '<b>Palanca:</b> ' + esc(c.palanca) : ''}</p>
       <div class="rejilla r3"><div class="tabla-env"><table class="t"><thead><tr><th>Unidad / rubro</th><th>M USD</th></tr></thead><tbody>${c.por_unidad.concat(c.por_rubro).map(u => `<tr><td class="izq">${esc(u.nombre)}</td><td class="${sg(u.usd)}">${nf(u.usd)}</td></tr>`).join('')}</tbody></table></div>
-        <div class="tabla-env"><table class="t"><thead><tr><th>Plaza (las peores)</th><th>M USD</th></tr></thead><tbody>${c.plazas_peores.map(u => `<tr><td class="izq">${esc(u.plaza)}</td><td class="${sg(u.usd)}">${nf(u.usd)}</td></tr>`).join('')}</tbody></table></div>
+        <div class="tabla-env"><table class="t"><thead><tr><th>Plaza (EVA más bajo)</th><th>M USD</th></tr></thead><tbody>${c.plazas_peores.map(u => `<tr><td class="izq">${esc(u.plaza)}</td><td class="${sg(u.usd)}">${nf(u.usd)}</td></tr>`).join('')}</tbody></table></div>
         <div class="tabla-env"><table class="t"><thead><tr><th>Cuenta</th><th>USD</th></tr></thead><tbody>${(RC.cuentas[c.causa] || []).map(x => `<tr><td class="izq">${esc(x.cuenta || x.error || '')}</td><td class="${sg(x.usd)}">${x.usd != null ? window.G.F.usd(x.usd) : ''}</td></tr>`).join('') || '<tr><td class="nota izq">Tocá la causa en ROIC repetible para ver sus cuentas.</td><td></td></tr>'}</tbody></table></div></div></details>`).join('')
       + `<p class="nota">${RC.diagnostico.map(esc).join('<br>')}</p>`;
     $('#pe-u').innerHTML = `<table class="t"><thead><tr><th>Unidad o rubro</th><th>Ventas</th><th>Capital</th><th>ROIC repetible</th><th>EVA repetible</th></tr></thead><tbody>
@@ -661,7 +661,7 @@ window.PV = (function () {
     $('#pe-p').innerHTML = `<table class="t"><thead><tr><th>Plaza</th><th>Ventas</th><th>Días de cobro</th><th>ROIC repetible</th><th>EVA repetible</th></tr></thead><tbody>
       ${RC.plazas.map(p => `<tr><td class="izq">${esc(p.plaza)}</td><td>${mu(p.ventas)}</td><td>${nf(p.dias_cobro, 0)}</td><td class="${(p.roic_rep || 0) >= E.wacc ? 'pos' : 'neg'}">${pc(p.roic_rep)}</td><td class="${sg(p.eva_rep)}">${mus(p.eva_rep)}</td></tr>`).join('')}</tbody></table>`;
     const NOMR = { fito: 'Fitosanitarios', fert: 'Fertilizantes', sem: 'Semillas', var: 'Varios', comb: 'Combustibles' };
-    $('#pe-m').innerHTML = `<table class="t"><thead><tr><th>Rubro</th><th>Clientes que destruyen</th><th>EVA destruido</th><th>De eso, pedidos chicos</th><th>Productos bajo margen mínimo</th><th>Peores productos (EVA, miles USD)</th></tr></thead><tbody>
+    $('#pe-m').innerHTML = `<table class="t"><thead><tr><th>Rubro</th><th>Clientes con EVA negativo</th><th>EVA de esos clientes</th><th>De eso, pedidos chicos</th><th>Productos bajo margen mínimo</th><th>Productos de menor EVA (miles USD)</th></tr></thead><tbody>
       ${Object.entries(RC.minima_unidad).map(([h, m]) => `<tr><td class="izq">${esc(NOMR[h] || h)}</td><td>${m.clientes_que_destruyen} de ${m.clientes}</td><td class="neg">${mus(m.eva_destruido)}</td><td>${m.causa && m.causa.actividades_en_pedidos_chicos != null ? mu(m.causa.actividades_en_pedidos_chicos) : '–'}</td>
         <td>${m.productos_bajo_minimo.n} · ${mu(m.productos_bajo_minimo.ventas)}</td><td class="izq nota">${m.peores_productos.map(p => esc(p.producto) + ' ' + nf(p.eva, 0)).join(' · ')}</td></tr>`).join('')}</tbody></table>
       <p class="nota">EVA por factura con costeo por actividad (EJ26). La ficha de cada cliente está en la plataforma.</p>`;

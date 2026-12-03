@@ -72,7 +72,7 @@ window.T = (function () {
         <div class="sobre" style="margin-top:4px">El Trilema del Valor · Equilibrio Rentabilidad · Liquidez · Solvencia</div>
         <div class="tri-banda">
           <div class="tri-card rent" data-ir="#/pentagono">
-            <div class="tc-kicker"><span>I · Rentabilidad Económica (EVA)</span><span class="badge ${evSem}">${r.eva_12m >= 0 ? 'Crea valor' : 'Destruye valor'}</span></div>
+            <div class="tc-kicker"><span>I · Rentabilidad Económica (EVA)</span><span class="badge ${evSem}">${r.eva_12m >= 0 ? 'EVA positivo' : 'EVA negativo'}</span></div>
             <div class="tc-val ${sgn(r.eva_12m)}">${fmtMs(r.eva_12m)}</div>
             <div class="tc-sub">Spread 12m <b>${fmtPP(r.spread_12m)}</b> (ROIC repetible ${fmtP(r.roic_rep_12m)} vs WACC ${fmtP(r.wacc_12m)}).</div>
             <div class="tc-foot"><span>EVA repetible: <b>${fmtMs(r.eva_rep_12m)}</b></span><span>Abrir Pentágono →</span></div>

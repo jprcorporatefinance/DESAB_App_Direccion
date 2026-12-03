@@ -453,6 +453,15 @@ table.t .chico{font-size:11px;color:var(--gris)}
 .mh-sub .sn-secs,.mh-sub .sn-items{display:flex;gap:16px;overflow-x:auto;scrollbar-width:none}
 .mh-sub .sn-sec{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;font-weight:600}
 .mh-sub .sn-secs+.sn-items{border-top:1px solid var(--grilla);padding-top:4px}
+/* grupos por pregunta (03/12/2026): una entrada por pregunta en el menú y las miradas como selector */
+.mega-hub .mega-q{font-family:var(--serif);font-size:16px;font-weight:600;line-height:1.25;padding:2px 0 4px}
+.mega-hub .mega-mir{display:block;color:var(--gris);font-size:11.5px;line-height:1.4}
+.mh-sub .sn-mirada{align-items:center;gap:12px;flex-wrap:wrap}
+.mh-sub .sn-q{font-family:var(--serif);font-size:15px;font-weight:600;color:var(--tinta)}
+.mh-sub .sn-ml{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--gris);font-weight:600}
+.mh-sub .sn-seg a{padding:3px 11px;font-size:12.5px;color:var(--tinta);background:var(--papel);text-decoration:none!important;white-space:nowrap}
+.mh-sub .sn-seg a+a{border-left:1px solid var(--tinta)}
+.mh-sub .sn-seg a.act{background:var(--tinta);color:#fff;font-weight:600}
 .nv-bus{position:fixed;inset:0;background:rgba(13,13,13,.28);display:none;z-index:80;align-items:flex-start;justify-content:center;padding-top:12vh}
 .nv-bus.on{display:flex}
 .nv-bus-in{background:#FFFFFF;width:min(640px,92vw);border-top:4px solid var(--roja);box-shadow:0 30px 60px -20px rgba(0,0,0,.45)}

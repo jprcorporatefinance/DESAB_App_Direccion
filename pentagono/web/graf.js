@@ -4,7 +4,7 @@
   const C = {
     tinta: css('--tinta') || '#121212', gris: css('--gris') || '#6E6E6E', grilla: css('--grilla') || '#E9E9E9', regla: css('--regla') || '#D7D7D7',
     real: css('--real') || '#1D1D1B', ant: css('--ant') || '#A7A9AC', sube: css('--sube') || '#2B8A3E', baja: css('--baja') || '#C8102E',
-    s: ['--c1', '--c2', '--c3', '--c4', '--c5', '--c6', '--c7', '--c8'].map(css), roja: css('--roja') || '#E3120B'
+    s: ['--c1', '--c3', '--c8', '--c4', '--c5', '--c7', '--c1', '--c3'].map(css)   /* sin --c2 (celeste) ni --c6 (dorado): prohibidos */, roja: css('--roja') || '#E3120B'
   };
   const NF = (d, mn) => new Intl.NumberFormat('es-AR', { maximumFractionDigits: d, minimumFractionDigits: mn == null ? d : mn });
   const nf0 = NF(0), nf1 = NF(1), nf2 = NF(2);
@@ -376,7 +376,7 @@
     if (o.alClic) c.getZr().on('click', ev => { const p = c.convertFromPixel({ seriesIndex: 3 }, [ev.offsetX, ev.offsetY]); if (p) { const i = Math.round(p[0]); if (i >= 0 && i < s.x.length) o.alClic(i); } });
     separarFinales(c, [3, 4].concat((o.extra || []).map((_, k) => 5 + k)));
     marco(c.getDom(), { items: [{ n: s.a.n, c: s.a.color || C.real, k: 'lin' }].concat((o.extra || []).filter(x => x.name).map(x => ({ n: x.name, c: (x.lineStyle || {}).color || C.gris, k: 'lin' })))
-      .concat([{ n: s.b.n, c: s.b.color || C.roja, k: 'lin' }, { n: s.a.n + ' sobre ' + s.b.n + ': crea valor', c: C.sube }, { n: s.a.n + ' debajo de ' + s.b.n + ': destruye valor', c: C.baja }]),
+      .concat([{ n: s.b.n, c: s.b.color || C.roja, k: 'lin' }, { n: s.a.n + ' sobre ' + s.b.n, c: C.sube }, { n: s.a.n + ' debajo de ' + s.b.n, c: C.baja }]),
       medida: o.medida || (s.a.n + ' contra ' + s.b.n), unidad: u, periodo: o.periodo != null ? o.periodo : periodoDe(s.x, o.xFmt) });
     return c;
   }
@@ -443,7 +443,11 @@
     const c = montar(el); if (!c) return;
     const b = h.bordes, n = h.n, tot = n.reduce((a, x) => a + x, 0);
     const cats = n.map((_, i) => (b[i] + b[i + 1]) / 2);
+    const u0 = o.umbral || 0, bajo = n.reduce((a, x, i) => a + (cats[i] < u0 ? x : 0), 0), im = n.indexOf(Math.max(...n));
+    const lectura = tot ? `En <b>${nf1.format(bajo / tot * 100)} %</b> de los ${nf0.format(tot)} escenarios el EVA queda por debajo de ${F.m(u0)}. ` +
+      `El tramo más frecuente va de ${F.m(b[im])} a ${F.m(b[im + 1])} (${nf1.format(n[im] / tot * 100)} % de los casos).` : '';
     c.setOption(base({
+      etq: { lectura, etiquetas: false },
       xAxis: { type: 'category', data: cats.map(v => F.m(v)), axisLine: { lineStyle: { color: C.tinta } }, axisTick: { show: false }, axisLabel: { color: C.gris, fontSize: 10, interval: 9 } },
       yAxis: ejeY('n', { axisLabel: { show: false } }),
       tooltip: Object.assign({}, tipBase, { formatter: x => tTip('EVA entre ' + F.m(b[x.dataIndex]) + ' y ' + F.m(b[x.dataIndex + 1]), [['Iteraciones', nf0.format(n[x.dataIndex])], ['Probabilidad', F.p(n[x.dataIndex] / tot)]], o.nota) }),
@@ -477,7 +481,11 @@
     // hitos arriba del gráfico; si dos quedan a menos de ~9 % del eje, el segundo sube una línea
     const hitos = [['Compra', 0], ['Venta', d.stock], ['Pago al proveedor', d.prov], ['Cobro', fin]].sort((a, b) => a[1] - b[1])
       .map(([n, x], i, arr) => ({ xAxis: x, name: n, label: { distance: i && x - arr[i - 1][1] < max * 0.09 ? 20 : 5 } }));
+    const lectura = `La mercadería tarda <b>${nf0.format(d.stock)} días</b> en venderse y <b>${nf0.format(d.cobro)}</b> más en cobrarse; el proveedor da <b>${nf0.format(d.prov)}</b>. ` +
+      (cce >= 0 ? `Los <b>${nf1.format(cce)} días</b> de diferencia los financia DESAB: capital de trabajo de <b>USD ${F.m(ktno / 1e6)}</b>` + (d.wacc ? `, que al WACC cuesta USD ${F.m(ktno * d.wacc / 1e6)} por año.` : '.')
+        : `El proveedor financia todo el ciclo y sobran <b>${nf1.format(-cce)} días</b> de caja.`);
     c.setOption(base({
+      etq: { lectura },
       grid: { left: 8, right: 24, top: 58, bottom: 36, containLabel: true },
       xAxis: { type: 'value', min: 0, max, name: 'días desde la compra', nameLocation: 'middle', nameGap: 24, nameTextStyle: { color: C.gris, fontSize: 11 },
         axisLine: { lineStyle: { color: C.tinta } }, splitLine: { lineStyle: { color: C.grilla } }, axisLabel: { color: C.gris, fontSize: 11, formatter: v => nf0.format(v), hideOverlap: true } },

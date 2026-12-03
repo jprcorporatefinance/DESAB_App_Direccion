@@ -1,7 +1,8 @@
 /* Tablero de la Dirección · Proceso de cierre contable e impositivo (la app DESAB_cierre dentro del Pentágono)
    La app de cierre se sirve por el proxy de la plataforma (/cierre-app/, módulo cierre_app/): un solo ingreso, la clave de la
-   app de cierre queda en el servidor. Cada pestaña del proceso se ve en un iframe con ?embed=1 (sin encabezado propio, estilo
-   editorial); el sub-menú de acá cambia la pestaña por el #hash del iframe sin recargarlo.
+   app de cierre queda en el servidor. La app se ve en un iframe con ?embed=1 y trae su propio menú (Hoy · Cierre contable ·
+   Cierre impositivo, desde el 03/12/2026): acá sólo quedan tres accesos (el proceso, el calendario de vencimientos y los
+   estados RT 54). Las rutas #/proceso-<pestaña> siguen valiendo: abren esa herramienta dentro de la pantalla nueva.
 
    Uso desde app.js:
      window.CA.RUTAS  → [[id, título, pestaña], …]   (rutas para el menú: #/<id>)
@@ -53,12 +54,12 @@
     return [tit, `Última corrida de la app de cierre: ${r.ok} de ${r.pasos} pasos sin observaciones, ${r.asientos || 0} asientos propuestos para cargar en Clarion y ${r.archivos || 0} archivos para ARCA, ARBA, API y COMARB (${mes}).`];
   }
 
+  // accesos del sub-menú: el resto de las herramientas se abre desde las estaciones de la app
+  const ACCESOS = [['tar', 'Cierre del mes'], ['eecc', 'Estados RT 54 · serie']];
+  const grupo = p => p === 'eecc' ? 'eecc' : 'tar';
   function menu(act) {
-    let h = '', g0 = '';
-    PESTANAS.forEach(([p, t, g]) => {
-      if (g !== g0) { h += (g0 ? '<span class="sep"></span>' : '') + `<span class="gr">${g}</span>`; g0 = g; }
-      h += `<a href="#/${idDe(p)}" data-p="${p}" class="${p === act ? 'act' : ''}">${esc(t)}</a>`;
-    });
+    let h = '<span class="gr">App de cierre</span>';
+    ACCESOS.forEach(([p, t]) => { h += `<a href="#/${idDe(p)}" data-p="${p}" class="${p === grupo(act) ? 'act' : ''}">${esc(t)}</a>`; });
     return h + '<span class="sep"></span><span class="gr">Tablero</span><a class="cruce" href="#/cierre">Estado del cierre por mes</a><a class="cruce" href="#/eecc">Estados RT 54 · mes, trimestre, ejercicio</a>';
   }
 
@@ -75,7 +76,7 @@
     estilo();
     const p = PESTANAS.some(x => x[0] === pestana) ? pestana : deId(pestana || '');
     const [tit, baj] = titular(ctx);
-    app.innerHTML = `<div class="sobre">Cierre &amp; RT 54 · proceso contable e impositivo</div><h1 class="tit">${esc(tit)}</h1><p class="bajada">${esc(baj)}</p>
+    app.innerHTML = `<div class="sobre" title="${esc(tit + '. ' + baj)}">Cierre &amp; RT 54 · proceso contable e impositivo</div>
       <nav class="ca-menu" id="ca-menu" aria-label="Pestañas del proceso de cierre">${menu(p)}</nav><div id="ca-cuerpo"><div class="cargando">Abriendo la app de cierre…</div></div>`;
     const cuerpo = app.querySelector('#ca-cuerpo');
     let salud = null;
@@ -99,7 +100,7 @@
     marcar = (q, desdeHijo) => {
       if (!document.body.contains(marco) || !PESTANAS.some(x => x[0] === q)) return;
       actual = q;
-      app.querySelectorAll('#ca-menu a[data-p]').forEach(a => a.classList.toggle('act', a.dataset.p === q));
+      app.querySelectorAll('#ca-menu a[data-p]').forEach(a => a.classList.toggle('act', a.dataset.p === grupo(q)));
       pie.href = q === 'eecc' ? `${PREF}/eecc` : `${PREF}/#${q}`;
       try { history.replaceState(null, '', '#/' + idDe(q)); } catch (e) { }
     };

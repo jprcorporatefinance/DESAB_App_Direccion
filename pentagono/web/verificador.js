@@ -151,5 +151,5 @@
   }
 
   (window.RUTAS_EXTRA = window.RUTAS_EXTRA || []).push(['verificador', 'Control de calidad de las cifras', (app, ctx) => vista(app, ctx)]);
-  (window.MENU_EXTRA = window.MENU_EXTRA || []).push(['g-gobierno', 'Control de calidad', [['verificador', 'Verificador de cifras y lecciones']]]);
+  (window.MENU_EXTRA = window.MENU_EXTRA || []).push(['g-control', 'Calidad de las cifras', [['verificador', 'Verificador de cifras y lecciones']]]);
 })();
