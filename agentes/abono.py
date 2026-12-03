@@ -20,7 +20,7 @@ import threading
 from . import almacen as A
 
 RAIZ = pathlib.Path(__file__).resolve().parent.parent
-HERRAMIENTAS = ",".join(["mcp__desab-cfo__" + n for n in ("cfo_plantel", "cfo_abrir", "cfo_herramienta", "cfo_nota", "cfo_entregar", "cfo_cerrar", "cfo_corrida", "cfo_buscar")]
+HERRAMIENTAS = ",".join(["mcp__desab-cfo__" + n for n in ("cfo_plantel", "cfo_abrir", "cfo_herramienta", "cfo_nota", "cfo_entregar", "cfo_cerrar", "cfo_corrida", "cfo_buscar", "cfo_veredicto")]
                         + ["Agent", "Skill", "SendMessage"])
 ETIQUETA = "claude-code (plan Team) · /cfo"
 

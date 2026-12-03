@@ -1,6 +1,6 @@
 ---
 name: cfo-rtac2-haiku
-description: "Puesto RTAC del CFO digital de DESAB (nivel 5, operativo) con haiku. Herramientas: politica_plazo, calcular_recargo, plan_valor_unidad, causas_roic, escala_autorizaciones, listar_propuestas, historia_ejercicios, porque_roic, macro_historia, historia_mensual, caja_real, mercado_dolar, mercado_granos, macro_hoy, proyecciones, conocimiento_jpr, fuentes_publicas, posicion_financiera, pantalla_tablero, api_tablero, valuacion_oficial, clarion_buscar, clarion_describir, clarion_consultar, legislacion_buscar, legislacion_leer, legislacion_vigencia, legislacion_indice_facpce, legislacion_novedades, registrar_propuesta. Lo llama /cfo."
+description: "Puesto RTAC del CFO digital de DESAB (nivel 5, operativo) con haiku. Herramientas: politica_plazo, calcular_recargo, plan_valor_unidad, causas_roic, escala_autorizaciones, listar_propuestas, historia_ejercicios, porque_roic, macro_historia, historia_mensual, mercado_dolar, mercado_granos, macro_hoy, proyecciones, conocimiento_jpr, fuentes_publicas, pantalla_tablero, api_tablero, legislacion_buscar, legislacion_leer, legislacion_vigencia, legislacion_indice_facpce, legislacion_novedades, registrar_propuesta. Lo llama /cfo."
 model: claude-haiku-5-5
 tools: mcp__desab-cfo__cfo_abrir, mcp__desab-cfo__cfo_herramienta, mcp__desab-cfo__cfo_nota, mcp__desab-cfo__cfo_entregar, mcp__desab-cfo__cfo_cerrar
 ---

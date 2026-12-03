@@ -15,9 +15,22 @@ from . import plantel as P
 MAX_SALIDA = 30000      # 26/11: más alto para que el verificador encuentre las cifras de historias largas
 
 
-def _permitido(agente: dict, modulo: str | None) -> bool:
-    """El agente ve lo mismo que vería la persona del puesto: perfil sugerido del catálogo → permisos del perfil."""
-    if modulo is None or modulo in ("organizacion",):
+# Herramientas sin módulo de la plataforma que cualquier puesto puede usar (si están en su lista): agregados de la empresa,
+# mercado público, biblioteca, normativa y las de la bandeja. Toda otra herramienta sin módulo queda NEGADA (deny by default).
+ABIERTAS = {"escala_autorizaciones", "listar_propuestas", "registrar_propuesta", "dictaminar", "delegar", "plan_valor_unidad", "causas_roic",
+            "plan_caja", "compromisos_caja", "clasificar_compromisos", "proponer_plan_caja", "temario_directorio", "guardar_temario",
+            "historia_ejercicios", "porque_roic", "macro_historia", "historia_mensual", "mercado_dolar", "mercado_granos", "macro_hoy",
+            "proyecciones", "conocimiento_jpr", "fuentes_publicas", "pantalla_tablero",
+            "api_tablero",          # controla el módulo de cada ruta adentro (conocimiento.api_tablero)
+            "legislacion_buscar", "legislacion_leer", "legislacion_vigencia", "legislacion_novedades", "legislacion_indice_facpce"}
+
+
+def _permitido(agente: dict, modulo: str | None, nombre: str | None = None) -> bool:
+    """El agente ve lo mismo que vería la persona del puesto: perfil sugerido del catálogo → permisos del perfil.
+    Sin módulo: sólo si la herramienta está en ABIERTAS (nombre=None lo usan los controles internos que ya pasan un módulo)."""
+    if modulo is None:
+        return nombre is None or nombre in ABIERTAS
+    if modulo in ("organizacion",):
         return True
     import acceso
     from organizacion import catalogo as K
@@ -325,41 +338,52 @@ def _sql_texto(x: str) -> str:
 def clarion_buscar(ctx, texto: str) -> dict:
     """Tablas y columnas de Clarion cuyo nombre contiene el texto (p. ej. «comision», «certificado», «cereal»), con las filas estimadas."""
     from estados import erp
+    from . import guardia_sql as G
     t = _sql_texto(texto)
     r = erp.consultar("SELECT c.TABLE_NAME, GROUP_CONCAT(c.COLUMN_NAME ORDER BY c.ORDINAL_POSITION SEPARATOR ', '), MAX(t.TABLE_ROWS) "
                       "FROM information_schema.COLUMNS c JOIN information_schema.TABLES t ON t.TABLE_SCHEMA=c.TABLE_SCHEMA AND t.TABLE_NAME=c.TABLE_NAME "
                       f"WHERE c.TABLE_SCHEMA=DATABASE() AND (c.TABLE_NAME LIKE '%{t}%' OR c.COLUMN_NAME LIKE '%{t}%') "
                       "GROUP BY c.TABLE_NAME ORDER BY MAX(t.TABLE_ROWS) DESC LIMIT 40")
-    return {"texto": texto, "tablas": [{"tabla": a, "columnas_que_coinciden_o_todas": (b or "")[:600], "filas_estimadas": n} for a, b, n in r["filas"]],
+    return {"texto": texto, "tablas": [{"tabla": a, "columnas_que_coinciden_o_todas": (b or "")[:600], "filas_estimadas": n} for a, b, n in r["filas"]
+                                       if not G._prohibida(a)],
             "nota": "Seguí con clarion_describir(tabla) y clarion_consultar(sql). Si el nombre de la tabla coincide se listan sus primeras columnas."}
 
 
 def clarion_describir(ctx, tabla: str) -> dict:
     """Columnas de una tabla de Clarion (tipo y clave) y 3 filas de muestra."""
     from estados import erp
+    from . import guardia_sql as G
     t = _sql_texto(tabla)
+    if G._prohibida(t):
+        return {"error": f"La tabla «{tabla}» no se puede leer (seguridad, usuarios, sesiones, registros o mensajería)."}
     cols = erp.consultar("SELECT COLUMN_NAME, COLUMN_TYPE, COLUMN_KEY, COLLATION_NAME FROM information_schema.COLUMNS "
                          f"WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='{t}' ORDER BY ORDINAL_POSITION")["filas"]
     if not cols:
         return {"error": f"No existe la tabla «{tabla}» en Clarion. Buscala con clarion_buscar."}
     m = erp.consultar(f"SELECT * FROM `{t}` LIMIT 3")
+    filas_m, ocultas = G.enmascarar(m["columnas"], [[str(v)[:60] if v is not None else None for v in f] for f in m["filas"]],
+                                    {"personas": bool(G.TABLA_PERSONAS.search(t))})
     return {"tabla": tabla, "columnas": [{"columna": a, "tipo": b, "clave": c, "collation": d} for a, b, c, d in cols],
-            "muestra": {"columnas": m["columnas"], "filas": [[str(v)[:60] if v is not None else None for v in f] for f in m["filas"]]},
+            "muestra": {"columnas": m["columnas"], "filas": filas_m}, **({"columnas_reservadas": ocultas} if ocultas else {}),
             "nota": "Si un JOIN entre tablas falla por collation, usá CONVERT(col USING utf8mb4) en los dos lados."}
 
 
 def clarion_consultar(ctx, sql: str, para_que: str) -> dict:
     """SELECT de sólo lectura sobre la réplica de Clarion (agregá en SQL: SUM, GROUP BY; como máximo 200 filas)."""
     from estados import erp
+    from . import guardia_sql as G
     import time
     t0 = time.time()
     try:
+        info = G.analizar(sql)                       # guardia: una sentencia de lectura, sin tablas prohibidas; qué enmascarar
         r = erp.consultar(sql, max_filas=CLARION_MAX_FILAS + 1)
     except Exception as e:  # noqa: BLE001
         return {"error": f"{type(e).__name__}: {e}", "sql": sql}
-    filas = r["filas"][:CLARION_MAX_FILAS]
+    filas, ocultas = G.enmascarar(r["columnas"], r["filas"][:CLARION_MAX_FILAS], info)
     return {"fuente": f"Clarion (réplica de sólo lectura, base gestion), consultada el {__import__('datetime').date.today():%d/%m/%Y}",
             "para_que": para_que, "sql": sql, "columnas": r["columnas"], "filas": filas,
+            **({"columnas_reservadas": ocultas, "nota_reserva": "Datos personales reservados: identificá clientes y proveedores por su número."}
+               if ocultas else {}),
             "recortada": len(r["filas"]) > CLARION_MAX_FILAS, "segundos": round(time.time() - t0, 1)}
 
 
@@ -953,7 +977,7 @@ def esquemas(agente: dict, plantel: dict, doa: list[dict]) -> list[dict]:
 
 def permitidas(agente: dict) -> list[str]:
     """Herramientas del agente que su perfil de acceso deja usar (las demás no se le ofrecen)."""
-    return [n for n in agente["herramientas"] if n in FUNCIONES and _permitido(agente, FUNCIONES[n][1])]
+    return [n for n in agente["herramientas"] if n in FUNCIONES and _permitido(agente, FUNCIONES[n][1], n)]
 
 
 FUNCIONES = {"posicion_caja": (posicion_caja, "tesoreria"), "cartera_vencida": (cartera_vencida, "clientes"),
@@ -962,7 +986,8 @@ FUNCIONES = {"posicion_caja": (posicion_caja, "tesoreria"), "cartera_vencida": (
              "calcular_recargo": (calcular_recargo, "cotizador"), "posicion_granos": (posicion_granos, "granos"),
              "informe_granos": (informe_granos, "granos"),
              "granos_por_cereal": (granos_por_cereal, "granos"),
-             "clarion_buscar": (clarion_buscar, None), "clarion_describir": (clarion_describir, None), "clarion_consultar": (clarion_consultar, None),
+             "clarion_buscar": (clarion_buscar, "explorador"), "clarion_describir": (clarion_describir, "explorador"),
+             "clarion_consultar": (clarion_consultar, "explorador"),
              "escala_autorizaciones": (escala_autorizaciones, None), "listar_propuestas": (listar_propuestas, None),
              "plan_valor_unidad": (plan_valor_unidad, None), "causas_roic": (causas_roic, None),
              "registrar_propuesta": (registrar_propuesta, None), "dictaminar": (dictaminar, None), "delegar": (delegar, None),
@@ -974,7 +999,8 @@ FUNCIONES = {"posicion_caja": (posicion_caja, "tesoreria"), "cartera_vencida": (
 
 # Conocimiento: datos reales del ERP, mercado y macro de hoy, proyecciones y la biblioteca RAG de JPR (agentes/conocimiento.py)
 from . import conocimiento as _K  # noqa: E402
-FUNCIONES.update({n: ((lambda f: (lambda ctx, **e: f(ctx, **e)))(fn), None) for n, fn in _K.FUNCIONES.items()})
+MOD_K = {"caja_real": "tesoreria", "posicion_financiera": "tesoreria", "valuacion_oficial": "valuacion"}   # el resto: ABIERTAS
+FUNCIONES.update({n: ((lambda f: (lambda ctx, **e: f(ctx, **e)))(fn), MOD_K.get(n)) for n, fn in _K.FUNCIONES.items()})
 
 # Legislación oficial con cita e índices FACPCE (RAG desab-legislacion-mcp), para P08 cierre contable, impuestos y reporting.
 LEG_ESQUEMAS: dict = {}
@@ -992,6 +1018,35 @@ except Exception:  # noqa: BLE001  (sin el RAG los agentes siguen con sus herram
     LEG_ESQUEMAS = {}
 
 
+def _achicar(x, filas: int, texto: int):
+    """Misma forma, menos contenido: listas largas → primeras filas + marca con cuántas se omitieron; textos largos → cortados."""
+    if isinstance(x, dict):
+        return {k: _achicar(v, filas, texto) for k, v in x.items()}
+    if isinstance(x, list):
+        if len(x) > filas:
+            return [_achicar(v, filas, texto) for v in x[:filas]] + [{"_omitidas": len(x) - filas}]
+        return [_achicar(v, filas, texto) for v in x]
+    if isinstance(x, str) and len(x) > texto:
+        return x[:texto] + "…"
+    return x
+
+
+def a_json_acotado(r, tope: int = MAX_SALIDA) -> str:
+    """JSON SIEMPRE válido de hasta «tope» caracteres. Antes se cortaba el texto a la mitad y el modelo y el verificador recibían
+    JSON roto; ahora se achica la estructura (menos filas, textos más cortos) y se avisa con «_recortada»."""
+    txt = json.dumps(r, ensure_ascii=False, default=str)
+    if len(txt) <= tope:
+        return txt
+    for filas, texto in ((60, 2000), (30, 1000), (15, 500), (8, 300), (4, 160), (2, 80), (1, 40)):
+        c = _achicar(r, filas, texto)
+        if isinstance(c, dict):
+            c = {"_recortada": f"La salida tenía {len(txt):,} caracteres; se muestran hasta {filas} filas por lista. Pedí menos filas o filtrá.", **c}
+        t2 = json.dumps(c, ensure_ascii=False, default=str)
+        if len(t2) <= tope:
+            return t2
+    return json.dumps({"_recortada": f"La salida tenía {len(txt):,} caracteres y no entra ni resumida: pedí una parte más chica."}, ensure_ascii=False)
+
+
 def ejecutar(ctx, nombre: str, entrada: dict) -> tuple[str, bool]:
     """→ (texto del resultado, es_error). Controla que la herramienta sea del agente y que su perfil vea el módulo."""
     a = ctx["agente"]
@@ -1000,9 +1055,7 @@ def ejecutar(ctx, nombre: str, entrada: dict) -> tuple[str, bool]:
     fn = FUNCIONES[nombre][0]
     try:
         r = fn(ctx, **(entrada or {}))
-        txt = json.dumps(r, ensure_ascii=False, default=str)
-        if len(txt) > MAX_SALIDA:
-            txt = txt[:MAX_SALIDA] + '… [recortado: pedí menos filas]'
+        txt = a_json_acotado(r, MAX_SALIDA)
         return txt, bool(isinstance(r, dict) and r.get("error"))
     except Exception as e:
         return json.dumps({"error": f"{type(e).__name__}: {e}"}, ensure_ascii=False), True

@@ -14,7 +14,8 @@ Herramientas:
   cfo_cerrar       cierra la corrida con el resultado
   cfo_entregar     el puesto entrega su respuesta como nota editorial (JSON validado por agentes/nota.py) y cierra la corrida
   cfo_corrida      pasos de una corrida (resumidos), para ver qué se consultó
-  cfo_buscar       busca cifras o textos en las salidas de las herramientas de la corrida, para verificar
+  cfo_buscar       busca cifras o textos en las salidas de las herramientas de la corrida, para verificar (con signo; queda registrada)
+  cfo_veredicto    guarda el veredicto del verificador en la corrida (auditoría)
 """
 from __future__ import annotations
 
@@ -22,6 +23,7 @@ import contextlib
 import json
 import os
 import pathlib
+import re
 import sys
 
 RAIZ = pathlib.Path(__file__).resolve().parent.parent
@@ -201,10 +203,13 @@ def cfo_corrida(corrida: int, incluir_hijas: bool = True) -> str:
             pasos = A.filas("SELECT tipo, nombre, substr(entrada, 1, 400) entrada, substr(salida, 1, 1500) salida FROM pasos WHERE corrida=? ORDER BY id", (i,))
             if c:
                 out.append({**c[0], "pasos": pasos})
-    txt = json.dumps(out, ensure_ascii=False)
-    if len(txt) > 40000:
-        txt = txt[:40000] + ' … [recortado: para controlar cifras usá cfo_buscar]'
-    return txt
+    from agentes.herramientas import a_json_acotado      # JSON siempre válido (antes se cortaba a la mitad)
+    if len(json.dumps(out, ensure_ascii=False)) > 40000:
+        for c in out:                                     # primero se achican las salidas de las herramientas, no la respuesta
+            for p in c["pasos"]:
+                p["salida"] = (p.get("salida") or "")[:300]
+        out = {"_aviso": "Salidas de herramientas acortadas a 300 caracteres: para controlar cifras usá cfo_buscar.", "corridas": out}
+    return a_json_acotado(out, 40000)
 
 
 def _candidatos(v: str) -> list[tuple[float, float]]:
@@ -257,18 +262,69 @@ def cfo_buscar(corrida: int, valores: list[str]) -> str:
     nums = [(p, _numeros(p["salida"])) for p in pasos]
     out = []
     for v in valores:
-        cand, hits = _candidatos(v), []
+        cand, hits, signo_opuesto, n_coinc = _candidatos(v), [], [], 0
+        negativa = bool(re.match(r"\s*[-−–]\s*\d", str(v)))
         for p, ns in nums:
             if cand:
-                ok = next((o for o in ns for c, tl in cand if abs(abs(o) - abs(c)) <= tl), None)   # egresos vienen con signo
-                if ok is not None:
-                    hits.append({"corrida": p["corrida"], "herramienta": p["nombre"], "valor_en_salida": ok})
+                for o in ns:
+                    for c, tl in cand:
+                        if abs(abs(o) - abs(c)) > tl:
+                            continue
+                        n_coinc += 1
+                        # una cifra escrita en negativo sólo vale contra un negativo; una positiva contra un negativo queda marcada
+                        # (puede ser un egreso dicho en positivo, o un resultado negativo presentado como positivo: lo decide el verificador)
+                        if negativa and o >= 0:
+                            continue
+                        dest = signo_opuesto if (not negativa and o < 0) else hits
+                        if len(dest) < 2:
+                            dest.append({"corrida": p["corrida"], "herramienta": p["nombre"], "valor_en_salida": o})
+                        break
             elif str(v).lower() in (p["salida"] or "").lower():
                 hits.append({"corrida": p["corrida"], "herramienta": p["nombre"]})
-            if len(hits) >= 2:
-                break
-        out.append({"valor": v, "aparece": bool(hits), "donde": hits})
-    return json.dumps(out, ensure_ascii=False)
+        sig = _significativos(v)
+        fila = {"valor": v, "aparece": bool(hits or signo_opuesto), "donde": hits or signo_opuesto}
+        if not hits and signo_opuesto:
+            fila["signo_en_salida"] = "negativo"
+            fila["control"] = ("Sólo aparece en negativo: válida si el texto lo presenta como egreso, pago, pérdida o caída; "
+                               "falta si presenta un resultado, EVA, ROIC, margen o saldo negativo como positivo.")
+        if cand and sig <= 2 and n_coinc > 3:
+            fila["debil"] = True
+            fila["control"] = (fila.get("control", "") + " Coincidencia débil (pocos dígitos y muchas coincidencias): "
+                               "aceptala sólo si sale de la herramienta que la pieza cita como fuente.").strip()
+        out.append(fila)
+    txt = json.dumps(out, ensure_ascii=False)
+    with _callado():
+        A.paso(int(corrida), "verificacion", "cfo_buscar", {"valores": valores}, txt)     # queda en la auditoría
+    return txt
+
+
+def _significativos(v: str) -> int:
+    """Dígitos significativos con que está escrita la cifra («5 %» → 1, «2,78 M» → 3, «2.783.790» → 7)."""
+    m = re.search(r"\d[\d.,]*", str(v))
+    if not m:
+        return 99
+    d = re.sub(r"\D", "", m.group(0)).lstrip("0")
+    return len(d.rstrip("0")) if "," not in m.group(0) and "." not in m.group(0) else len(d)
+
+
+@mcp.tool()
+def cfo_veredicto(corrida: int, veredicto: dict | str) -> str:
+    """Guarda el veredicto del verificador en la corrida del puesto (auditoría). veredicto = el mismo JSON que devolvés:
+    {sustentada, cifras_controladas, faltas, observaciones, nota}."""
+    if isinstance(veredicto, str):
+        try:
+            veredicto = json.loads(veredicto)
+        except ValueError:
+            return "ERROR el veredicto tiene que ser JSON."
+    if not isinstance(veredicto, dict) or not isinstance(veredicto.get("sustentada"), bool):
+        return "ERROR falta «sustentada» (true o false)."
+    veredicto = {"sustentada": veredicto["sustentada"], "cifras_controladas": int(veredicto.get("cifras_controladas") or 0),
+                 "faltas": list(veredicto.get("faltas") or []), "observaciones": list(veredicto.get("observaciones") or []),
+                 "nota": str(veredicto.get("nota") or "")}
+    with _callado():
+        A, *_ = _mods()
+        A.paso(int(corrida), "veredicto", "cfo-verificador", None, json.dumps(veredicto, ensure_ascii=False))
+    return "ok"
 
 
 if __name__ == "__main__":

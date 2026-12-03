@@ -546,6 +546,21 @@ def _indice(d) -> dict:
     return {"valor": d}
 
 
+_MODS = None
+
+
+def _modulos_acceso() -> set:
+    """Módulos que existen en los perfiles de acceso de la plataforma (acceso.PERFILES_BASE + perfiles nuevos del catálogo)."""
+    global _MODS
+    if _MODS is None:
+        import acceso
+        from organizacion import catalogo as K
+        _MODS = set()
+        for _n, perms in {**getattr(acceso, "PERFILES_BASE", {}), **K.PERFILES_NUEVOS}.values():
+            _MODS |= set(perms)
+    return _MODS
+
+
 def api_tablero(ctx, ruta: str, campo: str = "") -> dict:
     """GET de sólo lectura a la API del Tablero en esta computadora (los mismos datos que dibuja la pantalla)."""
     import os
@@ -558,6 +573,15 @@ def api_tablero(ctx, ruta: str, campo: str = "") -> dict:
         return {"error": "Sólo rutas de datos /api/… del Tablero o /cierre-app/api/… de la app de cierre (no /api/agentes ni /api/acceso)."}
     if camino.endswith((".xlsx", ".pdf", ".csv", ".docx")):
         return {"error": "Es una descarga; pedí la ruta JSON de la misma pantalla."}
+    # perfil del puesto: la ruta /api/<módulo>/… exige que el puesto vea ese módulo; lo que no es un módulo es del Tablero de la Dirección
+    seg = "cierre" if camino.startswith("/cierre-app/") else (camino.split("/") + ["", "", ""])[2]
+    if seg in ("usuarios", "perfiles", "acceso", "agentes"):
+        return {"error": "Esa ruta es de seguridad o de usuarios: no se lee desde los agentes."}
+    if ctx and ctx.get("agente"):
+        from . import herramientas as H
+        mod = seg if seg in _modulos_acceso() else "direccion"
+        if not H._permitido(ctx["agente"], mod):
+            return {"error": f"Tu puesto no ve el módulo «{mod}» (perfil de acceso). Pedile el dato al puesto que lo ve o delegá."}
     puerto = os.environ.get("DESAB_APP_PUERTO", "8796")
     url = f"http://127.0.0.1:{puerto}{camino}" + (f"?{u.query}" if u.query else "")
     try:

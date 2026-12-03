@@ -64,11 +64,16 @@ def decidir(b: dict, usuario: str) -> dict:
     motivo = (b.get("motivo") or "").strip()
     if dec == "rechazar" and not motivo:
         raise ValueError("Para rechazar hace falta el motivo: el agente aprende de él.")
-    dev = os.environ.get("DESAB_SIN_LOGIN") == "1"
-    if usuario == p["usuario_origen"] and not dev:
+    # Cuatro ojos SIEMPRE (antes se salteaba con DESAB_SIN_LOGIN=1, que es justo el modo en que corre el CFO con el abono).
+    # Sin ingreso no hay identidad: ahí se puede rechazar (no ejecuta nada) pero no aprobar.
+    sin_identidad = os.environ.get("DESAB_SIN_LOGIN") == "1" or not usuario or usuario == "local"
+    if dec == "aprobar" and sin_identidad:
+        raise PermissionError("Para aprobar hace falta una persona identificada: ingresá con tu usuario en la instancia con ingreso. "
+                              "Desde la PC sin ingreso sólo se puede rechazar.")
+    if dec == "aprobar" and usuario == p["usuario_origen"]:
         raise PermissionError("Cuatro ojos: quien encargó la tarea no aprueba su propuesta.")
     A.actualizar_propuesta(p["id"], estado="aprobada" if dec == "aprobar" else "rechazada", decision_usuario=usuario,
-                           decision_fecha=A._ahora(), decision_motivo=motivo + (" [PC de desarrollo: sin control de cuatro ojos]" if dev else ""))
+                           decision_fecha=A._ahora(), decision_motivo=motivo)
     datos = __import__("json").loads(p.get("datos") or "null") or {}
     if dec == "aprobar" and datos.get("tipo") == "plan_caja":      # el plan de caja aprobado se graba en el cash flow directo
         from tesoreria import cfo

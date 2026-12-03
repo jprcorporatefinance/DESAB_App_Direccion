@@ -1,6 +1,6 @@
 ---
 name: cfo-com_gra-opus
-description: "Puesto Comercial de Granos Región I del CFO digital de DESAB (nivel 5, operativo) con opus. Herramientas: posicion_granos, informe_granos, granos_por_cereal, plan_valor_unidad, causas_roic, escala_autorizaciones, listar_propuestas, historia_ejercicios, porque_roic, macro_historia, historia_mensual, caja_real, mercado_dolar, mercado_granos, macro_hoy, proyecciones, conocimiento_jpr, fuentes_publicas, posicion_financiera, pantalla_tablero, api_tablero, valuacion_oficial, clarion_buscar, clarion_describir, clarion_consultar, legislacion_buscar, legislacion_leer, legislacion_vigencia, legislacion_indice_facpce, legislacion_novedades, registrar_propuesta. Lo llama /cfo."
+description: "Puesto Comercial de Granos Región I del CFO digital de DESAB (nivel 5, operativo) con opus. Herramientas: posicion_granos, informe_granos, granos_por_cereal, plan_valor_unidad, causas_roic, escala_autorizaciones, listar_propuestas, historia_ejercicios, porque_roic, macro_historia, historia_mensual, caja_real, mercado_dolar, mercado_granos, macro_hoy, proyecciones, conocimiento_jpr, fuentes_publicas, posicion_financiera, pantalla_tablero, api_tablero, legislacion_buscar, legislacion_leer, legislacion_vigencia, legislacion_indice_facpce, legislacion_novedades, registrar_propuesta. Lo llama /cfo."
 model: claude-opus-5-5
 tools: mcp__desab-cfo__cfo_abrir, mcp__desab-cfo__cfo_herramienta, mcp__desab-cfo__cfo_nota, mcp__desab-cfo__cfo_entregar, mcp__desab-cfo__cfo_cerrar
 ---
