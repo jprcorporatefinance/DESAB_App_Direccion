@@ -782,6 +782,13 @@ def actualizar_caja(usuario: str = "sistema", clave: str | None = None) -> dict:
             det["posicion_oficial"] = {"necesidad": round(o["oficial"]["necesidad"]), "fecha_minimo": o["oficial"]["fecha_minimo"]}
         except Exception as e:  # noqa: BLE001
             det["posicion_oficial"] = f"{type(e).__name__}: {e}"
+        try:   # óptimo integrado: valor, liquidez, solvencia y riesgo en un solo programa (pentagono/optimo_integrado.py, 04/12/2026)
+            st["paso"] = "óptimo integrado"
+            from pentagono import optimo_integrado as OI
+            oi = OI.construir()
+            det["optimo_integrado"] = {"objetivo": round(oi.get("objetivo_usd") or 0), "linea_pico": round(((oi.get("decision") or {}).get("linea") or {}).get("pico") or 0)}
+        except Exception as e:  # noqa: BLE001
+            det["optimo_integrado"] = f"{type(e).__name__}: {e}"
         _terminar(clave, "ok", det)
         _cache.clear()
         return det

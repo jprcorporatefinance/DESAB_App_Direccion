@@ -764,6 +764,11 @@ def rutas() -> list[Route]:
         _vivo = _vivo + MP.rutas()
     except Exception:  # noqa: BLE001
         import traceback; traceback.print_exc()
+    try:   # óptimo integrado: valor, liquidez, solvencia y riesgo en un solo programa lineal (04/12/2026, pentagono/optimo_integrado.py)
+        from . import optimo_integrado as OI
+        _vivo = _vivo + OI.rutas()
+    except Exception:  # noqa: BLE001
+        import traceback; traceback.print_exc()
     try:   # ¿se pagó bien o mal? efecto financiero y económico de cada pago a proveedores (27/11/2026, tesoreria/pago_proveedores.py)
         from tesoreria import pago_proveedores as PP
         _vivo = _vivo + PP.rutas()

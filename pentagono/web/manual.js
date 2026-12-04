@@ -1295,7 +1295,9 @@ window.MD = (function () {
       ${ec('8.6', 'Crecimiento fundamental', 'g = tasa de reinversión × RONIC ;  reinversión = ΔK ÷ NOPAT', [['', 'si la reinversión es mayor a 1, DESAB invierte más de lo que gana y se financia con proveedores o bancos']], `${ejL(X.ej)}: reinversión ${pc(X.reinversion, 0)}; regla de dividendos: <b>${esc(X.dividendos || '–')}</b>.`)}
       </section>
 
-      ${sec('c8-ej', '8.4 · El ejercicio elegido', '<span id="c8-ej-tit"></span>', '')}
+      ${sec('c8-ej', '8.4 · Toda la historia y el ejercicio elegido', '<span id="c8-ej-tit"></span>', 'Arriba, cada ejercicio con la misma apertura; tocá un año para verlo abierto abajo.')}
+      <div class="r2">${graf('md-c8-deva-h', 'De dónde vino el cambio del EVA, ejercicio por ejercicio', 'M USD · calidad + macro + costo de capital = ΔEVA (línea)', 'Fuente: Rentabilidad. Ec. 8.5.')}
+      ${graf('md-c8-mom-h', 'Momentum, ejercicio por ejercicio', '% de las ventas del año anterior · productividad + crecimiento rentable = momentum (línea)', 'Fuente: idem. Ec. 8.4.')}</div>
       <div class="kpis k4" id="c8-kpis"></div>
       <div class="r2">${graf('md-c8-deva', 'Figura 8.1 · De dónde vino el cambio del EVA', 'M USD del ejercicio · Ec. 8.5', 'Fuente: Rentabilidad.')}
       ${graf('md-c8-mom', 'Figura 8.2 · Momentum: productividad y crecimiento', '% de las ventas del año anterior', 'Fuente: idem.')}</div>
@@ -1317,6 +1319,13 @@ window.MD = (function () {
       { unidad: 'p', cero: true, tip: i => { const x = E[i]; return G.tTip(ejLargo(x.ej), [['RONIC 3 años', pc(x.ronic3)], ['RONIC 1 año', pc(x.ronic)], ['ΔK 3 años', mus(x.dK3)], ['ROIC', pc(x.roic)], ['WACC', pc(x.wacc)]]); }, alClic: i => elegir(E[i].ej) });
     const EE = E.filter(x => x.dEVA != null);
     G.barras('#md-c8-eva', { cats: EE.map(x => ejL(x.ej)), series: [{ n: 'Calidad', d: EE.map(x => x.dEVA_calidad), color: G.C.real, apilado: true }, { n: 'Macro', d: EE.map(x => x.dEVA_macro), color: G.C.s[0], apilado: true }, { n: 'Costo de capital', d: EE.map(x => x.dEVA_wacc), color: G.C.ant, apilado: true }] }, { unidad: 'M', etiquetas: false, lineas: [{ n: 'EVA', d: EE.map(x => x.eva), color: G.C.roja }], alClic: j => elegir(EE[j].ej) });
+    const tipD = x => G.tTip(ejLargo(x.ej), [['Calidad', mus(x.dEVA_calidad)], ['Macro', mus(x.dEVA_macro)], ['Costo de capital', mus(x.dEVA_wacc)], ['ΔEVA', mus(x.dEVA)], ['EVA del año', mus(x.eva)]], `${mus(x.dEVA_calidad)} + ${mus(x.dEVA_macro)} + ${mus(x.dEVA_wacc)} = ${mus(x.dEVA)}. Tocá para abrirlo.`);
+    G.barras('#md-c8-deva-h', { cats: EE.map(x => ejL(x.ej)), series: [{ n: 'Calidad', d: EE.map(x => x.dEVA_calidad), color: G.C.real, apilado: true, tips: EE.map(tipD) }, { n: 'Macro', d: EE.map(x => x.dEVA_macro), color: G.C.s[0], apilado: true, tips: EE.map(tipD) }, { n: 'Costo de capital', d: EE.map(x => x.dEVA_wacc), color: G.C.ant, apilado: true, tips: EE.map(tipD) }] },
+      { unidad: 'M', etiquetas: false, lineas: [{ n: 'ΔEVA', d: EE.map(x => x.dEVA), color: G.C.tinta || '#111' }], alClic: j => elegir(EE[j].ej) });
+    const EM = E.filter(x => x.eva_momentum != null);
+    const tipM = x => G.tTip(ejLargo(x.ej), [['Productividad (Δ EVA margin)', pcs(x.mom_productividad, 2)], ['Crecimiento rentable', pcs(x.mom_crecimiento, 2)], ['Momentum', pcs(x.eva_momentum, 2)], ['EVA margin', pc(x.eva_margen, 2)], ['Crecimiento de ventas', pcs(x.g_ventas)]], `${pcs(x.mom_productividad, 2)} + ${pcs(x.mom_crecimiento, 2)} = ${pcs(x.eva_momentum, 2)}. Tocá para abrirlo.`);
+    G.barras('#md-c8-mom-h', { cats: EM.map(x => ejL(x.ej)), series: [{ n: 'Productividad', d: EM.map(x => x.mom_productividad), color: G.C.real, apilado: true, tips: EM.map(tipM) }, { n: 'Crecimiento rentable', d: EM.map(x => x.mom_crecimiento), color: G.C.s[0], apilado: true, tips: EM.map(tipM) }] },
+      { unidad: 'p', etiquetas: false, lineas: [{ n: 'Momentum', d: EM.map(x => x.eva_momentum), color: G.C.tinta || '#111' }], alClic: j => elegir(EM[j].ej) });
     const mm = (Dd.mensual || []).filter(m => m.momentum != null);
     G.lineas('#md-c8-mm', { x: mm.map(m => m.ym), series: [{ n: 'Momentum', d: mm.map(m => m.momentum), color: G.C.real }, { n: 'EVA margin', d: mm.map(m => m.margen_eva), color: G.C.s[0], punteada: true }] }, { unidad: 'p', xFmt: G.F.mes, cero: true });
     const pt = E.filter(x => x.ronic3_margen != null && x.ronic3_rotacion != null && Math.abs(x.ronic3_rotacion) < 30);
@@ -1494,8 +1503,24 @@ window.MD = (function () {
       <div class="sobre">Manual de la Dirección · Capítulo 9 · Parte IV · Aprender de lo que pasó</div>
       <h1 class="tit">Cada ejercicio cuenta la misma historia con otros números: la macro decidió el signo del EVA más veces que el negocio</h1>
       <p class="bajada">Elegí un ejercicio en la franja o arriba. La página junta lo que dicen los capítulos 1 a 8 sobre ese año: cómo fue la macro, qué posición tenía DESAB, qué le hizo al resultado, cómo quedó el ROIC contra el WACC, qué habría convenido hacer y qué se aprende.</p>
+      ${sec('c9-hist', 'Toda la historia', 'El ROIC contra el WACC y la macro en el resultado, ejercicio por ejercicio', 'Tocá un año para abrirlo abajo.')}
+      <div class="r2">${graf('md-c9-roic-h', 'Del ROIC al EVA, ejercicio por ejercicio', '% del capital · repetible + macro = ROIC (línea); WACC punteada', 'Fuente: capítulo 7.')}${graf('md-c9-res-h', 'La macro en el resultado, ejercicio por ejercicio', 'M USD · remedición, tenencia, intereses en pesos y licuación; neto (línea)', 'Fuente: capítulo 3.')}</div>
+      </section>
       <div class="md-franja" id="c9-franja"></div>
       <div id="c9-cuerpo"></div>`;
+    {
+      const RE = ROI.ejercicios.filter(r => r.roic != null);
+      const tipR = r => G.tTip(ejLargo(r.ej), [['Repetible', pc(r.roic_rep)], ['Macro', pcs(r.roic_norep)], ['ROIC', pc(r.roic)], ['WACC', pc(r.wacc)], ['Spread', pcs((r.roic || 0) - (r.wacc || 0))], ['EVA', mus(r.eva)]], 'Tocá para abrirlo.');
+      G.barras('#md-c9-roic-h', { cats: RE.map(r => ejL(r.ej)), series: [{ n: 'Repetible', d: RE.map(r => r.roic_rep), color: G.C.real, apilado: true, tips: RE.map(tipR) }, { n: 'Macro', d: RE.map(r => r.roic_norep), color: G.C.s[0], apilado: true, tips: RE.map(tipR) }] },
+        { unidad: 'p', etiquetas: false, lineas: [{ n: 'ROIC', d: RE.map(r => r.roic), color: G.C.tinta || '#111' }, { n: 'WACC', d: RE.map(r => r.wacc), color: G.C.roja, punteada: true }], alClic: j => abrir(RE[j].ej) });
+      const ME = (REM.ejercicios || []).filter(x => x.oficial && ejs.includes(x.ej));
+      const PZ = [['remedicion', 'Remedición', G.C.baja], ['tenencia', 'Tenencia', G.C.s[2]], ['intereses', 'Intereses en pesos', G.C.s[0]], ['licuacion', 'Licuación', G.C.ant]];
+      const netoM = o => (o.remedicion || 0) + (o.tenencia || 0) + (o.intereses || 0) + (o.licuacion || 0);
+      const tipX = x => G.tTip(ejLargo(x.ej), PZ.map(([k, n]) => [n, mus(x.oficial[k])]).concat([['Neto de la macro', mus(netoM(x.oficial))]]), 'Tocá para abrirlo.');
+      G.barras('#md-c9-res-h', { cats: ME.map(x => ejL(x.ej)), series: PZ.map(([k, n, c]) => ({ n, d: ME.map(x => x.oficial[k] || 0), color: c, apilado: true, tips: ME.map(tipX) })) },
+        { unidad: 'M', etiquetas: false, lineas: [{ n: 'Neto de la macro', d: ME.map(x => netoM(x.oficial)), color: G.C.tinta || '#111' }], alClic: j => abrir(ME[j].ej) });
+    }
+    function abrir(e) { guardar('ej', e); $$('.md-ejbar button', app).forEach(x => x.classList.toggle('act', +x.dataset.e === e)); pintar(e); $('#c9-franja').scrollIntoView({ behavior: 'smooth' }); }
     $('#c9-franja').innerHTML = ejs.map(e => { const r = by(ROI.ejercicios, e); return `<button data-e="${e}" class="${(r.eva || 0) >= 0 ? 'crea' : 'destruye'}" title="EVA ${mus(r.eva)}"><b>${ejL(e)}</b><span>${mus(r.eva)}</span></button>`; }).join('');
     $$('#c9-franja button').forEach(b => b.onclick = () => { guardar('ej', b.dataset.e); $$('.md-ejbar button', app).forEach(x => x.classList.toggle('act', x.dataset.e === b.dataset.e)); pintar(+b.dataset.e); });
     function pintar(e) {

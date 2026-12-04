@@ -380,6 +380,13 @@ def posicion_financiera(ctx, hasta: str = "", parte: str = "optimo") -> dict:
     """Posición financiera óptima a una fecha (por defecto 90 días), historia de los pesos de DESAB y backtest de la regla."""
     from tesoreria import posicion_historia as PH
     from tesoreria import posicion_optima as PO
+    if parte == "integrado":                      # una sola decisión para valor, liquidez, solvencia y riesgo (pentagono/optimo_integrado.py)
+        from pentagono import optimo_integrado as OI
+        o = OI.leer()
+        return {k: o.get(k) for k in ("generado", "ultimo_real", "horizonte", "parametros", "entradas", "valor", "decision", "solvencia", "riesgo",
+                                      "precios_sombra", "frontera")} | {"liquidez": {k: v for k, v in (o.get("liquidez") or {}).items() if k != "saldo"},
+                                                                        "formula": "max Σ(EVA−costo)·x − costo de línea/descubierto + E[R] + λ·CVaR5 %(R), s. a. caja ≥ mínima + zα·σ cada día, "
+                                                                                   "deuda ≤ 3,1·EBITDA, Z″ ≥ piso en cada escenario; ver pentagono/optimo_integrado.py"}
     if parte == "historia":
         H = PH.leer()
         return {k: H[k] for k in ("por_ejercicio", "total_desde_EJ15", "carry_mercado", "ultimo_mes", "metodo")}
@@ -611,7 +618,7 @@ ESQUEMAS = {
                             "y alternativas operativas: pagar Corteva, tasa 0, mercadería, crédito a clientes, SGR, bienes de uso). Modelo "
                             "determinístico (liquidez real, pesos que se necesitan según la caja diaria, colchón por el error de la proyección, "
                             "tasas, futuro, REM, costos) + estocástico (devaluación entrenada con la historia 2014→hoy, riesgo de salto político, "
-                            "20.000 escenarios). parte='historia': desde cuándo y cuánto costó estar en pesos; parte='backtest': cómo le fue a la regla; parte='cambiaria' (hasta = fecha del balance): posición del balance en dólares, atada al dólar y en pesos, sensibilidad a la devaluación y remedición; parte='modelo': las tres reglas de calce (R1 calce total: cobrar USD + mercadería ≥ deudas en USD, R2 mercadería ≥ deuda USD, R3 pesos cubiertos según el modelo), las variables con su peso y el ROIC repetible y no repetible por causa, hoy y con la propuesta; parte='seguimiento': los pronósticos anteriores del modelo contra lo que pasó (su error medido).",
+                            "20.000 escenarios). parte='historia': desde cuándo y cuánto costó estar en pesos; parte='backtest': cómo le fue a la regla; parte='cambiaria' (hasta = fecha del balance): posición del balance en dólares, atada al dólar y en pesos, sensibilidad a la devaluación y remedición; parte='integrado': el óptimo integrado (palancas, línea, dólares, cobertura y garantía decididos juntos maximizando EVA − λ·CVaR con liquidez, deuda/EBITDA y Z″ como restricciones; precios sombra de cada restricción y frontera); parte='modelo': las tres reglas de calce (R1 calce total: cobrar USD + mercadería ≥ deudas en USD, R2 mercadería ≥ deuda USD, R3 pesos cubiertos según el modelo), las variables con su peso y el ROIC repetible y no repetible por causa, hoy y con la propuesta; parte='seguimiento': los pronósticos anteriores del modelo contra lo que pasó (su error medido).",
                             {"hasta": {"type": "string", "description": "AAAA-MM-DD; vacío = 90 días."},
                              "parte": {"type": "string", "enum": ["optimo", "historia", "backtest", "cambiaria", "modelo", "seguimiento"]}}, ["hasta", "parte"]),
     "pantalla_tablero": ("Lo que la persona mandó a analizar desde el Tablero de la Dirección (gráfico, tabla o foto): ruta, título, "
