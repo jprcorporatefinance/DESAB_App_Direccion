@@ -561,13 +561,23 @@
      Proyecciones: el horizonte no aplica. Unidad: lo que representa en la venta, el capital y el EVA repetible del consolidado (12 meses a S.mes,
      /api/pentagono/negocios; existe desde EJ23). Pantallas de la empresa entera: se avisa que no se abren por unidad (no se inventan repartos). */
   const PROYECTA = new Set(['plan', 'plan-presupuesto', 'plan-caja', 'vivo-presupuesto', 'vivo-caja', 'vivo-flujo', 'trilema', 'merton', 'caja', 'presupuesto', 'agregar-valor']);
-  const CON_UNI = new Set(['spread', 'negocios', 'plan-unidades', 'porque-roic', 'mapa', 'mapa-plazas', 'territorio']);
+  const CON_UNI = new Set(['spread', 'negocios', 'plan-unidades', 'porque-roic', 'manual-dinamica', 'manual-historia']);
+  const SIN_MES = new Set(['capital-empleado', 'formacion-valor', 'crecimiento-valor', 'costo-capital', 'seguimiento', 'territorio', 'limites-deuda', 'posicion-oficial',
+    'financiamiento-cero', 'caja-unidades', 'modelo-posicion', 'posicion-optima', 'plan-valor', 'plan-eva', 'plan-unidades', 'agregar-valor', 'flujos', 'logic-lm', 'neurosimbolica', 'mapa', 'organizacion']);
+  /* pantallas cuyas figuras propias son de DESAB entera pero que se leen por unidad: arriba, el bloque de la unidad elegida (UNI.bloque) */
+  const BLOQUE_UNI = new Set(['', 'sintesis', 'pentagono', 'roic', 'liquidez-roic', 'resultados', 'tradicional', 'capital-empleado', 'flujos', 'formacion-valor', 'crecimiento-valor',
+    'costo-capital', 'plan-eva', 'palancas', 'plan', 'plan-valor', 'agregar-valor', 'seguimiento', 'pagos-proveedores', 'territorio', 'mapa', 'mapa-plazas']);
+  // el sello se repone cuando una pantalla dibuja figuras después de abrir (pestañas, clics)
+  if (window.MutationObserver && window.UNI) { let tS = 0; new MutationObserver(() => { clearTimeout(tS); tS = setTimeout(() => window.UNI.sellar($('#app'), S), 250); }).observe($('#app'), { childList: true, subtree: true }); }
   const SIN_UNI = r => /^(caja|plan-caja|vivo-caja|vivo-flujo|posicion-optima|modelo-posicion|eecc|cierre|proceso|bienes|organizacion|flujos|merton|trilema|manual|m\/(teso|bancos|cierre|estados|reporting|imp|org|usuarios))/.test(r);
   async function franjas(app, r, yo) {
     const notas = [];
     if (PROYECTA.has(r) || r.startsWith('m/teso-proyeccion') || r.startsWith('m/teso-planificador')) notas.push(`<span class="fr-h">El horizonte no aplica: esta pantalla proyecta desde ${F.mesL(S.mes)}.</span>`);
+    // pantallas que todavía no se abren por mes: muestran su última medición; si el mes elegido es otro, se avisa (04/12/2026)
+    const pres = S.serie && (S.serie.ultimo_presentable || S.serie.ultimo);
+    if (SIN_MES.has(r) && S.mes && pres && S.mes !== pres) notas.push(`<span class="fr-u"><b>Esta pantalla no se abre por mes:</b> muestra su última medición (a ${F.mesL(pres)} o la fecha que indica cada figura), no ${F.mesL(S.mes)}.</span>`);
     const u = S.uni || 'cons';
-    if (u !== 'cons' && SIN_UNI(r)) notas.push(`<span class="fr-u">Esta pantalla es de la empresa entera; no se abre por unidad. Se muestra consolidada.</span>`);
+    if (u !== 'cons' && SIN_UNI(r) && !CON_UNI.has(r)) notas.push(`<span class="fr-u"><b>Esta pantalla es consolidada:</b> es de la empresa entera y no se abre por unidad. Cada figura lleva el sello «Esta figura es consolidada».</span>`);
     if (r && !r.startsWith('manual') && S.mes) {
       try {
         const N = await cache('neg:' + S.mes, () => api('/api/pentagono/negocios?mes=' + S.mes));
@@ -575,7 +585,7 @@
         const tot = k => Object.values(U).reduce((a, x) => a + (x[k] || 0), 0), vt = tot('ventas') - ((U.serv || {}).ventas || 0), kt = tot('K'), et = tot('eva_rep');
         if (!Object.keys(U).length || S.mes < '2023-06') notas.push(`<span class="fr-u">Por unidad, la medición empieza en EJ23.</span>`);
         else if (u === 'cons') notas.push(`<span class="fr-u"><b>Consolidado</b>, 12 meses a ${F.mes(S.mes)}: ${UNIS.slice(1).filter(([k]) => U[k]).map(([k, t]) => `${t} ${k === 'serv' ? 'ingresos ' + F.mu(U[k].ventas) + ' (fuera de la venta)' : F.p(U[k].ventas / vt) + ' de la venta'} · ${F.p(U[k].K / kt)} del capital · EVA rep. ${F.mu(U[k].eva_rep)}`).join(' — ')} · EVA repetible ${F.mu(et)}.</span>`);
-        else if (U[u]) notas.push(`<span class="fr-u"><b>${UNIS.find(x => x[0] === u)[1]}</b>, 12 meses a ${F.mes(S.mes)}: ${u === 'serv' ? 'ingresos ' + F.mu(U[u].ventas) + ' (fuera de la venta)' : F.p(U[u].ventas / vt) + ' de la venta'} · ${F.p(U[u].K / kt)} del capital · EVA repetible ${F.mu(U[u].eva_rep)} de ${F.mu(et)} consolidado.${CON_UNI.has(r) || SIN_UNI(r) ? '' : ' Los gráficos de esta pantalla todavía son del consolidado.'}</span>`);
+        else if (U[u]) notas.push(`<span class="fr-u"><b>${UNIS.find(x => x[0] === u)[1]}</b>, 12 meses a ${F.mes(S.mes)}: ${u === 'serv' ? 'ingresos ' + F.mu(U[u].ventas) + ' (fuera de la venta)' : F.p(U[u].ventas / vt) + ' de la venta'} · ${F.p(U[u].K / kt)} del capital · EVA repetible ${F.mu(U[u].eva_rep)} de ${F.mu(et)} consolidado.${CON_UNI.has(r) ? ' Las figuras sin corte por unidad llevan el sello «Esta figura es consolidada».' : SIN_UNI(r) ? '' : BLOQUE_UNI.has(r) ? ' Arriba, el bloque de la unidad; las figuras propias de esta pantalla son de DESAB entera y llevan el sello «Esta figura es consolidada».' : ' Las figuras de esta pantalla no tienen corte por unidad: llevan el sello «Esta figura es consolidada».'}</span>`);
       } catch (e) { }
     }
     if (!notas.length || $('#app') !== app || (yo !== undefined && yo !== NAV)) return;   // otra pantalla ya ocupó el lugar
@@ -591,9 +601,14 @@
     const def = esMod ? [r, tituloDe(r), app => vModulo(app, r.slice(2))] : (RUTAS.find(x => x[0] === r) || RUTAS[0]);
     pintarSubnav(DONDE[def[0]] ? def[0] : '');
     document.title = `${def[0] ? tituloDe(def[0]) + ' · ' : ''}DESAB · Dirección y Valor`;
-    const app = $('#app');
+    const app = $('#app'); app.dataset.ruta = def[0];
     app.innerHTML = '<div class="cargando">Leyendo…</div>';
     try { await def[2](app); if (yo === NAV) ligar(app); } catch (e) { console.error(e); if (yo === NAV) error(app, e); }
+    // controles globales (04/12/2026): la unidad elegida abre su bloque propio arriba y toda figura sin corte lleva el sello de consolidada
+    if (yo === NAV && window.UNI && (S.uni || 'cons') !== 'cons') {
+      if (BLOQUE_UNI.has(def[0])) { try { await window.UNI.bloque(app, { S, api, cache }); } catch (e) { console.warn('bloque unidad', e); } }
+      if (yo === NAV) window.UNI.sellar(app, S);
+    }
     if (yo === NAV && $('#app') === app) franjas(app, def[0], yo).then(() => { }, e => console.warn('franja', e));
     // mes viejo elegido: todo el tablero se lee «a ese mes» y lo posterior queda vacío; se avisa y se ofrece volver
     const ultM = S.serie && S.serie.ultimo;
@@ -1260,7 +1275,7 @@
     const cn = k => CK[k] || k;
     const DN = { deudores: 'Crédito a clientes', inventario: 'Stock', bienes_uso: 'Bienes de uso', caja_op: 'Caja operativa' };
     const ejs = Object.keys(R.ejercicios).map(Number).sort();
-    let modo = '12m', ejSel = ejs[ejs.length - 1], uSel = leer('neg-u') || 'ins', vista = 'emp', puntos = 'unidades';
+    let modo = '12m', ejSel = ejs[ejs.length - 1], uSel = (S.uni && S.uni !== 'cons') ? S.uni : (leer('neg-u') || 'ins'), vista = 'emp', puntos = 'unidades';
     const FU = 'Fuente: pentágono (serie.json) repartido por negocio con la foto de lo real del ERP (resultados por familia, deudores por plaza, cuadro de bienes de uso). Σ negocios = DESAB, causa por causa.';
     const per = () => modo === 'ej' ? F.ej(ejSel) : modo === 'mes' ? F.mesL(R.mes) : '12 meses a ' + F.mesL(R.mes);
     const datos = () => {
