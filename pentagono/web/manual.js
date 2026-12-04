@@ -1510,21 +1510,21 @@ window.MD = (function () {
       <div class="sobre">Manual de la Dirección · Capítulo 11 · Parte IV · El entorno</div>
       <h1 class="tit">Además del dólar y la tasa, a DESAB la mueven el precio del grano, la relación insumo-producto, la lluvia y el crédito del productor</h1>
       <p class="bajada">${esc(O.lectura || '')}: ${(O.puntos || {}).a_favor || 0} indicadores a favor, ${(O.puntos || {}).en_contra || 0} en contra y ${(O.puntos || {}).neutro || 0} neutros (balance ${pcs(O.balance, 0)}). Cada indicador dice cómo influye en DESAB y, donde hay historia, si se mueve antes que la venta.</p>
-      ${indice(grupos.map(([g], i) => ['c11-g' + i, g]).concat([['c11-series', 'Las series'], ['c11-faltan', 'Lo que falta medir'], ['c11-reducida', 'Fórmula reducida']]))}
+      ${indice(grupos.map(([g], i) => ['c11-g' + i, g]).concat([['c11-series', 'Las series'], ['c11-faltan', 'Las variables del productor'], ['c11-reducida', 'Fórmula reducida']]))}
       ${grupos.map(([g, L], i) => sec('c11-g' + i, '11.' + (i + 1), esc(g), '') + tabla(['Indicador', 'Último', 'Hace un año', 'Variación 12 m', 'Para DESAB', 'Cómo influye'],
         L.map(x => [esc(x.n), fmtV(x.ultimo, x.u), fmtV(x.hace_anio, x.u), x.var_anio == null ? '–' : (x.t === 'dif' ? pp(x.var_anio) : pcs(x.var_anio)), `<span style="color:${(EST[x.estado] || EST.neutro)[1]};font-weight:700">● ${(EST[x.estado] || EST.neutro)[0]}</span>`, esc(x.como || '')])) + '</section>').join('')}
       ${sec('c11-series', '11.' + (grupos.length + 1), 'Las series que más mueven a DESAB', 'Misma escala de tiempo; cada una con su unidad.')}
       <div class="md-multi" id="c11-multi"></div>
       </section>
-      ${sec('c11-faltan', '11.' + (grupos.length + 2), 'Lo que DESAB todavía no mide y debería', '')}
-      ${tabla(['Variable', 'Por qué importa', 'De dónde sacarla'], [
-        ['Derechos de exportación (retenciones) de soja, maíz y trigo', 'Bajan el precio que cobra el productor en Rosario contra Chicago: su poder de compra de insumos', 'Decretos del PEN; MAGyP'],
-        ['Precio del alquiler de campo (qq de soja por ha)', 'Si sube, el productor arrendatario compra menos insumos', 'Bolsas de cereales, Márgenes Agropecuarios'],
-        ['Margen bruto agrícola por cultivo y zona', 'Decide cuánto se siembra y con qué tecnología', 'Bolsa de Cereales de Buenos Aires, AACREA'],
-        ['Stock de granos sin vender en manos del productor', 'Es su caja disponible para pagar y la garantía del canje', 'SIOGRANOS, Bolsa de Comercio de Rosario'],
-        ['Tasa del crédito agropecuario en USD y en pesos (BNA, bancos)', 'Compite con el plazo que da DESAB', 'BCRA (préstamos por actividad), BNA'],
-        ['Real brasileño y precios FOB de Brasil', 'Competencia en granos y en insumos (capítulo 1)', 'FRED DEXBZUS, CEPEA'],
-        ['Precio de los principios activos en China (glifosato, atrazina)', 'Anticipa el precio de los fitosanitarios genéricos', 'Agropages, CCM']])}
+      ${sec('c11-faltan', '11.' + (grupos.length + 2), 'Las siete variables del productor que se sumaron', 'Hasta el 04/12/2026 no se medían. Ya están en las tablas de arriba y se actualizan solas. Quedan listas para entrar como factores de riesgo del óptimo integrado: todavía no están conectadas a ese modelo.')}
+      ${tabla(['Variable', 'Fuente', 'Indicador', 'Para tener en cuenta'], [
+        ['Derechos de exportación de soja, maíz y trigo', 'Decretos del PEN (InfoLEG): 230/2020 a 423/2026', 'dex_soja · dex_maiz · dex_trigo', 'Desde 2020. Un decreto nuevo se agrega a mano en mercado/fuentes_agro.py; el cronograma ya decretado hasta 2028 se usa para proyectar, no como dato real'],
+        ['Alquiler de campo (qq de soja por ha)', 'MAGyP, Márgenes y Resultados (trimestral)', 'arriendo_qq', 'Costo del arrendamiento ÷ precio de la soja a cosecha, promedio de Núcleo Sur, Núcleo Norte, oeste de Buenos Aires y sur de Córdoba'],
+        ['Margen bruto por cultivo y zona', 'MAGyP, Márgenes y Resultados', 'mb_soja · mb_maiz', '9 cultivos × 16 regiones; faltan jun-21 y sep-21 (cuadros sin texto)'],
+        ['Grano sin vender del productor', 'MAGyP, compras y DJVE semanal (SIO-Granos) y producción MAGyP / GEA', 'sin_comprar_soja · sin_comprar_maiz · sin_comprar_trigo', 'Producción − compras de exportación e industria: es un techo (no descuenta consumo animal ni semilla)'],
+        ['Tasa del crédito al productor en USD y en pesos', 'BCRA, documentos a sola firma a PyMEs (variables 1963 y 1929)', 'tasa_pyme_usd · tasa_pyme_ars', 'El BCRA no publica tasas por actividad: es la mejor aproximación libre; falta la línea agro del BNA'],
+        ['Real y precios FOB de Brasil', 'FRED DEXBZUS y Comexstat (MDIC)', 'brl · fob_brasil_soja · fob_brasil_maiz', 'Valor unitario FOB oficial en lugar de CEPEA'],
+        ['Principios activos chinos (glifosato, atrazina)', 'Comexstat: lo que Brasil importa desde China', 'china_glifosato · china_atrazina', 'Agropages y CCM piden suscripción; si se consigue el precio, se carga en datos/mercado_manual/<id>.csv con su fuente']])}
       </section>
       ${sec('c11-reducida', '11.' + (grupos.length + 3), 'Fórmula reducida', '')}
       ${rec('especial', 'Para el tablero', `<p class="md-f">Poder de compra del productor ≈ precio del grano de cosecha ÷ precio del insumo (relación insumo-producto) × rinde esperado (lluvia)</p><p>Si cae dos meses seguidos, bajar las metas de volumen y endurecer el crédito antes de la campaña.</p>`)}

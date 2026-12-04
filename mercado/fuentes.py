@@ -14,6 +14,7 @@ Fuentes verificadas el 29/10/2026 (si una deja de responder queda marcada con su
   worldbank  Pink Sheet mensual (link vigente leído de worldbank.org/en/research/commodity-markets)  mensual
   clima      archive-api.open-meteo.com (ERA5) + api.open-meteo.com    diaria (lluvia por plaza y pronóstico 7 días)
   magyp      datos.magyp.gob.ar (CKAN «estimaciones-agricolas»)       por campaña (área, producción y rinde por departamento)
+  agro       mercado/fuentes_agro.py: retenciones, márgenes y alquiler MAGyP, compras de granos, tasas PyME, Brasil y China
   a3         granos.sqlite (lo baja el módulo Granos de A3 Mercados todos los días hábiles): se lee, no se escribe
 """
 from __future__ import annotations
@@ -468,6 +469,33 @@ FUENTES = {
     "magyp": (bajar_magyp, 24 * 7, "por campaña", "MAGyP · Estimaciones agrícolas por departamento",
               "https://datos.magyp.gob.ar/dataset/estimaciones-agricolas"),
 }
+
+
+def _agro(nombre: str):
+    """Conector de mercado/fuentes_agro.py (se importa al correr para no crear un import circular)."""
+    def f():
+        from mercado import fuentes_agro as A
+        return getattr(A, nombre)()
+    f.__name__ = nombre
+    return f
+
+
+# variables del productor que el manual (capítulo 11) listaba como «lo que DESAB todavía no mide»
+FUENTES.update({
+    "retenciones": (_agro("bajar_retenciones"), 24 * 7, "por decreto", "Derechos de exportación de soja, maíz y trigo · decretos del PEN (InfoLEG)",
+                    "https://servicios.infoleg.gob.ar/infolegInternet/verNorma.do?id=426351"),
+    "margenes": (_agro("bajar_margenes"), 24 * 7, "trimestral", "MAGyP · Márgenes y Resultados: margen bruto por cultivo y región y arrendamiento (qq de soja/ha)",
+                 "https://www.magyp.gob.ar/sitio/areas/analisis_economico/margenes/"),
+    "compras": (_agro("bajar_compras"), 24, "semanal", "MAGyP · Compras y DJVE de granos (SIO-Granos) y grano todavía sin comprar al productor",
+                "https://www.magyp.gob.ar/sitio/areas/ss_mercados_agropecuarios/areas/granos/_archivos/000058_Estad%C3%ADsticas/000020_Compras%20y%20DJVE%20de%20Granos.php"),
+    "tasas_agro": (_agro("bajar_tasas_agro"), 24, "mensual", "BCRA · Tasa de documentos a sola firma a PyMEs, en pesos y en dólares (vars. 1929 y 1963)",
+                   "https://api.bcra.gob.ar/estadisticas/v4.0/monetarias/1963"),
+    "brasil": (_agro("bajar_brasil"), 24, "diaria", "Brasil · real por dólar (FRED DEXBZUS) y precio FOB de exportación de soja y maíz (Comexstat)",
+               "https://api-comexstat.mdic.gov.br/general"),
+    "china_ai": (_agro("bajar_china_ai"), 24 * 7, "mensual", "Principios activos chinos · glifosato y atrazina importados por Brasil desde China (Comexstat, USD/kg)",
+                 "https://api-comexstat.mdic.gov.br/general"),
+    "manual_agro": (_agro("bajar_manual"), 6, "manual", "Carga manual · datos/mercado_manual/<serie>.csv (fecha,valor,fuente)", "datos/mercado_manual"),
+})
 # va última: usa el dólar, las tasas y la curva que las fuentes de arriba acaban de bajar
 FUENTES["posicion_optima"] = (correr_posicion_optima, 24, "diaria", "Posición financiera óptima a 90 días (modelo propio; usa las demás fuentes)",
                               "tesoreria/posicion_optima.py")

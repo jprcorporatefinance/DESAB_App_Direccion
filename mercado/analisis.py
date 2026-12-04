@@ -126,6 +126,52 @@ IND = [
      "fuente": "indec", "rub": ["fitosanitarios"], "como": "Lo que fabrica la industria local de fitosanitarios: anticipa la oferta y la demanda de la campaña."},
     {"id": "expo_primarios", "n": "Exportaciones de productos primarios (INDEC, M USD)", "g": "Actividad", "u": "M USD", "f": "M", "t": "log", "s": 1, "um": .08, "p": 1,
      "fuente": "indec", "rub": ["insumos"], "como": "Dólares que entran por granos sin industrializar: refleja volumen cosechado y precios."},
+    # --- el productor: impuestos, márgenes, alquiler y grano sin vender (mercado/fuentes_agro.py)
+    {"id": "dex_soja", "n": "Derechos de exportación de la soja (decretos del PEN)", "g": "El productor", "u": "%", "f": "D", "t": "dif", "s": -1, "um": .005, "p": 2,
+     "fuente": "retenciones", "rub": ["fitosanitarios", "semillas"],
+     "como": "Lo que el Estado le saca al precio FOB antes de que llegue al productor: cada punto de retención baja el precio en Rosario contra Chicago y su poder de compra de insumos. Escalón de los decretos (InfoLEG); el cronograma ya decretado hasta 2028 (Decreto 423/2026) está en mercado/fuentes_agro.RETENCIONES_FUTURAS."},
+    {"id": "dex_maiz", "n": "Derechos de exportación del maíz (decretos del PEN)", "g": "El productor", "u": "%", "f": "D", "t": "dif", "s": -1, "um": .005, "p": 2,
+     "fuente": "retenciones", "rub": ["fertilizantes", "semillas"],
+     "como": "Retención del maíz en grano (NCM 1005.90.10). El maíz es el cultivo que más fertilizante y semilla compra por hectárea: una baja de retenciones agranda el área y la dosis."},
+    {"id": "dex_trigo", "n": "Derechos de exportación del trigo (decretos del PEN)", "g": "El productor", "u": "%", "f": "D", "t": "dif", "s": -1, "um": .005, "p": 1,
+     "fuente": "retenciones", "rub": ["fertilizantes"],
+     "como": "Retención del trigo pan (NCM 1001.99.00): define la fina y la refertilización con nitrógeno."},
+    {"id": "arriendo_qq", "n": "Alquiler de campo en la zona DESAB (qq de soja por ha, MAGyP)", "g": "El productor", "u": "qq/ha", "f": "M", "t": "log", "s": -1, "um": .05, "p": 2,
+     "fuente": "margenes", "rub": ["insumos"],
+     "como": "Promedio de Núcleo Sur, Núcleo Norte, Oeste de Bs. As.–norte de La Pampa y Sur de Córdoba en el informe trimestral de Márgenes y Resultados del MAGyP: costo del arrendamiento de la soja de primera (USD/ha) ÷ precio de la soja a cosecha. Más quintales de alquiler = menos margen del arrendatario para insumos y más riesgo de crédito."},
+    {"id": "mb_soja", "n": "Margen bruto de la soja de primera, campo propio (zona DESAB, MAGyP)", "g": "El productor", "u": "USD/ha", "f": "M", "t": "dif", "s": 1, "um": 30, "p": 2,
+     "fuente": "margenes", "rub": ["fitosanitarios", "semillas"],
+     "como": "Ingreso neto menos gastos directos por hectárea con precios futuros a cosecha (MAGyP, promedio de las cuatro regiones de DESAB). Decide cuánto se siembra y con qué tecnología."},
+    {"id": "mb_maiz", "n": "Margen bruto del maíz, campo propio (zona DESAB, MAGyP)", "g": "El productor", "u": "USD/ha", "f": "M", "t": "dif", "s": 1, "um": 30, "p": 2,
+     "fuente": "margenes", "rub": ["fertilizantes", "semillas"],
+     "como": "Margen bruto del maíz de primera por hectárea (MAGyP). Si cae contra la soja, se siembra menos maíz y se vende menos fertilizante y semilla."},
+    {"id": "sin_comprar_soja", "n": "Soja de la campaña vigente todavía sin comprar por exportación e industria (Mt)", "g": "El productor", "u": "Mt", "f": "D", "t": "dif", "s": 1, "um": 2.0, "p": 2,
+     "fuente": "compras", "rub": ["insumos"],
+     "como": "Producción (MAGyP; GEA de la BCR si el MAGyP no cerró la campaña) menos las compras registradas de exportación e industria (MAGyP, Compras y DJVE, semanal). Es la caja en grano que le queda al productor para pagar y la garantía del canje. Sobrestima el stock en chacra: no descuenta consumo animal, semilla ni otros compradores."},
+    {"id": "sin_comprar_maiz", "n": "Maíz de la campaña vigente todavía sin comprar por exportación e industria (Mt)", "g": "El productor", "u": "Mt", "f": "D", "t": "dif", "s": 1, "um": 2.0, "p": 1,
+     "fuente": "compras", "rub": ["insumos"],
+     "como": "Igual que la soja; el maíz tiene mucho consumo interno (feedlot, tambo, etanol) que estas compras no registran, así que la cifra es un techo."},
+    {"id": "sin_comprar_trigo", "n": "Trigo de la campaña vigente todavía sin comprar por exportación e industria (Mt)", "g": "El productor", "u": "Mt", "f": "D", "t": "dif", "s": 1, "um": 1.0, "p": 1,
+     "fuente": "compras", "rub": ["insumos"], "como": "Trigo de la campaña comercial vigente (desde diciembre) sin vender a la exportación ni a los molinos."},
+    # --- crédito al productor
+    {"id": "tasa_pyme_usd", "n": "Tasa de documentos a sola firma a PyMEs en dólares (BCRA, TNA)", "g": "Tasas y crédito", "u": "%", "f": "M", "t": "dif", "s": -1, "um": .01, "p": 2,
+     "fuente": "tasas_agro", "rub": ["insumos"],
+     "como": "Lo que cobra el banco al productor PyME por financiarse en dólares (el BCRA no publica tasas por actividad; es la línea con que se prefinancia la campaña). Compite con el plazo y el recargo de DESAB: si es baja, el productor paga contado con el banco y DESAB financia menos."},
+    {"id": "tasa_pyme_ars", "n": "Tasa de documentos a sola firma a PyMEs en pesos (BCRA, TNA)", "g": "Tasas y crédito", "u": "%", "f": "M", "t": "dif", "s": -1, "um": .03, "p": 1,
+     "fuente": "tasas_agro", "rub": ["insumos"], "como": "La misma línea en pesos. Contra la devaluación esperada dice si al productor le conviene endeudarse en pesos para comprar insumos en dólares."},
+    # --- Brasil y China
+    {"id": "brl", "n": "Real brasileño (BRL por USD, FRED)", "g": "Competencia: Brasil y China", "u": "BRL/USD", "f": "D", "t": "log", "s": -1, "um": .05, "p": 1,
+     "fuente": "brasil", "rub": ["insumos"],
+     "como": "Un real devaluado abarata la soja y el maíz de Brasil en dólares (compite con Argentina en los mismos destinos) y empuja hacia abajo el FOB que recibe el productor argentino."},
+    {"id": "fob_brasil_soja", "n": "Soja: precio FOB de exportación de Brasil (Comexstat)", "g": "Competencia: Brasil y China", "u": "USD/t", "f": "M", "t": "log", "s": 1, "um": .05, "p": 1,
+     "fuente": "brasil", "rub": ["insumos"], "como": "Valor unitario FOB de lo que exporta Brasil (NCM 12019000): el precio del competidor directo en China."},
+    {"id": "fob_brasil_maiz", "n": "Maíz: precio FOB de exportación de Brasil (Comexstat)", "g": "Competencia: Brasil y China", "u": "USD/t", "f": "M", "t": "log", "s": 1, "um": .05, "p": 1,
+     "fuente": "brasil", "rub": ["insumos"], "como": "Valor unitario FOB del maíz exportado por Brasil (NCM 10059010)."},
+    {"id": "china_glifosato", "n": "Glifosato técnico chino (FOB de lo que importa Brasil desde China)", "g": "Competencia: Brasil y China", "u": "USD/kg", "f": "M", "t": "log", "s": -1, "um": .08, "p": 2,
+     "fuente": "china_ai", "rub": ["fitosanitarios"],
+     "como": "Valor unitario FOB (Comexstat) del glifosato que Brasil importa desde China: anticipa el precio de reposición de los genéricos. Si sube, sube la factura por litro pero el productor recorta dosis y DESAB inmoviliza más capital en stock (2022: de 3,4 a 11 USD/kg)."},
+    {"id": "china_atrazina", "n": "Atrazina técnica china (FOB de lo que importa Brasil desde China)", "g": "Competencia: Brasil y China", "u": "USD/kg", "f": "M", "t": "log", "s": -1, "um": .08, "p": 1,
+     "fuente": "china_ai", "rub": ["fitosanitarios"], "como": "Lo mismo para la atrazina (NCM 29336913), el herbicida de base del maíz."},
     # --- clima
     {"id": "lluvia_90", "n": "Lluvia de los últimos 90 días contra lo normal (zona DESAB)", "g": "Clima", "u": "%", "f": "D", "t": "dif", "s": 1, "um": .20, "p": 3,
      "fuente": "clima", "rub": ["insumos"],
@@ -287,6 +333,30 @@ def _series(sello: str) -> dict:
     out["emae_agro"] = _s("indec_emae_agro")
     out["ipi_agroquimicos"] = _s("indec_ipi_agroquimicos")
     out["expo_primarios"] = _s("indec_expo_primarios")
+    # el productor (mercado/fuentes_agro.py): retenciones, márgenes y alquiler en la zona, grano sin comprar
+    for g in ("soja", "maiz", "trigo"):
+        out[f"dex_{g}"] = _s(f"dex_{g}")
+        out[f"sin_comprar_{g}"] = _s(f"agro_sin_comprar:{g}")
+    from .fuentes_agro import REGIONES_DESAB
+
+    def _zona(ids: list[str]) -> pd.Series:
+        """Promedio simple de las cuatro regiones de DESAB; sólo los informes que traen las cuatro (si no, cambia la mezcla)."""
+        cols = [_s(i).rename(i) for i in ids]
+        if any(c.empty for c in cols):
+            return pd.Series(dtype=float)
+        return pd.concat(cols, axis=1).dropna(how="any").mean(1)
+    out["arriendo_qq"] = _zona([f"magyp_arriendo_qq:{r}" for r in REGIONES_DESAB])
+    out["mb_soja"] = _zona([f"magyp_mb:{r}:soja1" for r in REGIONES_DESAB])
+    out["mb_maiz"] = _zona([f"magyp_mb:{r}:maiz" for r in REGIONES_DESAB])
+    out["tasa_pyme_usd"] = _s("bcra_tasa_doc_pyme_usd") / 100
+    out["tasa_pyme_ars"] = _s("bcra_tasa_doc_pyme_ars") / 100
+    for k in ("tasa_pyme_usd", "tasa_pyme_ars"):
+        out[k].index = out[k].index.to_period("M").to_timestamp()
+    out["brl"] = _s("fred_brl_usd")
+    out["fob_brasil_soja"] = _s("brasil_fob:soja")
+    out["fob_brasil_maiz"] = _s("brasil_fob:maiz")
+    out["china_glifosato"] = _s("china_ai:glifosato")
+    out["china_atrazina"] = _s("china_ai:atrazina")
     ll, det = _lluvia_90()
     out["lluvia_90"] = ll
     out["_clima"] = det

@@ -123,7 +123,7 @@ s. a. cajaₜ + Σ xₖ·liberaₖ,ₜ + Lₜ + Dₜ − g·H  ≥  caja mínima
           <li>El riesgo cambiario es el de la posición en pesos de hoy a 90 días; se vuelve a decidir todos los días.</li>
           <li>Los dividendos quedan en cero por la regla «sólo con EVA positivo» (EVA de 12 meses ${fs(E.eva_12m)}).</li>
           <li>El techo de Donaldson se informa en Valor y solvencia, pero no restringe: en sus escenarios de recesión DESAB ya da insolvente.</li>
-          <li>Las variables del agro que todavía no se miden (retenciones, alquiler, stock del productor, crédito agropecuario, Brasil y China) entran como factores de riesgo cuando estén medidas.</li>
+          <li>Las variables del productor (retenciones, alquiler, margen bruto, grano sin vender, tasa del crédito, Brasil y China) ya se miden desde el 04/12/2026 (Manual, capítulo 11), pero todavía no entran como factores de riesgo: el único riesgo que simula el programa es el cambiario.</li>
         </ul>
         <p class="oi-nota">Fuente: pentagono/optimo_integrado.py (HiGHS, ${nf(O.segundos, 1)} s); corrida ${fecha(O.generado)} ${String(O.generado || '').slice(11, 16)}. Parámetros en pentagono/parametros_caja.py y tesoreria/posicion_optima.py.</p>`;
       // caja día por día

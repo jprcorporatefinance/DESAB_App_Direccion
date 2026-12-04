@@ -889,7 +889,10 @@ def granos() -> dict:
 def otras() -> dict:
     from mercado import analisis as A
     t = A.tablero(None)
-    claves = ["soja_cosecha", "maiz_cosecha", "urea_maiz", "itcrm", "brecha", "tasa_real", "lluvia_90", "emae_agro", "riesgo_pais", "reservas", "rem_devaluacion_12m", "carry_pesos", "salario_usd", "wb_urea"]
+    claves = ["soja_cosecha", "maiz_cosecha", "urea_maiz", "itcrm", "brecha", "tasa_real", "lluvia_90", "emae_agro", "riesgo_pais", "reservas", "rem_devaluacion_12m", "carry_pesos", "salario_usd", "wb_urea",
+              # las siete que el capítulo listaba como «lo que falta medir» (mercado/fuentes_agro.py)
+              "dex_soja", "dex_maiz", "dex_trigo", "arriendo_qq", "mb_soja", "mb_maiz", "sin_comprar_soja", "sin_comprar_maiz",
+              "tasa_pyme_usd", "tasa_pyme_ars", "brl", "fob_brasil_soja", "china_glifosato", "china_atrazina"]
     try:
         ind = A.indicadores(None, con_series=True, ids=claves)
         series = {i["id"]: i.get("serie") or i.get("puntos_serie") for i in ind.get("indicadores", [])}
