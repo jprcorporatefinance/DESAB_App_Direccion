@@ -955,6 +955,7 @@
       <div class="regla-roja"></div><div class="sobre">Venta, resultado y caja</div><h2 class="tit2" style="margin-top:0" id="r-vnc-t">La venta, el NOPAT y la caja disponible</h2>
       <p class="lead" id="r-vnc-l"></p>
       ${graf('r-vnc', 'Venta contra NOPAT y caja disponible', '', 'Fuente: venta y NOPAT del Tablero (mismo cálculo que la tabla de arriba); caja disponible = bancos y efectivo + cuenta comitente al cierre de cada período (capital empleado).', 'alto')}
+      ${graf('r-mc', 'Margen de contribución contra gastos fijos', '% de la venta por ejercicio · la contribución tiene que cubrir los gastos fijos; la diferencia, más la financiación de proveedores, es el resultado repetible antes de impuesto', 'Fuente: mayor de Clarion por cuenta (gastos variables y fijos) y EVA oficial (margen bruto a reposición, servicios y bonificaciones). Gastos fijos a tipo de cambio real de EJ26.', 'alto')}
       <div class="regla-roja"></div><div class="sobre">Toda la historia</div><h2 class="tit2" style="margin-top:0">Quince ejercicios: cuánto fue mérito y cuánto macro</h2>
       ${graf('r-hist', '', 'ROIC por ejercicio, pp; contra el WACC de todas las fuentes', 'Fuente: Rentabilidad (roic_descompuesto.json), método del 09/11/2026', 'alto', ley([['Repetible', G.C.s[0]], ['No repetible', G.C.s[3]], ['WACC', G.C.roja, 'lin']]))}`;
     // Serie histórica (03/12/2026, pedido de JPR): el mismo lugar muestra la historia ROIC contra WACC (verde crea valor, rojo destruye)
@@ -1078,6 +1079,10 @@
         <tr><td style="font-style:italic">NOPAT ÷ venta</td>${G0.map(g => `<td style="font-style:italic">${g.ventas ? F.p(g.nopat / g.ventas) : '–'}</td>`).join('')}<td style="font-style:italic">${vTot ? F.p(tot(g => g.nopat) / vTot) : '–'}</td></tr>
         <tr class="grupo"><td title="Bancos y efectivo + cuenta comitente, saldo al cierre de la columna">Caja disponible al cierre (M USD)</td>${G0.map(g => `<td>${CJ(g.h) != null ? F.m(CJ(g.h)) : '–'}</td>`).join('')}<td>${G0.length && CJ(G0[G0.length - 1].h) != null ? F.m(CJ(G0[G0.length - 1].h)) : '–'}</td></tr>
         <tr><td style="font-style:italic" title="Caja al cierre ÷ venta anual (en las columnas de un mes, la venta del mes × 12)">Caja ÷ venta anual</td>${G0.map(g => `<td style="font-style:italic">${CJ(g.h) != null && g.ventas ? F.p(CJ(g.h) / (g.ventas * 12 / (g.n || 1))) : '–'}</td>`).join('')}<td></td></tr>
+        ${anual && EVAR ? `<tr class="grupo"><td title="Margen bruto a reposición (insumos y granos) + servicios y bonificaciones − gastos variables (fletes, IIBB, logística, bonificaciones otorgadas, impuestos y tasas, comisiones, incobrables, sellos, combustibles). Antes de impuesto.">Margen de contribución (M USD)</td>${G0.map(g => `<td>${EV(g) ? F.m(EV(g).contribucion) : '–'}</td>`).join('')}<td></td></tr>
+        <tr><td style="font-style:italic">Contribución ÷ venta</td>${G0.map(g => `<td style="font-style:italic">${EV(g) ? F.p(EV(g).margen_contribucion) : '–'}</td>`).join('')}<td></td></tr>
+        <tr><td style="font-style:italic">Gastos variables ÷ venta</td>${G0.map(g => `<td style="font-style:italic">${EV(g) ? F.p(EV(g).variables_pct) : '–'}</td>`).join('')}<td></td></tr>
+        <tr><td style="font-style:italic" title="Estructura a tipo de cambio real de EJ26 menos los gastos variables">Gastos fijos ÷ venta</td>${G0.map(g => `<td style="font-style:italic">${EV(g) ? F.p(EV(g).fijos_pct) : '–'}</td>`).join('')}<td></td></tr>` : ''}
         <tr><td style="font-style:italic">Estructura ÷ venta</td>${G0.map(g => `<td style="font-style:italic">${g.ventas ? F.p(-(g.causas[kE] || 0) / g.ventas) : '–'}</td>`).join('')}<td style="font-style:italic">${F.p(-tot(g => g.causas[kE]) / vTot)}</td></tr>
         ${[['Repetible', REP], ['No repetible', NOREP]].map(([gr, ks]) => `<tr class="grupo"><td>${gr}</td>${G0.map(g => `<td>${cel(sumK(g, ks), g.ventas)}</td>`).join('')}<td>${cel(tot(g => sumK(g, ks)), vTot)}</td></tr>` +
           ks.map(k => `<tr><td>${esc(k)}</td>${G0.map((g, j) => `<td class="clic ${F.signo(g.causas[k])}" data-k="${esc(k)}" data-j="${j}" style="cursor:pointer">${cel(g.causas[k], g.ventas)}</td>`).join('')}<td>${cel(tot(g => g.causas[k]), vTot)}</td></tr>`).join('')).join('')}
@@ -1101,10 +1106,37 @@
         <p class="nota" style="margin-top:6px">${pv ? 'Cada causa dividida por la venta de su columna: se comparan ejercicios de distinto tamaño.' : 'Causas antes de impuesto, en M USD.'} EVA = NOPAT − cargo por capital; ROIC = margen NOPAT × rotación.${hayParcial ? ' En el ejercicio en curso, ROIC, rotación y WACC se anualizan con los meses transcurridos.' : ''} La estructura sobre la venta muestra si el gasto acompaña o no a la venta. <a href="#/porque-roic"><b>Por qué cambia el ROIC repetible de un ejercicio a otro →</b></a></p>`;
       $$('#r-tab td.clic').forEach(td => td.onclick = () => { const g = G0[+td.dataset.j]; D.abrir(td.dataset.k + ' · ' + g.lbl, nivelCausa(td.dataset.k, g.d, g.h)); });
       dibVNC(G0, anual);
+      dibMC();
     };
     // ---------------- venta contra NOPAT y caja disponible (pedido de JPR del 02/12/2026): mismo horizonte y agrupación que la tabla
-    let CAJA = null;
+    let CAJA = null, EVAR = null;
+    const EV = g => { if (!EVAR) return null; const m = /^EJ(\d{2})(\*?)$/.exec(g.t); return m && !m[2] ? EVAR[2000 + +m[1]] || null : null; };
     const CJ = ym => CAJA && CAJA[ym] ? CAJA[ym].caja : null;
+    const dibMC = () => {
+      const el = $('#r-mc'); if (!el || !EVAR) return;
+      const S = Object.values(EVAR).filter(x => x.ej >= 2013).sort((a, b) => a.ej - b.ej); if (!S.length) return;
+      const cs = getComputedStyle(document.documentElement), v = n => cs.getPropertyValue(n).trim();
+      const ch0 = echarts.getInstanceByDom(el); if (ch0) ch0.dispose();
+      const ch = echarts.init(el, null, { renderer: 'svg' });
+      const p = a => a.map(x => +(x * 100).toFixed(2)), u = S[S.length - 1], n = S.length;
+      const gEl = el.closest('.graf'), sb = gEl && gEl.querySelector('.sub');
+      if (sb) sb.textContent = `% de la venta, EJ${String(S[0].ej).slice(2)} a EJ${String(u.ej).slice(2)} · último ejercicio: contribución ${F.p(u.margen_contribucion)}, variables ${F.p(u.variables_pct)}, fijos ${F.p(u.fijos_pct)} · la línea de puntos es la contribución del ejercicio anterior`;
+      const ant = S.map((x, i) => i ? +(S[i - 1].margen_contribucion * 100).toFixed(2) : null);
+      ch.setOption({
+        animation: false, grid: { left: 48, right: 24, top: 36, bottom: 30 },
+        legend: { top: 0, left: 0, itemWidth: 14, textStyle: { fontSize: 11.5, color: v('--tinta') } },
+        tooltip: { trigger: 'axis', formatter: ps => { const x = S[ps[0].dataIndex];
+          return `<b>EJ${String(x.ej).slice(2)}</b> · venta ${F.mu(x.ventas)}<br>Contribución ${F.mu(x.contribucion)} = ${F.p(x.margen_contribucion)}<br>&nbsp; margen insumos ${F.mu(x.margen_insumos)} + granos ${F.mu(x.margen_granos)} + servicios y bonif. ${F.mu(x.servicios_bonif)} − variables ${F.mu(x.variables)}<br>Gastos fijos ${F.mu(x.fijos)} = ${F.p(x.fijos_pct)}<br>Contribución − fijos + financiación de proveedores ${F.mu(x.financiacion_proveedores)} = ${F.mu(x.repetible_antes_imp)} antes de impuesto`; } },
+        xAxis: { type: 'category', data: S.map(x => 'EJ' + String(x.ej).slice(2)), axisTick: { show: false }, axisLabel: { fontSize: 10.5, color: v('--gris') }, axisLine: { lineStyle: { color: v('--gris2') } } },
+        yAxis: { type: 'value', axisLabel: { fontSize: 10.5, color: v('--gris'), formatter: '{value} %' }, splitLine: { lineStyle: { color: v('--grilla') } } },
+        series: [
+          { name: 'Margen de contribución', type: 'line', data: p(S.map(x => x.margen_contribucion)), symbolSize: 6, lineStyle: { width: 2.6, color: v('--c1') }, itemStyle: { color: v('--c1') } },
+          { name: 'Gastos fijos', type: 'line', data: p(S.map(x => x.fijos_pct)), symbolSize: 5, lineStyle: { width: 2, color: v('--baja') }, itemStyle: { color: v('--baja') } },
+          { name: 'Gastos variables', type: 'line', data: p(S.map(x => x.variables_pct)), symbolSize: 4, lineStyle: { width: 1.6, color: v('--c4') }, itemStyle: { color: v('--c4') } },
+          { name: 'Contribución del ejercicio anterior', type: 'line', data: ant, symbol: 'none', lineStyle: { width: 1.2, type: 'dotted', color: v('--c1'), opacity: 0.6 }, itemStyle: { color: v('--c1') } }
+        ]
+      });
+    };
     const dibVNC = (G0, anual) => {
       const el = $('#r-vnc'); if (!el || !G0.length) return;
       const cs = getComputedStyle(document.documentElement), v = n => cs.getPropertyValue(n).trim();
@@ -1203,6 +1235,7 @@
       $('#r-ctit').textContent = vista === 'uni' ? 'Las causas de cada ejercicio (tabla)' : (agr === 'anual' ? 'Las causas de cada ejercicio' : 'Las causas de cada mes'); };
     pintaCausas();
     api('/api/pentagono/caja-historia').then(r => { CAJA = (r && r.meses) || {}; pintaCausas(); }).catch(() => { CAJA = {}; });
+    api('/api/pentagono/estructura-variable').then(r => { EVAR = {}; ((r && r.serie) || []).forEach(x => EVAR[x.ej] = x); pintaCausas(); }).catch(() => { EVAR = {}; });
     pintaUnidades(); ponVista();
     onSeg('r-vista', v => { vista = v; ponVista(); if (v === 'causa') pintaCausas(); else pintaUnidades(); });
     onSeg('r-um', v => { uMed = v; pintaUnidades(); });

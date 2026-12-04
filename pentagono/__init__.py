@@ -179,6 +179,25 @@ async def api_caja_historia(r: Request):
         return N.err(e)
 
 
+def _estructura_variable() -> dict:
+    """Estructura separada en variables y fijos y margen de contribución por ejercicio (rentabilidad/estructura_variable.py, 03/12/2026)."""
+    f = pathlib.Path(__file__).resolve().parents[1] / "rentabilidad" / "estructura_variable.json"
+    if not f.exists():
+        import rentabilidad.estructura_variable as EV
+        EV.calcular()
+    d = json.loads(f.read_text(encoding="utf-8"))
+    for x in d.get("serie", []):
+        x.pop("conceptos", None)
+    return d
+
+
+async def api_estructura_variable(r: Request):
+    try:
+        return N.ok(**(await _sync(_estructura_variable)))
+    except Exception as e:
+        return N.err(e)
+
+
 async def api_cierre(r: Request):
     try:
         return N.ok(**(await _sync(estado_cierre)))
@@ -763,6 +782,7 @@ def rutas() -> list[Route]:
             Route("/api/pentagono/crecimiento-valor", api_crecimiento_valor),
             Route("/api/pentagono/limites-deuda", api_limites_deuda),
             Route("/api/pentagono/caja-historia", api_caja_historia),
+            Route("/api/pentagono/estructura-variable", api_estructura_variable),
             Route("/api/pentagono/sintesis", api_sintesis),
             Route("/api/pentagono/cierre/firmar", api_firmar_director, methods=["POST"]),
             Route("/api/pentagono/causa", api_causa), Route("/api/pentagono/asientos", api_asientos),
