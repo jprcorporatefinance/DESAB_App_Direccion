@@ -471,7 +471,7 @@ def cobertura_balance(dev: np.ndarray, A: dict, opt: dict, mk: dict, dias: int) 
                       "garantia_inmovilizada_usd": round(resto * frac * PARAM["garantia_futuro"])})
     return {"fecha": C["fecha"], "posicion_pesos_neta_usd": pos, "devaluacion_implicita_futuro": round(fs - 1, 4),
             "formula_cubierto": "peso fijo + compra de futuro por el mismo monto, en USD: (1 − F/S) ÷ (1 + devaluación) − comisión", "posicion_dolares_neta_usd": C["posicion_dolares_neta_usd"],
-            "dolares_monetarios_netos_usd": C["activos_dolares_usd"] + C["pasivos_dolares_usd"], "mercaderia_usd": C["mercaderia_atada_al_dolar_usd"],
+            "dolares_monetarios_netos_usd": C["activos_dolares_usd"] + C["pasivos_dolares_usd"], "mercaderia_usd": C["mercaderia_atada_al_dolar_usd"], "mercaderia_metodo": C.get("mercaderia_metodo"),
             "lectura": C["lectura"], "por_rubro": C["por_rubro"], "sensibilidad": C["sensibilidad"], "remedicion_por_pieza_M_usd": C["remedicion_por_pieza_M_usd"],
             "caja_que_pasa_a_dolares_usd": round(caja_a_dolares), "posicion_en_pesos_que_queda_usd": round(resto),
             "cubrir_con_futuro": filas,

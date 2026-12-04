@@ -5,7 +5,10 @@
 Junta en un solo objeto lo que la Dirección necesita ver para entender por qué el CFO aconseja lo que aconseja:
 
 1. REGLAS DE CALCE (del balance de hoy, tesoreria/posicion_cambiaria):
-   R1  cuentas a cobrar en dólares ≥ cuentas a pagar en dólares a proveedores
+   R1  calce total en dólares (04/12/2026): lo que vale dólares (cuentas a cobrar en USD, mercadería, caja y otros créditos en
+       USD) ≥ lo que se debe en dólares (proveedores, bancos, provisiones de granos y canje, dividendos). Antes comparaba sólo
+       clientes contra proveedores y daba alarmas falsas en precampaña: DESAB compra a crédito antes de vender y esa deuda la
+       respalda la mercadería, no los clientes. Esa comparación se informa igual, como dato («clientes_vs_proveedores»).
    R2  mercadería (precio en dólares) ≥ deuda financiera y otras deudas en dólares
    R3  posición neta en pesos cubierta con dólares (caja a dólares + dólar futuro), en la medida que aconseje el modelo
 2. VARIABLES Y PONDERACIÓN: variables macro de hoy con su aporte al pronóstico de devaluación (coeficiente × valor), y las seis
@@ -128,11 +131,19 @@ def construir() -> dict:
     caja_a_usd = CB.get("caja_que_pasa_a_dolares_usd", 0)
     resto = CB.get("posicion_en_pesos_que_queda_usd", 0)
     cub = {c["cubierto"]: c for c in CB.get("cubrir_con_futuro", [])}
+    otros_usd = _suma(rub, "Provisiones de ingresos en dólares (rebates a cobrar)")
+    vale_usd = cxc + merc + caja_usd + otros_usd
+    debe_usd = cxp + deuda
     reglas = [
-        {"id": "R1", "titulo": "Lo que nos deben en dólares cubre lo que debemos a proveedores en dólares",
-         "activo": {"n": "Cuentas a cobrar en USD (neto de previsión y cobranzas con cambio fijado)", "usd": round(cxc)},
-         "pasivo": {"n": "Cuentas a pagar en USD a proveedores (neto de pagos a imputar)", "usd": round(cxp)},
-         "holgura": round(cxc - cxp), "cumple": cxc >= cxp},
+        {"id": "R1", "titulo": "Lo que vale dólares cubre lo que debemos en dólares",
+         "activo": {"n": "Cuentas a cobrar en USD + mercadería + caja y otros créditos en USD", "usd": round(vale_usd),
+                    "detalle": {"cuentas_a_cobrar": round(cxc), "mercaderia": round(merc), "caja_y_otros": round(caja_usd + otros_usd)}},
+         "pasivo": {"n": "Proveedores, bancos, provisiones de granos y canje y dividendos en USD", "usd": round(debe_usd),
+                    "detalle": {"proveedores": round(cxp), "bancos_y_otras": round(deuda)}},
+         "holgura": round(vale_usd - debe_usd), "cumple": vale_usd >= debe_usd,
+         "mercaderia_metodo": CB.get("mercaderia_metodo"),
+         "clientes_vs_proveedores": {"cobrar": round(cxc), "pagar": round(cxp), "diferencia": round(cxc - cxp),
+                                     "nota": "Dato, no regla: en precampaña es negativa porque se compra antes de vender."}},
         {"id": "R2", "titulo": "La mercadería cubre la deuda financiera en dólares",
          "activo": {"n": "Mercadería con precio de lista en USD", "usd": round(merc)},
          "pasivo": {"n": "Préstamos, provisiones de granos y canje y dividendos en USD", "usd": round(deuda)},
