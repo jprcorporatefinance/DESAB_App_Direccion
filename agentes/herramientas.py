@@ -282,11 +282,23 @@ def informe_granos(ctx) -> dict:
                        "El plazo del canje se cobra aparte con el recargo: no paga la estructura de Granos."]}
 
 
+def wacc_oficial(defecto: float = 0.0769) -> float:
+    """WACC oficial del último ejercicio cerrado, de la serie del Pentágono (misma fuente que /api/pentagono/cifras)."""
+    try:
+        from pentagono import cifras as _cf
+        ej = (_cf.serie().get("ejercicios") or [{}])[-1]
+        return float(ej.get("wacc") or defecto)
+    except Exception:
+        return defecto
+
+
 def granos_por_cereal(ctx) -> dict:
     """Granos por cereal (EJ26) contra su estructura con tres bases de costo, y el cargo fijo por liquidación. Mismas cifras y método
     que DESAB/docs/granos_por_cereal/granos_cereal.py (27/11/2026)."""
     neto = 1 - 276.8 / 717.8                                  # la vendedora se lleva el 38,6 % de la comisión
-    margen, propia, amort, central, kap, k, t = 0.563e6, 0.638e6, 0.056e6, 0.339e6, 0.952e6, 0.0875, 0.35
+    margen, propia, amort, central, kap, t = 0.563e6, 0.638e6, 0.056e6, 0.339e6, 0.952e6, 0.35
+    k = wacc_oficial()                                         # WACC oficial del último ejercicio (fuente única), no la tasa del 27/11
+    kt = f"{k * 100:.2f} %".replace(".", ",")
     C = {"Soja": (50635, 316.5, 236209, 958), "Maíz": (61804, 180.5, 162387, 791), "Trigo": (18602, 186.6, 51749, 348),
          "Girasol": (4542, 343.2, 23326, 146), "Otros": (653, 260.0, 2080, 16)}
     tt = sum(v[0] for v in C.values()); n = sum(v[3] for v in C.values()); com = sum(v[2] for v in C.values())
@@ -306,11 +318,11 @@ def granos_por_cereal(ctx) -> dict:
                           "comision_neta_usd": round(cm * neto), "servicios_usd": round(serv_t * tn), "margen_usd": round(m),
                           "margen_por_liq_usd": round(m / liq), "costo_por_liq_usd": round(cl), "capital_usd": round(capital),
                           "eva_musd": round(eva / 1e6, 3),
-                          "op_eva": f"({m/1e3:,.0f} mil − {cl:,.0f} × {liq}) × (1 − 35 %) − 8,75 % × {capital/1e3:,.0f} mil = {eva/1e6:+.3f} M"})
+                          "op_eva": f"({m/1e3:,.0f} mil − {cl:,.0f} × {liq}) × (1 − 35 %) − {kt} × {capital/1e3:,.0f} mil = {eva/1e6:+.3f} M"})
         bases[clave] = {"nombre": nom, "estructura_usd": round(est), "costo_por_liq_usd": round(cl), "eva_total_musd": round(tot / 1e6, 3),
                         "t_para_eva_cero": round(tt + (-tot / (1 - t)) / 3.1), "cereales": filas}
     cargo = [{"cargo_usd_liq": cf, "eva_musd": round(((margen + cf * n - propia - amort) * (1 - t) - k * kap) / 1e6, 3),
-              "op": f"(0,563 M + {cf} × {n} − 0,694 M) × 0,65 − 8,75 % × 0,952 M"} for cf in (0, 50, 100, 150, 200)]
+              "op": f"(0,563 M + {cf} × {n} − 0,694 M) × 0,65 − {kt} × 0,952 M"} for cf in (0, 50, 100, 150, 200)]
     return {"periodo": "EJ26 (t, liquidaciones, comisión por cereal) y 12 meses a oct-26 (margen y estructura del Pentágono)",
             "totales": {"t": tt, "liquidaciones": n, "comision_bruta_usd": com, "comision_bruta_usd_t": round(com / tt, 2),
                         "comision_neta_usd_t": round(com * neto / tt, 2), "servicios_usd_t": round(serv_t, 2), "margen_usd": margen,
@@ -320,7 +332,7 @@ def granos_por_cereal(ctx) -> dict:
                                "iibb_mal_asignado_en_costeo_anterior": round(1.96e6 - propia - amort - central)},
             "bases": bases, "cargo_fijo_por_liquidacion": cargo,
             "formulas": {"margen_cereal": "comisión bruta × (1 − 38,6 %) + servicios 1,99 USD/t × t",
-                         "eva": "(margen − costo por liquidación × liquidaciones) × (1 − 35 %) − 8,75 % × capital",
+                         "eva": f"(margen − costo por liquidación × liquidaciones) × (1 − 35 %) − {kt} (WACC oficial) × capital",
                          "t_para_eva_cero": "t actuales + (−EVA ÷ 0,65) ÷ 3,1 USD/t que deja cada t nueva"},
             "fuentes": "Clarion certificados_c (liquidaciones primarias tipo P, EJ26); mayor EJ26 cuentas 4.1.02.02.001.003 y 5.1.02.02.004.004; "
                        "Pentágono negocios.json (12 m a oct-26). En consignación el IIBB grava la comisión, no el valor del grano."}
