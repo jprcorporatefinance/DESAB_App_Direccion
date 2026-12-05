@@ -21,10 +21,6 @@ import numpy as np
 import pandas as pd
 
 
-def _wacc_of() -> float:
-    from agentes.herramientas import wacc_oficial
-    return wacc_oficial()
-
 AQUI = pathlib.Path(__file__).parent
 DAT = AQUI / "datos"
 BI = __import__("rutas_datos").BI
@@ -315,7 +311,7 @@ def optimos(hist: dict, u12: dict, comp: dict, wacc: float, fin: dict, mm: dict)
                                _p("No arbitrar carry ni pronosticar spreads", 0.0, None, "Evita pérdidas como los −2,77 M de canjes sin cubrir",
                                   "Carry cubierto positivo el 0,3 % de los días 2020–26.", "riesgo", "informe de granos")],
                   "lectura": f"En el EVA oficial de la unidad (Σ = empresa) Granos da {(gr.get('eva') or 0):+.2f} M en 12 meses".replace(".", ",") + " porque lleva su estructura propia y una parte de la "
-                             "central. Su estructura evitable es 0,69 M (propia + amortizaciones, medición por cereal del 27/11/2026; los 1,96 M del costeo cargaban IIBB sobre el valor del grano): EVA incremental " + f"{(0.563 - 0.694) * 0.65 - _wacc_of() * 0.952:+.2f}".replace(".", ",").replace("-", "−") + " M al WACC oficial, y la central (0,34 M) no desaparece si Granos "
+                             "central. El EVA incremental excluye esa parte de la central, que no desaparece si Granos "
                              "cierra. Para decidir crecer se usa el EVA incremental de la propuesta."}
     sv = ult.get("serv") or {}
     out["serv"] = {"eva_unidad_12m": sv.get("eva"), "eva_rep_12m": sv.get("eva_rep"), "roic_rep_12m": sv.get("roic_rep"),
