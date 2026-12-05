@@ -51,6 +51,8 @@ def regenerar(log=print) -> list[dict]:
     paso("Plan de valor: estimación estadística EJ27", modelo.generar)
     from plan_valor import agregar_valor
     paso("Plan de valor: página «Cómo DESAB agrega valor»", agregar_valor.generar)
+    from . import costo_capital   # la pantalla «Costo de capital» guardaba su cálculo y no se rehacía con datos nuevos (QA 2.0.0)
+    paso("Costo de capital: tasas, puente y unidades", lambda: costo_capital.leer(rehacer=True))
     return pasos
 
 

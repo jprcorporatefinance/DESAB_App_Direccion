@@ -321,7 +321,7 @@
   const { api, el, card, grafDiv, kpis, tabla, pestanas, f, esc, toast } = UI;
   let P = null, tab = "resumen", filRub = "Todos";
   const NOM = { liq: "Liquidez corriente", acida: "Prueba ácida", caja_dias: "Caja en días de egresos", pn_activo: "Patrimonio / activo",
-    prov_activo: "Proveedores / activo", deuda_ebitda: "Deuda financiera / EBITDA", z2: "Altman Z″", ebit_pct: "EBIT / ventas", dso: "Días de cobro", spread: "ROIC − WACC (12 meses)", eva12: "EVA de 12 meses" };
+    prov_activo: "Proveedores / activo", deuda_ebitda: "Deuda financiera / EBITDA", z2: "Altman Z″", ebit_pct: "EBIT / ventas", dso: "Días de cobro (cuenta corriente)", spread: "ROIC − WACC (12 meses)", eva12: "EVA de 12 meses" };
   const U = { liq: "x", acida: "x", caja_dias: "d", pn_activo: "%", prov_activo: "%", deuda_ebitda: "x", z2: "x", ebit_pct: "%", dso: "d", spread: "%", eva12: "M" };
   const fx = (v, u) => v == null ? "–" : u === "%" ? f.P(v, 1) : u === "d" ? f.N(v, 0) + " d" : u === "M" ? f.M(v, 2) + " M" : f.N(v, 2);
   const MED = { "Lts.": "litros", "Kgs.": "kilos", "Tn.": "toneladas", "Bls.": "bolsas", "BBAG": "big bags", "Unid.": "unidades", "Pack": "packs", "KIT": "kits", "Caja": "cajas", "Sobre": "sobres", "VEJIG": "vejigas", "Grs.": "gramos" };

@@ -104,7 +104,7 @@ details.po-met pre{white-space:pre-wrap;font-size:11.5px;background:#FAFAFA;bord
       Hoy están ${Object.entries(act.mezcla).map(([k, w]) => `${nf(w * 100)} % en ${esc((NOM[k] || k).toLowerCase())}`).join(' y ')}.
       Moverse cuesta ${fx.u(opt.costo_usd)} (spread de cambio e impuesto a los débitos y créditos) y mejora el resultado esperado en <b>${fx.s(OP.mejora_esperada_usd)}</b>;
       en el peor 5 % de los escenarios (devaluación brusca) evita perder <b>${fx.u(OP.mejora_en_el_peor_5pct_usd)}</b>.
-      Se reservan en pesos ${fx.u(R.reservado_pesos_pico_15d_usd)} (el pico de 15 días de sueldos, cargas, impuestos y gastos) y ${fx.u(R.colchon_liquido_por_error_de_proyeccion_usd)} tienen que quedar líquidos por el error de la proyección de caja.</div>`;
+      Se reservan en pesos ${fx.u(R.reservado_pesos_pico_15d_usd)} (el pico de 15 días: la quincena más cargada de sueldos, cargas, impuestos y gastos del horizonte, sobre toda la liquidez; el flujo de bancos muestra los próximos 15 días desde hoy, sólo bancos) y ${fx.u(R.colchon_liquido_por_error_de_proyeccion_usd)} tienen que quedar líquidos por el error de la proyección de caja.</div>`;
 
     // -------------------------------------------------------------- mezcla actual vs óptima
     const barra = (mez, monto) => `<div class="barra">${Object.entries(mez).filter(([, w]) => w > 0.004).map(([k, w]) =>
@@ -210,7 +210,7 @@ details.po-met pre{white-space:pre-wrap;font-size:11.5px;background:#FAFAFA;bord
     $('#po-cuerpo').innerHTML = `
       <div class="po-kpis">
         ${kpi('Liquidez real hoy', fx.mu(R.total_liquido_usd), `${fx.p(pesosHoy / (pesosHoy + usdHoy), 0)} en pesos · ${fx.mu(usdHoy)} en dólares`)}
-        ${kpi('Pesos que hacen falta', fx.mu(R.reservado_pesos_pico_15d_usd), `pico de 15 días; ${fx.mu(N.pesos_necesarios_usd)} hasta el ${O.hasta}`)}
+        ${kpi('Pesos que hacen falta (pico de 15 días)', fx.mu(R.reservado_pesos_pico_15d_usd), `la quincena más cargada de pagos en pesos hasta el ${O.hasta}, sobre toda la liquidez; ${fx.mu(N.pesos_necesarios_usd)} en todo el período. El flujo de bancos muestra otra cifra: los próximos 15 días desde hoy, sólo bancos`)}
         ${kpi('Devaluación al horizonte', fx.p(AH.mediana), `mediana; esperada ${fx.p(AH.esperada)}, p95 ${fx.p(AH.p95)} (${fx.tc(AH.tc_p95)})`)}
         ${kpi('Riesgo de salto (3 m)', fx.p(D.prob_salto_3m, 0), `histórico ${fx.p(D.prob_salto_historica_3m, 0)}; salto = más de ${fx.p(D.umbral_salto, 0)}`, D.prob_salto_3m > D.prob_salto_historica_3m ? ROJO : VERDE)}
         ${kpi('Recomendación', mueve ? 'Moverse' : 'Quedarse', `mejora esperada ${fx.s(OP.mejora_esperada_usd)}; costo ${fx.u(opt.costo_usd)}`, mueve ? ROJO : VERDE)}

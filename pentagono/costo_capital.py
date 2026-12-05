@@ -199,7 +199,9 @@ def calcular() -> dict:
     crec = {"desde": primero["ej"], "hasta": ultimo["ej"], "dK": ultimo["K"] - primero["K"], "d_prov": ultimo["proveedores"] - primero["proveedores"],
             "d_patrimonio": ultimo["patrimonio"] - primero["patrimonio"], "d_banco": ultimo["banco"] - primero["banco"],
             "nopat_acum": sum(z["nopat"] for z in subsiste), "nopat_rep_acum": sum(z["nopat_rep"] for z in subsiste), "macro_acum": sum(z["macro"] for z in subsiste),
-            "eva_acum": sum(z["eva"] for z in subsiste), "eva_rep_acum": sum(z["eva_rep"] for z in subsiste), "anios_nopat_pos": sum(1 for z in subsiste if z["nopat"] > 0), "n": len(subsiste)}
+            "eva_acum": sum(z["eva"] for z in subsiste), "eva_rep_acum": sum(z["eva_rep"] for z in subsiste), "tasa_acum": rec,
+            # la serie oficial usa el WACC de cada ejercicio; los acumulados de arriba, la tasa marginal de hoy para todos (QA 2.0.0)
+            "eva_acum_oficial": sum(rd[z["ej"]].get("eva") or 0 for z in subsiste), "eva_rep_acum_oficial": sum(rd[z["ej"]].get("eva_rep") or 0 for z in subsiste), "anios_nopat_pos": sum(1 for z in subsiste if z["nopat"] > 0), "n": len(subsiste)}
 
     # ---------------------------------------------------------------- 8 · la vara: sector (Damodaran, EE. UU., ene-2026), mejor año propio y hoy
     DAM = "Damodaran, NYU Stern, datos de enero de 2026 (EVA.html, margin.html, wcdata.html), empresas de EE. UU."

@@ -97,7 +97,7 @@
           ${kpi('Saldo estimado mínimo', fm(P.saldo_estimado[iMin]), fecha(P.dias[iMin]) + ' · con lo estimado y el escenario', P.saldo_estimado[iMin] < D.caja_minima ? 'no' : 'ok')}
           ${kpi('Faltaría para la caja mínima', fm(Q.pico), Q.dia_pico ? `pico ${fecha(Q.dia_pico)} · ${Q.dias_bajo_minimo} días bajo ${fm(D.caja_minima)}` : 'nunca baja de la caja mínima', Q.pico > 0 ? 'no' : 'ok')}
           ${kpi('Costo si se cubriera con deuda', fu(Q.costo_usd), `a la tasa efectiva de la cartera (${nf(Q.tasa * 100, 2)} %) · la regla es no tomarla`)}
-          ${kpi('Pesos a tener hoy', fm(P.en_pesos[0]), `pico de 15 días de sueldos, cargas, impuestos y gastos · el resto (${fm(P.en_dolares[0])}) en dólares`)}
+          ${kpi('Pesos a tener hoy (bancos)', fm(P.en_pesos[0]), `pagos en pesos de los próximos 15 días desde hoy (sueldos, cargas, impuestos y gastos), con tope en lo disponible en bancos · el resto (${fm(P.en_dolares[0])}) en dólares. No es el pico de 15 días de la posición óptima, que toma la quincena más cargada del horizonte y toda la liquidez`)}
         </div>
         <div class="graf" style="margin-top:12px"><h3>Saldo de las cuentas bancarias y movimientos de cada día</h3>
           <p class="sub">Arriba el saldo de cierre de cada día; abajo las entradas y salidas. Tocá una barra para ver los comprobantes. Arrastrá la regla de abajo para ver otro tramo.</p>

@@ -432,7 +432,7 @@
         'protegido', 'en pesos', F.cubierto, MF.pos, ok3, ok3 ? `sí: protegido el ${fx.p(pct3, 0)}${pct3 < 0.995 ? '; cubrir el resto costaría más de lo que protege' : ''}` : `no: quedan USD ${fx.m(F.sinCubrir)} sin proteger`, ok3 && S.modo !== 'hoy' ? 'esp' : null));
     const dif = (v, o) => Math.abs(v - o) > 1000 ? `<div class="x">óptimo: ${fx.m(o)}</div>` : '';
     const c5 = col('5', 'La decisión', 'Qué hacer con cada peso',
-      nodo('d_res', `<div class="t">Quedan en pesos, para 15 días de pagos</div><div class="v tin">${fx.m(RP.reservado_pesos_pico_15d_usd)}</div><div class="x">sueldos, cargas, impuestos y gastos, en un fondo de dinero (rescate en el día)${F.h > 0 ? '; su devaluación la cubre el futuro' : ''}</div>`, '',
+      nodo('d_res', `<div class="t">Quedan en pesos: la quincena más cargada de pagos</div><div class="v tin">${fx.m(RP.reservado_pesos_pico_15d_usd)}</div><div class="x">sueldos, cargas, impuestos y gastos, en un fondo de dinero (rescate en el día)${F.h > 0 ? '; su devaluación la cubre el futuro' : ''}</div>`, '',
         tip('Pesos para 15 días', [['Pico de 15 días de pagos en pesos', 'USD ' + fx.m(RP.reservado_pesos_pico_15d_usd)]], 'No se pasan a dólares porque se pagan en pesos.')) +
       nodo('d_usd', `<div class="t">Caja que sobra, a dólares invertidos</div><div class="v ${F.a > 0 ? 'esp' : 'tin'}">${fx.m(F.m)}</div><div class="x">de ${fx.m(MF.cajaP)} en pesos que no hacen falta · a 48 h</div>${dif(F.m, F0.m)}`, '',
         tip('Caja a dólares', [['Caja en pesos que sobra', 'USD ' + fx.m(MF.cajaP)], ['Pasa a dólares', fx.p(F.a, 0) + ' = USD ' + fx.m(F.m)], ['Rinde neto en 90 días', 'USD ' + nf(F.a * (D.optimizacion.optimo.esperado_usd || 0))]])) +
