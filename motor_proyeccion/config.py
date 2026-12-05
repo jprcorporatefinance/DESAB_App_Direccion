@@ -26,7 +26,7 @@ DUCKDB = DATOS / "motor.duckdb"
 DISPOSITIVO = os.environ.get("MOTOR_DISPOSITIVO", "cpu")
 INICIO = os.environ.get("MOTOR_INICIO", "2009-07-01")          # primer ejercicio con datos (EJ10); los modelos usan EJ11 en adelante
 REEXTRAER_MESES = int(os.environ.get("MOTOR_REEXTRAER_MESES", "3"))   # ventana móvil: los cierres y correcciones se registran con fecha pasada
-BI_DATOS = pathlib.Path(os.environ.get("DESAB_BI_DATOS", r"C:/Users/j_p_r/jpr/desab-clarion-mcp/desab_bi/datos"))
+BI_DATOS = __import__("rutas_datos").BI
 
 # Cuentas bancarias (propuesta del 23/11/2026, a confirmar por el cliente):
 # caja operativa = cuentas corrientes en pesos (1.1.01.02.001) y en dólares (1.1.01.02.002);

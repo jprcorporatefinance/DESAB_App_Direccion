@@ -78,7 +78,7 @@ def _calibrar() -> dict:
     S = _j(AQUI / "datos" / "serie.json"); VS = _j(RAIZ / "valuacion" / "datos" / "valor_solvencia.json") or {}
     A = _j(RAIZ / "plan_valor" / "datos" / "agregar_valor.json") or {}; NS = _j(AQUI / "datos" / "neurosimbolica.json") or {}
     NE = _j(AQUI / "datos" / "negocios.json") or {}; BU = _j(AQUI / "datos" / "bienes_uso.json") or {}
-    CH = _j(RAIZ.parent / "DESAB_ENTREGA_INTEGRAL" / "_china" / "datos" / "modelo.json") or {}
+    CH = _j(__import__("rutas_datos").ENTREGA_INTEGRAL / "_china" / "datos" / "modelo.json") or {}
     M = S["meses"]; ult = M[-1]; E = {e["ej"]: e for e in S["ejercicios"]}; e26 = E[max(E)]
     idx = {m["ym"]: m for m in M}
     def hace(n):

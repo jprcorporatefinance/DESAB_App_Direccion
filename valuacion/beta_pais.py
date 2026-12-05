@@ -26,7 +26,7 @@ import pandas as pd
 
 AQUI = pathlib.Path(__file__).resolve().parent
 SALIDA = AQUI / "datos" / "beta_pais.json"
-BI = AQUI.parent.parent / "desab-clarion-mcp" / "desab_bi" / "datos"
+BI = __import__("rutas_datos").BI
 LIBRO = {"beta_pais": 1.0, "r2": 0.44, "fuente": "Pereiro (2002), Apéndice A, Argentina 1994–2000 (sin datos nuevos)"}
 URL = "https://query1.finance.yahoo.com/v8/finance/chart/{s}?interval=1mo&period1=1293840000&period2={p2}&includeAdjustedClose=true"
 

@@ -200,6 +200,15 @@ docker compose exec desab-gestion python admin.py listar
 docker compose exec desab-gestion python admin.py importar /trabajo/accesos_desab.xlsx --aplicar   # alta en tanda (4.1)
 ```
 
+**Usuario del consultor (JPR Consulting).** El perfil DIR da todos los módulos, incluida «Consultoría JPR»:
+
+```bash
+docker compose exec desab-gestion python admin.py crear jpr --perfil DIR --nombre "Juan Pablo Rossi"   # muestra la clave provisoria
+```
+
+La provisoria se cambia en el primer ingreso. Para cortar el acceso al terminar la consultoría: `admin.py baja jpr`
+(o «Dar de baja» en Usuarios y accesos), o darle una fecha de vencimiento con `--vence AAAA-MM-DD`.
+
 ## 5. Actualizar los datos desde el ERP
 
 - **Botón «Actualizar todo»** (arriba a la derecha, para quien tiene el permiso): relee el ERP y recalcula, en este
@@ -209,6 +218,21 @@ docker compose exec desab-gestion python admin.py importar /trabajo/accesos_desa
 - **Automático:** con `DESAB_ACTUALIZAR_TODO_HORA=06:30` corre solo de lunes a viernes.
 - **En Clientes y en el Cotizador** los análisis se guardan 6 horas; cada pantalla tiene su botón para releer en el momento.
 - **Por consola:** `docker compose exec desab-gestion python servidor.py --actualizar-todo`
+- **Qué recalcula además** (desde la 1.9): la cadena del Tablero de la Dirección (`pentagono/cadena.py`: serie del
+  Pentágono, unidades, plan de valor, causas del ROIC, EVA positivo, valor y solvencia, presupuesto óptimo EJ27 y la página
+  «Cómo DESAB agrega valor»), los capítulos vencidos del Manual de la Dirección y el plan de equilibrio. Las cifras
+  oficiales quedan en `/api/pentagono/cifras`; `python scripts/auditoria_consistencia.py --base <url>` compara cada
+  pantalla contra ellas.
+- **Motor de proyección:** el servicio `motor-noche` (docker-compose) extrae, re-entrena, re-proyecta y corre las pruebas
+  de la Fase 9 todos los días a `MOTOR_HORA` (02:00). El Tablero lee los resultados sin reiniciar.
+- **Series de desab_bi (`./bi` → `/bi`, `DESAB_BI_DATOS`):** el Pentágono, Rentabilidad, Causas, el plan de valor y el
+  motor leen las métricas mensuales y la macro de esa carpeta. La plataforma NO la regenera: la produce el proceso
+  desab_bi (repositorio desab-clarion-mcp, `desab_bi/actualizar.bat`), que hoy corre en la PC del consultor. Hasta que
+  Sistemas instale ese proceso en el servidor, la carpeta `bi/` se actualiza copiándola (una vez por mes, después del
+  cierre). Sin ella el Tablero avisa en rojo.
+- **Otras carpetas externas (opcionales):** `DESAB_LEGISLACION_DIR` (RAG de legislación para cierre e impuestos),
+  `DESAB_EXTRACCIONES`, `DESAB_ENTREGA_INTEGRAL`, `DESAB_DOCS` y `JPR_RAG_DIR` (biblioteca del consultor). Están
+  centralizadas en `rutas_datos.py`; si faltan, las pantallas que las usan siguen sin ese dato.
 
 ## 6. Pasar los datos de la app anterior de Clientes
 
@@ -303,6 +327,9 @@ Desde el navegador: entra Andrés con `DESAB_ADMIN_USUARIO` y la clave provisori
   delante sin tocar la plataforma; requiere que el dominio esté en Cloudflare.
 
 **Nunca** se publica una instalación arrancada con `DESAB_SIN_LOGIN=1` (el modo de la PC de desarrollo).
+Desde la 2.0.0 la plataforma lo impide: `DESAB_SIN_LOGIN=1` se ignora si el servidor escucha en la red
+(`DESAB_APP_HOST` distinto de 127.0.0.1) o corre dentro de Docker (la imagen fija `DESAB_EN_CONTENEDOR=1`), y en la PC
+de desarrollo rechaza todo pedido que llegue por un proxy o túnel (cabeceras X-Forwarded-For, Forwarded, Tailscale).
 
 ## 9. Versiones nuevas
 

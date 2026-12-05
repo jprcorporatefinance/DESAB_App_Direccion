@@ -62,7 +62,7 @@ from sklearn.preprocessing import OneHotEncoder, StandardScaler
 warnings.filterwarnings("ignore")
 
 RAIZ = Path(__file__).resolve().parent.parent
-CARPETA_RAW = Path(os.environ.get("DESAB_COB_RAW", r"C:\Users\j_p_r\jpr\desab-clarion-mcp\desab_bi\datos\raw\costo"))
+CARPETA_RAW = Path(os.environ.get("DESAB_COB_RAW") or (__import__("rutas_datos").BI / "raw" / "costo"))
 SALIDA = RAIZ / "datos" / "prediccion" / "cobranza_backtest.json"
 RAPIDO = os.environ.get("DESAB_COB_RAPIDO") == "1"
 SEMILLA = 7

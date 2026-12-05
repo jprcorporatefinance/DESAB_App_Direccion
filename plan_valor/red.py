@@ -31,7 +31,7 @@ import numpy as np
 AQUI = pathlib.Path(__file__).parent
 DAT = AQUI / "datos"
 RAIZ = AQUI.parent
-MACRO = pathlib.Path("C:/Users/j_p_r/jpr/desab-clarion-mcp/desab_bi/datos/macro")
+MACRO = __import__("rutas_datos").BI / "macro"
 EVENTOS = {"sequia": [("2017-12", "2018-04"), ("2022-10", "2023-04")], "pandemia": [("2020-03", "2020-06")],
            "salto_dolar": [("2015-12", "2016-01"), ("2018-05", "2018-09"), ("2019-08", "2019-10"), ("2023-12", "2024-01")],
            "salida_cepo": [("2025-04", "2025-06")]}

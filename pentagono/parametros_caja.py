@@ -50,6 +50,24 @@ TASAS = {"linea": {"tasa": 0.0653, "fuente": "préstamos bancarios: interés ÷ 
          "descubierto": {"tasa": 0.2569, "fuente": "Tesorería › Parámetros (BCRA): adelantos en cuenta"},
          "documentos": {"tasa": 0.3095, "fuente": "Tesorería › Parámetros (BCRA): documentos"},
          "tarjeta": {"tasa": 0.0037, "fuente": "mayor EJ26: descuento de tarjetas 68 mil sobre 18,3 M cobrados (una vez)"}}
+
+
+def _tasas_bcra_vigentes() -> None:
+    """Descubierto y documentos con la MISMA tasa que usan Tesorería, la caja por unidad y el financiamiento a 0 % (BCRA del día,
+    tesoreria/servicio.parametros()["_tasas_fuente"]). Antes quedaban fijas en 25,69 % / 30,95 % (foto del 29/11/2026) mientras las
+    otras pantallas mostraban la del día (QA 2.0.0, 05/12/2026). Sin conexión quedan las de la foto."""
+    try:
+        from tesoreria import servicio as _S
+        t = (_S.parametros() or {}).get("_tasas_fuente") or {}
+        for k, src in (("descubierto", "adelantos"), ("documentos", "documentos")):
+            v = (t.get(src) or {}).get("tna")
+            if v:
+                TASAS[k] = {"tasa": float(v), "fuente": f"Tesorería › Parámetros (BCRA del día): {src}", "foto_29_11": TASAS[k]["tasa"]}
+    except Exception:  # noqa: BLE001
+        pass
+
+
+_tasas_bcra_vigentes()
 TOPE_LINEA = {"usd": 8_100_000.0, "fuente": "tope de financiamiento del Director de Administración y Finanzas (nivel 2)"}
 CONTROL = {"desvio_pct": 0.15, "desvio_usd": 50_000.0, "referencia": "viernes",
            "fuente": "pedido de JPR 29/11/2026: desvío > 15 % y > 50 mil va a revisión"}

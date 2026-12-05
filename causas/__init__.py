@@ -17,7 +17,7 @@ import pathlib
 import nucleo as N
 
 TITULO = "Causas y soluciones"
-BI = pathlib.Path(os.environ.get("DESAB_BI_DATOS", r"C:/Users/j_p_r/jpr/desab-clarion-mcp/desab_bi/datos"))
+BI = __import__("rutas_datos").BI
 INF = pathlib.Path(__file__).parent.parent / "informes" / "datos"
 
 # cifras medidas que todavía no están en un archivo que la plataforma lea; cada una con su origen

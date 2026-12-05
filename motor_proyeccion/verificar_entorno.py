@@ -16,7 +16,7 @@ import traceback
 
 AQUI = pathlib.Path(__file__).parent
 os.environ.setdefault("HF_HOME", str(AQUI / "modelos_hf"))
-SERIE = pathlib.Path(os.environ.get("DESAB_BI_DATOS", r"C:/Users/j_p_r/jpr/desab-clarion-mcp/desab_bi/datos")) / "predictivo" / "agregados_mensuales.csv"
+SERIE = __import__("rutas_datos").BI / "predictivo" / "agregados_mensuales.csv"
 DISP = os.environ.get("MOTOR_DISPOSITIVO", "cpu")
 H = 12
 

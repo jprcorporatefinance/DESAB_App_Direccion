@@ -16,7 +16,7 @@ import pandas as pd
 
 AQUI = pathlib.Path(__file__).parent
 SALIDA = AQUI / "datos" / "supuestos.json"
-BI = pathlib.Path("C:/Users/j_p_r/jpr/desab-clarion-mcp/desab_bi/datos")
+BI = __import__("rutas_datos").BI
 VALOR = AQUI.parent / "datos" / "valor"
 MESES_EJ27 = [f"{2026 + (i >= 6)}-{(i + 6) % 12 + 1:02d}" for i in range(12)]          # 2026-07 … 2027-06
 UNIDAD_RUBRO = {"FITOSANITARIOS": "fito", "SEMILLAS": "sem", "FERTILIZANTES": "fert", "VARIOS": "var", "COMBUSTIBLES": "comb"}

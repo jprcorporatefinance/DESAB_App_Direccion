@@ -4,6 +4,8 @@
 **/__pycache__
 datos/*
 !datos/categoria_cuentas.json
+# modelo de cobranza entrenado (lo lee tesoreria/cobranza_modelo.py desde /app/datos/prediccion)
+!datos/prediccion
 trabajo
 dist
 respaldos
@@ -20,3 +22,8 @@ motor_proyeccion/.venv
 motor_proyeccion/datos
 motor_proyeccion/modelos_hf
 motor_proyeccion/.env
+
+# configuración local de los asistentes del consultor (rutas de su PC): no viaja en la imagen
+.claude
+.codex
+**/*.pkl

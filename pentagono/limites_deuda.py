@@ -26,7 +26,7 @@ import pathlib
 RAIZ = pathlib.Path(__file__).resolve().parents[1]
 F_ROIC = RAIZ / "rentabilidad" / "roic_descompuesto.json"
 F_SERIE = pathlib.Path(__file__).resolve().parent / "datos" / "serie.json"
-F_AMORT = pathlib.Path(r"C:/Users/j_p_r/jpr/desab-clarion-mcp/desab_bi/datos/costo/finanzas_5a.json")
+F_AMORT = __import__("rutas_datos").BI / "costo" / "finanzas_5a.json"
 T = 0.35
 
 REF = {

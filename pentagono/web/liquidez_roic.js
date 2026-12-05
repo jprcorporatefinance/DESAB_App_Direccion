@@ -34,8 +34,8 @@
         <span class="nota">Unidad: <b>${NOMU[uni]}</b>${uni !== 'cons' ? ' (desde EJ23; la caja y el WACC son de la empresa entera)' : ''}. Mes y horizonte se eligen arriba.</span></div>
       <div class="graf"><h3>${opt.titulo || 'ROIC y WACC (eje izquierdo) contra la caja disponible (eje derecho)'}</h3>
         <p class="sub lr-sub"></p>
-        <div class="leyenda"><span><i style="background:${TINTA}"></i>ROIC</span><span><i style="border-top:2px dashed ${GRIS};background:none;height:0"></i>WACC</span><span><i style="background:${VERDE};opacity:.35"></i>ROIC sobre el WACC: crea valor</span><span><i style="background:${ROJO};opacity:.3"></i>ROIC debajo del WACC: destruye valor</span><span><i style="background:${AZUL}"></i>Caja disponible (real)</span><span><i style="border-top:2px dashed ${AZUL};background:none;height:0"></i>Proyectada (posición oficial)</span><span><i style="border-top:1px solid ${AZUL};background:none;height:0;opacity:.6"></i>Caja mínima</span></div>
-        <div class="lienzo xalto lr-c" style="height:460px"></div>
+        <div class="leyenda"><span><i style="background:${TINTA}"></i>ROIC</span><span><i style="border-top:2px dashed ${GRIS};background:none;height:0"></i>WACC</span><span><i style="background:${VERDE};opacity:.35"></i>ROIC sobre el WACC: crea valor</span><span><i style="background:${ROJO};opacity:.3"></i>ROIC debajo del WACC: destruye valor</span><span><i style="background:${AZUL}"></i>Caja disponible (real)</span><span><i style="border-top:2px dashed ${AZUL};background:none;height:0"></i>Proyectada (posición oficial)</span><span><i style="border-top:1px solid ${AZUL};background:none;height:0;opacity:.6"></i>Caja mínima</span><span><i style="background:${VERDE}"></i><i style="background:${ROJO};margin-left:-4px"></i>EVA ${st.medida === 'rep' ? 'repetible' : 'total'} de 12 meses (abajo, M USD)</span></div>
+        <div class="lienzo xalto lr-c" style="height:580px"></div>
         <div class="fuente">ROIC y WACC: 12 meses móviles, pentágono de DESAB (réplica de Clarion); por unidad, pentagono/negocios. EVA de 12 meses = (ROIC − WACC) × capital promedio, serie del Tablero. Caja disponible: saldo del mayor de Clarion de bancos, caja, fondos a rendir, comitentes y FCI al cierre de cada período, USD (cuentas en pesos al BNA divisa del día 1 del mes siguiente); no incluye la cartera de cheques de terceros, que se endosa como medio de pago. Ejercicios cerrados: hacia atrás desde el asiento de cierre (EJ13–EJ26 cuadran al dólar); ejercicio en curso: caja multiescala. Proyectado: posición financiera oficial con la renovación de préstamos de la tabla única (saldo a fin de mes; el mínimo del mes en el detalle). Los dos ejes parten del mismo cero y guardan la misma proporción mínimo/máximo.</div></div>
       <div class="lr-lec" style="margin-top:14px"></div>`;
     cont.querySelectorAll('#lr-g button').forEach(b => b.onclick = () => { st.gran = b.dataset.v; grafico(cont, ctx, opt); });
@@ -73,7 +73,8 @@
       const ur = filas.map(f => f.caja != null).lastIndexOf(true);
       if (ur >= 0 && filas.slice(ur + 1).some(f => f.proy != null)) filas[ur].proy = filas[ur].caja;
     }
-    const lab = ym => st.gran === 'ej' ? (ym.slice(5, 7) === '06' ? 'EJ' + ym.slice(2, 4) : F.mes(ym)) : F.mes(ym);
+    // en la vista por ejercicio, el mes elegido que no es junio es una ventana de 12 meses: se rotula así para no confundirlo con un ejercicio
+    const lab = ym => st.gran === 'ej' ? (ym.slice(5, 7) === '06' ? 'EJ' + ym.slice(2, 4) : (ym === S.mes ? '12 m a ' : '') + F.mes(ym)) : F.mes(ym);
     if (!filas.length) { q('.lr-c').innerHTML = '<p class="nota">No hay datos para este horizonte y esta unidad.</p>'; return; }
 
     // ---- ejes proporcionales: mismo cero y misma relación mínimo/máximo
@@ -82,9 +83,19 @@
     const neg_ = Math.max(-rMin / rMax, -cMin / cMax);          // fracción negativa común
     const L = { max: rMax * 1.08, min: -neg_ * rMax * 1.08 }, Rr = { max: cMax * 1.08, min: -neg_ * cMax * 1.08 };
 
+    // EVA de 12 meses (M USD) para el panel de abajo; escala propia, con el cero siempre a la vista
+    const eva = filas.map(f => f.roic == null || f.eva == null ? null : f.eva);
+    const Ev = eva.filter(v => v != null), iUlt = eva.map(v => v != null).lastIndexOf(true);
+    const eMax = Math.max(0.2, ...Ev), eMin = Math.min(-0.2, ...Ev), ePad = (eMax - eMin) * 0.22;
+    const E = { max: eMax + ePad, min: eMin - ePad };
     const x = filas.map(f => lab(f.ym));
+
     const roic = filas.map(f => f.roic), wacc = filas.map(f => f.wacc);
     const cajaR = filas.map(f => f.caja == null ? null : f.caja / 1e6), cajaP = filas.map(f => f.proy == null ? null : f.proy / 1e6);
+    const iCaja = cajaR.map(v => v != null).lastIndexOf(true);
+    // el último saldo real puede ser de un mes sin cerrar (ultimo_real = fecha del saldo): se rotula con la fecha
+    const ultParcial = caja.ultimo_real && caja.ultimo_real.slice(8, 10) < '28' ? caja.ultimo_real : null;
+    const iRoic = roic.map(v => v != null).lastIndexOf(true);
     const pc = v => v == null ? '–' : (v * 100).toFixed(1).replace('.', ',') + ' %', mu = v => v == null ? '–' : v.toFixed(1).replace('.', ',') + ' M';
     const mu2 = v => (v / 1e6).toFixed(2).replace('.', ',') + ' M';
     const detCaja = f => { const c = CJ[f.ym] || {};
@@ -94,14 +105,17 @@
       return 'Caja disponible –'; };
     const el = q('.lr-c'); const ch = echarts.init(el, null, { renderer: 'svg' });
     ch.setOption({
-      animation: false, etq: false, grid: { left: 54, right: 92, top: 40, bottom: 36 },
+      animation: false, etq: false, grid: [{ left: 54, right: 112, top: 40, height: 340 }, { left: 54, right: 112, top: 430, bottom: 30 }],
+      axisPointer: { link: [{ xAxisIndex: 'all' }] },
       tooltip: { trigger: 'axis', backgroundColor: '#fff', borderColor: TINTA, borderWidth: 1, extraCssText: 'border-radius:0',
         formatter: ps => { const i = ps[0].dataIndex, f = filas[i]; const sp = f.roic != null ? f.roic - f.wacc : null;
           return `<b>${x[i]}</b><br>ROIC ${st.medida === 'rep' ? 'repetible ' : ''}${pc(f.roic)} · WACC ${pc(f.wacc)}<br>${sp == null ? '' : `<span style="color:${sp >= 0 ? VERDE : ROJO}">Spread ${(sp * 100).toFixed(1).replace('.', ',')} pp: ${sp >= 0 ? 'crea' : 'destruye'} valor</span><br>${f.eva != null ? `EVA de 12 meses ${f.eva.toFixed(2).replace('.', ',')} M = spread × capital promedio ${f.K != null ? f.K.toFixed(1).replace('.', ',') + ' M' : ''}<br>` : ''}`}${detCaja(f)}${f.roic != null && ctx.nivelRoic ? '<br><span style="color:#666;font-size:11px">ROIC y WACC: 12 meses a fin de ' + x[i] + '. Tocá para abrir el ROIC hasta el comprobante.</span>' : ''}`; } },
-      xAxis: { type: 'category', data: x, boundaryGap: false, axisLine: { lineStyle: { color: TINTA } }, axisTick: { show: false }, axisLabel: { color: '#3D3D3D', fontSize: 10.5 } },
+      xAxis: [{ type: 'category', data: x, boundaryGap: true, axisLine: { lineStyle: { color: TINTA } }, axisTick: { show: false }, axisLabel: { show: false } },
+        { type: 'category', gridIndex: 1, data: x, boundaryGap: true, axisLine: { lineStyle: { color: TINTA } }, axisTick: { show: false }, axisLabel: { color: '#3D3D3D', fontSize: 10.5 } }],
       yAxis: [
         { type: 'value', min: L.min, max: L.max, axisLabel: { formatter: v => (v * 100).toFixed(0) + ' %', color: '#3D3D3D', fontSize: 10.5, showMaxLabel: false, showMinLabel: false }, splitLine: { lineStyle: { color: '#E6E3DD' } }, name: 'ROIC y WACC', nameTextStyle: { color: '#666', fontSize: 10.5, align: 'left' } },
-        { type: 'value', min: Rr.min, max: Rr.max, axisLabel: { formatter: v => (Rr.max - Rr.min < 15 ? v.toFixed(1).replace('.', ',') : v.toFixed(0)) + ' M', color: AZUL, fontSize: 10.5, showMaxLabel: false, showMinLabel: false }, splitLine: { show: false }, name: 'Caja (M USD)', nameTextStyle: { color: AZUL, fontSize: 10.5, align: 'right' } }],
+        { type: 'value', min: Rr.min, max: Rr.max, axisLabel: { formatter: v => (Rr.max - Rr.min < 15 ? v.toFixed(1).replace('.', ',') : v.toFixed(0)) + ' M', color: AZUL, fontSize: 10.5, showMaxLabel: false, showMinLabel: false }, splitLine: { show: false }, name: 'Caja (M USD)', nameTextStyle: { color: AZUL, fontSize: 10.5, align: 'right' } },
+        { type: 'value', gridIndex: 1, min: E.min, max: E.max, splitNumber: 2, axisLabel: { formatter: v => v.toFixed(Math.abs(E.max - E.min) < 6 ? 1 : 0).replace('.', ',') + ' M', color: '#3D3D3D', fontSize: 10.5, showMaxLabel: false, showMinLabel: false }, splitLine: { lineStyle: { color: '#E6E3DD' } }, name: st.medida === 'rep' ? 'EVA repetible de 12 meses' : 'EVA total de 12 meses', nameTextStyle: { color: '#666', fontSize: 10.5, align: 'left' } }],
       series: [
         /* zona entre ROIC y WACC, tramo por tramo: verde si el ROIC supera al WACC, rojo si no; en el cruce se parte el tramo */
         { type: 'custom', silent: true, z: 1, data: filas.map((f, i) => [i]).slice(0, -1),
@@ -117,20 +131,32 @@
             return { type: 'group', children: [poli([P(i, a0.roic), P(xm, ym), P(i, a0.wacc)], col(d0)), poli([P(xm, ym), P(i + 1, a1.roic), P(i + 1, a1.wacc)], col(d1))] };
           } },
         { name: 'WACC', type: 'line', data: wacc, symbol: 'none', lineStyle: { color: GRIS, width: 1.6, type: [4, 3] } },
-        { name: 'ROIC', type: 'line', data: roic, symbol: 'none', lineStyle: { color: TINTA, width: 2.2 }, endLabel: { show: true, formatter: p => p.value == null ? '' : 'ROIC ' + pc(p.value), color: TINTA, fontSize: 10.5, fontWeight: 600, offset: [4, -16], backgroundColor: 'rgba(255,255,255,.9)', padding: [1, 3] } },
-        { name: 'Caja', type: 'line', yAxisIndex: 1, data: cajaR, symbol: 'none', lineStyle: { color: AZUL, width: 2 }, endLabel: { show: true, formatter: p => p.value == null ? '' : 'Caja ' + mu(p.value), color: AZUL, fontSize: 10.5, fontWeight: 600, offset: [4, 16], backgroundColor: 'rgba(255,255,255,.9)', padding: [1, 3] } },
+        { name: 'ROIC', type: 'line', data: roic, symbol: 'none', lineStyle: { color: TINTA, width: 2.2 },
+          markPoint: iRoic < 0 ? undefined : { silent: true, symbol: 'circle', symbolSize: 5, itemStyle: { color: TINTA },
+            label: { show: true, position: 'top', distance: 16, formatter: 'ROIC ' + pc(roic[iRoic]), color: TINTA, fontSize: 10.5, fontWeight: 600, backgroundColor: 'rgba(255,255,255,.9)', padding: [1, 3] },
+            data: [{ coord: [iRoic, roic[iRoic]] }] } },
+        /* rótulo en el último cierre real de caja (endLabel no lo muestra cuando la serie termina en nulos) */
+        { name: 'Caja', type: 'line', yAxisIndex: 1, data: cajaR, symbol: 'none', lineStyle: { color: AZUL, width: 2 },
+          markPoint: iCaja < 0 ? undefined : { silent: true, symbol: 'circle', symbolSize: 5, itemStyle: { color: AZUL },
+            label: { show: true, position: 'bottom', distance: 10, formatter: 'Caja ' + mu(cajaR[iCaja]) + (ultParcial && filas[iCaja].ym === ultParcial.slice(0, 7) ? ' al ' + ultParcial.slice(8, 10) + '/' + ultParcial.slice(5, 7) : ''), color: AZUL, fontSize: 10.5, fontWeight: 600, backgroundColor: 'rgba(255,255,255,.9)', padding: [1, 3] },
+            data: [{ coord: [iCaja, cajaR[iCaja]] }] } },
         { name: 'Caja proyectada', type: 'line', yAxisIndex: 1, data: cajaP, symbol: 'none', lineStyle: { color: AZUL, width: 2, type: [5, 4] }, endLabel: { show: true, formatter: p => p.value == null ? '' : 'Proyectada ' + mu(p.value), color: AZUL, fontSize: 10.5, backgroundColor: 'rgba(255,255,255,.9)', padding: [1, 3] } },
         { type: 'line', data: [], markLine: { silent: true, symbol: 'none', lineStyle: { color: TINTA, width: 1 }, label: { show: false }, data: [{ yAxis: 0 }] } },
+        /* EVA de 12 meses en M USD, en su propio panel: verde crea, rojo destruye; rótulo sólo en el último período (y en todos si son ejercicios) */
+        { name: 'EVA', type: 'bar', xAxisIndex: 1, yAxisIndex: 2, barMaxWidth: 26, barCategoryGap: '30%',
+          data: eva.map((v, i) => v == null ? null : { value: v, itemStyle: { color: v >= 0 ? VERDE : ROJO, opacity: i === iUlt ? 1 : 0.78 },
+            label: { show: st.gran === 'ej' || i === iUlt, position: v >= 0 ? 'top' : 'bottom', formatter: p => p.value.toFixed(2).replace('.', ','), color: v >= 0 ? VERDE : ROJO, fontSize: 10, fontWeight: i === iUlt ? 600 : 400 } }) },
+        { type: 'line', xAxisIndex: 1, yAxisIndex: 2, data: [], markLine: { silent: true, symbol: 'none', lineStyle: { color: TINTA, width: 1 }, label: { show: false }, data: [{ yAxis: 0 }] } },
         { type: 'line', yAxisIndex: 1, data: [], markLine: { silent: true, symbol: 'none', lineStyle: { color: AZUL, width: 1, opacity: .6 }, label: { show: !!CMIN, position: 'insideStartTop', formatter: 'Caja mínima ' + (CMIN ? mu2(CMIN) : ''), color: AZUL, fontSize: 10, backgroundColor: 'rgba(255,255,255,.9)', padding: [1, 3] }, data: CMIN ? [{ yAxis: CMIN / 1e6 }] : [] } }]
     });
     window.addEventListener('resize', () => ch.resize());
     // drill: tocar cualquier punto del período abre el ROIC de 12 meses a ese mes (repetible / no repetible → causas → cuentas → comprobante)
     if (ctx.D && ctx.nivelRoic) ch.getZr().on('click', e => {
-      const p = ch.convertFromPixel({ gridIndex: 0 }, [e.offsetX, e.offsetY]); if (!p) return;
+      const p = ch.convertFromPixel({ gridIndex: 0 }, [e.offsetX, e.offsetY]) || ch.convertFromPixel({ gridIndex: 1 }, [e.offsetX, e.offsetY]); if (!p) return;
       const f = filas[Math.round(p[0])]; if (!f || f.roic == null) return;
       ctx.D.abrir('ROIC de 12 meses a ' + F.mesL(f.ym), ctx.nivelRoic(f.ym));
     });
-    q('.lr-sub').textContent = `${st.medida === 'rep' ? 'ROIC repetible' : 'ROIC total'} de 12 meses ${uni === 'cons' ? 'de la empresa' : 'de ' + NOMU[uni]} y WACC de la empresa · caja disponible (sin cartera) · ${x[0]} a ${x[x.length - 1]}${ctx.horTxt ? ' · ' + ctx.horTxt() : ''}`;
+    q('.lr-sub').textContent = `${st.medida === 'rep' ? 'ROIC repetible' : 'ROIC total'} de 12 meses ${uni === 'cons' ? 'de la empresa' : 'de ' + NOMU[uni]} y WACC de la empresa · caja disponible (sin cartera)${ultParcial ? `, real hasta el ${ultParcial.slice(8, 10)}/${ultParcial.slice(5, 7)}/${ultParcial.slice(2, 4)} (después del mes elegido y del último cierre)` : ''} · ${x[0]} a ${x[x.length - 1]}${ctx.horTxt ? ' · ' + ctx.horTxt() : ''}`;
 
     // ---- lectura: ¿más líquido y menos rentable? correlación y cambio en el período
     const reales = filas.filter(f => f.roic != null && f.caja != null);

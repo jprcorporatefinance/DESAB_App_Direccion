@@ -419,7 +419,7 @@ def bajar_boletin() -> tuple[dict, str]:
     import pathlib
     import subprocess
     import sys as _sys
-    leg = pathlib.Path(__file__).resolve().parent.parent.parent / "desab-legislacion-mcp"
+    leg = __import__("rutas_datos").LEGISLACION
     r = subprocess.run([_sys.executable, "-X", "utf8", str(leg / "boletin.py")], cwd=leg, capture_output=True, text=True,
                        timeout=900, stdin=subprocess.DEVNULL)
     if r.returncode != 0:

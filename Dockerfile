@@ -16,7 +16,7 @@ RUN if [ "$MOTOR" = "1" ]; then       python -m venv /app/motor_proyeccion/.venv
 COPY . .
 RUN useradd -r -u 1001 desab && mkdir -p /trabajo && chown desab /trabajo && echo "${DESAB_VERSION}" > /app/VERSION
 USER desab
-ENV DESAB_APP_HOST=0.0.0.0 DESAB_APP_PUERTO=8790 DESAB_DIR_TRABAJO=/trabajo DESAB_VERSION=${DESAB_VERSION}     MOTOR_DATOS=/trabajo/motor MOTOR_DISPOSITIVO=cpu HF_HOME=/trabajo/motor/modelos_hf DESAB_BI_DATOS=/bi
+ENV DESAB_EN_CONTENEDOR=1 DESAB_APP_HOST=0.0.0.0 DESAB_APP_PUERTO=8790 DESAB_DIR_TRABAJO=/trabajo DESAB_VERSION=${DESAB_VERSION}     MOTOR_DATOS=/trabajo/motor MOTOR_DISPOSITIVO=cpu HF_HOME=/trabajo/motor/modelos_hf DESAB_BI_DATOS=/bi
 VOLUME /trabajo
 EXPOSE 8790
 HEALTHCHECK --interval=60s --timeout=5s --retries=3 \

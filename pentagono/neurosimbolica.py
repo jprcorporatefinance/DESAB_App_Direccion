@@ -43,10 +43,10 @@ SALIDA = AQUI / "datos" / "neurosimbolica.json"
 F_SERIE = AQUI / "datos" / "serie.json"
 F_AV = RAIZ / "plan_valor" / "datos" / "agregar_valor.json"
 F_VS = RAIZ / "valuacion" / "datos" / "valor_solvencia.json"
-F_CLI = JPR / "desab-clarion-mcp" / "desab_bi" / "datos" / "costo" / "eva_clientes.csv.gz"
+F_CLI = __import__("rutas_datos").BI / "costo" / "eva_clientes.csv.gz"
 F_BU = AQUI / "datos" / "bienes_uso.json"
-F_CHINA = JPR / "DESAB_ENTREGA_INTEGRAL" / "_china" / "datos" / "modelo.json"
-F_PRECIOS = JPR / "DESAB_extracciones" / "politica_de_precios" / "datos_precios.json"
+F_CHINA = __import__("rutas_datos").ENTREGA_INTEGRAL / "_china" / "datos" / "modelo.json"
+F_PRECIOS = __import__("rutas_datos").EXTRACCIONES / "politica_de_precios" / "datos_precios.json"
 
 
 def _j(p):
@@ -371,7 +371,7 @@ def calcular():
     # ---------- cap. 3: ontología de reglas, reglas que chocan
     reglas = [
         {"id": "R1", "tipo": "Económica", "regla": "ROIC repetible ≥ WACC efectivo", "hoy": f"{e26['roic_rep']*100:.2f} % contra {wacc26*100:.2f} % (EJ26)", "cumple": e26["roic_rep"] >= wacc26, "fuente": "Pentágono ①"},
-        {"id": "R2", "tipo": "Económica", "regla": "RONIC de 3 años ≥ WACC (capital nuevo crea valor)", "hoy": f"{ult['ronic3']*100:.1f} % (12 m a {ult['ym']})", "cumple": (ult.get("ronic3") or -1) >= ult["wacc"], "fuente": "Pentágono ④"},
+        {"id": "R2", "tipo": "Económica", "regla": "RONIC de 3 años ≥ WACC (capital nuevo crea valor)", "hoy": (f"{ult['ronic3']*100:.1f} % (12 m a {ult['ym']})" if ult.get("ronic3") is not None else f"sin capital nuevo material en 3 años (12 m a {ult['ym']}): no se mide"), "cumple": (ult.get("ronic3") or -1) >= ult["wacc"], "fuente": "Pentágono ④"},
         {"id": "R3", "tipo": "Liquidez", "regla": "Caja ≥ mínima de 2,95 M", "hoy": f"exceso {caja_libre:.2f} M", "cumple": caja_libre >= 0, "fuente": "Tesorería"},
         {"id": "R4", "tipo": "Covenant propio", "regla": "Deuda bancaria ≤ techo de Donaldson sin renovación", "hoy": f"techo {VS.get('donaldson', {}).get('techo', {}).get('mas_probable_sin_renovacion', -6.27):.2f} M contra deuda {VS.get('donaldson', {}).get('techo', {}).get('deuda_actual', 3.75):.2f} M", "cumple": False, "fuente": "Donaldson (1961)"},
         {"id": "R5", "tipo": "Solvencia", "regla": f"Z″ ≥ {z_regla:.2f} (no empeorar EJ26)", "hoy": f"Z″ {A['solvencia']['ej26']['z']:.2f} ({A['solvencia']['ej26']['bre']})", "cumple": A["solvencia"]["ej26"]["z"] >= z_regla - 1e-9, "fuente": "Altman"},
@@ -729,7 +729,8 @@ def calcular():
             "capitulos": caps, "fuentes": fuentes}
 
 
-F_LIBRO = pathlib.Path(r"E:/LECTURA OBLIGADA/_rag_jpr/libro_neurosimbolicas_completo.txt")
+# biblioteca RAG del consultor (opcional; sin ella los capítulos van sin bajada): JPR_RAG_DIR, igual que pentagono/trilema.py
+F_LIBRO = pathlib.Path(__import__("os").environ.get("JPR_RAG_DIR", r"E:/LECTURA OBLIGADA/_rag_jpr")) / "libro_neurosimbolicas_completo.txt"
 
 
 def _ledes() -> dict:

@@ -46,7 +46,7 @@ if str(RAIZ) not in sys.path:
 import config as C  # noqa: E402
 
 SALIDA = AQUI / "datos" / "negocios.json"
-BI = pathlib.Path(r"C:/Users/j_p_r/jpr/desab-clarion-mcp/desab_bi/datos")
+BI = __import__("rutas_datos").BI
 try:
     from . import motor as PM
     BI = PM.BI

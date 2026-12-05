@@ -32,7 +32,7 @@ import json
 import os
 import pathlib
 
-BI = pathlib.Path(os.environ.get("DESAB_BI_DATOS", r"C:/Users/j_p_r/jpr/desab-clarion-mcp/desab_bi/datos"))
+BI = __import__("rutas_datos").BI
 
 # ------------------------------------------------------------------ parámetros (valor, texto, unidad)
 PARAMS = {

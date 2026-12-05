@@ -22,7 +22,7 @@ import pandas as pd
 AQUI = pathlib.Path(__file__).parent
 XLS = AQUI / "datos" / "bienes_uso_axi.xls"
 CACHE = AQUI / "datos" / "bienes_uso.json"
-BI = pathlib.Path(os.environ.get("DESAB_BI_DATOS", r"C:/Users/j_p_r/jpr/desab-clarion-mcp/desab_bi/datos"))
+BI = __import__("rutas_datos").BI
 CIERRE_BASE = "2026-06"           # moneda de la planilla
 EJ_BASE = 2026
 # contrapartida por tipo de bien (asiento trimestral de la planilla, HABER)

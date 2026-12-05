@@ -22,7 +22,7 @@ import pandas as pd
 
 AQUI = pathlib.Path(__file__).parent
 DAT = AQUI / "datos"
-BI = pathlib.Path("C:/Users/j_p_r/jpr/desab-clarion-mcp/desab_bi/datos")
+BI = __import__("rutas_datos").BI
 NEG = AQUI.parent / "pentagono" / "datos" / "negocios.json"
 HOJA = {"FITOSANITARIOS": "fito", "SEMILLAS": "sem", "FERTILIZANTES": "fert", "VARIOS": "var", "COMBUSTIBLES": "comb"}
 NOMBRE = {"fito": "Fitosanitarios", "sem": "Semillas", "fert": "Fertilizantes", "var": "Varios", "comb": "Combustibles", "gra": "Granos",
@@ -102,7 +102,15 @@ def historia(x: pd.DataFrame) -> dict:
 # ------------------------------------------------------------------ EVA completo de la unidad (12 meses móviles)
 def unidades_12m() -> dict:
     d = json.load(open(NEG, encoding="utf-8"))
-    vent = [w for w in d["ventanas"] if w["ym"].endswith("-06") or w is d["ventanas"][-1]]
+    # la ventana de hoy es la del último mes PRESENTABLE del Pentágono (cerrado o cerrado por calendario), la misma de «ROIC por negocio»;
+    # antes era la última con datos (un mes en cierre), y Unidades y ROIC por negocio mostraban cifras distintas (QA 2.0.0, 05/12/2026)
+    try:
+        _S = json.load(open(AQUI.parent / "pentagono" / "datos" / "serie.json", encoding="utf-8"))
+        _pres = _S.get("ultimo_presentable")
+    except Exception:  # noqa: BLE001
+        _pres = None
+    _hoy = next((w for w in d["ventanas"] if w["ym"] == _pres), d["ventanas"][-1])
+    vent = [w for w in d["ventanas"] if (w["ym"].endswith("-06") and w["ym"] <= _hoy["ym"]) or w is _hoy]
     out = {"metodo": "pentagono/negocios.py: Σ unidades = empresa, causa por causa; WACC de la empresa (una sola tasa)", "ventanas": []}
     for w in vent:
         u = {}
@@ -221,7 +229,7 @@ def granos() -> dict:
     from agentes import herramientas as H
     out = {"informe": H.informe_granos({})}
     for f in ("b1_cuota_toneladas.json", "b2_propuesta.json"):
-        p = pathlib.Path("C:/Users/j_p_r/jpr/DESAB/docs/granos_propuesta") / f
+        p = __import__("rutas_datos").DOCS / "granos_propuesta" / f
         if p.exists():
             out[f.split(".")[0]] = json.load(open(p, encoding="utf-8"))
     return out
@@ -295,7 +303,7 @@ def optimos(hist: dict, u12: dict, comp: dict, wacc: float, fin: dict, mm: dict)
                                           "precio", "valor/analisis a_elast"))
     gr = ult.get("gra") or {}
     out["gra"] = {"eva_unidad_12m": gr.get("eva"), "eva_rep_12m": gr.get("eva_rep"), "roic_rep_12m": gr.get("roic_rep"),
-                  "palancas": [_p("Cuota de la cosecha de los clientes de insumos: originación cubierta, comisión y servicio", 0.369, None,
+                  "palancas": [_p("Cuota de la cosecha de los clientes de insumos: originación cubierta, comisión y servicio", __import__("plan_valor.supuestos_palancas", fromlist=["x"]).EVA_ANUAL["granos"], None,
                                   "Sin riesgo de precio si se calza en el día (propuesta 28)",
                                   "Propuesta de granos del 16/11: 177 mil t hoy y 224 mil t en 26/27 con 15 % de captación de los 1.643 clientes que no entregan.",
                                   "escala", "DESAB/docs/granos_propuesta/b2_propuesta.json"),

@@ -30,7 +30,7 @@ from collections import defaultdict
 
 RAIZ = pathlib.Path(__file__).resolve().parent.parent
 SALIDA = RAIZ / "datos" / "caja_unidades.json"
-BI = pathlib.Path("C:/Users/j_p_r/jpr/desab-clarion-mcp/desab_bi/datos/costo/eva_renglones.csv.gz")
+BI = __import__("rutas_datos").BI / "costo" / "eva_renglones.csv.gz"
 AGREGAR = RAIZ / "plan_valor" / "datos" / "agregar_valor.json"
 
 UNIDADES = ["fito", "fert", "sem", "var", "comb", "gra", "serv", "central"]

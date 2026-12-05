@@ -17,7 +17,7 @@ import pandas as pd
 
 AQUI = pathlib.Path(__file__).parent
 P = AQUI.parent
-COSTO = P.parent / "desab-clarion-mcp" / "desab_bi" / "datos" / "costo"
+COSTO = __import__("rutas_datos").BI / "costo"
 SALIDA = P / "static" / "presentacion" / "agregar_valor.html"
 JSON_SAL = AQUI / "datos" / "agregar_valor.json"
 T = 0.35

@@ -39,7 +39,21 @@ REGLA = {   # palanca → (filtro de partidas, línea, factibilidad, por qué)
                "Gastos: fijo", "baja", "Decisión estructural del Directorio: convertir a punto de retiro o cerrar, con riesgo de perder clientes."),
 }
 # EVA anual a régimen de cada palanca (después de impuestos), el mismo del puente
-ANUAL = {"atencion": 0.471, "compra": 0.226, "granos": 0.369, "z41": 0.067, "backoffice": 0.117, "plazas": 0.2925}
+# atención, granos, back office y plazas: supuestos de la consultoría (plan_valor/supuestos_palancas.py); compra y Z41 se leen de
+# unidades.json en generar() (antes 0,226 y 0,067 escritos a mano), igual que en plan_valor/presupuesto.py
+from plan_valor import supuestos_palancas as _SP
+ANUAL = {"atencion": _SP.EVA_ANUAL["atencion"], "compra": 0.226, "granos": _SP.EVA_ANUAL["granos"], "z41": 0.067,
+         "backoffice": _SP.EVA_ANUAL["backoffice"], "plazas": _SP.EVA_ANUAL["plazas"]}
+
+
+def _anual_de_unidades() -> None:
+    """Compra y Corteva Z41 con el EVA de las palancas de plan_valor/datos/unidades.json (los mismos grupos que presupuesto.py)."""
+    try:
+        op = json.load(open(DAT / "unidades.json", encoding="utf-8"))["optimos"]
+    except Exception:  # noqa: BLE001 — sin unidades.json quedan los valores medidos el 22/11/2026
+        return
+    g = lambda G: sum(p["eva"] or 0 for h in op.values() for p in h["palancas"] if p["grupo"] == G)  # noqa: E731
+    ANUAL["compra"], ANUAL["z41"] = round(g("compra"), 4), round(g("financiacion"), 4)
 CAPITAL = {"stock": ("Compras y Logística de abastecimiento", "alta", "Decisión interna: comprar contra pedido y metas mensuales de stock por rubro."),
            "cobro": ("Créditos y cobranzas", "media", "Depende de la conducta de pago de los clientes; requiere límites cargados en el ERP.")}
 
@@ -47,6 +61,7 @@ CAPITAL = {"stock": ("Compras y Logística de abastecimiento", "alta", "Decisió
 def generar() -> dict:
     import config as C
     import presupuesto_org as PO
+    _anual_de_unidades()
     PR = json.load(open(DAT / "presupuesto.json", encoding="utf-8"))
     RC = json.load(open(DAT / "roic_causas.json", encoding="utf-8"))
     P, V, aj, hc = PO._calc()

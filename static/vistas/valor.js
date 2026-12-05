@@ -215,10 +215,10 @@
               label: { show: true, position: "insideTop", distance: 4, fontSize: 10, color: "#fff", formatter: q => f.N(q.value, 0) + " %" }, tooltip: { valueFormatter: v => f.N(v, 1) + " %" } },
             { type: "line", name: "días de la parte cobrada tarde", yAxisIndex: 1, data: ejs.map(e => +(((B.find(x => x.ej === e && x.bb === "ctdo") || {}).dias_tarde || 0)).toFixed(0)), itemStyle: { color: C("--s2") },
               label: { show: true, position: "top", distance: 6, fontSize: 10, color: C("--s2"), backgroundColor: C("--surface"), padding: [1, 3], borderRadius: 3, formatter: q => f.N(q.value, 0) + " d" }, labelLayout: { hideOverlap: true }, tooltip: { valueFormatter: v => f.N(v, 0) + " días" } }] }))));
-      const cl = (d.cobro_clientes || []).slice(0, 150).map(x => Object.assign({}, x, { exceso: x.real - x.pact, cargo: x.imp * Math.max(0, x.real - x.pact) / 365 * W }));
+      const cl = (d.cobro_clientes || []).slice(0, 150).map(x => Object.assign({}, x, { exceso: x.real - x.pact, cargo: x.imp * Math.max(0, x.real - x.pact) / 365 * W, cargo_anual: x.imp * Math.max(0, x.real - x.pact) / 365 * W / 2 }));   // la venta suma dos ejercicios (EJ25 y EJ26): el cargo de un año es la mitad (QA 2.0.0)
       cl.sort((a, b) => b.cargo - a.cargo);
-      root.append(card("Clientes: cargo por capital del atraso (EJ25–EJ26)", "Venta, días reales y pactados ponderados; cargo = venta × días de más ÷ 365 × WACC.", tabla([{ t: "Cliente", k: "cli" }, { t: "Venta", k: "imp", fmt: M },
-        { t: "Días reales", k: "real", fmt: N0 }, { t: "Días pactados", k: "pact", fmt: N0 }, { t: "Exceso", k: "exceso", fmt: N0 }, { t: "Cargo por año (USD)", k: "cargo", fmt: N0 }], cl, { alto: 520, clic: x => UI.drill && UI.drill.ficha && UI.drill.ficha("cliente", x.cli) })));
+      root.append(card("Clientes: cargo por capital del atraso (EJ25–EJ26)", "Venta de los dos ejercicios, días reales y pactados ponderados; cargo = venta × días de más ÷ 365 × WACC (de los dos ejercicios) y su mitad por año.", tabla([{ t: "Cliente", k: "cli" }, { t: "Venta", k: "imp", fmt: M },
+        { t: "Días reales", k: "real", fmt: N0 }, { t: "Días pactados", k: "pact", fmt: N0 }, { t: "Exceso", k: "exceso", fmt: N0 }, { t: "Cargo EJ25–EJ26 (USD)", k: "cargo", fmt: N0 }, { t: "Cargo por año (USD)", k: "cargo_anual", fmt: N0 }], cl, { alto: 520, clic: x => UI.drill && UI.drill.ficha && UI.drill.ficha("cliente", x.cli) })));
     } });
 
   // ================================================================ BONIFICACIONES

@@ -18,7 +18,7 @@ from pathlib import Path
 
 import nucleo as N
 
-RAG = Path(os.environ.get("DESAB_LEGISLACION_DIR", r"C:\Users\j_p_r\jpr\desab-legislacion-mcp"))
+RAG = __import__("rutas_datos").LEGISLACION
 SERIE_RAG = RAG / "corpus" / "indices_facpce" / "serie.json"
 CSV = N.TRABAJO / "cierre" / "indices_facpce.csv"
 FUENTE = N.TRABAJO / "cierre" / "indices_facpce_fuente.json"

@@ -4,6 +4,9 @@
    caja mínima y su costo. La banda dice cuánto tener en pesos (pico de 15 días, regla de la posición óptima) y cuánto en dólares.
    Cada barra abre sus comprobantes. Datos: /api/pentagono/vivo/flujo (pentagono/flujo_bancos.py). Gráfico con G.montar + G.marco. */
 (function () {
+  /* «Recalcular ahora»: marca el pedido para que el servidor recalcule en el momento y vuelve a pintar la pantalla */
+  document.addEventListener('click', e => { if (e.target && e.target.id === 'fb-forzar') { e.preventDefault(); window.__fbForzar = true; window.dispatchEvent(new HashChangeEvent('hashchange')); } });
+
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const C = { tinta: '#121212', azul: '#1F4E79', naranja: '#D9822B', verde: '#2B8A3E', rojo: '#C8102E', rojo2: '#E8A6A6', verde2: '#9CC9A6',
@@ -73,7 +76,8 @@
     async function cargar() {
       const cuerpo = $('#fb-cuerpo');
       cuerpo.querySelector('.fb-lienzo') ? cuerpo.style.opacity = .5 : 0;
-      let D; try { D = await pedir('/api/pentagono/vivo/flujo?escenario=' + esc0 + SUPQ); } catch (e) { cuerpo.innerHTML = `<div class="aviso">No se pudo armar el flujo: ${esc(e.message)}</div>`; return; }
+      const FZ = window.__fbForzar ? '&forzar=1' : ''; window.__fbForzar = false;
+      let D; try { D = await pedir('/api/pentagono/vivo/flujo?escenario=' + esc0 + SUPQ + FZ); } catch (e) { cuerpo.innerHTML = `<div class="aviso">No se pudo armar el flujo: ${esc(e.message)}</div>`; return; }
       cuerpo.style.opacity = 1;
       DATA = D;
       pintar(cuerpo, D);
@@ -84,7 +88,7 @@
       const nP = P.dias.length, iMin = P.saldo_estimado.reduce((a, v, i, x) => v < x[a] ? i : a, 0);
       const mc = CO.mayor_cierre_ayer || {};
       cuerpo.innerHTML = `
-        <div class="fb-sello"><b>Hoy en banco ${fm(D.saldo_hoy)}</b> (foto de Tesorería del ${fecha(D.hoy)}: pesos ${fm((CO.por_moneda || {}).ARS)}, dólares ${fm((CO.por_moneda || {}).USD)}) · mayor de Clarion al cierre de ayer ${fm(mc.total_usd)} (pesos ${nf((mc.pesos_ars || 0) / 1e6, 1)} M$ al BNA ${nf(mc.tc, 1)}; dólares ${fm(mc.dolares_usd)}) · escenario <b>${esc(D.escenario.nombre)}</b>${D.escenario.desde ? ', cambios desde ' + esc(D.escenario.desde) : ''}.
+        <div class="fb-sello"><b>Hoy en banco ${fm(D.saldo_hoy)}</b> (foto de Tesorería del ${fecha(D.hoy)}: pesos ${fm((CO.por_moneda || {}).ARS)}, dólares ${fm((CO.por_moneda || {}).USD)}) · mayor de Clarion al cierre de ayer ${fm(mc.total_usd)} (pesos ${nf((mc.pesos_ars || 0) / 1e6, 1)} M$ al BNA ${nf(mc.tc, 1)}; dólares ${fm(mc.dolares_usd)}) · escenario <b>${esc(D.escenario.nombre)}</b>${D.escenario.desde ? ', cambios desde ' + esc(D.escenario.desde) : ''}.${D.calculado ? ` · <span style="color:#666">calculado ${esc(D.calculado.slice(8, 10) + '/' + D.calculado.slice(5, 7) + ' ' + D.calculado.slice(11, 16))}${D.recalculando ? ' · <b>actualizando en segundo plano</b> (recargá en un minuto)' : ''}</span> <a href="#" id="fb-forzar" style="font-size:12px">Recalcular ahora</a>` : ''}
           ${D.aviso_historia ? `<br><span style="color:${C.rojo}">${esc(D.aviso_historia)}</span>` : ''}</div>
         <div id="fb-oficial"></div>
         <div class="kpis k6">

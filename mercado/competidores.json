@@ -1,6 +1,6 @@
 {
  "actualizado": "2026-10-29",
- "nota": "Investigación en fuentes públicas (sitios de las empresas, mapa público de ACA, guía comercial de Venado Tuerto, notas de prensa). Los tamaños son los publicados (algunos viejos, con su año); null = no hay dato público. Las coordenadas son las de la localidad. No se encontraron listas públicas de distribuidores oficiales de Corteva, Bayer, BASF, Don Mario ni Profertil/Yara por localidad. verificado=false: la fuente es un aviso laboral o una red social, no la página de la empresa.",
+ "nota": "Investigación en fuentes públicas (sitios de las empresas, mapa público de ACA, guía comercial de Venado Tuerto, notas de prensa). Los tamaños son los publicados (algunos viejos, con su año); donde falta un tamaño es porque no hay dato público. Las coordenadas son las de la localidad. No se encontraron listas públicas de distribuidores oficiales de Corteva, Bayer, BASF, Don Mario ni Profertil/Yara por localidad. Las fichas sin verificar tienen como fuente un aviso laboral o una red social, no la página de la empresa.",
  "mercado_nacional": [
   {
    "dato": "Consumo de fertilizantes 2025 (preliminar, Fertilizar): 5,1 Mt, +3 % interanual",

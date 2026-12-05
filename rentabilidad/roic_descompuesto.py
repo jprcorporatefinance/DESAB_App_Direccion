@@ -29,7 +29,7 @@ Riesgo país: EMBI Argentina mensual (ArgentinaDatos, la misma serie que usa el 
 import json, os, pathlib
 import pandas as pd
 
-D = os.environ.get("DESAB_BI_DATOS", r"C:/Users/j_p_r/jpr/desab-clarion-mcp/desab_bi/datos")
+D = os.environ.get("DESAB_BI_DATOS") or str(pathlib.Path(__file__).resolve().parents[1].parent / "desab-clarion-mcp" / "desab_bi" / "datos")
 OUT = os.environ.get("ROIC_SALIDA") or str(pathlib.Path(__file__).parent / "roic_descompuesto.json")
 import sys as _s
 _s.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))

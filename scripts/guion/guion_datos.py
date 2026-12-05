@@ -1,5 +1,11 @@
 # -*- coding: utf-8 -*-
-"""Contenido del guion de la exposición (una entrada por lámina de static/presentacion/etapas.html)."""
+"""Contenido del guion de la exposición (una entrada por lámina de static/presentacion/etapas.html).
+
+HISTÓRICO (nota de la entrega 2.0.0, 05/12/2026): este guion es el de la presentación de 4 etapas del 30/10–02/11/2026 y sus
+cifras son las de esa fecha (memoria razonada del 30/10). No lo lee ninguna pantalla ni «Actualizar todo». El guion vigente se
+genera con las cifras canónicas de la app:  python -X utf8 -m pentagono.exposicion --base <instancia>  (Manual y Speech en
+entregables/exposicion_directorio/). No usar las cifras de este archivo ante la Dirección.
+"""
 
 TITULO = "Guion de la exposición a la Dirección"
 SUB = "DESAB S.A. · Qué pasó, por qué pasó, qué es probable que pase y qué proponemos"

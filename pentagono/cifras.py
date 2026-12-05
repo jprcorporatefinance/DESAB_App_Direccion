@@ -86,6 +86,11 @@ def canonicas() -> dict:
             "i_prov_con_costo": rd.get("i_prov"), "prov_con_costo": rd.get("prov_con"), "prov_sin_costo": rd.get("prov_sin"), "deuda_bancaria": rd.get("banco"),
             "eva": ej.get("eva"), "eva_rep": ej.get("eva_rep"), "eva_norep": ej.get("eva_norep"), "dias": ej.get("dias"),
             "z2": alt.get("z"), "z2_repetible": alt.get("z_repetible"), "z2_rating": alt.get("bre"), "merton_pd": alt.get("merton_pd"),
+            # días de crédito a clientes OFICIALES del ejercicio (regla M16, comparables: cuenta corriente + cheques por vencer), 12 meses a junio
+            "d_cobro": (por_mes(S).get(f"{ej.get('ej')}-06") or {}).get("d_cobro"),
+            "d_cobro_ctacte": (por_mes(S).get(f"{ej.get('ej')}-06") or {}).get("d_cobro_ctacte"),
+            "d_cobro_nota": ("Oficial: d_cobro (cuenta corriente + cheques por vencer, saldos promedio de 12 meses a junio, M16). "
+                             "dias.cobro es la descomposición del capital de Rentabilidad (deudores ÷ ventas del ejercicio): otra base, no se cita como días de cobro."),
         },
         "ultimos_12m": {
             "ym": u.get("ym"), "periodo": f"12 meses móviles a {u.get('ym')}", "estado_mes": u.get("estado_mes"),

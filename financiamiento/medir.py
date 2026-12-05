@@ -193,7 +193,7 @@ if __name__ == "__main__":
     if "--extraer" in sys.argv:
         extraer()
     import pandas as pd
-    A = pd.read_csv(r"C:/Users/j_p_r/jpr/desab-clarion-mcp/desab_bi/datos/metricas/metricas_anuales.csv", sep=";", index_col=0)
+    A = pd.read_csv(__import__("rutas_datos").BI / "metricas" / "metricas_anuales.csv", sep=";", index_col=0)
     S = {int(e): {"proveedores": float(a.proveedores), "deuda_bancaria": float(a.deuda_bancaria)} for e, a in A.iterrows()}
     R = medir(saldos=S)
     json.dump(R, open(DAT / "costo_financiamiento.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1, default=str)

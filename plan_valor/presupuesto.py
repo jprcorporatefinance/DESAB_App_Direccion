@@ -25,6 +25,8 @@ import pathlib
 
 import numpy as np
 
+from plan_valor import supuestos_palancas as SP
+
 AQUI = pathlib.Path(__file__).parent
 DAT = AQUI / "datos"
 RAIZ = AQUI.parent
@@ -80,11 +82,11 @@ def palancas(meses: list[str]) -> list[dict]:
     def caja_grupo(g):
         return sum(p["caja"] or 0 for h in op.values() for p in h["palancas"] if p["grupo"] == g)
     stock_caja = caja_grupo("stock")                                                  # 7,75 M
-    atencion = 0.471 / (1 - T)                                                        # prop. 33, antes de impuesto
+    atencion = SP.EVA_ANUAL["atencion"] / (1 - T)                                                        # prop. 33, antes de impuesto
     compra = grupo("compra") / (1 - T)
-    granos = 0.369 / (1 - T)
+    granos = SP.EVA_ANUAL["granos"] / (1 - T)
     z41 = grupo("financiacion") / (1 - T)
-    cobro_caja = 7.7                                                                  # prop. 29: 85 días a jun-27
+    cobro_caja = SP.COBRO_CAJA                                                                  # prop. 29: 85 días a jun-27
     out = [
         {"id": "stock", "prop": 30, "t": "Stock por rubro al cuartil favorable (metas mensuales)", "linea": None,
          "capital": -stock_caja * _rampa(meses, "2026-12", "2027-06"), "pl": np.zeros(12)},
@@ -101,9 +103,9 @@ def palancas(meses: list[str]) -> list[dict]:
         # estructura (causas y soluciones, EVA central después de impuestos): back office centralizado (23 → 16 personas) y
         # convertir Marcos Juárez, General Villegas y Teodelina (EVA por plaza negativo 3 ejercicios seguidos)
         {"id": "backoffice", "prop": None, "t": "Centralizar el back office de las sucursales (23 → 16 personas)", "linea": "Gastos: fijo",
-         "capital": np.zeros(12), "pl": 0.117 / (1 - T) / 12 * _rampa(meses, "2027-02", "2027-05")},
+         "capital": np.zeros(12), "pl": SP.EVA_ANUAL["backoffice"] / (1 - T) / 12 * _rampa(meses, "2027-02", "2027-05")},
         {"id": "plazas", "prop": None, "t": "Convertir Marcos Juárez, General Villegas y Teodelina (estructura liviana)", "linea": "Gastos: fijo",
-         "capital": np.zeros(12), "pl": 0.2925 / (1 - T) / 12 * _rampa(meses, "2027-03", "2027-06")},
+         "capital": np.zeros(12), "pl": SP.EVA_ANUAL["plazas"] / (1 - T) / 12 * _rampa(meses, "2027-03", "2027-06")},
     ]
     for p in out:
         p["eva_mes"] = p["pl"] * (1 - T) - w / 12 * p["capital"]                     # ΔEVA mensual: ΔNOPAT − WACC/12 × ΔK
@@ -243,7 +245,7 @@ def generar() -> dict:
            "wacc": C.WACC, "eerr": {"base": {"total": tb, "mes": mb}, "optimo": {"total": to, "mes": mo}},
            "palancas": [{"id": p["id"], "prop": p["prop"], "t": p["t"], "linea": p["linea"], "pl_mes": [round(x, 4) for x in p["pl"]],
                          "capital_mes": [round(x, 3) for x in p["capital"]], "eva_ej27": eva_pal[p["id"]], "capital_fin": cap_fin[p["id"]]} for p in pal],
-           "eva_palancas_ej27": round(sum(eva_pal.values()), 4), "eva_palancas_anual_pleno": round(0.471 + 0.369 + 0.117 + 0.2925 + sum(p["eva"] or 0 for h in json.load(open(DAT / "unidades.json", encoding="utf-8"))["optimos"].values()
+           "eva_palancas_ej27": round(sum(eva_pal.values()), 4), "eva_palancas_anual_pleno": round(sum(SP.EVA_ANUAL.values()) + sum(p["eva"] or 0 for h in json.load(open(DAT / "unidades.json", encoding="utf-8"))["optimos"].values()
                                                                       for p in h["palancas"] if p["grupo"] in ("compra", "financiacion"))
                                               - C.WACC * sum(p["capital"][-1] for p in pal), 4),
            "caja": cj, "solvencia": sv, "arbol": arb, "cuentas": cuentas,

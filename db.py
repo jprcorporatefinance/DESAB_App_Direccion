@@ -49,6 +49,14 @@ def _password():
     pwd = _env("DESAB_DB_PASSWORD")
     if pwd:
         return pwd
+    f = _env("DESAB_DB_PASSWORD_FILE")      # secreto de Docker o archivo fuera del repositorio con la clave (una línea)
+    if f:
+        try:
+            v = pathlib.Path(f).read_text(encoding="utf-8").strip()
+            if v:
+                return v
+        except OSError:
+            pass
     try:
         import keyring
 
@@ -63,7 +71,7 @@ def conectar():
         raise RuntimeError("Falta configurar: " + ", ".join("DESAB_DB_" + f.upper() for f in faltan))
     pwd = _password()
     if pwd is None:
-        raise RuntimeError("No hay contraseña: definí DESAB_DB_PASSWORD.")
+        raise RuntimeError("No hay contraseña: definí DESAB_DB_PASSWORD o DESAB_DB_PASSWORD_FILE.")
     return pymysql.connect(host=CFG["host"], port=CFG["port"], user=CFG["user"], password=pwd,
                            database=CFG["database"], charset="utf8mb4", connect_timeout=15,
                            read_timeout=CFG["timeout_s"] + 10, write_timeout=30, autocommit=False)

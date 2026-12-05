@@ -75,3 +75,6 @@ verificacion/datos/
 /res_fin.pkl
 /rd_hist.json
 *.pkl
+
+# flujo de bancos guardado por escenario (pentagono/flujo_bancos.py, se recalcula solo)
+datos/flujo_bancos_cache/

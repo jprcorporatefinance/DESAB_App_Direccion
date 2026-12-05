@@ -175,7 +175,7 @@ def _rutas_viejas():
         out.append(pathlib.Path(os.environ["DESAB_FLUJO_SQLITE"]))
     out += [pathlib.Path.home() / "jpr" / "DESAB_extracciones" / "flujo" / "flujo_fondos.sqlite",
             pathlib.Path.home() / "DESAB_extracciones" / "flujo" / "flujo_fondos.sqlite",
-            pathlib.Path(__file__).resolve().parents[2] / "DESAB_extracciones" / "flujo" / "flujo_fondos.sqlite",
+            __import__("rutas_datos").EXTRACCIONES / "flujo" / "flujo_fondos.sqlite",
             N.TRABAJO / "flujo_fondos.sqlite"]
     vistas, res = set(), []
     for p in out:

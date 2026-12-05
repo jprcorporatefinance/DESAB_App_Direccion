@@ -319,7 +319,7 @@ def eva_plazas() -> dict:
     import os
     import rentabilidad
     r = rentabilidad.plazas()
-    BI = pathlib.Path(os.environ.get("DESAB_BI_DATOS", r"C:/Users/j_p_r/jpr/desab-clarion-mcp/desab_bi/datos"))   # igual que causas/
+    BI = __import__("rutas_datos").BI   # igual que causas/
     mix = {}
     try:
         m = json.loads((BI / "costo" / "motor_mix.json").read_text(encoding="utf-8"))

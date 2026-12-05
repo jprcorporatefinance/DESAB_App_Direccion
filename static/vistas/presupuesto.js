@@ -7,7 +7,7 @@
   const cache = {};
   async function estado(forzar) { if (!cache.estado || forzar) cache.estado = await api("/api/estado"); if (!C.version || !cache.estado.versiones.some(v => v.id == C.version)) { const vs = cache.estado.versiones; const v = vs.find(x => x.estado === "aprobado") || vs.find(x => x.optimizada) || vs[0]; C.version = v ? v.id : null; } return cache.estado; }
   async function calc(mc = false) { await estado(); if (!C.version) throw new Error("No hay presupuestos: creá uno en Presupuesto › Versiones."); const k = `${C.version}|${C.escenario}|${mc}`; if (!cache[k]) cache[k] = await api(`/api/calculo/${C.version}?escenario=${C.escenario}${mc ? "&mc=1" : ""}`); return cache[k]; }
-  async function ctrl() { const k = "ctrl" + C.version; if (!cache[k]) cache[k] = await api(`/api/control/${C.version}`); return cache[k]; }
+  async function ctrl() { await estado(); if (!C.version) throw new Error("No hay presupuestos: creá uno en Presupuesto › Versiones."); const k = "ctrl" + C.version; if (!cache[k]) cache[k] = await api(`/api/control/${C.version}`); return cache[k]; }
   const limpiar = () => Object.keys(cache).forEach(k => delete cache[k]);
   UI.ppto = { estado, calc, ctrl, limpiar };
   const rows = df => { const o = {}; df.columns.forEach((c, j) => o[c] = df.data.map(r => r[j])); return o; };

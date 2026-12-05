@@ -10,7 +10,7 @@ import os
 import pathlib
 import sys
 
-RAIZ = pathlib.Path(r"C:\Users\j_p_r\jpr\DESAB_plataforma")
+RAIZ = pathlib.Path(__file__).resolve().parent.parent
 os.chdir(RAIZ)
 sys.path.insert(0, str(RAIZ))
 

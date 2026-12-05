@@ -362,7 +362,7 @@
       { t: 'Rentabilidad y valor', q: '¿Creamos valor?', items: [['roic', 'ROIC, WACC y EVA: cascada y serie'], ['spread', 'Spread y EVA: margen × rotación']] },
       { t: 'Margen y resultado', q: '¿Cuánto ganamos y con qué margen?', items: [['resultados', 'Resultados'], ['tradicional', 'Tablero tradicional'], [M('valor-historia'), 'Margen: precio, costo y volumen'], [M('costo-kardex'), 'Costo de ventas por kardex']] },
       { t: 'Capital y flujos', q: '¿Cuánto capital usamos y cuánta caja generó?', items: [['capital-empleado', 'Capital empleado: usos y fuentes'], ['flujos', 'FCFF · FCFE · FCFD'], ['bienes', 'Bienes de uso'], [M('estados'), 'Estados de gestión']] },
-      { t: 'Equilibrio y obligaciones', q: '¿Cubrimos las obligaciones?', items: [[M('punto-equilibrio'), 'Punto de equilibrio económico, financiero y de caja']] },
+      { t: 'Equilibrio y obligaciones', q: '¿Cubrimos las obligaciones?', items: [['equilibrio-obligaciones', 'Equilibrio contra obligaciones: la serie'], [M('punto-equilibrio'), 'Punto de equilibrio de un mes, por familia']] },
       { t: 'Valuación', q: '¿Cuánto vale DESAB?', items: [['plan-valor', 'APV y valor (oficial)'], [M('valuacion-cfroi'), 'Valor por CFROI (Madden)']] }] },
     { id: 'g-porque', tit: 'Por qué pasó', n: '2', baj: 'Las causas, abiertas hasta la mínima unidad: valor, negocio, territorio, centro de costo, cliente, proveedor y mercado.', secs: [
       { t: 'Valor', items: [['formacion-valor', 'Cómo se forma el valor: ROE contra Ke'], ['crecimiento-valor', 'Crecimiento y valor'], ['porque-roic', 'Por qué cambia el ROIC'], ['plan-eva', 'Causas del ROIC y EVA'], ['costo-capital', 'Costo de capital: qué tasa y por qué rinde poco']] },
@@ -603,7 +603,8 @@
     document.title = `${def[0] ? tituloDe(def[0]) + ' · ' : ''}DESAB · Dirección y Valor`;
     const app = $('#app'); app.dataset.ruta = def[0];
     app.innerHTML = '<div class="cargando">Leyendo…</div>';
-    try { await def[2](app); if (yo === NAV) ligar(app); } catch (e) { console.error(e); if (yo === NAV) error(app, e); }
+    // una pantalla que termina de cargar después de que se eligió otra escribe sobre elementos que ya no están: ese error no es de la pantalla nueva
+    try { await def[2](app); if (yo === NAV) ligar(app); } catch (e) { if (yo === NAV) { console.error(e); error(app, e); } }
     // controles globales (04/12/2026): la unidad elegida abre su bloque propio arriba y toda figura sin corte lleva el sello de consolidada
     if (yo === NAV && window.UNI && (S.uni || 'cons') !== 'cons') {
       if (BLOQUE_UNI.has(def[0])) { try { await window.UNI.bloque(app, { S, api, cache }); } catch (e) { console.warn('bloque unidad', e); } }

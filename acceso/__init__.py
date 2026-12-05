@@ -41,7 +41,26 @@ TITULO = "Usuarios y accesos"
 AQUI = pathlib.Path(__file__).resolve().parent
 HORAS = float(os.environ.get("DESAB_SESION_HORAS", "12"))
 COOKIE = "desab_sesion"
-SIN_LOGIN = os.environ.get("DESAB_SIN_LOGIN", "0") == "1"
+
+
+def _sin_login_permitido() -> bool:
+    """DESAB_SIN_LOGIN=1 sólo vale en la PC de desarrollo: servidor escuchando en 127.0.0.1 y fuera de un contenedor (entrega 2.0.0).
+    En la imagen Docker (DESAB_APP_HOST=0.0.0.0, /.dockerenv) o escuchando en la red se ignora y la plataforma pide usuario y clave."""
+    if os.environ.get("DESAB_SIN_LOGIN", "0") != "1":
+        return False
+    host = os.environ.get("DESAB_APP_HOST", "127.0.0.1").strip().lower()
+    contenedor = pathlib.Path("/.dockerenv").exists() or os.environ.get("DESAB_EN_CONTENEDOR") == "1"
+    if host not in ("127.0.0.1", "localhost", "::1") or contenedor:
+        print("DESAB_SIN_LOGIN=1 ignorado: sólo vale en la PC de desarrollo con DESAB_APP_HOST=127.0.0.1 y fuera de Docker. "
+              "Se pide usuario y clave.", flush=True)
+        os.environ["DESAB_SIN_LOGIN"] = "0"   # los módulos que leen la variable (agentes, logic_lm) ven lo mismo
+        return False
+    return True
+
+
+SIN_LOGIN = _sin_login_permitido()
+# en modo sin ingreso, un pedido que llega por un proxy (Tailscale Funnel/Serve, Caddy, túnel) se rechaza: el modo es sólo para esta PC
+_CABECERAS_PROXY = ("x-forwarded-for", "forwarded", "x-real-ip", "tailscale-funnel-request", "tailscale-user-login", "cf-connecting-ip")
 
 # ------------------------------------------------------------------ módulos y perfiles
 MODULOS = {
@@ -433,6 +452,10 @@ class Acceso(BaseHTTPMiddleware):
             return Response("Esta plataforma sólo se abre desde la red de DESAB o conectado a la VPN.", status_code=403,
                             media_type="text/plain; charset=utf-8")
         if SIN_LOGIN:
+            directo = request.client.host if request.client else ""
+            if directo not in ("127.0.0.1", "::1", "localhost", "testclient") or any(h in request.headers for h in _CABECERAS_PROXY):
+                return Response("Esta instancia corre sin ingreso (PC de desarrollo) y sólo atiende pedidos de la misma PC.", status_code=403,
+                                media_type="text/plain; charset=utf-8")
             request.state.usuario, request.state.rol = os.environ.get("DESAB_USUARIO_LOCAL", "jpr"), "edicion"
             request.state.permisos = {m: "C" for m in MODULOS}
             request.state.vendedor = int(os.environ["DESAB_VENDEDOR_LOCAL"]) if os.environ.get("DESAB_VENDEDOR_LOCAL") else None

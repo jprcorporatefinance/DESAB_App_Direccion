@@ -3,7 +3,7 @@ import pandas as pd, numpy as np, json, os, pathlib
 RAIZ = pathlib.Path(__file__).resolve().parents[2]
 R = str(RAIZ / "datos" / "costo" / "raw") + os.sep
 OUT = RAIZ / "datos" / "valor"; OUT.mkdir(parents=True, exist_ok=True)
-EXTR = RAIZ.parent / "DESAB_extracciones"
+EXTR = __import__("rutas_datos").EXTRACCIONES
 MERCADO = RAIZ / "datos" / "mercado.sqlite"
 import datetime as _dt
 _h = _dt.date.today()

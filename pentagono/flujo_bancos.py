@@ -319,6 +319,8 @@ def calcular(escenario: str = "base", desde: str | None = None, supuestos: dict 
     from tesoreria import caja_multiescala_api as MA, posicion_optima as PO
     from pentagono import presupuesto_vivo as PV, cifras as CF
     r = _causal()
+    if not r.get("fecha"):   # sin foto de Tesorería o sin comportamiento medido: caja_causal devuelve {"vacio": True, "mensaje": ...}
+        raise RuntimeError(r.get("mensaje") or "Falta la caja por causa de Tesorería (foto del día y comportamiento).")
     hoy = _d(r["fecha"])
     ayer = hoy - dt.timedelta(days=1)
     si = r["saldo_inicial"]
@@ -572,7 +574,14 @@ def calcular(escenario: str = "base", desde: str | None = None, supuestos: dict 
     except Exception as e:  # noqa: BLE001
         import traceback; traceback.print_exc()
         out["riesgo"] = {"error": f"{type(e).__name__}: {e}"}
-    try:   # plan para cubrir el faltante (pentagono/flujo_plan.py): con las palancas, a la mitad, metas y regla
+    poner_plan(out)
+    return out
+
+
+def poner_plan(out: dict) -> dict:
+    """Plan para cubrir el faltante (pentagono/flujo_plan.py): con las palancas, a la mitad, metas y regla. Es barato: se rearma en cada
+    pedido sobre el flujo guardado, así un cambio de palancas se ve al instante sin recalcular el flujo."""
+    try:
         from pentagono import flujo_plan as FP
         pl = FP.calcular(out)
         out["plan"] = {"con": pl, "mitad": FP.calcular(out, mitad=True), "metas": FP.metas(out, pl), "parametros": FP.parametros()}
@@ -580,6 +589,83 @@ def calcular(escenario: str = "base", desde: str | None = None, supuestos: dict 
         import traceback; traceback.print_exc()
         out["plan"] = {"error": f"{type(e).__name__}: {e}"}
     return out
+
+
+# ---- resultado guardado (05/12/2026, pedido de JPR: la pantalla tardaba ~90 s). El cálculo completo lee el ERP (posición óptima,
+# granos, caja por causa) y tarda 60–95 s. Se guarda en disco por escenario y supuestos: el pedido devuelve lo guardado al instante y,
+# si tiene más de FRESCO segundos, lo recalcula en segundo plano (el próximo pedido ya ve lo nuevo). Lo de otro día no se sirve sin
+# avisar: se marca «desactualizado» y se recalcula. ?forzar=1 recalcula en el momento.
+FRESCO = 20 * 60
+_guardado_lock = threading.Lock()
+_recalculando: set = set()
+CACHE_DIR = N.TRABAJO / "flujo_bancos_cache"
+
+
+def _clave(escenario: str, desde: str | None, supuestos: dict | None) -> str:
+    import hashlib
+    return hashlib.sha1(json.dumps([escenario or "base", desde or "", supuestos or {}], sort_keys=True).encode()).hexdigest()[:16]
+
+
+def _leer_guardado(k: str):
+    p = CACHE_DIR / f"{k}.json"
+    try:
+        return json.loads(p.read_text(encoding="utf-8")) if p.exists() else None
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def _recalcular(k: str, escenario: str, desde: str | None, supuestos: dict | None) -> dict:
+    t0 = time.time()
+    d = N.limpio(calcular(escenario, desde, supuestos))
+    d["calculado"] = dt.datetime.now().isoformat(timespec="seconds")
+    d["segundos_calculo"] = round(time.time() - t0, 1)
+    CACHE_DIR.mkdir(parents=True, exist_ok=True)
+    tmp = CACHE_DIR / f"{k}.tmp"
+    tmp.write_text(json.dumps(d, ensure_ascii=False, default=str), encoding="utf-8")
+    tmp.replace(CACHE_DIR / f"{k}.json")
+    return d
+
+
+def _en_fondo(k: str, escenario: str, desde: str | None, supuestos: dict | None):
+    with _guardado_lock:
+        if k in _recalculando:
+            return
+        _recalculando.add(k)
+
+    def correr():
+        try:
+            _recalcular(k, escenario, desde, supuestos)
+        except RuntimeError as e:   # falta la foto de Tesorería o el comportamiento: un aviso, no un error del servidor
+            print(f"Flujo de bancos ({escenario}): no se precalcula: {e}", flush=True)
+        except Exception:  # noqa: BLE001
+            import traceback; traceback.print_exc()
+        finally:
+            with _guardado_lock:
+                _recalculando.discard(k)
+    threading.Thread(target=correr, daemon=True, name=f"flujo-{k}").start()
+
+
+def servir(escenario: str = "base", desde: str | None = None, supuestos: dict | None = None, forzar: bool = False) -> dict:
+    k = _clave(escenario, desde, supuestos)
+    d = None if forzar else _leer_guardado(k)
+    if d is None:
+        d = _recalcular(k, escenario, desde, supuestos)
+        d["origen_calculo"] = "recién calculado"
+    else:
+        edad = time.time() - dt.datetime.fromisoformat(d.get("calculado", "2000-01-01T00:00:00")).timestamp()
+        otro_dia = d.get("calculado", "")[:10] != dt.date.today().isoformat()
+        if edad > FRESCO or otro_dia:
+            _en_fondo(k, escenario, desde, supuestos)
+        d["origen_calculo"] = ("guardado de otro día: se está recalculando" if otro_dia else
+                               "guardado; se está actualizando en segundo plano" if edad > FRESCO else "guardado (al día)")
+        d["edad_minutos"] = round(edad / 60)
+    d["recalculando"] = k in _recalculando
+    return poner_plan(d)
+
+
+def precalentar():
+    """Al arrancar el servidor, deja calculado el escenario base en segundo plano."""
+    _en_fondo(_clave("base", None, None), "base", None, None)
 
 
 def _endosos_hist(ayer: dt.date, dias_atras: int = 60) -> dict:
@@ -783,9 +869,9 @@ def rutas():
                         sup[k] = float(q.get(k))
                     except ValueError:
                         pass
-            d = await run_in_threadpool(calcular, q.get("escenario") or "base", q.get("desde") or None, sup or None)
+            d = await run_in_threadpool(servir, q.get("escenario") or "base", q.get("desde") or None, sup or None, q.get("forzar") == "1")
             d["segundos"] = round(time.time() - t0, 1)
-            return JSONResponse({"ok": True, **d})
+            return JSONResponse({"ok": True, **N.limpio(d)})
         except Exception as e:  # noqa: BLE001
             return N.err(e)
 
@@ -818,6 +904,10 @@ def rutas():
         except Exception as e:  # noqa: BLE001
             return N.err(e)
 
+    try:
+        precalentar()
+    except Exception:  # noqa: BLE001
+        pass
     return [Route("/api/pentagono/vivo/flujo", api_flujo), Route("/api/pentagono/vivo/flujo/detalle", api_detalle),
             Route("/api/pentagono/vivo/flujo/composicion", api_composicion),
             Route("/api/pentagono/vivo/flujo/plan", api_plan, methods=["GET", "POST"])]

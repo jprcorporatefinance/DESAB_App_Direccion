@@ -129,3 +129,11 @@ Todo está en **`LEEME_INSTALACION.md`**: requisitos, `.env`, `instalar.sh`, usu
 
 ## 1.9.0 · Ventas por campaña (módulo campanas/)
 Cosecha contra cosecha por cultivo (fina, gruesa o completa), con corrimiento de la siembra y comparación a la fecha. Puentes de precio, cantidad, artículos nuevos y discontinuados, clientes nuevos, recuperados, perdidos (con motivo probable) y retenidos; plazas con mapa (OpenStreetMap), lluvia y humedad del suelo (Open-Meteo, fuente nueva «suelo»), granos recibidos y secado (tickets de Clarion), mercados, macro (se agregaron empleo privado, desocupación y remuneración de INDEC), Central de Deudores del BCRA y agente de ventas (Claude, clave ANTHROPIC_API_KEY).
+
+## 2.0.0 · Entrega definitiva (05/12/2026)
+QA de release: todas las rutas del Tablero recorridas sin errores; auditoría de consistencia 53/53; pruebas de Fase 9 6/6;
+bancos 30/30. Cambios: rutas externas configurables en `rutas_datos.py` (no más `C:\Users\...`); supuestos de palancas en
+`plan_valor/supuestos_palancas.py`; `DESAB_SIN_LOGIN` ignorado fuera de 127.0.0.1 y en Docker (y rechaza pedidos por proxy);
+Unidades de negocio en el mes presentable; días de cobro oficiales comparables en `/api/pentagono/cifras` (`ej_cerrado.d_cobro`);
+tasa de descubierto de la posición oficial con la BCRA del día; flujo de bancos guardado (respuesta inmediata);
+pantalla «Equilibrio contra obligaciones». Detalle en el informe de QA de la entrega. Guía para continuar: `CLAUDE.md`.

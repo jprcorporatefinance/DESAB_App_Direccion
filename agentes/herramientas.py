@@ -1007,7 +1007,7 @@ LEG_ESQUEMAS: dict = {}
 try:
     import os as _os
     import sys as _sys
-    _leg = _os.path.join(_os.environ.get("DESAB_LEGISLACION_DIR", r"C:\Users\j_p_r\jpr\desab-legislacion-mcp"), "integracion")
+    _leg = _os.path.join(str(__import__("rutas_datos").LEGISLACION), "integracion")
     if _os.path.isdir(_leg):
         if _leg not in _sys.path:
             _sys.path.append(_leg)

@@ -40,8 +40,9 @@ def vista(parte: str = "portada") -> dict:
     try:
         S = _j(RAIZ / "pentagono" / "datos" / "serie.json") or {}
         vu = ((U.get("unidad_12m") or {}).get("ventanas") or [{}])[-1].get("ym")
-        if vu and S.get("ultimo") and S["ultimo"] > vu:
-            U["aviso_vencido"] = (f"Los óptimos por unidad están armados con los 12 meses a {vu}; el Pentágono ya llega a {S['ultimo']}. "
+        ref = S.get("ultimo_presentable") or S.get("ultimo")
+        if vu and ref and ref > vu:
+            U["aviso_vencido"] = (f"Los óptimos por unidad están armados con los 12 meses a {vu}; el Pentágono ya llega a {ref}. "
                                   "Regenerar con «python -m plan_valor.unidades».")
     except Exception:  # noqa: BLE001
         pass

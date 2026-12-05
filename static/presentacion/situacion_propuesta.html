@@ -1100,10 +1100,12 @@ traer("/api/pentagono/cifras").then(C=>{
 traer("/api/pentagono/serie").then(S=>{
   const E=(S.ejercicios||[]).filter(e=>e.ej>=2013);
   if(E.length){ H={ej:E.map(e=>"EJ"+String(e.ej%100).padStart(2,"0")), ei:E.map(e=>e.eva), er:E.map(e=>e.eva_rep), r:E.map(e=>e.roic*100), w:E.map(e=>e.wacc*100), K26:E[E.length-1].K}; historia(); }
-  const M=S.meses||[], u=M[M.length-1]; if(!u) return;
+  /* el mes presentable (cerrado o cerrado por calendario), no el último con datos, y P(EVA<0) oficial = Monte Carlo (QA 2.0.0) */
+  const M=S.meses||[], u=M.find(m=>m.ym===S.ultimo_presentable)||M[M.length-1]; if(!u) return;
+  const pNeg=(S.montecarlo&&S.montecarlo.p_eva_neg!=null)?S.montecarlo.p_eva_neg:u.p_eva_neg;
   const lim=(S.cce_sector||69)+30, V=[
     [sg(u.spread*100,2)+" pp", u.spread<0], [sg(u.momentum*100,2)+" pp", u.momentum<0], [nf(u.ccev,1)+" días", u.ccev>lim],
-    [sg(u.ronic3*100,1)+" %", u.ronic3<u.wacc], [nf(u.p_eva_neg*100,1)+" %", u.p_eva_neg>0.5]];
+    [u.ronic3==null?"sin capital nuevo material":sg(u.ronic3*100,1)+" %", u.ronic3!=null&&u.ronic3<u.wacc], [nf(pNeg*100,1)+" %", pNeg>0.5]];
   let n=0; V.forEach(([t,on],i)=>{ set("p-v"+(i+1),t); const e=$("p-e"+(i+1)); e.textContent=on?"encendida":"apagada"; e.className=on?"neg":""; if(on) n++; });
   set("p-n",["Ninguna","Una","Dos","Tres","Cuatro","Cinco"][n]); set("p-mes",mesC(u.ym));
 }).catch(()=>{});
